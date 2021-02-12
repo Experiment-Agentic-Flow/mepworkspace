@@ -7,12 +7,18 @@ import { getCurrencySymbol } from '@angular/common';
 import { from, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { RowTemplate } from '../models/row-template.model';
+import { BOM } from '../models/bom.model';
 import { saveAs } from 'file-saver';
-import { BomSheetTemplate, DrawingsSheetTemplate, FinalPricingSheetTemplate } from './../models/estimate-export-sheet.model';
+import {
+  BomSheetTemplate,
+  DrawingsSheetTemplate,
+  FinalPricingSheetTemplate,
+} from './../models/estimate-export-sheet.model';
 import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { PricedItemViewModel } from '@hcworkspace/hcui/summary/feature';
+import { SummaryCalculationsService } from '@hcworkspace/utils-common';
 
 type fileSaverType = { saveAs: Function };
 
@@ -21,7 +27,8 @@ export class EstimateExportService {
   constructor(
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService
+    private translocoLocaleService: TranslocoLocaleService,
+    private summaryCalculationsService: SummaryCalculationsService
   ) {}
 
   fileSaver: fileSaverType = { saveAs };
@@ -137,7 +144,6 @@ export class EstimateExportService {
     worksheet.getColumn('B').width = dateColumnWidth;
   }
 
-
   exportBom(worksheet: Worksheet, pricedItems: PricedItem[]) {
     const bomData = this.getBomData(this.itemRollUp(pricedItems));
 
@@ -146,60 +152,54 @@ export class EstimateExportService {
     const itemTypeValues = [bomData.itemType.translatedHeader, ...bomData.itemType.values];
     worksheet.getColumn('A').values = itemTypeValues;
     itemTypeValues.forEach((entry) => {
-      columnWidth = bomData.itemType.translatedHeader.length
-      columnWidth =
-        typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-        worksheet.getColumn('A').width = columnWidth + 5;
-        columnWidth = 5;
+      columnWidth = bomData.itemType.translatedHeader.length;
+      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+      worksheet.getColumn('A').width = columnWidth + 5;
+      columnWidth = 5;
     });
 
     const catalogNumberValues = [bomData.catalogNumber.translatedHeader, ...bomData.catalogNumber.values];
     worksheet.getColumn('B').values = catalogNumberValues;
     catalogNumberValues.forEach((entry) => {
-      columnWidth = bomData.catalogNumber.translatedHeader.length
-      columnWidth =
-        typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-        worksheet.getColumn('B').width = columnWidth + 5;
-        columnWidth = 5;
-    })
+      columnWidth = bomData.catalogNumber.translatedHeader.length;
+      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+      worksheet.getColumn('B').width = columnWidth + 5;
+      columnWidth = 5;
+    });
 
     const itemDescriptionValues = [bomData.itemDescription.translatedHeader, ...bomData.itemDescription.values];
     worksheet.getColumn('C').values = itemDescriptionValues;
     itemDescriptionValues.forEach((entry) => {
-      columnWidth = bomData.itemDescription.translatedHeader.length
-      columnWidth =
-        typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-        worksheet.getColumn('C').width = columnWidth + 5;
-        columnWidth = 5;
-    })
+      columnWidth = bomData.itemDescription.translatedHeader.length;
+      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+      worksheet.getColumn('C').width = columnWidth + 5;
+      columnWidth = 5;
+    });
 
     const sizeValues = [bomData.size.translatedHeader, ...bomData.size.values];
     worksheet.getColumn('D').values = sizeValues;
     sizeValues.forEach((entry) => {
-      columnWidth = bomData.size.translatedHeader.length
-      columnWidth =
-        typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-        worksheet.getColumn('D').width = columnWidth + 5;
-        columnWidth = 5;
-    })
+      columnWidth = bomData.size.translatedHeader.length;
+      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+      worksheet.getColumn('D').width = columnWidth + 5;
+      columnWidth = 5;
+    });
 
     const manufacturerValues = [bomData.manufacturer.translatedHeader, ...bomData.manufacturer.values];
     worksheet.getColumn('E').values = manufacturerValues;
     manufacturerValues.forEach((entry) => {
-      columnWidth =
-        typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-        worksheet.getColumn('E').width = columnWidth + 5;
-        columnWidth = 5;
-      })
+      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+      worksheet.getColumn('E').width = columnWidth + 5;
+      columnWidth = 5;
+    });
 
     const vendorValues = [bomData.vendor.translatedHeader, ...bomData.vendor.values];
     worksheet.getColumn('F').values = vendorValues;
     vendorValues.forEach((entry) => {
-      columnWidth =
-        typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-        worksheet.getColumn('F').width = columnWidth + 5;
-        columnWidth = 5;
-      })
+      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+      worksheet.getColumn('F').width = columnWidth + 5;
+      columnWidth = 5;
+    });
 
     const quantityValues = [bomData.quantity.translatedHeader, ...bomData.quantity.values];
     worksheet.getColumn('G').values = quantityValues;
@@ -207,33 +207,35 @@ export class EstimateExportService {
 
     const priceValues = [bomData.price.translatedHeader, ...bomData.price.values];
     worksheet.getColumn('H').values = priceValues;
-    worksheet.getColumn('H').width = bomData.price.translatedHeader.length;;
+    worksheet.getColumn('H').width = bomData.price.translatedHeader.length;
 
-    const discountMultiplierValues = [bomData.discountMultiplier.translatedHeader, ...bomData.discountMultiplier.values];
+    const discountMultiplierValues = [
+      bomData.discountMultiplier.translatedHeader,
+      ...bomData.discountMultiplier.values,
+    ];
     worksheet.getColumn('I').values = discountMultiplierValues;
     worksheet.getColumn('I').width = bomData.discountMultiplier.translatedHeader.length;
 
     const netPriceValues = [bomData.netPrice.translatedHeader, ...bomData.netPrice.values];
     worksheet.getColumn('J').values = netPriceValues;
-    worksheet.getColumn('J').width = bomData.netPrice.translatedHeader.length;;
+    worksheet.getColumn('J').width = bomData.netPrice.translatedHeader.length;
 
     const priceLaborUnitValues = [bomData.priceLaborUnit.translatedHeader, ...bomData.priceLaborUnit.values];
     worksheet.getColumn('K').values = priceLaborUnitValues;
     priceLaborUnitValues.forEach((entry) => {
-      columnWidth = bomData.priceLaborUnit.translatedHeader.length
-      columnWidth =
-        typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-        worksheet.getColumn('K').width = columnWidth + 5;
-        columnWidth = 5;
-      })
+      columnWidth = bomData.priceLaborUnit.translatedHeader.length;
+      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+      worksheet.getColumn('K').width = columnWidth + 5;
+      columnWidth = 5;
+    });
 
     const laborValues = [bomData.labor.translatedHeader, ...bomData.labor.values];
     worksheet.getColumn('L').values = laborValues;
-    worksheet.getColumn('L').width = bomData.labor.translatedHeader.length;;
+    worksheet.getColumn('L').width = bomData.labor.translatedHeader.length;
 
     const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
     worksheet.getColumn('M').values = totalPriceValues;
-    worksheet.getColumn('M').width = bomData.totalPrice.translatedHeader.length;;
+    worksheet.getColumn('M').width = bomData.totalPrice.translatedHeader.length;
 
     const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalLabor.values];
     worksheet.getColumn('N').values = totalLaborValues;
@@ -246,127 +248,124 @@ export class EstimateExportService {
     const language = this.translocoService.getActiveLang();
     const data: FinalPricingSheetTemplate = {
       estimateExport: {
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateExport')
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateExport'),
       },
       estimateName: {
         cellValue: estimate.name,
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateName')
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateName'),
       },
       estimateNumber: {
         cellValue: estimate.estimateid,
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateNumber')
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateNumber'),
       },
       submitByDate: {
         //first usage of the download button on an estimate retrieves the createdDate as a string, subsequent usage retrieve the createdDate as Date (as it is defined in model)
-        cellValue:
-          estimate.dueDate === null
-            ? null
-            : new Date(estimate.dueDate).toLocaleDateString(language),
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.submitByDate')
+        cellValue: estimate.dueDate === null ? null : new Date(estimate.dueDate).toLocaleDateString(language),
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.submitByDate'),
       },
       exportDate: {
         cellValue: new Date().toLocaleDateString(language),
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.exportDate')
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.exportDate'),
       },
       contentLanguage: {
         cellValue: estimate.contentLanguage,
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.contentLanguage')
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.contentLanguage'),
       },
       laborUnits: {
         cellValue: estimate.laborUnits,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.laborUnits'),
-        removableRowForRegion: ['UK', 'CH']
+        removableRowForRegion: ['UK', 'CH'],
       },
       measurementUnits: {
         cellValue: estimate.measurementSystem,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.measurementUnits'),
-        removableRowForRegion: ['UK', 'CH']
+        removableRowForRegion: ['UK', 'CH'],
       },
       totalLabourHours: {
         cellValue: totalLabourHours,
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.totalLaborHours')
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.totalLaborHours'),
       },
       projectTotal: {
         cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.footerProjectTotal, 'decimal'),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.projectTotal') +
-          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       finalTotalMarkup: {
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.finalTotalMarkup')
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.finalTotalMarkup'),
       },
       footerTax: {
         cellValue: finalPricingState.footerTax,
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.tax') + ' (%):'
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.tax') + ' (%):',
       },
       footerOverhead: {
         cellValue: finalPricingState.footerOverhead,
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.overhead') + ' (%):'
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.overhead') + ' (%):',
       },
       footerMarkup: {
         cellValue: finalPricingState.footerMarkup,
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):'
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):',
       },
       material: {
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.material')
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.material'),
       },
       materialPricing_subtotal: {
         cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.subtotal, 'decimal'),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
-          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       materialPricing_tax: {
         cellValue: finalPricingState.materialPricing.tax,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.tax') + ' (%):',
-        removableRowForRegion: ['UK']
+        removableRowForRegion: ['UK'],
       },
       materialPricing_overhead: {
         cellValue: finalPricingState.materialPricing.overhead,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.overhead') + ' (%):',
-        removableRowForRegion: ['UK']
+        removableRowForRegion: ['UK'],
       },
       materialPricing_markup: {
         cellValue: finalPricingState.materialPricing.markup,
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):'
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):',
       },
       materialPricing_total: {
         cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.total, 'decimal'),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
-          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       labor: {
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.labor')
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.labor'),
       },
       laborPricing_subtotal: {
         cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.subtotal, 'decimal'),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
-          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       laborPricing_tax: {
         cellValue: finalPricingState.materialPricing.tax,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.tax') + ' (%):',
-        removableRowForRegion: ['UK']
+        removableRowForRegion: ['UK'],
       },
       laborPricing_overhead: {
         cellValue: finalPricingState.laborPricing.overhead,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.overhead') + ' (%):',
-        removableRowForRegion: ['UK']
+        removableRowForRegion: ['UK'],
       },
       laborPricing_markup: {
         cellValue: finalPricingState.laborPricing.markup,
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):'
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):',
       },
       laborPricing_total: {
         cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.total, 'decimal'),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
-          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       equipment: {
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.equipment')
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.equipment'),
       },
       equipment_total: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -375,7 +374,7 @@ export class EstimateExportService {
         ),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
-          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       equipment_subtotal: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -384,20 +383,20 @@ export class EstimateExportService {
         ),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
-          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       equipment_adjustment: {
         cellValue: finalPricingState.rentalEquipmentPricing.adjustment,
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):'
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):',
       },
       expenses: {
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.expenses')
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.expenses'),
       },
       expenses_total: {
         cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.generalExpensePricing.total, 'decimal'),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
-          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       expenses_subtotal: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -406,31 +405,31 @@ export class EstimateExportService {
         ),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
-          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       expenses_adjustment: {
         cellValue: finalPricingState.generalExpensePricing.adjustment,
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):'
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):',
       },
       subContractors: {
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.subContractors')
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.subContractors'),
       },
       subContractors_total: {
         cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.subContractorsPricing.total, 'decimal'),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
-          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       subContractors_subtotal: {
         cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.subContractorsPricing.total, 'decimal'),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
-          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       subContractors_adjustment: {
         cellValue: finalPricingState.subContractorsPricing.adjustment,
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):'
-      }
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):',
+      },
     };
     return data;
   }
@@ -449,142 +448,114 @@ export class EstimateExportService {
     const data: DrawingsSheetTemplate = {
       drawingName: {
         values: names,
-        translatedHeader: this.translocoService.translate('estimateExport.drawings.drawing')
+        translatedHeader: this.translocoService.translate('estimateExport.drawings.drawing'),
       },
       uploadedDate: {
         values: uploadedDates,
-        translatedHeader: this.translocoService.translate('estimateExport.drawings.uploaded')
+        translatedHeader: this.translocoService.translate('estimateExport.drawings.uploaded'),
       },
     };
     return data;
   }
 
   getBomData(pricedItemList: PricedItemViewModel[]) {
-    const itemTypeList: string[] = [];
-    const catalogueNumberList: string[] = [];
-    const itemDescriptionList: string[] = [];
-    const sizeList: string[] = [];
-    const manufacturerList: string[] = [];
-    const vendorList: string[] = [];
-    const quantityList: number[] = [];
-    const priceList: number[] = [];
-    const discountMultiplierList: number[] = [];
-    const netPriceList: number[] = [];
-    const priceLaborUnitList: string[] = [];
-    const laborList: number[] = [];
-    const totalPriceList: number[] = [];
-    const totalLaborList: number[] = [];
-    const language = this.translocoService.getActiveLang();
-
-    pricedItemList.forEach((pricedItem : PricedItemViewModel) => {
-      itemTypeList.push(pricedItem.itemType);
-      catalogueNumberList.push(pricedItem.catalogueNumber);
-      itemDescriptionList.push(pricedItem.itemDescription);
-      sizeList.push(pricedItem.size);
-      manufacturerList.push(pricedItem.manufacturer);
-      vendorList.push(pricedItem.vendor);
-      quantityList.push(pricedItem.quantity);
-      priceList.push(pricedItem.price);
-      discountMultiplierList.push(pricedItem.discountMultiplier);
-      netPriceList.push(pricedItem.netPrice);
-      priceLaborUnitList.push(pricedItem.pricePerUnit);
-      laborList.push(pricedItem.laborHours);
-      totalPriceList.push(this.calculateTotalPrice(pricedItem.quantity, pricedItem.netPrice, pricedItem.pricePerUnit));
-      totalLaborList.push(this.calculateTotalLaborHours(pricedItem.laborHours, pricedItem.laborFactor, pricedItem.quantity, pricedItem.pricePerUnit));
+    let bomList: BOM[];
+    bomList = pricedItemList.map((pricedItem) => {
+        const bom: BOM = {
+        itemType: pricedItem.itemType,
+        catalogNumber: pricedItem.catalogueNumber,
+        itemDescription: pricedItem.itemDescription,
+        size: pricedItem.size,
+        manufacturer: pricedItem.manufacturer,
+        supplier: pricedItem.vendor,
+        quantity: pricedItem.quantity,
+        price: pricedItem.price,
+        discountMultiplier: pricedItem.discountMultiplier,
+        netPrice: pricedItem.netPrice,
+        pricePerUnit: pricedItem.pricePerUnit,
+        labor: pricedItem.laborHours,
+        totalPrice: this.summaryCalculationsService.calculateTotalPrice(pricedItem.quantity, pricedItem.netPrice, pricedItem.pricePerUnit),
+        totalLabor: this.summaryCalculationsService.calculateTotalLaborHours(
+          pricedItem.laborHours,
+          pricedItem.laborFactor,
+          pricedItem.quantity,
+          pricedItem.pricePerUnit
+        ),
+      };
+      return bom;
     });
+
     const data: BomSheetTemplate = {
       itemType: {
-        values: itemTypeList,
-        translatedHeader: this.translocoService.translate('estimateExport.bom.itemType')
+        values: bomList.map((bomElement) => bomElement.itemType),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.itemType'),
       },
       catalogNumber: {
-        values: catalogueNumberList,
-        translatedHeader: this.translocoService.translate('estimateExport.bom.catalogNumber')
+        values: bomList.map((bomElement) => bomElement.catalogNumber),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.catalogNumber'),
       },
       itemDescription: {
-        values: itemDescriptionList,
-        translatedHeader: this.translocoService.translate('estimateExport.bom.itemDescription')
+        values: bomList.map((bomElement) => bomElement.itemDescription),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.itemDescription'),
       },
       size: {
-        values: sizeList,
-        translatedHeader: this.translocoService.translate('estimateExport.bom.size')
+        values: bomList.map((bomElement) => bomElement.size),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.size'),
       },
       manufacturer: {
-        values: manufacturerList,
-        translatedHeader: this.translocoService.translate('estimateExport.bom.manufacturer')
+        values: bomList.map((bomElement) => bomElement.manufacturer),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.manufacturer'),
       },
       vendor: {
-        values: vendorList,
-        translatedHeader: this.translocoService.translate('estimateExport.bom.vendor')
+        values: bomList.map((bomElement) => bomElement.supplier),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.vendor'),
       },
       quantity: {
-        values: quantityList,
-        translatedHeader: this.translocoService.translate('estimateExport.bom.quantity')
+        values: bomList.map((bomElement) => bomElement.quantity),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.quantity'),
       },
       price: {
-        values: priceList,
-        translatedHeader: this.translocoService.translate('estimateExport.bom.price')
+        values: bomList.map((bomElement) => bomElement.price),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.price'),
       },
       discountMultiplier: {
-        values: discountMultiplierList,
-        translatedHeader: this.translocoService.translate('estimateExport.bom.discountMultiplier')
+        values: bomList.map((bomElement) => bomElement.discountMultiplier),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.discountMultiplier'),
       },
       netPrice: {
-        values: netPriceList,
-        translatedHeader: this.translocoService.translate('estimateExport.bom.netPrice')
+        values: bomList.map((bomElement) => bomElement.netPrice),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.netPrice'),
       },
       priceLaborUnit: {
-        values: priceLaborUnitList,
-        translatedHeader: this.translocoService.translate('estimateExport.bom.priceLaborUnit')
+        values: bomList.map((bomElement) => bomElement.pricePerUnit),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.priceLaborUnit'),
       },
       labor: {
-        values: laborList,
-        translatedHeader: this.translocoService.translate('estimateExport.bom.labor')
+        values: bomList.map((bomElement) => bomElement.labor),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.labor'),
       },
       totalPrice: {
-        values: totalPriceList,
-        translatedHeader: this.translocoService.translate('estimateExport.bom.totalPrice')
+        values: bomList.map((bomElement) => bomElement.totalPrice),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.totalPrice'),
       },
       totalLabor: {
-        values: totalLaborList,
-        translatedHeader: this.translocoService.translate('estimateExport.bom.totalLabor')
+        values: bomList.map((bomElement) => bomElement.totalLabor),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.totalLabor'),
       },
     };
     return data;
   }
-  round(number: number, decimals: number) {
-    return Number(Math.round(<any>(number + 'e' + decimals)) + 'e-' + decimals);
-  }
-  calculateTotalPrice(quantity, netPrice, pricePerUnit) {
-    let total = quantity * netPrice;
-    const converted = Number(pricePerUnit);
-    if (!Number.isNaN(converted) && converted > 0) {
-      total /= converted;
-    }
-    return this.round(total, 2);
-  }
-
-
-  calculateTotalLaborHours(laborHours, laborFactor, quantity, pricePerUnit) {
-    let total = laborHours * laborFactor * quantity;
-    const converted = Number(pricePerUnit);
-    if (!Number.isNaN(converted) && converted > 0) {
-      total /= converted;
-    }
-    return total;
-  }
 
   private itemRollUp = (items: PricedItem[]) => {
     const keys = ['fittingId', 'size'];
-    const modelMap: { [key: string]: PricedItemViewModel; } = {};
+    const modelMap: { [key: string]: PricedItemViewModel } = {};
     items.forEach((item) => {
-      const mapKey = keys.reduce((key, rollUpKey) => key += item[rollUpKey], '');
+      const mapKey = keys.reduce((key, rollUpKey) => (key += item[rollUpKey]), '');
       modelMap[mapKey] = modelMap[mapKey] || new PricedItemViewModel();
       modelMap[mapKey].addItem(item);
     });
     return Object.values(modelMap);
-  }
-
+  };
 
   downloadEstimateReport(data: ArrayBuffer, type: string) {
     const blob = new Blob([data], { type: type });

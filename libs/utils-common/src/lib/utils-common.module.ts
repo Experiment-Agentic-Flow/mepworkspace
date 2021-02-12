@@ -8,6 +8,7 @@ import { UtilsConfig } from './config/models/UtilsConfig';
 import { UtilsConfigService } from './config/services/utils-config.service';
 
 import { CookieService } from 'ngx-cookie-service';
+import { SummaryCalculationsService } from './services/calculations/summary-calculations.service';
 
 @NgModule({
   imports: [CommonModule],
@@ -16,6 +17,7 @@ import { CookieService } from 'ngx-cookie-service';
   providers:[
     ToastService,
     CookieService,
+    SummaryCalculationsService
     ]
 })
 export class UtilsCommonModule {
