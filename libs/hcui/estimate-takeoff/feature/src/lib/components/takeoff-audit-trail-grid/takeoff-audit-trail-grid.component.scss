@@ -1,0 +1,31 @@
+.audit-trail-grid-container {
+  height: calc(100% - 34px) !important;
+}
+
+:host ::ng-deep .audit-trail-grid-container .dx-datagrid .dx-datagrid-content {
+  tr.dx-data-row {
+    td.dx-editor-cell {
+      padding: 0px;
+
+      div.dx-texteditor {
+        width: 100%;
+        height: 100%;
+      }
+    }
+  }
+
+  tr.dx-freespace-row > td {
+    border: 0;
+  }
+}
+
+:host ::ng-deep #delete-selected-row {
+  height: 32px;
+  font-size: 14px;
+  margin-right: 8px;
+
+  .dx-button-content {
+    padding-right: 0;
+    padding-left: 0;
+  }
+}

@@ -261,7 +261,7 @@ describe('TakeoffTicksheetComponent', () => {
           return EMPTY;
         }
       },
-      addContentProvider() { },
+      addSearchProvider() { },
       options: {
         actions: {
           addSearchItem: {},

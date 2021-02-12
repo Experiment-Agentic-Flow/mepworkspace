@@ -12,7 +12,7 @@ import { HangersState } from '../+state/hangers.reducer';
 
 @Injectable()
 export class HangersProgressConfigurator {
-  constructor(private router: Router, private readonly hangersStore: Store<HangersState>) {}
+  //constructor(private router: Router, private readonly hangersStore: Store<HangersState>) {}
 
   // public onInit(): void {
   //   const sub = this.router.events.subscribe(e => {

@@ -17,7 +17,7 @@ import {
   DxListModule,
   DxFileUploaderModule
 } from 'devextreme-angular';
-import { SliderPanelComponent, UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
+import {  UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { FormsModule } from "@angular/forms";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
@@ -36,6 +36,7 @@ import { FilterGroupingEditToolbarComponent } from '../filter-grouping-edit-tool
 import { getTestScheduler } from '@nrwl/angular/testing';
 import { By } from '@angular/platform-browser';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -670,45 +671,6 @@ describe('ItemManagerListComponent', () => {
       expect(component.itemListGrid.instance.selectRowsByIndexes).not.toHaveBeenCalled();
     });
 
-    it('should do nothing if columnIndex is 1', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 1, data: {}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
-      const dataGridStub = {
-        instance: {
-          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
-          deselectRows: jasmine.createSpy('deselectRows'),
-          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
-        }
-      };
-      component.itemListGrid = <any>dataGridStub;
-
-      component.updateRowSelection(fakeEvent);
-
-      expect(component.itemListGrid.instance.isRowSelected).not.toHaveBeenCalled();
-      expect(component.itemListGrid.instance.deselectRows).not.toHaveBeenCalled();
-      expect(component.itemListGrid.instance.selectRowsByIndexes).not.toHaveBeenCalled();
-    });
-
-    it('should stop event propagation', () => {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 1, data: {}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
-      const dataGridStub = {
-        instance: {
-          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
-          deselectRows: jasmine.createSpy('deselectRows'),
-          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
-        }
-      };
-      component.itemListGrid = <any>dataGridStub;
-
-      component.updateRowSelection(fakeEvent);
-
-      expect(fakeEvent.event.stopImmediatePropagation).toHaveBeenCalled();
-    });
-
     it('should call selectRowsByIndexes()', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
@@ -1123,7 +1085,6 @@ describe('ItemManagerListComponent', () => {
       const filterGroupingEditToolbar = fixture.debugElement.query(By.css('#filterGroupingEditToolbar'))
        
       fixture.detectChanges();
-      console.log(filterGroupingEditToolbar);
       expect(filterGroupingEditToolbar).toBeTruthy();
 
     });
@@ -1137,11 +1098,29 @@ describe('ItemManagerListComponent', () => {
       const filterGroupingEditToolbar = fixture.debugElement.query(By.css('#filterGroupingEditToolbar'));
       fixture.detectChanges();
 
-      console.log(filterGroupingEditToolbar);
       expect(filterGroupingEditToolbar).toBeFalsy();
 
     });
 
+    it('should set canEdit to true if TruEst_EditItem is true', () => {
+      const stateService: ItemManagerStateService = TestBed.inject(ItemManagerStateService);      
+      stateService.featureFlagData$ = of(<any>{ TruEst_EditItem: true });
+      
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+
+      expect(component.canEdit).toEqual(true);
+    });
+
+    it('should set canEdit to false if TruEst_EditItem is false', () => {
+      const stateService: ItemManagerStateService = TestBed.inject(ItemManagerStateService);      
+      stateService.featureFlagData$ = of(<any>{ TruEst_EditItem: false });
+      
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+
+      expect(component.canEdit).toEqual(false);
+    });
   });
 
 });
