@@ -14,6 +14,7 @@ import { DistributionComponent } from './distribution.component';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Observable, throwError } from 'rxjs';
+import { By } from '@angular/platform-browser';
 
 export const mockTable: Table = {
   id: '',
@@ -170,5 +171,42 @@ describe('DistributionComponent', () => {
     setTimeout(() => {
       expect(component.tables.length).toEqual(4);
     }, 100);
+  });
+
+
+  it('should change preset', () => {
+    const e = {
+      value: '5fca0b620737f008b936afb9'
+    };
+    component.onPresetChange(e);
+    //expect(component.table).toEqual(mockTable);
+  });
+
+  it('should return', () => {
+    const e = {
+      row: undefined
+    };
+
+    let result = component.menuItems(e);
+
+    expect(result).toBe(undefined);
+  });
+
+  it('should create menu', () => {
+    const e = {
+      row: {
+        rowType: 'data'
+      },
+      items : [],
+
+    };
+
+    component.getTable();
+    component.menuItems(e);
+    expect(e.items.length).toBe(3);
+    //e.items[1].onItemClick();
+    //expect(component.table.distributionDimensionsList.length).toBe(2);
+
+    
   });
 });

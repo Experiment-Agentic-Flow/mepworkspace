@@ -14,9 +14,11 @@ import { getDistributionPreferences, getTablePreferences, getTables } from '../.
 @Component({
   selector: 'mep-hangers-distribution',
   templateUrl: './distribution.component.html',
-  styleUrls: ['./distribution.component.scss']
+  styleUrls: ['./distribution.component.scss'],
 })
 export class DistributionComponent implements OnInit {
+  readonly MaxTableSize: number = 1000;
+  readonly MinTableSize: number = 1;
   preferences: DistributionPreferences;
   table: Table;
   tables: Table[];
@@ -43,7 +45,7 @@ export class DistributionComponent implements OnInit {
   }
 
   getTable() {
-    this.store.pipe(select(getTablePreferences)).subscribe(value => {
+    this.store.pipe(select(getTablePreferences)).subscribe((value) => {
       this.table = value;
     });
   }
@@ -62,19 +64,15 @@ export class DistributionComponent implements OnInit {
   }
 
   updateTable(tableId: string, table: Table): void {
-    this.distributionTableWSService.updateTable(tableId, table).subscribe(
-      response => {
-        this.updatedTable = response;
-      }
-    );
+    this.distributionTableWSService.updateTable(tableId, table).subscribe((response) => {
+      this.updatedTable = response;
+    });
   }
 
   updateDistributionPreferences(userId: string, updatedPreference: DistributionPreferences): void {
-    this.distributionTableWSService.updateDistributionPreferences(userId, updatedPreference).subscribe(
-      response => {
-        this.updatedPreference = response;
-      }
-    );
+    this.distributionTableWSService.updateDistributionPreferences(userId, updatedPreference).subscribe((response) => {
+      this.updatedPreference = response;
+    });
   }
 
   deleteTable(tableId: string) {
@@ -82,6 +80,38 @@ export class DistributionComponent implements OnInit {
   }
 
   onPresetChange(event) {
-    this.table = this.tables.find(tb => tb.id == event.value);
+    this.table = this.tables.find((tb) => tb.id == event.value);
+  }
+
+  
+  menuItems(e) {
+    console.log(e);
+    if (e.row == undefined) return;
+    if (e.row.rowType === 'data') {
+      e.items = [
+        {
+          text: 'Edit',
+          onItemClick: function () {
+            e.component.editRow(e.row.rowIndex);
+          },
+        },
+      ];
+      if (this.table.distributionDimensionsList.length < this.MaxTableSize - 1) {
+        e.items.push({
+          text: 'Insert',
+          onItemClick: function () {
+            e.component.addRow();
+          },
+        });
+      }
+      if (this.table.distributionDimensionsList.length > this.MinTableSize) {
+        e.items.push({
+          text: 'Delete',
+          onItemClick: function () {
+            e.component.deleteRow(e.row.rowIndex);
+          },
+        });
+      }
+    }
   }
 }
