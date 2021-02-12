@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
-import { CanvasCommand, CANVAS_CALLBACK, COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, CANVAS_CALLBACK, COMMAND, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsDataAccessConfig, DrawingsFacade, Scale} from '@hcworkspace/hcui/drawings/data-access';
 import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -12,6 +12,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -79,6 +81,8 @@ export class GraphicalTakeoffComponent implements OnInit {
   selectedEstimateId = null;
   userId = null;
 
+  estimateLineItem: EstimateLineItem;
+
   //********************************
   activeRun: any;
   notificationMessage = null;
@@ -124,11 +128,19 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
+  viewType$ = this.stateService.contentViewType$;
+  currencySymbol$ = this.stateService.currencySymbol$;
+  isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
+  selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
+
   constructor(private toolsService: ToolsService,
               public stateService: StateService,
               private drawingsFacade: DrawingsFacade,
               private translocoService: TranslocoService,
-              private config: DrawingsDataAccessConfig
+              private config: DrawingsDataAccessConfig,
+              private contentSearchService: ContentSearchService,
+              private estimateLineItemService: EstimateLineItemService,
+              private estimateTakeoffFacade: EstimateTakeoffFacade
   ){
 
     this.scales$ = stateService.allScales$;
@@ -186,6 +198,24 @@ export class GraphicalTakeoffComponent implements OnInit {
 
     this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(estimateId => this.selectedEstimateId = estimateId);
     this.stateService.userId$.pipe(takeWhile(() => this.alive)).subscribe(userId => this.userId = userId);
+
+    // Hook up adding items from search
+    combineLatest([this.stateService.selectedEstimateId$, this.contentSearchService.events.searchItemAdded$])
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([selectedEstimateId, addedItem]) => {
+        this.estimateLineItemService.createEstimateLineItemFromCatalog(
+          addedItem.data.id,
+          addedItem.providerKey,
+          selectedEstimateId
+        );
+      });
+
+      this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
+        if (selectedItem) {
+          this.estimateLineItem = selectedItem;
+          this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
+        }
+      });
   }
 
   processActiveCommand(command){
@@ -196,7 +226,8 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.activeCommand = command;
 
   }
-   displayNotificationMessage(message) {
+
+  displayNotificationMessage(message) {
     this.displayNotificationPanel = true;
     this.notificationMessage = message;
   }
@@ -220,7 +251,6 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.pendingCommands = commands;
     });
   }
-
 
   onNotifyUser(event: any) {
     if (!event) return;
@@ -246,6 +276,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         break;
     }
   }
+
   countRun(currentRun: any) {
     let count = 0;
     let length = 0;
@@ -259,7 +290,6 @@ export class GraphicalTakeoffComponent implements OnInit {
     });
     return length > 0 ? length : count;
   }
-
 
   clearActiveCommand(commandId) {
     this.activeCommandId = null;
@@ -499,7 +529,12 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
-  public handleTakeoffItemSelected($event: any){
-   console.log('GT handleTakeoffItemSelected: ', $event);
+  onCancelForm() {
+    this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
+    this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
   }
+
+  // public handleTakeoffItemSelected($event: any){
+  //  console.log('GT handleTakeoffItemSelected: ', $event);
+  // }
 }

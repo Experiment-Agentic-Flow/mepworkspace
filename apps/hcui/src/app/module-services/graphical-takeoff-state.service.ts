@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { Drawing, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { Observable } from 'rxjs';
@@ -8,14 +8,19 @@ import {
   AuditTrailRecord, CanvasCommand, CanvasObject,
   PhysicalDrawing, RunIncludes, TakeoffViewModel,
 } from '@hcworkspace/data-models/estimate-models';
-import {Takeoff} from '../../../../../common_e2e_files/utils/seed-data.util';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { map, takeWhile } from 'rxjs/operators';
+import { getCurrencySymbol } from '@angular/common';
+import { ContentViewTypeService } from '../services/content-view-type.service';
 
 @Injectable({ providedIn: 'root' })
-export class GraphicalTakeoffStateService extends StateService {
+export class GraphicalTakeoffStateService extends StateService implements OnDestroy {
+  alive = true;
+
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedPhysicalDrawingId$: Observable<string>;
   activeDrawingScale$: Observable<Scale>;
@@ -32,6 +37,8 @@ export class GraphicalTakeoffStateService extends StateService {
   userId$: Observable<string>;
   contentProviders$: Observable<ContentProvider[]>;
   convertingDrawings$: Observable<Drawing[]>;
+  contentViewType$: Observable<ContentViewType>;
+  currencySymbol$: Observable<string>;
 
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
@@ -61,7 +68,8 @@ export class GraphicalTakeoffStateService extends StateService {
     private drawingsStateService: DrawingsStateService,
     private takeoffFacade: TakeoffFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private contentProviderFactory: ContentProviderFactory
+    private contentProviderFactory: ContentProviderFactory,
+    private contentViewTypeService: ContentViewTypeService
   ) {
     super();
 
@@ -81,12 +89,23 @@ export class GraphicalTakeoffStateService extends StateService {
 
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
 
+    this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
+      takeWhile(() => this.alive),
+      map((data) => {
+        return getCurrencySymbol(data.toString(), 'narrow');
+      })
+    );
 
+    this.contentViewType$ = this.contentViewTypeService.viewType$;
   }
 
   public setScale(scale, activeDrawing): void {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing?.id, scale, activeDrawing?.scaleId);
     }
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
