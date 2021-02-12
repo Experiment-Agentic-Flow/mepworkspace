@@ -32,6 +32,8 @@ export class GraphicalTakeoffStateService extends StateService {
   contentProviders$: Observable<ContentProvider[]>;
   convertingDrawings$: Observable<Drawing[]>;
 
+  saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
