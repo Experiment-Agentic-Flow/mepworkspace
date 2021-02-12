@@ -1,4 +1,4 @@
-export class BOM {
+export class Bom {
   itemType: string;
   catalogNumber: string;
   itemDescription: string;
