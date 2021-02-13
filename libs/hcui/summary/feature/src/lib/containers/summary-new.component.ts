@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 
 @Component({
   selector: 'mep-summary-new',
@@ -8,9 +10,17 @@ import { Component } from '@angular/core';
 export class SummaryNewComponent {
   groupByColumns: string[] = [];
 
-  constructor() { }
+  constructor(private summaryFacade: SummaryFacade) { }
 
   onGroupingIdsChanged(groupingIds: string[]) {
     this.groupByColumns = groupingIds;
+  }
+
+  onEmptyValueChange(property: keyof EstimateLineItem, ) {
+    switch(property) {
+      case 'netPrice':
+      case 'labor':
+        this.summaryFacade.loadSummaryNotifications();
+    }
   }
 }

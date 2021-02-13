@@ -23,8 +23,8 @@ export class EstimateLineItemSummaryService {
     let options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
-      loadUrl: `${this.summaryConfig.estimateLineItemURI}/summary/${estimateId}`,
-      updateUrl: `${this.summaryConfig.estimateLineItemURI}/records`,
+      loadUrl: `${this.summaryConfig.estimateLineItemURI}/records/summary/${estimateId}`,
+      updateUrl: `${this.summaryConfig.estimateLineItemURI}/records/summary`,
       errorHandler: (error) => this.onErrorHandler(error)
     };
     
@@ -41,7 +41,7 @@ export class EstimateLineItemSummaryService {
 
   getMissingLaborAndNetPriceItemsCount(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
-      this.summaryConfig.estimateLineItemURI + '/summary/notifications?estimateID=' + estimateId,
+      this.summaryConfig.estimateLineItemURI + '/records/summary/notifications?estimateID=' + estimateId,
       { headers: { 'No-Toast-On-Error': 'true' } }
     );
   }
