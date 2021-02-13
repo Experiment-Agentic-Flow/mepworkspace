@@ -93,7 +93,7 @@ describe('SummaryEffects', () => {
       },
     };
     const estimateLineItemSummaryService: EstimateLineItemSummaryService = <any>{
-      getMissingLaborAndNetPriceItemsCount() {
+      getNotifications() {
         return of();
       }
     };
@@ -425,23 +425,6 @@ describe('SummaryEffects', () => {
   });
 
   describe('loadSummaryNotifications$', () => {
-    it('should call getMissingLaborAndNetPriceItemsCount with the estimate id', () => {
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
-
-      const estLineItemSummaryService: EstimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      const estLineItemSummaryServiceSpy = spyOn(estLineItemSummaryService, 'getMissingLaborAndNetPriceItemsCount');
-
-      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
-      subject.loadSummaryNotifications$.subscribe();
-
-      // Act
-      actions$.next(new LoadSummaryNotification());
-
-      // Assert
-      expect(estLineItemSummaryServiceSpy).toHaveBeenCalledWith('estimate-id');
-    });
-
     it('should dispatch a SummaryNotificationLoaded action when summary notifications was successfully retrieved', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
@@ -456,9 +439,9 @@ describe('SummaryEffects', () => {
         missingLaborCount: 0,
         missingNetPriceCount: 0
       };
-      const estLineItemSummaryService: EstimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
-      spyOn(estLineItemSummaryService, 'getMissingLaborAndNetPriceItemsCount').and.returnValue(of(summaryNotification));
+      spyOn(estLineItemSummaryService, 'getNotifications').and.returnValue(of(summaryNotification));
 
       const subject: SummaryEffects = TestBed.inject(SummaryEffects);
 
