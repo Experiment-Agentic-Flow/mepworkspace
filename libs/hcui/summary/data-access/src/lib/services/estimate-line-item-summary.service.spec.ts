@@ -55,11 +55,11 @@ describe('Estimate Line Item Summary Service', () => {
 
     spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
 
-    const result = estimateLineItemSummaryService.getDataSource(null, 'test');
+    const result = estimateLineItemSummaryService.getDataSourceConfiguration(null, 'test');
 
-    expect(result).toBeDefined();
-    expect(result.key()).toEqual('id');
-    result.load().done((result) => expect(result[0].id).toEqual(123));
+    expect(result.dataSource).toBeDefined();
+    expect(result.dataSource.key()).toEqual('id');
+    result.dataSource.load().done((result) => expect(result[0].id).toEqual(123));
   });
 
   it('should add estimate id filter in datasource for the estimate line item summary', () => {
@@ -67,16 +67,16 @@ describe('Estimate Line Item Summary Service', () => {
 
     spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
 
-    const result = estimateLineItemSummaryService.getDataSource('1', 'test');
+    const result = estimateLineItemSummaryService.getDataSourceConfiguration('1', 'test');
 
     expect(result).toBeDefined();
-    expect(result.filter()).toEqual([['estimateId', '=', '1']]);
+    expect(result.dataSource.filter()).toEqual([['estimateId', '=', '1']]);
   });
 
   describe('getMissingLaborAndNetPriceItemsCount', () => {
     it('should call httpClient get with correct URL.', () => {
       const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemSummaryURI = 'http://estimate-line-item/summary.service';
+      config.estimateLineItemURI = 'http://estimate-line-item/summary.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -85,7 +85,7 @@ describe('Estimate Line Item Summary Service', () => {
 
       subject.getMissingLaborAndNetPriceItemsCount(estimateId).subscribe();
 
-      const expectedUrl = config.estimateLineItemSummaryURI + '/notifications?estimateID=' + estimateId;
+      const expectedUrl = config.estimateLineItemURI + '/notifications?estimateID=' + estimateId;
       const request = httpTestingController.expectOne(expectedUrl);
 
       expect(request.request.method).toEqual('GET');
@@ -94,7 +94,7 @@ describe('Estimate Line Item Summary Service', () => {
 
     it('should return an observable that emits the result.', () => {
       const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemSummaryURI = 'http://estimate-line-item/summary.service';
+      config.estimateLineItemURI = 'http://estimate-line-item/summary.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -104,7 +104,7 @@ describe('Estimate Line Item Summary Service', () => {
 
       subject.getMissingLaborAndNetPriceItemsCount(estimateId).subscribe((summary) => (data = summary));
 
-      const expectedUrl = config.estimateLineItemSummaryURI + '/notifications?estimateID=' + estimateId;
+      const expectedUrl = config.estimateLineItemURI + '/notifications?estimateID=' + estimateId;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');

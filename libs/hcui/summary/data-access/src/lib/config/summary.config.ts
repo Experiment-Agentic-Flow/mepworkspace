@@ -6,5 +6,4 @@ export class SummaryDataAccessConfig {
   summaryV2_URI: string;
   pricingUpdateURI: string;
   estimateLineItemURI: string;
-  estimateLineItemSummaryURI: string;
 }
