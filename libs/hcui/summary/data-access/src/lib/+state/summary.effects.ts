@@ -141,7 +141,7 @@ export class SummaryEffects {
       return this.estimatesFacade.selectedEstimates$.pipe(
         take(1),
         switchMap((estimate) => {
-          return this.lineItemSummaryService.getMissingLaborAndNetPriceItemsCount(estimate.id);
+          return this.lineItemSummaryService.getNotifications(estimate.id);
         }),
         map((data) => new SummaryNotificationLoaded(data))
       );
