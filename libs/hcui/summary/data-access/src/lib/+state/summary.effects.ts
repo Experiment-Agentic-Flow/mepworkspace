@@ -15,6 +15,9 @@ import {
   RequestVendorQuoteSent,
   RequestVendorQuote,
   RequestVendorQuoteError,
+  SummaryNotificationLoaded,
+  SummaryNotificationError,
+  LoadSummaryNotification,
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, take, mergeMap, concatMap, switchMap } from 'rxjs/operators';
@@ -27,6 +30,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 
 @Injectable()
 export class SummaryEffects {
@@ -38,7 +42,8 @@ export class SummaryEffects {
     private translocoService: TranslocoService,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
-    private mepAuthenticateFacade: MepAuthenticateFacade
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private lineItemSummaryService: EstimateLineItemSummaryService
   ) {}
 
   @Effect()
@@ -126,6 +131,23 @@ export class SummaryEffects {
     undoAction: (action: RequestVendorQuote, error) => {
       this.toastService.error(this.translocoService.translate('summary.unableRequestVendorQuote'));
       return of(new RequestVendorQuoteError(error));
+    },
+  });
+
+  
+  @Effect()
+  loadSummaryNotifications$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummaryNotification, {
+    run: (action: LoadSummaryNotification, state: any) => {
+      return this.estimatesFacade.selectedEstimates$.pipe(
+        take(1),
+        switchMap((estimate) => {
+          return this.lineItemSummaryService.getMissingLaborAndNetPriceItemsCount(estimate.id);
+        }),
+        map((data) => new SummaryNotificationLoaded(data))
+      );
+    },
+    onError: (action: LoadSummaryNotification, error) => {
+      return new SummaryNotificationError(error);
     },
   });
 

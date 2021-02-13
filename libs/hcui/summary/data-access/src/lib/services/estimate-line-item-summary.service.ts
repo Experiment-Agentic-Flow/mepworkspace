@@ -1,15 +1,23 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
+import { Observable } from 'rxjs';
 import { SummaryDataAccessConfig } from '../config/summary.config';
+import { SummaryNotification } from '../models/summary-notification-model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateLineItemSummaryService {
-  constructor(private summaryConfig: SummaryDataAccessConfig, private logsFacade: LogsFacade) {}
+
+  constructor(
+    private httpClient: HttpClient,
+    private summaryConfig: SummaryDataAccessConfig,
+    private logsFacade: LogsFacade
+  ) {}
 
   getDataSourceConfiguration(estimateId: string, accessToken: string): { store: CustomStore, dataSource: DataSource } {
     let options: Options = {
@@ -29,6 +37,13 @@ export class EstimateLineItemSummaryService {
     });
 
     return { store, dataSource };
+  }
+
+  getMissingLaborAndNetPriceItemsCount(estimateId: string): Observable<SummaryNotification> {
+    return this.httpClient.get<SummaryNotification>(
+      this.summaryConfig.estimateLineItemURI + '/summary/notifications?estimateID=' + estimateId,
+      { headers: { 'No-Toast-On-Error': 'true' } }
+    );
   }
 
   private onBeforeSend(method: any, options: any, accessToken: string): any {

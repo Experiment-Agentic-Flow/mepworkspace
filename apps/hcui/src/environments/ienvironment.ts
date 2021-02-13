@@ -30,6 +30,7 @@ export interface IEnvironment {
     readonly drawingScalesURI: string,
     readonly drawingsURI: string,
     readonly estimateLineItemURI: string,
+    readonly estimateLineItemSummaryURI: string,
     readonly estimateURI: string,
     readonly featureFlagURI: string,
     readonly ipServiceURI: string,
