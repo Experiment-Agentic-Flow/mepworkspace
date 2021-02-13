@@ -37,6 +37,7 @@ export const environment: IEnvironment = {
   drawingScalesURI: "https://stg-services.trimbleplatform.ninja/canvasutilities",
   drawingsURI: "https://stg-services.trimbleplatform.ninja/drawings",
   estimateLineItemURI: "https://stg-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem",
+  estimateLineItemSummaryURI: "https://stg-services.trimbleplatform.ninja/estimatelineitem/summary", 
   estimateURI: "https://stg-services.trimbleplatform.ninja/estimates/estimate",
   featureFlagURI: "https://stg-services.trimbleplatform.ninja/featureflags",
   ipServiceURI: "https://api.ipify.org?format=json",

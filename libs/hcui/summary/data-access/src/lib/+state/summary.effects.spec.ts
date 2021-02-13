@@ -18,6 +18,8 @@ import {
   RequestVendorQuote,
   RequestVendorQuoteSent,
   RequestVendorQuoteError,
+  LoadSummaryNotification,
+  SummaryNotificationLoaded,
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
@@ -31,6 +33,8 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
+import { SummaryNotification } from '../models/summary-notification-model';
 
 describe('SummaryEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -88,7 +92,11 @@ describe('SummaryEffects', () => {
         return of();
       },
     };
-
+    const estimateLineItemSummaryService: EstimateLineItemSummaryService = <any>{
+      getMissingLaborAndNetPriceItemsCount() {
+        return of();
+      }
+    };
     const mepAuthenticateFacadeStub = {
       isAuthenticated$: of(true),
     };
@@ -128,6 +136,7 @@ describe('SummaryEffects', () => {
         { provide: LogsFacade, useValue: { saveLog: () => {} } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryService }
       ],
     });
   });
@@ -412,6 +421,55 @@ describe('SummaryEffects', () => {
       spyOn(summaryService, 'postVendorQuote').and.returnValue(cold('#', {}, 'error!'));
 
       expect(subject.vendorQuoteRequest$).toBeObservable(hot('a', { a: new RequestVendorQuoteError('error!') }));
+    });
+  });
+
+  describe('loadSummaryNotifications$', () => {
+    it('should call getMissingLaborAndNetPriceItemsCount with the estimate id', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+
+      const estLineItemSummaryService: EstimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      const estLineItemSummaryServiceSpy = spyOn(estLineItemSummaryService, 'getMissingLaborAndNetPriceItemsCount');
+
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
+      subject.loadSummaryNotifications$.subscribe();
+
+      // Act
+      actions$.next(new LoadSummaryNotification());
+
+      // Assert
+      expect(estLineItemSummaryServiceSpy).toHaveBeenCalledWith('estimate-id');
+    });
+
+    it('should dispatch a SummaryNotificationLoaded action when summary notifications was successfully retrieved', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of([]);
+
+      const pricedItem: PricedItem = <any>{
+        id: 'id',
+      };
+
+      const summaryNotification: SummaryNotification = {
+        missingLaborCount: 0,
+        missingNetPriceCount: 0
+      };
+      const estLineItemSummaryService: EstimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+
+      spyOn(estLineItemSummaryService, 'getMissingLaborAndNetPriceItemsCount').and.returnValue(of(summaryNotification));
+
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.loadSummaryNotifications$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new LoadSummaryNotification());
+
+      // Assert
+      expect(emits).toEqual([new SummaryNotificationLoaded(<any>summaryNotification)]);
     });
   });
 });
