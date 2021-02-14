@@ -50,6 +50,55 @@ describe('Estimate Line Item Summary Service', () => {
     expect(subject).toBeTruthy();
   });
 
+  describe('getDataSourceConfiguration', () => {
+    it('should setup datasource for the estimate line item summary', () => {
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+  
+      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+  
+      const result = estimateLineItemSummaryService.getDataSourceConfiguration(null, 'test');
+  
+      expect(result.dataSource.key()).toEqual('id');
+      result.dataSource.load().done((result) => expect(result[0].id).toEqual(123));
+    });
+
+    it('should be configured to load summary view of estimate line items for the specified estimate', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.estimateLineItemURI = 'http://estimate-line-item';
+
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      
+      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+  
+      estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
+  
+      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual('http://estimate-line-item/records/summary/1');
+    });
+
+    it('should be configured to update the summary estimate line items', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.estimateLineItemURI = 'http://estimate-line-item';
+
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      
+      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+  
+      estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
+  
+      expect(createStoreSpy.calls.first().args[0].updateUrl).toEqual('http://estimate-line-item/records');
+    });
+  
+    it('should add estimate id filter in datasource for the estimate line item summary', () => {
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+  
+      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+  
+      const result = estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
+  
+      expect(result.dataSource.filter()).toEqual([['estimateId', '=', '1']]);
+    });
+  });
+
   it('should setup datasource for the estimate line item summary', () => {
     const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
@@ -71,7 +120,7 @@ describe('Estimate Line Item Summary Service', () => {
     expect(result.dataSource.filter()).toEqual([['estimateId', '=', '1']]);
   });
 
-  describe('getMissingLaborAndNetPriceItemsCount', () => {
+  describe('getNotifications', () => {
     it('should succesfully retrieve notifications from the EstimateLineItem API.', () => {
       const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
       config.estimateLineItemURI = 'http://estimate-line-item/summary.service';
