@@ -75,6 +75,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
       this.renderer.addClass(this.$clearButton, 'hide-button');
     }
   }
+
   setupButtonPosition() {
     let clearButtonPosition = this.$clearButton.getBoundingClientRect().height;
     if (clearButtonPosition === 0) {
@@ -100,6 +101,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
 
     this.renderer.setAttribute(this.$clearButton, 'style', `top: ${fromTop}px`);
   }
+
   ngOnDestroy() {
     this.isAlive = false;
   }
