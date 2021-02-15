@@ -6,7 +6,7 @@ import { Table } from '../models/table.model';
 import 'rxjs/add/observable/of';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class DistributionTableService {
   baseUrl = 'http://localhost:49791/api/';
@@ -19,7 +19,7 @@ export class DistributionTableService {
     distributionDimensionsList: [
       { diameter: 10, maxHangersDistance: 6 },
       { diameter: 88, maxHangersDistance: 45 },
-    ],
+    ]
   };
    tables: [
     {
@@ -28,7 +28,7 @@ export class DistributionTableService {
       distributionDimensionsList: [
         { diameter: 1, maxHangersDistance: 63 },
         { diameter: 123, maxHangersDistance: 29 },
-      ],
+      ]
     },
     {
       id: '5fca0b620737f008b936afb4',
@@ -38,7 +38,7 @@ export class DistributionTableService {
         { diameter: 19, maxHangersDistance: 2 },
         { diameter: 33, maxHangersDistance: 73 },
         { diameter: 55, maxHangersDistance:64 },
-      ],
+      ]
     },
     {
       id: '5fca0b620737f008b936afb5',
@@ -47,14 +47,14 @@ export class DistributionTableService {
         { diameter: 2, maxHangersDistance: 82 },
         { diameter: 3, maxHangersDistance: 2 },
         { diameter: 77, maxHangersDistance: 24 }
-      ],
+      ]
     },
     {
       id: '5fca0b620737f008b936afb6',
       presetName: 'fourth',
       distributionDimensionsList: [
         { diameter: 10, maxHangersDistance: 50 },
-      ],
+      ]
     },
     {
       id: '5fca0b620737f008b936afb8',
@@ -65,7 +65,7 @@ export class DistributionTableService {
         { diameter: 2, maxHangersDistance: 82 },
         { diameter: 3, maxHangersDistance: 2 },
         { diameter: 77, maxHangersDistance: 24 }
-      ],
+      ]
     },
   ];
 
