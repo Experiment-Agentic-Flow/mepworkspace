@@ -4,18 +4,18 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
 
 @Component({
-  template: `<input id='inputId' type="text" clearButton />`,
+  template: `<input id="inputId" type="text" clearButton />`,
 })
 class TestClearButtonComponent {}
 
-fdescribe('ClearButtonDirective', () => {
+describe('ClearButtonDirective', () => {
   let component: TestClearButtonComponent;
   let fixture: ComponentFixture<TestClearButtonComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [FormsModule, ReactiveFormsModule],
-      declarations: [TestClearButtonComponent, ClearButtonDirective]
+      declarations: [TestClearButtonComponent, ClearButtonDirective],
     }).compileComponents();
   }));
 
@@ -37,41 +37,60 @@ fdescribe('ClearButtonDirective', () => {
     const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
     const hostField = fixture.debugElement.nativeElement.querySelector('#inputId');
 
-    hostField.value= "testValue";
-    const event = new Event('input', {bubbles: true});
+    hostField.value = 'testValue';
+    const event = new Event('input', { bubbles: true });
     hostField.dispatchEvent(event);
-    
+
     fixture.detectChanges();
 
     expect(clearButton.classList).not.toContain('hide-button');
   });
 
-  //test cases
-  it('should not display clear button when input value is empty', () => {
+  [{ inputValue: '' }, { inputValue: ' ' }, { inputValue: null }].forEach((testCase) => {
+    it(`should not display clear button when input value is '${testCase.inputValue}'`, () => {
+      const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+      const hostField = fixture.debugElement.nativeElement.querySelector('#inputId');
+      hostField.value = testCase.inputValue;
+
+      const event = new Event('input', { bubbles: true });
+      hostField.dispatchEvent(event);
+
+      fixture.detectChanges();
+
+      expect(clearButton.classList).toContain('hide-button');
+    });
+  });
+
+  it('should clear input value and hide clear button when click on clearButton', () => {
     const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
     const hostField = fixture.debugElement.nativeElement.querySelector('#inputId');
-    hostField.value= "";
+    hostField.value= "testValue";
 
     const event = new Event('input', {bubbles: true});
     hostField.dispatchEvent(event);
 
+    clearButton.click();
+
     fixture.detectChanges();
 
+    expect(hostField.value).toEqual('');
     expect(clearButton.classList).toContain('hide-button');
   });
 
-  // it('should hide clear button when click on clearButton', () => {
-  //   const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
-  //   const hostField = fixture.debugElement.nativeElement.querySelector('#inputId');
-  //   hostField.value= "testValue";
+  it('should clear input value and hide clear button escape is pressed', () => {
+    const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+    const hostField = fixture.debugElement.nativeElement.querySelector('#inputId');
+    hostField.value= "testValue";
 
-  //   const event = new Event('input', {bubbles: true});
-  //   hostField.dispatchEvent(event);
+    const event = new Event('input', {bubbles: true});
+    hostField.dispatchEvent(event);
 
-  //   clearButton.click();
-    
-  //   fixture.detectChanges();
+    const keyboardEvent = new KeyboardEvent('keydown', {key:"escape"});
+    hostField.dispatchEvent(keyboardEvent);
 
-  //   expect(clearButton.classList).toContain('hide-button');
-  // });
+    fixture.detectChanges();
+
+    expect(hostField.value).toEqual('');
+    expect(clearButton.classList).toContain('hide-button');
+  });
 });
