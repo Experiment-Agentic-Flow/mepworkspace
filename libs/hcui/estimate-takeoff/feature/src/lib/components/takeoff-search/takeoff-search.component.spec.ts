@@ -39,23 +39,28 @@ describe('TakeoffSearchComponent', () => {
     wbsMetadata: null,
   };
 
-    const contentSearchServiceStub = {
-      options: {
-        persistSearchState: false,
-        actions: {
-          addSearchItem: {},
-        }
+  const contentSearchServiceStub = {
+    events: {
+      get searchItemAdded$() {
+        return EMPTY;
       },
-      addSearchProviders() { },
-      addSearchProvider() { }
-    };
-    const translocoServceStub = {
-      translateObject() { },
-      config: {
-        reRenderOnLangChange: false
-      },
-      langChanges$: of()
-    };
+    },
+    options: {
+      persistSearchState: false,
+      actions: {
+        addSearchItem: {},
+      }
+    },
+    addSearchProviders() { },
+    addSearchProvider() { }
+  };
+  const translocoServceStub = {
+    translateObject() { },
+    config: {
+      reRenderOnLangChange: false
+    },
+    langChanges$: of()
+  };
 
   const estimateTakeoffStateServiceStub = <any>{
     get contentViewType$() {
@@ -72,12 +77,12 @@ describe('TakeoffSearchComponent', () => {
   const estimateTakeoffFacadeStub = <any>{
     isAddTakeoffItemSliderOpened$: of(),
     getSelectedEstimateLineItem$: of(estimateLineItem),
-    toggleAddTakeoffItemSlider() {},
-    resetSelectedEstimateLineItem() {},
+    toggleAddTakeoffItemSlider() { },
+    resetSelectedEstimateLineItem() { },
   };
 
   const estimateLineItemServiceStub = <any>{
-    createEstimateLineItemFromCatalog() {},
+    createEstimateLineItemFromCatalog() { },
   };
 
   beforeEach(() => {
@@ -117,7 +122,7 @@ describe('TakeoffSearchComponent', () => {
     );
 
     const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-    const addSearchProviderSpy = spyOn(contentSearchService, 'addSearchProvider').and.callFake(() => {});
+    const addSearchProviderSpy = spyOn(contentSearchService, 'addSearchProvider').and.callFake(() => { });
 
     fixture = TestBed.createComponent(TakeoffSearchComponent);
     component = fixture.componentInstance;
@@ -135,7 +140,7 @@ describe('TakeoffSearchComponent', () => {
     spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
 
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
+    const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => { });
 
     const estimateTakeoffStateService = TestBed.inject(StateService);
     spyOnProperty(estimateTakeoffStateService, 'contentViewType$').and.returnValue(cold('a|', { a: 'UK' }));
@@ -156,7 +161,7 @@ describe('TakeoffSearchComponent', () => {
 
   it('should close the slider when the form is submitted', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
+    const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => { });
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -171,8 +176,8 @@ describe('TakeoffSearchComponent', () => {
 
   it('should close the slider when the form is canceled', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
-    const resetSpy = spyOn(estimateTakeoffFacade, 'resetSelectedEstimateLineItem').and.callFake(() => {});
+    const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => { });
+    const resetSpy = spyOn(estimateTakeoffFacade, 'resetSelectedEstimateLineItem').and.callFake(() => { });
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -193,7 +198,7 @@ describe('TakeoffSearchComponent', () => {
     spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => {});
+    const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
@@ -212,7 +217,7 @@ describe('TakeoffSearchComponent', () => {
     spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => {});
+    const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
 
     const facade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     facade.getSelectedEstimateLineItem$ = of(undefined);
@@ -236,7 +241,6 @@ describe('TakeoffSearchComponent', () => {
 
     expect(component.alive).toEqual(false);
   });
-
 
   it('should add selected button text for takeoff in content search', () => {
     const translocoService = TestBed.inject(TranslocoService)
