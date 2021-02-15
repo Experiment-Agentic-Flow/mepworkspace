@@ -26,7 +26,6 @@ export class CloseoutService {
   }
 
   getTotalLabor(estimateId): Observable<AllLaborPayloadModel> {
-    debugger;
     return this.httpClient.get<AllLaborPayloadModel>(this.config.closeoutURI + '/labor/completelabor/' + estimateId);
   }
 

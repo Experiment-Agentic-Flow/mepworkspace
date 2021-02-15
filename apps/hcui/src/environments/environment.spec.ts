@@ -70,7 +70,7 @@ describe('environment', () => {
   });
 
   it('should get estimateLineItemURI', () => {
-    const expectedUri = 'https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem';
+    const expectedUri = 'https://dev-services.trimbleplatform.ninja/estimatelineitem';
     expect(environment.estimateLineItemURI).toEqual(expectedUri);
   });
 

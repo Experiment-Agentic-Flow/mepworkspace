@@ -1,4 +1,3 @@
-import { id } from './../../../../../libs/teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
 import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Injectable } from '@angular/core';
@@ -231,9 +230,8 @@ export class OrchestrationEffects {
     ofType(CloseoutActionTypes.LoadTotalLabor),
     withLatestFrom(this.estimatesFacade.selectedEstimates$),
     map(([action, selectedEstimate]) => {
-      debugger;
       if (selectedEstimate.version === 2) {
-        return new LoadTotalLaborV2(selectedEstimate.id)
+        return new LoadTotalLaborV2(selectedEstimate.id);
       }
 
       return new LoadTotalLaborV1(selectedEstimate.id);
