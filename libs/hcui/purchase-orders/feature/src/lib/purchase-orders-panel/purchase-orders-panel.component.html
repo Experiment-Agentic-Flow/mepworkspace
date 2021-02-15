@@ -7,7 +7,8 @@
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
-  (close)="this.closePanel()">
+  (close)="this.closePanel()"
+>
   <ng-template #headerTitleTemplate *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
     <h2 class="title">{{ t('panelTitle') }}</h2>
   </ng-template>
@@ -61,12 +62,19 @@
       </form>
     </div>
     <div class="panel-footer">
-      <button class="t-button secondary-color --small" id="cancelCreateNewPurchaseOrder" (click)="closePanel()">
-        {{ t('cancelButton') }}
-      </button>
-      <button class="t-button --small" id="createNewPurchaseOrder" (click)="closePanel()">
-        {{ t('createButton') }}
-      </button>
+      <div class="panel-footer-left">
+        <button type="button" class="theme-button-delete">
+          <i class="ticons ticons-delete"></i>{{ t('deleteButton') }}
+        </button>
+      </div>
+      <div class="panel-footer-right">
+        <button class="theme-button-secondary" id="cancelCreateNewPurchaseOrder" (click)="closePanel()">
+          {{ t('cancelButton') }}
+        </button>
+        <button class="theme-button-primary" id="createNewPurchaseOrderPanel" (click)="closePanel()">
+          {{ t('createButton') }}
+        </button>
+      </div>
     </div>
   </ng-template>
 </mep-slider-panel>
