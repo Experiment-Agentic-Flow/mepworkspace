@@ -559,7 +559,9 @@
     "auditTrail": "Liste d'articles"
   },
   "graphicalTakeoff":{
+    "addTakeoffButton": "Ajouter",
     "loading": "Chargement",
+    "filterList": "Filtrer la liste",
     "footer": {
       "scale": "Échelle"
     },
@@ -570,11 +572,13 @@
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
   },
   "estimateTakeoff": {
+    "addTakeoffButton": "Ajouter",
     "deleteItemAuditTrailButton": "Supprimer",
     "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
     "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
     "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
     "laborGreater": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
+    "quantityMessage": "La quantité doit être un nombre compris entre 0,00 et 99999,00",
     "grid": {
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
@@ -630,7 +634,7 @@
     }
   },
   "takeoff": {
-    "takeoffItem": "Ajouter l'article",
+    "addTakeoffButton": "Ajouter",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer la liste de dessins",
     "addTakeoffText": "Cliquez sur le dessin pour enlever des articles\n ou tapez une quantité dans le tableau.",
