@@ -4,16 +4,10 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ReactiveFormsModule } from '@angular/forms';
 
 import { PurchaseOrdersPanelComponent } from './purchase-orders-panel.component';
-import { PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 
 describe('PurchaseOrdersPanelComponent', () => {
   let component: PurchaseOrdersPanelComponent;
   let fixture: ComponentFixture<PurchaseOrdersPanelComponent>;
-  let purchaseOrderssFacadeStub: PurchaseOrdersFacade;
-
-  purchaseOrderssFacadeStub = <any>{
-    savePurchaseOrder(purchaseOrder) {},
-  };
 
   @Component({ selector: 'mep-slider-panel', template: '' })
   class SliderPanelStub {
@@ -34,7 +28,6 @@ describe('PurchaseOrdersPanelComponent', () => {
       imports: [TranslocoTestingModule, ReactiveFormsModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: PurchaseOrdersFacade, useFactory: () => purchaseOrderssFacadeStub },
       ],
     }).compileComponents();
   });
@@ -67,16 +60,16 @@ describe('PurchaseOrdersPanelComponent', () => {
   });
 
   describe('onSubmit', () => {
-    it('should call savePurchaseOrder when the form is valid', () => {
-      spyOn(purchaseOrderssFacadeStub, 'savePurchaseOrder');
+    it('should emit savePurchaseOrder event when Create button is pressed ', () => {
+      spyOn(component.savePurchaseOrder, 'emit').and.callThrough();
       const status = { type: 'confirmed', name: 'Confirmed' };
       component.currentStatus = status;
       fixture.detectChanges();
 
       component.onSubmit();
 
-      expect(component.purchaseOrderForm.valid).toEqual(true);
-      expect(purchaseOrderssFacadeStub.savePurchaseOrder).toHaveBeenCalledTimes(1);
+      expect(component.savePurchaseOrder.emit).toHaveBeenCalledTimes(1);
+
     });
 
 

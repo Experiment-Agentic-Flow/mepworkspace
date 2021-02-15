@@ -49,4 +49,8 @@ export class PurchaseOrdersComponent implements OnInit {
   closePurchaseOrdersPanel() {
     this.isPurchaseOrdersPanelOpen = false;
   }
+
+  onSavePurchaseOrder(purchaseOrder:PurchaseOrder){
+    this.purchaseOrdersFacade.savePurchaseOrder(purchaseOrder);
+  }
 }

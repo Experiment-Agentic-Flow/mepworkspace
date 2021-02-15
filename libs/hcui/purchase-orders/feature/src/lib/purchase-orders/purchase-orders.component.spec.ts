@@ -39,9 +39,9 @@ describe('PurchaseOrdersComponent', () => {
     },
     get busySpinnerStatus$() {
       return of();
-    }
+    },
+    savePurchaseOrder(purchaseOrder) {},
   };
-
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -66,7 +66,7 @@ describe('PurchaseOrdersComponent', () => {
 
   it('should translate the status of the purchase order', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-    const spyTranslocoService = spyOn(translocoService, 'translateObject')
+    const spyTranslocoService = spyOn(translocoService, 'translateObject');
     fixture = TestBed.createComponent(PurchaseOrdersComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -88,15 +88,18 @@ describe('PurchaseOrdersComponent', () => {
     expect(component.isPurchaseOrdersPanelOpen).toBeFalsy();
   });
 
-  it('should load all purchase orders', waitForAsync (() => {
-    fixture.whenStable().then(() => {
-      let emits: PurchaseOrder[];
-      component.purchaseOrders$.subscribe((data) => {
-        emits = data;
+  it(
+    'should load all purchase orders',
+    waitForAsync(() => {
+      fixture.whenStable().then(() => {
+        let emits: PurchaseOrder[];
+        component.purchaseOrders$.subscribe((data) => {
+          emits = data;
+        });
+        expect(emits).toEqual(purchaseOrders);
       });
-      expect(emits).toEqual(purchaseOrders);
-    });
-  }));
+    })
+  );
 
   it('should format date', () => {
     const expectedDate = '09/24/2020';
@@ -112,7 +115,7 @@ describe('PurchaseOrdersComponent', () => {
     const expectedDate = '24.09.2020';
     const date = new Date(2020, 8, 24);
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-    const spyTranslocoService = spyOn(translocoService, 'getActiveLang').and.returnValue('de-CH')
+    const spyTranslocoService = spyOn(translocoService, 'getActiveLang').and.returnValue('de-CH');
     fixture = TestBed.createComponent(PurchaseOrdersComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -155,5 +158,23 @@ describe('PurchaseOrdersComponent', () => {
     fixture.detectChanges();
 
     expect(component.isBusy$).toBeTruthy();
+  });
+
+  it('should save the purchase order onSavePurchaseOrder', () => {
+    const purchaseOrder: PurchaseOrder = {
+      id: '111',
+      poNumber: '1234',
+      status: 'draft',
+      supplier: 'Supplier 1',
+      description: 'Description of the Purchase Order 1',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+    };
+    const spy = spyOn(purchaseOrdersFacadeStub, 'savePurchaseOrder');
+
+    component.onSavePurchaseOrder(purchaseOrder);
+
+    expect(spy).toHaveBeenCalledWith(purchaseOrder);
   });
 });
