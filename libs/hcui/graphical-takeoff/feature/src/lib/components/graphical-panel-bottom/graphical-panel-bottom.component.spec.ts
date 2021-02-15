@@ -107,7 +107,7 @@ describe('GraphicalPanelBottomComponent', () => {
   it('should add selected button text for takeoff in content search', () => {
     const translocoService = TestBed.inject(TranslocoService) as TranslocoService;
     translocoService.translateObject = () => <any>'add-takeoff-button';
-
+ 
     const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
     contentSearchService.options.actions.addSearchItem = { text: '' };
 
