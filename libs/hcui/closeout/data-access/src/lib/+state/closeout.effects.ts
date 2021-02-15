@@ -1,3 +1,4 @@
+import { switchMap } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
@@ -14,6 +15,7 @@ import {
   CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded, LoadTotalLaborV1, LoadTotalLaborV2
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
+import { CloseoutBasedLineItemService } from '../services/closeout-based-line-item.service';
 import { map, concatMap } from 'rxjs/operators';
 import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -23,7 +25,9 @@ import { CloseoutFacade } from './closeout.facade';
 export class CloseoutEffects {
   constructor(private closeoutFacade: CloseoutFacade,
     private dataPersistence: DataPersistence<CloseoutPartialState>,
-    private closeoutService: CloseoutService) { }
+    private closeoutService: CloseoutService,
+    private closeoutBasedLineItemService: CloseoutBasedLineItemService,
+  ) { }
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
   @Effect()
   loadLabor$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadLabor, {
@@ -62,10 +66,16 @@ export class CloseoutEffects {
   loadTotalLaborV2$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadTotalLaborV2, {
     run: (action: LoadTotalLaborV2) => {
       return this.closeoutService.getTotalLabor(action.estimateId).pipe(
-        map(data => {
-          return new TotalLaborLoaded(data);
+        switchMap(dataV1 => {
+          return this.closeoutBasedLineItemService.getTotalLabor(action.estimateId).pipe(
+            map(dataV2 => {
+              const data = dataV1;
+              data.labor = { ...dataV1.labor, ...dataV2 };
+              return new TotalLaborLoaded(data);
+            })
+          )
         })
-      )
+      );
     },
     onError: (action: LoadTotalLaborV2, error) => {
       console.error('Error', error);
