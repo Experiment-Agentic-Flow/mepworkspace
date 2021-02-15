@@ -616,6 +616,8 @@
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",
+      "takeoffAssembly": "Bibliothèque d'assemblages",
+      "assemblyDescription": "Description de l'assemblage",
       "commit": "Valider",
       "cancel": "Annuler",
       "itemDescription": "Description de l'article",

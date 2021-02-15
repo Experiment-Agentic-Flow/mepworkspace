@@ -616,6 +616,8 @@
     },
     "addItem": {
       "takeoffItem": "Artikel hinzufügen",
+      "takeoffAssembly": " Start-Baugruppe",
+      "assemblyDescription": "Beschreibung der Baugruppe",
       "commit": "Übernehmen",
       "cancel": "Abbrechen",
       "itemDescription": "Artikel Bezeichnung",
