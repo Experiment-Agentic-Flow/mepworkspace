@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { async, ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 import { FormsModule} from '@angular/forms';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -22,7 +22,7 @@ describe('DrawingTabComponent', () => {
   let component: DrawingTabComponent;
   let fixture: ComponentFixture<DrawingTabComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
 
     TestBed.configureTestingModule({
       imports:[ TranslocoTestingModule, NgSelectModule, DevextremeTestDoublesModule, FormsModule ],
@@ -83,43 +83,60 @@ describe('DrawingTabComponent', () => {
     expect(component.getScaleStringById('fake scale')).toEqual("No Scale");
   });
 
-  it('onSelectedDrawingChanged should emit the selectedDrawing when SelectedDrawingChanged is called', () => {
-    const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
-    component.onSelectedDrawingChanged({
-        id: "selected drawing",
-        name: "first drawing"
-      });
+  describe('onSelectedDrawingChanged()', ()=>{
+    it('should emit the selectedDrawing if it is in the filtered list of drawings', () => {
+      component.drawings = [ { id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' } ];
 
-    expect(selectedDrawingChangedSpy).toHaveBeenCalledWith({
-      id: "selected drawing",
-      name: "first drawing"
+      const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
+      const expected = { id: "id2", name: "abc" };
+      component.onSelectedDrawingChanged(expected);
+  
+      expect(selectedDrawingChangedSpy).toHaveBeenCalledWith(expected);
     });
 
+    it('should NOT emit the selectedDrawing if it is not in the filtered list of drawings', () => {
+      component.drawings = [ { id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' } ];
+
+      const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
+      const expected = { id: "notadrawing", name: "not a drawing" };
+      component.onSelectedDrawingChanged(expected);
+  
+      expect(selectedDrawingChangedSpy).not.toHaveBeenCalled();
+    });
   });
 
-  it('onUploadModal opens the modal and keeps the dropdown open', () => {
-    component.popupUploadDrawingVisible = false;
-    component.isOpen = undefined;
-    component.onOpenUploadModal();
-    fixture.detectChanges();
-    expect(component.popupUploadDrawingVisible).toBe(true);
-    expect(component.isOpen).toBe(true);
-  })
+  describe('onCloseDrawingSelect()', ()=>{
+    it('should detect if the drawing upload modal is open and prevent being closed', () => {
+      const openSpy = spyOn(component.drawingsSelect, 'open');
+      component.isUploadDrawingModalVisible = true;
+  
+      component.onCloseDrawingSelect();
+  
+      expect(openSpy).toHaveBeenCalled();
+    });
 
-  it('onCloseUploadModal should allow the dropdown to be closed.', fakeAsync(() =>{
-    const drawingsDropDown: NgSelectComponent = component.drawingsDropDown;
-    const drawingsDropDownSpy = spyOn(drawingsDropDown, 'open').and.callThrough();
-    component.onCloseUploadModal();
-    flush();
-    fixture.detectChanges();
-    expect(drawingsDropDownSpy).toHaveBeenCalled();
-  }))
+    it('should detect if the drawing list is being filtered and clear the search text', () => {
+      const clearSpy = spyOn(component, 'clearDrawingSearch');
+      component.isUploadDrawingModalVisible = false;
+      component.drawingSearchText = "hamburger";
+  
+      component.onCloseDrawingSelect();
+  
+      expect(clearSpy).toHaveBeenCalled();
+    });
+  });
+
+  it('openUploadModal opens the modal', () => {
+    component.isUploadDrawingModalVisible = false;
+    component.openUploadModal();
+    expect(component.isUploadDrawingModalVisible).toBe(true);
+  })
 
   it('closeUploadModal should close the upload drawings modal', () => {
     const fakeEvent = {};
-    component.popupUploadDrawingVisible = true;
+    component.isUploadDrawingModalVisible = true;
     component.closeUploadModal(fakeEvent);
-    expect(component.popupUploadDrawingVisible).toEqual(false);
+    expect(component.isUploadDrawingModalVisible).toEqual(false);
   })
 
   it('onDeleteClicked should emit the drawing when clicked', () => {
@@ -151,50 +168,27 @@ describe('DrawingTabComponent', () => {
     expect(uploadSpy).toHaveBeenCalledWith(event);
   });
 
-  it('ngOnInit should re-order the drawings to put "No drawing" on top', () => {
-    component.drawings = [
-      {name: "test 0"},
-      {name: "test 1"},
-      {name: "test 2"},
-      {name: "No drawing"}
-    ];
+  it('handleDrawingSearch() should set and emit the search text', () => {
+    component.drawingSearchText = "";
+    const searchSpy = spyOn(component.drawingSearchChanged, 'emit');
+    const expected = "search123";
 
-    component.ngOnInit();
+    component.handleDrawingSearch(expected);
 
-    expect(component.drawings).toEqual([
-      {name: "No drawing"},
-      {name: "test 0"},
-      {name: "test 1"},
-      {name: "test 2"}
-    ]);
+    expect(component.drawingSearchText).toEqual(expected);
+    expect(searchSpy).toHaveBeenCalledWith(expected);
   });
 
-  it('ngOnInit should do nothing if there is only 1 drawing', () => {
-    component.drawings = [
-      {name: "No drawing"}
-    ];
+  it('clearDrawingSearch() should set and emit empty string as the search text', () => {
+    component.drawingSearchText = "search123";
+    const searchSpy = spyOn(component.drawingSearchChanged, 'emit');
+    const expected = "";
 
-    component.ngOnInit();
+    component.clearDrawingSearch();
 
-    expect(component.drawings).toEqual([
-      {name: "No drawing"}
-    ]);
+    expect(component.drawingSearchText).toEqual(expected);
+    expect(searchSpy).toHaveBeenCalledWith(expected);
   });
 
-  it('ngOnInit should do nothing if there are no drawings', () => {
-    component.drawings = [];
-
-    component.ngOnInit();
-
-    expect(component.drawings).toEqual([]);
-  });
-
-  it('ngOnInit should do nothing if drawings is null', () => {
-    component.drawings = null;
-
-    component.ngOnInit();
-
-    expect(component.drawings).toEqual(null);
-  });
   
 });
