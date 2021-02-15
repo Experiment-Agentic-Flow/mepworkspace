@@ -91,15 +91,17 @@ describe('PurchaseOrdersPanelComponent', () => {
       expect(component.closePurchaseOrdersPanel.emit).toHaveBeenCalledWith('close');
     });
 
-    it('should clear the form after onSubmit', () => {
-      const status = { type: 'confirmed', name: 'Confirmed' };
-      component.currentStatus = status;
-      const spy = spyOn(component, 'initForm').and.callThrough();
+    it('should clear the form onOpenPanel', () => {
+      const statuses = [{ type: 'draft', name: 'Draft' }];
+      component.statuses = statuses;
       fixture.detectChanges();
 
-      component.onSubmit();
+      component.onOpenPanel();
 
-      expect(spy).toHaveBeenCalled();
+      expect(component.currentStatus).toEqual(statuses[0]);
+      expect(component.purchaseOrderForm.get('purchaseOrderNumber').value).toEqual('');
+      expect(component.purchaseOrderForm.get('description').value).toEqual('');
+      expect(component.purchaseOrderForm.get('internalNotes').value).toEqual('');
     });
   });
 });

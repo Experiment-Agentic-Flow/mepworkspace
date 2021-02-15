@@ -40,8 +40,14 @@ export class PurchaseOrdersPanelComponent implements OnInit {
     this.closePanel();
   }
 
+  onOpenPanel(){
+    this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
+    this.purchaseOrderForm.get('purchaseOrderNumber').setValue('');
+    this.purchaseOrderForm.get('description').setValue('');
+    this.purchaseOrderForm.get('internalNotes').setValue('');
+  }
+
   closePanel() {
-    this.initForm();
     this.closePurchaseOrdersPanel.emit('close');
   }
 

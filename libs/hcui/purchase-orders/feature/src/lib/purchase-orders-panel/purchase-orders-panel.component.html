@@ -7,6 +7,7 @@
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
+  (open)="onOpenPanel()"
   (close)="this.closePanel()"
  >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
@@ -71,7 +72,7 @@
         <button class="theme-button-secondary" id="cancelCreateNewPurchaseOrder" (click)="closePanel()">
           {{ t('cancelButton') }}
         </button>
-        <button class="theme-button-primary" id="createNewPurchaseOrderPanel" form="poForm" type="submit">
+        <button class="theme-button-primary" id="createNewPurchaseOrderPanel"  form="poForm" type="submit">
           {{ t('createButton') }}
         </button>
       </div>
