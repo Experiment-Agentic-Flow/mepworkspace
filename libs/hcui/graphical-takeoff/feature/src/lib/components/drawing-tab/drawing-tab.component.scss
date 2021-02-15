@@ -10,6 +10,7 @@
     background-color: $col_gray_light;
 
     & > .ng-dropdown-header {
+        background-color: $col_white;
         padding: 8px;
     }
 
@@ -100,9 +101,10 @@ i.drawing-select-toggle {
     position: relative;
 
     & div.t-input-icon {
-        top:5px;
+        top:7px;
         left: 8px;
         color: $col_gray_5;
+        font-size: 20px;
     }
 }
 
@@ -223,6 +225,11 @@ i.drawing-select-toggle {
 
 .uploader-holder {
     padding: 18px 0 24px 0;
+}
+
+#btnClear{
+    font-size: 16px;
+    top: 8px;
 }
 
 ::ng-deep {

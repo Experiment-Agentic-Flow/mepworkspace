@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { async, ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
@@ -97,7 +97,7 @@ describe('GraphicalTakeoffComponent', () => {
   }
 
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const toolsServiceStub = <any>{
       buildSimpleCommand: () => {},
       buildAddTakeoffCommand: () => {},
@@ -478,6 +478,14 @@ describe('GraphicalTakeoffComponent', () => {
       const uploadUrl = component.uploadUrl;
       fixture.detectChanges();
       expect(uploadUrl).toEqual('mock-upload-url');
+    });
+
+    it('onDrawingSearchChanged() should update the observable containing the search text', () => {
+      const expected = "search123";
+      component.onDrawingSearchChanged(expected);
+      component.drawingSearchText$.subscribe(searchText => {
+        expect(searchText).toEqual(expected);
+      })
     });
 
     describe('deleteDrawing', () => {
@@ -918,6 +926,7 @@ describe('GraphicalTakeoffComponent', () => {
         });
       });
     });
+
   });
 
   describe('test defaults overwritten', () => {
@@ -974,6 +983,99 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component).toBeTruthy();
     });
 
+    describe('list of drawings in dropdown', () => {
+      it('should contain all drawings if search text is empty string', () => {     
+        const stateService = <any> TestBed.inject(StateService);
+        stateService.allDrawings$ = of([
+          { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+          { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
+          { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true }
+        ]);
+  
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        component.drawingSearchText.next("");
+        fixture.detectChanges();
+  
+        component.drawings$.subscribe( drawings => {
+          expect(drawings.length).toEqual(3);
+        });
+      });
+  
+      it('should contain only the drawings that match the search text', () => {     
+        const stateService = <any> TestBed.inject(StateService);
+        stateService.allDrawings$ = of([
+          { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+          { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
+          { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true }
+        ]);
+  
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        component.drawingSearchText.next("aBc");
+        fixture.detectChanges();
+  
+        component.drawings$.subscribe( drawings => {
+          expect(drawings.length).toEqual(2);
+          expect(drawings.some(d=>d.name==="abc")).toEqual(true);
+          expect(drawings.some(d=>d.name==="def")).toEqual(false);
+        });
+      });
+
+      it('should place the "No drawing" drawing at the head of the list', () => {     
+        const stateService = <any> TestBed.inject(StateService);
+        stateService.allDrawings$ = of([
+          { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+          { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
+          { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true }
+        ]);
+  
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        component.drawingSearchText.next("");
+        fixture.detectChanges();
+  
+        component.drawings$.subscribe( drawings => {
+          expect(drawings[0].name).toEqual("No drawing");
+          expect(drawings[0].id).toEqual("noDrawingId");
+        });
+      });
+
+      it('should select the first real drawing in the list if no selected drawing', () => {     
+        const stateService = <any> TestBed.inject(StateService);
+        stateService.allDrawings$ = of([
+          { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
+          { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+          { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true }
+        ]);
+        stateService.selectedDrawing$ = of(null);
+        spyOn(stateService, 'selectDrawing');
+        
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        component.drawingSearchText.next("");
+        fixture.detectChanges();
+
+        expect(stateService.selectDrawing).toHaveBeenCalledWith("id1");
+      });
+
+      it('should select the "no drawing" item in the list if no selected drawing and no other options', () => {     
+        const stateService = <any> TestBed.inject(StateService);
+        stateService.allDrawings$ = of([
+          { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true }
+        ]);
+        stateService.selectedDrawing$ = of(null);
+        spyOn(stateService, 'selectDrawing');
+        
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        component.drawingSearchText.next("");
+        fixture.detectChanges();
+
+        expect(stateService.selectDrawing).toHaveBeenCalledWith("noDrawingId");
+      });
+
+    });
   });
 
   describe('onselectedDrawingChanged', () => {
