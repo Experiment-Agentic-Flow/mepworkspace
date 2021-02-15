@@ -4,11 +4,9 @@ import { Observable, of } from 'rxjs';
 import { DistributionPreferences } from '../models/distribution-preferences.model';
 import { Table } from '../models/table.model';
 import 'rxjs/add/observable/of';
-
 import { DistributionTableService } from './distribution-table.service';
 import { DistributionTableWsServiceMocks } from './distribution-table.service.mocks';
 import { HttpClient } from '@angular/common/http';
-import { connected } from 'process';
 
 export const mockTable: Table = {
   id: 'dummy',
@@ -23,7 +21,7 @@ export const mockTables: Table[] = [
     distributionDimensionsList: [
       { diameter: 1, maxHangersDistance: 2 },
       { diameter: 10, maxHangersDistance: 23 },
-    ],
+    ]
   },
   {
     id: '2',
@@ -31,20 +29,20 @@ export const mockTables: Table[] = [
     distributionDimensionsList: [
       { diameter: 5, maxHangersDistance: 78 },
       { diameter: 1, maxHangersDistance: 25 },
-    ],
-  },
+    ]
+  }
 ];
 
 export const newTable: Table = {
   id: 'dummy',
   presetName: 'new',
-  distributionDimensionsList: null,
+  distributionDimensionsList: null
 };
 
 export const mockPreference: DistributionPreferences = {
   equalDistances: false,
   distanceFromFitting: 22,
-  tableId: '5fbbcbe60a11b2990615454c',
+  tableId: '5fbbcbe60a11b2990615454c'
 };
 
 describe('DistributionTableWsService', () => {
