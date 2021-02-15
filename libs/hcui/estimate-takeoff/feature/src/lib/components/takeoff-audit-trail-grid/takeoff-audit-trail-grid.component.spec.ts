@@ -324,14 +324,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('onEditorPreparing', () => {
-    it('should cancel discount multiplier edit when price is zero', () => {
+    it('should cancel discount multiplier edit when unitPrice is zero', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const editingEvent = {
         dataField: 'discountMultiplier',
-        row: { data: { price: 0 } },
+        row: { data: { unitPrice: 0 } },
         component: { cancelEditData() {} },
       };
       spyOn(editingEvent.component, 'cancelEditData');
