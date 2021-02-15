@@ -83,7 +83,7 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('createEstimateLineItem$', () => {
     it('should call createEstimateLineItem() method and dispatch createEstimateLineItemSuccess() action when service result is valid', () => {
-      let estimateItem: EstimateLineItem = <any>{ id: '1' };
+      const estimateItem: EstimateLineItem = <any>{ id: '1' };
       estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(of(estimateItem));
 
