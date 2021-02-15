@@ -7,7 +7,7 @@ import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luck
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
@@ -87,13 +87,8 @@ describe('EstimateLineItemService', () => {
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     subject.createEstimateLineItemFromCatalog(
       '1',
-      {
-        providerKey: 'building-data',
-        getContentDetails: () => {
-          return EMPTY;
-        },
-      },
-      '1'
+      '1',
+      <any>{ providerKey: 'building-data' },
     );
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledTimes(0);
@@ -165,13 +160,8 @@ describe('EstimateLineItemService', () => {
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     subject.createEstimateLineItemFromCatalog(
       '1',
-      {
-        providerKey: 'item-library',
-        getContentDetails: () => {
-          return EMPTY;
-        },
-      },
-      '1'
+      '1',
+      <any>{ providerKey: 'item-library' }
     );
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
@@ -278,13 +268,8 @@ describe('EstimateLineItemService', () => {
         const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
         subject.createEstimateLineItemFromCatalog(
           '1',
-          {
-            providerKey: provider,
-            getContentDetails: () => {
-              return EMPTY;
-            },
-          },
-          '1'
+          '1',
+          <any>{ providerKey: provider }
         );
 
         expect(estimateTakeoffFacade.fetchLuckinsItemPrice).toHaveBeenCalledWith(expectedEstimateLineItem);
@@ -293,13 +278,8 @@ describe('EstimateLineItemService', () => {
         luckinsSearchService.getItemDetails = () => of({ ...luckinsItem, sizes: [] });
         subject.createEstimateLineItemFromCatalog(
           '1',
-          {
-            providerKey: provider,
-            getContentDetails: () => {
-              return EMPTY;
-            },
-          },
-          '1'
+          '1',
+          <any>{ providerKey: provider }
         );
         expect(estimateTakeoffFacade.fetchLuckinsItemPrice).toHaveBeenCalledWith({
           ...expectedEstimateLineItem,
@@ -321,13 +301,8 @@ describe('EstimateLineItemService', () => {
         const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
         subject.createEstimateLineItemFromCatalog(
           '1',
-          {
-            providerKey: provider,
-            getContentDetails: () => {
-              return EMPTY;
-            },
-          },
-          '1'
+          '1',
+          <any>{ providerKey: provider }
         );
 
         expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
@@ -370,13 +345,8 @@ describe('EstimateLineItemService', () => {
         const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
         subject.createEstimateLineItemFromCatalog(
           '1',
-          {
-            providerKey: provider,
-            getContentDetails: () => {
-              return EMPTY;
-            },
-          },
-          '1'
+          '1',
+          <any>{ providerKey: provider }
         );
 
         expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
@@ -405,12 +375,12 @@ describe('EstimateLineItemService', () => {
     );
 
   it('should create an estimate line item with selected assembly details', () => {
-    const assemblyDetails = <any>{
+    const assemblyDetails = <ContentItem>{
       itemId: 'itemId',
       itemDescription: 'itemDescription',
       catalog: Catalog.Assemblies,
       manufacturerName: 'manufacturerName',
-      material: 'material',
+      materialName: 'material',
       priceLaborUnit: 1,
       priceLaborUnitMeasure: '1',
       size: 'size',
@@ -422,7 +392,7 @@ describe('EstimateLineItemService', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
     estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
 
-    const contentProvider = {
+    const contentProvider = <any>{
       providerKey: 'assemblies',
       getContentDetails() {
         return of(assemblyDetails);
@@ -430,7 +400,7 @@ describe('EstimateLineItemService', () => {
     };
 
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    subject.createEstimateLineItemFromCatalog('1', contentProvider, '1');
+    subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
       id: undefined,

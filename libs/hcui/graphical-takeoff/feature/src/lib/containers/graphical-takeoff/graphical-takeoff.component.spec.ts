@@ -1177,7 +1177,7 @@ describe('GraphicalTakeoffComponent', () => {
       addItemSubject.next({ providerKey: 'graphicaltakeoffitemprovider', data: { id: '1' } });
       fixture.detectChanges();
 
-      expect(createItemSpy).toHaveBeenCalledWith('1', contentProviders[0], 'estimate-1');
+      expect(createItemSpy).toHaveBeenCalledWith('1', 'estimate-1', contentProviders[0]);
     });
   });
 });

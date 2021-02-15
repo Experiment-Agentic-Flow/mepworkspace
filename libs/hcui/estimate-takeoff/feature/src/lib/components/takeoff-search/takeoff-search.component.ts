@@ -49,8 +49,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
         this.estimateLineItemService.createEstimateLineItemFromCatalog(
           addedItem.data.id,
+          selectedEstimateId,
           contentProviders.find(provider => provider.providerKey === addedItem.providerKey),
-          selectedEstimateId
         );
       });
 

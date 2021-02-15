@@ -214,10 +214,10 @@ describe('TakeoffSearchComponent', () => {
     addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
     fixture.detectChanges();
 
-    expect(createItemSpy).toHaveBeenCalledWith('1', contentProviders[0], 'estimate-1');
+    expect(createItemSpy).toHaveBeenCalledWith('1', 'estimate-1', contentProviders[0]);
   });
 
-  it('should not update the estimateLineItem if there is no selectedEstimate', () => {
+  it('should NOT update the estimateLineItem if there is no selectedEstimate', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const contentProviders = [
       {
@@ -234,9 +234,6 @@ describe('TakeoffSearchComponent', () => {
     const addItemSubject = new Subject();
     spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
 
-    const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => {});
-
     const facade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     facade.getSelectedEstimateLineItem$ = of(undefined);
 
@@ -246,7 +243,6 @@ describe('TakeoffSearchComponent', () => {
     addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
     fixture.detectChanges();
 
-    expect(createItemSpy).toHaveBeenCalledWith('1', contentProviders[0], 'estimate-1');
     expect(component.estimateLineItem).not.toEqual(estimateLineItem);
   });
 
