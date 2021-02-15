@@ -10,9 +10,7 @@ import {
   AssembliesSearchAdapter,
   AssembliesSearchService,
 } from '@hcworkspace/hcui/content-providers/assemblies/data-access';
-import { ContentProvider } from '../../models/content-provider';
-import { ContentItem } from '../../models/content-item.model';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {

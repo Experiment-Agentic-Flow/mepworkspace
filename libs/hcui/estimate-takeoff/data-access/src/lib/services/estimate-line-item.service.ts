@@ -1,7 +1,7 @@
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { filter, map, take } from 'rxjs/operators';
-import { EstimateLineItem, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
@@ -12,7 +12,6 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FilterOptions } from '../models/filter-options';
-
 @Injectable({
   providedIn: 'root',
 })
@@ -72,8 +71,8 @@ export class EstimateLineItemService {
 
   createEstimateLineItemFromCatalog(
     itemId: string,
-    contentProvider: { providerKey: string; getContentDetails: (itemId: string) => Observable<any> },
-    estimateId: string
+    estimateId: string,
+    contentProvider: ContentProvider,
   ) {
     switch (contentProvider.providerKey) {
       case 'building-data':
@@ -90,28 +89,28 @@ export class EstimateLineItemService {
       case 'topaz-electrical-ca':
         this.createTopazItem(itemId, estimateId);
         break;
-      case 'assemblies':
+      default:
         contentProvider
           .getContentDetails(itemId)
-          .subscribe((assemblyDetails) => {
+          .subscribe(contentItem => {
             const estimateLineItem: EstimateLineItem = {
               id: undefined,
-              itemId: assemblyDetails.itemId,
-              itemDescription: assemblyDetails.itemDescription,
-              catalog: assemblyDetails.catalog,
+              itemId: contentItem.itemId,
+              itemDescription: contentItem.itemDescription,
+              catalog: contentItem.catalog,
               discountMultiplier: 1,
               estimateId: estimateId,
-              itemType: assemblyDetails.itemType,
-              labor: assemblyDetails.laborHours,
+              itemType: contentItem.itemType,
+              labor: contentItem.laborHours,
               laborTotal: 0,
-              manufacturer: assemblyDetails.manufacturerName,
-              unitPrice: assemblyDetails.unitPrice,
+              manufacturer: contentItem.manufacturerName,
+              unitPrice: contentItem.unitPrice,
               catalogNumber: undefined,
-              material: assemblyDetails.material,
+              material: contentItem.materialName,
               netPrice: 0,
-              priceLaborUnit: assemblyDetails.priceLaborUnit,
-              priceLaborUnitDisplayValue: assemblyDetails.priceLaborUnitMeasure,
-              sizeString: assemblyDetails.size,
+              priceLaborUnit: contentItem.priceLaborUnit,
+              priceLaborUnitDisplayValue: contentItem.priceLaborUnitMeasure,
+              sizeString: contentItem.size,
               sizes: [],
               priceTotal: 0,
               quantity: 0,

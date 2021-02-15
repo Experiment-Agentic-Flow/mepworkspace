@@ -8,7 +8,7 @@ import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { ItemLibraryContentProvider } from './item-library-content-provider';
 import { scopeName } from '../../transloco.scope';
 import { ContentItem } from '../../models/content-item.model';
-import { MeasureType } from '../../models/measure-type.enum';
+import { ItemMeasureType } from '../../models/measure-type.enum';
 
 describe('Item Library Provider Config', () => {
 
@@ -170,7 +170,7 @@ describe('Item Library Provider Config', () => {
           laborHours: 10,
           manufacturerName: 'manufacturer',
           materialName: 'material',
-          measureType: MeasureType.Count,
+          measureType: ItemMeasureType.Count,
           priceLaborUnit: 100,
           priceLaborUnitMeasure: '',
           size: 'size',

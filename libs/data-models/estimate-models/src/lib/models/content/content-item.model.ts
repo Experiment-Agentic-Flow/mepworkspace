@@ -1,5 +1,5 @@
-import { Catalog } from "@hcworkspace/data-models/estimate-models";
-import { MeasureType } from "./measure-type.enum";
+import { Catalog } from '../catalog';
+import { ItemMeasureType } from './item-measure-type.enum';
 
 export interface ContentItem {
     catalog: Catalog;
@@ -10,7 +10,7 @@ export interface ContentItem {
     laborHours: number;
     manufacturerName: string;
     materialName?: string;
-    measureType: MeasureType;
+    measureType: ItemMeasureType;
     priceLaborUnit: number;
     priceLaborUnitMeasure: string;
     size: string;
