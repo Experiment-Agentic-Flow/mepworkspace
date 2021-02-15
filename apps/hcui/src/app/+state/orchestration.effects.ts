@@ -21,7 +21,7 @@ import {
   CollapseTicksheetPanel,
   TakeoffSetCustomSize,
 } from '@hcworkspace/hcui/takeoff/data-access';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import {
