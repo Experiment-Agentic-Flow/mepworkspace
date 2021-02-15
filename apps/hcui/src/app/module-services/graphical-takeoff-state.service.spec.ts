@@ -8,18 +8,25 @@ import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { of } from 'rxjs';
+import { ContentViewTypeService } from '../services/content-view-type.service';
 
 describe('GraphicalTakeoffStateService', () => {
   beforeEach(() => {
+    const estimatesFacadeStub = {
+      currency$: of('USD'),
+      selectedEstimateId$: of('id')
+    }
+
     TestBed.configureTestingModule({
       providers: [
         GraphicalTakeoffStateService,
-        { provide: EstimatesFacade, useValue: {} },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsFacade, useValue: {} },
         { provide: DrawingsStateService, useValue: {} },
         { provide: TakeoffFacade, useValue: {} },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: ContentProviderFactory, useValue: {} },
+        { provide: ContentViewTypeService, useValue: {} }
       ],
     });
   });
@@ -172,6 +179,17 @@ describe('GraphicalTakeoffStateService', () => {
       subject.setScale({ id: 'ScaleId' }, true);
 
       expect(editDrawingScaleSpy).toHaveBeenCalledWith(undefined, { id: 'ScaleId' }, undefined);
+    });
+
+    it('ngOnDestroy() should set alive to false', () => {
+
+      const subject = TestBed.inject(GraphicalTakeoffStateService);
+
+      expect(subject.alive).toBeTruthy();
+
+      subject.ngOnDestroy();
+
+      expect(subject.alive).toBeFalsy();
     });
   });
 });

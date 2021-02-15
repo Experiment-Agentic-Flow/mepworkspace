@@ -1,11 +1,11 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { GraphicalPanelBottomComponent } from './graphical-panel-bottom.component';
 import { UiCommonModule } from "@hcworkspace/ui-common";
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({selector: 'mep-content-search', template: ''})
 class MockContentSearchComponent{
@@ -15,7 +15,16 @@ describe('GraphicalPanelBottomComponent', () => {
   let component: GraphicalPanelBottomComponent;
   let fixture: ComponentFixture<GraphicalPanelBottomComponent>;
 
-  beforeEach(async(() => {
+  @Component({ selector: 'mep-slider-panel', template: '' })
+  class SliderPanelStub {
+    @Input() canTrapFocus = true;
+    @Input() isOpen = false;
+    @Input() isFooterHidden = false;
+    @Input() isHeaderHidden = false;
+    @Input() showCloseBtn = true;
+  }
+
+  beforeEach(waitForAsync(() => {
     const contentSearchServiceStub = {
       options: {
         persistSearchState: false
@@ -29,7 +38,7 @@ describe('GraphicalPanelBottomComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [UiCommonModule],
-      declarations: [ GraphicalPanelBottomComponent, MockContentSearchComponent ],
+      declarations: [ GraphicalPanelBottomComponent, MockContentSearchComponent, SliderPanelStub ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub}
