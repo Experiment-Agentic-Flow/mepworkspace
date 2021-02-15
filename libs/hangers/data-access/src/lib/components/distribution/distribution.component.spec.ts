@@ -19,25 +19,25 @@ import { By } from '@angular/platform-browser';
 export const mockTable: Table = {
   id: '',
   presetName: '',
-  distributionDimensionsList: null
+  distributionDimensionsList: null,
 };
 
 export const updatedTable: Table = {
   id: '20',
   presetName: 'updated',
-  distributionDimensionsList: null
+  distributionDimensionsList: null,
 };
 
 export const mockPreference: DistributionPreferences = {
   equalDistances: false,
   distanceFromFitting: 22,
-  tableId: '5fbbcbe60a11b2990615454c'
+  tableId: '5fbbcbe60a11b2990615454c',
 };
 
 export const updatedPreference: DistributionPreferences = {
   equalDistances: true,
   distanceFromFitting: 100,
-  tableId: '5fbbcbe60a11b2990615454c'
+  tableId: '5fbbcbe60a11b2990615454c',
 };
 
 const mockedState = {
@@ -51,28 +51,37 @@ const mockedState = {
   hangersOptions: {
     TableName: '',
     EqualDistances: false,
-    DistanceFromFitting: 0.0
+    DistanceFromFitting: 0.0,
   },
   table: {
     id: '1',
     presetName: 'dummy',
-    distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }]
+    distributionDimensionsList: [
+      { diameter: 1, maxHangersDistance: 2 },
+      { diameter: 10, maxHangersDistance: 23 },
+    ],
   },
   tables: [
     {
       id: '1',
       presetName: 'dummy',
-      distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }]
+      distributionDimensionsList: [
+        { diameter: 1, maxHangersDistance: 2 },
+        { diameter: 10, maxHangersDistance: 23 },
+      ],
     },
     {
       id: '2',
       presetName: 'dummytwo',
-      distributionDimensionsList: [{ diameter: 5, maxHangersDistance: 78 }, { diameter: 1, maxHangersDistance: 25 }]
-    }
+      distributionDimensionsList: [
+        { diameter: 5, maxHangersDistance: 78 },
+        { diameter: 1, maxHangersDistance: 25 },
+      ],
+    },
   ],
   hangersOptionsLoaded: false,
   validSelection: false,
-  distributionPreferences: { equalDistances: false, distanceFromFitting: 0, tableId: '1' }
+  distributionPreferences: { equalDistances: false, distanceFromFitting: 0, tableId: '1' },
 };
 
 describe('DistributionComponent', () => {
@@ -84,14 +93,14 @@ describe('DistributionComponent', () => {
     TestBed.configureTestingModule({
       declarations: [DistributionComponent],
       providers: [DistributionTableService, Store, provideMockStore({ initialState: mockedState })],
-      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({})]
+      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({})],
     }).compileComponents();
   }));
 
   beforeEach(() => {
     store = TestBed.inject<Store<HangersState>>(Store) as MockStore<HangersState>;
     store.setState({
-      ...mockedState
+      ...mockedState,
     });
     store.refreshState();
     jasmine.clock().uninstall();
@@ -102,19 +111,28 @@ describe('DistributionComponent', () => {
     store.overrideSelector(getTablePreferences, {
       id: '1',
       presetName: 'dummy',
-      distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }]
+      distributionDimensionsList: [
+        { diameter: 1, maxHangersDistance: 2 },
+        { diameter: 10, maxHangersDistance: 23 },
+      ],
     });
     store.overrideSelector(getTables, [
       {
         id: '1',
         presetName: 'dummy',
-        distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }]
+        distributionDimensionsList: [
+          { diameter: 1, maxHangersDistance: 2 },
+          { diameter: 10, maxHangersDistance: 23 },
+        ],
       },
       {
         id: '2',
         presetName: 'dummytwo',
-        distributionDimensionsList: [{ diameter: 5, maxHangersDistance: 78 }, { diameter: 1, maxHangersDistance: 25 }]
-      }
+        distributionDimensionsList: [
+          { diameter: 5, maxHangersDistance: 78 },
+          { diameter: 1, maxHangersDistance: 25 },
+        ],
+      },
     ]);
     fixture.detectChanges();
   });
@@ -173,10 +191,9 @@ describe('DistributionComponent', () => {
     }, 100);
   });
 
-
   it('should change preset', () => {
     const e = {
-      value: '5fca0b620737f008b936afb9'
+      value: '5fca0b620737f008b936afb9',
     };
     component.onPresetChange(e);
     //expect(component.table).toEqual(mockTable);
@@ -184,7 +201,7 @@ describe('DistributionComponent', () => {
 
   it('should return', () => {
     const e = {
-      row: undefined
+      row: undefined,
     };
 
     let result = component.menuItems(e);
@@ -193,20 +210,73 @@ describe('DistributionComponent', () => {
   });
 
   it('should create menu', () => {
-    const e = {
+    const event = {
       row: {
-        rowType: 'data'
+        rowType: 'data',
+        rowIndex: 1,
       },
-      items : [],
+      items: [],
 
+      component: {
+        addRow: function () {},
+        deleteRow: function () {},
+        editRow: function () {},
+      },
     };
 
     component.getTable();
-    component.menuItems(e);
-    expect(e.items.length).toBe(3);
-    //e.items[1].onItemClick();
-    //expect(component.table.distributionDimensionsList.length).toBe(2);
+    component.menuItems(event);
+    expect(event.items.length).toBe(3);
+    event.items[0].onItemClick();
+    event.items[1].onItemClick();
+    event.items[2].onItemClick();
+  });
 
-    
+  it('should fail creating menu', () => {
+    const event = {
+      row: {
+        rowType: 'notdata',
+        rowIndex: 1,
+      },
+      items: [],
+    };
+
+    component.getTable();
+    component.menuItems(event);
+    expect(event.items.length).toBe(0);
+  });
+
+  it('should create edit/delete menu', () => {
+    const event = {
+      row: {
+        rowType: 'data',
+        rowIndex: 1,
+      },
+      items: [],
+    };
+
+    component.getTable();
+    component.table.distributionDimensionsList.length = component.MaxTableSize;
+    component.menuItems(event);
+    expect(event.items.length).toBe(2);
+    expect(event.items[0].text).toBe('Edit');
+    expect(event.items[1].text).toBe('Delete');
+  });
+
+  it('should create edit/insert menu', () => {
+    const event = {
+      row: {
+        rowType: 'data',
+        rowIndex: 1,
+      },
+      items: [],
+    };
+
+    component.getTable();
+    component.table.distributionDimensionsList.length = component.MinTableSize;
+    component.menuItems(event);
+    expect(event.items.length).toBe(2);
+    expect(event.items[0].text).toBe('Edit');
+    expect(event.items[1].text).toBe('Insert');
   });
 });
