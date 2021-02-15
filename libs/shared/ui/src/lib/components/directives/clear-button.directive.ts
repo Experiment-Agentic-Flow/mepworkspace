@@ -8,7 +8,7 @@ import { NgControl } from '@angular/forms';
 })
 export class ClearButtonDirective implements OnInit, OnDestroy {
   $clearButton: HTMLElement;
-  $inputField: HTMLInputElement;
+  $hostField: HTMLInputElement | HTMLTextAreaElement;
   isAlive = true;
 
   @HostListener('input', ['$event.target.value'])
@@ -28,21 +28,23 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
   constructor(private elementRef: ElementRef, private renderer: Renderer2, @Self() private ngControl: NgControl) {}
 
   ngOnInit(): void {
-    this.$inputField = this.elementRef.nativeElement as HTMLInputElement;
+    this.$hostField = this.elementRef.nativeElement;
     this.$clearButton = this.renderer.createElement('span') as HTMLElement;
 
-    const clearButtonId = this.$inputField.id + 'ClearBtn';
+    const clearButtonId = this.$hostField.id + 'ClearBtn';
     this.renderer.setAttribute(this.$clearButton, 'id', clearButtonId);
     this.renderer.setAttribute(this.$clearButton, 'data-test', clearButtonId);
     this.renderer.setAttribute(this.$clearButton, 'style', 'display:none');
-    this.renderer.setAttribute(this.$clearButton, 'class', 'ticons ticons-clear clear-button');
+    this.renderer.setAttribute(this.$clearButton, 'class', 'ticons ticons-clear clear-button hide-button');
 
     //when X button is pressed: clears the input value and the value of the ngControl
     this.$clearButton.addEventListener('click', () => {
       this.clearHandler();
     });
 
-    this.$inputField.insertAdjacentElement('afterend', this.$clearButton);
+    this.$hostField.insertAdjacentElement('afterend', this.$clearButton);
+
+    this.setupButtonPosition();
 
     if (this.ngControl) {
       //after form is submitted: hides the X button
@@ -57,21 +59,47 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
   clearHandler() {
     if (this.ngControl) {
       this.ngControl.reset();
-      this.$inputField.dispatchEvent(new CustomEvent('change', { bubbles: true }));
+      this.$hostField.dispatchEvent(new CustomEvent('change', { bubbles: true }));
     }
-    this.renderer.setProperty(this.$inputField, 'value', '');
+    this.renderer.setProperty(this.$hostField, 'value', '');
     this.hideElement();
+  }
+
+  setupButtonPosition() {
+    let clearButtonPosition = this.$clearButton.getBoundingClientRect().height;
+    if (clearButtonPosition === 0) {
+      clearButtonPosition = 16; // default size of clear Button is 16px
+    }
+
+    //get the middle of the clear Button
+    clearButtonPosition = clearButtonPosition / 2;
+
+    //get the height of the parent div (it might include label for example)
+    const parentHeight = this.$hostField.parentElement.getBoundingClientRect().height;
+
+    //get the height of the input field where clear Button is placed
+    const hostFieldHeight = this.$hostField.getBoundingClientRect().height;
+
+    //show clear Button in the middle of the input
+    let fromTop = parentHeight - hostFieldHeight + (hostFieldHeight / 2 - clearButtonPosition);
+
+    if (this.$hostField instanceof HTMLTextAreaElement) {
+      //show clear Button in the top right corner
+      fromTop = parentHeight - hostFieldHeight + clearButtonPosition;
+    }
+
+    this.renderer.setAttribute(this.$clearButton, 'style', `top: ${fromTop}px`);
   }
 
   showElement() {
     if (this.$clearButton) {
-      this.renderer.setAttribute(this.$clearButton, 'style', 'display:block');
+      this.renderer.removeClass(this.$clearButton, 'hide-button');
     }
   }
 
   hideElement() {
     if (this.$clearButton) {
-      this.renderer.setAttribute(this.$clearButton, 'style', 'display:none');
+      this.renderer.addClass(this.$clearButton, 'hide-button');
     }
   }
 
