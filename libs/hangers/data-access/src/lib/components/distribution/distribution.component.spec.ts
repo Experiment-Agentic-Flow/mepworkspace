@@ -13,30 +13,30 @@ import { DistributionTableService } from '../../services/distribution-table.serv
 import { DistributionComponent } from './distribution.component';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Observable, throwError } from 'rxjs';
+import { HttpResponse } from '@angular/common/http';
 
 export const mockTable: Table = {
   id: '',
   presetName: '',
-  distributionDimensionsList: null
+  distributionDimensionsList: null,
 };
 
 export const updatedTable: Table = {
   id: '20',
   presetName: 'updated',
-  distributionDimensionsList: null
+  distributionDimensionsList: null,
 };
 
 export const mockPreference: DistributionPreferences = {
   equalDistances: false,
   distanceFromFitting: 22,
-  tableId: '5fbbcbe60a11b2990615454c'
+  tableId: '5fbbcbe60a11b2990615454c',
 };
 
 export const updatedPreference: DistributionPreferences = {
   equalDistances: true,
   distanceFromFitting: 100,
-  tableId: '5fbbcbe60a11b2990615454c'
+  tableId: '5fbbcbe60a11b2990615454c',
 };
 
 const mockedState = {
@@ -50,70 +50,107 @@ const mockedState = {
   hangersOptions: {
     TableName: '',
     EqualDistances: false,
-    DistanceFromFitting: 0.0
+    DistanceFromFitting: 0.0,
   },
   table: {
     id: '1',
     presetName: 'dummy',
-    distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }]
+    distributionDimensionsList: [
+      { diameter: 1, maxHangersDistance: 2 },
+      { diameter: 10, maxHangersDistance: 23 },
+    ],
   },
   tables: [
     {
       id: '1',
       presetName: 'dummy',
-      distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }]
+      distributionDimensionsList: [
+        { diameter: 1, maxHangersDistance: 2 },
+        { diameter: 10, maxHangersDistance: 23 },
+      ],
     },
     {
       id: '2',
       presetName: 'dummytwo',
-      distributionDimensionsList: [{ diameter: 5, maxHangersDistance: 78 }, { diameter: 1, maxHangersDistance: 25 }]
-    }
+      distributionDimensionsList: [
+        { diameter: 5, maxHangersDistance: 78 },
+        { diameter: 1, maxHangersDistance: 25 },
+      ],
+    },
   ],
   hangersOptionsLoaded: false,
   validSelection: false,
-  distributionPreferences: { equalDistances: false, distanceFromFitting: 0, tableId: '1' }
+  distributionPreferences: { equalDistances: false, distanceFromFitting: 0, tableId: '1' },
 };
+
+export const correctResponse = new HttpResponse({
+  status: 200,
+  statusText: 'Ok',
+});
+
+export const incorrectResponse = new HttpResponse({
+  status: 204,
+  statusText: 'Not Found',
+});
+
+export const errorResponse = new HttpResponse({
+  status: 0,
+  statusText: 'Unknown Error',
+});
 
 describe('DistributionComponent', () => {
   let component: DistributionComponent;
   let fixture: ComponentFixture<DistributionComponent>;
   let store: MockStore<HangersState>;
+  let distributionService: DistributionTableService;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [DistributionComponent],
       providers: [DistributionTableService, Store, provideMockStore({ initialState: mockedState })],
-      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({})]
+      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({})],
     }).compileComponents();
   }));
 
   beforeEach(() => {
     store = TestBed.inject<Store<HangersState>>(Store) as MockStore<HangersState>;
     store.setState({
-      ...mockedState
+      ...mockedState,
     });
     store.refreshState();
     jasmine.clock().uninstall();
     jasmine.clock().install();
+
     fixture = TestBed.createComponent(DistributionComponent);
+    distributionService = TestBed.inject(DistributionTableService);
     component = fixture.componentInstance;
+
     store.overrideSelector(getDistributionPreferences, { equalDistances: false, distanceFromFitting: 0, tableId: '1' });
     store.overrideSelector(getTablePreferences, {
       id: '1',
       presetName: 'dummy',
-      distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }]
+      distributionDimensionsList: [
+        { diameter: 1, maxHangersDistance: 2 },
+        { diameter: 10, maxHangersDistance: 23 },
+      ],
     });
     store.overrideSelector(getTables, [
       {
         id: '1',
         presetName: 'dummy',
-        distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }]
+        distributionDimensionsList: [
+          { diameter: 1, maxHangersDistance: 2 },
+          { diameter: 10, maxHangersDistance: 23 },
+        ],
       },
       {
         id: '2',
         presetName: 'dummytwo',
-        distributionDimensionsList: [{ diameter: 5, maxHangersDistance: 78 }, { diameter: 1, maxHangersDistance: 25 }]
-      }
+        distributionDimensionsList: [
+          { diameter: 5, maxHangersDistance: 78 },
+          { diameter: 1, maxHangersDistance: 25 },
+        ],
+      },
     ]);
     fixture.detectChanges();
   });
@@ -125,6 +162,37 @@ describe('DistributionComponent', () => {
   it('should create distribution component', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should update connectionState', () => {
+    component.connected(false);
+    expect(component.connState).toEqual(false);
+  });
+
+  // Disable until we have a running microservice
+
+  // it('should update connectionState to true when response is 200', () => {
+  //   spyOn(distributionService, 'checkIfApiIsAvailable').and.returnValue(Observable.of(correctResponse));
+  //   fixture = TestBed.createComponent(DistributionComponent);
+  //   component = fixture.componentInstance;
+  //   fixture.detectChanges();
+  //   expect(component.connState).toEqual(true);
+  // });
+
+  // it('should update connectionState to false when response is not 200', () => {
+  //   spyOn(distributionService, 'checkIfApiIsAvailable').and.returnValue(Observable.of(incorrectResponse));
+  //   fixture = TestBed.createComponent(DistributionComponent);
+  //   component = fixture.componentInstance;
+  //   fixture.detectChanges();
+  //   expect(component.connState).toEqual(false);
+  // });
+
+  // it('should update connectionState to false when response is invalid', () => {
+  //   spyOn(distributionService, 'checkIfApiIsAvailable').and.returnValue(Observable.of(errorResponse));
+  //   fixture = TestBed.createComponent(DistributionComponent);
+  //   component = fixture.componentInstance;
+  //   fixture.detectChanges();
+  //   expect(component.connState).toEqual(false);
+  // });
 
   it('should create table', () => {
     component.createTable(component.table);
