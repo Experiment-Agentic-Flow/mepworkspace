@@ -34,28 +34,30 @@ export class DistributionComponent implements OnInit {
     this.getTable();
     this.getAllTables();
 
-    this.distributionTableWSService.checkIfApiIsAvailable().pipe(first()).subscribe(resp => {
-      if(resp.status==200){
-        this.connected(true);
-        this.store.dispatch(InitTables());
-        this.getTable();
-        this.getAllTables();
-      }else{
-        this.connected(false);
-        this.getTable();
-        this.getAllTables();
-      }
-    }),
-    err => {
-      console.log(err);
-        this.connected(false);
-        this.getTable();
-        this.getAllTables();
-      }
 
-      this.connected$.subscribe(connected => {
-        console.log("Connected: ", connected);
-      });
+    //Disable until we have a running microservice
+    // this.distributionTableWSService.checkIfApiIsAvailable().pipe(first()).subscribe(resp => {
+    //   if(resp.status==200){
+    //     this.connected(true);
+    //     this.store.dispatch(InitTables());
+    //     this.getTable();
+    //     this.getAllTables();
+    //   }else{
+    //     this.connected(false);
+    //     this.getTable();
+    //     this.getAllTables();
+    //   }
+    // }),
+    // err => {
+    //   console.log(err);
+    //     this.connected(false);
+    //     this.getTable();
+    //     this.getAllTables();
+    //   }
+
+    //   this.connected$.subscribe(connected => {
+    //     console.log("Connected: ", connected);
+    //   });
     }
   
     connected(data: boolean) {
