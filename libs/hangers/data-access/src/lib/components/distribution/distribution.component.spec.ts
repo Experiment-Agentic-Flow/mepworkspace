@@ -193,13 +193,13 @@ describe('DistributionComponent', () => {
 
   it('should change preset', () => {
     const e = {
-      value: '5fca0b620737f008b936afb9',
+      value: '1',
     };
     component.onPresetChange(e);
-    //expect(component.table).toEqual(mockTable);
+    expect(component.table).toEqual(mockedState.table);
   });
 
-  it('should return', () => {
+  it('should not create menu', () => {
     const e = {
       row: undefined,
     };
