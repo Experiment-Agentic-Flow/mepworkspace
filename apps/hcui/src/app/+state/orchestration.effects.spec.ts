@@ -679,14 +679,7 @@ describe('Orchestration effects', () => {
   
       expect(subject.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() }));
     });
-
-    it('should dispatch Redirect to estimates on FeatureFlagsByGroupSuccess action when TruEst_NewGraphicalTakeoff is false ', () => {
-      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: false }) });
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-  
-      expect(subject.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
-    });
-  })
+  });
 
 
   it('should dispatch [Wbs] Load Wbs Reference Data on FeatureFlagsByGroupSuccess action when TruEst_Dev_BaseWBS is true ', () => {
