@@ -2,6 +2,8 @@
   id="addTakeoffItemSlider"
   [canTrapFocus]="true"
   [panelWidth]="382"
+  [panelHeight]="panelHeight"
+  [panelTopPosition]="panelTopPosition"
   direction="right"
   [isOpen]="isSliderOpened"
   [showCloseBtn]="false"
@@ -23,7 +25,7 @@
         <div class="col-md-6">
           <ng-container *ngIf="viewType === contentViewType.NAMechanical || viewType === contentViewType.NAElectrical">
             <div class="size-title">{{ t('size') }}</div>
-            <div class="size">{{ estimateLineItem.size }}</div>
+            <div class="size">{{ estimateLineItem.sizeString }}</div>
           </ng-container>
           <ng-container *ngIf="viewType === contentViewType.UK || viewType === contentViewType.Swiss">
             <div class="catalog-number-title">{{ t('catalogNumber') }}</div>
