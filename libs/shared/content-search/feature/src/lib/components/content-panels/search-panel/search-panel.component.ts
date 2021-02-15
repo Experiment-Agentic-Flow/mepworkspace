@@ -54,8 +54,7 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
   bindComponentOutputs(component: ISearchPanelComponent) {
     component.searchTermChange.pipe(
       takeWhile(() => this.isAlive),
-      map(searchTerm => searchTerm.trim()),
-      filter(searchTerm => !!searchTerm)
+      map(searchTerm => searchTerm.trim())
     )
       .subscribe(searchTerm => {
         this.contentSearchFacade.updateSearchTerm(searchTerm)
