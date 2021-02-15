@@ -48,9 +48,6 @@ describe('EstimateExportEffects', () => {
 
     TestBed.configureTestingModule({
       imports: [
-        NxModule.forRoot(),
-        StoreModule.forRoot({}),
-        EffectsModule.forRoot([]),
         TranslocoLocaleModule.init(),
         TranslocoTestingModule
       ],
