@@ -54,7 +54,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   }
 
   onEstimateLineItemSubmitted(estimateLineItem: EstimateLineItem) {
-    //TODO: HON-5222 Handle creation of submitted estimateLineItem
+    this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
     this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
   }

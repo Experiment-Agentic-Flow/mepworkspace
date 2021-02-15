@@ -23,6 +23,18 @@ export const fetchLuckinsItemPrice = createAction(
   props<{ item: EstimateLineItem }>()
 );
 
+export const createEstimateLineItem = createAction(
+  '[EstimateTakeoff] Create EstimateLineItem',
+  props<{ item: EstimateLineItem }>()
+);
+
+export const createEstimateLineItemSuccess = createAction(
+  '[EstimateTakeoff] Create EstimateLineItem Success',
+  props<{ item: EstimateLineItem }>()
+);
+
+export const createEstimateLineItemError = createAction('[EstimateTakeoff] Create EstimateLineItem Error');
+
 export const resetSelectedEstimateLineItem = createAction('[EstimateTakeoff] Reset Selected EstimateLineItem');
 
 const estimateTakeoffActions = union({
@@ -32,6 +44,9 @@ const estimateTakeoffActions = union({
   estimateTakeoffError,
   resetSelectedEstimateLineItem,
   fetchLuckinsItemPrice,
+  createEstimateLineItem,
+  createEstimateLineItemSuccess,
+  createEstimateLineItemError,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

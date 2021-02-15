@@ -93,11 +93,26 @@ describe('TakeoffAddItemComponent', () => {
     const estimateLineItemSubmittedSpy = spyOn(component.estimateLineItemSubmitted, 'emit');
 
     component.estimateLineItem = estimateLineItem;
+    component.priceLaborQuantity = {
+      price: {
+        price: 2,
+      },
+      labor: {
+        labor: 2,
+      },
+      quantity: 1,
+      priceLaborUnit: 2,
+      priceLaborUnitDisplayValue: '2',
+    };
     fixture.detectChanges();
 
     component.onQuantitySubmitted(1);
 
+    expect(component.estimateLineItem.labor).toEqual(2);
+    expect(component.estimateLineItem.unitPrice).toEqual(2);
     expect(component.estimateLineItem.quantity).toEqual(1);
+    expect(component.estimateLineItem.priceLaborUnit).toEqual(2);
+    expect(component.estimateLineItem.priceLaborUnitDisplayValue).toEqual('2');
     expect(estimateLineItemSubmittedSpy).toHaveBeenCalled();
   });
 
