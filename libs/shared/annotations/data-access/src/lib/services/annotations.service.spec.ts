@@ -3,7 +3,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
 
-describe('EstimateLineItemService', () => {
+describe('AnnotationsService', () => {
   const config: AnnotationsConfig = <any>{};  
 
   beforeEach(() =>
@@ -31,9 +31,7 @@ describe('EstimateLineItemService', () => {
 
       const results = [];
       subject.getAnnotationsTemplate().subscribe(result => results.push(result));
-
-      //const req = httpTestingController.expectOne(`http://annotations.service/annotations/`);
-      //expect(req.request.method).toEqual('GET');
+     
     });
   });
 });
