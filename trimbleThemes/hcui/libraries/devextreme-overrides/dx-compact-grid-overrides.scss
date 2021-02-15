@@ -4,22 +4,22 @@
     box-shadow: 0px 0px 4px rgba(54, 53, 69, 0.2);
   }
 
-  tr.dx-row {
-    &.dx-header-row td {
-      height: $tb_compact_header_height;
-
-      div.dx-datagrid-text-content {
+  .dx-datagrid {
+    tr.dx-row {
+      &.dx-header-row td {
         height: $tb_compact_header_height;
+
+        div.dx-datagrid-text-content {
+          height: $tb_compact_header_height;
+        }
+      }
+
+      &.dx-data-row {
+        border-width: $tb_compact_row_border_width;
+        border-style: $tb_compact_row_border_style;
       }
     }
 
-    &.dx-data-row {
-      border-width: $tb_compact_row_border_width;
-      border-style: $tb_compact_row_border_style;
-    }
-  }
-
-  .dx-datagrid {
     &.dx-gridbase-container {
       div.dx-datagrid-headers {
         .dx-datagrid-table .dx-row {
