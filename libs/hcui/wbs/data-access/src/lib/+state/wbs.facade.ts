@@ -13,6 +13,7 @@ export class WbsFacade {
   customerWbsNodes$ = this.store.select(wbsQuery.getNodes);
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
   customerForestId$ = this.store.select(wbsQuery.getForestId);
+  nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
 
   constructor(private store: Store<WbsPartialState>) {}
 

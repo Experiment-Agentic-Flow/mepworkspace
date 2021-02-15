@@ -35,11 +35,13 @@ describe('Wbs Selectors', () => {
 
   beforeEach(() => {
     storeState = {
-      workBreakdownStructures: <any>{
+      workBreakdownStructures: {
         wbsReferenceDataList: wbsReferenceDataStub,
         nodes: [<any>{ nodeName: 'testNode' }],
         lastCreatedNode: wbsNode,
         customerForest: 'customer_forest',
+        customerTrees: [],
+        nodesLoaded: true
       },
     };
   });
@@ -130,5 +132,10 @@ describe('Wbs Selectors', () => {
   it('getForestId should return the forest id from state', () => {
     const result = wbsQuery.getForestId(storeState);
     expect(result).toEqual('customer_forest');
+  });
+
+  it('getNodesLoaded should return if the nodes are loaded', () => {
+    const result = wbsQuery.getNodesLoaded(storeState);
+    expect(result).toEqual(true);
   });
 });

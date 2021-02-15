@@ -14,6 +14,7 @@ describe('WbsFacade', () => {
     wbsReferenceDataList: null,
     nodes: [<any>{ treeName: 'treeName' }],
     lastCreatedNode: <any>{ treeName: 'treeName' },
+    nodesLoaded: false
   };
 
   let store: MockStore<WbsPartialState>;
@@ -135,5 +136,21 @@ describe('WbsFacade', () => {
     const emits = [];
     subject.customerForestId$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expectedForesId);
+  });
+
+  it('nodesLoaded$ should return if the nodes are loaded based on selector from store', () => {
+    const expected = true;
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getNodesLoaded) {
+        return of(expected);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(WbsFacade);
+    const emits = [];
+    subject.nodesLoaded$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expected);
   });
 });

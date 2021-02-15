@@ -1,9 +1,8 @@
-import { combineLatest } from 'rxjs';
 import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
-import { filter, map, switchMap, take } from 'rxjs/operators';
-import { Observable, merge, throwError } from 'rxjs';
+import { filter, map, switchMap, take, withLatestFrom, switchMapTo } from 'rxjs/operators';
+import { Observable, merge, throwError, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 
@@ -13,18 +12,29 @@ import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 export class EstimateTakeoffResolverService implements Resolve<boolean> {
   constructor(private stateService: StateService, private actions$: Actions) {}
 
-  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
-    combineLatest([this.stateService.regionIndustryReferenceTreeId$, this.stateService.customerForest$])
+  resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {
+    this.stateService.featureWBS$
       .pipe(
-        filter(([treeId, customerForest]) => treeId != null && customerForest != null),
+        filter((isWbsFeature) => isWbsFeature),
+        withLatestFrom(this.stateService.regionIndustryReferenceTreeId$, this.stateService.customerForest$),
         take(1)
       )
-      .subscribe(([treeId, customerForest]) => this.stateService.loadNodes(customerForest, treeId));
+      .subscribe(([_, treeId, customerForest]) => {
+        if (treeId != null && customerForest != null) {
+          return this.stateService.loadNodes(customerForest, treeId);
+        }
+      });
+
+    const wbsFeatureFlagNotRequired$ = this.stateService.featureWBS$.pipe(
+      filter((isWbsFeature) => !isWbsFeature),
+      take(1),
+      switchMap(isWbsFeature => of(!isWbsFeature))
+    );
 
     const success$ = this.actions$.pipe(
       ofType(WbsActions.loadNodesSuccess),
-      switchMap(() => this.stateService.customerWbsNodes$.pipe(map((res) => res != null))),
-      filter((customerWbsNodes) => customerWbsNodes === true)
+      switchMapTo(this.stateService.nodesLoaded$),
+      filter((nodesLoaded) => nodesLoaded)
     );
 
     const error$ = this.actions$.pipe(
@@ -32,6 +42,6 @@ export class EstimateTakeoffResolverService implements Resolve<boolean> {
       switchMap((error) => throwError(error))
     );
 
-    return merge(success$, error$).pipe(take(1));
+    return merge(wbsFeatureFlagNotRequired$, success$, error$).pipe(take(1));
   }
 }

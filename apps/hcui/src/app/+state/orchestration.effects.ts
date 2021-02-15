@@ -42,7 +42,7 @@ import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
 import * as OrchestrationActions from './orchestration.actions';
-import { DrawingsActionTypes, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsActionTypes, DrawingsFacade, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   MepAuthenticateFacade,

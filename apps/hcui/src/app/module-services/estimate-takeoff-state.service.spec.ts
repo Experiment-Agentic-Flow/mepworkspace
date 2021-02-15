@@ -43,6 +43,9 @@ describe('EstimateTakeoffStateService', () => {
     get customerForestId$() {
       return EMPTY;
     },
+    get nodesLoaded$() {
+      return EMPTY;
+    },
     getWbsReferenceData() {},
   };
 
@@ -112,5 +115,17 @@ describe('EstimateTakeoffStateService', () => {
     service.customerForest$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expectedCustomerForest);
+  });
+
+  it('should set nodesLoaded$ with the nodesLoaded$ from WbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const expected = true;
+    spyOnProperty(wbsFacade, 'nodesLoaded$').and.returnValue(of(expected));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.nodesLoaded$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
   });
 });
