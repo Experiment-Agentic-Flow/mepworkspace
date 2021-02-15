@@ -1,6 +1,6 @@
 <div class="summary-container">
   <mep-summary-toolbar></mep-summary-toolbar>
-  <mep-summary-grid></mep-summary-grid>
+  <mep-summary-grid (emptyValueChange)="onEmptyValueChange($event)"></mep-summary-grid>
   <mep-estimate-footer [buttonText]="'summary.footer.nextCloseout' | transloco" [buttonRouterLink]="['../closeout']">
   </mep-estimate-footer>
 </div>

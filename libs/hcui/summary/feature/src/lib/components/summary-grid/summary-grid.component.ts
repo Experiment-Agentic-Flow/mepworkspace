@@ -1,18 +1,19 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import {
-  EstimateLineItemSummaryService,
-  PricedItem,
-} from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
 import { combineLatest } from 'rxjs';
+import CustomStore from 'devextreme/data/custom_store';
+import DataSource from 'devextreme/data/data_source';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { GroupingService } from '../../services/grouping.service';
-type PricedItemField = keyof PricedItem;
+
+type EstimateLineItemField = keyof EstimateLineItem;
 
 @Component({
   selector: 'mep-summary-grid',
@@ -20,10 +21,16 @@ type PricedItemField = keyof PricedItem;
   styleUrls: ['./summary-grid.component.scss'],
 })
 export class SummaryGridComponent implements OnDestroy, OnInit {
-  groupByColumns$;
   isAlive = true;
   gridOptions: MEPGridOptions;
-
+  gridDataConfig: { store: CustomStore; dataSource: DataSource };
+  groupByColumns$;
+  
+  groupByColumns: EstimateLineItemField[] = [];
+  @Input('groupByColumns') set setGroupByColumns(value: EstimateLineItemField[]) {
+    this.groupByColumns = value || [];
+  }
+  @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   constructor(
@@ -46,27 +53,30 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       };
       this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
 
+    this.gridOptions.onContentReady = (event) => this.addNoDataText(event);
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+
+      this.gridOptions.onRowUpdating = this.rowUpdating
+
       this.gridOptions.columns
       .filter(column => column.allowGrouping)
       .forEach(columnWithGrouping => groupingService.addGroup(columnWithGrouping.dataField, columnWithGrouping.caption));
       this.groupByColumns$ = groupingService.selectedGroups$;
     });
 
-    window.onresize = () => {
-      this.addNoDataText({
-        component: this.mepGrid.dxGrid.instance,
-      });
-    };
+    window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, sessionToken]) => {
-        this.gridOptions.dataSource = this.estimateLineItemSummaryService.getDataSource(
+        const dataConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(
           selectedEstimateId,
           sessionToken.accessToken
         );
+
+        this.gridOptions.dataSource = dataConfig.dataSource;
       });
   }
 
@@ -91,15 +101,23 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
       replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText2')}`);
 
-      setTimeout(() => {
-        noDataSpan.html(replaceNoDataSpan);
-      }, 100);
+      setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
     }
   }
 
   onEditorPreparing(e) {
     if (e.dataField === 'discountMultiplier' && e.row.data.price === 0) {
       e.component.cancelEditData();
+    }
+  }
+
+  rowUpdating = (event) => {
+    const updatePropertyName = Object.keys(event.newData)[0];
+    const newValue = event.newData[updatePropertyName];
+    const previousValue = event.oldData[updatePropertyName];
+    
+    if(!newValue || !previousValue) {
+      this.emptyValueChange.emit(<keyof EstimateLineItem>updatePropertyName);
     }
   }
 
