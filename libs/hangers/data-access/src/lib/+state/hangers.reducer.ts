@@ -43,6 +43,7 @@ export const initialHangersState: HangersState = {
     EqualDistances: false,
     DistanceFromFitting: 0.0,
   },
+  // Hardcoded tables for backup if server is not working/running
   table: {
     id: '5fca0b620737f008b936afb7',
     presetName: 'demo',

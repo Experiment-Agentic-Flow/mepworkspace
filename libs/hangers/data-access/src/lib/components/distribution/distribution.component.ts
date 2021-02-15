@@ -36,6 +36,7 @@ export class DistributionComponent implements OnInit {
 
 
     //Disable until we have a running microservice
+    
     // this.distributionTableWSService.checkIfApiIsAvailable().pipe(first()).subscribe(resp => {
     //   if(resp.status==200){
     //     this.connected(true);
@@ -64,8 +65,6 @@ export class DistributionComponent implements OnInit {
       this.connState = data;
       this.connected$.next(this.connState);
     }
-  
-
 
   setPreferences() {
     this.store.select(getDistributionPreferences).subscribe((value: DistributionPreferences) => {
