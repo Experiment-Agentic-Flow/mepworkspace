@@ -1325,10 +1325,10 @@
       "total": "Total",
       "adjustment": "Ajustement",
       "submitByDate": "Date d'échéance de l'offre",
-      "exportDate": "Export date",
+      "exportDate": "Date d'exportation",
       "subContractors": "Sous-traitants",
-      "estimateExportError": "Failed to export estimate",
-      "readExcelTemplateError": "Failed to read excel template"
+      "estimateExportError": "Échec de l'exportation de l'offre",
+      "readExcelTemplateError": "Échec de lecture du template Excel"
     },
     "drawings": {
       "drawingsSheet": "Dessins",
