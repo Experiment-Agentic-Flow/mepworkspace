@@ -83,32 +83,31 @@ export class DistributionComponent implements OnInit {
     this.table = this.tables.find((tb) => tb.id == event.value);
   }
 
-  
-  menuItems(e) {
-    console.log(e);
-    if (e.row == undefined) return;
-    if (e.row.rowType === 'data') {
-      e.items = [
+  menuItems(event) {
+    console.log(event);
+    if (event.row == undefined) return;
+    if (event.row.rowType === 'data') {
+      event.items = [
         {
           text: 'Edit',
           onItemClick: function () {
-            e.component.editRow(e.row.rowIndex);
+            event.component.editRow(event.row.rowIndex);
           },
         },
       ];
       if (this.table.distributionDimensionsList.length < this.MaxTableSize - 1) {
-        e.items.push({
+        event.items.push({
           text: 'Insert',
           onItemClick: function () {
-            e.component.addRow();
+            event.component.addRow();
           },
         });
       }
       if (this.table.distributionDimensionsList.length > this.MinTableSize) {
-        e.items.push({
+        event.items.push({
           text: 'Delete',
           onItemClick: function () {
-            e.component.deleteRow(e.row.rowIndex);
+            event.component.deleteRow(event.row.rowIndex);
           },
         });
       }
