@@ -24,13 +24,13 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { HotkeysService } from 'angular2-hotkeys';
 import { GraphicalPanelBottomComponent } from '../../components/graphical-panel-bottom/graphical-panel-bottom.component';
-import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { DrawingRotationComponent, DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
 import { UiCommonModule } from "@hcworkspace/ui-common";
 import { Component, EventEmitter, Input, Output} from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { MockComponent } from 'ng-mocks';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -47,6 +47,55 @@ describe('GraphicalTakeoffComponent', () => {
     @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
     @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   }
+
+  @Component({selector: 'mep-takeoff-toolbar', template: ''})
+  class MockTakeoffToolbarComponent{
+    @Output() quickTakeOffClicked = new EventEmitter<any>();
+    @Output() searchClicked = new EventEmitter<any>();
+    @Output() addCustomItemClicked = new EventEmitter<any>();
+    @Output() auditTrailClicked = new EventEmitter<any>();
+
+    @Input() defaultActiveItem: string;
+
+    resetActiveElement() {};
+  }
+
+  @Component({selector: 'mep-takeoff-add-item', template: ''})
+  class MockTakeoffAddItemComponent{
+    @Input() estimateLineItem;
+    @Input() viewType;
+    @Input() currencySymbol: string;
+    @Input() isSliderOpened: boolean;
+    
+    @Input('panelHeight') public panelHeight: string = null;
+    @Input('panelTopPosition') public panelTopPosition: string = null;
+
+    @Output() estimateLineItemSubmitted = new EventEmitter();
+    @Output() formCanceled = new EventEmitter();
+  }
+  
+  @Component({selector: 'mep-slider-panel', template: ''})
+  class MockSliderPanelComponent{
+    @Input('isOpen') public isOpen;
+  
+    @Input('isHeaderHidden') public isHeaderHidden;
+    @Input('isFooterHidden') public isFooterHidden;
+  
+    @Input('canTrapFocus') public canTrapFocus;
+    @Input('direction') public slideDirection;
+    @Input('panelWidth') public panelWidth;
+    @Input('panelHeight') public panelHeight;
+    @Input('panelTopPosition') public panelTopPosition;
+    @Input('showCloseBtn') public showCloseBtn = true;
+  
+    @Input() public showMepBusy = false;
+    @Input() public mepBusySize = 'small';
+    @Input() public mepBusyPosition = 'centre';
+  
+    @Output() public open = new EventEmitter<boolean>();
+    @Output() public close = new EventEmitter<boolean>();
+  }
+
 
   beforeEach(async(() => {
     const toolsServiceStub = <any>{
@@ -164,8 +213,12 @@ describe('GraphicalTakeoffComponent', () => {
       unloadTakeoff() {},
       convertDrawing(){},
       clearSession(){},
+      editDrawingScale() {},
+      saveCalibratedDrawingScale() {},
       userId$: of(),
-      contentProviders$: of([{}])
+      contentProviders$: of([{}]),
+      contentViewType$: of(),
+      currencySymbol$: of()
     };
 
     const MEPCanvasStub = {
@@ -228,8 +281,7 @@ describe('GraphicalTakeoffComponent', () => {
       suggestedScale$: of({}),
       allDrawings$: of(),
       loadAllScales() {},
-      deleteDrawing() {},
-      editDrawingScale() {}
+      deleteDrawing() {}
     };
 
     const mockDrawingConfig = <any> {
@@ -239,13 +291,34 @@ describe('GraphicalTakeoffComponent', () => {
       options: {
         persistSearchState: false
       },
-      addSearchProvider() {}
+      addSearchProvider() {},
+      events: {
+        searchItemAdded$: of({
+          providerKey: '',
+          data: {
+            id: 'id'
+          }
+        })
+      }
+    };
+
+    const estimateTakeoffFacadeStub = {
+      isAddTakeoffItemSliderOpened$: of(false),
+      getSelectedEstimateLineItem$: of(),
+      toggleAddTakeoffItemSlider: () => {},
+      resetSelectedEstimateLineItem: () => {}
+    };
+
+    const estimateLineItemServiceStub = {
+      createEstimateLineItemFromCatalog: () => {}
     };
 
     TestBed.configureTestingModule({
-      imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule.forRoot(), HttpClientTestingModule, DxPopupModule, UiCommonModule, NgSelectModule, FormsModule],
-      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, MockComponent(GraphicalPanelBottomComponent), 
-                      DrawingRotationComponent, MockDrawingTabComponent],
+      imports:[TranslocoTestingModule, CanvasModule, HttpClientTestingModule, DxPopupModule, UiCommonModule, NgSelectModule, FormsModule],
+      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent, 
+                      DrawingRotationComponent, MockDrawingTabComponent, MockTakeoffToolbarComponent, MockTakeoffAddItemComponent,
+                      MockComponent(GraphicalPanelBottomComponent), ,
+                      MockSliderPanelComponent],
       providers:[
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: ToolsService, useFactory: () => toolsServiceStub },
@@ -256,6 +329,8 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: MEPCanvas, useFactory: () => MEPCanvasStub },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub},
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub }
       ]
     })
     .compileComponents();
@@ -770,6 +845,78 @@ describe('GraphicalTakeoffComponent', () => {
           expect(commandSpy).toHaveBeenCalled();
         });
       });
+
+      describe('onCalibrateComplete', () => {
+        it('should call saveCalibratedDrawingScale and editDrawingScale from stateService with metric scale', () => {
+          const stateService = TestBed.inject(StateService);
+
+          component.activeDrawing = {
+            id: 'activeDrawingId',
+            scaleId: 'originalScaleId'
+          };
+
+          component.calculatedScale = {
+            id: 'newScaleId',
+            drawingId: 'drawingId',
+            drawingUoM: {
+              isMetric: true
+            },
+            screenLength: '10',
+            drawingLength: '1'
+          };
+
+          spyOn(stateService, 'saveCalibratedDrawingScale');
+          spyOn(stateService, 'editDrawingScale');
+          spyOn(component, 'onCancelCalibrateScaleEvent');
+
+          component.onCalibrateComplete();
+
+          expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(jasmine.objectContaining({
+            name: '10.00cm = 1.00m'
+          }));
+          expect(stateService.editDrawingScale).toHaveBeenCalled();
+          expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
+        });
+
+        it('should call saveCalibratedDrawingScale and editDrawingScale from stateService with imperial scale', () => {
+          const stateService = TestBed.inject(StateService);
+
+          component.activeDrawing = {
+            id: 'activeDrawingId',
+            scaleId: 'originalScaleId'
+          };
+
+          component.calculatedScale = {
+            id: 'newScaleId',
+            drawingId: 'drawingId',
+            drawingUoM: {
+              isMetric: false
+            },
+            screenLength: '10',
+            drawingLength: '1'
+          };
+
+          spyOn(stateService, 'saveCalibratedDrawingScale');
+          spyOn(stateService, 'editDrawingScale');
+          spyOn(component, 'onCancelCalibrateScaleEvent');
+
+          component.onCalibrateComplete();
+
+          expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(jasmine.objectContaining({
+            name: '10.00" = 1\''
+          }));
+          expect(stateService.editDrawingScale).toHaveBeenCalled();
+          expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
+        });
+
+        it('isCalibratePaneVisible should be set to false', () => {
+          component.isCalibratePaneVisible = true;
+
+          component.onCalibrateComplete();
+
+          expect(component.isCalibratePaneVisible).toBeFalsy();
+        });
+      });
     });
   });
 
@@ -840,8 +987,56 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(stateService.selectDrawing).toHaveBeenCalledWith("selectedDrawingId_1234");
     });
+  });
 
-    
+  describe('estimateLineItem form', () => {
+
+    it('onCancelForm should call estimateTakeoffFacade', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+
+      spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider');
+      spyOn(estimateTakeoffFacade, 'resetSelectedEstimateLineItem');
+
+      component.onCancelForm();
+
+      expect(estimateTakeoffFacade.toggleAddTakeoffItemSlider).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.resetSelectedEstimateLineItem).toHaveBeenCalled();
+    });
+
+    it('selectedEstimateLineItem$ emit should open the add slider and close search panel', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      
+      spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider');
+      estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<any>{name: 'newItem'});
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      
+      spyOn(component, 'closeActiveBottomPanel');
+
+      fixture.detectChanges(); // runs ngOnInit after setting up spies
+
+      expect(estimateTakeoffFacade.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(true);
+      expect(component.closeActiveBottomPanel).toHaveBeenCalled();
+    });
+
+    it('should call estimateLineItemService when search service emits searchItemAdded$ event', () => {
+      const stateService = TestBed.inject(StateService);
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      stateService.selectedEstimateId$ = of('id');
+      spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalled();
+    });
 
   });
 

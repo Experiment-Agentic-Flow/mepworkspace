@@ -4,7 +4,7 @@ import { UtilsCommonModule } from './utils-common.module';
 xdescribe('UtilsCommonModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [UtilsCommonModule.forRoot(null)]
+      imports: [UtilsCommonModule]
     }).compileComponents();
   }));
 
