@@ -13,31 +13,29 @@ import { DistributionTableService } from '../../services/distribution-table.serv
 import { DistributionComponent } from './distribution.component';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Observable, throwError } from 'rxjs';
-import { By } from '@angular/platform-browser';
 
 export const mockTable: Table = {
   id: '',
   presetName: '',
-  distributionDimensionsList: null,
+  distributionDimensionsList: null
 };
 
 export const updatedTable: Table = {
   id: '20',
   presetName: 'updated',
-  distributionDimensionsList: null,
+  distributionDimensionsList: null
 };
 
 export const mockPreference: DistributionPreferences = {
   equalDistances: false,
   distanceFromFitting: 22,
-  tableId: '5fbbcbe60a11b2990615454c',
+  tableId: '5fbbcbe60a11b2990615454c'
 };
 
 export const updatedPreference: DistributionPreferences = {
   equalDistances: true,
   distanceFromFitting: 100,
-  tableId: '5fbbcbe60a11b2990615454c',
+  tableId: '5fbbcbe60a11b2990615454c'
 };
 
 const mockedState = {
@@ -51,15 +49,15 @@ const mockedState = {
   hangersOptions: {
     TableName: '',
     EqualDistances: false,
-    DistanceFromFitting: 0.0,
+    DistanceFromFitting: 0.0
   },
   table: {
     id: '1',
     presetName: 'dummy',
     distributionDimensionsList: [
       { diameter: 1, maxHangersDistance: 2 },
-      { diameter: 10, maxHangersDistance: 23 },
-    ],
+      { diameter: 10, maxHangersDistance: 23 }
+    ]
   },
   tables: [
     {
@@ -67,21 +65,21 @@ const mockedState = {
       presetName: 'dummy',
       distributionDimensionsList: [
         { diameter: 1, maxHangersDistance: 2 },
-        { diameter: 10, maxHangersDistance: 23 },
-      ],
+        { diameter: 10, maxHangersDistance: 23 }
+      ]
     },
     {
       id: '2',
       presetName: 'dummytwo',
       distributionDimensionsList: [
         { diameter: 5, maxHangersDistance: 78 },
-        { diameter: 1, maxHangersDistance: 25 },
-      ],
-    },
+        { diameter: 1, maxHangersDistance: 25 }
+      ]
+    }
   ],
   hangersOptionsLoaded: false,
   validSelection: false,
-  distributionPreferences: { equalDistances: false, distanceFromFitting: 0, tableId: '1' },
+  distributionPreferences: { equalDistances: false, distanceFromFitting: 0, tableId: '1' }
 };
 
 describe('DistributionComponent', () => {
@@ -93,14 +91,14 @@ describe('DistributionComponent', () => {
     TestBed.configureTestingModule({
       declarations: [DistributionComponent],
       providers: [DistributionTableService, Store, provideMockStore({ initialState: mockedState })],
-      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({})],
+      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({})]
     }).compileComponents();
   }));
 
   beforeEach(() => {
     store = TestBed.inject<Store<HangersState>>(Store) as MockStore<HangersState>;
     store.setState({
-      ...mockedState,
+      ...mockedState
     });
     store.refreshState();
     jasmine.clock().uninstall();
@@ -113,8 +111,8 @@ describe('DistributionComponent', () => {
       presetName: 'dummy',
       distributionDimensionsList: [
         { diameter: 1, maxHangersDistance: 2 },
-        { diameter: 10, maxHangersDistance: 23 },
-      ],
+        { diameter: 10, maxHangersDistance: 23 }
+      ]
     });
     store.overrideSelector(getTables, [
       {
@@ -122,17 +120,17 @@ describe('DistributionComponent', () => {
         presetName: 'dummy',
         distributionDimensionsList: [
           { diameter: 1, maxHangersDistance: 2 },
-          { diameter: 10, maxHangersDistance: 23 },
-        ],
+          { diameter: 10, maxHangersDistance: 23 }
+        ]
       },
       {
         id: '2',
         presetName: 'dummytwo',
         distributionDimensionsList: [
           { diameter: 5, maxHangersDistance: 78 },
-          { diameter: 1, maxHangersDistance: 25 },
-        ],
-      },
+          { diameter: 1, maxHangersDistance: 25 }
+        ]
+      }
     ]);
     fixture.detectChanges();
   });
@@ -193,7 +191,7 @@ describe('DistributionComponent', () => {
 
   it('should change preset', () => {
     const e = {
-      value: '1',
+      value: '1'
     };
     component.onPresetChange(e);
     expect(component.table).toEqual(mockedState.table);
@@ -201,7 +199,7 @@ describe('DistributionComponent', () => {
 
   it('should not create menu', () => {
     const e = {
-      row: undefined,
+      row: undefined
     };
 
     let result = component.menuItems(e);
@@ -213,15 +211,15 @@ describe('DistributionComponent', () => {
     const event = {
       row: {
         rowType: 'data',
-        rowIndex: 1,
+        rowIndex: 1
       },
       items: [],
 
       component: {
-        addRow: function () {},
-        deleteRow: function () {},
-        editRow: function () {},
-      },
+        addRow: function () { },
+        deleteRow: function () { },
+        editRow: function () { }
+      }
     };
 
     component.getTable();
@@ -236,9 +234,9 @@ describe('DistributionComponent', () => {
     const event = {
       row: {
         rowType: 'notdata',
-        rowIndex: 1,
+        rowIndex: 1
       },
-      items: [],
+      items: []
     };
 
     component.getTable();
@@ -250,9 +248,9 @@ describe('DistributionComponent', () => {
     const event = {
       row: {
         rowType: 'data',
-        rowIndex: 1,
+        rowIndex: 1
       },
-      items: [],
+      items: []
     };
 
     component.getTable();
@@ -267,9 +265,9 @@ describe('DistributionComponent', () => {
     const event = {
       row: {
         rowType: 'data',
-        rowIndex: 1,
+        rowIndex: 1
       },
-      items: [],
+      items: []
     };
 
     component.getTable();
