@@ -1,5 +1,5 @@
 import { takeWhile } from 'rxjs/operators';
-import { Directive, ElementRef, HostListener, OnInit, Renderer2, Self, OnDestroy } from '@angular/core';
+import { Directive, ElementRef, HostListener, OnInit, Renderer2, Self, OnDestroy, Optional } from '@angular/core';
 import { NgControl } from '@angular/forms';
 
 @Directive({
@@ -25,7 +25,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
     this.clearHandler();
   }
 
-  constructor(private elementRef: ElementRef, private renderer: Renderer2, @Self() private ngControl: NgControl) {}
+  constructor(private elementRef: ElementRef, private renderer: Renderer2, @Optional() @Self() private ngControl: NgControl) {}
 
   ngOnInit(): void {
     this.$hostField = this.elementRef.nativeElement;
