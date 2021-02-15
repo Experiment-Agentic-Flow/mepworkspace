@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 @Component({
   selector: 'mep-purchase-orders-panel',
@@ -10,6 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 export class PurchaseOrdersPanelComponent implements OnInit {
   @Input('isPanelOpen') public isPanelOpen = false;
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
+  @Output() public savePurchaseOrder = new EventEmitter<PurchaseOrder>();
 
   purchaseOrderForm: FormGroup;
   statuses: { type: string; name: any }[];
@@ -18,7 +19,6 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   constructor(
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
-    private purchaseOrdersFacade: PurchaseOrdersFacade
   ) {}
 
   ngOnInit(): void {
@@ -36,7 +36,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       creationDate: new Date(),
       internalNotes: this.purchaseOrderForm.get('internalNotes').value.trim(),
     };
-    this.purchaseOrdersFacade.savePurchaseOrder(purchaseOrder);
+    this.savePurchaseOrder.emit(purchaseOrder);
     this.closePanel();
   }
 

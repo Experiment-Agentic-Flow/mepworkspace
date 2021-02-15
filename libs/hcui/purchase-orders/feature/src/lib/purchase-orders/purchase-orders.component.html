@@ -57,6 +57,7 @@
       <mep-purchase-orders-panel
         [isPanelOpen]="isPurchaseOrdersPanelOpen"
         (closePurchaseOrdersPanel)="closePurchaseOrdersPanel()"
+        (savePurchaseOrder)="onSavePurchaseOrder($event)"
       >
       </mep-purchase-orders-panel>
     </div>
