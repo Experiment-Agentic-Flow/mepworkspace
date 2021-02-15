@@ -1,15 +1,13 @@
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import {
-  EstimateLineItem,
-  EstimateLineItemService,
-  FilterOptions,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest, from } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-custom-items-overview',
@@ -22,7 +20,17 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isCustomItemSubmitted$: Observable<boolean>;
   isCustomItemSpinnerVisible$: Observable<boolean>;
 
-  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService) {
+  isSwissRegion$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
+  companyIndustry$: Observable<DiscriminatorIndustry>;
+  currencySymbol$: Observable<string>;
+  featureWbs: boolean;
+  wbsNodes$: Observable<WbsNode[]>;
+  selectedEstimateId: string;
+
+  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService) {}
+
+  ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, accessToken]) => {
@@ -31,13 +39,23 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
           catalog: 'Custom',
         };
         this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, filter);
+        this.selectedEstimateId = selectedEstimateId;
       });
+
+    this.stateService.featureWBS$.pipe(takeWhile(() => this.isAlive)).subscribe((featureWBS) => {
+      this.featureWbs = featureWBS;
+      if (featureWBS) {
+        this.wbsNodes$ = this.stateService.customerWbsNodes$;
+      }
+    });
 
     this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
     this.isCustomItemSpinnerVisible$ = this.estimateItemService.isCustomItemSpinnerVisible$;
+    this.currencySymbol$ = this.stateService.currencySymbol$;
+    this.isSwissRegion$ = this.stateService.isSwissRegion$;
+    this.isEUContent$ = this.stateService.isEUContent$;
+    this.companyIndustry$ = this.stateService.companyIndustry$;
   }
-
-  ngOnInit() {}
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.estimateItemService.updateCustomItemSpinnerSource(true);
@@ -45,32 +63,30 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
     const node: WbsNode = eventObject.node;
 
-    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      if (featureWBS) {
-        if (node.id == null && node.nodeName == null) {
-          //no tag has been selected
-          this.addEstimateLineItem(estimateLineItem);
-        } else if (node.id != null) {
-          //the selected tag exists
-          this.buildWbsMetadata(estimateLineItem, node);
-          this.addEstimateLineItem(estimateLineItem);
-        } else {
-          //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
-          this.stateService.prepareWbsNodeCreation(node.nodeName);
-          this.stateService.wbsLastCreatedNode$
-            .pipe(
-              filter((createdNode) => createdNode != null),
-              take(1)
-            )
-            .subscribe((createdNode) => {
-              this.buildWbsMetadata(estimateLineItem, createdNode);
-              this.addEstimateLineItem(estimateLineItem);
-            });
-        }
-      } else {
+    if (this.featureWbs) {
+      if (node.id == null && node.nodeName == null) {
+        //no tag has been selected
         this.addEstimateLineItem(estimateLineItem);
+      } else if (node.id != null) {
+        //the selected tag exists
+        this.buildWbsMetadata(estimateLineItem, node);
+        this.addEstimateLineItem(estimateLineItem);
+      } else {
+        //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
+        this.stateService.prepareWbsNodeCreation(node.nodeName);
+        this.stateService.wbsLastCreatedNode$
+          .pipe(
+            filter((createdNode) => createdNode != null),
+            take(1)
+          )
+          .subscribe((createdNode) => {
+            this.buildWbsMetadata(estimateLineItem, createdNode);
+            this.addEstimateLineItem(estimateLineItem);
+          });
       }
-    });
+    } else {
+      this.addEstimateLineItem(estimateLineItem);
+    }
   }
   ngOnDestroy(): void {
     this.isAlive = false;

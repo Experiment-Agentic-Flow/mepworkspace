@@ -56,7 +56,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       {
         propertyName: 'size',
         expected: {
-          dataField: 'sizes',
+          dataField: 'sizeString',
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -112,17 +112,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: true,
-          allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0 },
-          validationRules: [
-            {
-              type: 'range',
-              min: 0.0,
-              max: 99999.0,
-              message: 'caption',
-            },
-          ],
+          allowSorting: true
         },
       },
       {
@@ -132,16 +122,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true,
-          allowEditing: true,
-          editorOptions: { format: '#0.000', step: 0 },
-          validationRules: [
-            {
-              type: 'range',
-              min: 0.0,
-              message: 'caption',
-            },
-          ],
+          allowSorting: true
         },
       },
       {
