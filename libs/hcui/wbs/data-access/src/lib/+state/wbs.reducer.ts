@@ -1,4 +1,4 @@
-import { createReducer, on } from '@ngrx/store';
+import { Action, createReducer, on } from '@ngrx/store';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import * as WbsActions from './wbs.actions';
 import { WbsNode } from '../models/wbs-node';
@@ -12,6 +12,7 @@ export interface WbsState {
   wbsReferenceDataList: WbsReferenceData[];
   nodes: WbsNode[];
   lastCreatedNode: WbsNode;
+  nodesLoaded: boolean;
 }
 
 export interface WbsPartialState {
@@ -23,7 +24,8 @@ export const initialState: WbsState = {
   customerTrees: [],
   wbsReferenceDataList: null,
   nodes: [],
-  lastCreatedNode: null
+  lastCreatedNode: null,
+  nodesLoaded: false
 };
 
 export const reducer = createReducer(
@@ -43,10 +45,12 @@ export const reducer = createReducer(
   })),
   on(WbsActions.loadNodes, (state) => ({
     ...state,
+    nodesLoaded: false,
     nodes: []
   })),
   on(WbsActions.loadNodesSuccess, (state, action) => ({
     ...state,
+    nodesLoaded: true,
     nodes: action.payload
   })),
   on(WbsActions.prepareNodeCreation, (state) => ({
@@ -84,3 +88,7 @@ export const reducer = createReducer(
     customerTrees: []
   }))
 );
+
+export function wbsReducer(state: WbsState | undefined, action: Action) {
+  return reducer(state, action);
+}

@@ -16,8 +16,9 @@ export abstract class StateService {
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract wbsLastCreatedNode$: Observable<WbsNode>;
-  abstract prepareWbsNodeCreation(nodeName: string);
-  abstract loadNodes(forestId: string, treeId: string);
   abstract regionIndustryReferenceTreeId$: Observable<string>;
   abstract customerForest$: Observable<string>;
+  abstract nodesLoaded$: Observable<boolean>;
+  abstract prepareWbsNodeCreation(nodeName: string);
+  abstract loadNodes(forestId: string, treeId: string);
 }

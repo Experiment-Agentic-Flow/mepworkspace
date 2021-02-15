@@ -32,6 +32,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   wbsLastCreatedNode$: Observable<WbsNode>;
   regionIndustryReferenceTreeId$: Observable<string>;
   customerForest$: Observable<string>;
+  nodesLoaded$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -75,6 +76,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       })
     );
     this.customerForest$ = this.wbsFacade.customerForestId$;
+    this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
   }
 
   prepareWbsNodeCreation(nodeName: string) {

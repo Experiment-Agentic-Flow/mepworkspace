@@ -1,6 +1,6 @@
+import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { wbsFeatureKey, WbsState } from './wbs.reducer';
-import { createFeatureSelector, createSelector } from '@ngrx/store';
 
 const getWbsState = createFeatureSelector<WbsState>(wbsFeatureKey);
 const getAllWbsReferenceData = createSelector(
@@ -35,11 +35,17 @@ const getForestId = createSelector(
   state => state.customerForest
 );
 
+const getNodesLoaded = createSelector(
+  getWbsState,
+  state => state.nodesLoaded
+);
+
 export const wbsQuery = {
   getAllWbsReferenceData,
   getWbsByRegionIndustryName,
   getNodes,
   getLastCreatedNode,
   getWbsByRegionName,
-  getForestId
+  getForestId,
+  getNodesLoaded
 };
