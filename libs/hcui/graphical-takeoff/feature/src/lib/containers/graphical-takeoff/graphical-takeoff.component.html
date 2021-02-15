@@ -9,6 +9,7 @@
     [uploadUrl]="uploadUrl"
     (fileUploadComplete)="onDrawingUploadComplete($event)"
     (fileUploadError)="onDrawingUploadFailed($event)"
+    (drawingSearchChanged)="onDrawingSearchChanged($event)"
     (selectedDrawingChanged)="onselectedDrawingChanged($event)"
     (deleteDrawing)="onDeleteDrawing($event)"
   >
@@ -142,6 +143,7 @@
 <hcworkspace-graphical-panel-bottom
   [isPanelOpen]="isBottomPanelOpen"
   [activePanel]="activeBottomPanel"
+  [auditTrail]="auditTrail$"
   (close)="closeActiveBottomPanel()"
 >
 </hcworkspace-graphical-panel-bottom>
