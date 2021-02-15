@@ -46,7 +46,7 @@ export class DistributionComponent implements OnInit {
 
   getTable() {
     this.store.pipe(select(getTablePreferences)).subscribe((value) => {
-      this.table = value;
+      this.table = JSON.parse(JSON.stringify(value));
     });
   }
 
@@ -92,15 +92,15 @@ export class DistributionComponent implements OnInit {
           text: 'Edit',
           onItemClick: function () {
             event.component.editRow(event.row.rowIndex);
-          },
-        },
+          }
+        }
       ];
       if (this.table.distributionDimensionsList.length < this.MaxTableSize - 1) {
         event.items.push({
           text: 'Insert',
           onItemClick: function () {
             event.component.addRow();
-          },
+          }
         });
       }
       if (this.table.distributionDimensionsList.length > this.MinTableSize) {
@@ -108,7 +108,7 @@ export class DistributionComponent implements OnInit {
           text: 'Delete',
           onItemClick: function () {
             event.component.deleteRow(event.row.rowIndex);
-          },
+          }
         });
       }
     }
