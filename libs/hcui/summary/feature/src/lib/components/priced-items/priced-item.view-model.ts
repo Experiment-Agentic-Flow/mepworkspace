@@ -140,16 +140,19 @@ export class PricedItemViewModel {
 }
 
 export function calculateTotalPrice(quantity, netPrice, pricePerUnit) {
+  //Need new instances because DI is not possible, will be removed with the new Summary
   const summaryCalculationsService: SummaryCalculationsService = new SummaryCalculationsService();
   return summaryCalculationsService.calculateTotalPrice(quantity, netPrice, pricePerUnit);
 }
 
 export function calculateTotalLaborHours(laborHours, laborFactor, quantity, pricePerUnit) {
+    //Need new instances because DI is not possible, will be removed with the new Summary
   const summaryCalculationsService: SummaryCalculationsService = new SummaryCalculationsService();
   return summaryCalculationsService.calculateTotalLaborHours(laborHours, laborFactor, quantity, pricePerUnit);
 }
 
 export function round(number: number, decimals: number) {
+    //Need new instances because DI is not possible, will be removed with the new Summary
   const summaryCalculationsService: SummaryCalculationsService = new SummaryCalculationsService();
   return summaryCalculationsService.round(number, decimals);
 }
