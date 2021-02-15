@@ -11,23 +11,24 @@ describe('ColorSelectorComponent', () => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
       declarations: [ColorSelectorComponent],
-      providers: []
-    })
-      .compileComponents();
+      providers: [],
+    }).compileComponents();
   }));
 
-  beforeEach(() => { });
+  beforeEach(() => {});
 
   it('should create', () => {
     fixture = TestBed.createComponent(ColorSelectorComponent);
     component = fixture.componentInstance;
-    component.systemColor = "red";
+    component.systemColor = 'red';
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
   });
 
   it('should set popup styling via onContentReady()', () => {
+    const fixture = TestBed.createComponent(ColorSelectorComponent);
+    const component = fixture.componentInstance;
     const event = <any>{ component: { content() {} } };
     const contentSpy = spyOn(event.component, 'content').and.returnValue({ style: {} });
 
@@ -49,10 +50,10 @@ describe('ColorSelectorComponent', () => {
   it('should return the color when selected', () => {
     fixture = TestBed.createComponent(ColorSelectorComponent);
     component = fixture.componentInstance;
-    component.systemColor = "red";
+    component.systemColor = 'red';
     fixture.detectChanges();
     let selectedColor: string;
-    component.selectedColor.subscribe((color: string) => selectedColor = color);
+    component.selectedColor.subscribe((color: string) => (selectedColor = color));
     component.setColor('red');
 
     expect(selectedColor).toBe('red');
@@ -61,7 +62,7 @@ describe('ColorSelectorComponent', () => {
   it('should not set the cursor to a pointer on the red square if red is the system colour', () => {
     const fixture = TestBed.createComponent(ColorSelectorComponent);
     const component = fixture.componentInstance;
-    component.systemColor = "#DE1919";
+    component.systemColor = '#DE1919';
     component.showPalette();
     fixture.detectChanges();
     const colorSquare = fixture.debugElement.query(By.css('[id$=DE1919]'));
@@ -72,7 +73,7 @@ describe('ColorSelectorComponent', () => {
   it('should set the cursor to a pointer on the red square if red is not the system colour', () => {
     const fixture = TestBed.createComponent(ColorSelectorComponent);
     const component = fixture.componentInstance;
-    component.systemColor = "#6E0707";
+    component.systemColor = '#6E0707';
     component.showPalette();
     fixture.detectChanges();
     const colorSquare = fixture.debugElement.query(By.css('[id$=DE1919]'));
@@ -83,7 +84,7 @@ describe('ColorSelectorComponent', () => {
   it('should add the tick to the red square if red is the system colour', () => {
     const fixture = TestBed.createComponent(ColorSelectorComponent);
     const component = fixture.componentInstance;
-    component.systemColor = "#DE1919";
+    component.systemColor = '#DE1919';
     component.showPalette();
     fixture.detectChanges();
     const colorSquare = fixture.debugElement.query(By.css('[id$=DE1919]'));
@@ -94,7 +95,7 @@ describe('ColorSelectorComponent', () => {
   it('should not add the tick to the red square if red is not the system colour', () => {
     const fixture = TestBed.createComponent(ColorSelectorComponent);
     const component = fixture.componentInstance;
-    component.systemColor = "#6E0707";
+    component.systemColor = '#6E0707';
     component.showPalette();
     fixture.detectChanges();
     const colorSquare = fixture.debugElement.query(By.css('[id$=DE1919]'));
@@ -107,10 +108,15 @@ describe('ColorSelectorComponent', () => {
       const fixture = TestBed.createComponent(ColorSelectorComponent);
       const component = fixture.componentInstance;
 
-      expect(component.getNextAvailableColor(['#6E0707', '#C97800', '#144707', '#000B69', '#45005F'])).toEqual('#DE1919');
+      expect(component.getNextAvailableColor(['#6E0707', '#C97800', '#144707', '#000B69', '#45005F'])).toEqual(
+        '#DE1919'
+      );
     });
 
     it('should return the first color in the list of colors if all the colors have been used', () => {
+      const fixture = TestBed.createComponent(ColorSelectorComponent);
+      const component = fixture.componentInstance;
+
       expect(
         component.getNextAvailableColor([
           '#6E0707',
@@ -127,7 +133,7 @@ describe('ColorSelectorComponent', () => {
           '#C7E26A',
           '#34A98D',
           '#6491D2',
-          '#CD9FFC'
+          '#CD9FFC',
         ])
       ).toEqual('#6E0707');
     });
