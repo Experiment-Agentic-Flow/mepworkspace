@@ -34,7 +34,6 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
     const clearButtonId = this.$hostField.id + 'ClearBtn';
     this.renderer.setAttribute(this.$clearButton, 'id', clearButtonId);
     this.renderer.setAttribute(this.$clearButton, 'data-test', clearButtonId);
-    this.renderer.setAttribute(this.$clearButton, 'style', 'display:none');
     this.renderer.setAttribute(this.$clearButton, 'class', 'ticons ticons-clear clear-button hide-button');
 
     //when X button is pressed: clears the input value and the value of the ngControl
@@ -65,6 +64,17 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
     this.hideElement();
   }
 
+  showElement() {
+    if (this.$clearButton) {
+      this.renderer.removeClass(this.$clearButton, 'hide-button');
+    }
+  }
+
+  hideElement() {
+    if (this.$clearButton) {
+      this.renderer.addClass(this.$clearButton, 'hide-button');
+    }
+  }
   setupButtonPosition() {
     let clearButtonPosition = this.$clearButton.getBoundingClientRect().height;
     if (clearButtonPosition === 0) {
@@ -90,19 +100,6 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
 
     this.renderer.setAttribute(this.$clearButton, 'style', `top: ${fromTop}px`);
   }
-
-  showElement() {
-    if (this.$clearButton) {
-      this.renderer.removeClass(this.$clearButton, 'hide-button');
-    }
-  }
-
-  hideElement() {
-    if (this.$clearButton) {
-      this.renderer.addClass(this.$clearButton, 'hide-button');
-    }
-  }
-
   ngOnDestroy() {
     this.isAlive = false;
   }
