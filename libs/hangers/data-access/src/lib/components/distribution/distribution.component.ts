@@ -14,7 +14,7 @@ import { getDistributionPreferences, getTablePreferences, getTables } from '../.
 @Component({
   selector: 'mep-hangers-distribution',
   templateUrl: './distribution.component.html',
-  styleUrls: ['./distribution.component.scss'],
+  styleUrls: ['./distribution.component.scss']
 })
 export class DistributionComponent implements OnInit {
   readonly MaxTableSize: number = 1000;
