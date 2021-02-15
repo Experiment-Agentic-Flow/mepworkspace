@@ -58,6 +58,11 @@
             [placeholder]="t('purchaseOrderInternalNotesPlaceholder')"
           ></textarea>
         </div>
+
+        <div class="form-group" *ngIf = "isEdit">
+          <label class="t-input-label">{{ t('creationDate') }}</label>
+          <input class="t-input" name="formatedCreationDate" formControlName="creationDate" readonly><br>
+        </div>
       </form>
     </div>
     <div class="panel-footer">

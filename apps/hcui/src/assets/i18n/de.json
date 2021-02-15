@@ -1362,7 +1362,8 @@
       "statuses": {
         "draft": "In Bearbeitung",
         "confirmed": "Bestätigt"
-      }
+      },
+      "creationDate":"Datum der Erstellung"
     }
   }
 }
