@@ -4,8 +4,6 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import {
   EstimateLineItemSummaryService,
   PricedItem,
-  SummaryFacade,
-  Vendor,
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
@@ -13,7 +11,7 @@ import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
 import { combineLatest } from 'rxjs';
-
+import { GroupingService } from '../../services/grouping.service';
 type PricedItemField = keyof PricedItem;
 
 @Component({
@@ -22,11 +20,7 @@ type PricedItemField = keyof PricedItem;
   styleUrls: ['./summary-grid.component.scss'],
 })
 export class SummaryGridComponent implements OnDestroy, OnInit {
-  groupByColumns: PricedItemField[] = [];
-  @Input('groupByColumns') set setGroupByColumns(value: PricedItemField[]) {
-    this.groupByColumns = value || [];
-  }
-
+  groupByColumns$;
   isAlive = true;
   gridOptions: MEPGridOptions;
 
@@ -37,21 +31,26 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private gridConfigFactory: SummaryGridConfigFactory,
     private translocoService: TranslocoService,
     private router: Router,
-    private estimateLineItemSummaryService: EstimateLineItemSummaryService
+    private estimateLineItemSummaryService: EstimateLineItemSummaryService,
+    groupingService: GroupingService
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
+      this.gridOptions.editing.mode = 'cell';
+      this.gridOptions.scrolling.showScrollbar = 'onHover';
+      this.gridOptions.sorting.mode = 'multiple';
+      this.gridOptions.remoteOperations = true;
+
+      this.gridOptions.onContentReady = (event) => {
+        this.addNoDataText(event);
+      };
+      this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+
+      this.gridOptions.columns
+      .filter(column => column.allowGrouping)
+      .forEach(columnWithGrouping => groupingService.addGroup(columnWithGrouping.dataField, columnWithGrouping.caption));
+      this.groupByColumns$ = groupingService.selectedGroups$;
     });
-
-    this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.sorting.mode = 'multiple';
-    this.gridOptions.remoteOperations = true;
-
-    this.gridOptions.onContentReady = (event) => {
-      this.addNoDataText(event);
-    };
-    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
 
     window.onresize = () => {
       this.addNoDataText({

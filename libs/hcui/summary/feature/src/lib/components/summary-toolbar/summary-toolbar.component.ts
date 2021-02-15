@@ -1,21 +1,19 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
 import { SelectionGroupingModel } from '@hcworkspace/shared/ui';
 import { NotificationService } from '../../services/notification.service';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
 import { Observable } from 'rxjs';
-
+import { GroupingService } from '../../services/grouping.service';
 @Component({
   selector: 'mep-summary-toolbar',
   templateUrl: './summary-toolbar.component.html',
   styleUrls: ['./summary-toolbar.component.scss']
 })
 export class SummaryToolbarComponent implements OnInit {
-  @Input() groupingIds: string[] = [];
-
+  groupingIds: string[] = [];
   @Output() groupingIdsChanged = new EventEmitter<string[]>();
 
-  itemGroupingsList: SelectionGroupingModel[] = [];
+  groups$;
   itemGroupingsVisible = false;
   toolbarPopupVisible = false;
   activeToolbarPopupTarget;
@@ -23,16 +21,10 @@ export class SummaryToolbarComponent implements OnInit {
   notifications$: Observable<SummaryNotificationModel[]>;
   
   constructor(
-    private translocoService: TranslocoService,
-    private notificationService: NotificationService) { }
+    private notificationService: NotificationService, private groupingService: GroupingService) { }
 
   ngOnInit() {
-    this.itemGroupingsList = [
-      { id: 'itemType', name: this.translocoService.translate('newSummary.grouping.itemType') },
-      { id: 'manufacturer', name: this.translocoService.translate('newSummary.grouping.manufacturer') },
-      { id: 'material', name: this.translocoService.translate('newSummary.grouping.material') }
-    ];
-    this.itemGroupingsList.sort((a, b) => (a.name > b.name ? 1 : -1));
+    this.groups$ = this.groupingService.allGroups$;
     this.notifications$ = this.notificationService.notifications$;
   }
 
@@ -41,7 +33,7 @@ export class SummaryToolbarComponent implements OnInit {
   }
 
   onItemGroupingsChanged() {
-    this.groupingIdsChanged.emit([...this.groupingIds]);
+    this.groupingService.setSelectedGroups(this.groupingIds);
   }
 
   onItemGroupingsHidden() {

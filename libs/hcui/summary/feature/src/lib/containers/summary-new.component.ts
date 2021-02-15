@@ -6,11 +6,5 @@ import { Component } from '@angular/core';
   styleUrls: ['./summary-new.component.scss']
 })
 export class SummaryNewComponent {
-  groupByColumns: string[] = [];
-
   constructor() { }
-
-  onGroupingIdsChanged(groupingIds: string[]) {
-    this.groupByColumns = groupingIds;
-  }
 }
