@@ -1,15 +1,15 @@
 <div class="selection-container">
   <div class="dx-field">
     <div style="display:inline-block">
-      <dx-select-box 
-        id="selector"
-        [dataSource]="options"
+      <dx-drop-down-button
+        [splitButton]="true"
+        [useSelectMode]="false"
+        text="Select"
         displayExpr="Name"
         valueExpr="ID"
         [items]="options"
-        placeholder = "Select"
-        (onSelectionChanged)="sendSelectionMethod($event)">
-      </dx-select-box>
+        (onItemClick)="sendSelectionMethod($event)"
+      ></dx-drop-down-button>
     </div>
     <div class="selection-label">({{ numberOfSelectedElements }} selected)</div>
   </div>

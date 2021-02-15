@@ -560,6 +560,7 @@
   },
   "graphicalTakeoff":{
     "loading": "Loading",
+    "filterList": "Filter list",
     "footer": {
       "scale": "Scale"
     },
@@ -568,7 +569,6 @@
     },
     "upload": "Upload",
     "uploadYourDrawingsModalTitle": "Upload your drawings"
-
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Delete",
@@ -576,6 +576,7 @@
     "discountMultiplierARequiredValue": "Discount multiplier is a required value",
     "netPrice": "Net price must be between 0.00 and 99999.00",
     "laborGreater": "Labour must be a value of 0.0 or greater",
+    "quantityMessage": "Quantity must be a number between 0.00 and 99999.00",
     "grid": {
       "catalogueNumber": "Catalog Number",
       "itemDescription": "Item Description",
@@ -1360,6 +1361,7 @@
       "panelTitle": "Create Purchase Order",
       "cancelButton": "Cancel",
       "createButton": "Create",
+      "deleteButton": "Delete",
       "purchaseOrderNumber": "Purchase Order Number",
       "purchaseOrderNumberPlaceholder": "Enter purchase order number",
       "purchaseOrderDescription": "Description",

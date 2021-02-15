@@ -1,6 +1,6 @@
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
+import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -9,14 +9,12 @@ import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-se
 import { QuickTakeoffComponent } from './components/quick-takeoff/quick-takeoff.component';
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
-import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
 import { DxButtonModule, DxDataGridModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { AddTakeoffItemComponent } from './components/add-takeoff-item/add-takeoff-item.component';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
@@ -111,13 +109,12 @@ export const estimateTakeoffRoutes: Route[] = [
     QuickTakeoffComponent,
     TakeoffSearchComponent,
     TakeoffAuditTrailComponent,
-    TakeoffAddCustomItemComponent,
-    AddTakeoffItemComponent,
     CustomItemGridComponent,
     CustomItemsOverviewComponent,
     TakeoffAuditTrailGridComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
+  exports: [TakeoffAuditTrailGridComponent]
 })
 export class HcuiEstimateTakeoffFeatureModule {
   static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders<HcuiEstimateTakeoffFeatureModule> {

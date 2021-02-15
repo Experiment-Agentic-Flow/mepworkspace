@@ -41,7 +41,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       'catalogNumber',
       'itemDescription',
       'wbsTags',
-      'sizes',
+      'sizeString',
       'quantity',
       'unitPrice',
       'discountMultiplier',

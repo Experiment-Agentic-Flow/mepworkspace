@@ -17,10 +17,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   auditTrail: DataSource;
   filter: FilterOptions;
 
-  constructor(
-    private stateService: StateService,
-    private estimateLineItemService: EstimateLineItemService
-  ) { }
+  constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
 
   ngOnInit() {
     this.currencySymbol$ = this.stateService.currencySymbol$;
@@ -29,8 +26,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, accessToken]) => {
         this.filter = {
-          estimateId: selectedEstimateId
-        }
+          estimateId: selectedEstimateId,
+        };
         this.auditTrail = this.estimateLineItemService.loadItems(this.auditTrail, accessToken, this.filter);
       });
   }

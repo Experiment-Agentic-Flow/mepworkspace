@@ -1,0 +1,71 @@
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Component, OnInit, OnDestroy, Input, OnChanges, Output, EventEmitter } from '@angular/core';
+import { PriceLaborQuantity } from '../../models/price-labor-quantity';
+import { ContentViewType } from '../../models/content-view-type';
+
+@Component({
+  selector: 'mep-takeoff-add-item',
+  templateUrl: './takeoff-add-item.component.html',
+  styleUrls: ['./takeoff-add-item.component.scss'],
+})
+export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
+  @Input() estimateLineItem: EstimateLineItem;
+  @Input() viewType: ContentViewType;
+  @Input() currencySymbol: string;
+  @Input() isSliderOpened: boolean;
+  
+  @Input('panelHeight') public panelHeight: string = null;
+  @Input('panelTopPosition') public panelTopPosition: string = null;
+
+  @Output() estimateLineItemSubmitted = new EventEmitter();
+  @Output() formCanceled = new EventEmitter();
+
+  alive = true;
+  priceLaborQuantity: PriceLaborQuantity;
+
+  constructor() {}
+
+  ngOnInit() {}
+
+  ngOnChanges() {
+    if (this.estimateLineItem) {
+      this.updateLaborAndPrice();
+    }
+  }
+
+  onQuantityEdited(quantity: number) {
+    const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
+    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
+  }
+
+  onQuantitySubmitted(quantity: number) {
+    this.estimateLineItem.quantity = quantity;
+    this.estimateLineItemSubmitted.emit(this.estimateLineItem);
+  }
+
+  onCancelForm() {
+    this.formCanceled.emit();
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
+  }
+
+  private updateLaborAndPrice() {
+    this.priceLaborQuantity = {
+      price: {
+        price: this.estimateLineItem.unitPrice,
+      },
+      labor: {
+        labor: this.estimateLineItem.labor,
+      },
+      quantity: this.estimateLineItem.quantity,
+      priceLaborUnit: this.estimateLineItem.priceLaborUnit,
+      priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
+    };
+  }
+
+  get contentViewType(): typeof ContentViewType {
+    return ContentViewType;
+  }
+}

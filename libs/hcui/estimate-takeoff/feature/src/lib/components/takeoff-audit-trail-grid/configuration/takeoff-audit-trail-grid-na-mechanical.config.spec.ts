@@ -41,7 +41,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       'catalogNumber',
       'itemDescription',
       'wbsTags',
-      'sizes',
+      'sizeString',
       'quantity',
       'unitPrice',
       'discountMultiplier',
