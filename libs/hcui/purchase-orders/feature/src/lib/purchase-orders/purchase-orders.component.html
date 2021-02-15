@@ -5,9 +5,8 @@
     </div>
   </div>
   <div class="row purchase-orders-create-button">
-    <button class="t-button --small" type="button" id="createNewPurchaseOrder"
-      (click)="openPurchaseOrdersPanel()">
-      {{t('createPurchaseOrderButton')}}
+    <button class="t-button --small" type="button" id="createNewPurchaseOrder" (click)="openPurchaseOrdersPanel()">
+      {{ t('createPurchaseOrderButton') }}
     </button>
   </div>
   <div class="row">
@@ -21,7 +20,13 @@
       [hoverStateEnabled]="true"
     >
       <dxi-column id="sorter" [visible]="false" dataField="creationDate" sortOrder="desc" name="sorter"> </dxi-column>
-      <dxi-column dataField="poNumber" caption="{{ t('poNumber') }}" [allowSorting]="false" cssClass="header-column" [width]="100">
+      <dxi-column
+        dataField="poNumber"
+        caption="{{ t('poNumber') }}"
+        [allowSorting]="false"
+        cssClass="header-column"
+        [width]="100"
+      >
       </dxi-column>
       <dxi-column dataField="status" caption="{{ t('status') }}" cssClass="header-column" [allowSorting]="false">
       </dxi-column>
@@ -52,15 +57,21 @@
         [allowSorting]="false"
       >
       </dxi-column>
-      <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
-        cssClass="editable-cell" alignment="center" width="60px">
-      <div *dxTemplate="let data of 'commandTemplate'">
-        <button (click)="openPurchaseOrdersPanelForEdit(data)"
-        class="btn editPurchaseOrderButton">
-          <i class="ticons ticons-create" id="editPurchaseOrderIcon"></i>
-        </button>
-      </div>
-    </dxi-column>
+      <dxi-column
+        caption=""
+        [allowFiltering]="false"
+        [allowSorting]="false"
+        cellTemplate="commandTemplate"
+        cssClass="editable-cell"
+        alignment="center"
+        width="48px"
+      >
+        <div *dxTemplate="let data of 'commandTemplate'">
+          <a (click)="openPurchaseOrdersPanelForEdit(data)" class="editPurchaseOrderButton">
+            <i class="ticons ticons-create" id="editPurchaseOrderIcon"></i>
+          </a>
+        </div>
+      </dxi-column>
     </dx-data-grid>
     <div>
       <mep-purchase-orders-panel
