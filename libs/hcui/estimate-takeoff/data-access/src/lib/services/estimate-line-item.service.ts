@@ -1,6 +1,6 @@
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
-import { filter, map } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 import { EstimateLineItem, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
@@ -70,8 +70,12 @@ export class EstimateLineItemService {
     this.customItemSpinnerSource.next(showSpinner);
   }
 
-  createEstimateLineItemFromCatalog(itemId: string, catalogKey: string, estimateId: string) {
-    switch (catalogKey) {
+  createEstimateLineItemFromCatalog(
+    itemId: string,
+    contentProvider: { providerKey: string; getContentDetails: (itemId: string) => Observable<any> },
+    estimateId: string
+  ) {
+    switch (contentProvider.providerKey) {
       case 'building-data':
         this.createBuildingDataItem(itemId, estimateId);
         break;
@@ -85,6 +89,36 @@ export class EstimateLineItemService {
       case 'topaz-electrical-us':
       case 'topaz-electrical-ca':
         this.createTopazItem(itemId, estimateId);
+        break;
+      case 'assemblies':
+        contentProvider
+          .getContentDetails(itemId)
+          .subscribe((assemblyDetails) => {
+            const estimateLineItem: EstimateLineItem = {
+              id: undefined,
+              itemId: assemblyDetails.itemId,
+              itemDescription: assemblyDetails.itemDescription,
+              catalog: assemblyDetails.catalog,
+              discountMultiplier: 1,
+              estimateId: estimateId,
+              itemType: assemblyDetails.itemType,
+              labor: assemblyDetails.laborHours,
+              laborTotal: 0,
+              manufacturer: assemblyDetails.manufacturerName,
+              unitPrice: assemblyDetails.unitPrice,
+              catalogNumber: undefined,
+              material: assemblyDetails.material,
+              netPrice: 0,
+              priceLaborUnit: assemblyDetails.priceLaborUnit,
+              priceLaborUnitDisplayValue: assemblyDetails.priceLaborUnitMeasure,
+              sizeString: assemblyDetails.size,
+              sizes: [],
+              priceTotal: 0,
+              quantity: 0,
+              wbsMetadata: undefined,
+            };
+            this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem);
+          });
         break;
     }
   }

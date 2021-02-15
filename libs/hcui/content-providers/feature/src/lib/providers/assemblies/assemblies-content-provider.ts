@@ -1,20 +1,29 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { take, filter } from 'rxjs/operators';
+import { take, filter, map } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
-import { AssembliesSearchAdapter } from '@hcworkspace/hcui/content-providers/assemblies/data-access';
+import {
+  AssemblyDetails,
+  AssembliesSearchAdapter,
+  AssembliesSearchService,
+} from '@hcworkspace/hcui/content-providers/assemblies/data-access';
 import { ContentProvider } from '../../models/content-provider';
-import { EMPTY } from 'rxjs';
+import { ContentItem } from '../../models/content-item.model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
   providerKey = 'assemblies';
   contentSearchConfig: ContentSearchProviderConfig;
 
-  constructor(assembliesSearchAdapter: AssembliesSearchAdapter, private translocoService: TranslocoService) {
+  constructor(
+    private assembliesSearchAdapter: AssembliesSearchAdapter,
+    private assembliesSearchSerive: AssembliesSearchService,
+    private translocoService: TranslocoService
+  ) {
     this.translocoService.events$
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
@@ -24,7 +33,7 @@ export class AssembliesContentProvider implements ContentProvider {
         this.contentSearchConfig = {
           providerName: this.translocoService.translate(`${scopeName}.assemblies.providerName`),
           providerKey: this.providerKey,
-          searchAdapter: assembliesSearchAdapter,
+          searchAdapter: this.assembliesSearchAdapter,
           components: {
             resultsComponent: {
               componentConfig: {
@@ -37,14 +46,31 @@ export class AssembliesContentProvider implements ContentProvider {
   }
 
   getContentDetails(itemId: string) {
-    return EMPTY;
+    return this.assembliesSearchSerive.getAssemblyDetails(itemId).pipe(
+      map((assemblyDetails: AssemblyDetails) => {
+        const item: ContentItem = {
+          itemId: itemId,
+          itemDescription: assemblyDetails.assemblyName,
+          catalogNumber: undefined,
+          laborHours: undefined,
+          manufacturerName: undefined,
+          measureType: undefined,
+          priceLaborUnit: undefined,
+          priceLaborUnitMeasure: undefined,
+          size: undefined,
+          unitPrice: undefined,
+          catalog: Catalog.Assemblies,
+        };
+        return item;
+      })
+    );
   }
 
   private getGridColumns(): GridColumn[] {
     return [
       {
         dataField: 'assemblyName',
-        caption: this.translocoService.translate(`${scopeName}.assemblies.assemblyDescription`)
+        caption: this.translocoService.translate(`${scopeName}.assemblies.assemblyDescription`),
       },
     ];
   }
