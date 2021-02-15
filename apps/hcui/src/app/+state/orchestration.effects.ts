@@ -36,7 +36,6 @@ import {
 } from '@hcworkspace/application-settings';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import * as annotationsActions from '@hcworkspace/shared/annotations/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui/summary/data-access';
@@ -313,18 +312,6 @@ export class OrchestrationEffects {
           //Existing Auth details will be undefined otherwise would be passing the same value twice
           this.mcaaFacade.authenticateMcaaTokenWithExistingDetails(mcaaAuthDetails, undefined, true);
         }
-      }
-    })
-  );
-
- @Effect()
-  loadAnnotationsTemplate$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
-    map((action: FeatureFlagsByGroupSuccess) => {
-      if (action.payload.TruEst_NewGraphicalTakeoff) {
-        return annotationsActions.loadAnnotationsTemplate();
-      } else {
-        return EMPTY;
       }
     })
   );
