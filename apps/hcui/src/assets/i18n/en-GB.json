@@ -561,6 +561,7 @@
   "graphicalTakeoff":{
     "addTakeoffButton": "Takeoff",
     "loading": "Loading",
+    "filterList": "Filter list",
     "footer": {
       "scale": "Scale"
     },

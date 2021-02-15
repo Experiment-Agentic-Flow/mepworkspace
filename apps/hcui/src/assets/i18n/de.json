@@ -561,6 +561,7 @@
   "graphicalTakeoff":{
     "addTakeoffButton": "Hinzufügen",
     "loading": "Laden",
+    "filterList": "Liste filtern",
     "footer": {
       "scale": "Massstab"
     },

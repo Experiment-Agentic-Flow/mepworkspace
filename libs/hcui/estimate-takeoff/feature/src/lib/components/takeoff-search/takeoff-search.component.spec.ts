@@ -238,7 +238,7 @@ describe('TakeoffSearchComponent', () => {
   });
 
 
-  it('should add selected button text for takeoff in content serach', () => {
+  it('should add selected button text for takeoff in content search', () => {
     const translocoService = TestBed.inject(TranslocoService)
     translocoService.translateObject = () => <any>'add-takeoff-button';
 

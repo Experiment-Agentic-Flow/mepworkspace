@@ -5,7 +5,7 @@ import { DrawingsDataAccessConfig, DrawingsFacade, Scale} from '@hcworkspace/hcu
 import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { StateService } from '../../application-services/state.service';
-import { combineLatest, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import {  map, take, takeWhile} from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
@@ -59,6 +59,8 @@ export class GraphicalTakeoffComponent implements OnInit {
   runActive$ = this.stateService.runActive$;
   scales$: Observable<Scale[]>;
   activeDrawing$: Observable<any>;
+  drawingSearchText:  BehaviorSubject<string> = new BehaviorSubject("");
+  drawingSearchText$ = this.drawingSearchText.asObservable();
   
   tools: Array<CanvasCommand>;
 
@@ -130,15 +132,34 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
 
     // List of drawings for the ng select dropdown
-    this.drawings$ = combineLatest([this.stateService.selectedDrawing$, this.stateService.allDrawings$]).pipe(
-      map(([selectedDrawing, allDrawings]) => {
+    this.drawings$ = combineLatest([this.stateService.selectedDrawing$, this.stateService.allDrawings$, this.drawingSearchText$]).pipe(
+      map(([selectedDrawing, allDrawings, searchText]) => {
+        let sortedFiltered = [];
         if (allDrawings && allDrawings.length > 0) {
-          allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
-          if (!selectedDrawing) { this.stateService.selectDrawing(allDrawings[0].id); }
-        }
-        else { allDrawings = []; }
+          if ( searchText === "" ) {
+            sortedFiltered = allDrawings;
+          }
+          else {
+            sortedFiltered = allDrawings.filter(drawing => drawing.name.toLowerCase().includes(searchText.toLowerCase()));
+          }
+          sortedFiltered = sortedFiltered.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
+          // Now manually reorder "No Drawing" to the head/top of the list
+          const ndIndex = sortedFiltered.findIndex(drawing => drawing.order === 1000000);
+          if (ndIndex > -1) { 
+            sortedFiltered.unshift(sortedFiltered[ndIndex]);
+            sortedFiltered.splice(ndIndex+1, 1);
+          }
 
-        return allDrawings;
+          if (!selectedDrawing) { 
+            // If no selected drawing, select first in list that's not "No drawing" otherwise choose "No Drawing"
+            let newSelection = 0;
+            if (sortedFiltered[0].order === 1000000 && sortedFiltered.length > 1) {
+              newSelection = 1;
+            }
+            this.stateService.selectDrawing(allDrawings[newSelection].id); 
+          }
+        }
+        return sortedFiltered;
       }));
 
     // List of drawings for upload drawings dialog, needs to include "conversions" list to show converting progress
@@ -435,5 +456,9 @@ export class GraphicalTakeoffComponent implements OnInit {
   onCancelForm() {
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
     this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
+  }
+
+  onDrawingSearchChanged(searchText: string) {
+    this.drawingSearchText.next(searchText);
   }
 }
