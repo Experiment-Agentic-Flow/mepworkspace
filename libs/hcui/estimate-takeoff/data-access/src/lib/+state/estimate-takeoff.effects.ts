@@ -44,7 +44,7 @@ export class EstimateTakeoffEffects {
           }),
           catchError(async (error) => {
             this.logsFacade.saveLog(`${error.message}`, 'error');
-            return EstimateTakeoffActions.createEstimateLineItemError();
+            return EstimateTakeoffActions.estimateTakeoffError();
           })
         )
       )

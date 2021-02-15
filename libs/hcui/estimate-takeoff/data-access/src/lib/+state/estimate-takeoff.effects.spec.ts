@@ -97,7 +97,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch createEstimateLineItemError action when there is an error thrown by estimateItemService.createEstimateLineItem()', fakeAsync(() => {
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem()', fakeAsync(() => {
       actions$ = of(EstimateTakeoffActions.createEstimateLineItem({ item: <any>{} }));
       estimateItemService = TestBed.inject(EstimateLineItemService);
 
@@ -111,7 +111,7 @@ describe('EstimateTakeoffEffects', () => {
       const emits = [];
       effect.createEstimateLineItem$.subscribe((result) => {
         emits.push(result);
-        expect(result).toEqual(EstimateTakeoffActions.createEstimateLineItemError());
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
       tick();
 
