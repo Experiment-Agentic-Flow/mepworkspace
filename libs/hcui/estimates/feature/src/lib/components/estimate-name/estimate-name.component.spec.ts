@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateNameComponent } from './estimate-name.component';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { of, empty } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 
 describe('EstimateNameComponent', () => {
 
@@ -20,7 +20,7 @@ describe('EstimateNameComponent', () => {
 
   it('should create', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(empty());
+    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(EMPTY);
 
     const testfixture = TestBed.createComponent(EstimateNameComponent);
     const subject = testfixture.componentInstance;
@@ -42,7 +42,7 @@ describe('EstimateNameComponent', () => {
   it('should not display anything, if there is no currently selected estimate', () => {
 
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(empty());
+    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(EMPTY);
 
     const testfixture = TestBed.createComponent(EstimateNameComponent);
     testfixture.detectChanges();
