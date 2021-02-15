@@ -4,13 +4,13 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcu
 @Component({
   template: `
     <div
+      id="workbreakdown-template"
       *dxTemplate="let cell of 'workBreakdownTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-    <span *ngFor="let obj of cell.data.wbsTag">
-      {{obj.nodeName}}
-      <i class="ticons ticons-clear"></i>
+    <span *ngFor="let obj of cell.data.mepWbsTags | keyvalue">
+      {{obj.value}}
     </span>
     </div>
   `,

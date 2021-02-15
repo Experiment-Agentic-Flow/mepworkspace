@@ -25,12 +25,13 @@ export class TakeoffAuditTrailGridColumnDefinition {
   });
 
   workBreakdown = createColumnOptions({
-    dataField: 'wbsTag',
+    dataField: 'wbsTags',
     caption: this.translocoService.translate('estimateTakeoff.grid.workBreakdown'),
     customCellTemplate: {
       templateName: 'workBreakdownTemplate',
       component: WorkBreakdownCellTemplateComponent
-    }
+    },
+    allowEditing: false
   });
 
   size = createColumnOptions({
