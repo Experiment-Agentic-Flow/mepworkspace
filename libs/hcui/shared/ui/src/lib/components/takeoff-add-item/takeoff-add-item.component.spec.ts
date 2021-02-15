@@ -106,13 +106,16 @@ describe('TakeoffAddItemComponent', () => {
     };
     fixture.detectChanges();
 
-    component.onQuantitySubmitted(1);
+    const quantity = 1;
+    component.onQuantitySubmitted(quantity);
 
-    expect(component.estimateLineItem.labor).toEqual(2);
-    expect(component.estimateLineItem.unitPrice).toEqual(2);
-    expect(component.estimateLineItem.quantity).toEqual(1);
-    expect(component.estimateLineItem.priceLaborUnit).toEqual(2);
-    expect(component.estimateLineItem.priceLaborUnitDisplayValue).toEqual('2');
+    expect(component.estimateLineItem.labor).toEqual(component.priceLaborQuantity.labor.labor);
+    expect(component.estimateLineItem.unitPrice).toEqual(component.priceLaborQuantity.price.price);
+    expect(component.estimateLineItem.quantity).toEqual(quantity);
+    expect(component.estimateLineItem.priceLaborUnit).toEqual(component.priceLaborQuantity.priceLaborUnit);
+    expect(component.estimateLineItem.priceLaborUnitDisplayValue).toEqual(
+      component.priceLaborQuantity.priceLaborUnitDisplayValue
+    );
     expect(estimateLineItemSubmittedSpy).toHaveBeenCalled();
   });
 

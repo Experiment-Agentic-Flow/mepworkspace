@@ -53,6 +53,10 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
     this.alive = false;
   }
 
+  get contentViewType(): typeof ContentViewType {
+    return ContentViewType;
+  }
+
   private updateLaborAndPrice() {
     this.priceLaborQuantity = {
       price: {
@@ -74,8 +78,5 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
     this.estimateLineItem.laborTotal = this.priceLaborQuantity.labor.totalLabor;
     this.estimateLineItem.priceLaborUnit = this.priceLaborQuantity.priceLaborUnit;
     this.estimateLineItem.priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
-  }
-  get contentViewType(): typeof ContentViewType {
-    return ContentViewType;
   }
 }
