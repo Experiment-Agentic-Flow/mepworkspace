@@ -1,10 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LuckinsIghSearchAdapter, LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { ContentItem } from '../../models/content-item.model';
-import { MeasureType } from '../../models/measure-type.enum';
 import { scopeName } from '../../transloco.scope';
 import { LuckinsIghContentProvider } from './luckins-igh-content-provider';
 
@@ -162,7 +160,7 @@ describe('LuckinsIghContentProvider', () => {
           laborHours: 1.5,
           manufacturerName: 'manufacturer',
           materialName: 'material',
-          measureType: MeasureType.Length,
+          measureType: ItemMeasureType.Length,
           priceLaborUnit: 100,
           priceLaborUnitMeasure: 'M',
           size: 'size',
