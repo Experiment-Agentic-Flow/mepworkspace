@@ -12,6 +12,7 @@ import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { GroupPickerService } from '../../services/grouping.service';
+import { formatDate } from '@angular/common';
 
 type EstimateLineItemField = keyof EstimateLineItem;
 
@@ -31,6 +32,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.groupByColumns = value || [];
   }
   @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
+  @Output() recordsCountChanged: EventEmitter<any> = new EventEmitter();
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   constructor(
@@ -50,13 +52,12 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
       this.gridOptions.onContentReady = (event) => {
         this.addNoDataText(event);
+        this.recordsCountChanged.emit(event.component.totalCount());
       };
-      this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
-
-      this.gridOptions.onContentReady = (event) => this.addNoDataText(event);
-      this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+      this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);     
 
       this.gridOptions.onRowUpdating = this.rowUpdating;
+      this.gridOptions.onExporting = (event) => this.onGridExporting(event);
 
       groupingService.addGroups(
         this.gridOptions.columns
@@ -122,6 +123,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.emptyValueChange.emit(<keyof EstimateLineItem>updatePropertyName);
     }
   };
+
+  downloadBom() {
+    this.mepGrid.dxGrid.instance.exportToExcel(this.mepGrid.dxGrid.instance.getSelectedRowsData().length > 0);
+  }
+
+  onGridExporting(e) {
+    e.fileName = `${this.translocoService.translate('summary.grid.pricedItems')} ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
+  }
 
   ngOnDestroy() {
     this.isAlive = false;
