@@ -13,7 +13,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
   @Input() isSliderOpened: boolean;
-  
+
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
 
@@ -40,6 +40,8 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
 
   onQuantitySubmitted(quantity: number) {
     this.estimateLineItem.quantity = quantity;
+    this.updateEstimateLineItemPriceLabor();
+
     this.estimateLineItemSubmitted.emit(this.estimateLineItem);
   }
 
@@ -49,6 +51,10 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     this.alive = false;
+  }
+
+  get contentViewType(): typeof ContentViewType {
+    return ContentViewType;
   }
 
   private updateLaborAndPrice() {
@@ -65,8 +71,13 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
     };
   }
 
-  get contentViewType(): typeof ContentViewType {
-    return ContentViewType;
+  private updateEstimateLineItemPriceLabor() {
+    this.estimateLineItem.labor = this.priceLaborQuantity.labor.labor;
+    this.estimateLineItem.unitPrice = this.priceLaborQuantity.price.price;
+    this.estimateLineItem.priceTotal = this.priceLaborQuantity.price.totalPrice;
+    this.estimateLineItem.laborTotal = this.priceLaborQuantity.labor.totalLabor;
+    this.estimateLineItem.priceLaborUnit = this.priceLaborQuantity.priceLaborUnit;
+    this.estimateLineItem.priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
   }
 
   get catalog(): typeof Catalog {
