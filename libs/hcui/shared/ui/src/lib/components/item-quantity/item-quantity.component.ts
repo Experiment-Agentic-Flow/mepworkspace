@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
@@ -7,11 +7,19 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
   templateUrl: './item-quantity.component.html',
   styleUrls: ['./item-quantity.component.scss']
 })
-export class ItemQuantityComponent implements OnInit {
+export class ItemQuantityComponent implements OnInit, OnChanges {
   quantityForm: FormGroup;
   quantityNumericRepresentation: number;
 
-  @Input() submitButtonText: string;
+  @ViewChild('quantityInput') quantityInput: ElementRef;
+
+  @Input() set qty(value:number) {
+    this.quantityNumericRepresentation = value;
+    this.quantity?.setValue(this.decimalPipe.transform(this.quantityNumericRepresentation, '1.1-2'));
+  }
+
+  isQuantityReadonly = false;
+  @Input() submitButtonText: string;m
   @Input() cancelButtonText: string;
   @Input() showCancelButton = true;
 
@@ -25,6 +33,14 @@ export class ItemQuantityComponent implements OnInit {
     this.quantityForm = this.formBuilder.group({
       quantity: [this.quantityNumericRepresentation, [Validators.min(-9999999999.999), Validators.max(9999999999.999)]]
     });
+
+
+  }
+
+  public ngOnChanges(changes: SimpleChanges){
+    if (changes.qty.currentValue > 0) {
+      this.isQuantityReadonly = true;
+    }
   }
 
   // this is used in order to update the create model when the user is done editing
@@ -53,11 +69,13 @@ export class ItemQuantityComponent implements OnInit {
   cancelForm() {
     this.clearQuantityInput();
     this.cancelFormEvent.emit();
+    this.isQuantityReadonly = false;
   }
 
   clearQuantityInput() {
     this.quantityForm.reset();
     this.quantityEdited.emit(0);
+    this.isQuantityReadonly = false;
   }
 
   onlyNumbers(event) {
@@ -88,6 +106,6 @@ export class ItemQuantityComponent implements OnInit {
   }
 
   public get quantity() {
-    return this.quantityForm.get('quantity') || undefined;
+    return this.quantityForm?.get('quantity') || undefined;
   }
 }

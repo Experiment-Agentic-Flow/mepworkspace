@@ -120,8 +120,6 @@
     [canvasCommand]="activeCommand"
     [runValid]="runValid$ | async"
     [activeAnnotations]="activeAnnotations"
-    (dataChangedEvent)="onDataChanged($event)"
-    (inputRequiredEvent)="onInputRequired($event)"
     (notificationEvent)="onNotifyUser($event)"
   >
   </mep-canvas>
@@ -146,7 +144,6 @@
   [isPanelOpen]="isBottomPanelOpen"
   [activePanel]="activeBottomPanel"
   (close)="closeActiveBottomPanel()"
-  (takeOffItemSelected)="handleTakeoffItemSelected($event)"
 >
 </hcworkspace-graphical-panel-bottom>
 
