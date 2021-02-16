@@ -4,7 +4,6 @@ import { Observable, of } from 'rxjs';
 import { DistributionPreferences } from '../models/distribution-preferences.model';
 import { Table } from '../models/table.model';
 import 'rxjs/add/observable/of';
-
 import { DistributionTableService } from './distribution-table.service';
 import { DistributionTableWsServiceMocks } from './distribution-table.service.mocks';
 import { HttpClient } from '@angular/common/http';
@@ -12,19 +11,25 @@ import { HttpClient } from '@angular/common/http';
 export const mockTable: Table = {
   id: 'dummy',
   presetName: 'dummy',
-  distributionDimensionsList: null
+  distributionDimensionsList: null,
 };
 
 export const mockTables: Table[] = [
   {
     id: '1',
     presetName: 'dummy',
-    distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }]
+    distributionDimensionsList: [
+      { diameter: 1, maxHangersDistance: 2 },
+      { diameter: 10, maxHangersDistance: 23 },
+    ]
   },
   {
     id: '2',
     presetName: 'dummytwo',
-    distributionDimensionsList: [{ diameter: 5, maxHangersDistance: 78 }, { diameter: 1, maxHangersDistance: 25 }]
+    distributionDimensionsList: [
+      { diameter: 5, maxHangersDistance: 78 },
+      { diameter: 1, maxHangersDistance: 25 },
+    ]
   }
 ];
 
@@ -47,7 +52,7 @@ describe('DistributionTableWsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [DistributionTableService, DistributionTableWsServiceMocks],
-      imports: [HttpClientTestingModule]
+      imports: [HttpClientTestingModule],
     });
     httpClient = TestBed.inject(HttpClient);
     service = TestBed.inject(DistributionTableService);
@@ -64,7 +69,6 @@ describe('DistributionTableWsService', () => {
       expect(table.presetName).not.toBe(null);
       expect(JSON.stringify(table)).toEqual(JSON.stringify(mockTable));
     });
-
   });
 
   it('should get all tables', () => {
@@ -79,7 +83,7 @@ describe('DistributionTableWsService', () => {
   it('should post the correct data', () => {
     spyOn(httpClient, 'post').and.returnValue(of(newTable));
 
-    service.createTable(newTable).subscribe(table => {
+    service.createTable(newTable).subscribe((table) => {
       expect(JSON.stringify(table)).toEqual(JSON.stringify(newTable));
     });
   });
@@ -87,7 +91,7 @@ describe('DistributionTableWsService', () => {
   it('should put the correct data', () => {
     spyOn(httpClient, 'put').and.returnValue(of(mockTable));
 
-    service.updateTable('5fc7b552f019caab3a653370', mockTable).subscribe(table => {
+    service.updateTable('5fc7b552f019caab3a653370', mockTable).subscribe((table) => {
       expect(JSON.stringify(table)).toEqual(JSON.stringify(mockTable));
     });
   });

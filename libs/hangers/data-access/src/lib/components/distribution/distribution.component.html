@@ -1,4 +1,4 @@
-<div style="margin: 0 0 0 20px;">
+<div style="margin: 0 0 0 20px">
   <label class="preset-label" for="exampleFormControlSelect1">Diameters and distances <br /></label>
 
   <dx-select-box
@@ -13,6 +13,7 @@
   <dx-data-grid class="gridContainer" [dataSource]="table.distributionDimensionsList">
     <dxo-selection mode="single"></dxo-selection>
     <dxi-column
+      sortOrder="asc"
       [allowSorting]="false"
       cssClass="header-text-diameter"
       dataField="diameter"
