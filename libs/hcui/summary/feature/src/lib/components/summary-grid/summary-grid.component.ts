@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
@@ -14,8 +14,6 @@ import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { GroupPickerService } from '../../services/grouping.service';
 import { formatDate } from '@angular/common';
 
-type EstimateLineItemField = keyof EstimateLineItem;
-
 @Component({
   selector: 'mep-summary-grid',
   templateUrl: './summary-grid.component.html',
@@ -26,11 +24,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   gridOptions: MEPGridOptions;
   gridDataConfig: { store: CustomStore; dataSource: DataSource };
   groupByColumns$;
-
-  groupByColumns: EstimateLineItemField[] = [];
-  @Input('groupByColumns') set setGroupByColumns(value: EstimateLineItemField[]) {
-    this.groupByColumns = value || [];
-  }
   @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
   @Output() recordsCountChanged: EventEmitter<any> = new EventEmitter();
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
@@ -41,7 +34,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private translocoService: TranslocoService,
     private router: Router,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
-    groupingService: GroupPickerService
+    private groupingService: GroupPickerService
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -59,13 +52,18 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.gridOptions.onRowUpdating = this.rowUpdating;
       this.gridOptions.onExporting = (event) => this.onGridExporting(event);
 
-      groupingService.addGroups(
+      this.groupingService.addGroups(
         this.gridOptions.columns
           .filter((column) => column.allowGrouping)
           .map((columnWithGrouping) => ({ id: columnWithGrouping.dataField, name: columnWithGrouping.caption }))
       );
-      this.groupByColumns$ = groupingService.selectedGroupIds$;
     });
+
+    this.groupByColumns$ = this.groupingService.selectedGroupIds$.pipe(
+      tap((selectedGroupIds) => {
+        this.estimateLineItemSummaryService.setGroupKeys(selectedGroupIds);
+      })
+    );
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
