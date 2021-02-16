@@ -14,7 +14,8 @@ import {
   UpdatePricedItemVendor,
   SaveAndRefreshPage,
   RequestVendorQuote,
-  LoadContacts
+  LoadContacts,
+  LoadSummaryNotification
 } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 
@@ -233,5 +234,15 @@ describe('SummaryFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(new LoadContacts());
+  });
+
+  it('loadSummary should dispatch a loadSummaryNotifications & LoadSummaryNotification actions', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.loadSummaryNotifications();
+    
+    expect(dispatchSpy).toHaveBeenCalledWith(new LoadSummaryNotification());
   });
 });

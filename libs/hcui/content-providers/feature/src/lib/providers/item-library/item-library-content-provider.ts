@@ -1,17 +1,14 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, ContentProvider, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { filter, map, take } from 'rxjs/operators';
 import { combineLatest } from 'rxjs';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import { ContentProvider } from '../../models/content-provider';
-import { ContentItem } from '../../models/content-item.model';
 import {
   ItemLibrarySearchAdapter,
   ItemLibrarySearchService,
 } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
-import { MeasureType } from '../../models/measure-type.enum';
 import { StateService } from '../../application-services/state.service';
 import { scopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
@@ -64,7 +61,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
         const item: ContentItem = {
           itemDescription: itemLibraryItem.description,
           size: itemLibraryItem.sizeString,
-          measureType: itemLibraryItem.quantityIs?.toString() === '0' ? MeasureType.Count : MeasureType.Length,
+          measureType: itemLibraryItem.quantityIs?.toString() === '0' ? ItemMeasureType.Count : ItemMeasureType.Length,
           priceLaborUnit: parseInt(itemLibraryItem.pricePer) || 0,
           priceLaborUnitMeasure: '',
           itemId: itemLibraryItem.id,
