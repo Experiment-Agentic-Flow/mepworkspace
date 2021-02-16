@@ -25,11 +25,11 @@ describe('SummaryGridComponent', () => {
   const summaryFacadeStub = {
     pricedItems$: of([]),
     vendors$: of(undefined),
-    updatePricedItemDiscountMultiplier() {},
-    updatePricedItemNetPrice() {},
-    updatePricedItemLaborHours() {},
-    updatePricedItemVendor() {},
-    saveSummary() {},
+    updatePricedItemDiscountMultiplier() { },
+    updatePricedItemNetPrice() { },
+    updatePricedItemLaborHours() { },
+    updatePricedItemVendor() { },
+    saveSummary() { },
   };
 
   const estimateLineItemSummaryServiceStub = {
@@ -37,11 +37,11 @@ describe('SummaryGridComponent', () => {
   };
 
   const translocoServiceStub = {
-    translate() {},
+    translate() { },
   };
 
   const routerStub = {
-    navigate() {},
+    navigate() { },
   };
 
   const gridConfig = {
@@ -74,7 +74,7 @@ describe('SummaryGridComponent', () => {
   };
 
   const groupingServiceStub = {
-    addGroups() {}
+    addGroups() { }
   }
 
   beforeEach(
@@ -89,7 +89,7 @@ describe('SummaryGridComponent', () => {
           { provide: Router, useFactory: () => routerStub },
           { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
           { provide: SummaryDataAccessConfig, useValue: {} },
-          { provide: GroupPickerService, useFactory: () =>  groupingServiceStub },
+          { provide: GroupPickerService, useFactory: () => groupingServiceStub },
         ],
       }).compileComponents();
     })
@@ -217,6 +217,7 @@ describe('SummaryGridComponent', () => {
           element() {
             return grid;
           },
+          totalCount() { return 10 }
         },
       };
 
@@ -250,6 +251,7 @@ describe('SummaryGridComponent', () => {
           element() {
             return grid;
           },
+          totalCount() { return 10 }
         },
       };
 
@@ -272,6 +274,7 @@ describe('SummaryGridComponent', () => {
           element() {
             return grid;
           },
+          totalCount() { return 10 }
         },
       };
 
@@ -282,6 +285,84 @@ describe('SummaryGridComponent', () => {
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
 
       expect(grid.innerHTML).toEqual('');
+    });
+
+    it('Should emit recordsCountChanged on OnContentReady()', fakeAsync(() => {
+      const grid = document.createElement('div');
+      const contentReadyEventArgs = {
+        component: {
+          element() {
+            return grid;
+          },
+          totalCount() { return 10 }
+        },
+      };
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component.recordsCountChanged, 'emit');
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      expect(component.recordsCountChanged.emit).toHaveBeenCalled();
+    }));
+  });
+
+  describe('DownloadBom', () => {
+    it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          exportToExcel: jasmine.createSpy('exportToExcel'),
+          getSelectedRowsData() { return [] }
+        },
+      };
+
+      component.downloadBom();
+      expect(component.mepGrid.dxGrid.instance.exportToExcel).toHaveBeenCalledWith(false);
+
+    });
+
+    it('should call exportToExcel on the data grid with the selection only flag set to false if there are selected items.', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          exportToExcel: jasmine.createSpy('exportToExcel'),
+          getSelectedRowsData() { return [1, 2] }
+        }
+      };
+
+      component.downloadBom();
+      expect(component.mepGrid.dxGrid.instance.exportToExcel).toHaveBeenCalledWith(true);
+
+    });
+
+    it('should define filename when an onExporting.', () => {
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translocoService, 'translate');
+      translateSpy.withArgs('summary.grid.pricedItems').and.returnValue('new_file_name');
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const eventArg = {
+        fileName: undefined
+      };
+      mepGrid.gridOptions.onExporting(eventArg);
+
+      expect(eventArg.fileName).toBeDefined();
     });
   });
 
@@ -325,7 +406,7 @@ describe('SummaryGridComponent', () => {
       const editingEvent = {
         dataField: 'discountMultiplier',
         row: { data: { price: 0 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -342,7 +423,7 @@ describe('SummaryGridComponent', () => {
       const editingEvent = {
         dataField: 'discountMultiplier',
         row: { data: { price: 1 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -384,7 +465,7 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      
+
       // Act
       selectedGroupSubject.next(['columnA']);
       fixture.detectChanges();
