@@ -1,20 +1,5 @@
 import { createAction, union } from '@ngrx/store';
-import { AnnotationGroup } from '../models/annotation-group.model';
-
-
-// export const loadAnnotations = createAction(
-//   '[Annotations] Load Annotations',
-//   (estimateId?: string, drawingId?: string) => ({estimateId,drawingId}),
-// );
-// export const loadAnnotationsSuccess = createAction(
-//   '[Annotations] Load Annotations Success',
-//   (payload: AnnotationGroup[]) => ({payload})
-// );
-
-// export const loadAnnotationsError = createAction(
-//   '[Annotations] Load Annotations Error',
-//   (payload: any) => ({payload})
-// );
+import { Annotation } from '../models/annotation.model';
 
 export const createAnnotationGroup = createAction(
   '[Annotations] Create AnnotationGroup',
@@ -26,13 +11,12 @@ export const updateCurrentAnnotationGroup = createAction(
     (payload: any) => ({payload})
 );
 
-
 export const loadAnnotationsTemplate = createAction(
   '[Annotations] Load Annotation Templates'
 );
 export const loadAnnotationsTemplateSuccess = createAction(
-  '[Annotations] Load Annotation Temnplates Success',
-  (payload: any) => ({payload})
+  '[Annotations] Load Annotation Templates Success',
+  (payload: Annotation) => ({payload})
 );
 
 export const loadAnnotationsTemplateError = createAction(
@@ -51,7 +35,7 @@ const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
   loadAnnotationsTemplate,
-  loadAnnotationsTemplateSuccess: loadAnnotationsTemplateSuccess,
+  loadAnnotationsTemplateSuccess,
   loadAnnotationsTemplateError,
   cancelTakeoff
 });

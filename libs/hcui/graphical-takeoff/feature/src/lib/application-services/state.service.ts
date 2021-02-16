@@ -24,6 +24,8 @@ export abstract class StateService {
   abstract canDeleteDrawing(id: string): Observable<boolean>;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectDrawing(drawing: any): any;
+  abstract saveCalibratedDrawingScale(calibratedScale: Scale);
+  abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
   abstract loadAll(selectedDrawingId: any): any;
   abstract unloadTakeoff();
   abstract contentProviders$: Observable<ContentProvider[]>

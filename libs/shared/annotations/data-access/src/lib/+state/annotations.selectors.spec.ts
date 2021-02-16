@@ -11,7 +11,5 @@ describe('Annotations Selectors', () => {
       const result = annotationsQuery.getAnnotationsTemplate(storeState);
       expect(result).toEqual({test:"12345"} );
     });
-
-   
   });
 });

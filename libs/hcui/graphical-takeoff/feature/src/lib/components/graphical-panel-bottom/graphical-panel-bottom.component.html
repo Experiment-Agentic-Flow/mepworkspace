@@ -11,6 +11,10 @@
       <mep-content-search data-test="new-content-search"></mep-content-search>
     </div>
 
+    <div id="auditTrailContainer" *ngIf="activePanel === 'auditTrail'">
+      <mep-takeoff-audit-trail-grid [dataSource]="auditTrail"></mep-takeoff-audit-trail-grid>
+    </div>
+
   </ng-template>
 
  </mep-slider-panel>

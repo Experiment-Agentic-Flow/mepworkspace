@@ -559,7 +559,9 @@
     "auditTrail": "Audit Trail"
   },
   "graphicalTakeoff":{
+    "addTakeoffButton": "Takeoff",
     "loading": "Loading",
+    "filterList": "Filter list",
     "footer": {
       "scale": "Scale"
     },
@@ -570,11 +572,13 @@
     "uploadYourDrawingsModalTitle": "Upload your drawings"
   },
   "estimateTakeoff": {
+    "addTakeoffButton": "Takeoff",
     "deleteItemAuditTrailButton": "Delete",
     "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
     "discountMultiplierARequiredValue": "Discount multiplier is a required value",
     "netPrice": "Net price must be between 0.00 and 99999.00",
     "laborGreater": "Labour must be a value of 0.0 or greater",
+    "quantityMessage": "Quantity must be a number between 0.00 and 99999.00",
     "grid": {
       "catalogueNumber": "Catalogue Number",
       "itemDescription": "Item Description",
@@ -630,7 +634,7 @@
     }
   },
   "takeoff": {
-    "takeoffItem": "Takeoff Item",
+    "addTakeoffButton": "Takeoff",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
     "addTakeoffText": "Click the drawing to take off items\n or type a quantity in the table.",
@@ -1329,11 +1333,11 @@
       "markup": "Markup",
       "total": "Total",
       "adjustment": "Adjustment",
-      "submitByDate": "Submit by date",
+      "submitByDate": "Submit by Date",
       "exportDate": "Export date",
       "subContractors": "Sub-contractors",
       "estimateExportError": "Failed to export estimate",
-      "readExcelTemplateError": "Failed to read excel template"
+      "readExcelTemplateError": "Failed to read Excel template"
     },
     "drawings":{
       "drawingsSheet": "Drawings",

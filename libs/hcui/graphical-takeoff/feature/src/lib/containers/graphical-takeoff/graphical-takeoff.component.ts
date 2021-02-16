@@ -11,13 +11,14 @@ import { DrawingsDataAccessConfig, DrawingsFacade, Scale} from '@hcworkspace/hcu
 import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { StateService } from '../../application-services/state.service';
-import { combineLatest, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import {  map, take, takeWhile} from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import { Guid } from 'guid-typescript';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
@@ -65,6 +66,8 @@ export class GraphicalTakeoffComponent implements OnInit {
   runActive$ = this.stateService.runActive$;
   scales$: Observable<Scale[]>;
   activeDrawing$: Observable<any>;
+  drawingSearchText:  BehaviorSubject<string> = new BehaviorSubject("");
+  drawingSearchText$ = this.drawingSearchText.asObservable();
 
   tools: Array<CanvasCommand>;
 
@@ -89,7 +92,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   userId = null;
 
   estimateLineItem: EstimateLineItem;
-
   //********************************
   activeRun: any;
   notificationMessage = null;
@@ -148,7 +150,7 @@ export class GraphicalTakeoffComponent implements OnInit {
               private config: DrawingsDataAccessConfig,
               private contentSearchService: ContentSearchService,
               private estimateLineItemService: EstimateLineItemService,
-              private estimateTakeoffFacade: EstimateTakeoffFacade,
+              private estimateTakeoffFacade: EstimateTakeoffFacade
   ){
 
     this.scales$ = stateService.allScales$;
@@ -181,15 +183,34 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
 
     // List of drawings for the ng select dropdown
-    this.drawings$ = combineLatest([this.stateService.selectedDrawing$, this.stateService.allDrawings$]).pipe(
-      map(([selectedDrawing, allDrawings]) => {
+    this.drawings$ = combineLatest([this.stateService.selectedDrawing$, this.stateService.allDrawings$, this.drawingSearchText$]).pipe(
+      map(([selectedDrawing, allDrawings, searchText]) => {
+        let sortedFiltered = [];
         if (allDrawings && allDrawings.length > 0) {
-          allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
-          if (!selectedDrawing) { this.stateService.selectDrawing(allDrawings[0].id); }
-        }
-        else { allDrawings = []; }
+          if ( searchText === "" ) {
+            sortedFiltered = allDrawings;
+          }
+          else {
+            sortedFiltered = allDrawings.filter(drawing => drawing.name.toLowerCase().includes(searchText.toLowerCase()));
+          }
+          sortedFiltered = sortedFiltered.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
+          // Now manually reorder "No Drawing" to the head/top of the list
+          const ndIndex = sortedFiltered.findIndex(drawing => drawing.order === 1000000);
+          if (ndIndex > -1) {
+            sortedFiltered.unshift(sortedFiltered[ndIndex]);
+            sortedFiltered.splice(ndIndex+1, 1);
+          }
 
-        return allDrawings;
+          if (!selectedDrawing) {
+            // If no selected drawing, select first in list that's not "No drawing" otherwise choose "No Drawing"
+            let newSelection = 0;
+            if (sortedFiltered[0].order === 1000000 && sortedFiltered.length > 1) {
+              newSelection = 1;
+            }
+            this.stateService.selectDrawing(allDrawings[newSelection].id);
+          }
+        }
+        return sortedFiltered;
       }));
 
     // List of drawings for upload drawings dialog, needs to include "conversions" list to show converting progress
@@ -457,9 +478,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   onCalibrateComplete() {
     this.isCalibratePaneVisible = false;
 
-    // This was done as part of HON-7084 to get the initial calibration to work.
-    // This is out of scope until HON-7087, though, so just uncomment this once it's needed.
-    /*
     if (this.calculatedScale) {
       if (this.calculatedScale.drawingUoM.isMetric) {
         this.calculatedScale.name =
@@ -474,12 +492,14 @@ export class GraphicalTakeoffComponent implements OnInit {
 
       this.calculatedScale.id = Guid.create().toString();
       this.calculatedScale.drawingId = this.activeDrawing.id;
-      this.drawingsFacade.saveCalibratedDrawingScale(this.calculatedScale);
-      this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.calculatedScale, this.activeDrawing.scaleId);
-      this.onScaleChanged(this.calculatedScale);
+      this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
+      this.stateService.editDrawingScale(this.activeDrawing.id, this.calculatedScale, this.activeDrawing.scaleId);
+
+      // We will need logic here to re-calculate annotations and estimate line item quantities based on scale changing
+      // (see takeoff.component.ts onScaleChangedEvent function)
+
+      this.onCancelCalibrateScaleEvent();
     }
-    */
-    this.onCancelCalibrateScaleEvent();
   }
 
   onCalibrateScaleEvent(event: any) {
@@ -568,5 +588,9 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
     this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
     this.stateService.runCancelled() //Todo: This should be removed when old takeoff is retired.
+  }
+
+  onDrawingSearchChanged(searchText: string) {
+    this.drawingSearchText.next(searchText);
   }
 }

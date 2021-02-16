@@ -32,7 +32,7 @@ module.exports = function(config) {
         global: {
           functions: 99,
           statements: 99,
-          branches: 92,
+          branches: 91,
           lines: 99
         }
       }

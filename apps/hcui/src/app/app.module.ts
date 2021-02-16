@@ -23,7 +23,6 @@ import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/logger.config';
 import { summaryConfig } from './module-configs/summary-data-access.config';
 import { HotkeyModule } from 'angular2-hotkeys';
-import { utilsConfig } from './module-configs/utils.config';
 import { DrawingsStateService } from './module-services/drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
@@ -206,7 +205,7 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
     }
   ],
   imports: [
-    UtilsCommonModule.forRoot(utilsConfig),
+    UtilsCommonModule,
     BrowserModule,
     HttpClientModule,
     DxPopoverModule,

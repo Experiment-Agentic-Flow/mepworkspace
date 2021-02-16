@@ -21,7 +21,9 @@ describe('Summary Selectors', () => {
         selectedPricedItemIds: ['item-1', 'item-3'],
         error: ERROR_MSG,
         summaryLoaded: true,
-        priceUpdateStatus: PriceUpdateStatus.Undefined
+        priceUpdateStatus: PriceUpdateStatus.Undefined,
+        summaryNotificationLoaded: true,
+        summaryNotification: <any>{ missingLaborCount: 0, missingNetPriceCount: 0 }
       }
     };
   });
@@ -106,6 +108,21 @@ describe('Summary Selectors', () => {
       const result = summaryQuery.getSummary(storeState);
 
       expect(result).toBe(storeState[SUMMARY_FEATURE_KEY].summary);
+    });   
+
+  });
+
+  describe('Summary Notification Selectors', () => {
+    it('getSummaryNotifications should return the summary notification object', () => {
+      const result = summaryQuery.getSummaryNotifications(storeState);
+
+      expect(result).toBe(storeState[SUMMARY_FEATURE_KEY].summaryNotification);
+    });
+
+    it("getSummaryNotificationLoaded() should return the current 'loaded' status", () => {
+      const result = summaryQuery.getSummaryNotificationLoaded(storeState);
+
+      expect(result).toBe(true);
     });
   });
 });
