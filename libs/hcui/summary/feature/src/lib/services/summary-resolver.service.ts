@@ -24,7 +24,6 @@ export class SummaryResolverService implements Resolve<boolean> {
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     this.summaryFacade.loadSummary();
-
     const success$ = this.actions$.pipe(
       ofType(SummaryActionTypes.SummaryLoaded),
       switchMapTo(this.summaryFacade.summaryLoaded$),

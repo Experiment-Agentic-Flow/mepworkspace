@@ -24,6 +24,7 @@ import { BomSheetTemplate, DrawingsSheetTemplate } from '../models/estimate-expo
 describe('EstimateExportService', () => {
   let estimateExportService: EstimateExportService;
   let estimateExportStateServiceStub: StateService;
+
   beforeEach(() => {
     estimateExportStateServiceStub = <any>{
       allDrawings$: of(),
@@ -264,14 +265,14 @@ describe('EstimateExportService', () => {
       const drawingList: Drawing[] = <any>[
         {
           name: 'test',
-          createdDate: '2020-07-30T08:16:22.164Z',
-        },
+          createdDate: '2020-07-30T08:16:22.164Z'
+        }
       ];
 
       const drawingData = estimateExportService.getDrawingData(drawingList);
       const expectedDrawingData = <any>{
         name: 'test',
-        createdDate: '7/30/2020',
+        createdDate: '7/30/2020'
       };
 
       expect(drawingData.drawingName.values[0]).toEqual(expectedDrawingData.name);
@@ -297,7 +298,7 @@ describe('EstimateExportService', () => {
       const estimateExportService = TestBed.inject(EstimateExportService);
       spyOn(estimateExportService, 'getDrawingData').and.returnValue(drawingData);
       estimateExportService.exportDrawings(worksheet, drawingList);
-
+      
       expect(worksheet).toBeTruthy();
       expect(worksheet.getCell('A1').value).toEqual(drawingData.drawingName.translatedHeader);
       expect(worksheet.getCell('B1').value).toEqual(drawingData.uploadedDate.translatedHeader);
