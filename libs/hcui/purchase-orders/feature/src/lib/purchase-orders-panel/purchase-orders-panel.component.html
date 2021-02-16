@@ -7,7 +7,8 @@
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
-  (close)="this.closePanel()">
+  (close)="this.closePanel()"
+>
   <ng-template #headerTitleTemplate *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
     <h2 class="title" #purchaseOrdersPanelTitle></h2>
   </ng-template>
@@ -59,9 +60,9 @@
           ></textarea>
         </div>
 
-        <div class="form-group" *ngIf = "isEdit">
+        <div class="form-group" *ngIf="isEdit">
           <label class="t-input-label">{{ t('creationDate') }}</label>
-          <input class="t-input" name="formatedCreationDate" formControlName="creationDate" readonly><br>
+          <h3 id="creation-date">{{ formattedCreationDate }}</h3>
         </div>
       </form>
     </div>
@@ -69,8 +70,12 @@
       <button class="t-button secondary-color --small" id="cancelCreateNewPurchaseOrder" (click)="closePanel()">
         {{ t('cancelButton') }}
       </button>
-      <button class="t-button --small" id="createNewPurchaseOrder" (click)="closePanel()" #purchaseOrdersOkButton>
-      </button>
+      <button
+        class="t-button --small"
+        id="createNewPurchaseOrder"
+        (click)="closePanel()"
+        #purchaseOrdersOkButton
+      ></button>
     </div>
   </ng-template>
 </mep-slider-panel>
