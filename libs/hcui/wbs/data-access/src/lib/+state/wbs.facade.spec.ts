@@ -122,7 +122,7 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual(expectedNode);
   });
 
-  it('customerForestId$ should return the nodes provided by selector from store', () => {
+  it('customerForestId$ should return the forestId of the forest provided by selector from store', () => {
     const expectedForesId = 'forestId';
 
     spyOn(store, 'select').and.callFake((selector) => {
