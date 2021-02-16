@@ -1355,7 +1355,8 @@
       "priceLaborUnit": "Preis / Arbeitseinheit",
       "labor": "Arbeit",
       "totalPrice": "Gesamtpreis",
-      "totalLabor": "Gesamtarbeit"
+      "totalLabor": "Gesamtarbeit",
+      "hrs" : "Std"
     }
   },
   "purchaseOrders": {
