@@ -34,6 +34,7 @@ describe('SummaryGridComponent', () => {
 
   const estimateLineItemSummaryServiceStub = {
     getDataSourceConfiguration: () => EMPTY,
+    setGroupKeys() {},
   };
 
   const translocoServiceStub = {
@@ -74,8 +75,9 @@ describe('SummaryGridComponent', () => {
   };
 
   const groupingServiceStub = {
-    addGroups() { }
-  }
+    addGroups() {},
+    selectedGroupIds$: of([])
+  };
 
   beforeEach(
     waitForAsync(() => {
@@ -472,6 +474,24 @@ describe('SummaryGridComponent', () => {
 
       // Assert
       expect(mepGrid.groupByColumns).toEqual(['columnA']);
+    });
+
+    it('should set group keys for rollup grid items', () => {
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      const groupingService = TestBed.inject(GroupPickerService);
+      const selectedGroupSubject = new BehaviorSubject([]);
+      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
+      spyOn(estimateLineItemSummaryService, 'setGroupKeys');
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      // Act
+      selectedGroupSubject.next(['columnA']);
+      fixture.detectChanges();
+
+      // Assert
+      expect(estimateLineItemSummaryService.setGroupKeys).toHaveBeenCalledWith(['columnA']);
     });
   });
 });
