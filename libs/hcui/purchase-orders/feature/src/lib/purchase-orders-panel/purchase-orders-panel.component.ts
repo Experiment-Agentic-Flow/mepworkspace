@@ -1,5 +1,16 @@
 import { PurchaseOrder } from './../../../../data-access/src/lib/models/purchase-order';
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, OnChanges, SimpleChanges } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  ViewChild,
+  OnChanges,
+  SimpleChanges,
+} from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { parse, toDate, isValid } from 'date-fns';
@@ -60,13 +71,19 @@ export class PurchaseOrdersPanelComponent implements OnInit, OnChanges, AfterVie
     }
   }
 
+  get formattedCreationDate() {
+    const creationDate = this.purchaseOrderForm.get('creationDate').value;
+
+    return this.formatter(creationDate);
+  }
+
   refreshSidePanel = () => {
     if (this.selectedPurchaseOrder.id) {
       this.purchaseOrderForm.get('purchaseOrderNumber').setValue(this.selectedPurchaseOrder.poNumber);
       this.purchaseOrderForm.get('status').setValue(this.selectedPurchaseOrder.status);
       this.purchaseOrderForm.get('description').setValue(this.selectedPurchaseOrder.description);
       this.purchaseOrderForm.get('internalNotes').setValue('');
-      this.purchaseOrderForm.get('creationDate').setValue(this.formatter(this.selectedPurchaseOrder.creationDate));
+      this.purchaseOrderForm.get('creationDate').setValue(this.selectedPurchaseOrder.creationDate);
 
       this.currentStatus = this.statuses.filter((status) => status.type === this.selectedPurchaseOrder.status)[0];
       this.isEdit = true;
@@ -109,7 +126,7 @@ export class PurchaseOrdersPanelComponent implements OnInit, OnChanges, AfterVie
     const date = new Date(value);
     const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
     const valueDate = new Intl.DateTimeFormat(this.translocoService.getActiveLang(), options).format(date);
-    console.log(valueDate);
+
     return valueDate;
   };
 }
