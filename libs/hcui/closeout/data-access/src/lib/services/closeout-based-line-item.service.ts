@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AllLaborPayloadModel, CloseoutConfig } from '../..';
-
+import { AllLaborPayloadModel} from '../models/index';
+import { CloseoutConfig } from '../config/closeoutConfig';
 @Injectable({
   providedIn: 'root'
 })
