@@ -111,6 +111,7 @@ export class DistributionComponent implements OnInit {
 
   onPresetChange(event) {
     this.table = this.tables.find((tb) => tb.id == event.value);
+    this.table = JSON.parse(JSON.stringify(this.table));
   }
 
   menuItems(event) {
