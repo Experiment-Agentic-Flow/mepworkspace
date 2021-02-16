@@ -109,6 +109,38 @@ describe('SummaryNewComponent', () => {
 
       expect(loadNotificationsSpy).toHaveBeenCalledTimes(1); // has been called once during load.
     })
-  })
+  });
+
+  describe('Download BOM', () => {
+    it('should trigger downloadBom when onExportBomEvent() is fired', () => {
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(SummaryGridComponent)).componentInstance as SummaryGridComponent;
+      spyOn(mepGrid,'downloadBom');
+  
+      const component = fixture.componentInstance;        
+  
+      component.onActionTriggered(<any>{});        
+      expect(mepGrid.downloadBom).toHaveBeenCalled();
+    });
+  
+    it('should show Download BOM when onRecordsCountChanged() is fired', () => {
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;        
+  
+      component.onRecordsCountChanged(<any>{});
+      expect(component.footer.disableActionButton).toBeFalsy();
+    });
+  
+    it('should hide Download BOM when onRecordsCountChanged() is fired', () => {
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;        
+  
+      component.onRecordsCountChanged(null);
+      expect(component.footer.disableActionButton).toBeTruthy();
+    });
+  });
 
 });
