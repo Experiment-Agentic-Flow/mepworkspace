@@ -8,7 +8,6 @@ import { Issue } from '../models/issue.model';
 import { Table } from '../models/table.model';
 import * as HangersInitializeActions from './hangers-initialize.actions';
 
-
 export const HANGERS_FEATURE_KEY = 'hangers';
 
 export interface HangersState {
@@ -24,7 +23,7 @@ export interface HangersState {
   table: Table;
   tables: Table[];
   distributionPreferences: DistributionPreferences;
-  validSelection:boolean;
+  validSelection: boolean;
 }
 
 export interface HangersPartialState {
@@ -42,19 +41,67 @@ export const initialHangersState: HangersState = {
   hangersOptions: {
     TableName: '',
     EqualDistances: false,
-    DistanceFromFitting: 0.0
+    DistanceFromFitting: 0.0,
   },
+  // Hardcoded tables for backup if server is not working/running
   table: {
-    id : '',
-    presetName: '',
-    distributionDimensionsList: null
+    id: '5fca0b620737f008b936afb7',
+    presetName: 'demo',
+    distributionDimensionsList: [
+      { diameter: 10, maxHangersDistance: 6 },
+      { diameter: 88, maxHangersDistance: 45 },
+    ],
   },
-  tables: [{id : '',
-  presetName: '',
-  distributionDimensionsList: null}],
+  tables: [
+    {
+      id: '5fca0b620737f008b936afb3',
+      presetName: 'first',
+      distributionDimensionsList: [
+        { diameter: 1, maxHangersDistance: 63 },
+        { diameter: 123, maxHangersDistance: 29 },
+      ],
+    },
+    {
+      id: '5fca0b620737f008b936afb4',
+      presetName: 'second',
+      distributionDimensionsList: [
+        { diameter: 34, maxHangersDistance: 83 },
+        { diameter: 19, maxHangersDistance: 2 },
+        { diameter: 33, maxHangersDistance: 73 },
+        { diameter: 55, maxHangersDistance:64 },
+      ],
+    },
+    {
+      id: '5fca0b620737f008b936afb5',
+      presetName: 'third',
+      distributionDimensionsList: [
+        { diameter: 2, maxHangersDistance: 82 },
+        { diameter: 3, maxHangersDistance: 2 },
+        { diameter: 77, maxHangersDistance: 24 }
+      ],
+    },
+    {
+      id: '5fca0b620737f008b936afb6',
+      presetName: 'fourth',
+      distributionDimensionsList: [
+        { diameter: 10, maxHangersDistance: 50 },
+      ],
+    },
+    {
+      id: '5fca0b620737f008b936afb8',
+      presetName: 'fifth',
+      distributionDimensionsList: [
+        { diameter: 1, maxHangersDistance: 63 },
+        { diameter: 123, maxHangersDistance: 29 },
+        { diameter: 2, maxHangersDistance: 82 },
+        { diameter: 3, maxHangersDistance: 2 },
+        { diameter: 77, maxHangersDistance: 24 }
+      ],
+    },
+  ],
   hangersOptionsLoaded: false,
-  distributionPreferences: {equalDistances:false, distanceFromFitting:250, tableId:''},
-  validSelection:false
+  distributionPreferences: { equalDistances: false, distanceFromFitting: 250, tableId: '' },
+  validSelection: false,
 };
 
 export class HangersOptions {
@@ -73,46 +120,34 @@ const reducerHangers = createReducer(
         accessToken,
         sessionId,
         distributionKey: distributionKey,
-        platformURL
+        platformURL,
       };
     }
   ),
-  on(
-    HangersInitializeActions.InitPreferencesSuccess,
-    (state, { distributionPreferences}) => {
-      return {
-        ...state,
-        distributionPreferences
-      };
-    }
-  ),
-  on(
-    HangersInitializeActions.InitTableSuccess,
-    (state, { table}) => {
-      return {
-        ...state,
-        table
-      };
-    }
-  ),
-  on(
-    HangersInitializeActions.InitTablesSuccess,
-    (state, { tables}) => {
-      return {
-        ...state,
-        tables
-      };
-    }
-  ),
-  on(
-    HangersInitializeActions. UpdateValidSelection,
-    (state, { validSelection}) => {
-      return {
-        ...state,
-        validSelection
-      };
-    }
-  )
+  on(HangersInitializeActions.InitPreferencesSuccess, (state, { distributionPreferences }) => {
+    return {
+      ...state,
+      distributionPreferences,
+    };
+  }),
+  on(HangersInitializeActions.InitTableSuccess, (state, { table }) => {
+    return {
+      ...state,
+      table,
+    };
+  }),
+  on(HangersInitializeActions.InitTablesSuccess, (state, { tables }) => {
+    return {
+      ...state,
+      tables,
+    };
+  }),
+  on(HangersInitializeActions.UpdateValidSelection, (state, { validSelection }) => {
+    return {
+      ...state,
+      validSelection,
+    };
+  })
 );
 
 export function hangersReducer(state: HangersState | undefined, action: Action): HangersState {

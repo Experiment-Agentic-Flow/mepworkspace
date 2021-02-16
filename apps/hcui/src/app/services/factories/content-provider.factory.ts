@@ -2,7 +2,7 @@ import { map, filter } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import {
   AssembliesContentProvider,
@@ -12,7 +12,6 @@ import {
   TopazUsElectricalContentProvider,
   TopazCaElectricalContentProvider,
   ItemLibraryContentProvider,
-  ContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
