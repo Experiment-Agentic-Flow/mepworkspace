@@ -1,7 +1,6 @@
 import {Drawing, Scale} from '@hcworkspace/hcui/drawings/data-access';
 import { Observable } from "rxjs";
-import { AuditTrailRecord, CanvasCommand, TakeoffViewModel, CanvasObject, RunIncludes, } from "@hcworkspace/data-models/estimate-models";
-import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
+import { AuditTrailRecord, CanvasCommand, ContentProvider, TakeoffViewModel, CanvasObject, RunIncludes, } from "@hcworkspace/data-models/estimate-models";
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 export abstract class StateService {
