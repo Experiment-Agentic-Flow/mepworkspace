@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { AssembliesSearchAdapter } from './assemblies-search.adapter';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { AssemblySearchService } from '../services/assembly-search.service';
+import { AssembliesSearchService } from '../services/assemblies-search.service';
 import { of } from 'rxjs';
 
 describe('AssembliesSearchAdapter', () => {
-  const assemblySearchSeriveStub = {
+  const assembliesSearchSeriveStub = {
     search() {},
   };
   beforeEach(() => {
@@ -13,7 +13,7 @@ describe('AssembliesSearchAdapter', () => {
       imports: [HttpClientTestingModule],
       providers: [
         AssembliesSearchAdapter,
-        { provide: AssemblySearchService, useFactory: () => assemblySearchSeriveStub },
+        { provide: AssembliesSearchService, useFactory: () => assembliesSearchSeriveStub },
       ],
     });
   });
@@ -36,7 +36,7 @@ describe('AssembliesSearchAdapter', () => {
   describe('search', () => {
     it('should return search results in the correct fromat', () => {
       const subject = TestBed.inject(AssembliesSearchAdapter);
-      const assemblySearchService = TestBed.inject(AssemblySearchService);
+      const assemblySearchService = TestBed.inject(AssembliesSearchService);
       const searchTerm = 'kit';
 
       spyOn(assemblySearchService, 'search')

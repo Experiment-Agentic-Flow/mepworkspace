@@ -148,7 +148,8 @@ $tb_button_delete_active_background_color: $col_red_pale;
   height: $tb_button_height;
   padding: $tb_button_padding_top $tb_button_padding_right $tb_button_padding_bottom $tb_button_padding_left;
   border-radius: $tb_button_border_radius;
-
+  border-style: $tb_button_border_style;
+  border-width: $tb_button_border_width;
   i {
     height: $tb_button_icon_height;
     line-height: $tb_button_icon_line_hight;
