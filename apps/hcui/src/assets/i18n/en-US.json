@@ -1334,11 +1334,11 @@
       "markup": "Markup",
       "total": "Total",
       "adjustment": "Adjustment",
-      "submitByDate": "Submit by date",
+      "submitByDate": "Estimate Due Date",
       "exportDate": "Export date",
       "subContractors": "Sub-contractors",
       "estimateExportError": "Failed to export estimate",
-      "readExcelTemplateError": "Failed to read excel template"
+      "readExcelTemplateError": "Failed to read Excel template"
     },
     "drawings": {
       "drawingsSheet": "Drawings",

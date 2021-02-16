@@ -1316,7 +1316,7 @@
       "finalPricingSheet": "Endgültige Preisgestaltung",
       "estimateExport": "Offert Export",
       "estimateName": "Offerten-Name",
-      "estimateNumber": "Estimate Number",
+      "estimateNumber": "Offerten-Nummer",
       "laborUnits": "Arbeitseinheiten",
       "measurementUnits": "Mengeneinheiten",
       "contentLanguage": "Katalogsprache",
@@ -1333,11 +1333,11 @@
       "markup": "Zuschlag",
       "total": "Total",
       "adjustment": "Anpassung",
-      "submitByDate": "Submit by date",
-      "exportDate": "Export date",
+      "submitByDate": "Termin für die Angebotseingabe",
+      "exportDate": "Exportdatum",
       "subContractors": "Subunternehmer",
-      "estimateExportError": "Failed to export estimate",
-      "readExcelTemplateError": "Failed to read excel template"
+      "estimateExportError": "Offerte konnte nicht exportiert werden",
+      "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden"
     },
     "drawings": {
       "drawingsSheet": "Zeichnungen",
