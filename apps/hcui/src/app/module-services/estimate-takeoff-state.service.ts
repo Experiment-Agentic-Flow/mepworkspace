@@ -24,7 +24,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimateId$: Observable<string>;
   contentViewType$: Observable<ContentViewType>;
   isEUContent$: Observable<boolean>;
-  companyIndustry$: Observable<DiscriminatorIndustry>;
+  estimateIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
   featureWBS$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
@@ -33,7 +33,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
-    private appSettingsFacade: ApplicationSettingsFacade,
     private estimatesFacade: EstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
@@ -56,7 +55,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
-    this.companyIndustry$ = this.appSettingsFacade.companyIndustry$;
+    this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
     this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
