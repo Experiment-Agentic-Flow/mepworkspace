@@ -616,6 +616,8 @@
     },
     "addItem": {
       "takeoffItem": "Takeoff Item",
+      "takeoffAssembly": "Takeoff Assembly",
+      "assemblyDescription": "Assembly Description",
       "commit": "Commit",
       "cancel": "Cancel",
       "itemDescription": "Item Description",

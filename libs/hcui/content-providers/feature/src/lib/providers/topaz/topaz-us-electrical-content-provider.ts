@@ -6,10 +6,7 @@ import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { TopazSearchAdapter, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
-import { ContentProvider } from '../../models/content-provider';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ContentItem } from '../../models/content-item.model';
-import { MeasureType } from '../../models/measure-type.enum';
+import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
@@ -49,7 +46,7 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
         const item: ContentItem = {
           itemDescription: topazFitting.longDescription,
           size: topazFitting.size,
-          measureType: topazFitting.measureType === "Length" ? MeasureType.Length : MeasureType.Count,
+          measureType: topazFitting.measureType === "Length" ? ItemMeasureType.Length : ItemMeasureType.Count,
           laborHours: parseFloat(topazFitting.trimbleLabor) || 0,
           unitPrice: topazFitting.usPrice,
           itemId: itemId,
