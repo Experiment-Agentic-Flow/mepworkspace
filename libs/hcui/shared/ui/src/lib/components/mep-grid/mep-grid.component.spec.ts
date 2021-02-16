@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { async, TestBed } from '@angular/core/testing';
+import { async, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MEPGridComponent } from './mep-grid.component';
 import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -308,6 +308,50 @@ describe('MEPGridComponent', () => {
       expect(component.dxGrid.editing.allowUpdating).toBeFalsy();
       expect(component.isGroupingApplied).toBeTruthy();
       expect(templateElement.isGroupingApplied).toBeTruthy();
+    });
+  });
+
+  describe('summary totals', ()=> {
+    it('should add the totals label within the footer', fakeAsync(() => {
+      const grid = document.createElement('div');
+      const totalFooter = document.createElement('div');
+      totalFooter.className = 'dx-datagrid-total-footer';
+      const totalLabelContainer = document.createElement('div');
+      totalLabelContainer.className = 'dx-datagrid-content';
+      totalFooter.append(totalLabelContainer);
+      grid.append(totalFooter);
+      const contentReadyEventArgs = {
+        component: {
+          element() {
+            return grid;
+          }
+        },
+      };
+
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{ summary: { totalsLabelText: 'Totals' }, columns: [] };
+      fixture.detectChanges();
+
+      fixture.componentInstance.onContentReady(contentReadyEventArgs);
+      tick(5);
+
+      expect(totalLabelContainer.innerText).toEqual('Totals');
+      expect(totalLabelContainer.children.length).toEqual(1);
+      expect(totalLabelContainer.children[0].className).toEqual('overall-total-label');
+    }));
+
+    it('should apply the overall totals styling in addition to any custom styling that has been defined for summary total items', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const options = <any>{ 
+        columns: [],
+        summary: { 
+          totalItems: [{ cssClass: 'custom-class' }]
+        }
+      };
+      fixture.componentInstance.gridOptions = options;
+      fixture.detectChanges();
+
+      expect(options.summary.totalItems[0].cssClass).toEqual('custom-class overall-total');
     });
   });
 });
