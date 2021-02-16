@@ -58,9 +58,9 @@ export class EstimateLineItemService {
       store: store,
       filter: this.buildFilter(filterOptions),
       reshapeOnPush: true,
-      postProcess: (data) => this.mapWbsItem(data),
+      postProcess: (data) => this.mapWbsTags(data),
     });
-    
+
     return datasource;
   }
 
@@ -101,7 +101,7 @@ export class EstimateLineItemService {
     );
   }
 
-  private mapWbsItem(data: any) {
+  private mapWbsTags(data: any) {
     data.map((item: any) => {
       const mepWbsTags: any = {};
       Object.keys(item).map((key) => {

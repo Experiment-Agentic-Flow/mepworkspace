@@ -80,7 +80,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   ngAfterViewInit() {
     this.stateService.featureWBS$.pipe(takeWhile(() => this.isAlive)).subscribe((featureWbs) => {
       if(!featureWbs) {
-        this.mepGrid.dxGrid.instance.columnOption('wbsTag', 'visible', false);
+        this.mepGrid.dxGrid.instance.columnOption('wbsTags', 'visible', false);
       }
     });
   }
