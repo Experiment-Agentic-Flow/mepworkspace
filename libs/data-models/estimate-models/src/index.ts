@@ -26,3 +26,6 @@ export * from './lib/models/quantity-is';
 export * from './lib/models/estimate-takeoff/estimate-line-item';
 
 export * from './lib/models/wbs/wbs-metadata';
+export * from './lib/models/content/content-provider'
+export * from './lib/models/content/content-item.model'
+export * from './lib/models/content/item-measure-type.enum'

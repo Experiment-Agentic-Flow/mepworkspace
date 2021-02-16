@@ -46,8 +46,10 @@ export class ContentSearchEffects {
               pageSize: pageSize
             })
           );
-        } else {
+        } else if (action.payload) {
           return this.runSearchQuery(selectedContent,action.payload,filterCategories || []);
+        } else {
+          return of(ContentSearchActions.loadSearchResultsSuccess([]));
         }
       })
     )

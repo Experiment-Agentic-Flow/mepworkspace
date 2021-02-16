@@ -66,49 +66,6 @@ describe('SearchBarComponent', () => {
       expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
     });
 
-    it('should NOT emit an empty or whitespace only search term when the user clicks the search button', () => {
-      const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
-      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
-
-      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
-      searchInput.value = '   ';
-      searchInput.dispatchEvent(new Event('input'));
-
-      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
-      fixture.detectChanges();
-
-      expect(searchTermChangeSpy).not.toHaveBeenCalled();
-    });
-
-    it('should NOT emit an empty or whitespace only search term when the user presses the enter key from the search input', () => {
-      const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
-
-      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
-
-      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
-      searchInput.value = '   ';
-      searchInput.dispatchEvent(new Event('input'));
-
-      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
-      fixture.detectChanges();
-
-      expect(searchTermChangeSpy).not.toHaveBeenCalled();
-    });
-
-    it('should show a validation message to the user when attempting to perform a search with an empty including whitespace search term', () => {
-      fixture.detectChanges();
-
-      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
-      searchInput.value = ' ';
-      searchInput.dispatchEvent(new Event('input'));
-
-      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
-      fixture.detectChanges();
-      const validationMessage = fixture.debugElement.query(By.css('#search-term-validation-message'));
-
-      expect(validationMessage).toBeTruthy();
-    });
-
     it('should NOT show a message to the user when attempting to perform a search with a valid search term', () => {
       fixture.detectChanges();
 

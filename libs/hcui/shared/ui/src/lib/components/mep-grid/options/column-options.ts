@@ -16,6 +16,7 @@ export interface DxColumnOptions {
   alignment?: 'center' | 'left' | 'right';
   allowEditing?: boolean;
   allowFiltering?: boolean;
+  allowGrouping?: boolean;
   allowHeaderFiltering?: boolean;
   allowReordering?: boolean;
   allowResizing?: boolean;
