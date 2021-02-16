@@ -3,6 +3,7 @@ import { Action } from '@ngrx/store';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { SummaryNotification } from '../models/summary-notification-model';
 
 export enum SummaryActionTypes {
   LoadSummary = '[Summary] Load',
@@ -24,7 +25,10 @@ export enum SummaryActionTypes {
   RequestVendorQuoteSent = '[Summary] Request Vendor Quote Sent',
   RequestVendorQuoteError = '[Summary] Request Vendor Quote Error',
   SaveAndRefreshPage = '[Summary] Save And Refresh Page',
-  LoadContacts = '[Summary] Load Contacts'
+  LoadContacts = '[Summary] Load Contacts',
+  LoadSummaryNotification = '[Summary] Load Summary Notifications(Missing Price Information)',
+  SummaryNotificationLoaded = '[Summary] Load Summary Notifications(Missing Price Information) Loaded',
+  SummaryNotificationError = '[Summary] Load Summary Notifications(Missing Price Information) Error'
 }
 
 
@@ -131,10 +135,26 @@ export class LoadContacts implements Action{
   constructor() {}
 }
 
+export class LoadSummaryNotification implements Action {
+  readonly type = SummaryActionTypes.LoadSummaryNotification;
+  constructor() {}
+}
+
+export class SummaryNotificationError implements Action {
+  readonly type = SummaryActionTypes.SummaryNotificationError;
+  constructor(public payload: any) { }
+}
+
+export class SummaryNotificationLoaded implements Action {
+  readonly type = SummaryActionTypes.SummaryNotificationLoaded;
+  constructor(public payload: SummaryNotification) {}
+}
+
 export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier |
   BulkUpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice| UpdatePricedItemLaborHours | UpdateSelectedPricedItems |
   SaveSummary | SummarySaved | SummarySaveError | ApplyPricingUpdate | ApplyPricingUpdateSuccess | ApplyPricingUpdateError | UpdatePricedItemVendor |
-  RequestVendorQuote | RequestVendorQuoteSent | RequestVendorQuoteError | SaveAndRefreshPage | LoadContacts;
+  RequestVendorQuote | RequestVendorQuoteSent | RequestVendorQuoteError | SaveAndRefreshPage | LoadContacts |
+  LoadSummaryNotification |  SummaryNotificationLoaded |  SummaryNotificationError ;
 
 export const fromSummaryActions = {
   LoadSummary,
@@ -153,5 +173,8 @@ export const fromSummaryActions = {
   RequestVendorQuoteSent,
   RequestVendorQuoteError,
   SaveAndRefreshPage,
-  LoadContacts
+  LoadContacts,
+  LoadSummaryNotification,
+  SummaryNotificationLoaded,
+  SummaryNotificationError
 };
