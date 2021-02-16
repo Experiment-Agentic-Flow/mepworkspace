@@ -15,6 +15,7 @@ export class SummaryGridColumnDefinition {
     caption: this.translocoService.translate('summary.grid.itemType'),
     sortIndex: 0,
     sortOrder: 'asc',
+    allowGrouping: true
   });
 
   catalogNumber = createColumnOptions({
@@ -38,6 +39,7 @@ export class SummaryGridColumnDefinition {
   manufacturer = createColumnOptions({
     dataField: 'manufacturer',
     caption: this.translocoService.translate('summary.grid.manufacturer'),
+    allowGrouping: true
   });
 
   vendor = createColumnOptions({
@@ -153,6 +155,7 @@ export class SummaryGridColumnDefinition {
     dataField: 'material',
     caption: this.translocoService.translate('newSummary.grouping.material'),
     visible: false,
+    allowGrouping: true
   });
   
   system = createColumnOptions({
