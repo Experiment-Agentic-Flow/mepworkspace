@@ -12,6 +12,7 @@
 
     /**
      * PolyVertex class
+     * creates a circle that acts as a vertex in a polygon, allows resizing the polygon by dragging the polyvertex
      * @class fabric.PolyVertex
      * @extends fabric.Circle
      */
