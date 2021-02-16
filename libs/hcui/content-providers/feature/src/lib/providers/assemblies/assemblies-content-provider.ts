@@ -43,7 +43,7 @@ export class AssembliesContentProvider implements ContentProvider {
   private getGridColumns(): GridColumn[] {
     return [
       {
-        dataField: 'assemblyDescription',
+        dataField: 'assemblyName',
         caption: this.translocoService.translate(`${scopeName}.assemblies.assemblyDescription`)
       },
     ];
