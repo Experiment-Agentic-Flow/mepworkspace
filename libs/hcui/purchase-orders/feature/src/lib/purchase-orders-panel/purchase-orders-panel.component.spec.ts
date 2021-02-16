@@ -61,7 +61,7 @@ describe('PurchaseOrdersPanelComponent', () => {
 
   describe('onSubmit', () => {
     it('should emit savePurchaseOrder event when Create button is pressed ', () => {
-      spyOn(component.savePurchaseOrder, 'emit').and.callThrough();
+      spyOn(component.savePurchaseOrder, 'emit');
       const status = { type: 'confirmed', name: 'Confirmed' };
       component.currentStatus = status;
       fixture.detectChanges();
@@ -76,7 +76,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     it('should close the slider when the form is submitted', () => {
       const status = { type: 'confirmed', name: 'Confirmed' };
       component.currentStatus = status;
-      spyOn(component.closePurchaseOrdersPanel, 'emit').and.callThrough();
+      spyOn(component.closePurchaseOrdersPanel, 'emit');
       fixture.detectChanges();
 
       component.onSubmit();
