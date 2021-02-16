@@ -15,21 +15,21 @@ import * as EstimateExportActions from './estimate-export.actions';
 import { EstimateExportService } from '../services/estimate-export.service';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../aplication-services/state.service';
 
 describe('EstimateExportEffects', () => {
   let actions: Observable<any>;
   let effects: ExportEstimateEffects;
-  const toastServiceStub = <any> {
+  const toastServiceStub = <any>{
     error(message: string) {}
-  }
+  };
 
   beforeEach(() => {
     const fp: any = <any>{
       id: 'id-1',
       estimateId: 'est-1'
-    }
+    };
 
     const estimateExportService = {
       getExcelTemplate() {},
@@ -37,23 +37,28 @@ describe('EstimateExportEffects', () => {
       downloadEstimateReport() {}
     };
 
-    const stateServiceStub : StateService = {
+    const stateServiceStub: StateService = {
       get closeoutState$() {
         return of(<any>{});
       },
       get allDrawings$() {
         return of(<any>{});
-      }
+      },
     };
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoLocaleModule.init(), TranslocoTestingModule],
+      imports: [
+        TranslocoLocaleModule.init(),
+        TranslocoTestingModule
+      ],
       providers: [
         ExportEstimateEffects,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateExportService, useFactory: () => estimateExportService },
-        provideMockActions(() => actions)],
+        provideMockActions(() => actions)
+      ]
     });
 
     effects = TestBed.inject(ExportEstimateEffects);
@@ -66,10 +71,12 @@ describe('EstimateExportEffects', () => {
       const selectedEstimate = <any>{};
       spyOn(estimateExportService, 'getExcelTemplate').and.returnValue(of(resource));
 
-      actions = hot('a', { a: EstimateExportActions.ReadExportEstimateTemplate({selectedEstimate: <any>{} })});
+      actions = hot('a', { a: EstimateExportActions.ReadExportEstimateTemplate({ selectedEstimate: <any>{} }) });
 
       expect(effects.readExportEstimateTemplate$).toBeObservable(
-        hot('a', { a: EstimateExportActions.ExportEstimate({resource: resource, selectedEstimate: selectedEstimate}) })
+        hot('a', {
+          a: EstimateExportActions.ExportEstimate({ resource: resource, selectedEstimate: selectedEstimate }),
+        })
       );
     });
 
@@ -78,7 +85,7 @@ describe('EstimateExportEffects', () => {
       spyOn(estimateExportService, 'exportEstimate').and.returnValue(of(<any>{}));
       const downloadSpy = spyOn(estimateExportService, 'downloadEstimateReport');
 
-      actions = hot('a', { a: EstimateExportActions.ExportEstimate({resource: <any>{}, selectedEstimate: <any>{}}) });
+      actions = hot('a', { a: EstimateExportActions.ExportEstimate({ resource: <any>{}, selectedEstimate: <any>{} }) });
 
       expect(effects.exportEstimate$).toBeObservable(hot('a', { a: EstimateExportActions.ExportEstimateSuccess() }));
       expect(downloadSpy).toHaveBeenCalledTimes(1);
@@ -88,31 +95,32 @@ describe('EstimateExportEffects', () => {
       const estimateExportService = TestBed.inject(EstimateExportService);
       const estimate: Estimate = <any>{
         id: 'estimateId'
-        }
+      };
       spyOn(estimateExportService, 'exportEstimate').and.returnValue(cold('#', {}, 'error!'));
 
+      actions = hot('a', {
+        a: EstimateExportActions.ExportEstimate({ resource: <any>{}, selectedEstimate: estimate }),
+      });
 
-      actions = hot('a', {a: EstimateExportActions.ExportEstimate({resource: <any>{}, selectedEstimate: estimate}) });
-
-      const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects)
+      const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
       expect(subject.exportEstimate$).toBeObservable(
-        hot('a', {a: EstimateExportActions.ExportEstimateError({error: 'error!'}) })
-      )
+        hot('a', { a: EstimateExportActions.ExportEstimateError({ error: 'error!' }) })
+      );
     });
 
     it('should emit a ReadExportEstimateTemplateError when there was an error on excel template reading', () => {
       const estimateExportService = TestBed.inject(EstimateExportService);
-      spyOn(estimateExportService, 'getExcelTemplate').and.returnValue(cold ('#', {} , 'error!'));
+      spyOn(estimateExportService, 'getExcelTemplate').and.returnValue(cold('#', {}, 'error!'));
 
       const estimate: Estimate = <any>{
         id: 'estimateId'
-      }
-      actions = hot('a', {a: EstimateExportActions.ReadExportEstimateTemplate({selectedEstimate: estimate})})
+      };
+      actions = hot('a', { a: EstimateExportActions.ReadExportEstimateTemplate({ selectedEstimate: estimate }) });
 
-      const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects)
+      const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
       expect(subject.readExportEstimateTemplate$).toBeObservable(
-        hot('a', {a: EstimateExportActions.ReadExportEstimateTemplateError({error: 'error!'})})
+        hot('a', { a: EstimateExportActions.ReadExportEstimateTemplateError({ error: 'error!' }) })
       );
-    })
+    });
   });
 });

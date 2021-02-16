@@ -6,12 +6,12 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
   AuditTrailRecord, CanvasCommand,
+  ContentProvider,
   PhysicalDrawing, TakeoffViewModel,
 } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { map, takeWhile } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
