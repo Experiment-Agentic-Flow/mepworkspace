@@ -110,13 +110,13 @@ export class DistributionComponent implements OnInit {
   }
 
   onPresetChange(event) {
-    this.table = this.tables.find((tb) => tb.id == event.value);
+    this.table = this.tables.find((tb) => tb.id === event.value);
     this.table = JSON.parse(JSON.stringify(this.table));
   }
 
   menuItems(event) {
     console.log(event);
-    if (event.row == undefined) return;
+    if (event.row === undefined) return;
     if (event.row.rowType === 'data') {
       event.items = [
         {
