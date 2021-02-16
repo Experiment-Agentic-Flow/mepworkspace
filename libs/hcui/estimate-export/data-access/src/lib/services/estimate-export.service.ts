@@ -151,17 +151,18 @@ export class EstimateExportService {
     let columnWidth = 10;
     const additionalWidth = 5;
 
-    const itemTypeValues = [bomData.itemType.translatedHeader, ...bomData.itemType.values];
-    worksheet.getColumn('A').values = itemTypeValues;
-    itemTypeValues.forEach((entry) => {
-      columnWidth = bomData.itemType.translatedHeader.length;
-      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('A').width = columnWidth + additionalWidth;
-      columnWidth = additionalWidth;
-    });
-
     if(bomData.itemType.removableColumnForRegion.includes(estimate.region)){
+      //Using the "itemType" column index in order to add it to the delete array.
       columnsToDelete.push(1)
+    } else {
+      const itemTypeValues = [bomData.itemType.translatedHeader, ...bomData.itemType.values];
+      worksheet.getColumn('A').values = itemTypeValues;
+      itemTypeValues.forEach((entry) => {
+        columnWidth = bomData.itemType.translatedHeader.length;
+        columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+        worksheet.getColumn('A').width = columnWidth + additionalWidth;
+        columnWidth = additionalWidth;
+      });
     }
 
     const catalogNumberValues = [bomData.catalogNumber.translatedHeader, ...bomData.catalogNumber.values];
@@ -182,16 +183,18 @@ export class EstimateExportService {
       columnWidth = additionalWidth;
     });
 
-    const sizeValues = [bomData.size.translatedHeader, ...bomData.size.values];
-    worksheet.getColumn('D').values = sizeValues;
-    sizeValues.forEach((entry) => {
-      columnWidth = bomData.size.translatedHeader.length;
-      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('D').width = columnWidth + additionalWidth;
-      columnWidth = additionalWidth;
-    });
     if(bomData.size.removableColumnForRegion.includes(estimate.region)){
-      columnsToDelete.push(3);
+      //Using the "size" column index in order to add it to the delete array.
+      columnsToDelete.push(4);
+    } else {
+      const sizeValues = [bomData.size.translatedHeader, ...bomData.size.values];
+      worksheet.getColumn('D').values = sizeValues;
+      sizeValues.forEach((entry) => {
+        columnWidth = bomData.size.translatedHeader.length;
+        columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+        worksheet.getColumn('D').width = columnWidth + additionalWidth;
+        columnWidth = additionalWidth;
+      });
     }
 
     const manufacturerValues = [bomData.manufacturer.translatedHeader, ...bomData.manufacturer.values];
@@ -253,7 +256,9 @@ export class EstimateExportService {
     worksheet.getColumn('N').width = bomData.totalLabor.translatedHeader.length;
 
     columnsToDelete.forEach((index) => {
-      worksheet.spliceColumns(index,1)
+      worksheet.spliceColumns(index,1);
+      //Lowering the index after each delete, in order to use the "real index" of the column instead of the new one created after deleting
+      index--;
     })
   }
 
