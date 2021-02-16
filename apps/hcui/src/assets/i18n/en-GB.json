@@ -559,7 +559,9 @@
     "auditTrail": "Audit Trail"
   },
   "graphicalTakeoff":{
+    "addTakeoffButton": "Takeoff",
     "loading": "Loading",
+    "filterList": "Filter list",
     "footer": {
       "scale": "Scale"
     },
@@ -570,6 +572,7 @@
     "uploadYourDrawingsModalTitle": "Upload your drawings"
   },
   "estimateTakeoff": {
+    "addTakeoffButton": "Takeoff",
     "deleteItemAuditTrailButton": "Delete",
     "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
     "discountMultiplierARequiredValue": "Discount multiplier is a required value",
@@ -631,7 +634,7 @@
     }
   },
   "takeoff": {
-    "takeoffItem": "Takeoff Item",
+    "addTakeoffButton": "Takeoff",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
     "addTakeoffText": "Click the drawing to take off items\n or type a quantity in the table.",

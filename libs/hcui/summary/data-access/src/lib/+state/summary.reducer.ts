@@ -5,6 +5,7 @@ import { PriceUpdateStatus } from '../models/price-update-status.enum';
 import { RouterNavigatedAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { SummaryNotification } from '../models/summary-notification-model';
 
 export const SUMMARY_FEATURE_KEY = 'summary';
 
@@ -29,6 +30,8 @@ export interface SummaryState {
   summaryLoaded: boolean;
   error?: any;
   priceUpdateStatus: PriceUpdateStatus;
+  summaryNotificationLoaded: boolean;
+  summaryNotification: SummaryNotification;
 }
 
 export interface SummaryPartialState {
@@ -39,7 +42,9 @@ export const initialState: SummaryState = {
   summary: null,
   summaryLoaded: false,
   selectedPricedItemIds: [],
-  priceUpdateStatus: PriceUpdateStatus.Undefined
+  priceUpdateStatus: PriceUpdateStatus.Undefined,
+  summaryNotificationLoaded: false,
+  summaryNotification: null
 };
 
 export function summaryReducer(state: SummaryState = initialState, action: SummaryAction | RouterNavigatedAction): SummaryState {
@@ -225,11 +230,39 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       }
       break;
     }
+    
+    case SummaryActionTypes.LoadSummaryNotification: {
+      state = {
+        ...state,
+        summaryNotificationLoaded: false
+      };
+      break;
+    }
+    
+    case SummaryActionTypes.SummaryNotificationLoaded: {
+      state = {
+        ...state,
+        summaryNotification: action.payload,
+        summaryNotificationLoaded: true
+      };
+      break;
+    }
+
+    case SummaryActionTypes.SummaryNotificationError: {
+      state = {
+        ...state,
+        summaryNotification: null,
+        summaryNotificationLoaded: false
+      };
+      break;
+    }
+
     case ROUTER_NAVIGATED: {
       if (state.priceUpdateStatus !== PriceUpdateStatus.Undefined) {
         state = {
           ...state,
-          priceUpdateStatus: PriceUpdateStatus.Undefined
+          priceUpdateStatus: PriceUpdateStatus.Undefined,
+          summaryNotificationLoaded: false
         }
       }
     }

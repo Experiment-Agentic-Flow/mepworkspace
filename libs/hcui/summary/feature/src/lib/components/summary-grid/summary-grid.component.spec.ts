@@ -1,4 +1,4 @@
-import { async, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
@@ -32,7 +32,7 @@ describe('SummaryGridComponent', () => {
   };
 
   const estimateLineItemSummaryServiceStub = {
-    getDataSource: () => EMPTY,
+    getDataSourceConfiguration: () => EMPTY,
   };
 
   const translocoServiceStub = {
@@ -72,7 +72,7 @@ describe('SummaryGridComponent', () => {
     },
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [SummaryGridComponent, MockComponent(MEPGridComponent)],
       providers: [
@@ -93,17 +93,104 @@ describe('SummaryGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set specific configuration to the grid', () => {
-    const fixture = TestBed.createComponent(SummaryGridComponent);
-    fixture.detectChanges();
+  describe('Grid Configuration', () => {
+    it('should show scrollbars on hover', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+  
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+    });
 
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
-    expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
-    expect(mepGrid.gridOptions.onContentReady).toBeDefined();
-    expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
-    expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
-    expect(mepGrid.gridOptions.remoteOperations).toBeTruthy();
+    it('should allow sorting on multiple columns', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+  
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
+    });
+
+    it('should allow cell level editing', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+  
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
+    });
+
+    it('should perform remote operations', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+  
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.remoteOperations).toBeTruthy();
+    });
+
+    it('should use selectedEstimateId to create the custom store for the summary datagrid', () => {
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estimateLineItemSummaryService, 'getDataSourceConfiguration')
+        .withArgs('estimate-1', 'accessToken')
+        .and.returnValue( { dataSource: <any>['item 1', 'item 2'], store: <any>{} });
+  
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
+    });
+  });
+
+  describe('EmptyValueChange', () => {
+    it('should emit the property name when a cell value changes to empty / 0', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  
+      let emptyPropertyResult;
+      fixture.componentInstance.emptyValueChange.subscribe(property => emptyPropertyResult = property);
+      
+      const rowUpdateArgs = { 
+        newData: { netPrice: 0 }, 
+        oldData: { netPrice: 100 }  
+      }
+      mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+  
+      expect(emptyPropertyResult).toEqual('netPrice');
+    });
+  
+    it('should emit the property name when a cell value changes to no longer be empty / 0', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  
+      let emptyPropertyResult;
+      fixture.componentInstance.emptyValueChange.subscribe(property => emptyPropertyResult = property);
+      
+      const rowUpdateArgs = { 
+        newData: { netPrice: 100 }, 
+        oldData: { netPrice: 0 }  
+      }
+      mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+  
+      expect(emptyPropertyResult).toEqual('netPrice');
+    });
+  
+    it('should NOT emit any property names when there has been no change to the cell empty state', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  
+      let emptyPropertyResult;
+      fixture.componentInstance.emptyValueChange.subscribe(property => emptyPropertyResult = property);
+      
+      const rowUpdateArgs = { 
+        newData: { netPrice: 200 }, 
+        oldData: { netPrice: 100 }  
+      }
+      mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+  
+      expect(emptyPropertyResult).toBeUndefined();
+    });
   });
 
   describe('OnContentReady', () => {
@@ -219,19 +306,6 @@ describe('SummaryGridComponent', () => {
 
       expect(noDataSpan.innerText).toEqual('noDataText1 noDataTextNavigateLink noDataText2');
     }));
-  });
-
-  it('should use selectedEstimateId to create the custom store for the summary datagrid', () => {
-    const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-    spyOn(estimateLineItemSummaryService, 'getDataSource')
-      .withArgs('estimate-1', 'accessToken')
-      .and.returnValue(<any>['item 1', 'item 2']);
-
-    const fixture = TestBed.createComponent(SummaryGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
   });
 
   describe('onEditorPreparing', () => {

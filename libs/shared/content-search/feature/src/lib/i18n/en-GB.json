@@ -1,6 +1,6 @@
 {
     "actionPanel": {
-        "addSearchItem": "Takeoff Item",
+        "addSearchItem": "Add Item",
         "createNewItem": "Create new item"
     },
     "defaultComponents": {
