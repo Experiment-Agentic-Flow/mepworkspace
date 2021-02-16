@@ -221,7 +221,8 @@
     "grid": {
       "noDataText1": "There are no items to display. Go to",
       "noDataTextNavigateLink": "Takeoff",
-      "noDataText2": "to add items."
+      "noDataText2": "to add items.",
+      "totals": "Totals"
     },
     "grouping": {
       "itemsGrouping": "Items Grouping",
@@ -235,7 +236,7 @@
       "material": "Material"
     },
     "notifications": {
-      "notificationsHeading" : "Notifications",
+      "notificationsHeading": "Notifications",
       "pricingUpdateHeading": "Pricing Update",
       "pricingUpdateMessage": "item(s) with an updated price",
       "missingLaborHeading": "Missing Labor",
@@ -840,7 +841,6 @@
     "quantityIs": "Quantity Is",
     "catalogNumber": "Catalog Number",
     "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
-
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -971,9 +971,9 @@
     "createNewSite": "Create New Site",
     "siteNameColumn": "Name",
     "backToSites": "Back to Sites",
-    "delete":"Delete",
+    "delete": "Delete",
     "save": "Save",
-    "editSite":"Edit Site",
+    "editSite": "Edit Site",
     "create": "Create",
     "cancel": "Cancel",
     "discard": "Discard",
@@ -998,8 +998,8 @@
     "failedLoadSites": "Failed to load sites",
     "failedSaveSite": "Failed to save the site",
     "failedDeleteSite": "Failed to delete the site",
-    "deleteSite":"Delete Site",
-    "warningDelete":"Are you sure you want to delete this site?"
+    "deleteSite": "Delete Site",
+    "warningDelete": "Are you sure you want to delete this site?"
   },
   "country-select":{
     "countryPlaceholder":"Enter country",

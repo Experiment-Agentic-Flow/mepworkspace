@@ -221,7 +221,8 @@
     "grid": {
       "noDataText1": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
       "noDataTextNavigateLink": "Stückliste",
-      "noDataText2": "und fügen Sie Artikel hinzu"
+      "noDataText2": "und fügen Sie Artikel hinzu",
+      "totals": "Summe"
     },
     "grouping": {
       "itemsGrouping": "Artikel gruppieren",
@@ -235,7 +236,7 @@
       "material": "Material"
     },
     "notifications": {
-      "notificationsHeading" : "Benachrichtigungen",
+      "notificationsHeading": "Benachrichtigungen",
       "pricingUpdateHeading": "Aktualisierungen der Preise",
       "pricingUpdateMessage": "Artikel mit einem aktualisierten Preis",
       "missingLaborHeading": "Fehlende Arbeitsleistung",
@@ -997,8 +998,8 @@
     "failedLoadSites": "Fehler beim Laden der Standorte",
     "failedSaveSite": "Fehler beim Speichern des Standorts",
     "failedDeleteSite": "Fehler beim Löschen des Standorts",
-    "deleteSite":"Baustelle löschen",
-    "warningDelete":"Soll diese Baustelle wirklich gelöscht werden?"
+    "deleteSite": "Baustelle löschen",
+    "warningDelete": "Soll diese Baustelle wirklich gelöscht werden?"
   },
   "country-select":{
     "countryPlaceholder":"Land eingeben",

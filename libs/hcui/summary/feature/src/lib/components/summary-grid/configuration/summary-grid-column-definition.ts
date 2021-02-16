@@ -130,8 +130,7 @@ export class SummaryGridColumnDefinition {
     dataField: 'priceTotal',
     caption: this.translocoService.translate('summary.grid.totalPrice'),
     headerCellTemplate: 'currencyHeaderCell',
-    cellTemplate: 'precisionTwoCell',
-    summaryDecimalPlaces: 2,
+    cellTemplate: 'precisionTwoCell'
   });
 
   laborTotal = createColumnOptions({
@@ -140,8 +139,7 @@ export class SummaryGridColumnDefinition {
     caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate(
       'summary.grid.hrs'
     )})`,
-    cellTemplate: 'precisionThreeCell',
-    summaryDecimalPlaces: 3,
+    cellTemplate: 'precisionThreeCell'
   });
 
   // Hidden columns (required for grouping)

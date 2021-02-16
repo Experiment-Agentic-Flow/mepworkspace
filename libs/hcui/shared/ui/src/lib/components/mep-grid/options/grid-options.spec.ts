@@ -1,6 +1,7 @@
 import { defaultMEPExtensionMethods } from '../extensions/extension-methods';
 import { defaultEditingOptions } from './editing-options';
 import { createGridOptions } from './grid-options';
+import { defaultGroupingOptions } from './grouping-options';
 import { defaultPagingOptions } from './paging-options';
 import { defaultScrollOptions } from './scroll-options';
 import { defaultSelectionOptions } from './selection-options';
@@ -38,6 +39,7 @@ describe('createGridOptions', () => {
     expect(options.extensionMethods).toEqual(defaultMEPExtensionMethods);
     expect(options.onContentReady).toBeUndefined();
     expect(options.onEditorPreparing).toBeUndefined();
+    expect(options.grouping).toEqual(defaultGroupingOptions);
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -60,7 +62,11 @@ describe('createGridOptions', () => {
       sorting: null,
       visible: false,
       onContentReady: onContentReady,
-      onEditorPreparing: onEditorPreparing
+      onEditorPreparing: onEditorPreparing,
+      summary: {
+        totalItems: [],
+        groupItems: []
+      }
     });
 
     expect(options.dataSource).toEqual([{}]);
@@ -85,5 +91,9 @@ describe('createGridOptions', () => {
     expect(options.stateStoring).toEqual(defaultStateStoreOptions)
     expect(options.extensionMethods).toEqual(defaultMEPExtensionMethods);
     expect(options.onEditorPreparing).toEqual(onEditorPreparing);
+    expect(options.summary).toEqual({
+      totalItems: [],
+      groupItems: []
+    })
   });
 });

@@ -221,7 +221,8 @@
     "grid": {
       "noDataText1": "There are no items to display. Go to",
       "noDataTextNavigateLink": "Takeoff",
-      "noDataText2": "to add items."
+      "noDataText2": "to add items.",
+      "totals": "Totals"
     },
     "grouping": {
       "itemsGrouping": "Items Grouping",
@@ -235,7 +236,7 @@
       "material": "Material"
     },
     "notifications": {
-      "notificationsHeading" : "Notifications",
+      "notificationsHeading": "Notifications",
       "pricingUpdateHeading": "Pricing Update",
       "pricingUpdateMessage": "item(s) with an updated price",
       "missingLaborHeading": "Missing Labour",
@@ -972,7 +973,7 @@
     "backToSites": "Back to Sites",
     "delete": "Delete",
     "save": "Save",
-    "editSite":"Edit Site",
+    "editSite": "Edit Site",
     "create": "Create",
     "discard": "Discard",
     "discardChanges": "Discard Changes",
@@ -997,8 +998,8 @@
     "failedLoadSites": "Failed to load sites",
     "failedSaveSite": "Failed to save the site",
     "failedDeleteSite": "Failed to delete the site",
-    "deleteSite":"Delete Site",
-    "warningDelete":"Are you sure you want to delete this site?"
+    "deleteSite": "Delete Site",
+    "warningDelete": "Are you sure you want to delete this site?"
   },
   "country-select":{
     "countryPlaceholder":"Enter country",
@@ -1343,7 +1344,7 @@
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read Excel template"
     },
-    "drawings":{
+    "drawings": {
       "drawingsSheet": "Drawings",
       "drawing": "Drawing",
       "uploaded": "Uploaded"
