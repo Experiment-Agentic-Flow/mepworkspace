@@ -8,6 +8,7 @@ import {
   AuditTrailRecord, CanvasCommand, CanvasObject,
   PhysicalDrawing, RunIncludes, TakeoffViewModel,
 } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from '../../../../../libs/shared/annotations/data-access/src/lib/+state/annotations.facade';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -49,17 +50,24 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
   clearSession = () => this.mepAuthenticationFacade.clearSession();
 
+  createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
+  updateCurrentAnnotationGroup = (shapes: CanvasObject[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
+
   //********************************************************************
   saveTakeoff = (takeoffModel: TakeoffViewModel, counts: any) => this.takeoffFacade.saveTakeoff(takeoffModel, counts);
   clearCanvasCommand = (id: string) => this.takeoffFacade.clearCanvasCommand(id)
   updateRun = (options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean) => this.takeoffFacade.updateRun(options, canvasMetrics, isUkLicense);
   updateNewRunQuantity = (quantity: number, isUkLicense: boolean) => this.takeoffFacade.updateNewRunQuantity(quantity, isUkLicense);
   endNewRun = (autoRun: boolean, includes?: RunIncludes) => this.takeoffFacade.endNewRun(autoRun, includes);
-  runCancelled = () => this.takeoffFacade.runCancelled();
+  runCancelled = () => {
+    this.takeoffFacade.runCancelled();
+    this.annotationsFacade.cancelTakeoff();
+  }
   deleteTakeoff = (drawingId: string, deleteId: any) => this.takeoffFacade.deleteTakeoff(drawingId, deleteId);
   runValid$ = this.takeoffFacade.runValid$;
   canvasCommands$ = this.takeoffFacade.canvasCommands$;
   activeCommand$ = this.takeoffFacade.activeCommand$;
+  currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   //*********************************************************************
 
   constructor(
@@ -69,7 +77,9 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     private takeoffFacade: TakeoffFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private contentProviderFactory: ContentProviderFactory,
-    private contentViewTypeService: ContentViewTypeService
+    private contentViewTypeService: ContentViewTypeService,
+    private annotationsFacade: AnnotationsFacade
+
   ) {
     super();
 

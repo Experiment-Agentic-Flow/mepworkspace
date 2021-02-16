@@ -1,6 +1,12 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
-import { CanvasCommand, CANVAS_CALLBACK, COMMAND, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import {
+  CanvasCommand,
+  CANVAS_CALLBACK,
+  COMMAND,
+  EstimateLineItem,
+  CanvasObject
+} from '@hcworkspace/data-models/estimate-models';
 import { DrawingsDataAccessConfig, DrawingsFacade, Scale} from '@hcworkspace/hcui/drawings/data-access';
 import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -29,6 +35,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   activeBottomPanel: string;
   activeCommand: CanvasCommand = null;
+  activeCommand$: Observable<CanvasCommand>;
   activeCommandId: string = null;
   activeDrawing = null;
   activeScale = null;
@@ -132,6 +139,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
+  currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
 
   constructor(private toolsService: ToolsService,
               public stateService: StateService,
@@ -140,18 +148,20 @@ export class GraphicalTakeoffComponent implements OnInit {
               private config: DrawingsDataAccessConfig,
               private contentSearchService: ContentSearchService,
               private estimateLineItemService: EstimateLineItemService,
-              private estimateTakeoffFacade: EstimateTakeoffFacade
+              private estimateTakeoffFacade: EstimateTakeoffFacade,
   ){
 
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools('pro', false);
     this.activeDrawing$ = this.stateService.selectedDrawing$;
-  }
+    this.activeCommand$ = this.stateService.activeCommand$;
 
-  ngOnInit(){
     this.streamSelectedDrawing();
     this.streamPendingCanvasCommand();
     this.streamActiveCanvasCommand();
+  }
+
+  ngOnInit(){
 
     this.scales$.pipe(take(1)).subscribe(data => {
       this.isMetric = data[0]?.drawingUoM.isMetric;
@@ -215,16 +225,26 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.estimateLineItem = selectedItem;
           this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
         }
+        console.log('selectedEstimateLineItem$:',selectedItem);
+        //Dispatch an action to create a new Annotation object
+        this.stateService.createAnnotationGroup({drawingId: this.activeDrawing.id, estimateId: this.selectedEstimateId });
       });
 
-      //Dispatch an action to create a new Annotation object
+    this.currentLineItemQuantity$.subscribe(quantity => {
+      console.log(quantity);
+      if (this.estimateLineItem){
+        this.estimateLineItem.quantity = quantity;
+      }
+
+    });
+
   }
 
   processActiveCommand(command){
-    if (command.instructions) {
+    if (command?.instructions) {
       this.displayNotificationMessage(command.instructions);
     }
-    this.activeCommandId = command.id;
+    this.activeCommandId = command?.id;
     this.activeCommand = command;
 
   }
@@ -239,8 +259,9 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.notificationMessage = null;
   }
 
-  private streamActiveCanvasCommand() {
-    this.stateService.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe(command => {
+  streamActiveCanvasCommand() {
+    console.log('Subscribing to activeCommand$...');
+    this.activeCommand$.subscribe(command => {
       console.log('Active Command: ', command);
       if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
         this.processActiveCommand(command);
@@ -269,15 +290,26 @@ export class GraphicalTakeoffComponent implements OnInit {
         }
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
-        this.activeRun = event.data.currentRun;
-        const count = this.countRun(event.data.currentRun);
-        // this.takeoffFacade.updateNewRunQuantity(count, this.isEUContent);
-        // const rawShapes = this.extractRawShape(this.activeRun);
-        // this.takeoffFacade.updateRun(null, rawShapes, this.isEUContent);
-        console.log('New Run updated - Count', count);
+        if (this.activeCommand) {
+          this.activeRun = event.data.currentRun;
+          const count = this.countRun(event.data.currentRun);
+          console.log(event.data, 'count = ', count);
+          const rawShapes = this.extractRawShape(this.activeRun);
+
           //Dispatch an action to update the current 'Annotation' object
+          this.stateService.updateCurrentAnnotationGroup(rawShapes)
+        }
         break;
     }
+  }
+  extractRawShape(objects) {
+    const rawShapes: CanvasObject[] = [];
+    for (const obj of objects) {
+      rawShapes.push(JSON.parse(obj.rawShape));
+    }
+    //for every click rawShapes returns all the shapes in the group
+    console.log(rawShapes)
+    return rawShapes;
   }
 
   countRun(currentRun: any) {
@@ -535,9 +567,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   onCancelForm() {
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
     this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
+    this.stateService.runCancelled() //Todo: This should be removed when old takeoff is retired.
   }
-
-  // public handleTakeoffItemSelected($event: any){
-  //  console.log('GT handleTakeoffItemSelected: ', $event);
-  // }
 }

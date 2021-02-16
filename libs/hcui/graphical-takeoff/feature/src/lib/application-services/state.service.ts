@@ -42,4 +42,7 @@ export abstract class StateService {
   abstract endNewRun(autoRun: boolean, includes?: RunIncludes);
   abstract runCancelled();
   abstract deleteTakeoff(drawingId: string, deleteId: any);
+  abstract createAnnotationGroup(any);
+  abstract updateCurrentAnnotationGroup(shapes: CanvasObject[]);
+  abstract currentLineItemQuantity$: Observable<number>;
 }

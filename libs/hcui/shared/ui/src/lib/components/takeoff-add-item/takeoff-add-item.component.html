@@ -36,6 +36,7 @@
 
       <div class="quantity-form-container">
         <mep-item-quantity
+          [qty]="estimateLineItem.quantity"
           [submitButtonText]="t('commit')"
           [cancelButtonText]="t('cancel')"
           (cancelFormEvent)="onCancelForm()"

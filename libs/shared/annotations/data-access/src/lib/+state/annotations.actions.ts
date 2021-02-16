@@ -16,6 +16,17 @@ import { AnnotationGroup } from '../models/annotation-group.model';
 //   (payload: any) => ({payload})
 // );
 
+export const createAnnotationGroup = createAction(
+  '[Annotations] Create AnnotationGroup',
+  (payload: any) => ({payload})
+);
+
+export const updateCurrentAnnotationGroup = createAction(
+    '[Annotations] Update Current AnnotationGroup',
+    (payload: any) => ({payload})
+);
+
+
 export const loadAnnotationsTemplate = createAction(
   '[Annotations] Load Annotation Templates'
 );
@@ -29,13 +40,20 @@ export const loadAnnotationsTemplateError = createAction(
   (payload: any) => ({payload})
 );
 
+export const cancelTakeoff = createAction(
+    '[Annotations] Cancel Takeoff'
+)
+
 const allAnnotationActions = union({
   // loadAnnotations,
   // loadAnnotationsSuccess,
   // loadAnnotationsError,
+  createAnnotationGroup,
+  updateCurrentAnnotationGroup,
   loadAnnotationsTemplate,
   loadAnnotationsTemplateSuccess: loadAnnotationsTemplateSuccess,
-  loadAnnotationsTemplateError
+  loadAnnotationsTemplateError,
+  cancelTakeoff
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

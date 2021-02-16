@@ -1,12 +1,10 @@
-import { ToastService } from '@hcworkspace/utils-common';
-import { MepFeatureApi } from '@hcworkspace/mepfeature';
-
 import { Injectable } from '@angular/core';
+import {ToolsService} from '@hcworkspace/canvas';
+import {CanvasCommandRequest, COMMAND} from '@hcworkspace/data-models/estimate-models';
+import {AddTakeoffCanvasCommand} from '@hcworkspace/hcui/takeoff/data-access';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/angular';
 import * as AnnotationActions from './annotations.actions';
-import { TranslocoService } from '@ngneat/transloco';
-import { map, catchError, concatMap, withLatestFrom, switchMap } from 'rxjs/operators';
+import { map, catchError, concatMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
 
@@ -14,24 +12,27 @@ import { AnnotationsService } from '../services/annotations.service';
 export class AnnotationsEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
-    private annotationsService: AnnotationsService
+    private annotationsService: AnnotationsService,
+    private toolsService: ToolsService,
+
   ) {}
 
-  // loadAnnotations$ = createEffect(() => this.actions$.pipe(
-  //   ofType(AnnotationActions.loadAnnotations.type),
-  //   concatMap(action => {
-  //     return this.annotationsService.getAnnotations(action.estimateId,action.drawingId).pipe(
-  //       map(retrievedAnnotations => {
-  //         return AnnotationActions.loadAnnotationsSuccess(retrievedAnnotations);
-  //       }),
-  //       catchError(_ => {
-  //         return of(
-  //           AnnotationActions.loadAnnotationsError("")
-  //         );
-  //       })
-  //     )
-  //   })
-  // ));
+   createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
+       ofType(AnnotationActions.createAnnotationGroup),
+       concatMap(_ => {
+         const commandRequest: CanvasCommandRequest = {
+           command: COMMAND.startRun,
+           commandArgs: {type: 'count'},
+           message: 'Get your run on'
+         };
+         console.log('AddTakeoffCanvasCommand');
+         return this.toolsService.buildCommand(commandRequest).pipe(
+           map(data => {
+             return new AddTakeoffCanvasCommand(data);
+           })
+         );
+       })
+   ));
 
   loadAnnotationsTemplate$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.loadAnnotationsTemplate.type),
