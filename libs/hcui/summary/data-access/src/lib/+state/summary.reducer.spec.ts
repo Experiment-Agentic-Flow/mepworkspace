@@ -1,12 +1,13 @@
 import {
   SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems,
   BulkUpdatePricedItemDiscountMultiplier, ApplyPricingUpdateSuccess, ApplyPricingUpdate, ApplyPricingUpdateError, LoadSummary,
-  UpdatePricedItemVendor, SummarySaved, SaveAndRefreshPage, RequestVendorQuoteSent
+  UpdatePricedItemVendor, SummarySaved, SaveAndRefreshPage, RequestVendorQuoteSent, LoadSummaryNotification, SummaryNotificationLoaded, SummaryNotificationError
 } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { PriceUpdateStatus } from '../models/price-update-status.enum';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
+import { SummaryNotification } from '../models/summary-notification-model';
 
 describe('Summary Reducer', () => {
   beforeEach(() => {
@@ -459,4 +460,39 @@ describe('Summary Reducer', () => {
     expect(result.summary).toEqual(<any>{ pricedItems: [<any>{ id: 'id', labourHours: 5 }] });
     expect(result.summaryLoaded).toEqual(true);
   })
+
+  describe('valid summary notification actions', () => {
+
+    describe('LoadSummaryNotification', () => {
+      it('should set the summary notification state loaded to false', () => {
+        const action = new LoadSummaryNotification();
+
+        const state = <any>{ summaryNotificationLoaded: true }
+        const result: SummaryState = summaryReducer(state, action);
+
+        expect(result.summaryNotificationLoaded).toBe(false);
+      });
+    });
+
+    describe('SummaryNotificationLoaded', () => {
+      it('should set the summary notifications when passed SummaryLoaded', () => {
+        const notification: SummaryNotification = <any>{ missingLaborCount: 10, missingNetPriceCount:20 };
+        const action = new SummaryNotificationLoaded(notification);
+        const result: SummaryState = summaryReducer(initialState, action);
+
+        expect(result.summaryNotificationLoaded).toBe(true);
+        expect(result.summaryNotification).toEqual(notification);
+      });
+    });
+
+    describe('SummaryNotificationError', () => {
+      it('should set the summary notifications to empty when passed SummaryNotificationError', () => {        
+        const action = new SummaryNotificationError(<any>{});
+        const result: SummaryState = summaryReducer(initialState, action);
+
+        expect(result.summaryNotificationLoaded).toBe(false);
+        expect(result.summaryNotification).toBeNull();
+      });
+    });
+  });
 });
