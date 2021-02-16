@@ -9,12 +9,12 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcu
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-    <span *ngFor="let obj of cell.data.mepWbsTags | keyvalue">
-      {{obj.value}}
-    </span>
+      <span *ngFor="let wbsTag of cell.data.mepWbsTags | keyvalue">
+        {{ wbsTag.value }}
+      </span>
     </div>
   `,
-  styleUrls:['./work-breakdown-cell-template.component.scss']
+  styleUrls: ['./work-breakdown-cell-template.component.scss'],
 })
 export class WorkBreakdownCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

@@ -473,11 +473,11 @@ describe('EstimateLineItemService', () => {
     }
   });
 
-  it('loadItems should call the mapWbsItems on postProcess', () => {
+  it('loadItems should call mapWbsTags() on postProcess', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
-    const wbsTags = <any> {
+    const wbsTags = <any>{
       key: 'mepwbsbase1234',
-      value: 'Level 1'
+      value: 'Level 1',
     };
 
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
