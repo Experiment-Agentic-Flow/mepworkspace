@@ -37,7 +37,7 @@
       title="{{ t('itemsGrouping') }}"
       addGroupingPlaceholder="{{ t('addGrouping') }}"
       clearAllButtonLabel="{{ t('clearAll') }}"
-      [availableList]="itemGroupingsList"
+      [availableList]="allGroups$ | async"
       [(selectedIds)]="groupingIds"
       [visible]="itemGroupingsVisible"
       [shading]="false"

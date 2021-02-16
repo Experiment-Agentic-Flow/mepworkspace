@@ -43,15 +43,20 @@ describe('SummaryNewComponent', () => {
     expect(summaryGrid).toBeTruthy();
   });
 
-  it('should set groupByColumns when onGroupingIdsChanged() is fired', () => {
+  it('should display the summary toolbar component', () => {
     const fixture = TestBed.createComponent(SummaryNewComponent);
     fixture.detectChanges();
 
-    const component = fixture.componentInstance;
-    const ids = ['id-1', 'id-2'];
-    component.onGroupingIdsChanged(ids);
-    
-    expect(component.groupByColumns).toEqual(ids);
+    const toolbar = fixture.debugElement.query(By.directive(SummaryToolbarComponent));
+    expect(toolbar).toBeTruthy();
+  });
+
+  it('should display the estimate footer component', () => {
+    const fixture = TestBed.createComponent(SummaryNewComponent);
+    fixture.detectChanges();
+
+    const toolbar = fixture.debugElement.query(By.directive(MepEstimateFooterComponent));
+    expect(toolbar).toBeTruthy();
   });
 
   describe('notifications', () => {
