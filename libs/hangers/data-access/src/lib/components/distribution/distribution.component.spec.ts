@@ -253,7 +253,7 @@ describe('DistributionComponent', () => {
       row: undefined
     };
 
-    let result = component.menuItems(e);
+    const result = component.menuItems(e);
 
     expect(result).toBe(undefined);
   });
