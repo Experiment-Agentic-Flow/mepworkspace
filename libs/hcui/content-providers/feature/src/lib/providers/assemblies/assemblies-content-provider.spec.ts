@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { AssembliesSearchAdapter } from '@hcworkspace/hcui/content-providers/assemblies/data-access';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssembliesSearchAdapter,
+  AssembliesSearchService,
+} from '@hcworkspace/hcui/content-providers/assemblies/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
 import { AssembliesContentProvider } from './assemblies-content-provider';
 
@@ -16,6 +20,12 @@ describe('AssembliesContentProvider', () => {
       },
     };
 
+    const assembliesSearchSeriveStub = {
+      getAssemblyDetails() {
+        return EMPTY;
+      },
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -23,6 +33,7 @@ describe('AssembliesContentProvider', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssembliesSearchAdapter, useFactory: () => mockSearchAdapter },
+        { provide: AssembliesSearchService, useFactory: () => assembliesSearchSeriveStub },
       ],
     });
   });
@@ -66,6 +77,27 @@ describe('AssembliesContentProvider', () => {
           ])
         );
       });
+    });
+  });
+
+  describe('getContentDetails', () => {
+    it('should return details of selected assembly', () => {
+      const subject = TestBed.inject(AssembliesContentProvider);
+      const assembliesSearchSerive = TestBed.inject(AssembliesSearchService);
+      const assemblyDetail = { id: '42336', assemblyName: '100A 480V SERVICE' };
+
+      spyOn(assembliesSearchSerive, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetail));
+
+      const emits = [];
+      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+      expect(emits[0]).toEqual(
+        jasmine.objectContaining({
+          itemId: assemblyDetail.id,
+          catalog: Catalog.Assemblies,
+          itemDescription: assemblyDetail.assemblyName,
+        })
+      );
     });
   });
 });

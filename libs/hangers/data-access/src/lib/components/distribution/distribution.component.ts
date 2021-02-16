@@ -10,6 +10,8 @@ import { HangersState } from '../../+state/hangers.reducer';
 import { select, Store } from '@ngrx/store';
 import { InitPreferences, InitTable, InitTables } from '../../+state/hangers-initialize.actions';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
+import { first } from 'rxjs/operators';
+import { BehaviorSubject } from 'rxjs';
 
 @Component({
   selector: 'mep-hangers-distribution',
@@ -23,22 +25,50 @@ export class DistributionComponent implements OnInit {
   updatedTable: any;
   updatedPreference: any;
   selectedTableId: string;
-  last: Table;
+  connected$ = new BehaviorSubject<boolean>(false);
+  connState: boolean;
 
   constructor(protected store: Store<HangersState>, private distributionTableWSService: DistributionTableService) {}
 
   ngOnInit() {
-    this.store.dispatch(InitPreferences());
-    this.setPreferences();
-    this.store.dispatch(InitTables());
+    this.getTable();
     this.getAllTables();
-  }
+
+
+    //Disable until we have a running microservice
+    
+    // this.distributionTableWSService.checkIfApiIsAvailable().pipe(first()).subscribe(resp => {
+    //   if(resp.status==200){
+    //     this.connected(true);
+    //     this.store.dispatch(InitTables());
+    //     this.getTable();
+    //     this.getAllTables();
+    //   }else{
+    //     this.connected(false);
+    //     this.getTable();
+    //     this.getAllTables();
+    //   }
+    // }),
+    // err => {
+    //   console.log(err);
+    //     this.connected(false);
+    //     this.getTable();
+    //     this.getAllTables();
+    //   }
+
+    //   this.connected$.subscribe(connected => {
+    //     console.log("Connected: ", connected);
+    //   });
+    }
+  
+    connected(data: boolean) {
+      this.connState = data;
+      this.connected$.next(this.connState);
+    }
 
   setPreferences() {
     this.store.select(getDistributionPreferences).subscribe((value: DistributionPreferences) => {
       this.preferences = value;
-      this.store.dispatch(InitTable({ tableId: this.preferences.tableId }));
-      this.getTable();
     });
   }
 

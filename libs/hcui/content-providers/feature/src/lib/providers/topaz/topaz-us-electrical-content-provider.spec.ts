@@ -1,10 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TopazSearchAdapter, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { ContentItem } from '../../models/content-item.model';
-import { MeasureType } from '../../models/measure-type.enum';
 import { scopeName } from '../../transloco.scope';
 import { TopazUsElectricalContentProvider } from './topaz-us-electrical-content-provider';
 
@@ -199,7 +197,7 @@ describe('Topaz US Electrical Content Provider', () => {
         itemType: 'item-type',
         laborHours: 1.5,
         manufacturerName: 'manufacturer',
-        measureType: MeasureType.Count,
+        measureType: ItemMeasureType.Count,
         priceLaborUnit: 100,
         priceLaborUnitMeasure: 'EACH',
         size: 'size',
