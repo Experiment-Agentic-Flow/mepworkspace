@@ -29,7 +29,7 @@ describe('SiteDetailsComponent', () => {
       return of([]);
     },
     saveSite(site) {},
-    deleteSite(site) {}
+    deleteSite(site) {},
   };
   let component: SiteDetailsComponent;
   let fixture: ComponentFixture<SiteDetailsComponent>;
@@ -37,27 +37,27 @@ describe('SiteDetailsComponent', () => {
   const customPopupTrueDialogResultSub = <any>{
     show() {
       return Promise.resolve(true);
-    }
+    },
   };
 
   const customPopupFalseDialogResultSub = <any>{
     show() {
       return Promise.resolve(false);
-    }
+    },
   };
 
   const activatedRouteWithQueryParamsMock = <any>{
     snapshot: {
       queryParams: {
-        id: '3'
-      }
-    }
+        id: '3',
+      },
+    },
   };
 
   const activateRouteWithNoQueryParamsMock = <any>{
     snapshot: {
-      queryParams: {}
-    }
+      queryParams: {},
+    },
   };
 
   @Component({ selector: 'mep-country-select', template: '' })
@@ -72,8 +72,8 @@ describe('SiteDetailsComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: SitesFacade, useFactory: () => sitesFacadeStub },
-        { provide: ActivatedRoute, useValue: activatedRouteWithQueryParamsMock }
-      ]
+        { provide: ActivatedRoute, useValue: activatedRouteWithQueryParamsMock },
+      ],
     }).compileComponents();
   }));
 
@@ -127,7 +127,7 @@ describe('SiteDetailsComponent', () => {
       });
   });
 
-  ['', ' '].forEach(name =>
+  ['', ' '].forEach((name) =>
     it('should appear info about name required when the create button is pressed and required fields are not filled in', fakeAsync(() => {
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
       spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of([]));
@@ -142,7 +142,7 @@ describe('SiteDetailsComponent', () => {
         city: '',
         country: '',
         stateProvince: '',
-        postalCode: ''
+        postalCode: '',
       };
       component.siteForm.get('siteDetails.name').setValue(site.name);
       fixture.detectChanges();
@@ -156,7 +156,7 @@ describe('SiteDetailsComponent', () => {
     }))
   );
 
-  ['Alex', 'Alex ', 'Dr. Alex'].forEach(name =>
+  ['Alex', 'Alex ', 'Dr. Alex'].forEach((name) =>
     it('should be able to call to click create button which calls saveSite on submit if the required fields are filled in', () => {
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
       spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of([]));
@@ -171,7 +171,7 @@ describe('SiteDetailsComponent', () => {
         city: '',
         country: '',
         stateProvince: '',
-        postalCode: ''
+        postalCode: '',
       };
       component.siteForm.get('siteDetails.name').setValue(site.name);
       fixture.detectChanges();
@@ -180,7 +180,7 @@ describe('SiteDetailsComponent', () => {
     })
   );
 
-  ['', ' '].forEach(name =>
+  ['', ' '].forEach((name) =>
     it('should be able to click create button but do not submit a site when required fields are not filled in', () => {
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
       spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of([]));
@@ -195,7 +195,7 @@ describe('SiteDetailsComponent', () => {
         city: '',
         country: '',
         stateProvince: '',
-        postalCode: ''
+        postalCode: '',
       };
       component.siteForm.get('siteDetails.name').setValue(site.name);
       fixture.detectChanges();
@@ -228,7 +228,7 @@ describe('SiteDetailsComponent', () => {
           city: '__TestCity1__',
           country: '__TestCountry1__',
           stateProvince: '__TestProvince1__',
-          postalCode: '__TestPostalCode1__'
+          postalCode: '__TestPostalCode1__',
         },
         {
           id: '5000',
@@ -238,8 +238,8 @@ describe('SiteDetailsComponent', () => {
           city: '__TestCity2__',
           country: '__TestCountry2__',
           stateProvince: '__TestProvince2__',
-          postalCode: '__TestPostalCode2__'
-        }
+          postalCode: '__TestPostalCode2__',
+        },
       ];
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
       spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -281,7 +281,7 @@ describe('SiteDetailsComponent', () => {
           city: '__TestCity1__',
           country: '__TestCountry1__',
           stateProvince: '__TestProvince1__',
-          postalCode: '__TestPostalCode1__'
+          postalCode: '__TestPostalCode1__',
         },
         {
           id: '5000',
@@ -291,8 +291,8 @@ describe('SiteDetailsComponent', () => {
           city: '__TestCity2__',
           country: '__TestCountry2__',
           stateProvince: '__TestProvince2__',
-          postalCode: '__TestPostalCode2__'
-        }
+          postalCode: '__TestPostalCode2__',
+        },
       ];
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
       spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -319,7 +319,7 @@ describe('SiteDetailsComponent', () => {
           city: '__TestCity1__',
           country: '__TestCountry1__',
           stateProvince: '__TestProvince1__',
-          postalCode: '__TestPostalCode1__'
+          postalCode: '__TestPostalCode1__',
         },
         {
           id: '5000',
@@ -329,8 +329,8 @@ describe('SiteDetailsComponent', () => {
           city: '__TestCity2__',
           country: '__TestCountry2__',
           stateProvince: '__TestProvince2__',
-          postalCode: '__TestPostalCode2__'
-        }
+          postalCode: '__TestPostalCode2__',
+        },
       ];
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
       spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -357,7 +357,7 @@ describe('SiteDetailsComponent', () => {
           city: '__TestCity1__',
           country: '__TestCountry1__',
           stateProvince: '__TestProvince1__',
-          postalCode: '__TestPostalCode1__'
+          postalCode: '__TestPostalCode1__',
         },
         {
           id: '3',
@@ -367,8 +367,8 @@ describe('SiteDetailsComponent', () => {
           city: '__TestCity2__',
           country: '__TestCountry2__',
           stateProvince: '__TestProvince2__',
-          postalCode: '__TestPostalCode2__'
-        }
+          postalCode: '__TestPostalCode2__',
+        },
       ];
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
       spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -401,7 +401,7 @@ describe('SiteDetailsComponent', () => {
           city: '__TestCity1__',
           country: '__TestCountry1__',
           stateProvince: '__TestProvince1__',
-          postalCode: '__TestPostalCode1__'
+          postalCode: '__TestPostalCode1__',
         },
         {
           id: '3',
@@ -411,8 +411,8 @@ describe('SiteDetailsComponent', () => {
           city: '__TestCity2__',
           country: '__TestCountry2__',
           stateProvince: '__TestProvince2__',
-          postalCode: '__TestPostalCode2__'
-        }
+          postalCode: '__TestPostalCode2__',
+        },
       ];
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
       spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -438,7 +438,7 @@ describe('SiteDetailsComponent', () => {
           city: '__TestCity1__',
           country: '__TestCountry1__',
           stateProvince: '__TestProvince1__',
-          postalCode: '__TestPostalCode1__'
+          postalCode: '__TestPostalCode1__',
         },
         {
           id: '3',
@@ -448,8 +448,8 @@ describe('SiteDetailsComponent', () => {
           city: '__TestCity2__',
           country: '__TestCountry2__',
           stateProvince: '__TestProvince2__',
-          postalCode: '__TestPostalCode2__'
-        }
+          postalCode: '__TestPostalCode2__',
+        },
       ];
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
       spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -465,7 +465,7 @@ describe('SiteDetailsComponent', () => {
       expect(component.safeForDeactivate).toBeTruthy();
     }));
 
-    it('should return false when press Cancel button on delete action', fakeAsync(() => {
+    it('should return false when press Cancel button on delete action', () => {
       const sites: Site[] = [
         {
           id: '2000',
@@ -494,16 +494,15 @@ describe('SiteDetailsComponent', () => {
       fixture = TestBed.createComponent(SiteDetailsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callFake(() => customPopupFalseDialogResultSub);
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
 
       component.deleteSite();
-      tick();
 
       const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
       expect(cancelButtonResult).toBeFalsy();
-    }));
+    });
 
-    it('should return true when press OK button on delete action', fakeAsync(() => {
+    it('should return true when press OK button on delete action', () => {
       const sites: Site[] = [
         {
           id: '2000',
@@ -532,15 +531,13 @@ describe('SiteDetailsComponent', () => {
       fixture = TestBed.createComponent(SiteDetailsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
 
       component.deleteSite();
-      tick();
 
       const okButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[1].onClick({});
       expect(okButtonResult).toBeTruthy();
-    }));
-
+    });
   });
 
   describe('canDeactivate', () => {
@@ -569,7 +566,7 @@ describe('SiteDetailsComponent', () => {
         city: '',
         country: '',
         postalCode: '',
-        stateProvince: ''
+        stateProvince: '',
       };
       component.siteForm.get('siteDetails.name').setValue(siteFormValue.name);
       fixture.detectChanges();
@@ -582,7 +579,7 @@ describe('SiteDetailsComponent', () => {
       result.then((value) => expect(value).toBeFalsy());
     }));
 
-    it('should return false when press Cancel on discard changes', fakeAsync(() => {
+    it('should return false when press Cancel on discard changes', () => {
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
       spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of([]));
       fixture = TestBed.createComponent(SiteDetailsComponent);
@@ -592,15 +589,14 @@ describe('SiteDetailsComponent', () => {
         name: '__Test__',
       });
       fixture.detectChanges();
-      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callFake(() => customPopupFalseDialogResultSub);
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
 
       component.canDeactivate();
-      tick();
 
       const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
 
       expect(cancelButtonResult).toBeFalsy();
-    }));
+    });
 
     it('should return a promise of bool which contains true if there are changes on the form and discard changes is accepted', fakeAsync(() => {
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
@@ -609,7 +605,7 @@ describe('SiteDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.siteForm.patchValue({
-        name: '__Test__'
+        name: '__Test__',
       });
       fixture.detectChanges();
       spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
@@ -620,7 +616,7 @@ describe('SiteDetailsComponent', () => {
       result.then((value) => expect(value).toBeTruthy());
     }));
 
-    it('should return true when press OK to discard changes ', fakeAsync(() => {
+    it('should return true when press OK to discard changes ', () => {
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
       spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of([]));
       fixture = TestBed.createComponent(SiteDetailsComponent);
@@ -630,15 +626,14 @@ describe('SiteDetailsComponent', () => {
         name: '__Test__',
       });
       fixture.detectChanges();
-      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
 
       component.canDeactivate();
-      tick();
 
       const okButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[1].onClick({});
 
       expect(okButtonResult).toBeTruthy();
-    }));
+    });
   });
 
   it('should set safeForDeactivate to false when the form value is change', () => {
@@ -648,7 +643,7 @@ describe('SiteDetailsComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     component.siteForm.patchValue({
-      name: '__Test__'
+      name: '__Test__',
     });
     fixture.detectChanges();
 
@@ -675,7 +670,7 @@ describe('SiteDetailsComponent', () => {
     const countryEntry = { code: 'RO', name: 'Romania' };
     const countries = {
       RO: 'Romania',
-      UK: 'United Kingdom'
+      UK: 'United Kingdom',
     };
     const sites: Site[] = [
       {
@@ -686,8 +681,8 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: countryEntry.code,
         postalCode: 'code',
-        stateProvince: 'state'
-      }
+        stateProvince: 'state',
+      },
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -710,7 +705,7 @@ describe('SiteDetailsComponent', () => {
     const countryEntry = { code: '', name: '' };
     const countries = {
       RO: 'Romania',
-      UK: 'United Kingdom'
+      UK: 'United Kingdom',
     };
     const sites: Site[] = [
       {
@@ -721,8 +716,8 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: countryEntry.code,
         postalCode: 'code',
-        stateProvince: 'state'
-      }
+        stateProvince: 'state',
+      },
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -750,7 +745,7 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
+        stateProvince: 'state',
       },
       {
         id: '2',
@@ -760,7 +755,7 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
+        stateProvince: 'state',
       },
       {
         id: '3',
@@ -770,14 +765,14 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
-      }
+        stateProvince: 'state',
+      },
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
     const translation: TranslocoService = TestBed.inject(TranslocoService);
     const buttonTextExpected = 'create';
-    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+    spyOn(translation, 'translate').and.callFake(function (translateParam, params, language) {
       if (translateParam === 'sites.create') {
         return buttonTextExpected as any;
       }
@@ -795,9 +790,9 @@ describe('SiteDetailsComponent', () => {
     const activatedRouteWithInvalidQueryParamsMock = <any>{
       snapshot: {
         queryParams: {
-          id: '4'
-        }
-      }
+          id: '4',
+        },
+      },
     };
     TestBed.overrideProvider(ActivatedRoute, { useValue: activatedRouteWithInvalidQueryParamsMock });
     const sites: Site[] = [
@@ -809,7 +804,7 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
+        stateProvince: 'state',
       },
       {
         id: '2',
@@ -819,7 +814,7 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
+        stateProvince: 'state',
       },
       {
         id: '3',
@@ -829,14 +824,14 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
-      }
+        stateProvince: 'state',
+      },
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
     const translation: TranslocoService = TestBed.inject(TranslocoService);
     const buttonTextExpected = 'create';
-    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+    spyOn(translation, 'translate').and.callFake(function (translateParam, params, language) {
       if (translateParam === 'sites.create') {
         return buttonTextExpected as any;
       }
@@ -860,7 +855,7 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
+        stateProvince: 'state',
       },
       {
         id: '2',
@@ -870,7 +865,7 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
+        stateProvince: 'state',
       },
       {
         id: '3',
@@ -880,14 +875,14 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
-      }
+        stateProvince: 'state',
+      },
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
     const translation: TranslocoService = TestBed.inject(TranslocoService);
     const buttonTextExpected = 'save';
-    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+    spyOn(translation, 'translate').and.callFake(function (translateParam, params, language) {
       if (translateParam === 'sites.save') {
         return buttonTextExpected as any;
       }
@@ -912,7 +907,7 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
+        stateProvince: 'state',
       },
       {
         id: '2',
@@ -922,7 +917,7 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
+        stateProvince: 'state',
       },
       {
         id: '3',
@@ -932,14 +927,14 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
-      }
+        stateProvince: 'state',
+      },
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
     const translation: TranslocoService = TestBed.inject(TranslocoService);
     const pageTitleTextExpected = 'createNewSite';
-    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+    spyOn(translation, 'translate').and.callFake(function (translateParam, params, language) {
       if (translateParam === 'sites.createNewSite') {
         return pageTitleTextExpected as any;
       }
@@ -963,7 +958,7 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
+        stateProvince: 'state',
       },
       {
         id: '2',
@@ -973,7 +968,7 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
+        stateProvince: 'state',
       },
       {
         id: '3',
@@ -983,14 +978,14 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
-      }
+        stateProvince: 'state',
+      },
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
     const translation: TranslocoService = TestBed.inject(TranslocoService);
     const pageTextExpected = 'editSite';
-    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+    spyOn(translation, 'translate').and.callFake(function (translateParam, params, language) {
       if (translateParam === 'sites.editSite') {
         return pageTextExpected as any;
       }
@@ -1015,7 +1010,7 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
+        stateProvince: 'state',
       },
       {
         id: '2',
@@ -1025,7 +1020,7 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
+        stateProvince: 'state',
       },
       {
         id: '3',
@@ -1035,8 +1030,8 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
-      }
+        stateProvince: 'state',
+      },
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -1058,7 +1053,7 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
+        stateProvince: 'state',
       },
       {
         id: '2',
@@ -1068,7 +1063,7 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
+        stateProvince: 'state',
       },
       {
         id: '3',
@@ -1078,8 +1073,8 @@ describe('SiteDetailsComponent', () => {
         city: 'city',
         country: 'country',
         postalCode: 'code',
-        stateProvince: 'state'
-      }
+        stateProvince: 'state',
+      },
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -1101,7 +1096,7 @@ describe('SiteDetailsComponent', () => {
         city: '__TestCity1__',
         country: '__TestCountry1__',
         stateProvince: '__TestProvince1__',
-        postalCode: '__TestPostalCode1__'
+        postalCode: '__TestPostalCode1__',
       },
       {
         id: '3',
@@ -1111,8 +1106,8 @@ describe('SiteDetailsComponent', () => {
         city: '__TestCity2__',
         country: '__TestCountry2__',
         stateProvince: '__TestProvince2__',
-        postalCode: '__TestPostalCode2__'
-      }
+        postalCode: '__TestPostalCode2__',
+      },
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -1141,8 +1136,8 @@ describe('SiteDetailsComponent', () => {
         city: '__TestCity1__',
         country: '__TestCountry1__',
         stateProvince: '__TestProvince1__',
-        postalCode: '__TestPostalCode1__'
-      }
+        postalCode: '__TestPostalCode1__',
+      },
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -1158,7 +1153,7 @@ describe('SiteDetailsComponent', () => {
       city: '',
       country: '',
       stateProvince: '',
-      postalCode: ''
+      postalCode: '',
     };
 
     const expectedSiteDetails: Site = component.siteForm.value.siteDetails;
