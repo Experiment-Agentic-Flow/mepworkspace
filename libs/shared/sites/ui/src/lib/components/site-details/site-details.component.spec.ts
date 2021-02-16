@@ -464,6 +464,83 @@ describe('SiteDetailsComponent', () => {
 
       expect(component.safeForDeactivate).toBeTruthy();
     }));
+
+    it('should return false when press Cancel button on delete action', fakeAsync(() => {
+      const sites: Site[] = [
+        {
+          id: '2000',
+          name: '__Test1__',
+          addressLine1: '__TestAddressLine1__',
+          addressLine2: '__TestAddressLine12__',
+          city: '__TestCity1__',
+          country: '__TestCountry1__',
+          stateProvince: '__TestProvince1__',
+          postalCode: '__TestPostalCode1__',
+        },
+        {
+          id: '3',
+          name: '__Test2__',
+          addressLine1: '__TestAddressLine12__',
+          addressLine2: '__TestAddressLine22__',
+          city: '__TestCity2__',
+          country: '__TestCountry2__',
+          stateProvince: '__TestProvince2__',
+          postalCode: '__TestPostalCode2__',
+        },
+      ];
+      spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+      spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+      spyOn(sitesFacadeStub, 'deleteSite');
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callFake(() => customPopupFalseDialogResultSub);
+
+      component.deleteSite();
+      tick();
+
+      const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
+      expect(cancelButtonResult).toBeFalsy();
+    }));
+
+    it('should return true when press OK button on delete action', fakeAsync(() => {
+      const sites: Site[] = [
+        {
+          id: '2000',
+          name: '__Test1__',
+          addressLine1: '__TestAddressLine1__',
+          addressLine2: '__TestAddressLine12__',
+          city: '__TestCity1__',
+          country: '__TestCountry1__',
+          stateProvince: '__TestProvince1__',
+          postalCode: '__TestPostalCode1__',
+        },
+        {
+          id: '3',
+          name: '__Test2__',
+          addressLine1: '__TestAddressLine12__',
+          addressLine2: '__TestAddressLine22__',
+          city: '__TestCity2__',
+          country: '__TestCountry2__',
+          stateProvince: '__TestProvince2__',
+          postalCode: '__TestPostalCode2__',
+        },
+      ];
+      spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+      spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+      spyOn(sitesFacadeStub, 'deleteSite');
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
+
+      component.deleteSite();
+      tick();
+
+      const okButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[1].onClick({});
+      expect(okButtonResult).toBeTruthy();
+    }));
+
   });
 
   describe('canDeactivate', () => {
@@ -502,7 +579,27 @@ describe('SiteDetailsComponent', () => {
       tick();
 
       expect(component.siteForm.get('siteDetails.name').value).toEqual(siteFormValue.name);
-      result.then(value => expect(value).toBeFalsy());
+      result.then((value) => expect(value).toBeFalsy());
+    }));
+
+    it('should return false when press Cancel on discard changes', fakeAsync(() => {
+      spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+      spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of([]));
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.siteForm.patchValue({
+        name: '__Test__',
+      });
+      fixture.detectChanges();
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callFake(() => customPopupFalseDialogResultSub);
+
+      component.canDeactivate();
+      tick();
+
+      const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
+
+      expect(cancelButtonResult).toBeFalsy();
     }));
 
     it('should return a promise of bool which contains true if there are changes on the form and discard changes is accepted', fakeAsync(() => {
@@ -520,7 +617,27 @@ describe('SiteDetailsComponent', () => {
       const result = component.canDeactivate() as Promise<boolean>;
       tick();
 
-      result.then(value => expect(value).toBeTruthy());
+      result.then((value) => expect(value).toBeTruthy());
+    }));
+
+    it('should return true when press OK to discard changes ', fakeAsync(() => {
+      spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+      spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of([]));
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.siteForm.patchValue({
+        name: '__Test__',
+      });
+      fixture.detectChanges();
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
+
+      component.canDeactivate();
+      tick();
+
+      const okButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[1].onClick({});
+
+      expect(okButtonResult).toBeTruthy();
     }));
   });
 
