@@ -559,7 +559,9 @@
     "auditTrail": "Stückliste"
   },
   "graphicalTakeoff":{
+    "addTakeoffButton": "Hinzufügen",
     "loading": "Laden",
+    "filterList": "Liste filtern",
     "footer": {
       "scale": "Massstab"
     },
@@ -570,11 +572,13 @@
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
   },
   "estimateTakeoff": {
+    "addTakeoffButton": "Hinzufügen",
     "deleteItemAuditTrailButton": "Löschen",
     "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
     "discountMultiplierARequiredValue": "Der Rabattfaktor ist ein erforderlicher Wert",
     "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
     "laborGreater": "Die Arbeit muss einen Wert von 0.0 oder höher haben",
+    "quantityMessage": "Die Menge muss eine Zahl zwischen 0.00 und 99999.00 liegen",
     "grid": {
       "catalogueNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",
@@ -630,7 +634,7 @@
     }
   },
   "takeoff": {
-    "takeoffItem": "Artikel hinzufügen",
+    "addTakeoffButton": "Hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
     "addTakeoffText": "Klicken Sie auf die Leinwand, um Rechts die Anzahl oder den Typ des Artikel hinzuzufügen.",
@@ -1312,7 +1316,7 @@
       "finalPricingSheet": "Endgültige Preisgestaltung",
       "estimateExport": "Offert Export",
       "estimateName": "Offerten-Name",
-      "estimateNumber": "Estimate Number",
+      "estimateNumber": "Offerten-Nummer",
       "laborUnits": "Arbeitseinheiten",
       "measurementUnits": "Mengeneinheiten",
       "contentLanguage": "Katalogsprache",
@@ -1329,11 +1333,11 @@
       "markup": "Zuschlag",
       "total": "Total",
       "adjustment": "Anpassung",
-      "submitByDate": "Submit by date",
-      "exportDate": "Export date",
+      "submitByDate": "Termin für die Angebotseingabe",
+      "exportDate": "Exportdatum",
       "subContractors": "Subunternehmer",
-      "estimateExportError": "Failed to export estimate",
-      "readExcelTemplateError": "Failed to read excel template"
+      "estimateExportError": "Offerte konnte nicht exportiert werden",
+      "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden"
     },
     "drawings": {
       "drawingsSheet": "Zeichnungen",

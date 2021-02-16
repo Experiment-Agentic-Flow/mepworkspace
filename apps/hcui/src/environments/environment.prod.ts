@@ -23,8 +23,8 @@ export const environment: IEnvironment = {
     ],
     regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
-    annotationsURI: "https://services.trimbleplatform.com/annotations",
     ampURI: "https://ecom-prd.trimblepaas.com/account",
+    annotationsURI: "https://services.trimbleplatform.com/annotations",
     applicationSettingsURI: "https://services.trimbleplatform.com/applicationsettings",
     authenticationURI : "https://services.trimbleplatform.com/authentications",
     authenticationURIv2 : "https://services.trimbleplatform.com/authentications/v2",

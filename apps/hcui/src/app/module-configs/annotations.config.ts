@@ -3,5 +3,4 @@ import { AnnotationsConfig } from "@hcworkspace/shared/annotations/data-access";
 
 export const annotationsConfig: AnnotationsConfig = {
   annotationsURI: environment.annotationsURI
-
 }

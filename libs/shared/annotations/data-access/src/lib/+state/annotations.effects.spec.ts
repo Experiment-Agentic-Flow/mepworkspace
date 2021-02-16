@@ -45,23 +45,26 @@ describe('AnnotationEffects', () => {
 
       annotationsService = TestBed.inject(AnnotationsService);
 
-      const template = `{
-        "type":"triangle",
-        "version":1,
-        "originX":"center",
-        "originY":"center",
-        "left":-240.67,
-        "top":-115.68,
-        "width":20,
-        "height":20,
-        "fill":"#A51D25"
-      }`;
+      const template = {
+        id: 'id',
+        linePattern: 'pattern',
+        stroke: '',
+        type:"triangle",
+        version:'1',
+        originX:"center",
+        originY:"center",
+        left: '240.67',
+        top: '115.68',
+        width:20,
+        height:20,
+        fill:"#A51D25"
+      };
 
-      const serviceSpy = spyOn(annotationsService, 'getAnnotationsTemplate').and.returnValue(of({template}));
+      const serviceSpy = spyOn(annotationsService, 'getAnnotationsTemplate').and.returnValue(of(template));
 
       effect = TestBed.inject(AnnotationsEffects);
 
-      expect(effect.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplateSuccess({ template })}));
+      expect(effect.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplateSuccess(template)}));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });

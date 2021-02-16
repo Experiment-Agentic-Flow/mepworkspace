@@ -43,7 +43,7 @@ export class HangersInitializeEffects {
       ofType(HangersInitializeActions.InitTable),
       mergeMap(result =>
         this.distributionTableService
-          .getTable(result.tableId)
+          .getHardcodedTable()
           .pipe(map(tableResult => HangersInitializeActions.InitTableSuccess({ table: tableResult })))
       )
     )
@@ -54,7 +54,7 @@ export class HangersInitializeEffects {
       ofType(HangersInitializeActions.InitTables),
       mergeMap(() =>
         this.distributionTableService
-          .getAllTables()
+          .getAllTablesHardcoded()
           .pipe(map(tablesResult => HangersInitializeActions.InitTablesSuccess({ tables: tablesResult })))
       )
     )
