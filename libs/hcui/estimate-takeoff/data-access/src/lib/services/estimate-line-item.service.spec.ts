@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { EstimateLineItemService } from './estimate-line-item.service';
@@ -7,7 +7,7 @@ import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luck
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
@@ -85,7 +85,11 @@ describe('EstimateLineItemService', () => {
     estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
 
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    subject.createEstimateLineItemFromCatalog('1', 'building-data', '1');
+    subject.createEstimateLineItemFromCatalog(
+      '1',
+      '1',
+      <any>{ providerKey: 'building-data' },
+    );
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledTimes(0);
   });
@@ -154,7 +158,11 @@ describe('EstimateLineItemService', () => {
     itemLibrarySearchService.getItemDetails = () => of(itemfromProvider);
 
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    subject.createEstimateLineItemFromCatalog('1', 'item-library', '1');
+    subject.createEstimateLineItemFromCatalog(
+      '1',
+      '1',
+      <any>{ providerKey: 'item-library' }
+    );
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
       id: null,
@@ -258,13 +266,21 @@ describe('EstimateLineItemService', () => {
         luckinsSearchService.getItemDetails = () => of(luckinsItem);
 
         const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-        subject.createEstimateLineItemFromCatalog('1', provider, '1');
+        subject.createEstimateLineItemFromCatalog(
+          '1',
+          '1',
+          <any>{ providerKey: provider }
+        );
 
         expect(estimateTakeoffFacade.fetchLuckinsItemPrice).toHaveBeenCalledWith(expectedEstimateLineItem);
 
         //check if no size is present
         luckinsSearchService.getItemDetails = () => of({ ...luckinsItem, sizes: [] });
-        subject.createEstimateLineItemFromCatalog('1', provider, '1');
+        subject.createEstimateLineItemFromCatalog(
+          '1',
+          '1',
+          <any>{ providerKey: provider }
+        );
         expect(estimateTakeoffFacade.fetchLuckinsItemPrice).toHaveBeenCalledWith({
           ...expectedEstimateLineItem,
         });
@@ -283,7 +299,11 @@ describe('EstimateLineItemService', () => {
         topazSearchService.getItemDetails = () => of(topazItem);
 
         const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-        subject.createEstimateLineItemFromCatalog('1', provider, '1');
+        subject.createEstimateLineItemFromCatalog(
+          '1',
+          '1',
+          <any>{ providerKey: provider }
+        );
 
         expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
           id: null,
@@ -323,7 +343,11 @@ describe('EstimateLineItemService', () => {
         topazSearchService.getItemDetails = () => of(topazItemWithoutLabor);
 
         const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-        subject.createEstimateLineItemFromCatalog('1', provider, '1');
+        subject.createEstimateLineItemFromCatalog(
+          '1',
+          '1',
+          <any>{ providerKey: provider }
+        );
 
         expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
           id: null,
@@ -349,6 +373,59 @@ describe('EstimateLineItemService', () => {
         });
       }
     );
+
+  it('should create an estimate line item with selected assembly details', () => {
+    const assemblyDetails = <ContentItem>{
+      itemId: 'itemId',
+      itemDescription: 'itemDescription',
+      catalog: Catalog.Assemblies,
+      manufacturerName: 'manufacturerName',
+      materialName: 'material',
+      priceLaborUnit: 1,
+      priceLaborUnitMeasure: '1',
+      size: 'size',
+      unitPrice: 100,
+      laborHours: 10,
+      itemType: 'itemType',
+    };
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+
+    const contentProvider = <any>{
+      providerKey: 'assemblies',
+      getContentDetails() {
+        return of(assemblyDetails);
+      },
+    };
+
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
+
+    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
+      id: undefined,
+      catalog: Catalog.Assemblies,
+      catalogNumber: undefined,
+      discountMultiplier: 1,
+      estimateId: '1',
+      itemId: 'itemId',
+      itemDescription: 'itemDescription',
+      itemType: 'itemType',
+      labor: 10,
+      laborTotal: 0,
+      manufacturer: 'manufacturerName',
+      material: 'material',
+      netPrice: 0,
+      priceTotal: 0,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+      sizeString: 'size',
+      sizes: [],
+      unitPrice: 100,
+      quantity: 0,
+      wbsMetadata: undefined
+    });
+  });
 
   it('loadItems should check the value of the data source', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
