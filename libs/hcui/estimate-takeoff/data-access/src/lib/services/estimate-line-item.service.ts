@@ -101,6 +101,8 @@ export class EstimateLineItemService {
     );
   }
 
+  //  Method added in order to get the value of datasource dynamic property and store it in another property, `mepWbsTags`.
+  // `mepWbsTags` is used to diplay the data in the template as a keyvalue pair.
   private mapWbsTags(data: any) {
     data.map((item: any) => {
       const mepWbsTags: any = {};
