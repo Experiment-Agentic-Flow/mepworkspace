@@ -50,11 +50,11 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.gridOptions.sorting.mode = 'multiple';
       this.gridOptions.onContentReady = (event) => {
         this.addNoDataText(event);
-        this.addTotalLabel(event);
         this.recordsCountChanged.emit(event.component.totalCount());
       };
       this.gridOptions.onEditorPreparing = this.onEditorPreparing;
       this.gridOptions.summary = {
+        totalsLabelText: this.translocoService.translate('newSummary.grid.totals'),
         groupItems: [
           {
             column: this.summaryGridColumnDefinition.priceTotal.dataField,
@@ -78,13 +78,11 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
             column: this.summaryGridColumnDefinition.priceTotal.dataField,
             summaryType: 'sum',
             customizeText: (e) => `${this.gridOptions.currencySymbol}${this.localizeNumber(e.value, 2, 2)}`,
-            cssClass: `overall-total ${this.summaryGridColumnDefinition.priceTotal.dataField}`,
           },
           {
             column: this.summaryGridColumnDefinition.laborTotal.dataField,
             summaryType: 'sum',
-            customizeText: (e) => `${this.gridOptions.currencySymbol}${this.localizeNumber(e.value, 3, 3)}`,
-            cssClass: `overall-total ${this.summaryGridColumnDefinition.laborTotal.dataField}`,
+            customizeText: (e) => `${this.localizeNumber(e.value, 3, 3)}`,
           },
         ],
       };
@@ -118,8 +116,34 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       });
   }
 
+  rowUpdating = (event) => {
+    const updatePropertyName = Object.keys(event.newData)[0];
+    const newValue = event.newData[updatePropertyName];
+    const previousValue = event.oldData[updatePropertyName];
+
+    if (!newValue || !previousValue) {
+      this.emptyValueChange.emit(<keyof EstimateLineItem>updatePropertyName);
+    }
+  };
+
+  downloadBom() {
+    this.mepGrid.dxGrid.instance.exportToExcel(this.mepGrid.dxGrid.instance.getSelectedRowsData().length > 0);
+  }
+
+  onGridExporting(e) {
+    e.fileName = `${this.translocoService.translate('summary.grid.pricedItems')} ${formatDate(
+      new Date(),
+      'yyyy-MM-dd-HH-mm',
+      'en'
+    )}`;
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
+  }
+
   private onEditorPreparing(e) {
-    if (e.dataField === 'discountMultiplier' && e.row.data.price === 0) {
+    if (e.dataField === 'discountMultiplier' && e.row.data.unitPrice === 0) {
       e.component.cancelEditData();
     }
   }
@@ -149,50 +173,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     }
   }
 
-  private addTotalLabel(event: any) {
-    const totalRow = $(event.component.element()).find('.dx-datagrid-total-footer .dx-datagrid-content');
-
-    if (totalRow.length > 0) {
-      totalRow.remove('.overall-total-label');
-      const divTotalLabel = document.createElement('div');
-      divTotalLabel.className = 'overall-total-label';
-      divTotalLabel.innerHTML = this.translocoService.translate('newSummary.grid.totals');
-
-      setTimeout(() => {
-        totalRow.append(divTotalLabel);
-      }, 100);
-    }
-  }
-
   private localizeNumber = (value: any, minimumFractionDigits: number, maximumFractionDigits) =>
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
       minimumFractionDigits,
       maximumFractionDigits,
-    });
-
-  rowUpdating = (event) => {
-    const updatePropertyName = Object.keys(event.newData)[0];
-    const newValue = event.newData[updatePropertyName];
-    const previousValue = event.oldData[updatePropertyName];
-
-    if (!newValue || !previousValue) {
-      this.emptyValueChange.emit(<keyof EstimateLineItem>updatePropertyName);
-    }
-  };
-
-  downloadBom() {
-    this.mepGrid.dxGrid.instance.exportToExcel(this.mepGrid.dxGrid.instance.getSelectedRowsData().length > 0);
-  }
-
-  onGridExporting(e) {
-    e.fileName = `${this.translocoService.translate('summary.grid.pricedItems')} ${formatDate(
-      new Date(),
-      'yyyy-MM-dd-HH-mm',
-      'en'
-    )}`;
-  }
-
-  ngOnDestroy() {
-    this.isAlive = false;
-  }
+  });
 }

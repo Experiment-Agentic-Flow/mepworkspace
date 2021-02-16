@@ -15,6 +15,7 @@ import { MEPColumnOptions } from './options/column-options';
 import { MEPCellTemplateDirective } from './templates/mep-cell-template.directive';
 import { MEPGridOptions } from './options/grid-options';
 import * as _ from 'lodash';
+import * as $ from 'jquery';
 
 @Component({
   selector: 'mep-grid',
@@ -46,9 +47,13 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
 
     this.loadCustomCellTemplates(this.gridOptions.columns);
+
+    this.applySummaryTotalsStyles();
   }
 
   ngAfterViewInit() {
+    this.dxGrid.instance.on('contentReady', this.onContentReady);
+
     this.cloneGridOptions = _.cloneDeep(this.gridOptions);
   }
 
@@ -58,7 +63,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
    **/
   private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
     const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
-    const groupItems = [];
     columns.forEach(column => {
       if (column.customCellTemplate) {
         customCellTemplates.push(column.customCellTemplate);
@@ -98,5 +102,28 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
         })
       }
     }
+  }
+
+  onContentReady = (event: any) => {
+    if(this.gridOptions.summary.totalsLabelText) {
+      this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
+    }
+  }
+
+  private addSummaryTotalsLabel(event: any, totalLabelText:string) {
+    const totalsRow = $(event.component.element()).find('.dx-datagrid-total-footer .dx-datagrid-content');
+    const totalsLabel = totalsRow.find('.overall-total-label');
+    if (totalsRow.length > 0 && totalsLabel.length === 0) {
+      const divTotalLabel = document.createElement('div')
+      divTotalLabel.className = 'overall-total-label';
+      divTotalLabel.innerHTML = totalLabelText
+      setTimeout(() => totalsRow.append(divTotalLabel), 1);
+    }
+  }
+
+  private applySummaryTotalsStyles() {
+    this.gridOptions.summary?.totalItems?.forEach(item => {
+      item.cssClass = [item.cssClass, 'overall-total'].join(' ');
+    });
   }
 }

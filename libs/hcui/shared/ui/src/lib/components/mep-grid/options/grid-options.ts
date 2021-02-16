@@ -6,6 +6,7 @@ import { createPagingOptions, DxPagingOptions } from './paging-options';
 import { createScrollOptions, DxScrollOptions } from './scroll-options';
 import { createSelectionOptions, DxSelectionOptions } from './selection-options';
 import { createStateStoreOptions, DxStateStoreOptions } from './state-store-options';
+import { MepSummaryOptions } from './summary-options';
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
 export interface DxGridOptions {
@@ -38,7 +39,7 @@ export interface DxGridOptions {
   onRowRemoved?: (event) => void;
   onRowUpdating?: (event) => void;
   onExporting?: (event) => void;
-  summary?: any;
+  summary?: MepSummaryOptions;
   grouping: DxGroupingOptions;
 }
 

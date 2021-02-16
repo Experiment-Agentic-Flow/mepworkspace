@@ -79,7 +79,8 @@ export const defaultColumnOptions: MEPColumnOptions = {
   allowSorting: true,
   allowResizing: true,
   allowReordering: true,
-  allowEditing: false
+  allowEditing: false,
+  allowGrouping: false
 };
 
 /**

@@ -16,8 +16,8 @@
 }
 
 :host ::ng-deep #mepGrid .dx-datagrid-total-footer .overall-total {
-  margin-right: 16px;
-  font-size: $font-size-regular;
+  padding-right: 16px;
+  font-size: $font-size-14;
   font-weight: $font-weight-bold;
   color: $col_trimble_gray;
 }
@@ -25,8 +25,12 @@
 :host ::ng-deep #mepGrid .dx-datagrid-total-footer .overall-total-label {
   position: absolute;
   top: calc(50% - 8px);
-  font-size: $font-size-regular;
+  font-size: $font-size-14;
   font-weight: $font-weight-bold;
   color: $col_trimble_gray;
-  padding-left: 17px;
+  padding-left: 8px;
+}
+
+:host ::ng-deep #mepGrid .dx-datagrid-total-footer .dx-datagrid-table.dx-datagrid-table-fixed {
+  height: 38px;
 }
