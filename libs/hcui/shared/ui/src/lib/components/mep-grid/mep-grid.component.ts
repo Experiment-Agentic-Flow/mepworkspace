@@ -9,16 +9,11 @@ import {
   Type,
   ViewChild
 } from '@angular/core';
-import { registerLocaleData } from '@angular/common';
-import localeGbEnglish from '@angular/common/locales/en-GB';
-import localeSwissFrench from '@angular/common/locales/fr-CH';
-import localeSwissGerman from '@angular/common/locales/de-CH';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPColumnOptions } from './options/column-options';
 import { MEPCellTemplateDirective } from './templates/mep-cell-template.directive';
 import { MEPGridOptions } from './options/grid-options';
-import { formatNumber } from '@angular/common';
 import * as _ from 'lodash';
 
 @Component({
@@ -40,28 +35,10 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   _groupByColumns: string[] = [];
-  locale = 'en-US';
   private customCellTemplateComponents = [];
   isGroupingApplied = false;
 
   constructor(private componentFactoryResolver: ComponentFactoryResolver) {
-    this.locale = navigator.language;
-    switch (this.locale) {
-      case 'en-GB': {
-        registerLocaleData(localeGbEnglish);
-        break;
-      }
-      case 'fr-CH': {
-        registerLocaleData(localeSwissFrench);
-        break;
-      }
-      case 'de-CH': {
-        registerLocaleData(localeSwissGerman);
-        break;
-      }
-      default:
-        this.locale = 'en-US';
-    }
   }
   private cloneGridOptions: MEPGridOptions;
 
@@ -95,29 +72,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
         customCellTemplates.push(column.customHeaderCellTemplate);
         column.headerCellTemplate = <any>column.customHeaderCellTemplate.templateName;
       }
-
-      if (column.summaryDecimalPlaces) {
-        let formatFunc = null;
-        switch (column.summaryDecimalPlaces) {
-          case 2: {
-            formatFunc = this.format2DecimalPlaces;
-            break;
-          }
-          case 3: {
-            formatFunc = this.format3DecimalPlaces;
-            break;
-          }
-        }
-
-        groupItems.push({
-          column: column.dataField,
-          summaryType: 'sum',
-          alignByColumn: true,
-          showInColumn: column.dataField,
-          showInGroupFooter: false,
-          customizeText: formatFunc
-        })
-      }
     });
 
     const templateViewContainerRef = this.templateHost.viewContainerRef;
@@ -127,18 +81,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       component.instance.extensionMethods = this.gridOptions.extensionMethods;
       this.customCellTemplateComponents.push(component);
     });
-
-    setTimeout(() => {
-      this.dxGrid.summary.groupItems = groupItems;
-    });
-  }
-
-  format2DecimalPlaces = (e) => {
-    return formatNumber(parseFloat(e.value), this.locale, '1.2-2');
-  }
-
-  format3DecimalPlaces = (e) => {
-    return formatNumber(parseFloat(e.value), this.locale, '1.3-3');
   }
 
   applyColumnGroupings() {

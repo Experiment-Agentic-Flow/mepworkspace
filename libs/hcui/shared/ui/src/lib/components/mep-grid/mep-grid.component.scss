@@ -1,11 +1,32 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+#gridContainer {
+  height: 100%;
+}
+
 :host ::ng-deep #mepGrid .dx-datagrid-content .dx-datagrid-table .dx-row > td,
 .dx-datagrid-content .dx-datagrid-table .dx-row > tr > td {
   vertical-align: middle;
   color: $col_trimble_gray;
 }
 
-:host ::ng-deep #mepGrid .dx-datagrid-summary-item {
-  margin-right: 12px;
+:host ::ng-deep #mepGrid .dx-datagrid-group-text-content {
+  margin-right: 11px !important;
+  color: $col_trimble_gray;
+}
+
+:host ::ng-deep #mepGrid .dx-datagrid-total-footer .overall-total {
+  margin-right: 16px;
+  font-size: $font-size-regular;
+  font-weight: $font-weight-bold;
+  color: $col_trimble_gray;
+}
+
+:host ::ng-deep #mepGrid .dx-datagrid-total-footer .overall-total-label {
+  position: absolute;
+  top: calc(50% - 8px);
+  font-size: $font-size-regular;
+  font-weight: $font-weight-bold;
+  color: $col_trimble_gray;
+  padding-left: 17px;
 }

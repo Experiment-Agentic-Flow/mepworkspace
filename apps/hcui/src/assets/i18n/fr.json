@@ -221,7 +221,8 @@
     "grid": {
       "noDataText1": "Il n'y a pas d'articles à afficher. Accédez à",
       "noDataTextNavigateLink": "Saisie",
-      "noDataText2": "pour ajouter des articles."
+      "noDataText2": "pour ajouter des articles.",
+      "totals": "Totaux"
     },
     "grouping": {
       "itemsGrouping": "Groupement d'articles",
@@ -235,7 +236,7 @@
       "material": "Matériel"
     },
     "notifications": {
-      "notificationsHeading" : "Notifications",
+      "notificationsHeading": "Notifications",
       "pricingUpdateHeading": "Mise à jour des prix",
       "pricingUpdateMessage": "article(s) sans un prix mis à jour",
       "missingLaborHeading": "Main d'œuvre manquante",
@@ -997,8 +998,8 @@
     "failedLoadSites": "Erreur lors du chargement des sites",
     "failedSaveSite": "Erreur lors de l'enregistrement du site",
     "failedDeleteSite": "Erreur lors de la suppression du site",
-    "deleteSite":"Supprimer le site",
-    "warningDelete":"Voulez-vous vraiment supprimer ce site?"
+    "deleteSite": "Supprimer le site",
+    "warningDelete": "Voulez-vous vraiment supprimer ce site?"
   },
   "country-select":{
     "countryPlaceholder":"Entrer un pays",
