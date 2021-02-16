@@ -7,11 +7,16 @@ import * as PurchaseOrdersActions from './purchase-orders.actions';
 import { PurchaseOrdersService } from '../services/purchase-orders.service';
 import { PurchaseOrdersFacade } from './purchase-orders.facade';
 import { PurchaseOrder } from '../models/purchase-order';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('PurchaseOrdersEffects', () => {
   let actions$: Observable<any>;
   let effects: PurchaseOrdersEffects;
+
+  const toastServiceStub = <any>{
+    error(message: string) {}
+  };
 
   const purchaseOrdersFacadeStub = <any>{
     get purchaseOrders$() {
@@ -27,6 +32,7 @@ describe('PurchaseOrdersEffects', () => {
       imports: [TranslocoTestingModule],
       providers: [
         PurchaseOrdersEffects,
+        { provide: ToastService, useFactory: () => toastServiceStub },
         provideMockActions(() => actions$),
         {
           provide: PurchaseOrdersService,
@@ -99,6 +105,10 @@ describe('PurchaseOrdersEffects', () => {
       effects = TestBed.inject(PurchaseOrdersEffects);
       const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
       const error = 'Network communication error';
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
 
       const response = cold('-#|', {}, error);
       purchaseOrdersService.getPurchaseOrders.and.returnValue(response);
@@ -108,6 +118,8 @@ describe('PurchaseOrdersEffects', () => {
 
       expect(effects.loadPurchaseOrders$).toBeObservable(expected);
       expect(purchaseOrdersService.getPurchaseOrders).toHaveBeenCalledTimes(1);
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

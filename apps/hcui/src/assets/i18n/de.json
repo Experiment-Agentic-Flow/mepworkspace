@@ -1375,6 +1375,7 @@
         "draft": "In Bearbeitung",
         "confirmed": "Bestätigt"
       }
-    }
+    },
+    "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden"
   }
 }

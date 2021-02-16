@@ -1376,6 +1376,7 @@
         "draft": "Draft",
         "confirmed": "Confirmed"
       }
-    }
+    },
+    "failedLoadPurchaseOrders": "Failed to load purchase orders"
   }
 }
