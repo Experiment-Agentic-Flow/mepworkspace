@@ -6,14 +6,13 @@ import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map } from 'rxjs/operators';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { WbsFacade, WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
-import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {

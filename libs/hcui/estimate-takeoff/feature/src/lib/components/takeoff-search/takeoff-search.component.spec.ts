@@ -6,6 +6,7 @@ import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/
 import { ContentSearchComponent, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MockComponent } from 'ng-mocks';
+import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
@@ -38,7 +39,7 @@ describe('TakeoffSearchComponent', () => {
     wbsMetadata: null,
   };
 
-  const contentSearchServiceStub = <any>{
+  const contentSearchServiceStub = {
     events: {
       get searchItemAdded$() {
         return EMPTY;
@@ -46,9 +47,19 @@ describe('TakeoffSearchComponent', () => {
     },
     options: {
       persistSearchState: false,
+      actions: {
+        addSearchItem: {},
+      },
     },
     addSearchProviders() {},
     addSearchProvider() {},
+  };
+  const translocoServceStub = {
+    translateObject() {},
+    config: {
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
   };
 
   const estimateTakeoffStateServiceStub = <any>{
@@ -183,7 +194,16 @@ describe('TakeoffSearchComponent', () => {
 
   it('should convert the item from search into an estimate line item', () => {
     const stateService: StateService = TestBed.inject(StateService);
+    const contentProviders = [
+      {
+        providerKey: 'estimatelineprovider',
+        getContentDetails() {
+          return EMPTY;
+        },
+      },
+    ];
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
+    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
 
     const contentSearchService = TestBed.inject(ContentSearchService);
     const addItemSubject = new Subject();
@@ -194,22 +214,28 @@ describe('TakeoffSearchComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
-    addItemSubject.next({ providerKey: '', data: { id: '1' } });
+    addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
     fixture.detectChanges();
 
-    expect(createItemSpy).toHaveBeenCalledWith('1', '', 'estimate-1');
+    expect(createItemSpy).toHaveBeenCalledWith('1', 'estimate-1', contentProviders[0]);
   });
 
-  it('should not update the estimateLineItem if there is no selectedEstimate', () => {
+  it('should NOT update the estimateLineItem if there is no selectedEstimate', () => {
     const stateService: StateService = TestBed.inject(StateService);
+    const contentProviders = [
+      {
+        providerKey: 'estimatelineprovider',
+        getContentDetails() {
+          return EMPTY;
+        },
+      },
+    ];
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
+    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(contentProviders));
 
     const contentSearchService = TestBed.inject(ContentSearchService);
     const addItemSubject = new Subject();
     spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
-
-    const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => {});
 
     const facade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     facade.getSelectedEstimateLineItem$ = of(undefined);
@@ -217,10 +243,9 @@ describe('TakeoffSearchComponent', () => {
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    addItemSubject.next({ providerKey: '', data: { id: '1' } });
+    addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
     fixture.detectChanges();
 
-    expect(createItemSpy).toHaveBeenCalledWith('1', '', 'estimate-1');
     expect(component.estimateLineItem).not.toEqual(estimateLineItem);
   });
 
@@ -232,5 +257,19 @@ describe('TakeoffSearchComponent', () => {
     component.ngOnDestroy();
 
     expect(component.alive).toEqual(false);
+  });
+
+  it('should add selected button text for takeoff in content search', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.translateObject = () => <any>'add-takeoff-button';
+
+    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
+    contentSearchService.options.actions.addSearchItem = { text: '' };
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(contentSearchService.options.actions.addSearchItem.text).toEqual('add-takeoff-button');
   });
 });

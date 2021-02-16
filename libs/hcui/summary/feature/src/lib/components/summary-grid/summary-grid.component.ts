@@ -1,20 +1,19 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import {
-  EstimateLineItemSummaryService,
-  PricedItem,
-  SummaryFacade,
-  Vendor,
-} from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
 import { combineLatest } from 'rxjs';
+import CustomStore from 'devextreme/data/custom_store';
+import DataSource from 'devextreme/data/data_source';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { GroupPickerService } from '../../services/grouping.service';
 
-type PricedItemField = keyof PricedItem;
+type EstimateLineItemField = keyof EstimateLineItem;
 
 @Component({
   selector: 'mep-summary-grid',
@@ -22,14 +21,16 @@ type PricedItemField = keyof PricedItem;
   styleUrls: ['./summary-grid.component.scss'],
 })
 export class SummaryGridComponent implements OnDestroy, OnInit {
-  groupByColumns: PricedItemField[] = [];
-  @Input('groupByColumns') set setGroupByColumns(value: PricedItemField[]) {
-    this.groupByColumns = value || [];
-  }
-
   isAlive = true;
   gridOptions: MEPGridOptions;
+  gridDataConfig: { store: CustomStore; dataSource: DataSource };
+  groupByColumns$;
 
+  groupByColumns: EstimateLineItemField[] = [];
+  @Input('groupByColumns') set setGroupByColumns(value: EstimateLineItemField[]) {
+    this.groupByColumns = value || [];
+  }
+  @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   constructor(
@@ -37,37 +38,47 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private gridConfigFactory: SummaryGridConfigFactory,
     private translocoService: TranslocoService,
     private router: Router,
-    private estimateLineItemSummaryService: EstimateLineItemSummaryService
+    private estimateLineItemSummaryService: EstimateLineItemSummaryService,
+    groupingService: GroupPickerService
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
+      this.gridOptions.editing.mode = 'cell';
+      this.gridOptions.scrolling.showScrollbar = 'onHover';
+      this.gridOptions.sorting.mode = 'multiple';
+      this.gridOptions.remoteOperations = true;
+
+      this.gridOptions.onContentReady = (event) => {
+        this.addNoDataText(event);
+      };
+      this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+
+      this.gridOptions.onContentReady = (event) => this.addNoDataText(event);
+      this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+
+      this.gridOptions.onRowUpdating = this.rowUpdating;
+
+      groupingService.addGroups(
+        this.gridOptions.columns
+          .filter((column) => column.allowGrouping)
+          .map((columnWithGrouping) => ({ id: columnWithGrouping.dataField, name: columnWithGrouping.caption }))
+      );
+      this.groupByColumns$ = groupingService.selectedGroupIds$;
     });
 
-    this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.sorting.mode = 'multiple';
-    this.gridOptions.remoteOperations = true;
-
-    this.gridOptions.onContentReady = (event) => {
-      this.addNoDataText(event);
-    };
-    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
-
-    window.onresize = () => {
-      this.addNoDataText({
-        component: this.mepGrid.dxGrid.instance,
-      });
-    };
+    window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, sessionToken]) => {
-        this.gridOptions.dataSource = this.estimateLineItemSummaryService.getDataSource(
+        const dataConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(
           selectedEstimateId,
           sessionToken.accessToken
         );
+
+        this.gridOptions.dataSource = dataConfig.dataSource;
       });
   }
 
@@ -92,9 +103,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
       replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText2')}`);
 
-      setTimeout(() => {
-        noDataSpan.html(replaceNoDataSpan);
-      }, 100);
+      setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
     }
   }
 
@@ -103,6 +112,16 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       e.component.cancelEditData();
     }
   }
+
+  rowUpdating = (event) => {
+    const updatePropertyName = Object.keys(event.newData)[0];
+    const newValue = event.newData[updatePropertyName];
+    const previousValue = event.oldData[updatePropertyName];
+
+    if (!newValue || !previousValue) {
+      this.emptyValueChange.emit(<keyof EstimateLineItem>updatePropertyName);
+    }
+  };
 
   ngOnDestroy() {
     this.isAlive = false;

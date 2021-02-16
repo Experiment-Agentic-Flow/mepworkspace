@@ -11,7 +11,7 @@ describe('Content search transloco scope', () => {
       const result = await scopeLoader['en-US']();
       expect(result).toEqual(jasmine.objectContaining({
         "actionPanel": {
-          "addSearchItem": "Takeoff Item",
+          "addSearchItem": "Add Item",
           "createNewItem": "Create new item"
         },
         "defaultComponents": {
@@ -36,7 +36,7 @@ describe('Content search transloco scope', () => {
       const result = await scopeLoader['en-GB']();
       expect(result).toEqual(jasmine.objectContaining({
         "actionPanel": {
-          "addSearchItem": "Takeoff Item",
+          "addSearchItem": "Add Item",
           "createNewItem": "Create new item"
         },
         "defaultComponents": {
