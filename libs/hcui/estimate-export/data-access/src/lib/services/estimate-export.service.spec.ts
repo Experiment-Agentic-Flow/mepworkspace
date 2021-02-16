@@ -324,7 +324,17 @@ describe('EstimateExportService', () => {
           size: 'sizeTest',
         },
       ];
-      const bomData = estimateExportService.getBomData(pricedItemList);
+
+      const estimate: Estimate = <any>{
+        name: 'test',
+        estimateid: '1234test',
+        measurementSystem: 'measurementTest',
+        laborUnits: 'laborTest',
+        contentLanguage: 'en',
+        createdDate: new Date('20/1/2020'),
+        currency: 'USD',
+      };
+      const bomData = estimateExportService.getBomData(pricedItemList,estimate);
       const expectedBomData = <any>{
         itemType: 'test',
         size: 'sizeTest',
@@ -335,10 +345,12 @@ describe('EstimateExportService', () => {
     });
 
     it('should update BOM worksheet with BOM information', () => {
+      const estimate = <any>{ region: 'US' };
       const bomData: BomSheetTemplate = {
         itemType: {
           values: ['test', 'itemTypeTestValue'],
           translatedHeader: 'Item type',
+          removableColumnForRegion: ['CH']
         },
         catalogNumber: {
           values: ['test', 'catalogNumberTestValue'],
@@ -351,6 +363,7 @@ describe('EstimateExportService', () => {
         size: {
           values: ['test', 'sizeTestValue'],
           translatedHeader: 'Size',
+          removableColumnForRegion: ['CH']
         },
         manufacturer: {
           values: ['test', 'manufacturerTestValue'],
@@ -434,7 +447,7 @@ describe('EstimateExportService', () => {
       const estimateExportService = TestBed.inject(EstimateExportService);
       spyOn(estimateExportService, 'getBomData').and.returnValue(bomData);
 
-      estimateExportService.exportBom(worksheet, pricedItems);
+      estimateExportService.exportBom(worksheet, pricedItems,estimate);
 
       expect(worksheet).toBeTruthy();
       expect(worksheet.getCell('A1').value).toEqual(bomData.itemType.translatedHeader);
@@ -447,8 +460,8 @@ describe('EstimateExportService', () => {
       expect(worksheet.getCell('H1').value).toEqual(bomData.price.translatedHeader);
       expect(worksheet.getCell('I1').value).toEqual(bomData.discountMultiplier.translatedHeader);
       expect(worksheet.getCell('J1').value).toEqual(bomData.netPrice.translatedHeader);
-      expect(worksheet.getCell('K1').value).toEqual(bomData.priceLaborUnit.translatedHeader);
-      expect(worksheet.getCell('L1').value).toEqual(bomData.labor.translatedHeader);
+      expect(worksheet.getCell('K1').value).toEqual(bomData.labor.translatedHeader);
+      expect(worksheet.getCell('L1').value).toEqual(bomData.priceLaborUnit.translatedHeader);
       expect(worksheet.getCell('M1').value).toEqual(bomData.totalPrice.translatedHeader);
       expect(worksheet.getCell('N1').value).toEqual(bomData.totalLabor.translatedHeader);
       let i = 0;
@@ -463,8 +476,8 @@ describe('EstimateExportService', () => {
         const priceCell = worksheet.getCell('H' + rowNumber);
         const discountMultiplierCell = worksheet.getCell('I' + rowNumber);
         const netPriceCell = worksheet.getCell('J' + rowNumber);
-        const priceLaborUnitCell = worksheet.getCell('K' + rowNumber);
-        const laborCell = worksheet.getCell('L' + rowNumber);
+        const laborCell = worksheet.getCell('K' + rowNumber);
+        const priceLaborUnitCell = worksheet.getCell('L' + rowNumber);
         const totalPriceCell = worksheet.getCell('M' + rowNumber);
         const totalLaborCell = worksheet.getCell('N' + rowNumber);
         if (rowNumber > 1) {

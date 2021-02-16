@@ -1357,7 +1357,8 @@
       "priceLaborUnit": "Price / Labor Unit",
       "labor": "Labor",
       "totalPrice": "Total Price",
-      "totalLabor": "Total Labor"
+      "totalLabor": "Total Labor",
+      "hrs" : "Hrs"
     }
   },
   "purchaseOrders": {

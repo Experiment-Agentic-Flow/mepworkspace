@@ -2,7 +2,7 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Workbook, Worksheet, Row } from 'exceljs';
+import { Workbook, Worksheet, Row, Column } from 'exceljs';
 import { getCurrencySymbol } from '@angular/common';
 import { from, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
@@ -18,7 +18,7 @@ import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/close
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { PricedItemViewModel } from '@hcworkspace/hcui/summary/feature';
-import { SummaryCalculationsService } from '@hcworkspace/utils-common';
+import { SummaryCalculationsService, Currency } from '@hcworkspace/utils-common';
 
 type fileSaverType = { saveAs: Function };
 
@@ -58,7 +58,7 @@ export class EstimateExportService {
           this.exportDrawings(drawingsWorksheet, allDrawings);
           drawingsWorksheet.name = this.translocoService.translate('estimateExport.drawings.drawingsSheet');
           const bomWorksheet: Worksheet = workbook.getWorksheet('BOM');
-          this.exportBom(bomWorksheet, pricedItems);
+          this.exportBom(bomWorksheet, pricedItems,estimate);
           bomWorksheet.name = this.translocoService.translate('estimateExport.bom.bomSheet');
 
           return workbook.xlsx.writeBuffer();
@@ -144,9 +144,10 @@ export class EstimateExportService {
     worksheet.getColumn('B').width = dateColumnWidth;
   }
 
-  exportBom(worksheet: Worksheet, pricedItems: PricedItem[]) {
-    const bomData = this.getBomData(this.itemRollUp(pricedItems));
+  exportBom(worksheet: Worksheet, pricedItems: PricedItem[], estimate: Estimate) {
+    const bomData = this.getBomData(this.itemRollUp(pricedItems),estimate);
 
+    const columnsToDelete = [];
     let columnWidth = 10;
     const additionalWidth = 5;
 
@@ -158,6 +159,10 @@ export class EstimateExportService {
       worksheet.getColumn('A').width = columnWidth + additionalWidth;
       columnWidth = additionalWidth;
     });
+
+    if(bomData.itemType.removableColumnForRegion.includes(estimate.region)){
+      columnsToDelete.push(1)
+    }
 
     const catalogNumberValues = [bomData.catalogNumber.translatedHeader, ...bomData.catalogNumber.values];
     worksheet.getColumn('B').values = catalogNumberValues;
@@ -185,6 +190,9 @@ export class EstimateExportService {
       worksheet.getColumn('D').width = columnWidth + additionalWidth;
       columnWidth = additionalWidth;
     });
+    if(bomData.size.removableColumnForRegion.includes(estimate.region)){
+      columnsToDelete.push(3);
+    }
 
     const manufacturerValues = [bomData.manufacturer.translatedHeader, ...bomData.manufacturer.values];
     worksheet.getColumn('E').values = manufacturerValues;
@@ -221,18 +229,20 @@ export class EstimateExportService {
     worksheet.getColumn('J').values = netPriceValues;
     worksheet.getColumn('J').width = bomData.netPrice.translatedHeader.length;
 
+    const laborValues = [bomData.labor.translatedHeader, ...bomData.labor.values];
+    worksheet.getColumn('K').values = laborValues;
+    worksheet.getColumn('K').width = bomData.labor.translatedHeader.length;
+
     const priceLaborUnitValues = [bomData.priceLaborUnit.translatedHeader, ...bomData.priceLaborUnit.values];
-    worksheet.getColumn('K').values = priceLaborUnitValues;
+    worksheet.getColumn('L').values = priceLaborUnitValues;
     priceLaborUnitValues.forEach((entry) => {
       columnWidth = bomData.priceLaborUnit.translatedHeader.length;
       columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('K').width = columnWidth + additionalWidth;
+      worksheet.getColumn('L').width = columnWidth + additionalWidth;
       columnWidth = additionalWidth;
     });
 
-    const laborValues = [bomData.labor.translatedHeader, ...bomData.labor.values];
-    worksheet.getColumn('L').values = laborValues;
-    worksheet.getColumn('L').width = bomData.labor.translatedHeader.length;
+
 
     const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
     worksheet.getColumn('M').values = totalPriceValues;
@@ -241,6 +251,10 @@ export class EstimateExportService {
     const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalLabor.values];
     worksheet.getColumn('N').values = totalLaborValues;
     worksheet.getColumn('N').width = bomData.totalLabor.translatedHeader.length;
+
+    columnsToDelete.forEach((index) => {
+      worksheet.spliceColumns(index,1)
+    })
   }
 
   getFinalPricingData(closeoutState: CloseoutState, estimate: Estimate) {
@@ -459,7 +473,7 @@ export class EstimateExportService {
     return data;
   }
 
-  getBomData(pricedItemList: PricedItemViewModel[]) {
+  getBomData(pricedItemList: PricedItemViewModel[], estimate: Estimate) {
     let bomList: Bom[];
     bomList = pricedItemList.map((pricedItem) => {
         const bom: Bom = {
@@ -490,6 +504,7 @@ export class EstimateExportService {
       itemType: {
         values: bomList.map((bomElement) => bomElement.itemType),
         translatedHeader: this.translocoService.translate('estimateExport.bom.itemType'),
+        removableColumnForRegion: ['CH'],
       },
       catalogNumber: {
         values: bomList.map((bomElement) => bomElement.catalogNumber),
@@ -502,6 +517,7 @@ export class EstimateExportService {
       size: {
         values: bomList.map((bomElement) => bomElement.size),
         translatedHeader: this.translocoService.translate('estimateExport.bom.size'),
+        removableColumnForRegion: ['CH'],
       },
       manufacturer: {
         values: bomList.map((bomElement) => bomElement.manufacturer),
@@ -517,7 +533,8 @@ export class EstimateExportService {
       },
       price: {
         values: bomList.map((bomElement) => bomElement.price),
-        translatedHeader: this.translocoService.translate('estimateExport.bom.price'),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.price') +
+        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       discountMultiplier: {
         values: bomList.map((bomElement) => bomElement.discountMultiplier),
@@ -525,7 +542,8 @@ export class EstimateExportService {
       },
       netPrice: {
         values: bomList.map((bomElement) => bomElement.netPrice),
-        translatedHeader: this.translocoService.translate('estimateExport.bom.netPrice'),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.netPrice') +
+        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       priceLaborUnit: {
         values: bomList.map((bomElement) => bomElement.pricePerUnit),
@@ -533,15 +551,18 @@ export class EstimateExportService {
       },
       labor: {
         values: bomList.map((bomElement) => bomElement.labor),
-        translatedHeader: this.translocoService.translate('estimateExport.bom.labor'),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.labor') +
+        ` (${this.translocoService.translate('estimateExport.bom.hrs')})`,
       },
       totalPrice: {
         values: bomList.map((bomElement) => bomElement.totalPrice),
-        translatedHeader: this.translocoService.translate('estimateExport.bom.totalPrice'),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.totalPrice') +
+        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       totalLabor: {
         values: bomList.map((bomElement) => bomElement.totalLabor),
-        translatedHeader: this.translocoService.translate('estimateExport.bom.totalLabor'),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.totalLabor') +
+        ` (${this.translocoService.translate('estimateExport.bom.hrs')})`,
       },
     };
     return data;

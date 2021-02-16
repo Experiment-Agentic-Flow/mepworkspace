@@ -1355,7 +1355,8 @@
       "priceLaborUnit": "Unité Main d'œuvre / Prix",
       "labor": "Main d'œuvre",
       "totalPrice": "Prix total",
-      "totalLabor": "Total de la main d'œuvre"
+      "totalLabor": "Total de la main d'œuvre",
+      "hrs" : "hrs"
     }
   },
   "purchaseOrders": {
