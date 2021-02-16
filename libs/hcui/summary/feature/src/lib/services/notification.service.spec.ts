@@ -189,7 +189,7 @@ describe('Notification Service', () => {
     });
   });
 
-  it('should ONLY emit until notifications once loaded', ()=> {
+  it('should ONLY emit once notifications have been loaded', ()=> {
     const stateService = TestBed.inject(StateService);
     stateService.isPriceUpdateAvailable$ = of(false);
     stateService.isLuckinsPriceUpdateAvailable$ = of(false);
