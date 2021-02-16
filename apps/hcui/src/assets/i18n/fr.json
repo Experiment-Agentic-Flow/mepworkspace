@@ -1375,6 +1375,7 @@
         "draft": "En traitement",
         "confirmed": "Confirmé"
       }
-    }
+    },
+    "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande"
   }
 }
