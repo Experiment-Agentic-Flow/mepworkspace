@@ -159,7 +159,6 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.activeCommand$ = this.stateService.activeCommand$;
 
     this.streamSelectedDrawing();
-    this.streamPendingCanvasCommand();
     this.streamActiveCanvasCommand();
   }
 
@@ -245,10 +244,15 @@ export class GraphicalTakeoffComponent implements OnInit {
         if (selectedItem) {
           this.estimateLineItem = selectedItem;
           this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
+          this.closeActiveBottomPanel();
+
+          console.log('selectedEstimateLineItem$:', selectedItem);
+          //Dispatch an action to create a new Annotation object
+          this.stateService.createAnnotationGroup({
+            drawingId: this.activeDrawing.id,
+            estimateId: this.selectedEstimateId
+          });
         }
-        console.log('selectedEstimateLineItem$:',selectedItem);
-        //Dispatch an action to create a new Annotation object
-        this.stateService.createAnnotationGroup({drawingId: this.activeDrawing.id, estimateId: this.selectedEstimateId });
       });
 
     this.currentLineItemQuantity$.subscribe(quantity => {
@@ -287,12 +291,6 @@ export class GraphicalTakeoffComponent implements OnInit {
       if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
         this.processActiveCommand(command);
       }
-    });
-  }
-
-  private streamPendingCanvasCommand() {
-    this.stateService.canvasCommands$.pipe(takeWhile(() => this.alive)).subscribe(commands => {
-      this.pendingCommands = commands;
     });
   }
 

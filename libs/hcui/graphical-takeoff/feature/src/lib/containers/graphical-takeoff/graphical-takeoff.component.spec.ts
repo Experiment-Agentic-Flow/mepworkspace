@@ -11,14 +11,14 @@ import {
   MEPCanvas,
   TOOL_CATEGORY,
   TOOL_TYPE,
-  CANVAS_CALLBACK
+  CANVAS_CALLBACK, TakeoffViewModel, AuditTrailRecord, CanvasObject, RunIncludes
 } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import {Observable, of} from 'rxjs';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
@@ -217,7 +217,19 @@ describe('GraphicalTakeoffComponent', () => {
       userId$: of(),
       contentProviders$: of([{}]),
       contentViewType$: of(),
-      currencySymbol$: of()
+      currencySymbol$: of(),
+      activeCommand$: of(),
+      runValid$: of(),
+      saveTakeoff(takeoffModel: TakeoffViewModel, counts: any){},
+      clearCanvasCommand(id: string) {},
+      updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){},
+      updateNewRunQuantity(quantity: number, isUkLicense: boolean){},
+      endNewRun(autoRun: boolean, includes?: RunIncludes){},
+      runCancelled(){},
+      deleteTakeoff(drawingId: string, deleteId: any){},
+      createAnnotationGroup(payload: any){},
+      updateCurrentAnnotationGroup(shapes: CanvasObject[]){},
+      currentLineItemQuantity$: of()
     };
 
     const MEPCanvasStub = {
