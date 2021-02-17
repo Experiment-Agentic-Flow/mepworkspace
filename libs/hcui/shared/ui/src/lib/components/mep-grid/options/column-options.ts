@@ -66,7 +66,6 @@ export interface MEPColumnOptions extends DxColumnOptions {
   customCellTemplate?: { templateName: string, component: Type<any> }
   customEditCellTemplate?: { templateName: string, component: Type<any> }
   customHeaderCellTemplate?: { templateName: string, component: Type<any> }
-  summaryDecimalPlaces?: number;
 }
 
 export const defaultColumnOptions: MEPColumnOptions = {
@@ -80,7 +79,8 @@ export const defaultColumnOptions: MEPColumnOptions = {
   allowSorting: true,
   allowResizing: true,
   allowReordering: true,
-  allowEditing: false
+  allowEditing: false,
+  allowGrouping: false
 };
 
 /**

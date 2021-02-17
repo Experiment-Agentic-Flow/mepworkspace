@@ -117,7 +117,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.totalPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    summaryDecimalPlaces: 2,
     cssClass: 'read-only-cell',
   });
 
@@ -128,7 +127,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
       'estimateTakeoff.grid.hrs'
     )})`,
     cellTemplate: 'precisionThreeCell',
-    summaryDecimalPlaces: 3,
     cssClass: 'read-only-cell',
   });
 }
