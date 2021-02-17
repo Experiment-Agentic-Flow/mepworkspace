@@ -1,6 +1,20 @@
 var MEPCanvas = (function(self) {
-  // Tool to draw a 'run' a set of circles with lines connecting them
-  // TODO refactor, this tool has become a Frankensteinian monster of epic proportions
+ /** ConnectedLine Tool
+ *  Tool to draw a 'run' a set of circles with lines connecting them
+ *  TODO refactor, this tool has become a Frankensteinian monster of epic proportions
+ * 
+ *  canvas.manager.js init calls bindToolConnectedLine
+ *  set self.tool.name = 'connectedLine' to activate
+ * 
+ * 
+ * Callbacks: 
+ *          self.CALLBACK.getCurrentRunCallBack
+ *          self.CALLBACK.continueRunCallBack  
+ *          self.CALLBACK.endRunCallBack
+ *          self.CALLBACK.cancelRunCallBack
+ *          self.CALLBACK.displayVerticalInputCallback
+ */
+ 
   self.bindToolConnectedLine = function() {
     var isConnectedLine = function() {
       return self.tool && "connectedLine" === self.tool.name && self.keys.activeCode !== 32 && self.mode.name !== self.MODES.pan;

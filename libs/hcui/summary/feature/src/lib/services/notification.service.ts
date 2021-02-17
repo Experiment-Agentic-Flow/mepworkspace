@@ -1,4 +1,4 @@
-import { map } from 'rxjs/operators';
+import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { combineLatest } from 'rxjs';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
@@ -64,12 +64,14 @@ export class NotificationService {
       })
     );
 
-  notifications$ = combineLatest([
+  notifications$ = this.summaryFacade.summaryNotificationLoaded$.pipe(
+    filter(loaded => !!loaded),
+    withLatestFrom(
     this.missingPriceNotification$,
     this.missingLaborNotification$,
     this.priceUpdateNotification$
-  ]).pipe(
-    map(([missingPrice, missingLabor, priceUpdate]) =>
+    ),
+    map(([_, missingPrice, missingLabor, priceUpdate]) =>
       missingPrice
         .concat(missingLabor)
         .concat(priceUpdate)

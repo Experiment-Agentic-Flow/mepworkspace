@@ -26,6 +26,7 @@ export abstract class StateService {
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
   abstract loadAll(selectedDrawingId: any): any;
+  abstract loadAllScales();
   abstract unloadTakeoff();
   abstract contentProviders$: Observable<ContentProvider[]>
   abstract convertingDrawings$: Observable<Drawing[]>;

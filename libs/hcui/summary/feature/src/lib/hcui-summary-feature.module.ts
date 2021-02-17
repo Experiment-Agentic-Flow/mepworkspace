@@ -46,6 +46,7 @@ import { SummaryToolbarComponent } from './components/summary-toolbar/summary-to
 import { SummaryNotificationsComponent } from './components/summary-notifications/summary-notifications.component';
 import { NotificationService } from './services/notification.service';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { SummaryHeaderComponent } from './components/summary-header/summary-header.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -101,6 +102,7 @@ export const summaryRoutes: Route[] = [
     SummaryGridComponent,
     SummaryToolbarComponent,
     SummaryNotificationsComponent,
+    SummaryHeaderComponent,
     SummaryDiscountMultiplierCellTemplateComponent,
     SummaryPricePerUnitCellTemplateComponent,
   ],

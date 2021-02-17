@@ -223,6 +223,7 @@ describe('GraphicalTakeoffComponent', () => {
         clearSession() {},
         editDrawingScale() {},
         saveCalibratedDrawingScale() {},
+        loadAllScales() {},
         userId$: of(),
         contentProviders$: of([{}]),
         contentViewType$: of(),
@@ -1037,11 +1038,12 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('test defaults overwritten', () => {
-    it('should call the stateService and update activeDrawing when drawingsFacade emits new selectedDrawing$', () => {
+    it('should call stateService, set activeDrawing, and load all scales, when drawingsFacade emits new selectedDrawing$', () => {
       const stateService = TestBed.inject(StateService);
 
       spyOn(stateService, 'unloadTakeoff');
       spyOn(stateService, 'loadAll');
+      spyOn(stateService, 'loadAllScales');
 
       const newDrawing = <any>{
         id: 'mockDrawingId2',
@@ -1057,6 +1059,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(stateService.unloadTakeoff).toHaveBeenCalled();
       expect(stateService.loadAll).toHaveBeenCalledWith('mockDrawingId2');
+      expect(stateService.loadAllScales).toHaveBeenCalled();
 
       expect(component.activeDrawing.id).toEqual('mockDrawingId2');
     });

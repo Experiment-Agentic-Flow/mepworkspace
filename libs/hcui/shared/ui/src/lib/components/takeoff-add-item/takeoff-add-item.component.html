@@ -18,7 +18,7 @@
     <ng-container *ngIf="estimateLineItem">
       <div class="row item-details">
         <div class="col-md-6">
-          <div class="item-description-title">{{ t('itemDescription') }}</div>
+          <div class="item-description-title">{{ t(estimateLineItem?.catalog === catalog.Assemblies ? 'assemblyDescription' : 'itemDescription') }}</div>
           <div class="item-description">{{ estimateLineItem.itemDescription }}</div>
         </div>
 
@@ -50,7 +50,7 @@
 
       <!-- *ngIf condition for assemblies removed in future. For now just need to show title and item description -->
       <mep-pricing-labor  *ngIf="estimateLineItem.catalog !== catalog.Assemblies"
-        [priceLaborQuantity]="priceLaborQuantity"
+        [(priceLaborQuantity)]="priceLaborQuantity"
         [currencySymbol]="currencySymbol"
       ></mep-pricing-labor>
     </ng-container>

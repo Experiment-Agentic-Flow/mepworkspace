@@ -2,15 +2,16 @@ import { WbsTreeResponse } from './../models/wbsTreeResponse';
 import { createAction, props, union } from '@ngrx/store';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsNode } from '../models/wbs-node';
+import { TreeResponse } from 'trimble-connect-sdk/organizer';
 
-export const checkforCustomerWbsForest = createAction(
+export const checkForCustomerWbsForest = createAction(
   '[Wbs] Check for Customer Wbs Forest',
-  props<{ referenceTreeId: string }>()
+  props<{ referenceTreeIdList: string[] }>()
 );
 
 export const createCustomerWbsForest = createAction(
   '[Wbs] Create Customer Wbs Forest',
-  props<{ customerId: string; referenceTreeId: string }>()
+  props<{ customerId: string; referenceTreeIdList: string[] }>()
 );
 
 export const createCustomerForestWbsSuccess = createAction(
@@ -18,7 +19,10 @@ export const createCustomerForestWbsSuccess = createAction(
   props<{ wbsTreeResponse: WbsTreeResponse }>()
 );
 
-export const wbsSetupError = createAction('[Wbs] WorkBreakdownStructures Setup Error', props<{ message: string; error?: any }>());
+export const wbsSetupError = createAction(
+  '[Wbs] WorkBreakdownStructures Setup Error',
+  props<{ message: string; error?: any }>()
+);
 
 export const wbsError = createAction('[Wbs] WorkBreakdownStructures Error');
 
@@ -31,26 +35,39 @@ export const loadWbsReferenceDataSuccess = createAction(
 
 export const setCustomerForest = createAction(
   '[Wbs] Set Customer Forest',
-  props<{ forestId: string; referenceTreeId: string }>()
+  props<{ forestId: string; referenceTreeIdList: string[] }>()
 );
 
 export const loadNodes = createAction('[Wbs] Load Nodes', props<{ forestId: string; treeId: string }>());
 
 export const loadNodesSuccess = createAction('[Wbs] Load Nodes Success', props<{ payload: WbsNode[] }>());
-export const prepareNodeCreation = createAction(
-  '[Wbs] Prepare Node Creation',
-  props<{ nodeName: string}>()
-);
-export const createNode = createAction(
-  '[Wbs] Create Node',
-  props<{ node: WbsNode}>()
-);
-export const createNodeSuccess = createAction(
-  '[Wbs] Create Node Success',
-  props<{ node: WbsNode }>()
+export const loadNodesError = createAction('[Wbs] Load Nodes Error');
+
+export const prepareNodeCreation = createAction('[Wbs] Prepare Node Creation', props<{ nodeName: string }>());
+export const createNode = createAction('[Wbs] Create Node', props<{ node: WbsNode }>());
+export const createNodeSuccess = createAction('[Wbs] Create Node Success', props<{ node: WbsNode }>());
+
+export const createAdditionalTreesForForest = createAction(
+  '[Wbs] Create Additional Trees For Forest',
+  props<{ forestId: string; referenceTreeIdList: string[] }>()
 );
 
+export const createAdditionalTreesForForestSuccess = createAction(
+  '[Wbs] Create Additional Trees For Forest Success',
+  props<{ customerTrees: WbsTreeResponse[] }>()
+);
+
+export const createTree = createAction('[Wbs] Create Tree', props<{ forestId: string; treeId: string }>());
+
+export const checkExistingCustomerTrees = createAction(
+  '[Wbs] Check Existing Customer Trees',
+  props<{ forestId: string; referenceTreeIdList: string[] }>()
+);
+
+export const setCustomerTrees = createAction('[Wbs] Set Customer Trees', props<{ customerTrees: TreeResponse[] }>());
+
 const wbsActions = union({
+  checkForCustomerWbsForest,
   createCustomerWbsForest,
   createCustomerForestWbsSuccess,
   wbsSetupError,
@@ -62,7 +79,12 @@ const wbsActions = union({
   loadNodesSuccess,
   prepareNodeCreation,
   createNode,
-  createNodeSuccess
+  createNodeSuccess,
+  createAdditionalTreesForForest,
+  createAdditionalTreesForForestSuccess,
+  createTree,
+  checkExistingCustomerTrees,
+  setCustomerTrees
 });
 
 export type WbsActionsUnion = typeof wbsActions;

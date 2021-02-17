@@ -4,7 +4,7 @@ MEP.Canvas is a javascript library for next gen estimating canvas rendering.  It
 
 ## Installation
 
-To build the canvas library file run "npm run build" from the command line.
+To build the canvas library file, ensure you are in the "canvaslib" folder and run "npm run build" from the command line. Note you may need to run "npm ci" first if you have never built this before.
 
 ## Usage
 
