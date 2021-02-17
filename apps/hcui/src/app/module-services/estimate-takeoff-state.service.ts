@@ -6,14 +6,13 @@ import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map } from 'rxjs/operators';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { WbsFacade, WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
-import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -25,7 +24,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimateId$: Observable<string>;
   contentViewType$: Observable<ContentViewType>;
   isEUContent$: Observable<boolean>;
-  companyIndustry$: Observable<DiscriminatorIndustry>;
+  estimateIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
   featureWBS$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
@@ -34,7 +33,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
-    private appSettingsFacade: ApplicationSettingsFacade,
     private estimatesFacade: EstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
@@ -57,7 +55,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
-    this.companyIndustry$ = this.appSettingsFacade.companyIndustry$;
+    this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
     this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;

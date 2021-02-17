@@ -559,7 +559,9 @@
     "auditTrail": "Liste d'articles"
   },
   "graphicalTakeoff":{
+    "addTakeoffButton": "Ajouter",
     "loading": "Chargement",
+    "filterList": "Filtrer la liste",
     "footer": {
       "scale": "Échelle"
     },
@@ -570,11 +572,13 @@
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
   },
   "estimateTakeoff": {
+    "addTakeoffButton": "Ajouter",
     "deleteItemAuditTrailButton": "Supprimer",
     "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
     "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
     "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
     "laborGreater": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
+    "quantityMessage": "La quantité doit être un nombre compris entre 0,00 et 99999,00",
     "grid": {
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
@@ -612,6 +616,8 @@
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",
+      "takeoffAssembly": "Bibliothèque d'assemblages",
+      "assemblyDescription": "Description de l'assemblage",
       "commit": "Valider",
       "cancel": "Annuler",
       "itemDescription": "Description de l'article",
@@ -630,7 +636,7 @@
     }
   },
   "takeoff": {
-    "takeoffItem": "Ajouter l'article",
+    "addTakeoffButton": "Ajouter",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer la liste de dessins",
     "addTakeoffText": "Cliquez sur le dessin pour enlever des articles\n ou tapez une quantité dans le tableau.",
@@ -1328,7 +1334,7 @@
       "finalPricingSheet": "Prix final",
       "estimateExport": "L'offre Export",
       "estimateName": "Nom de l'offre",
-      "estimateNumber": "Estimate Number",
+      "estimateNumber": "Numéro de l'offre",
       "laborUnits": "Unités de main d'œuvre",
       "measurementUnits": "Unités de mesure",
       "contentLanguage": "Langue du catalogue",
@@ -1345,11 +1351,11 @@
       "markup": "Supplément",
       "total": "Total",
       "adjustment": "Ajustement",
-      "submitByDate": "Submit by date",
-      "exportDate": "Export date",
+      "submitByDate": "Date d'échéance de l'offre",
+      "exportDate": "Date d'exportation",
       "subContractors": "Sous-traitants",
-      "estimateExportError": "Failed to export estimate",
-      "readExcelTemplateError": "Failed to read excel template"
+      "estimateExportError": "Échec de l'exportation de l'offre",
+      "readExcelTemplateError": "Échec de lecture du template Excel"
     },
     "drawings": {
       "drawingsSheet": "Dessins",

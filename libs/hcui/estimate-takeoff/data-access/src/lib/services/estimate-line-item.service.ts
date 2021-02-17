@@ -1,7 +1,7 @@
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
-import { filter, map } from 'rxjs/operators';
-import { EstimateLineItem, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { filter, map, take } from 'rxjs/operators';
+import { EstimateLineItem, Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
@@ -12,6 +12,7 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FilterOptions } from '../models/filter-options';
+import { HttpClient } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root',
@@ -31,10 +32,18 @@ export class EstimateLineItemService {
     private itemLibrarySearchService: ItemLibrarySearchService,
     private luckinsSearchService: LuckinsSearchService,
     private topazSearchService: TopazSearchService,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private httpClient: HttpClient
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
+  }
+
+  createEstimateLineItem(estimateLineItem: EstimateLineItem) {
+    const formData = new FormData();
+    formData.append('values', JSON.stringify(estimateLineItem));
+
+    return this.httpClient.post(this.takeoffConfig.estimateLineItemURI, formData);
   }
 
   loadItems(datasource: DataSource, accessToken: string, filterOptions: FilterOptions) {
@@ -70,8 +79,12 @@ export class EstimateLineItemService {
     this.customItemSpinnerSource.next(showSpinner);
   }
 
-  createEstimateLineItemFromCatalog(itemId: string, catalogKey: string, estimateId: string) {
-    switch (catalogKey) {
+  createEstimateLineItemFromCatalog(
+    itemId: string,
+    estimateId: string,
+    contentProvider: ContentProvider,
+  ) {
+    switch (contentProvider.providerKey) {
       case 'building-data':
         this.createBuildingDataItem(itemId, estimateId);
         break;
@@ -85,6 +98,36 @@ export class EstimateLineItemService {
       case 'topaz-electrical-us':
       case 'topaz-electrical-ca':
         this.createTopazItem(itemId, estimateId);
+        break;
+      default:
+        contentProvider
+          .getContentDetails(itemId)
+          .subscribe(contentItem => {
+            const estimateLineItem: EstimateLineItem = {
+              id: undefined,
+              itemId: contentItem.itemId,
+              itemDescription: contentItem.itemDescription,
+              catalog: contentItem.catalog,
+              discountMultiplier: 1,
+              estimateId: estimateId,
+              itemType: contentItem.itemType,
+              labor: contentItem.laborHours,
+              laborTotal: 0,
+              manufacturer: contentItem.manufacturerName,
+              unitPrice: contentItem.unitPrice,
+              catalogNumber: undefined,
+              material: contentItem.materialName,
+              netPrice: 0,
+              priceLaborUnit: contentItem.priceLaborUnit,
+              priceLaborUnitDisplayValue: contentItem.priceLaborUnitMeasure,
+              sizeString: contentItem.size,
+              sizes: [],
+              priceTotal: 0,
+              quantity: 0,
+              wbsMetadata: undefined,
+            };
+            this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem);
+          });
         break;
     }
   }
