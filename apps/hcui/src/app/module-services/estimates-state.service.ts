@@ -3,8 +3,7 @@ import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import {
-  CompanySettings,
-  DiscriminatorIndustry,
+  CompanySettings, 
   FeatureToggleData,
   Region,
 } from '@hcworkspace/data-models/estimate-models';
@@ -26,7 +25,6 @@ export class EstimatesStateService extends StateService {
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
   region$: Observable<Region>;
-  industry$: Observable<DiscriminatorIndustry>;
   userName$: Observable<string>;
   isAuthenticated$: Observable<boolean>;
   regionLocales: Record<Region, string>;
@@ -49,8 +47,7 @@ export class EstimatesStateService extends StateService {
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
-    this.region$ = applicationSettingsFacade.region$;
-    this.industry$ = applicationSettingsFacade.industry$;
+    this.region$ = applicationSettingsFacade.region$;   
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.companySettings$ = appSettingsFacade.companySettings$;

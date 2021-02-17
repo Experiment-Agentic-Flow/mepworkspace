@@ -57,8 +57,8 @@ const mockedState = {
     presetName: 'dummy',
     distributionDimensionsList: [
       { diameter: 1, maxHangersDistance: 2 },
-      { diameter: 10, maxHangersDistance: 23 },
-    ],
+      { diameter: 10, maxHangersDistance: 23 }
+    ]
   },
   tables: [
     {
@@ -66,17 +66,17 @@ const mockedState = {
       presetName: 'dummy',
       distributionDimensionsList: [
         { diameter: 1, maxHangersDistance: 2 },
-        { diameter: 10, maxHangersDistance: 23 },
-      ],
+        { diameter: 10, maxHangersDistance: 23 }
+      ]
     },
     {
       id: '2',
       presetName: 'dummytwo',
       distributionDimensionsList: [
         { diameter: 5, maxHangersDistance: 78 },
-        { diameter: 1, maxHangersDistance: 25 },
-      ],
-    },
+        { diameter: 1, maxHangersDistance: 25 }
+      ]
+    }
   ],
   hangersOptionsLoaded: false,
   validSelection: false,
@@ -131,8 +131,8 @@ describe('DistributionComponent', () => {
       presetName: 'dummy',
       distributionDimensionsList: [
         { diameter: 1, maxHangersDistance: 2 },
-        { diameter: 10, maxHangersDistance: 23 },
-      ],
+        { diameter: 10, maxHangersDistance: 23 }
+      ]
     });
     store.overrideSelector(getTables, [
       {
@@ -140,17 +140,17 @@ describe('DistributionComponent', () => {
         presetName: 'dummy',
         distributionDimensionsList: [
           { diameter: 1, maxHangersDistance: 2 },
-          { diameter: 10, maxHangersDistance: 23 },
-        ],
+          { diameter: 10, maxHangersDistance: 23 }
+        ]
       },
       {
         id: '2',
         presetName: 'dummytwo',
         distributionDimensionsList: [
           { diameter: 5, maxHangersDistance: 78 },
-          { diameter: 1, maxHangersDistance: 25 },
-        ],
-      },
+          { diameter: 1, maxHangersDistance: 25 }
+        ]
+      }
     ]);
     fixture.detectChanges();
   });
@@ -238,5 +238,94 @@ describe('DistributionComponent', () => {
     setTimeout(() => {
       expect(component.tables.length).toEqual(4);
     }, 100);
+  });
+
+  it('should change preset', () => {
+    const e = {
+      value: '1'
+    };
+    component.onPresetChange(e);
+    expect(component.table).toEqual(mockedState.table);
+  });
+
+  it('should not create menu', () => {
+    const e = {
+      row: undefined
+    };
+
+    const result = component.menuItems(e);
+
+    expect(result).toBe(undefined);
+  });
+
+  it('should create menu', () => {
+    const event = {
+      row: {
+        rowType: 'data',
+        rowIndex: 1
+      },
+      items: [],
+
+      component: {
+        addRow: function () { },
+        deleteRow: function () { },
+        editRow: function () { }
+      }
+    };
+
+    component.getTable();
+    component.menuItems(event);
+    expect(event.items.length).toBe(3);
+    event.items[0].onItemClick();
+    event.items[1].onItemClick();
+    event.items[2].onItemClick();
+  });
+
+  it('should fail creating menu', () => {
+    const event = {
+      row: {
+        rowType: 'notdata',
+        rowIndex: 1
+      },
+      items: []
+    };
+
+    component.getTable();
+    component.menuItems(event);
+    expect(event.items.length).toBe(0);
+  });
+
+  it('should create edit/delete menu', () => {
+    const event = {
+      row: {
+        rowType: 'data',
+        rowIndex: 1
+      },
+      items: []
+    };
+
+    component.getTable();
+    component.table.distributionDimensionsList.length = component.MaxTableSize;
+    component.menuItems(event);
+    expect(event.items.length).toBe(2);
+    expect(event.items[0].text).toBe('Edit');
+    expect(event.items[1].text).toBe('Delete');
+  });
+
+  it('should create edit/insert menu', () => {
+    const event = {
+      row: {
+        rowType: 'data',
+        rowIndex: 1
+      },
+      items: []
+    };
+
+    component.getTable();
+    component.table.distributionDimensionsList.length = component.MinTableSize;
+    component.menuItems(event);
+    expect(event.items.length).toBe(2);
+    expect(event.items[0].text).toBe('Edit');
+    expect(event.items[1].text).toBe('Insert');
   });
 });

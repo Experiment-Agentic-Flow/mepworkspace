@@ -10,8 +10,13 @@
   >
   </dx-select-box>
 
-  <dx-data-grid class="gridContainer" [dataSource]="table.distributionDimensionsList">
-    <dxo-selection mode="single"></dxo-selection>
+  <dx-data-grid
+    class="gridContainer"
+    [dataSource]="table.distributionDimensionsList"
+    (onContextMenuPreparing)="menuItems($event)"
+  >
+    <dxo-editing mode="row" [confirmDelete]="false"> </dxo-editing>
+    <dxo-selection mode="single"> <!-- "multiple" | "none" --> </dxo-selection>
     <dxi-column
       sortOrder="asc"
       [allowSorting]="false"

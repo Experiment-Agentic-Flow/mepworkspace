@@ -9,6 +9,7 @@ import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { DateutilsService } from '@hcworkspace/utils-common';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-dupestimate',
@@ -33,6 +34,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   hideSystems: boolean;
   translationEstimates: any;
   dateInvalidMessage: string;
+  originalEstimate: Estimate;
 
   constructor(
     private estimateFacade: EstimatesFacade,
@@ -59,28 +61,30 @@ export class DupestimateComponent implements OnInit, OnDestroy {
         }
       }
     });
+    
+    this.estimateFacade.allEstimates$.pipe(takeWhile(() => this.alive)).subscribe((allEstimates) => this.estimates = allEstimates);
+
   }
 
   ngOnInit() {
-    this.estimateFacade.allEstimates$.pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.estimates = data;
-      const originalEstimate = data.find(e => e.id === this.model.originalId);
 
-      this.disableLabor$ = combineLatest([this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$]).pipe(
-        map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
-          this.hasMcaaMcaaToken$.next(mcaaAuthDetails.mcaaToken !== undefined);
-          return (
-            originalEstimate.laborUnits === LaborUnits.MCAALabor &&
-            mcaaLaborFeatureFlag !== undefined &&
-            (mcaaAuthDetails.mcaaToken === undefined || mcaaAuthDetails.mcaaTokenExpired)
-          );
-        })
-      );
+    this.originalEstimate = this.estimates.find(e => e.id === this.model.originalId);   
 
-      this.disableLabor$.pipe(take(1)).subscribe(disableLabor => {
-        this.model.laborColumn = !disableLabor;
-      });
+    this.disableLabor$ = combineLatest([this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$]).pipe(
+      map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
+        this.hasMcaaMcaaToken$.next(mcaaAuthDetails.mcaaToken !== undefined);
+        return (
+          this.originalEstimate.laborUnits === LaborUnits.MCAALabor &&
+          mcaaLaborFeatureFlag !== undefined &&
+          (mcaaAuthDetails.mcaaToken === undefined || mcaaAuthDetails.mcaaTokenExpired)
+        );
+      })
+    );
+
+    this.disableLabor$.pipe(take(1)).subscribe(disableLabor => {
+      this.model.laborColumn = !disableLabor;
     });
+
 
     this.spyDuplicateEstimatePopupVisible();
 
@@ -174,14 +178,13 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   checkHideSystems(): Observable<boolean> {
     return combineLatest([
       this.estimateStateService.featureFlagData$,
-      this.estimateStateService.region$,
-      this.estimateStateService.industry$
+      this.estimateStateService.region$     
     ]).pipe(
-      map(([featureData, region, industry]) => {
+      map(([featureData, region]) => {
         if (featureData.TruEst_Hide_Systems) {
           if (region === 'UK' || region === 'CH') {
             return true;
-          } else if ((region === 'CA' || region === 'US') && industry === 'Electrical') {
+          } else if ((region === 'CA' || region === 'US') && this.originalEstimate.industry === DiscriminatorIndustry.Electrical) {
             return true;
           }
         }

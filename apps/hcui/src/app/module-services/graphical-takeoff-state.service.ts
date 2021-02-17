@@ -50,7 +50,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
   clearSession = () => this.mepAuthenticationFacade.clearSession();
-
+  loadAllScales = () => this.drawingsFacade.loadAllScales();
+  
   constructor(
     private estimatesFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,

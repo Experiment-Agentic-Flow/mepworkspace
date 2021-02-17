@@ -1,6 +1,17 @@
 var MEPCanvas = (function (self) {
+ /** Circle Tool
+ *  Draws a simple circle with no connecting lines, circle area and Perimeter are calculated and displayed
+ * 
+ *  canvas.manager.js init calls bindToolCircle
+ *  set self.tool.name = 'circle' to activate
+ * 
+ * Note: circle is saved in events.object.js onNewObjectAdded  (confusing I know) TODO: make less confusing
+ * 
+ * Callbacks: 
+ *          self.CALLBACK.calibrationCompleteCallBack
+ *          self.CALLBACK.presentCalibratedScaleCallBack    
+ */
 
-    //tool to draw a simple circle with no connecting lines, circle area and Perimeter are calculated and displayed
     self.bindToolCircle = function() {
 
 

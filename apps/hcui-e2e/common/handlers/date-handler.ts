@@ -1,5 +1,5 @@
 export class DateHandler {
-  constructor() {}
+  constructor() { }
 
   public async GetDate(days?) {
     const date = new Date();
