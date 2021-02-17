@@ -1,0 +1,15 @@
+{
+    "ItemDescription": "CustomItem1",
+    "CatalogNumber": "ABC123",
+    "Quantity" : "5",
+    "SizeOne": "1",
+    "SizeTwo": "2",
+    "SizeThree": "3",
+    "Material": "Copper",
+    "ItemType": "Elbow",
+    "Manufacturer": "Siemens",
+    "Price": "10.00",
+    "PriceTabPricePerLaborUnit": "2",
+    "Labor": "2.000",
+    "LaborTabPricePerLaborUnit": "1"
+}

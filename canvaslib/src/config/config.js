@@ -1,6 +1,8 @@
 var MEPCanvas = (function (self) {
-
-    // Default canvas config 
+    /** Global canvas constants
+     * Configure common values here
+     * Use to avoid magic strings and numbers in the canvas code.
+     */
  
     self.SCREEN_DPI = 96;
     self.DRAWING_DPI = 96;

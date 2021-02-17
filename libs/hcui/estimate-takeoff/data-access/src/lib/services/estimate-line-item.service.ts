@@ -12,6 +12,8 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FilterOptions } from '../models/filter-options';
+import { HttpClient } from '@angular/common/http';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -30,10 +32,18 @@ export class EstimateLineItemService {
     private itemLibrarySearchService: ItemLibrarySearchService,
     private luckinsSearchService: LuckinsSearchService,
     private topazSearchService: TopazSearchService,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private httpClient: HttpClient
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
+  }
+
+  createEstimateLineItem(estimateLineItem: EstimateLineItem) {
+    const formData = new FormData();
+    formData.append('values', JSON.stringify(estimateLineItem));
+
+    return this.httpClient.post(this.takeoffConfig.estimateLineItemURI, formData);
   }
 
   loadItems(datasource: DataSource, accessToken: string, filterOptions: FilterOptions) {
@@ -57,10 +67,12 @@ export class EstimateLineItemService {
       store: store,
       filter: this.buildFilter(filterOptions),
       reshapeOnPush: true,
+      postProcess: (data) => this.mapWbsTags(data),
     });
 
     return datasource;
   }
+
   updateCustomItemSubmittedSource(shouldClearForm: boolean) {
     this.customItemSubmittedSource.next(shouldClearForm);
   }
@@ -130,6 +142,21 @@ export class EstimateLineItemService {
         return item;
       })
     );
+  }
+
+  //  Method added in order to get the value of datasource dynamic property and store it in another property, `mepWbsTags`.
+  // `mepWbsTags` is used to diplay the data in the template as a keyvalue pair.
+  private mapWbsTags(data: any) {
+    data.map((item: any) => {
+      const mepWbsTags: any = {};
+      Object.keys(item).map((key) => {
+        if (key.startsWith('mepwbsbase')) {
+          mepWbsTags[key] = item[key];
+        }
+      });
+      item.mepWbsTags = mepWbsTags;
+    });
+    return data;
   }
 
   private createBuildingDataItem(itemId: string, estimateId: string) {

@@ -4,7 +4,7 @@ import { FormGroup } from '@angular/forms';
 @Component({
   selector: 'mep-item-catalog-description',
   templateUrl: './item-catalog-description.component.html',
-  styleUrls: ['./item-catalog-description.component.scss']
+  styleUrls: ['./item-catalog-description.component.scss'],
 })
 export class ItemCatalogDescriptionComponent implements OnInit {
   @ViewChild('txtItemDescription') txtItemDescription;
@@ -22,9 +22,5 @@ export class ItemCatalogDescriptionComponent implements OnInit {
 
   public get catalogNumber() {
     return this.form.get('catalogNumber') || null;
-  }
-
-  clearInput(input: string) {
-    this.form.controls[input].reset();
   }
 }

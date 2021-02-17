@@ -1,0 +1,118 @@
+import { browser, by, element, protractor} from "protractor";
+import { EventHandler } from "../../../common/handlers/event-handler"
+import { BrowserWaitHelper } from "../../../common/helpers/common/browser-wait.helper";
+import { EstimateTakeoffPage } from "./estimate-takeoff.page";
+
+export interface CustomItemPageDataModel {
+    ItemDescription: string;
+    CatalogNumber: string;
+    Quantity: string;
+    SizeOne?: string;
+    SizeTwo?: string;
+    SizeThree?: string;
+    Material?: string;
+    ItemType?: string;
+    Manufacturer?: string;
+    Price?: string;
+    PriceLaborUnitPriceTab?: string;
+    TotalPrice?: string;
+    Labor?: string;
+    PriceLaborUnitLaborTab?: string;
+    TotalLabor?: string
+}
+
+export class CreateAndAddTakeoffItemPage {
+    constructor() {
+        this.eventHandler = new EventHandler();
+    }
+    eventHandler: EventHandler;
+
+    itemDescriptionInputBox = element(by.id('txtItemDescription'));
+    catalogNumberInputBox = element(by.id('txtCatalogNumber'));
+    quantityInputBox = element(by.id('quantityInput'));
+
+    createAndCommitButton = element(by.id('submitQuantityForm'));
+
+    //Item Details
+    sizeOneInputBox = element(by.id('txtSizeOne'));
+    sizeTwoInputBox = element(by.id('txtSizeTwo'));
+    sizeThreeInputBox = element(by.id('txtSizeThree'));
+
+    materialInputBox = element(by.id('materialInput'));
+    itemTypeInputBox = element(by.id('itemTypeInput'));
+    manufacturerInputBox = element(by.id('manufacturerInput'));
+
+    //Pricing and Labor
+    priceGridCell = element(by.id('takeoffPricingGrid')).element(by.css('div[data-test-field="price"]'));
+    priceInputBox = element(by.id('tbPrice')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
+
+    pricingGridTable = element(by.id('takeoffPricingGrid')).element(by.css('[class="dx-datagrid dx-gridbase-container]')).element(by.css('div[class^="dx-datagrid-rowsview]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
+    priceLaborUnitPriceTabGridCell = this.pricingGridTable.element('tr[class="dx-row dx-data-row dx-column-lines"]').all(by.tagName('td')).get(1);
+    priceLaborUnitPriceTabInputBox = element(by.id('tbPriceLaborUnit')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
+
+    laborGridCell = element(by.id('takeoffLaborGrid')).element(by.css('div[data-test-field="labor"]'));
+    laborInputBox = element(by.id('tbLabor')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
+    priceLaborUnitLaborTabGridCell = element(by.id('takeoffPricingGrid')).element(by.css('td[aria-colindex="2"]'));
+    priceLaborUnitLaborTabInputBox = element(by.id('tbPriceLaborUnit')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
+
+    async enterItemDescription(description: string): Promise<void> {
+        await this.eventHandler.sendKeys(description, this.itemDescriptionInputBox);
+    }
+
+    async enterCatalogNumber(catalogNumber: string): Promise<void> {
+        await this.eventHandler.sendKeys(catalogNumber, this.catalogNumberInputBox);
+    }
+
+    async enterQuantity(quantity: string): Promise<void> {
+        await this.eventHandler.sendKeys(quantity, this.quantityInputBox);
+    }
+
+    async clickCreateAndCommitButton(): Promise<void> {
+        await this.eventHandler.Click(this.createAndCommitButton);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(new EstimateTakeoffPage().grid.getAllDataRowsInGrid().first(), 10000);
+    }
+
+    async enterSizeOne(sizeOne: string): Promise<void> {
+        await this.eventHandler.sendKeys(sizeOne, this.sizeOneInputBox);
+    }
+
+    async enterSizeTwo(sizeTwo: string): Promise<void> {
+        await this.eventHandler.sendKeys(sizeTwo, this.sizeTwoInputBox);
+    }
+
+    async enterSizeThree(sizeThree: string): Promise<void> {
+        await this.eventHandler.sendKeys(sizeThree, this.sizeThreeInputBox);
+    }
+
+    async enterMaterial(material: string): Promise<void> {
+        await this.eventHandler.sendKeys(material, this.materialInputBox);
+    }
+
+    async enterItemType(itemType: string): Promise<void> {
+        await this.eventHandler.sendKeys(itemType, this.itemTypeInputBox);
+    }
+
+    async enterManuafacturer(manufacturer: string): Promise<void> {
+        await this.eventHandler.sendKeys(manufacturer, this.manufacturerInputBox);
+    }
+
+    async enterPrice(price: string): Promise<void> {
+        await this.eventHandler.Click(this.priceGridCell);
+        await this.eventHandler.sendKeys(price, this.priceInputBox);
+    }
+
+    async enterPriceLaborUnitPriceTab(priceLaborUnit: string): Promise<void> {
+        await this.eventHandler.Click(this.priceLaborUnitPriceTabGridCell);
+        await this.eventHandler.sendKeys(priceLaborUnit, this.priceLaborUnitPriceTabInputBox);
+    }
+
+    async enterLabor(labor: string): Promise<void> {
+        await this.eventHandler.Click(this.laborGridCell);
+        await this.eventHandler.sendKeys(labor+protractor.Key.ENTER, this.laborInputBox);
+    }
+
+    async enterPriceLaborUnitLaborTab(priceLaborUnit: string): Promise<void> {
+        await this.eventHandler.Click(this.priceLaborUnitLaborTabGridCell);
+        await this.eventHandler.sendKeys(priceLaborUnit, this.priceLaborUnitLaborTabInputBox);
+    }
+}

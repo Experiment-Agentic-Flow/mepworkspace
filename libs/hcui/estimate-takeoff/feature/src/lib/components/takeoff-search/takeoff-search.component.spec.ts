@@ -79,6 +79,7 @@ describe('TakeoffSearchComponent', () => {
     getSelectedEstimateLineItem$: of(estimateLineItem),
     toggleAddTakeoffItemSlider() {},
     resetSelectedEstimateLineItem() {},
+    createEstimateLineItem() {},
   };
 
   const estimateLineItemServiceStub = <any>{
@@ -162,6 +163,7 @@ describe('TakeoffSearchComponent', () => {
   it('should close the slider when the form is submitted', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
+    const createSpy = spyOn(estimateTakeoffFacade, 'createEstimateLineItem').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -172,6 +174,7 @@ describe('TakeoffSearchComponent', () => {
 
     expect(component.estimateLineItem).toEqual(estimateLineItem);
     expect(toggleSpy).toHaveBeenCalledWith(false);
+    expect(createSpy).toHaveBeenCalledWith(estimateLineItem);
   });
 
   it('should close the slider when the form is canceled', () => {
