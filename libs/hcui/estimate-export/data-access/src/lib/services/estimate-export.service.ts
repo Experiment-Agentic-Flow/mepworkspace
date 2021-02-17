@@ -304,7 +304,7 @@ export class EstimateExportService {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.totalLaborHours'),
       },
       projectTotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.footerProjectTotal, 'decimal'),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.footerProjectTotal, 'decimal', undefined, {minimumFractionDigits: 2}),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.projectTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
@@ -328,7 +328,7 @@ export class EstimateExportService {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.material'),
       },
       materialPricing_subtotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.subtotal, 'decimal'),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.subtotal, 'decimal', undefined, {minimumFractionDigits: 2}),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
@@ -348,7 +348,7 @@ export class EstimateExportService {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):',
       },
       materialPricing_total: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.total, 'decimal'),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.total, 'decimal', undefined, {minimumFractionDigits: 2}),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
@@ -357,7 +357,7 @@ export class EstimateExportService {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.labor'),
       },
       laborPricing_subtotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.subtotal, 'decimal'),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.subtotal, 'decimal', undefined, {minimumFractionDigits: 2}),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
@@ -377,7 +377,7 @@ export class EstimateExportService {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):',
       },
       laborPricing_total: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.total, 'decimal'),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.total, 'decimal', undefined, {minimumFractionDigits: 2}),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
@@ -388,7 +388,7 @@ export class EstimateExportService {
       equipment_total: {
         cellValue: this.translocoLocaleService.localizeNumber(
           finalPricingState.rentalEquipmentPricing.total,
-          'decimal'
+          'decimal', undefined, {minimumFractionDigits: 2}
         ),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
@@ -397,7 +397,7 @@ export class EstimateExportService {
       equipment_subtotal: {
         cellValue: this.translocoLocaleService.localizeNumber(
           finalPricingState.rentalEquipmentPricing.subtotal,
-          'decimal'
+          'decimal', undefined, {minimumFractionDigits: 2}
         ),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
@@ -411,7 +411,7 @@ export class EstimateExportService {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.expenses'),
       },
       expenses_total: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.generalExpensePricing.total, 'decimal'),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.generalExpensePricing.total, 'decimal', undefined, {minimumFractionDigits: 2}),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
@@ -419,7 +419,7 @@ export class EstimateExportService {
       expenses_subtotal: {
         cellValue: this.translocoLocaleService.localizeNumber(
           finalPricingState.generalExpensePricing.subtotal,
-          'decimal'
+          'decimal', undefined, {minimumFractionDigits: 2}
         ),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
@@ -433,13 +433,13 @@ export class EstimateExportService {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.subContractors'),
       },
       subContractors_total: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.subContractorsPricing.total, 'decimal'),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.subContractorsPricing.total, 'decimal', undefined, {minimumFractionDigits: 2}),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       subContractors_subtotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.subContractorsPricing.total, 'decimal'),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.subContractorsPricing.total, 'decimal', undefined, {minimumFractionDigits: 2}),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
@@ -535,7 +535,7 @@ export class EstimateExportService {
         translatedHeader: this.translocoService.translate('estimateExport.bom.quantity'),
       },
       price: {
-        values: bomList.map((bomElement) => bomElement.price),
+        values: bomList.map((bomElement) => this.translocoLocaleService.localizeNumber(bomElement.price,'decimal', undefined, {minimumFractionDigits: 2})),
         translatedHeader: this.translocoService.translate('estimateExport.bom.price') +
         ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')})`,
       },
@@ -544,7 +544,7 @@ export class EstimateExportService {
         translatedHeader: this.translocoService.translate('estimateExport.bom.discountMultiplier'),
       },
       netPrice: {
-        values: bomList.map((bomElement) => bomElement.netPrice),
+        values: bomList.map((bomElement) => this.translocoLocaleService.localizeNumber(bomElement.netPrice,'decimal', undefined, {minimumFractionDigits: 2})),
         translatedHeader: this.translocoService.translate('estimateExport.bom.netPrice') +
         ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')})`,
       },
@@ -558,7 +558,7 @@ export class EstimateExportService {
         ` (${this.translocoService.translate('estimateExport.bom.hrs')})`,
       },
       totalPrice: {
-        values: bomList.map((bomElement) => bomElement.totalPrice),
+        values: bomList.map((bomElement) => this.translocoLocaleService.localizeNumber(bomElement.totalPrice,'decimal', undefined, {minimumFractionDigits: 2})),
         translatedHeader: this.translocoService.translate('estimateExport.bom.totalPrice') +
         ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')})`,
       },

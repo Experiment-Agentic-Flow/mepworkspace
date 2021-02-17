@@ -125,25 +125,25 @@ describe('EstimateExportService', () => {
           cellValue: 2,
         },
         projectTotal: <any>{
-          cellValue: '0.5',
+          cellValue: '0.50',
         },
         footerOverhead: <any>{
           cellValue: 0.2,
         },
         materialPricing_subtotal: <any>{
-          cellValue: '1',
+          cellValue: '1.00',
         },
         materialPricing_tax: <any>{
           cellValue: 0.1,
         },
         laborPricing_total: <any>{
-          cellValue: '2',
+          cellValue: '2.00',
         },
         equipment_total: <any>{
-          cellValue: '2',
+          cellValue: '2.00',
         },
         expenses_subtotal: <any>{
-          cellValue: '1',
+          cellValue: '1.00',
         },
         subContractors_adjustment: <any>{
           cellValue: 0.1,
@@ -298,7 +298,7 @@ describe('EstimateExportService', () => {
       const estimateExportService = TestBed.inject(EstimateExportService);
       spyOn(estimateExportService, 'getDrawingData').and.returnValue(drawingData);
       estimateExportService.exportDrawings(worksheet, drawingList);
-      
+
       expect(worksheet).toBeTruthy();
       expect(worksheet.getCell('A1').value).toEqual(drawingData.drawingName.translatedHeader);
       expect(worksheet.getCell('B1').value).toEqual(drawingData.uploadedDate.translatedHeader);
