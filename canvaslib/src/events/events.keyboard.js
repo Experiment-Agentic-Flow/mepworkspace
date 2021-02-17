@@ -1,6 +1,7 @@
 var MEPCanvas = (function(self) {
   // key handler for canvas events
   // needs to be consolidated with angular key event handlers or rethought entirely
+  // Im not entirely sure this is even working.
   self.bindKeyboardEvents = function() {
     var lastDownTarget;
     var element = self.canvas.upperCanvasEl;

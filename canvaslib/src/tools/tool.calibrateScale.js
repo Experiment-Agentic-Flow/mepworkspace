@@ -1,5 +1,14 @@
 var MEPCanvas = (function (self) {
-
+ /** Scale calibration Tool
+ *  captures the distance in pixels between 2 points and calculates the ratio  for use by the scale setting feature
+ * 
+ *  canvas.manager.js init calls bindToolCalibrateScale
+ *  set self.calibratingScale = true to activate
+ * 
+ * Callbacks: 
+ *          self.CALLBACK.calibrationCompleteCallBack
+ *          self.CALLBACK.presentCalibratedScaleCallBack    
+ */
     self.bindToolCalibrateScale = function() {
 
         var line, circle, circle2;
