@@ -32,12 +32,16 @@ describe('Wbs Selectors', () => {
     forestId: 'forestId123',
     nodeName: 'name Level 1'
   };
+
   beforeEach(() => {
     storeState = {
-      workBreakdownStructures: <any>{
+      workBreakdownStructures: {
         wbsReferenceDataList: wbsReferenceDataStub,
         nodes: [<any>{ nodeName: 'testNode' }],
-        lastCreatedNode: wbsNode
+        lastCreatedNode: wbsNode,
+        customerForest: 'customer_forest',
+        customerTrees: [],
+        nodesLoaded: true
       },
     };
   });
@@ -83,5 +87,55 @@ describe('Wbs Selectors', () => {
   it('getLastCreatedNode should return the last created node from state', () => {
     const result = wbsQuery.getLastCreatedNode(storeState);
     expect(result).toEqual(wbsNode);
+  });
+
+  it('getWbsByRegionName should return a WbsReferenceData list by provided region and treeName', () => {
+    const treeName = 'Work Breakdown';
+    const expectedwbsReferenceDataList = [<any>{
+      forestId: 'testForest',
+      id: '1234',
+      industry: DiscriminatorIndustry.Electrical,
+      region: 'US',
+      treeId: '1',
+      treeName: treeName,
+    }];
+
+    const storeState = {
+      workBreakdownStructures: <any>{
+        wbsReferenceDataList: expectedwbsReferenceDataList
+      }
+    };
+
+    const result = wbsQuery.getWbsByRegionName(storeState, {
+      region: 'US',
+      treeName: treeName
+    });
+
+    expect(result).toBeTruthy();
+    expect(result.length).toEqual(1);
+    expect(result).toEqual(expectedwbsReferenceDataList);
+  });
+
+  it('getWbsByRegionName should return null when a tree is not found by provided region and treeName', () => {
+    const emptyRefDataState = {
+      workBreakdownStructures: {
+        customerHasWbsForest: false,
+      },
+    };
+    const result = wbsQuery.getWbsByRegionName(emptyRefDataState, {
+      region: 'UK',
+      treeName: 'testTree',
+    });
+    expect(result).toBeNull();
+  });
+
+  it('getForestId should return the forest id from state', () => {
+    const result = wbsQuery.getForestId(storeState);
+    expect(result).toEqual('customer_forest');
+  });
+
+  it('getNodesLoaded should return if the nodes are loaded', () => {
+    const result = wbsQuery.getNodesLoaded(storeState);
+    expect(result).toEqual(true);
   });
 });
