@@ -60,10 +60,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   updateRun = (options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean) => this.takeoffFacade.updateRun(options, canvasMetrics, isUkLicense);
   updateNewRunQuantity = (quantity: number, isUkLicense: boolean) => this.takeoffFacade.updateNewRunQuantity(quantity, isUkLicense);
   endNewRun = (autoRun: boolean, includes?: RunIncludes) => this.takeoffFacade.endNewRun(autoRun, includes);
-  runCancelled = () => {
-    this.takeoffFacade.runCancelled();
-    this.annotationsFacade.cancelTakeoff();
-  }
+  //Required for HON-7266
+  cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   deleteTakeoff = (drawingId: string, deleteId: any) => this.takeoffFacade.deleteTakeoff(drawingId, deleteId);
   runValid$ = this.takeoffFacade.runValid$;
   canvasCommands$ = this.takeoffFacade.canvasCommands$;

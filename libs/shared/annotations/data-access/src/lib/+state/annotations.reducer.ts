@@ -54,10 +54,11 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       };
       break;
     }
-    case cancelTakeoff.type: {
-      state = {...state, currentAnnotation: null};
-      break;
-    }
+    //Required for HON-7266
+    // case cancelTakeoff.type: {
+    //   state = {...state, currentAnnotation: null};
+    //   break;
+    // }
   }
   return state;
 }

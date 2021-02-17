@@ -41,7 +41,8 @@ export abstract class StateService {
   abstract updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean);
   abstract updateNewRunQuantity(quantity: number, isUkLicense: boolean);
   abstract endNewRun(autoRun: boolean, includes?: RunIncludes);
-  abstract runCancelled();
+  //Required for HON-7266
+  abstract cancelCurrentTakeoff();
   abstract deleteTakeoff(drawingId: string, deleteId: any);
   abstract createAnnotationGroup(payload: any);
   abstract updateCurrentAnnotationGroup(shapes: CanvasObject[]);

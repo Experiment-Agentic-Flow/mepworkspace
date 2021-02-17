@@ -26,6 +26,7 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
   @Output() quantitySubmitted = new EventEmitter();
   @Output() quantityEdited = new EventEmitter();
   @Output() cancelFormEvent = new EventEmitter();
+  @Output() quantityCleared = new EventEmitter();
 
   constructor(private formBuilder: FormBuilder, private decimalPipe: DecimalPipe) {}
 
@@ -33,8 +34,6 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
     this.quantityForm = this.formBuilder.group({
       quantity: [this.quantityNumericRepresentation, [Validators.min(-9999999999.999), Validators.max(9999999999.999)]]
     });
-
-
   }
 
   public ngOnChanges(changes: SimpleChanges){
@@ -76,6 +75,7 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
     this.quantityForm.reset();
     this.quantityEdited.emit(0);
     this.isQuantityReadonly = false;
+    this.quantityCleared.emit();
   }
 
   onlyNumbers(event) {

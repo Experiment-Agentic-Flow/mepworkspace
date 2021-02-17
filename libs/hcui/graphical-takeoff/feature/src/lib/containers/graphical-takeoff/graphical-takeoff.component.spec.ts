@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import {ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync} from '@angular/core/testing';
 import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
@@ -11,14 +11,14 @@ import {
   MEPCanvas,
   TOOL_CATEGORY,
   TOOL_TYPE,
-  CANVAS_CALLBACK, TakeoffViewModel, AuditTrailRecord, CanvasObject, RunIncludes
+  CANVAS_CALLBACK, TakeoffViewModel, AuditTrailRecord, CanvasObject, RunIncludes, EstimateLineItem
 } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { Observable, EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
@@ -71,6 +71,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     @Output() estimateLineItemSubmitted = new EventEmitter();
     @Output() formCanceled = new EventEmitter();
+    @Output() estimateLineItemQuantityCleared = new EventEmitter();
   }
 
   @Component({ selector: 'mep-slider-panel', template: '' })
@@ -233,7 +234,7 @@ describe('GraphicalTakeoffComponent', () => {
         updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){},
         updateNewRunQuantity(quantity: number, isUkLicense: boolean){},
         endNewRun(autoRun: boolean, includes?: RunIncludes){},
-        runCancelled(){},
+        cancelCurrentTakeoff(){},
         deleteTakeoff(drawingId: string, deleteId: any){},
         createAnnotationGroup(payload: any){},
         updateCurrentAnnotationGroup(shapes: CanvasObject[]){},
@@ -481,6 +482,48 @@ describe('GraphicalTakeoffComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
       expect(component.userId).toEqual('booya');
+    });
+
+    it('should stream the active canvas command on ngOnInit', () => {
+      const stateService = TestBed.inject(StateService);
+      const dummyCanvasCommand = <CanvasCommand> { id: 'test-command-id', commandArgs: {}, executeImmediately:true };
+      stateService.activeCommand$ = of(dummyCanvasCommand);
+
+      component.activeCommand = null;
+      component.activeCommandId = null;
+
+      spyOn(component, 'streamActiveCanvasCommand');
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.streamActiveCanvasCommand).toHaveBeenCalled();
+    });
+
+    it( 'streamActiveCanvasCommand emit should set the activeCommand on the component', fakeAsync(() => {
+      const dummyCanvasCommand = <CanvasCommand> { id: 'test-command-id', commandArgs: {}, executeImmediately:true };
+      component.activeCommand$ = of(dummyCanvasCommand);
+
+      component.activeCommand = null;
+      component.activeCommandId = null;
+
+      component.streamActiveCanvasCommand();
+      fixture.detectChanges();
+
+      flush();
+
+      expect(component.activeCommand).toEqual(dummyCanvasCommand);
+      expect(component.activeCommandId).toEqual(dummyCanvasCommand.id);
+    }));
+
+    it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item', () =>{
+      component.estimateLineItem = <EstimateLineItem> { quantity: 0 };
+      component.currentLineItemQuantity$ = of(3);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.estimateLineItem.quantity).toEqual(3);
     });
 
     it('should call convertDrawing on drawingUploadComplete', () => {
@@ -750,6 +793,29 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(clearSpy).not.toHaveBeenCalled();
       });
+
+      it('should update the count and call updateCurrentAnnotationGroup method on the stateService with all raw shape data', () => {
+        const stateService = TestBed.inject(StateService);
+        const updateCurrentAnnotationGroupSpy = spyOn(stateService, 'updateCurrentAnnotationGroup');
+
+        const dummyRawShapes: CanvasObject[] = [<CanvasObject>{ type:'circle' }, <CanvasObject>{ type:'circle' }];
+
+        const dummyEvent = {name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun:[...dummyRawShapes] }};
+
+
+        const extractRawShapeSpy = spyOn(component, 'extractRawShape');
+
+        component.activeCommand = <CanvasCommand> {
+          commandArgs:{}
+        };
+
+        component.onNotifyUser(dummyEvent);
+        fixture.detectChanges();
+
+        expect(extractRawShapeSpy).toHaveBeenCalled();
+        expect(updateCurrentAnnotationGroupSpy).toHaveBeenCalled();
+
+      })
     });
 
     describe('clearActiveCommand', () => {
@@ -1131,7 +1197,7 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('estimateLineItem form', () => {
-    it('onCancelForm should call estimateTakeoffFacade', () => {
+    it('onCancelForm should call estimateTakeoffFacade and cancel current takeoff', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -1141,10 +1207,39 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider');
       spyOn(estimateTakeoffFacade, 'resetSelectedEstimateLineItem');
 
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'cancelCurrentTakeoff');
+
       component.onCancelForm();
 
       expect(estimateTakeoffFacade.toggleAddTakeoffItemSlider).toHaveBeenCalled();
       expect(estimateTakeoffFacade.resetSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+    });
+
+    it('clearing the quantity field should reset the current annotation', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService,'cancelCurrentTakeoff');
+      spyOn(stateService, 'createAnnotationGroup');
+
+      component.activeDrawing = { id: 'test-drawing-id'};
+      component.selectedEstimateId = 'test-estimate-id';
+
+      component.handleEstimateLineItemQuantityCleared();
+
+      fixture.detectChanges();
+
+      const testPayload = {
+        drawingId: 'test-drawing-id',
+        estimateId: 'test-estimate-id'
+      };
+
+      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      expect(stateService.createAnnotationGroup).toHaveBeenCalledWith(testPayload);
     });
 
     it('selectedEstimateLineItem$ emit should open the add slider and close search panel', () => {
@@ -1162,6 +1257,22 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(estimateTakeoffFacade.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(true);
       expect(component.closeActiveBottomPanel).toHaveBeenCalled();
+    });
+
+    it('selectedEstimateLineItem$ emit should dispatch an action to create annotation group', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'createAnnotationGroup');
+
+      component.selectedEstimateLineItem$ = of(<any>{ name: 'newItem' });
+
+      component.ngOnInit();
+      fixture.detectChanges(); // runs ngOnInit after setting up spies
+
+      expect(stateService.createAnnotationGroup).toHaveBeenCalled();
     });
 
     it('should call estimateLineItemService when search service emits searchItemAdded$ event', () => {
