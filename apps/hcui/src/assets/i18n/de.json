@@ -957,6 +957,22 @@
       "deleteItemListErrorMessage": "Error with item deletion"
     }
   },
+  "address": {
+    "address": "Adresse",
+    "addressLine1": "Adresszeile 1",
+    "addressLine2": "Adresszeile 2",
+    "city": "Stadt",
+    "stateProvince": "Bundesland / Landkreis / Region",
+    "postalCode": "PLZ / Postleitzahl",
+    "country": "Land",
+    "addressLine1Placeholder":"Adresszeile 1 eingeben",
+    "addressLine2Placeholder":"Adresszeile 2 eingeben",
+    "cityPlaceholder":"Stadt eingeben",
+    "stateProvincePlaceholder":"Bundesland / Provinz / Region eingeben",
+    "postalCodePlaceholder":"Postleitzahl eingeben",
+    "countryPlaceholder":"Land eingeben",
+    "noCountriesFound":"Kein Land gefunden"
+  },
   "sites": {
     "title": "Standorte",
     "createNew": "Neu Erstellen",

@@ -9,3 +9,6 @@ export * from './lib/components/selection/grouping/selection-grouping.model';
 export * from './lib/services/shared-can-deactivate.guard';
 
 export * from './lib/components/notifications/spinner.directive';
+
+export * from './lib/components/inputs/address/address.component';
+export * from './lib/components/inputs/address/address.model';

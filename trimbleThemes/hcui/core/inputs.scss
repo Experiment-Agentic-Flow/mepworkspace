@@ -4,3 +4,102 @@
   font-style: $font-style-italic;
   font-weight: $font-weight-regular;
 }
+
+.theme-input {
+  border: 1px solid $col_gray_1;
+  outline: none;
+  width: 100%;
+  height: 32px;
+  font-weight: 400;
+  font-size: $font-size-14;
+  color: $col_trimble_gray;
+  background-color: $col_white;
+  padding: 8px;
+  //padding-bottom: 2px;
+
+  &::placeholder {
+    color: $col_gray_5;
+    font-size: $font-size-14;
+    font-style: $font-style-italic;
+    font-weight: $font-weight-regular;
+  }
+  &.input-with-icon {
+    padding-left: 34px;
+  }
+  &.input-with-clear {
+    padding-right: 34px;
+  }
+  &:focus {
+    border-bottom: 2px solid $col_trimble_blue;
+    padding-top: 2px;
+  }
+  &.invalid {
+    border-bottom: 2px solid $col_red;
+  }
+  &:disabled {
+    border-color: #d3d3d3;
+    background-color: $col_white;
+    opacity: 0.5;
+  }
+  &:hover {
+    border-color: $col_gray_5;
+  }
+}
+
+.theme-input-label {
+  color: $col_gray_8;
+  font-size: $font-size-10;
+  font-weight: 600;
+}
+
+.theme-input-required-asterisk:after {
+  color: $col_red;
+  content: '*';
+  margin-left: 4px;
+}
+
+input .theme-input {
+  @include shortened();
+}
+
+form.submitted .theme-input.ng-invalid {
+  border-bottom: 2px solid $col_red;
+}
+
+.theme-input-error-message {
+  margin-top: $spacing-02;
+  font-size: $font-size-10;
+  color: $col_red;
+  font-weight: 600;
+}
+
+.theme-input-icon {
+  position: absolute;
+  left: 5px;
+  //top: 50%;
+  //transform: translateY(-50%);
+  font-size: 24px;
+  color: $col_gray_8;
+  text-align: center;
+}
+
+button.theme-input-icon {
+  border: none;
+  border-radius: 2px;
+  padding: 0;
+  background: transparent;
+  outline: none;
+
+  &:hover {
+    color: $col_gray_dark_3;
+    background-color: $col_gray_1;
+  }
+  &.clear {
+    left: unset;
+    right: 5px;
+  }
+  &.selected {
+    color: $col_gray_dark_3;
+    background-color: $col_gray_1;
+  }
+}
