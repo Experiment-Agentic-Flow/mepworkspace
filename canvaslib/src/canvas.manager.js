@@ -1,5 +1,19 @@
 var MEPCanvas = (function(self) {
-  // Core Annotation Manager functions including "public" API
+ /** Core Annotation Manager functions including "public" API
+ *  DOES WAY TOO MUCH!!!
+ *  CORE API IS HERE and all the tool and mode bindings
+ * Angular interacts with this file directly to control the canvas
+ *  Over the years we've just dumped everything in here and it's in need of a major refactor
+ * 
+ * Call Init with a canvas html element reference to instantiate
+ * loads annotations 
+ * Sets background images
+ * cooks dinner
+ * walks the dog
+ * you could probably fly to the moon with the functions in here
+ * this file is scary
+ * 
+ */
 
   // toggles to turn event processing on or off
   self.processEvent = {
