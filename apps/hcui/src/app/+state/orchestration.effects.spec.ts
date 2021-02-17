@@ -87,7 +87,6 @@ import {
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
-import { loadAnnotationsTemplateSuccess } from '@hcworkspace/shared/annotations/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
