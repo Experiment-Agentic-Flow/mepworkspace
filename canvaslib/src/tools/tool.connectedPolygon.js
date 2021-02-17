@@ -1,6 +1,15 @@
 var MEPCanvas = (function (self) {
-
-    // tool to draw a simple polygon, once polygon is created it can be dragged around but not resized.
+ /** ConnectedPolygon Tool
+ *  Tool to draw a simple polygon, once polygon is created it can be dragged around but not resized.
+ * 
+ *  canvas.manager.js init calls bindToolConnectedPolygon
+ *  set self.tool.name = 'connectedPolygon' to activate
+ *  if self.tool.selectMode = true, this tool will instead select a group of objects when end run is clicked or enter key hit
+ * 
+ * Callbacks: 
+ *          self.CALLBACK.objectsSelectedCallBack
+ *          self.CALLBACK.cancelRunCallBack
+ */
     self.bindToolConnectedPolygon = function () {
 
         var isConnectedPolygon = function () {
