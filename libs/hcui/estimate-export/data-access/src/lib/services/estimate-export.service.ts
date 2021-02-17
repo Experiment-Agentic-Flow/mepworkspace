@@ -255,10 +255,8 @@ export class EstimateExportService {
     worksheet.getColumn('N').values = totalLaborValues;
     worksheet.getColumn('N').width = bomData.totalLabor.translatedHeader.length;
 
-    columnsToDelete.forEach((index) => {
-      worksheet.spliceColumns(index,1);
-      //Lowering the index after each delete, in order to use the "real index" of the column instead of the new one created after deleting
-      index--;
+    columnsToDelete.forEach((columnNumber,index) => {
+      worksheet.spliceColumns(columnNumber-index,1);
     })
   }
 
@@ -539,7 +537,7 @@ export class EstimateExportService {
       price: {
         values: bomList.map((bomElement) => bomElement.price),
         translatedHeader: this.translocoService.translate('estimateExport.bom.price') +
-        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')})`,
       },
       discountMultiplier: {
         values: bomList.map((bomElement) => bomElement.discountMultiplier),
@@ -548,7 +546,7 @@ export class EstimateExportService {
       netPrice: {
         values: bomList.map((bomElement) => bomElement.netPrice),
         translatedHeader: this.translocoService.translate('estimateExport.bom.netPrice') +
-        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')})`,
       },
       priceLaborUnit: {
         values: bomList.map((bomElement) => bomElement.pricePerUnit),
@@ -562,7 +560,7 @@ export class EstimateExportService {
       totalPrice: {
         values: bomList.map((bomElement) => bomElement.totalPrice),
         translatedHeader: this.translocoService.translate('estimateExport.bom.totalPrice') +
-        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')})`,
       },
       totalLabor: {
         values: bomList.map((bomElement) => bomElement.totalLabor),
