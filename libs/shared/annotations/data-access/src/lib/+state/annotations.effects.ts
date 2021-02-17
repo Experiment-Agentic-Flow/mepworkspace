@@ -33,6 +33,21 @@ export class AnnotationsEffects {
          );
        })
    ));
+  //Required for HON-7266
+  cancelTakeoff$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.cancelTakeoff.type),
+    concatMap(() => {
+      const commandRequest: CanvasCommandRequest = {
+        command: COMMAND.cancelRun,
+        commandArgs: null,
+        message: null
+      };
+      return this.toolsService.buildCommand(commandRequest).pipe(
+        map(data => {
+          return new AddTakeoffCanvasCommand(data);
+        }));
+   })
+  ));
 
   loadAnnotationsTemplate$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.loadAnnotationsTemplate.type),

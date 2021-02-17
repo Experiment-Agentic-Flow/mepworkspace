@@ -154,6 +154,17 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.contentViewType.UK).toEqual(ContentViewType.UK);
   });
 
+  it('should emit estimateLineItemQuantityCleared event when quantity is cleared', () =>{
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    spyOn(component.estimateLineItemQuantityCleared, 'emit');
+    component.onQuantityCleared();
+    expect(component.estimateLineItemQuantityCleared).toHaveBeenCalled();
+
+  });
+
   it('should set alive to false when component is destroyed', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;

@@ -154,12 +154,12 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.tools = this.toolsService.getCanvasTools('pro', false);
     this.activeDrawing$ = this.stateService.selectedDrawing$;
     this.activeCommand$ = this.stateService.activeCommand$;
-
-    this.streamSelectedDrawing();
-    this.streamActiveCanvasCommand();
   }
 
   ngOnInit(){
+
+    this.streamSelectedDrawing();
+    this.streamActiveCanvasCommand();
 
     this.scales$.pipe(take(1)).subscribe((data) => {
       this.isMetric = data[0]?.drawingUoM.isMetric;
@@ -271,31 +271,14 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   }
 
-  processActiveCommand(command){
-    if (command?.instructions) {
-      this.displayNotificationMessage(command.instructions);
-    }
-    this.activeCommandId = command?.id;
-    this.activeCommand = command;
-
-  }
-
-  displayNotificationMessage(message) {
-    this.displayNotificationPanel = true;
-    this.notificationMessage = message;
-  }
-
-  clearNotificationMessage() {
-    this.displayNotificationPanel = false;
-    this.notificationMessage = null;
-  }
+  //canvas - drawing related
 
   streamActiveCanvasCommand() {
-    console.log('Subscribing to activeCommand$...');
     this.activeCommand$.subscribe(command => {
-      console.log('Active Command: ', command);
+      console.log('if in streamActiveCommand is = ', (command && !this.activeCommandId) || (command && command.executeImmediately));
       if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
-        this.processActiveCommand(command);
+        this.activeCommandId = command?.id;
+        this.activeCommand = command;
       }
     });
   }
@@ -585,9 +568,20 @@ export class GraphicalTakeoffComponent implements OnInit {
   onCancelForm() {
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
     this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
+
+    //Required for HON-7266
+    //this.stateService.cancelCurrentTakeoff();
   }
 
   onDrawingSearchChanged(searchText: string) {
     this.drawingSearchText.next(searchText);
+  }
+
+  public handleEstimateLineItemQuantityCleared(){
+    this.stateService.cancelCurrentTakeoff();
+    this.stateService.createAnnotationGroup({
+      drawingId: this.activeDrawing.id,
+      estimateId: this.selectedEstimateId
+    });
   }
 }

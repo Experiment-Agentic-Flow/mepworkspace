@@ -126,7 +126,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           // console.log(log);
         }
         if (propName === 'canvasCommand') {
-          console.log('ngOnchanges propName == canvasCommand');
           if (changedProp.currentValue !== null && changedProp.currentValue.type !== null) {
             this.processCommand(changedProp.currentValue);
           }
