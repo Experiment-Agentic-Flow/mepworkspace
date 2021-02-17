@@ -1,4 +1,12 @@
 var MEPCanvas = (function (self) {
+ /** DimensionLine Tool
+ *  Tool that measures between 2 points
+ * 
+ *  canvas.manager.js init calls bindToolDimensionLine
+ *  set self.tool.name = 'dimensionLine' to activate
+ *  it will use canvas scale for the measurement unless first point is placed inside a workspace with a different scale
+ * 
+ */
 
     self.bindToolDimensionLine = function() {
 

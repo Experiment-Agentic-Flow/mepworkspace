@@ -12,6 +12,8 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FilterOptions } from '../models/filter-options';
+import { HttpClient } from '@angular/common/http';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -30,10 +32,18 @@ export class EstimateLineItemService {
     private itemLibrarySearchService: ItemLibrarySearchService,
     private luckinsSearchService: LuckinsSearchService,
     private topazSearchService: TopazSearchService,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private httpClient: HttpClient
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
+  }
+
+  createEstimateLineItem(estimateLineItem: EstimateLineItem) {
+    const formData = new FormData();
+    formData.append('values', JSON.stringify(estimateLineItem));
+
+    return this.httpClient.post(this.takeoffConfig.estimateLineItemURI, formData);
   }
 
   loadItems(datasource: DataSource, accessToken: string, filterOptions: FilterOptions) {

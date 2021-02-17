@@ -48,7 +48,7 @@
 
       <!-- *ngIf condition for assemblies removed in future. For now just need to show title and item description -->
       <mep-pricing-labor  *ngIf="estimateLineItem.catalog !== catalog.Assemblies"
-        [priceLaborQuantity]="priceLaborQuantity"
+        [(priceLaborQuantity)]="priceLaborQuantity"
         [currencySymbol]="currencySymbol"
       ></mep-pricing-labor>
     </ng-container>

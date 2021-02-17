@@ -994,13 +994,15 @@
     "cityPlaceholder":"Enter city",
     "stateProvincePlaceholder":"Enter state / province / region",
     "postalCodePlaceholder":"Enter ZIP / postal code",
-    "countryPlaceholder":"Enter country",
-    "noCountriesFound":"No country found",
     "failedLoadSites": "Failed to load sites",
     "failedSaveSite": "Failed to save the site",
     "failedDeleteSite": "Failed to delete the site",
     "deleteSite":"Delete Site",
     "warningDelete":"Are you sure you want to delete this site?"
+  },
+  "country-select":{
+    "countryPlaceholder":"Enter country",
+    "noCountriesFound":"No country found"
   },
   "itemCatalogDescription": {
     "itemDescription": "Item Description",

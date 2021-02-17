@@ -1,5 +1,16 @@
 var MEPCanvas = (function (self) {
-
+ /** Rectangle Workspace Tool
+ *  Draws a simple transparent rectangle with optional label and scale 
+ * 
+ *  canvas.manager.js init calls bindToolRectangleWorkspace
+ *  set self.tool.name = 'rectangleWorkspace' to activate
+ * 
+ *  Rectangle workspace is not currently being used for truest but will be used for LC.
+ *  Its primary purpose is to create an area on the canvas that might have a different scale than the rest of the drawing
+ * 
+ * Note: rectangle workspace is saved in events.object.js onNewObjectAdded  (confusing I know) TODO: make less confusing 
+ * 
+ */
     self.bindToolRectangleWorkspace = function() {
         var mouseState, rectangle, mouseStartCoord;
         //var newObject = function (args) {

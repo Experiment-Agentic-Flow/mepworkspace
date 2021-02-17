@@ -1,5 +1,24 @@
 var MEPCanvas = (function(self) {
-  //various calculation helpers
+  /** Numerical calculation functions
+   * Common canvas math goes in here
+   * magnitudeBetweenPoints
+   * lineCenterPoint
+   * circleOffsetPoint
+   * lineLength
+   * scaledLineLength
+   * lineAngle
+   * polygonArea
+   * polygonPerimeter
+   * rectangleDimensions
+   * rectanglePerimeterAndArea
+   * circleDimensions
+   * angleFromHorizontal
+   * roundDecimal
+   * scaleMultiplier
+   * originOffsetFlipY
+   * originOffsetCenterToTopLeft
+   * calculatePolarAngle
+   */
 
   self.calculate = {
     magnitudeBetweenPoints: function(x1, y1, x2, y2) {

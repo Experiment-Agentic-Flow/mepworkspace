@@ -243,6 +243,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.stateService.loadAll(selectedDrawing.id);
 
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
+        this.stateService.loadAllScales();
       }
     });
   }
