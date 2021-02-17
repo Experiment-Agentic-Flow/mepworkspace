@@ -150,7 +150,7 @@ describe('SummaryGridComponent', () => {
       expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
     });
 
-    it('should allow sorting on multiple columns', () => {
+    it('should allow selection on multiple columns', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
