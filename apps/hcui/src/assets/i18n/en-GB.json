@@ -1349,6 +1349,24 @@
       "drawingsSheet": "Drawings",
       "drawing": "Drawing",
       "uploaded": "Uploaded"
+    },
+    "bom":{
+      "bomSheet": "BOM",
+      "itemType": "Item Type",
+      "catalogNumber": "Catalogue Number",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "manufacturer": "Manufacturer",
+      "vendor": "Supplier",
+      "quantity": "Quantity",
+      "price": "Price",
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price",
+      "priceLaborUnit": "Price / Labour Unit",
+      "labor": "Labour",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labour",
+      "hrs" : "Hrs"
     }
   },
   "purchaseOrders": {
