@@ -7,6 +7,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
+import { SummaryHeaderComponent } from '../components/summary-header/summary-header.component';
 import { SummaryToolbarComponent } from '../components/summary-toolbar/summary-toolbar.component';
 import { SummaryNewComponent } from './summary-new.component';
 
@@ -20,6 +21,7 @@ describe('SummaryNewComponent', () => {
         SummaryNewComponent,
         MockComponent(SummaryGridComponent),
         MockComponent(SummaryToolbarComponent),
+        MockComponent(SummaryHeaderComponent),
         MockComponent(MepEstimateFooterComponent)
       ],
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -57,6 +59,14 @@ describe('SummaryNewComponent', () => {
 
     const toolbar = fixture.debugElement.query(By.directive(MepEstimateFooterComponent));
     expect(toolbar).toBeTruthy();
+  });
+
+  it('should display the summary header component', () => {
+    const fixture = TestBed.createComponent(SummaryNewComponent);
+    fixture.detectChanges();
+
+    const header = fixture.debugElement.query(By.directive(SummaryHeaderComponent));
+    expect(header).toBeTruthy();
   });
 
   describe('notifications', () => {
@@ -120,7 +130,7 @@ describe('SummaryNewComponent', () => {
   
       const component = fixture.componentInstance;        
   
-      component.onActionTriggered(<any>{});        
+      component.onDownloadBom(<any>{});        
       expect(mepGrid.downloadBom).toHaveBeenCalled();
     });
   
@@ -130,7 +140,7 @@ describe('SummaryNewComponent', () => {
       const component = fixture.componentInstance;        
   
       component.onRecordsCountChanged(<any>{});
-      expect(component.footer.disableActionButton).toBeFalsy();
+      expect(component.header.disableDownloadBomButton).toBeFalsy();
     });
   
     it('should hide Download BOM when onRecordsCountChanged() is fired', () => {
@@ -139,7 +149,7 @@ describe('SummaryNewComponent', () => {
       const component = fixture.componentInstance;        
   
       component.onRecordsCountChanged(null);
-      expect(component.footer.disableActionButton).toBeTruthy();
+      expect(component.header.disableDownloadBomButton).toBeTruthy();
     });
   });
 
