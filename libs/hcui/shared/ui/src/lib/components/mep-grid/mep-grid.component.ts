@@ -105,7 +105,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   onContentReady = (event: any) => {
-    if(this.gridOptions.summary.totalsLabelText) {
+    if(this.gridOptions.summary?.totalsLabelText) {
       this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
     }
   }
