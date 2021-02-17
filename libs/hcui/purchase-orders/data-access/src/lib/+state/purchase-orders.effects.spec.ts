@@ -103,21 +103,34 @@ describe('PurchaseOrdersEffects', () => {
 
     it('should dispach a load purchase order failure action when the service returns an error', () => {
       effects = TestBed.inject(PurchaseOrdersEffects);
-      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
       const error = 'Network communication error';
+
+
+      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
+      purchaseOrdersService.getPurchaseOrders.and.returnValue(cold('-#|', {}, error));
+
+      actions$ = hot('-a', { a: PurchaseOrdersActions.loadPurchaseOrders() });
+      expect(effects.loadPurchaseOrders$).toBeObservable(cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersFailure() }));
+
+      expect(purchaseOrdersService.getPurchaseOrders).toHaveBeenCalledTimes(1);
+    });
+
+    it('should show a red toaster to notify the user when the service returns an error', () => {
+      effects = TestBed.inject(PurchaseOrdersEffects);
+      const error = 'Network communication error';
+
+      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
+      purchaseOrdersService.getPurchaseOrders.and.returnValue(cold('-#|', {}, error));
+
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
+
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
 
-      const response = cold('-#|', {}, error);
-      purchaseOrdersService.getPurchaseOrders.and.returnValue(response);
       actions$ = hot('-a', { a: PurchaseOrdersActions.loadPurchaseOrders() });
+      expect(effects.loadPurchaseOrders$).toBeObservable(cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersFailure() }));
 
-      const expected = cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersFailure() });
-
-      expect(effects.loadPurchaseOrders$).toBeObservable(expected);
-      expect(purchaseOrdersService.getPurchaseOrders).toHaveBeenCalledTimes(1);
       expect(toastSpy).toHaveBeenCalledTimes(1);
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
