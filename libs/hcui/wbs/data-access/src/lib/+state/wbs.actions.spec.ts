@@ -4,11 +4,11 @@ import * as fromWbs from './wbs.actions';
 
 describe('Wbs Actions', () => {
   it('should return checkforCustomerWbsForest action', () => {
-    expect(fromWbs.checkforCustomerWbsForest({ referenceTreeId: '' }).type).toBe('[Wbs] Check for Customer Wbs Forest');
+    expect(fromWbs.checkForCustomerWbsForest({ referenceTreeIdList: [''] }).type).toBe('[Wbs] Check for Customer Wbs Forest');
   });
 
   it('should return createCustomerWbsForest action', () => {
-    expect(fromWbs.createCustomerWbsForest({ customerId: 'customerId123', referenceTreeId: '' }).type).toBe(
+    expect(fromWbs.createCustomerWbsForest({ customerId: 'customerId123', referenceTreeIdList: [''] }).type).toBe(
       '[Wbs] Create Customer Wbs Forest'
     );
   });
@@ -57,5 +57,33 @@ describe('Wbs Actions', () => {
 
   it('should return createNodeSuccess action', () => {
     expect(fromWbs.createNodeSuccess({ node: null }).type).toBe('[Wbs] Create Node Success');
+  });
+
+  it('should return setCustomerForest action', () => {
+    expect(fromWbs.setCustomerForest({ forestId: '', referenceTreeIdList: [] }).type).toBe('[Wbs] Set Customer Forest');
+  });
+
+  it('should return loadNodesError action', () => {
+    expect(fromWbs.loadNodesError().type).toBe('[Wbs] Load Nodes Error');
+  });
+
+  it('should return createAdditionalTreesForForest action', () => {
+    expect(fromWbs.createAdditionalTreesForForest({ forestId: '', referenceTreeIdList: [''] }).type).toBe('[Wbs] Create Additional Trees For Forest');
+  });
+
+  it('should return createAdditionalTreesForForestSuccess action', () => {
+    expect(fromWbs.createAdditionalTreesForForestSuccess({ customerTrees: [<any>{}] }).type).toBe('[Wbs] Create Additional Trees For Forest Success');
+  });
+
+  it('should return createTree action', () => {
+    expect(fromWbs.createTree({ forestId: '', treeId: '' }).type).toBe('[Wbs] Create Tree');
+  });
+
+  it('should return checkExistingCustomerTrees action', () => {
+    expect(fromWbs.checkExistingCustomerTrees({ forestId: '', referenceTreeIdList: [] }).type).toBe('[Wbs] Check Existing Customer Trees');
+  });
+
+  it('should return setCustomerTrees action', () => {
+    expect(fromWbs.setCustomerTrees({ customerTrees: [<any>{}] }).type).toBe('[Wbs] Set Customer Trees');
   });
 });

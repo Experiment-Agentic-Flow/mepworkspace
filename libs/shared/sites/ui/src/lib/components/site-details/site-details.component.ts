@@ -7,7 +7,7 @@ import { custom } from 'devextreme/ui/dialog';
 import { CanComponentDeactivate } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter, map, takeWhile } from 'rxjs/operators';
-import { CountrySelectComponent } from '../../shared/country-select/country-select.component';
+import {CountrySelectComponent} from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-site-details',

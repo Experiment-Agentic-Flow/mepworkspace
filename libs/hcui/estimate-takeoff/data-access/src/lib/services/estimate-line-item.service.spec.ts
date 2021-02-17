@@ -1,3 +1,4 @@
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
@@ -61,7 +62,7 @@ describe('EstimateLineItemService', () => {
 
   beforeEach(() =>
     TestBed.configureTestingModule({
-      imports: [],
+      imports: [HttpClientTestingModule],
       providers: [
         EstimateLineItemService,
         { provide: EstimateTakeoffConfig, useFactory: () => config },
@@ -550,6 +551,37 @@ describe('EstimateLineItemService', () => {
     }
   });
 
+  it('loadItems should call mapWbsTags() on postProcess', () => {
+    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+    const wbsTags = <any>{
+      key: 'mepwbsbase1234',
+      value: 'Level 1',
+    };
+
+    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
+      const deferred = $.Deferred();
+      const _ = new Promise<any>((resolve, _) =>
+        resolve([{ id: 123, itemName: 'widget', mepwbsbase1234: wbsTags.value }])
+      ).then((value) => deferred.resolve(value));
+
+      return deferred.promise();
+    });
+
+    const filterOptions: FilterOptions = {
+      catalog: 'testCatalog',
+      estimateId: 'testEstimateId',
+    };
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const result = service.loadItems(<any>{}, 'test', filterOptions);
+
+    expect(result).toBeDefined();
+    expect(result.key()).toEqual('id');
+    result.load().done((result) => {
+      expect(result[0].mepWbsTags[wbsTags.key]).toEqual(wbsTags.value);
+    });
+  });
+
   describe('updateCustomItemSubmittedSource', () => {
     it('should update isCustomItemSubmitted$', () => {
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -574,5 +606,42 @@ describe('EstimateLineItemService', () => {
       service.isCustomItemSpinnerVisible$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(expected);
     });
+  });
+
+  it('should save the EstimateLineItem', () => {
+    const estimateLineItem: EstimateLineItem = {
+      id: null,
+      catalog: Catalog.Luckins,
+      catalogNumber: '12345',
+      discountMultiplier: 1,
+      estimateId: '1',
+      itemId: '1',
+      itemDescription: 'Test description',
+      itemType: 'itemType',
+      labor: 0,
+      laborTotal: 0,
+      manufacturer: 'test manufacturer',
+      material: ' ',
+      netPrice: 0,
+      priceTotal: 0,
+      priceLaborUnit: 100,
+      priceLaborUnitDisplayValue: '100',
+      sizeString: 'No Size',
+      sizes: [],
+      unitPrice: 123.89,
+      quantity: 0,
+      wbsMetadata: {},
+    };
+
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service/';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    subject.createEstimateLineItem(estimateLineItem).subscribe();
+
+    const request = httpTestingController.expectOne('http://estimatelineitem.service/');
+    expect(request.request.method).toEqual('POST');
   });
 });

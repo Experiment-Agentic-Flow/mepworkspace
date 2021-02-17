@@ -14,7 +14,8 @@
     stateProperties.push('rx', 'ry', 'x', 'y', 'text');
 
     /**
-     * WorkSpace class
+     * StickyNote class
+     * Creates a rectangle with text
      * @class fabric.StickyNote
      * @extends fabric.Textbox
      */

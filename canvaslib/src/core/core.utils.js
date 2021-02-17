@@ -1,5 +1,39 @@
 var MEPCanvas = (function(self) {
-  // common utility functions
+  /** Common Utility Functions  
+   * self.utils.
+   *            lockObjectsMovement
+   *            unlockObjectsMovement
+   *            toggleObjectsMovement
+   *            setObjectsSelectionBehavior
+   *            setObjectSelectionBehavior
+   *            selectObjectsByGroup
+   *            deselectObjectsByGroup
+   *            selectObjectsByTakeoff
+   *            getDetailScale
+   *            getObjectsWorkspace
+   *            resetActiveTool
+   *            setHoverCursor
+   *            setCursors
+   *            generateGuid
+   *            drawShadow
+   *            convertHexToRGBA
+   *            shadeColor
+   *            setObjectSpecialStyle
+   *            isObjectTakeoffType
+   *            getObjectGroupCounts
+   *            getCMUoM
+   *            getInUoM
+   *            getFtUoM
+   *            getMUoM
+   *            isDisconnectedGroupValid
+   *            canObjectBeDeleted
+   *            destroyObject
+   *            clearCanvasTextObjects
+   *            isCanvasEmpty
+   *            deleteLineConnections
+   *            connectLineByOrdinal
+   *            cloneObjects
+  */
   self.utils = {
     /**
      * Lock object movement
