@@ -5,34 +5,24 @@
 import { browser, by, element } from 'protractor';
 
 export class AppPage {
-  //---------------Delete this after QC libs move---------------
   navigateTo() {
-    return browser.get(browser.baseUrl) as Promise<any>;
+    return browser.driver.get(
+      `${browser.baseUrl}?environment=e2e-testing`
+    ) as Promise<any>;
   }
-
-  getTitleText() {
-    return element(by.css('hcworkspace-root h1')).getText() as Promise<string>;
-  }
-  //-------------------------------------------------------------
-
-  //----------------Uncomment this after QC move-----------------
-  // navigateTo() {
-  //   return browser.driver.get(
-  //     `${browser.baseUrl}?environment=e2e-testing`
-  //   ) as Promise<any>;
-  // }
-
-  // getTitleText() {
-  //   return browser.getTitle();
-  // }
-  //-------------------------------------------------------------
 
   navigateToWrongUrl() {
     return browser.driver.get(`${browser.baseUrl}?wrongURL`) as Promise<any>;
   }
 
   navigateToNoSolutionsUrl() {
-    return browser.driver.get(`${browser.baseUrl}?environment=e2e-testing-no-solutions`) as Promise<any>;
+    return browser.driver.get(
+      `${browser.baseUrl}?environment=e2e-testing-no-solutions`
+    ) as Promise<any>;
+  }
+
+  getTitleText() {
+    return browser.getTitle();
   }
 
   getAvailableConnectionsLabel() {
@@ -94,7 +84,9 @@ export class AppPage {
   }
 
   getConnectionDetailContainer() {
-    return element(by.className('solution-details')).element(by.className('solution-container'));
+    return element(by.className('solution-details')).element(
+      by.className('solution-container')
+    );
   }
 
   getPropertyValuesFromDetailArea(index: any) {
