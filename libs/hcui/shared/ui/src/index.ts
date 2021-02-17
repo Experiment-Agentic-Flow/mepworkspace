@@ -12,7 +12,6 @@ export * from './lib/models/size-type';
 export * from './lib/components/mep-estimate-footer/mep-estimate-footer.component';
 export * from './lib/components/messages/notification-box/notification-box.component';
 export * from './lib/components/mep-grid/templates/common/base-cell-template.component';
-export * from './lib/components/mep-grid/validation-rules/range-rule';
 export * from './lib/components/mep-grid/extensions/extension-methods';
 export * from './lib/components/takeoff-add-item/takeoff-add-item.component';
 export * from './lib/components/slider-panel/slider-panel.component';
