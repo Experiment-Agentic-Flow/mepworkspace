@@ -1,10 +1,9 @@
-import { takeWhile } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map } from 'rxjs/operators';
+import { map, switchMap, takeWhile } from 'rxjs/operators';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
@@ -30,6 +29,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
+  regionIndustryReferenceTreeId$: Observable<string>;
+  customerForest$: Observable<string>;
+  nodesLoaded$: Observable<boolean>;
+
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
@@ -59,10 +62,27 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
+    this.regionIndustryReferenceTreeId$ = combineLatest([
+      this.estimatesFacade.selectedEstimateRegion$,
+      this.estimatesFacade.selectedEstimateIndustry$,
+    ]).pipe(
+      takeWhile(() => this.alive),
+      switchMap(([region, industry]) => {
+        return this.wbsFacade
+          .getWbsReferenceData(region, industry, 'Work Breakdown')
+          .pipe(map((referenceTree) => referenceTree.treeId));
+      })
+    );
+    this.customerForest$ = this.wbsFacade.customerForestId$;
+    this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
   }
 
   prepareWbsNodeCreation(nodeName: string) {
     this.wbsFacade.prepareNodeCreation(nodeName);
+  }
+
+  loadNodes(forestId: string, treeId: string) {
+    this.wbsFacade.loadNodes(forestId, treeId);
   }
 
   ngOnDestroy() {
