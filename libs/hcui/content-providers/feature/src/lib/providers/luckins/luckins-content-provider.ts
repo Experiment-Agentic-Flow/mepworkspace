@@ -6,10 +6,7 @@ import { take, filter, map } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { ContentProvider } from '../../models/content-provider';
-import { ContentItem } from '../../models/content-item.model';
-import { MeasureType } from '../../models/measure-type.enum';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class LuckinsContentProvider implements ContentProvider {
@@ -47,7 +44,7 @@ export class LuckinsContentProvider implements ContentProvider {
             itemId: luckinsFitting.tsiItemCode,
             itemDescription: luckinsFitting.basicDetails.shortDescription,
             size: luckinsFitting.sizesString[0],
-            measureType: luckinsFitting.sizes[0]?.priceUnit === 'M' ? MeasureType.Length : MeasureType.Count,
+            measureType: luckinsFitting.sizes[0]?.priceUnit === 'M' ? ItemMeasureType.Length : ItemMeasureType.Count,
             priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity || 0,
             priceLaborUnitMeasure: luckinsFitting.sizes[0]?.priceUnit,
             manufacturerName: luckinsFitting.manufacturerName,

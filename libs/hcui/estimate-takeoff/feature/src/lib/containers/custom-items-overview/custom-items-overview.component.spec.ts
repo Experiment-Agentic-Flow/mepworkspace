@@ -21,7 +21,7 @@ describe('CustomItemsOverviewComponent', () => {
     get isEUContent$() {
       return of();
     },
-    get companyIndustry$() {
+    get estimateIndustry$() {
       return of();
     },
     get isSwissRegion$() {

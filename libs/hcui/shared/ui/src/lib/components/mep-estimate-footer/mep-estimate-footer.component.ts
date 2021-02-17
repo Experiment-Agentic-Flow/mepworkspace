@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-estimate-footer',
@@ -7,8 +7,17 @@ import { Component, Input } from '@angular/core';
 })
 export class MepEstimateFooterComponent {
 
-  @Input() buttonText: string;
-  @Input() buttonRouterLink: string;
+  @Input() nextButtonText: string;
+  @Input() nextButtonRouterLink: string;
 
+  @Input() actionButtonText: string;
+  @Input() showActionButton = false;
+  @Input() disableActionButton = true;
+  @Output() actionTriggered: EventEmitter<any> = new EventEmitter();  
+  
   constructor() { }
+
+  onActionTriggered() {
+    this.actionTriggered.emit();
+  }
 }

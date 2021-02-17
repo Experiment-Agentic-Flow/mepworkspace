@@ -1,6 +1,9 @@
 var MEPCanvas = (function(self) {
-  // Canvas pan/zoom handler (always active unless in active run)
-  // left click and drag moves canvas view port around mouse wheel zooms in or out
+  /** Canvas pan/zoom handler (always active unless in active run)
+ *  left click and drag moves canvas view port around 
+ *  mouse wheel zooms in or out
+ *  keyboard arrow keys pan 
+*/
 
   self.bindPanMode = function() {
     var mouseDown = false;

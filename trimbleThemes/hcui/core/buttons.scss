@@ -148,7 +148,8 @@ $tb_button_delete_active_background_color: $col_red_pale;
   height: $tb_button_height;
   padding: $tb_button_padding_top $tb_button_padding_right $tb_button_padding_bottom $tb_button_padding_left;
   border-radius: $tb_button_border_radius;
-
+  border-style: $tb_button_border_style;
+  border-width: $tb_button_border_width;
   i {
     height: $tb_button_icon_height;
     line-height: $tb_button_icon_line_hight;
@@ -273,4 +274,21 @@ $tb_button_delete_active_background_color: $col_red_pale;
     $tb_button_danger_disabled_background_color,
     null
   );
+}
+
+.clear-button {
+  font-size: 16px;
+  right: 2%;
+  position: absolute;
+  color: $col_gray_8;
+
+  &:hover {
+    color: $col_gray_dark_3;
+    background-color: $col_gray_1;
+    cursor: pointer;
+  }
+}
+
+.hide-button{
+  display: none;
 }
