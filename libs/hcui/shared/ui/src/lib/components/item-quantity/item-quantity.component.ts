@@ -5,7 +5,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 @Component({
   selector: 'mep-item-quantity',
   templateUrl: './item-quantity.component.html',
-  styleUrls: ['./item-quantity.component.scss']
+  styleUrls: ['./item-quantity.component.scss'],
 })
 export class ItemQuantityComponent implements OnInit, OnChanges {
   quantityForm: FormGroup;
@@ -32,7 +32,7 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
 
   ngOnInit() {
     this.quantityForm = this.formBuilder.group({
-      quantity: [this.quantityNumericRepresentation, [Validators.min(-9999999999.999), Validators.max(9999999999.999)]]
+      quantity: [this.quantityNumericRepresentation, [Validators.min(-9999999999.999), Validators.max(9999999999.999)]],
     });
   }
 
@@ -95,6 +95,11 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
     if (!this.quantity.errors) {
       //TODO: find how to localize this for other regions, using any other locale apart from en-US doesn't seem to work
       this.quantity.setValue(this.decimalPipe.transform(this.quantityNumericRepresentation, '1.1-2'));
+    }
+
+    //when field is reset
+    if (!this.quantity.value) {
+      this.clearQuantityInput();
     }
   }
 

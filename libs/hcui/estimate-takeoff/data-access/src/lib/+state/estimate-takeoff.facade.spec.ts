@@ -105,4 +105,17 @@ describe('EstimateTakeoffFacade', () => {
       EstimateTakeoffActions.fetchLuckinsItemPrice({ item: estimateItem })
     );
   });
+
+  it('createEstimateLineItem() should dispatch a createEstimateLineItem() action to create the EstimateLineItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const estimateItem: EstimateLineItem = <any>{};
+    subject.createEstimateLineItem(estimateItem);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.createEstimateLineItem({ item: estimateItem })
+    );
+  });
 });

@@ -1,10 +1,12 @@
 import { createExtensionMethods, MEPExtensionMethods } from '../extensions/extension-methods';
 import { MEPColumnOptions } from './column-options';
 import { createEditingOptions, DxEditingOptions } from './editing-options';
+import { createGroupingOptions, DxGroupingOptions } from './grouping-options';
 import { createPagingOptions, DxPagingOptions } from './paging-options';
 import { createScrollOptions, DxScrollOptions } from './scroll-options';
-import { createSelectionOptions } from './selection-options';
+import { createSelectionOptions, DxSelectionOptions } from './selection-options';
 import { createStateStoreOptions, DxStateStoreOptions } from './state-store-options';
+import { MepSummaryOptions } from './summary-options';
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
 export interface DxGridOptions {
@@ -21,7 +23,7 @@ export interface DxGridOptions {
   noDataText: string;
   paging: DxPagingOptions;
   remoteOperations: any;
-  selection: {};
+  selection: DxSelectionOptions;
   showBorders: boolean;
   showColumnHeaders: boolean;
   scrolling: DxScrollOptions;
@@ -36,6 +38,9 @@ export interface DxGridOptions {
   onSelectionChanged?: (event) => void;
   onRowRemoved?: (event) => void;
   onRowUpdating?: (event) => void;
+  onExporting?: (event) => void;
+  summary?: MepSummaryOptions;
+  grouping: DxGroupingOptions;
 }
 
 export interface MEPGridOptions extends DxGridOptions {
@@ -50,7 +55,8 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   columnAutoWidth: true,
   columns: [],
   editing: createEditingOptions(),
-  height: "100%",
+  extensionMethods: createExtensionMethods(),
+  height: '100%',
   hoverStateEnabled: true,
   keyExpr: 'id',
   noDataText: undefined,
@@ -64,14 +70,14 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   stateStoring: createStateStoreOptions(),
   visible: true,
   width: undefined,
-  extensionMethods: createExtensionMethods()
-}
+  grouping: createGroupingOptions(),
+};
 
 /**
  * Create default options for the MEP Grid.
  * @praram options: Grid Options. Overlapping options will override their defaults.
  **/
 export const createGridOptions = (options: Partial<MEPGridOptions>): MEPGridOptions => {
-  if (!options.columns?.length) throw new Error("'specified grid options missing property 'columns'")
+  if (!options.columns?.length) throw new Error("'specified grid options missing property 'columns'");
   return { ...defaultMEPGridOptions, ...options };
 };

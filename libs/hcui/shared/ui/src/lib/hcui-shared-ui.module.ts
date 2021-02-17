@@ -27,6 +27,8 @@ import { ColorSelectorComponent } from './components/colorselector/colorselector
 import { A11yModule } from '@angular/cdk/a11y';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -42,7 +44,8 @@ import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-i
     NgbTooltipModule,
     A11yModule,
     UtilsCommonModule,
-    FormsModule
+    FormsModule,
+    SharedUiModule,
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
@@ -61,7 +64,7 @@ import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-i
     TakeoffAddItemComponent,
     SliderPanelComponent,
     ColorSelectorComponent,
-    TakeoffAddCustomItemComponent
+    TakeoffAddCustomItemComponent,
   ],
 
   exports: [
@@ -77,7 +80,7 @@ import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-i
     TakeoffAddItemComponent,
     SliderPanelComponent,
     ColorSelectorComponent,
-    TakeoffAddCustomItemComponent
-  ]
+    TakeoffAddCustomItemComponent,
+  ],
 })
-export class HcuiSharedUiModule { }
+export class HcuiSharedUiModule {}
