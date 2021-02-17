@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { AddressComponent } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-contacts-panel',
   templateUrl: './contacts-panel.component.html',
-  styleUrls: ['./contacts-panel.component.scss']
+  styleUrls: ['./contacts-panel.component.scss'],
 })
 export class ContactsPanelComponent implements OnInit {
   @Input('isPanelOpen') public isPanelOpen = false;
@@ -16,5 +17,4 @@ export class ContactsPanelComponent implements OnInit {
   closePanel() {
     this.closeContactsPanel.emit('close');
   }
-
 }
