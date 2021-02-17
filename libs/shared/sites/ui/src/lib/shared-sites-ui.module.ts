@@ -3,10 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SiteDetailsComponent } from './components/site-details/site-details.component';
 import { TranslocoModule } from '@ngneat/transloco';
-import { CountrySelectComponent } from './shared/country-select/country-select.component';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   imports: [
@@ -14,11 +12,10 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
-    NgSelectModule,
-    NgOptionHighlightModule,
-    UtilsCommonModule
+    UtilsCommonModule,
+    SharedUiModule
   ],
-  declarations: [SiteDetailsComponent, CountrySelectComponent],
-  exports: [SiteDetailsComponent, CountrySelectComponent]
+  declarations: [SiteDetailsComponent],
+  exports: [SiteDetailsComponent]
 })
 export class SharedSitesUiModule {}
