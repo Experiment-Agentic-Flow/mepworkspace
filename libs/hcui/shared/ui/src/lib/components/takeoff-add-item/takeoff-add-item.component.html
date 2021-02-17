@@ -18,7 +18,7 @@
     <ng-container *ngIf="estimateLineItem">
       <div class="row item-details">
         <div class="col-md-6">
-          <div class="item-description-title">{{ t('itemDescription') }}</div>
+          <div class="item-description-title">{{ t(estimateLineItem?.catalog === catalog.Assemblies ? 'assemblyDescription' : 'itemDescription') }}</div>
           <div class="item-description">{{ estimateLineItem.itemDescription }}</div>
         </div>
 
