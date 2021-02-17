@@ -110,17 +110,18 @@ describe('PurchaseOrdersEffects', () => {
       effects = TestBed.inject(PurchaseOrdersEffects);
       const error = 'Network communication error';
 
-
       const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
       purchaseOrdersService.getPurchaseOrders.and.returnValue(cold('-#|', {}, error));
 
       actions$ = hot('-a', { a: PurchaseOrdersActions.loadPurchaseOrders() });
-      expect(effects.loadPurchaseOrders$).toBeObservable(cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersFailure() }));
+      expect(effects.loadPurchaseOrders$).toBeObservable(
+        cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersFailure() })
+      );
 
       expect(purchaseOrdersService.getPurchaseOrders).toHaveBeenCalledTimes(1);
     });
 
-    it('should show a red toaster to notify the user when the service returns an error', () => {
+    it('should show a red toaster to notify the user that load has failed when the service returns an error', () => {
       effects = TestBed.inject(PurchaseOrdersEffects);
       const error = 'Network communication error';
 
@@ -134,14 +135,17 @@ describe('PurchaseOrdersEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       actions$ = hot('-a', { a: PurchaseOrdersActions.loadPurchaseOrders() });
-      expect(effects.loadPurchaseOrders$).toBeObservable(cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersFailure() }));
+      expect(effects.loadPurchaseOrders$).toBeObservable(
+        cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersFailure() })
+      );
 
       expect(toastSpy).toHaveBeenCalledTimes(1);
       expect(translocoSpy).toHaveBeenCalledTimes(1);
-
     });
+  });
 
-    it('should dispatch a save purchase order failure action when service returns an error and should notify the user', () => {
+  describe('savePurchaseOrder$', () => {
+    it('should dispatch a save purchase order success action when service returns observable of purchase order', () => {
       effects = TestBed.inject(PurchaseOrdersEffects);
       const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
       const purchaseOrder: PurchaseOrder = {
@@ -154,23 +158,70 @@ describe('PurchaseOrdersEffects', () => {
         creationDate: new Date('2021-01-25T08:28:18.000Z'),
         internalNotes: 'Notes',
       };
-      const error = 'Network communication error';
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
-      const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = spyOn(translocoService, 'translate');
       const action = PurchaseOrdersActions.savePurchaseOrder({ payload: purchaseOrder });
-      const outcome = PurchaseOrdersActions.savePurchaseOrderFailure();
+      const outcome = PurchaseOrdersActions.savePurchaseOrderSuccess({ payload: purchaseOrder });
       actions$ = hot('-a', { a: action });
-      const response = cold('-#|', {}, error);
+      const response = cold('-a|', { a: purchaseOrder });
       const expected = cold('--b', { b: outcome });
 
       purchaseOrdersService.savePurchaseOrder.and.returnValue(response);
 
       expect(effects.savePurchaseOrder$).toBeObservable(expected);
+      expect(purchaseOrdersService.savePurchaseOrder).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch a save purchase order failure action when service returns an error', () => {
+      effects = TestBed.inject(PurchaseOrdersEffects);
+      const purchaseOrder: PurchaseOrder = {
+        id: '111',
+        poNumber: '1234',
+        status: 'draft',
+        supplier: 'Supplier',
+        description: 'Description of the Purchase Order',
+        dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+        creationDate: new Date('2021-01-25T08:28:18.000Z'),
+        internalNotes: 'Notes',
+      };
+      const error = 'Network communication error';
+
+      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
+      purchaseOrdersService.savePurchaseOrder.and.returnValue(cold('-#|', {}, error));
+
+      actions$ = hot('-a', { a: PurchaseOrdersActions.savePurchaseOrder({ payload: purchaseOrder }) });
+      const expected = cold('--b', { b: PurchaseOrdersActions.savePurchaseOrderFailure() });
+
+      expect(effects.savePurchaseOrder$).toBeObservable(expected);
+      expect(purchaseOrdersService.savePurchaseOrder).toHaveBeenCalledTimes(1);
+    });
+
+    it('should show a red toaster to notify the user that save has failed when the service returns an error', () => {
+      effects = TestBed.inject(PurchaseOrdersEffects);
+      const error = 'Network communication error';
+      const purchaseOrder: PurchaseOrder = {
+        id: '111',
+        poNumber: '1234',
+        status: 'draft',
+        supplier: 'Supplier',
+        description: 'Description of the Purchase Order',
+        dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+        creationDate: new Date('2021-01-25T08:28:18.000Z'),
+        internalNotes: 'Notes',
+      };
+
+      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
+      purchaseOrdersService.savePurchaseOrder.and.returnValue(cold('-#|', {}, error));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      actions$ = hot('-a', { a: PurchaseOrdersActions.savePurchaseOrder({ payload: purchaseOrder }) });
+      expect(effects.savePurchaseOrder$).toBeObservable(cold('--b', { b: PurchaseOrdersActions.savePurchaseOrderFailure() }));
+
       expect(toastSpy).toHaveBeenCalledTimes(1);
       expect(translocoSpy).toHaveBeenCalledTimes(1);
-      expect(purchaseOrdersService.savePurchaseOrder).toHaveBeenCalledTimes(1);
     });
   });
 });
