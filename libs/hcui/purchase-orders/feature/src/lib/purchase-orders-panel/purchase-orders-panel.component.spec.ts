@@ -19,11 +19,16 @@ describe('PurchaseOrdersPanelComponent', () => {
     @Input() panelWidth = 320;
   }
 
+  @Component({ selector: 'hcworkspace-purchase-orders', template: '' })
+  class PurchaseOrdersComponent {}
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PurchaseOrdersPanelComponent, SliderPanelStub],
+      declarations: [PurchaseOrdersPanelComponent,PurchaseOrdersComponent, SliderPanelStub],
       imports: [TranslocoTestingModule, ReactiveFormsModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     }).compileComponents();
   });
 
@@ -35,6 +40,7 @@ describe('PurchaseOrdersPanelComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(component.purchaseOrderForm).not.toBeNull();
   });
 
   it('should emit an event which indicates closing of the purchase orders side panel', () => {
@@ -51,5 +57,44 @@ describe('PurchaseOrdersPanelComponent', () => {
     component.onStatusChanged(status);
 
     expect(component.currentStatus).toEqual(status);
+  });
+
+  describe('onSubmit', () => {
+    it('should emit savePurchaseOrder event when Create button is pressed ', () => {
+      spyOn(component.savePurchaseOrder, 'emit');
+      const status = { type: 'confirmed', name: 'Confirmed' };
+      component.currentStatus = status;
+      fixture.detectChanges();
+
+      component.onSubmit();
+
+      expect(component.savePurchaseOrder.emit).toHaveBeenCalledTimes(1);
+
+    });
+
+
+    it('should close the slider when the form is submitted', () => {
+      const status = { type: 'confirmed', name: 'Confirmed' };
+      component.currentStatus = status;
+      spyOn(component.closePurchaseOrdersPanel, 'emit');
+      fixture.detectChanges();
+
+      component.onSubmit();
+
+      expect(component.closePurchaseOrdersPanel.emit).toHaveBeenCalledWith('close');
+    });
+
+    it('should clear the form onOpenPanel', () => {
+      const statuses = [{ type: 'draft', name: 'Draft' }];
+      component.statuses = statuses;
+      fixture.detectChanges();
+
+      component.onOpenPanel();
+
+      expect(component.currentStatus).toEqual(statuses[0]);
+      expect(component.purchaseOrderForm.get('purchaseOrderNumber').value).toEqual('');
+      expect(component.purchaseOrderForm.get('description').value).toEqual('');
+      expect(component.purchaseOrderForm.get('internalNotes').value).toEqual('');
+    });
   });
 });

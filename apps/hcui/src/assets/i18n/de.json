@@ -1379,8 +1379,6 @@
     "description":"Bezeichnung",
     "dateRequired": "Datum erforderlich",
     "creationDate":"Datum der Erstellung",
-    "draft": "In Bearbeitung",
-    "confirmed": "Bestätigt",
     "purchaseOrdersPanel": {
       "panelTitle": "Bestellung anlegen",
       "cancelButton": "Abbrechen",
@@ -1398,6 +1396,7 @@
         "confirmed": "Bestätigt"
       }
     },
+    "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
     "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden"
   }
 }

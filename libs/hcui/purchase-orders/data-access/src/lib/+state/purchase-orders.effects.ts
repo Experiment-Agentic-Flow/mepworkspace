@@ -9,10 +9,13 @@ import {
   loadPurchaseOrdersFailure,
   loadPurchaseOrdersSuccess,
   PurchaseOrdersActionTypes,
+  savePurchaseOrder,
+  savePurchaseOrderFailure,
+  savePurchaseOrderSuccess,
 } from './purchase-orders.actions';
 import { PurchaseOrdersService } from '../services/purchase-orders.service';
 import { PurchaseOrder } from '../models/purchase-order';
-import { switchMap, map, catchError, withLatestFrom } from 'rxjs/operators';
+import { switchMap, map, catchError, withLatestFrom, exhaustMap, tap } from 'rxjs/operators';
 
 @Injectable()
 export class PurchaseOrdersEffects {
@@ -39,6 +42,21 @@ export class PurchaseOrdersEffects {
               })
             )
       )
+    )
+  );
+
+  savePurchaseOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(savePurchaseOrder),
+      exhaustMap((action) => {
+        return this.purchaseOrdersService.savePurchaseOrder(action.payload).pipe(
+          map((savedPurchaseOrder: PurchaseOrder) => savePurchaseOrderSuccess({ payload: savedPurchaseOrder })),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('purchaseOrders.failedSavePurchaseOrder'));
+            return of(savePurchaseOrderFailure());
+          })
+        );
+      })
     )
   );
 }
