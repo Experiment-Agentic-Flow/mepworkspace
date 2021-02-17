@@ -612,7 +612,8 @@
         "lessThanOrEqual": "Kleiner oder gleich",
         "greaterThanOrEqual": "Grösser oder gleich",
         "between": "Zwischen"
-      }
+      },
+      "workBreakdown": "Gliederung"
     },
     "addItem": {
       "takeoffItem": "Artikel hinzufügen",

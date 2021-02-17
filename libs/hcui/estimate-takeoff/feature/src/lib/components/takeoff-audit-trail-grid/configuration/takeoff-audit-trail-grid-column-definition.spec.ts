@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
+  WorkBreakdownCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
@@ -36,6 +37,20 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell'
+        },
+      },
+      {
+        propertyName: 'workBreakdown',
+        expected: {
+          dataField: 'wbsTags',
+          alignment: 'left',
+          customCellTemplate: {
+            templateName: 'workBreakdownTemplate',
+            component: WorkBreakdownCellTemplateComponent,
+          },
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: true,
+          allowEditing: false,
         },
       },
       {
