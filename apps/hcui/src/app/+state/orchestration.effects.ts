@@ -42,6 +42,7 @@ import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
 import * as OrchestrationActions from './orchestration.actions';
+import * as annotationsActions from '@hcworkspace/shared/annotations/data-access';
 import { DrawingsActionTypes, DrawingsFacade, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -317,10 +318,38 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  loadWbsReferenceData$ = this.actions$.pipe(
+  featureFlagsByGroupSuccess$ = this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
     map((action: FeatureFlagsByGroupSuccess) => {
-      if (action.payload.TruEst_Dev_BaseWBS) {
+      if (action.payload.TruEst_NewGraphicalTakeoff) {
+        return annotationsActions.loadAnnotationsTemplate();
+      } else if (action.payload.TruEst_Dev_BaseWBS) {
+        return WbsActions.loadWbsReferenceData();
+      } else {
+        return OrchestrationActions.navigateToEstimates();
+      }
+    })
+  );
+
+  @Effect()
+  loadAnnotationsTemplateSuccess$ = this.actions$.pipe(
+    ofType(annotationsActions.loadAnnotationsTemplateSuccess),
+    withLatestFrom(this.licenseFacade.featureFlagData$),
+    map(([_, featureFlagData]) => {
+      if (featureFlagData.TruEst_Dev_BaseWBS) {
+        return WbsActions.loadWbsReferenceData();
+      } else {
+        return OrchestrationActions.navigateToEstimates();
+      }
+    })
+  );
+
+  @Effect()
+  loadAnnotationsTemplateError$ = this.actions$.pipe(
+    ofType(annotationsActions.loadAnnotationsTemplateError),
+    withLatestFrom(this.licenseFacade.featureFlagData$),
+    map(([_, featureFlagData]) => {
+      if (featureFlagData.TruEst_Dev_BaseWBS) {
         return WbsActions.loadWbsReferenceData();
       } else {
         return OrchestrationActions.navigateToEstimates();
