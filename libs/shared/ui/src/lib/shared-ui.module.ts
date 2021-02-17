@@ -11,11 +11,34 @@ import { GroupItemSelectorComponent } from './components/selection/grouping/grou
 import { SpinnerDirective } from './components/notifications/spinner.directive';
 import { CountrySelectComponent } from './components/country-select/country-select.component';
 import { TranslocoModule } from '@ngneat/transloco';
+import { ClearButtonDirective } from './components/directives/clear-button.directive';
 
 @NgModule({
-  imports: [CommonModule, FormsModule, DxPopupModule, DxListModule, DxSelectBoxModule, TranslocoModule, NgSelectModule, NgOptionHighlightModule ],
-  exports: [NavigationBreadcrumbsComponent, SelectionGroupingComponent, SpinnerDirective, CountrySelectComponent],
-  declarations: [NavigationBreadcrumbsComponent, SelectionGroupingComponent, GroupItemSelectorComponent, SpinnerDirective, CountrySelectComponent],
-  entryComponents: [NavigationBreadcrumbsComponent, SelectionGroupingComponent]
+  imports: [
+    CommonModule,
+    FormsModule,
+    DxPopupModule,
+    DxListModule,
+    DxSelectBoxModule,
+    TranslocoModule,
+    NgSelectModule,
+    NgOptionHighlightModule,
+  ],
+  exports: [
+    NavigationBreadcrumbsComponent,
+    SelectionGroupingComponent,
+    SpinnerDirective,
+    CountrySelectComponent,
+    ClearButtonDirective,
+  ],
+  declarations: [
+    NavigationBreadcrumbsComponent,
+    SelectionGroupingComponent,
+    GroupItemSelectorComponent,
+    SpinnerDirective,
+    CountrySelectComponent,
+    ClearButtonDirective,
+  ],
+  entryComponents: [NavigationBreadcrumbsComponent, SelectionGroupingComponent],
 })
 export class SharedUiModule {}
