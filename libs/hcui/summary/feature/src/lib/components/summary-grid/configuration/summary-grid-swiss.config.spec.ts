@@ -33,7 +33,10 @@ describe('SummaryGridSwissConfig', () => {
     currencySymbolSubject.next('CHF');
 
     const config = TestBed.inject(SummaryGridSwissConfig);
+    const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+
     expect(config.options.currencySymbol).toEqual('CHF');
+    expect(summaryGridColumnDefinition.currencySymbol).toEqual('CHF');
   });
 
   it('should provide the right columns to summary grid for Swiss Electrical', () => {

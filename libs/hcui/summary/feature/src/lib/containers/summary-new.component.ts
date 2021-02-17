@@ -1,8 +1,8 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { MepEstimateFooterComponent } from '@hcworkspace/hcui/shared/ui';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
+import { SummaryHeaderComponent } from '../components/summary-header/summary-header.component';
 
 @Component({
   selector: 'mep-summary-new',
@@ -11,7 +11,7 @@ import { SummaryGridComponent } from '../components/summary-grid/summary-grid.co
 })
 export class SummaryNewComponent implements OnInit {
   @ViewChild(SummaryGridComponent, { static: true }) summaryGrid: SummaryGridComponent;
-  @ViewChild(MepEstimateFooterComponent, { static: true }) footer: MepEstimateFooterComponent;
+  @ViewChild(SummaryHeaderComponent, { static: true }) header: SummaryHeaderComponent;
   constructor(private summaryFacade: SummaryFacade) { }
 
   ngOnInit() {
@@ -26,11 +26,11 @@ export class SummaryNewComponent implements OnInit {
     }
   }
 
-  onActionTriggered(e) {
+  onDownloadBom(e) {
     this.summaryGrid.downloadBom();
   }
 
   onRecordsCountChanged(e) {
-    this.footer.disableActionButton = (e === null ||  e === 0);
+    this.header.disableDownloadBomButton = (e === null ||  e === 0);
   }
 }

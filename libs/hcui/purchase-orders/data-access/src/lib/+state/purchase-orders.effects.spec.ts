@@ -7,11 +7,16 @@ import * as PurchaseOrdersActions from './purchase-orders.actions';
 import { PurchaseOrdersService } from '../services/purchase-orders.service';
 import { PurchaseOrdersFacade } from './purchase-orders.facade';
 import { PurchaseOrder } from '../models/purchase-order';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('PurchaseOrdersEffects', () => {
   let actions$: Observable<any>;
   let effects: PurchaseOrdersEffects;
+
+  const toastServiceStub = <any>{
+    error(message: string) {}
+  };
 
   const purchaseOrdersFacadeStub = <any>{
     get purchaseOrders$() {
@@ -27,6 +32,7 @@ describe('PurchaseOrdersEffects', () => {
       imports: [TranslocoTestingModule],
       providers: [
         PurchaseOrdersEffects,
+        { provide: ToastService, useFactory: () => toastServiceStub },
         provideMockActions(() => actions$),
         {
           provide: PurchaseOrdersService,
@@ -97,17 +103,36 @@ describe('PurchaseOrdersEffects', () => {
 
     it('should dispach a load purchase order failure action when the service returns an error', () => {
       effects = TestBed.inject(PurchaseOrdersEffects);
-      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
       const error = 'Network communication error';
 
-      const response = cold('-#|', {}, error);
-      purchaseOrdersService.getPurchaseOrders.and.returnValue(response);
+
+      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
+      purchaseOrdersService.getPurchaseOrders.and.returnValue(cold('-#|', {}, error));
+
       actions$ = hot('-a', { a: PurchaseOrdersActions.loadPurchaseOrders() });
+      expect(effects.loadPurchaseOrders$).toBeObservable(cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersFailure() }));
 
-      const expected = cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersFailure() });
-
-      expect(effects.loadPurchaseOrders$).toBeObservable(expected);
       expect(purchaseOrdersService.getPurchaseOrders).toHaveBeenCalledTimes(1);
+    });
+
+    it('should show a red toaster to notify the user when the service returns an error', () => {
+      effects = TestBed.inject(PurchaseOrdersEffects);
+      const error = 'Network communication error';
+
+      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
+      purchaseOrdersService.getPurchaseOrders.and.returnValue(cold('-#|', {}, error));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      actions$ = hot('-a', { a: PurchaseOrdersActions.loadPurchaseOrders() });
+      expect(effects.loadPurchaseOrders$).toBeObservable(cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersFailure() }));
+
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

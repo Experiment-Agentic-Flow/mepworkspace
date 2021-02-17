@@ -1,5 +1,6 @@
 import { browser, by, element } from 'protractor/built';
 import { EventHandler } from '../../common/handlers/event-handler';
+import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
 
 export class HeaderPage {
   constructor() {
@@ -19,7 +20,14 @@ export class HeaderPage {
   UserSettings = element(by.id('settings-cog'));
   ContantactsLink = element(by.id('contactsMenuLink'));
   SitesLink = element(by.id('sitesMenuLink'));
+  settingsCog = element(by.id('settings-cog'));
+  companySettingsMenu = element(by.id('companySettingsMenuLink'));
 
+  async clickCompanySettingsMenu(): Promise<void> {
+    await new BrowserWaitHelper().BrowserWaitForElementToBeClickable(this.settingsCog, 10000);
+    await this.EventHandler.Click(this.settingsCog);
+    await this.EventHandler.Click(this.companySettingsMenu);
+  }
   public async GetEstimateName() {
     await this.EventHandler.GetElementText(this.EstimateName);
   }

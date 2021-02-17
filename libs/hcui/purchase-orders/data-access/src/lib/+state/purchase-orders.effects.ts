@@ -34,7 +34,7 @@ export class PurchaseOrdersEffects {
           : this.purchaseOrdersService.getPurchaseOrders().pipe(
               map((purchaseOrders: PurchaseOrder[]) => loadPurchaseOrdersSuccess({ payload: purchaseOrders })),
               catchError(() => {
-                //this.toastService.error(this.translocoService.translate(''));
+                this.toastService.error(this.translocoService.translate('purchaseOrders.failedLoadPurchaseOrders'));
                 return of(loadPurchaseOrdersFailure());
               })
             )
