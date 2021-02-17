@@ -22,7 +22,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
-  companyIndustry$: Observable<DiscriminatorIndustry>;
+  estimateIndustry$: Observable<DiscriminatorIndustry>;
   currencySymbol$: Observable<string>;
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
@@ -54,7 +54,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.currencySymbol$ = this.stateService.currencySymbol$;
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
     this.isEUContent$ = this.stateService.isEUContent$;
-    this.companyIndustry$ = this.stateService.companyIndustry$;
+    this.estimateIndustry$ = this.stateService.estimateIndustry$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {

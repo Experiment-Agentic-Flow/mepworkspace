@@ -42,8 +42,8 @@ import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
 import * as OrchestrationActions from './orchestration.actions';
-import { DrawingsActionTypes, DrawingsFacade, fromDrawingsActions, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DrawingsActionTypes, DrawingsFacade, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   MepAuthenticateFacade,
   MepCredentialService,
@@ -338,19 +338,15 @@ export class OrchestrationEffects {
       };
       return [
         new SaveCompanyWbsForest(companySettings),
-        WbsActions.loadNodes({ forestId: action.wbsTreeResponse.forestId, treeId: action.wbsTreeResponse.id }),
         OrchestrationActions.navigateToEstimates(),
       ];
     })
   );
 
   @Effect()
-  setCustomerForest$ = this.actions$.pipe(
-    ofType(WbsActions.setCustomerForest),
-    mergeMap((action) => [
-      WbsActions.loadNodes({ forestId: action.forestId, treeId: action.referenceTreeId }),
-      OrchestrationActions.navigateToEstimates(),
-    ])
+  setCustomerTrees$ = this.actions$.pipe(
+    ofType(WbsActions.createAdditionalTreesForForestSuccess, WbsActions.setCustomerTrees),
+    map(() => OrchestrationActions.navigateToEstimates())
   );
 
   loadContacts$ = createEffect(() =>
