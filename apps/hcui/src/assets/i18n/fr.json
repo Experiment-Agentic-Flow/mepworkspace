@@ -1379,8 +1379,6 @@
     "description":"Description",
     "dateRequired": "Date requise",
     "creationDate":"Date de création",
-    "draft": "En traitement",
-    "confirmed": "Confirmé",
     "purchaseOrdersPanel": {
       "panelTitle": "Créer un bon de commande",
       "cancelButton": "Annuler",
@@ -1398,6 +1396,7 @@
         "confirmed": "Confirmé"
       }
     },
+    "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
     "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande"
   }
 }
