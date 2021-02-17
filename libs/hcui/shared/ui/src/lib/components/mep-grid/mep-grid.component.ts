@@ -12,7 +12,7 @@ import {
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPColumnOptions } from './options/column-options';
-import { MEPCellTemplateDirective } from './templates/mep-cell-template.directive';
+import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { MEPGridOptions } from './options/grid-options';
 import * as _ from 'lodash';
 import * as $ from 'jquery';
@@ -26,7 +26,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
 
-  @ContentChildren(MEPCellTemplateDirective) customCellTemplateDirectives: QueryList<MEPCellTemplateDirective>;
+  @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
 
   @Input() gridOptions: MEPGridOptions;
 
