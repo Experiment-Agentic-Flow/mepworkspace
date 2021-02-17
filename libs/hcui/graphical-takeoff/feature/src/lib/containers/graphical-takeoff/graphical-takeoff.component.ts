@@ -570,7 +570,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
 
     //Required for HON-7266
-    //this.stateService.cancelCurrentTakeoff();
+    this.stateService.cancelCurrentTakeoff();
   }
 
   onDrawingSearchChanged(searchText: string) {
