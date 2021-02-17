@@ -427,7 +427,7 @@ describe('SummaryEffects', () => {
   describe('loadSummaryNotifications$', () => {
     it('should dispatch a SummaryNotificationLoaded action when summary notifications was successfully retrieved', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
