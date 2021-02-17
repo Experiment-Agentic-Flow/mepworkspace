@@ -1211,6 +1211,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'cancelCurrentTakeoff');
 
       component.onCancelForm();
+      fixture.detectChanges();
 
       expect(estimateTakeoffFacade.toggleAddTakeoffItemSlider).toHaveBeenCalled();
       expect(estimateTakeoffFacade.resetSelectedEstimateLineItem).toHaveBeenCalled();
