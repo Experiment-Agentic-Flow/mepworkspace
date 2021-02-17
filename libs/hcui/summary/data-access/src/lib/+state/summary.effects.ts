@@ -138,7 +138,7 @@ export class SummaryEffects {
   @Effect()
   loadSummaryNotifications$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummaryNotification, {
     run: (action: LoadSummaryNotification, state: any) => {
-      return this.estimatesFacade.selectedEstimates$.pipe(
+      return this.estimatesFacade.selectedEstimate$.pipe(
         take(1),
         switchMap((estimate) => {
           return this.lineItemSummaryService.getNotifications(estimate.id);
