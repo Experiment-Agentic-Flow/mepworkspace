@@ -68,6 +68,9 @@ describe('SummaryGridComponent', () => {
       scrolling: {
         showScrollbar: undefined,
       },
+      selection: {
+        mode: 'none'
+      },
       sorting: {
         mode: 'none',
       },
@@ -145,6 +148,14 @@ describe('SummaryGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
+    });
+
+    it('should allow sorting on multiple columns', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
     });
 
     it('should allow cell level editing', () => {
