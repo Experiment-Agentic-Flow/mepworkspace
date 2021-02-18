@@ -1,0 +1,18 @@
+<div class="item-type-container" *transloco="let t">
+    <label class="item-type-label" for="itemTypeSelect">
+        {{title}}
+        <span class="dx-field-item-required-mark">&nbsp;*</span>
+    </label>
+    <ng-select
+            id="itemTypeSelect"
+            [disabled]="isDisabled"
+            [clearable]="false"
+            [searchable]="false"
+            [(ngModel)]="selectedItemType"
+            (change)="onItemTypeChange($event)"
+    >
+      <ng-option *ngFor="let type of types" [value]="type.value">
+        {{type.label}}
+      </ng-option>
+    </ng-select>
+  </div>
