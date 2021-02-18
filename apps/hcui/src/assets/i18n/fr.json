@@ -1349,6 +1349,24 @@
       "drawingsSheet": "Dessins",
       "drawing": "Dessin",
       "uploaded": "Téléchargé"
+    },
+    "bom":{
+      "bomSheet": "Liste de matériaux",
+      "itemType": "Type d'article",
+      "catalogNumber": "Référence catalogue",
+      "itemDescription": "Description de l'article",
+      "size": "Dimensions",
+      "manufacturer": "Fabricant",
+      "vendor": "Fournisseur",
+      "quantity": "Quantité",
+      "price": "Prix",
+      "discountMultiplier": "Facteur de réduction",
+      "netPrice": "Prix net",
+      "priceLaborUnit": "Unité Main d'œuvre / Prix",
+      "labor": "Main d'œuvre",
+      "totalPrice": "Prix total",
+      "totalLabor": "Total de la main d'œuvre",
+      "hrs" : "hrs"
     }
   },
   "purchaseOrders": {
@@ -1361,8 +1379,6 @@
     "description":"Description",
     "dateRequired": "Date requise",
     "creationDate":"Date de création",
-    "draft": "En traitement",
-    "confirmed": "Confirmé",
     "purchaseOrdersPanel": {
       "panelTitle": "Créer un bon de commande",
       "cancelButton": "Annuler",
@@ -1380,6 +1396,7 @@
         "confirmed": "Confirmé"
       }
     },
+    "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
     "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande"
   }
 }

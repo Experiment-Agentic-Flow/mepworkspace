@@ -1,16 +1,6 @@
-export interface DxEditingOptions {
-  allowAdding: boolean;
-  allowDeleting: boolean;
-  allowUpdating: boolean;
-  mode: 'batch' | 'cell' | 'row' | ' form' | 'popup';
-  texts: {
-    confirmDeleteMessage: string;
-  };
-  useIcons: boolean;
-  selectTextOnEditStart: boolean
-}
+import { dxDataGridEditing } from 'devextreme/ui/data_grid';
 
-export const defaultEditingOptions: DxEditingOptions = {
+export const defaultEditingOptions: dxDataGridEditing = {
   allowAdding: false,
   allowDeleting: false,
   allowUpdating: true,
@@ -26,6 +16,6 @@ export const defaultEditingOptions: DxEditingOptions = {
  * Create default editing options for the MEP Grid.
  * @praram options: Grid Editing Options. Overlapping options will override their defaults.
  **/
-export const createEditingOptions = (options?: Partial<DxEditingOptions>): DxEditingOptions => {
+export const createEditingOptions = (options?: Partial<dxDataGridEditing>): dxDataGridEditing => {
   return { ...defaultEditingOptions, ...options };
 };
