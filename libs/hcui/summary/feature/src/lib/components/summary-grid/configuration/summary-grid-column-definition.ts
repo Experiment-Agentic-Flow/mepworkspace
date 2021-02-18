@@ -1,161 +1,195 @@
 import { Injectable } from '@angular/core';
 import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
-import { createColumnOptions, createRangeRule } from '@hcworkspace/hcui/shared/ui';
+import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SummaryGridColumnDefinition {
+  currencySymbol: string = '';
   constructor(private translocoService: TranslocoService) {}
 
-  itemType = createColumnOptions({
-    dataField: 'itemType',
-    caption: this.translocoService.translate('summary.grid.itemType'),
-    sortIndex: 0,
-    sortOrder: 'asc'
-  });
+  get itemType(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'itemType',
+      caption: this.translocoService.translate('summary.grid.itemType'),
+      sortIndex: 0,
+      sortOrder: 'asc',
+      allowGrouping: true,
+    });
+  }
 
-  catalogNumber = createColumnOptions({
-    dataField: 'catalogueNumber',
-    caption: this.translocoService.translate('summary.grid.catalogueNumber')
-  });
+  get catalogNumber(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'catalogNumber',
+      caption: this.translocoService.translate('summary.grid.catalogueNumber'),
+    });
+  }
 
-  itemDescription = createColumnOptions({
-    dataField: 'itemDescription',
-    caption: this.translocoService.translate('summary.grid.itemDescription'),
-    width: 300,
-    sortIndex: 1,
-    sortOrder: 'asc'
-  });
+  get itemDescription(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'itemDescription',
+      caption: this.translocoService.translate('summary.grid.itemDescription'),
+      width: 300,
+      sortIndex: 1,
+      sortOrder: 'asc',
+    });
+  }
 
-  size = createColumnOptions({
-    dataField: 'size',
-    caption: this.translocoService.translate('summary.grid.size'),
-  });
+  get sizeString(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'sizeString',
+      caption: this.translocoService.translate('summary.grid.size'),
+    });
+  }
 
-  manufacturer = createColumnOptions({
-    dataField: 'manufacturer',
-    caption: this.translocoService.translate('summary.grid.manufacturer'),
-  });
+  get manufacturer(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'manufacturer',
+      caption: this.translocoService.translate('summary.grid.manufacturer'),
+      allowGrouping: true,
+    });
+  }
 
-  vendor = createColumnOptions({
-    dataField: 'vendor',
-    caption: this.translocoService.translate('summary.grid.vendor'),
-    allowEditing: true,
-  });
+  get vendor(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'vendor',
+      caption: this.translocoService.translate('summary.grid.vendor'),
+      allowEditing: true,
+    });
+  }
 
-  quantity = createColumnOptions({
-    alignment: 'right',
-    dataField: 'quantity',
-    caption: this.translocoService.translate('summary.grid.quantity'),
-    cellTemplate: 'precisionTwoCell',
-  });
+  get quantity(): MEPColumnOptions {
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: 'quantity',
+      caption: this.translocoService.translate('summary.grid.quantity'),
+      cellTemplate: 'precisionTwoCell',
+    });
+  }
 
-  price = createColumnOptions({
-    alignment: 'right',
-    dataField: 'price',
-    caption: this.translocoService.translate('summary.grid.price'),
-    headerCellTemplate: 'currencyHeaderCell',
-    cellTemplate: 'precisionTwoCell',
-  });
+  get unitPrice(): MEPColumnOptions {
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: 'unitPrice',
+      caption: `${this.translocoService.translate('summary.grid.price')} (${this.currencySymbol})`,
+      cellTemplate: 'precisionTwoCell',
+    });
+  }
 
-  discountMultiplier = createColumnOptions({
-    alignment: 'right',
-    dataField: 'discountMultiplier',
-    caption: this.translocoService.translate('summary.grid.discountMultiplier'),
-    customCellTemplate: {
-      templateName: 'summaryDiscountMultiplierTemplate',
-      component: SummaryDiscountMultiplierCellTemplateComponent,
-    },
-    allowEditing: true,
-    editorOptions: { format: '#0.000', step: 0 },
-    validationRules: [
-      createRangeRule({
-        min: 0.0,
-        message: this.translocoService.translate('summary.discountMultiplierGreater'),
-      }),
-    ],
-  });
+  get discountMultiplier(): MEPColumnOptions {
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: 'discountMultiplier',
+      caption: this.translocoService.translate('summary.grid.discountMultiplier'),
+      customCellTemplate: {
+        templateName: 'summaryDiscountMultiplierTemplate',
+        component: SummaryDiscountMultiplierCellTemplateComponent,
+      },
+      allowEditing: true,
+      editorOptions: { format: '#0.000', step: 0 },
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          message: this.translocoService.translate('summary.discountMultiplierGreater'),
+        }),
+      ],
+    });
+  }
 
-  netPrice = createColumnOptions({
-    alignment: 'right',
-    dataField: 'netPrice',
-    caption: this.translocoService.translate('summary.grid.netPrice'),
-    headerCellTemplate: 'currencyHeaderCell',
-    cellTemplate: 'precisionTwoCell',
-    allowEditing: true,
-    editorOptions: { format: '#0.00', step: 0 },
-    validationRules: [
-      createRangeRule({
-        max: 99999.0,
-        min: 0.0,
-        message: this.translocoService.translate('summary.netPrice'),
-      }),
-    ],
-  });
+  get netPrice(): MEPColumnOptions {
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: 'netPrice',
+      caption: `${this.translocoService.translate('summary.grid.netPrice')} (${this.currencySymbol})`,
+      cellTemplate: 'precisionTwoCell',
+      allowEditing: true,
+      editorOptions: { format: '#0.00', step: 0 },
+      validationRules: [
+        createRangeRule({
+          max: 99999.0,
+          min: 0.0,
+          message: this.translocoService.translate('summary.netPrice'),
+        }),
+      ],
+    });
+  }
 
-  labor = createColumnOptions({
-    alignment: 'right',
-    dataField: 'laborHours',
-    caption: `${this.translocoService.translate('summary.grid.labor')} (${this.translocoService.translate(
-      'summary.grid.hrs'
-    )})`,
-    cellTemplate: 'precisionThreeCell',
-    allowEditing: true,
-    editorOptions: { format: '#0.000', step: 0 },
-    validationRules: [
-      createRangeRule({
-        min: 0.0,
-        message: this.translocoService.translate('summary.laborGreater'),
-      }),
-    ],
-  });
+  get labor(): MEPColumnOptions {
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: 'labor',
+      caption: `${this.translocoService.translate('summary.grid.labor')} (${this.translocoService.translate(
+        'summary.grid.hrs'
+      )})`,
+      cellTemplate: 'precisionThreeCell',
+      allowEditing: true,
+      editorOptions: { format: '#0.000', step: 0 },
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          message: this.translocoService.translate('summary.laborGreater'),
+        }),
+      ],
+    });
+  }
 
-  pricePerUnit = createColumnOptions({
-    alignment: 'right',
-    dataField: 'pricePerUnit',
-    caption: this.translocoService.translate('summary.grid.pricePer'),
-    customCellTemplate: {
-      templateName: 'summaryPricePerUnitTemplate',
-      component: SummaryPricePerUnitCellTemplateComponent,
-    },
-  });
+  get priceLaborUnit(): MEPColumnOptions {
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: 'priceLaborUnitDisplayValue',
+      caption: this.translocoService.translate('summary.grid.pricePer'),
+      customCellTemplate: {
+        templateName: 'summaryPricePerUnitTemplate',
+        component: SummaryPricePerUnitCellTemplateComponent,
+      },
+    });
+  }
 
-  totalPrice = createColumnOptions({
-    alignment: 'right',
-    dataField: 'totalPrice',
-    caption: this.translocoService.translate('summary.grid.totalPrice'),
-    headerCellTemplate: 'currencyHeaderCell',
-    cellTemplate: 'precisionTwoCell',
-    summaryDecimalPlaces: 2,
-  });
+  get priceTotal(): MEPColumnOptions {
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: 'priceTotal',
+      caption: `${this.translocoService.translate('summary.grid.totalPrice')} (${this.currencySymbol})`,
+      cellTemplate: 'precisionTwoCell'
+    });
+  }
 
-  totalLabor = createColumnOptions({
-    alignment: 'right',
-    dataField: 'totalLabor',
-    caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate(
-      'summary.grid.hrs'
-    )})`,
-    cellTemplate: 'precisionThreeCell',
-    summaryDecimalPlaces: 3,
-  });
+  get laborTotal(): MEPColumnOptions {
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: 'laborTotal',
+      caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate(
+        'summary.grid.hrs'
+      )})`,
+      cellTemplate: 'precisionThreeCell'
+    });
+  }
 
   // Hidden columns (required for grouping)
-  drawingName = createColumnOptions({
-    dataField: 'drawingName',
-    caption: this.translocoService.translate('newSummary.grouping.drawing'),
-    visible: false,
-  });
-  material = createColumnOptions({
-    dataField: 'material',
-    caption: this.translocoService.translate('newSummary.grouping.material'),
-    visible: false,
-  });
-  system = createColumnOptions({
-    dataField: 'system',
-    caption: this.translocoService.translate('newSummary.grouping.system'),
-    visible: false,
-  });
+  get drawing(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'drawingName',
+      caption: this.translocoService.translate('newSummary.grouping.drawing'),
+      visible: false,
+    });
+  }
+  get material(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'material',
+      caption: this.translocoService.translate('newSummary.grouping.material'),
+      visible: false,
+      allowGrouping: true,
+    });
+  }
+
+  get system(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'system',
+      caption: this.translocoService.translate('newSummary.grouping.system'),
+      visible: false,
+    });
+  }
 }

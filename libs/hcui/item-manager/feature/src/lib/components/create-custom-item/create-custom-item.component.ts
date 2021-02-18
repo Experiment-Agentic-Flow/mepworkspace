@@ -247,7 +247,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     return this.formBuilder.group({
       description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
       catalogNumber: viewModel.catalogNumber,
-      price: [viewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
+      price: [viewModel.price, [Validators.min(0.00), Validators.max(999999.00)]],
       pricePer: viewModel.pricePer,
       labor: [viewModel.labor, [Validators.min(0.00)]],
       sizeOne: viewModel.sizeOne,

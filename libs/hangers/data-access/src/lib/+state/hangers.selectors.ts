@@ -52,4 +52,25 @@ export const getHangersOptions = createSelector(
 export const getHangersOptionsLoaded = createSelector(
   getHangersState,
   (state: HangersState) => state.hangersOptionsLoaded
-);
+  );
+
+  export const getDistributionPreferences = createSelector(
+    getHangersState,
+    (state: HangersState) => state.distributionPreferences
+  );
+  
+  export const getTablePreferences = createSelector(
+    getHangersState,
+    (state: HangersState) => state.table
+  );
+  
+  export const getTables = createSelector(
+    getHangersState,
+    (state: HangersState) => state.tables
+  );
+  
+  
+  export const getValidSelection = createSelector(
+    getHangersState,
+    (state: HangersState) => state.validSelection
+  );

@@ -9,7 +9,7 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      {{ formatPricePerUnit(cell.data.pricePerUnit) }}
+      {{ formatPricePerUnit(cell.data[cell.column.dataField]) }}
     </div>
   `,
 })

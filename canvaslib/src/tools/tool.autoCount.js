@@ -1,6 +1,13 @@
 var MEPCanvas = (function (self) {
+ /** Autocount coordinate capture Tool
+ *  To be DEPRECATED (see mode.patternSearch.js for new coordinate capture method)
+ *  tool that captures the coordinates of a section of the canvas for use with the ecognition pattern search api.
+ * 
+ * 
+ *  canvas.manager.js init calls bindToolAutoCount
+ *  set self.tool.name = 'autocount' to activate
+ */
 
-    // tool to capture the coordinates of a section of the canvas for use with the ecognition pattern search api.
     self.bindToolAutoCount = function() {
         var mouseState, rectangle, mouseStartCoord;
         var isAutoCount = function() {

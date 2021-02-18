@@ -1,6 +1,19 @@
 <div class="summary-container">
-  <mep-summary-toolbar [groupingIds]="groupByColumns" (groupingIdsChanged)="onGroupingIdsChanged($event)"></mep-summary-toolbar>
-  <mep-summary-grid [groupByColumns]="groupByColumns"></mep-summary-grid>
-  <mep-estimate-footer [buttonText]="'summary.footer.nextCloseout' | transloco" [buttonRouterLink]="['../closeout']">
-  </mep-estimate-footer>
+  <mep-summary-header 
+    [downloadBomButtonText]="'summary.footer.downloadBom' | transloco"  
+    [showDownloadBomButton]="true"  
+    (downloadBomTriggered)="onDownloadBom($event)">
+  </mep-summary-header>
+  
+  <mep-summary-toolbar></mep-summary-toolbar>
+  
+  <mep-summary-grid 
+    (emptyValueChange)="onEmptyValueChange($event)" 
+    (recordsCountChanged)="onRecordsCountChanged($event)">
+  </mep-summary-grid>
+  
+  <mep-estimate-footer 
+    [nextButtonText]="'summary.footer.nextCloseout' | transloco" 
+    [nextButtonRouterLink]="['../closeout']">
+  </mep-estimate-footer>  
 </div>

@@ -9,7 +9,6 @@ import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-se
 import { QuickTakeoffComponent } from './components/quick-takeoff/quick-takeoff.component';
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
-import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
 import { DxButtonModule, DxDataGridModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -110,12 +109,12 @@ export const estimateTakeoffRoutes: Route[] = [
     QuickTakeoffComponent,
     TakeoffSearchComponent,
     TakeoffAuditTrailComponent,
-    TakeoffAddCustomItemComponent,
     CustomItemGridComponent,
     CustomItemsOverviewComponent,
     TakeoffAuditTrailGridComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
+  exports: [TakeoffAuditTrailGridComponent]
 })
 export class HcuiEstimateTakeoffFeatureModule {
   static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders<HcuiEstimateTakeoffFeatureModule> {

@@ -29,17 +29,18 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
     });
   });
 
-  it('should provide currency to TakeoffAuditTrail grid for NA Electrical', () => {
+  it('should provide currency to TakeoffAuditTrail grid for Swiss', () => {
     currencySymbolSubject.next('CHF');
 
     const config = TestBed.inject(TakeoffAuditTrailGridSwissConfig);
     expect(config.options.currencySymbol).toEqual('CHF');
   });
 
-  it('should provide the right columns to TakeoffAuditTrail grid for NA Electrical', () => {
+  it('should provide the right columns to TakeoffAuditTrail grid for Swiss', () => {
     const dataFields = [
       'catalogNumber',
       'itemDescription',
+      'wbsTags',
       'quantity',
       'unitPrice',
       'discountMultiplier',
