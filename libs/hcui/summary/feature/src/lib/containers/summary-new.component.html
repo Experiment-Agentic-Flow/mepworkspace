@@ -1,19 +1,22 @@
 <div class="summary-container">
-  <mep-summary-header 
-    [downloadBomButtonText]="'summary.footer.downloadBom' | transloco"  
-    [showDownloadBomButton]="true"  
-    (downloadBomTriggered)="onDownloadBom($event)">
+  <mep-summary-header [downloadBomButtonText]="'summary.footer.downloadBom' | transloco" [showDownloadBomButton]="!showSendQuote"
+    (downloadBomTriggered)="onDownloadBom($event)"
+    [sendQuoteButtonText]="'newSummary.sendQuote.sendForQuote' | transloco" [showSendQuoteButton]="(selectionCount > 0 && !showSendQuote) " [disableSendQuoteButton]="false"
+    (sendQuoteTriggered)="onSendQuote($event)">
   </mep-summary-header>
-  
+
   <mep-summary-toolbar></mep-summary-toolbar>
-  
-  <mep-summary-grid 
-    (emptyValueChange)="onEmptyValueChange($event)" 
+
+  <mep-summary-grid (emptyValueChange)="onEmptyValueChange($event)" (selectedItems)="onSelectionChanges($event)"
     (recordsCountChanged)="onRecordsCountChanged($event)">
   </mep-summary-grid>
-  
-  <mep-estimate-footer 
-    [nextButtonText]="'summary.footer.nextCloseout' | transloco" 
+
+  <mep-estimate-footer [nextButtonText]="'summary.footer.nextCloseout' | transloco"
     [nextButtonRouterLink]="['../closeout']">
-  </mep-estimate-footer>  
+  </mep-estimate-footer>
+
+  <mep-send-quote #sendQuote [showSendQuotePanel]="showSendQuote" [sendQuoteModel]="sendQuoteModel"
+    [numSelected]="selectionCount" (closeSendQuotePanel)="closeSendQuotePanel()"
+    (sendQuotePanel)="onSendQuotePanel($event)">
+  </mep-send-quote>
 </div>

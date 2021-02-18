@@ -6,6 +6,8 @@ import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryHeaderComponent } from '../components/summary-header/summary-header.component';
 import { SummaryToolbarComponent } from '../components/summary-toolbar/summary-toolbar.component';
@@ -15,6 +17,9 @@ describe('SummaryNewComponent', () => {
   beforeEach(waitForAsync(() => {
     const summaryFacade = {
       loadSummaryNotifications() {}
+    };
+    const stateServiceStub = <any>{
+      sessionToken$: of({ name: "test", email: "test@test.test" })      
     };
     TestBed.configureTestingModule({
       declarations: [
@@ -27,7 +32,9 @@ describe('SummaryNewComponent', () => {
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: SummaryFacade, useFactory: () => summaryFacade }
+        { provide: SummaryFacade, useFactory: () => summaryFacade },
+        { provide: StateService, useFactory: () => stateServiceStub },
+
       ]
     }).compileComponents();
   }));
