@@ -67,10 +67,12 @@ export class EstimateLineItemService {
       store: store,
       filter: this.buildFilter(filterOptions),
       reshapeOnPush: true,
+      postProcess: (data) => this.mapWbsTags(data),
     });
 
     return datasource;
   }
+
   updateCustomItemSubmittedSource(shouldClearForm: boolean) {
     this.customItemSubmittedSource.next(shouldClearForm);
   }
@@ -140,6 +142,21 @@ export class EstimateLineItemService {
         return item;
       })
     );
+  }
+
+  //  Method added in order to get the value of datasource dynamic property and store it in another property, `mepWbsTags`.
+  // `mepWbsTags` is used to diplay the data in the template as a keyvalue pair.
+  private mapWbsTags(data: any) {
+    data.map((item: any) => {
+      const mepWbsTags: any = {};
+      Object.keys(item).map((key) => {
+        if (key.startsWith('mepwbsbase')) {
+          mepWbsTags[key] = item[key];
+        }
+      });
+      item.mepWbsTags = mepWbsTags;
+    });
+    return data;
   }
 
   private createBuildingDataItem(itemId: string, estimateId: string) {

@@ -551,6 +551,37 @@ describe('EstimateLineItemService', () => {
     }
   });
 
+  it('loadItems should call mapWbsTags() on postProcess', () => {
+    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+    const wbsTags = <any>{
+      key: 'mepwbsbase1234',
+      value: 'Level 1',
+    };
+
+    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
+      const deferred = $.Deferred();
+      const _ = new Promise<any>((resolve, _) =>
+        resolve([{ id: 123, itemName: 'widget', mepwbsbase1234: wbsTags.value }])
+      ).then((value) => deferred.resolve(value));
+
+      return deferred.promise();
+    });
+
+    const filterOptions: FilterOptions = {
+      catalog: 'testCatalog',
+      estimateId: 'testEstimateId',
+    };
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const result = service.loadItems(<any>{}, 'test', filterOptions);
+
+    expect(result).toBeDefined();
+    expect(result.key()).toEqual('id');
+    result.load().done((result) => {
+      expect(result[0].mepWbsTags[wbsTags.key]).toEqual(wbsTags.value);
+    });
+  });
+
   describe('updateCustomItemSubmittedSource', () => {
     it('should update isCustomItemSubmitted$', () => {
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);

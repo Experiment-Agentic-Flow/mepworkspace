@@ -5,6 +5,7 @@ import { BusyDirective } from './directives/busy.directive';
 import { ToastService } from './services/toast/toast.service';
 
 import { CookieService } from 'ngx-cookie-service';
+import { SummaryCalculationsService } from './services/calculations/summary-calculations.service';
 
 @NgModule({
   imports: [CommonModule],
@@ -13,6 +14,7 @@ import { CookieService } from 'ngx-cookie-service';
   providers:[
     ToastService,
     CookieService,
+    SummaryCalculationsService
     ]
 })
 export class UtilsCommonModule {}

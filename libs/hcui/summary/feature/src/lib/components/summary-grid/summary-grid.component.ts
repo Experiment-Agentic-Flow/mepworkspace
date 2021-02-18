@@ -3,16 +3,18 @@ import { Router } from '@angular/router';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
 import { takeWhile, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
 import { combineLatest } from 'rxjs';
 import CustomStore from 'devextreme/data/custom_store';
-import DataSource from 'devextreme/data/data_source';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { GroupPickerService } from '../../services/grouping.service';
 import { formatDate } from '@angular/common';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -33,24 +35,58 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private gridConfigFactory: SummaryGridConfigFactory,
     private translocoService: TranslocoService,
     private router: Router,
+    private summaryGridColumnDefinition: SummaryGridColumnDefinition,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
-    private groupingService: GroupPickerService
+    private groupingService: GroupPickerService,
+    private translocoLocaleService: TranslocoLocaleService
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
+      this.gridOptions.remoteOperations = true;
+      this.gridOptions.onRowUpdating = this.rowUpdating;
+      this.gridOptions.onExporting = (event) => this.onGridExporting(event);
       this.gridOptions.editing.mode = 'cell';
       this.gridOptions.scrolling.showScrollbar = 'onHover';
       this.gridOptions.sorting.mode = 'multiple';
-      this.gridOptions.remoteOperations = true;
-
+      this.gridOptions.selection.mode = 'multiple';
       this.gridOptions.onContentReady = (event) => {
         this.addNoDataText(event);
         this.recordsCountChanged.emit(event.component.totalCount());
       };
-      this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);     
-
-      this.gridOptions.onRowUpdating = this.rowUpdating;
-      this.gridOptions.onExporting = (event) => this.onGridExporting(event);
+      this.gridOptions.onEditorPreparing = this.onEditorPreparing;
+      this.gridOptions.summary = {
+        totalsLabelText: this.translocoService.translate('newSummary.grid.totals'),
+        groupItems: [
+          {
+            column: this.summaryGridColumnDefinition.priceTotal.dataField,
+            summaryType: 'sum',
+            showInGroupFooter: false,
+            alignByColumn: true,
+            showInColumn: this.summaryGridColumnDefinition.priceTotal.dataField,
+            customizeText: (e) => this.localizeNumber(e.value, 2, 2),
+          },
+          {
+            column: this.summaryGridColumnDefinition.laborTotal.dataField,
+            summaryType: 'sum',
+            showInGroupFooter: false,
+            alignByColumn: true,
+            showInColumn: this.summaryGridColumnDefinition.laborTotal.dataField,
+            customizeText: (e) => this.localizeNumber(e.value, 3, 3),
+          },
+        ],
+        totalItems: [
+          {
+            column: this.summaryGridColumnDefinition.priceTotal.dataField,
+            summaryType: 'sum',
+            customizeText: (e) => `${this.gridOptions.currencySymbol}${this.localizeNumber(e.value, 2, 2)}`,
+          },
+          {
+            column: this.summaryGridColumnDefinition.laborTotal.dataField,
+            summaryType: 'sum',
+            customizeText: (e) => `${this.localizeNumber(e.value, 3, 3)}`,
+          },
+        ],
+      };
 
       this.groupingService.addGroups(
         this.gridOptions.columns
@@ -81,6 +117,38 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       });
   }
 
+  rowUpdating = (event) => {
+    const updatePropertyName = Object.keys(event.newData)[0];
+    const newValue = event.newData[updatePropertyName];
+    const previousValue = event.oldData[updatePropertyName];
+
+    if (!newValue || !previousValue) {
+      this.emptyValueChange.emit(<keyof EstimateLineItem>updatePropertyName);
+    }
+  };
+
+  downloadBom() {
+    this.mepGrid.dxGrid.instance.exportToExcel(this.mepGrid.dxGrid.instance.getSelectedRowsData().length > 0);
+  }
+
+  onGridExporting(e) {
+    e.fileName = `${this.translocoService.translate('summary.grid.pricedItems')} ${formatDate(
+      new Date(),
+      'yyyy-MM-dd-HH-mm',
+      'en'
+    )}`;
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
+  }
+
+  private onEditorPreparing(e) {
+    if (e.dataField === 'discountMultiplier' && e.row.data.unitPrice === 0) {
+      e.component.cancelEditData();
+    }
+  }
+
   private addNoDataText(event: any) {
     const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
 
@@ -106,31 +174,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     }
   }
 
-  onEditorPreparing(e) {
-    if (e.dataField === 'discountMultiplier' && e.row.data.price === 0) {
-      e.component.cancelEditData();
-    }
-  }
-
-  rowUpdating = (event) => {
-    const updatePropertyName = Object.keys(event.newData)[0];
-    const newValue = event.newData[updatePropertyName];
-    const previousValue = event.oldData[updatePropertyName];
-
-    if (!newValue || !previousValue) {
-      this.emptyValueChange.emit(<keyof EstimateLineItem>updatePropertyName);
-    }
-  };
-
-  downloadBom() {
-    this.mepGrid.dxGrid.instance.exportToExcel(this.mepGrid.dxGrid.instance.getSelectedRowsData().length > 0);
-  }
-
-  onGridExporting(e) {
-    e.fileName = `${this.translocoService.translate('summary.grid.pricedItems')} ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
-  }
-
-  ngOnDestroy() {
-    this.isAlive = false;
-  }
+  private localizeNumber = (value: any, minimumFractionDigits: number, maximumFractionDigits) =>
+    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+  });
 }

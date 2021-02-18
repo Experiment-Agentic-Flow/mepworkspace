@@ -11,7 +11,7 @@ import { ContentHostDirective } from './components/mep-grid/templates/content-ho
 import { MEPGridComponent } from './components/mep-grid/mep-grid.component';
 import { CommonCellTemplatesComponent } from './components/mep-grid/templates/common/common-cell-templates.component';
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
-import { MEPCellTemplateDirective } from './components/mep-grid/templates/mep-cell-template.directive';
+import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
 import { DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
 import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
@@ -27,6 +27,8 @@ import { ColorSelectorComponent } from './components/colorselector/colorselector
 import { A11yModule } from '@angular/cdk/a11y';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -42,13 +44,14 @@ import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-i
     NgbTooltipModule,
     A11yModule,
     UtilsCommonModule,
-    FormsModule
+    FormsModule,
+    SharedUiModule,
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
     MEPGridComponent,
     MEPGridOptionsDirective,
-    MEPCellTemplateDirective,
+    MEPTemplateDirective,
     CommonHeaderCellTemplatesComponent,
     CommonCellTemplatesComponent,
     ContentHostDirective,
@@ -61,12 +64,12 @@ import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-i
     TakeoffAddItemComponent,
     SliderPanelComponent,
     ColorSelectorComponent,
-    TakeoffAddCustomItemComponent
+    TakeoffAddCustomItemComponent,
   ],
 
   exports: [
     MEPGridComponent,
-    MEPCellTemplateDirective,
+    MEPTemplateDirective,
     ItemQuantityComponent,
     PricingLaborComponent,
     ItemCatalogDescriptionComponent,
@@ -77,7 +80,7 @@ import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-i
     TakeoffAddItemComponent,
     SliderPanelComponent,
     ColorSelectorComponent,
-    TakeoffAddCustomItemComponent
-  ]
+    TakeoffAddCustomItemComponent,
+  ],
 })
-export class HcuiSharedUiModule { }
+export class HcuiSharedUiModule {}

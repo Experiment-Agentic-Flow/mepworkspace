@@ -1,8 +1,8 @@
-import { Component, Input } from '@angular/core';
+import { Component, Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { BehaviorSubject, of } from 'rxjs';
 import { PurchaseOrdersComponent } from './purchase-orders.component';
 import { DxDataGridModule } from 'devextreme-angular';
 
@@ -15,27 +15,38 @@ describe('PurchaseOrdersComponent', () => {
   class PurchaseOrdersPanelStub {
     @Input() isPanelOpen = false;
   }
+  @Directive({ selector: '[mepSpinner]' })
+  class BusyStubDirective {
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
+    @Input() mepSpinnerPosition;
+  }
   const purchaseOrders: PurchaseOrder[] = [
     {
       id: '111',
       poNumber: '1234',
-      status: 'Draft',
+      status: 'draft',
       supplier: 'Supplier',
       description: 'Description of the Purchase Order',
       dateRequired: new Date('2021-01-25T06:28:18.000Z'),
       creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
     },
   ];
   purchaseOrdersFacadeStub = <any>{
     get purchaseOrders$() {
       return of(purchaseOrders);
     },
+    get busySpinnerStatus$() {
+      return of();
+    },
+    savePurchaseOrder(purchaseOrder) {},
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PurchaseOrdersComponent, PurchaseOrdersPanelStub],
-      imports: [DxDataGridModule, TranslocoTestingModule],
+      declarations: [PurchaseOrdersComponent, PurchaseOrdersPanelStub, BusyStubDirective],
+      imports: [TranslocoTestingModule, DxDataGridModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: PurchaseOrdersFacade, useValue: purchaseOrdersFacadeStub },
@@ -53,6 +64,18 @@ describe('PurchaseOrdersComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should translate the status of the purchase order', () => {
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+    const spyTranslocoService = spyOn(translocoService, 'translateObject');
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.translateStatus('draft');
+
+    expect(spyTranslocoService).toHaveBeenCalledTimes(1);
+  });
+
   it('should open the purchase orders side panel', () => {
     component.isPurchaseOrdersPanelOpen = false;
     component.openPurchaseOrdersPanel();
@@ -65,7 +88,9 @@ describe('PurchaseOrdersComponent', () => {
     expect(component.isPurchaseOrdersPanelOpen).toBeFalsy();
   });
 
-  it('should load all purchase orders', waitForAsync(() => {
+  it(
+    'should load all purchase orders',
+    waitForAsync(() => {
       fixture.whenStable().then(() => {
         let emits: PurchaseOrder[];
         component.purchaseOrders$.subscribe((data) => {
@@ -73,7 +98,8 @@ describe('PurchaseOrdersComponent', () => {
         });
         expect(emits).toEqual(purchaseOrders);
       });
-    }));
+    })
+  );
 
   it('should format date', () => {
     const expectedDate = '09/24/2020';
@@ -82,6 +108,22 @@ describe('PurchaseOrdersComponent', () => {
     const result = component.dateFormatter.formatter(date);
 
     expect(component.localizationLanguage).toEqual('en');
+    expect(result).toEqual(expectedDate);
+  });
+
+  it('should change format date according to the browser language', () => {
+    const expectedDate = '24.09.2020';
+    const date = new Date(2020, 8, 24);
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+    const spyTranslocoService = spyOn(translocoService, 'getActiveLang').and.returnValue('de-CH');
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const result = component.dateFormatter.formatter(date);
+
+    expect(component.localizationLanguage).toEqual('de-CH');
+    expect(spyTranslocoService).toHaveBeenCalled();
     expect(result).toEqual(expectedDate);
   });
 
@@ -105,5 +147,34 @@ describe('PurchaseOrdersComponent', () => {
     const result = component.dateFormatter.parser(date);
 
     expect(result).toEqual('');
+  });
+
+  it('should show busy spinner if the current status for the busy spinner is true', () => {
+    const isBusySubject = new BehaviorSubject<boolean>(true);
+    spyOnProperty(purchaseOrdersFacadeStub, 'busySpinnerStatus$').and.returnValue(isBusySubject.asObservable());
+
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isBusy$).toBeTruthy();
+  });
+
+  it('should save the purchase order onSavePurchaseOrder', () => {
+    const purchaseOrder: PurchaseOrder = {
+      id: '111',
+      poNumber: '1234',
+      status: 'draft',
+      supplier: 'Supplier 1',
+      description: 'Description of the Purchase Order 1',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+    };
+    const spy = spyOn(purchaseOrdersFacadeStub, 'savePurchaseOrder');
+
+    component.onSavePurchaseOrder(purchaseOrder);
+
+    expect(spy).toHaveBeenCalledWith(purchaseOrder);
   });
 });

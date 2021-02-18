@@ -19,6 +19,8 @@ import { BehaviorSubject } from 'rxjs';
   styleUrls: ['./distribution.component.scss']
 })
 export class DistributionComponent implements OnInit {
+  readonly MaxTableSize: number = 1000;
+  readonly MinTableSize: number = 1;
   preferences: DistributionPreferences;
   table: Table;
   tables: Table[];
@@ -73,8 +75,8 @@ export class DistributionComponent implements OnInit {
   }
 
   getTable() {
-    this.store.pipe(select(getTablePreferences)).subscribe(value => {
-      this.table = value;
+    this.store.pipe(select(getTablePreferences)).subscribe((value) => {
+      this.table = JSON.parse(JSON.stringify(value));
     });
   }
 
@@ -92,19 +94,15 @@ export class DistributionComponent implements OnInit {
   }
 
   updateTable(tableId: string, table: Table): void {
-    this.distributionTableWSService.updateTable(tableId, table).subscribe(
-      response => {
-        this.updatedTable = response;
-      }
-    );
+    this.distributionTableWSService.updateTable(tableId, table).subscribe((response) => {
+      this.updatedTable = response;
+    });
   }
 
   updateDistributionPreferences(userId: string, updatedPreference: DistributionPreferences): void {
-    this.distributionTableWSService.updateDistributionPreferences(userId, updatedPreference).subscribe(
-      response => {
-        this.updatedPreference = response;
-      }
-    );
+    this.distributionTableWSService.updateDistributionPreferences(userId, updatedPreference).subscribe((response) => {
+      this.updatedPreference = response;
+    });
   }
 
   deleteTable(tableId: string) {
@@ -112,6 +110,38 @@ export class DistributionComponent implements OnInit {
   }
 
   onPresetChange(event) {
-    this.table = this.tables.find(tb => tb.id == event.value);
+    this.table = this.tables.find((tb) => tb.id === event.value);
+    this.table = JSON.parse(JSON.stringify(this.table));
+  }
+
+  menuItems(event) {
+    console.log(event);
+    if (event.row === undefined) return;
+    if (event.row.rowType === 'data') {
+      event.items = [
+        {
+          text: 'Edit',
+          onItemClick: function () {
+            event.component.editRow(event.row.rowIndex);
+          }
+        }
+      ];
+      if (this.table.distributionDimensionsList.length < this.MaxTableSize - 1) {
+        event.items.push({
+          text: 'Insert',
+          onItemClick: function () {
+            event.component.addRow();
+          }
+        });
+      }
+      if (this.table.distributionDimensionsList.length > this.MinTableSize) {
+        event.items.push({
+          text: 'Delete',
+          onItemClick: function () {
+            event.component.deleteRow(event.row.rowIndex);
+          }
+        });
+      }
+    }
   }
 }

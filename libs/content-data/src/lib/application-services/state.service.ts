@@ -4,5 +4,5 @@ export abstract class StateService {
   abstract isUkLicense$: Observable<boolean>;
   abstract isEUContent$: Observable<boolean>;
   abstract isCHLicense$: Observable<boolean>;
-  abstract selectedEstimates$: Observable<any>;
+  abstract selectedEstimate$: Observable<any>;
 }

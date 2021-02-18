@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
+  WorkBreakdownCellTemplateComponent
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
@@ -23,6 +24,16 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
     width: 300,
     cssClass: 'read-only-cell',
+  });
+
+  workBreakdown = createColumnOptions({
+    dataField: 'wbsTags',
+    caption: this.translocoService.translate('estimateTakeoff.grid.workBreakdown'),
+    customCellTemplate: {
+      templateName: 'workBreakdownTemplate',
+      component: WorkBreakdownCellTemplateComponent
+    },
+    allowEditing: false
   });
 
   size = createColumnOptions({
@@ -106,7 +117,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.totalPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    summaryDecimalPlaces: 2,
     cssClass: 'read-only-cell',
   });
 
@@ -117,7 +127,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
       'estimateTakeoff.grid.hrs'
     )})`,
     cellTemplate: 'precisionThreeCell',
-    summaryDecimalPlaces: 3,
     cssClass: 'read-only-cell',
   });
 }

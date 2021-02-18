@@ -155,7 +155,7 @@ describe('DetachedTicksheetComponent', () => {
 
     const estimatesFacadeStub = <any>{
       selectedEstimateId$: of(),
-      selectedEstimates$: of(['123']),
+      selectedEstimate$: of(['123']),
       selectedPhysicalDrawing$: of(),
       currency$: of(null)
     };

@@ -33,7 +33,10 @@ describe('SummaryGridNaMechanicalConfig', () => {
     currencySymbolSubject.next('$m');
 
     const config = TestBed.inject(SummaryGridNaMechanicalConfig);
+    const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+
     expect(config.options.currencySymbol).toEqual('$m');
+    expect(summaryGridColumnDefinition.currencySymbol).toEqual('$m');
   });
 
   it('should provide the right columns to summary grid for NA Electrical', () => {

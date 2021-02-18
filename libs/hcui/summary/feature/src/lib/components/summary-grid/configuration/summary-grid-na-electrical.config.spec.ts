@@ -33,7 +33,10 @@ describe('SummaryGridNaElectricalConfig', () => {
     currencySymbolSubject.next('$e');
 
     const config = TestBed.inject(SummaryGridNaElectricalConfig);
+    const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+
     expect(config.options.currencySymbol).toEqual('$e');
+    expect(summaryGridColumnDefinition.currencySymbol).toEqual('$e');
   });
 
   it('should provide the right columns to summary grid for NA Electrical', () => {
@@ -56,7 +59,6 @@ describe('SummaryGridNaElectricalConfig', () => {
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
-      console.log(config.options.columns[index].dataField + "," + dataField);
       expect(config.options.columns[index].dataField).toEqual(dataField);
     });
   });
