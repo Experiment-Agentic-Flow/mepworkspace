@@ -5,7 +5,7 @@
   font-weight: $font-weight-regular;
 }
 
-.theme-input {
+form .theme-input {
   border: 1px solid $col_gray_1;
   outline: none;
   width: 100%;
@@ -46,7 +46,7 @@
   }
 }
 
-.theme-input-label {
+form label.theme-input-label {
   color: $col_gray_8;
   font-size: $font-size-10;
   font-weight: 600;
@@ -58,9 +58,9 @@
   margin-left: 4px;
 }
 
-input .theme-input {
-  @include shortened();
-}
+// input.theme-input {
+//   @include shortened();
+// }
 
 form.submitted .theme-input.ng-invalid {
   border-bottom: 2px solid $col_red;
