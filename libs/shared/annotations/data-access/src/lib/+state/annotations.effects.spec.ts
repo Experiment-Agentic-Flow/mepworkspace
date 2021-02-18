@@ -1,3 +1,4 @@
+import {ToolsService} from '@hcworkspace/canvas';
 import { hot } from '@nrwl/angular/testing';
 import {  TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
@@ -20,6 +21,8 @@ describe('AnnotationEffects', () => {
     saveLog() {},
   };
 
+  const mockToolsService = jasmine.createSpyObj('ToolsService', ['buildCommand']);
+  
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot()],
@@ -27,6 +30,7 @@ describe('AnnotationEffects', () => {
         AnnotationsEffects,
         { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: ToolsService, useValue: mockToolsService },
         provideMockActions(() => actions$),
       ],
     });
@@ -73,15 +77,15 @@ describe('AnnotationEffects', () => {
         actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() });
 
         annotationsService = TestBed.inject(AnnotationsService);
-  
+
         const serviceSpy = spyOn(annotationsService, 'getAnnotationsTemplate').and.returnValue(throwError("Load template error"));
         effect = TestBed.inject(AnnotationsEffects);
-  
+
         expect(effect.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplateError("") }));
-  
+
         expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-   
+
   });
 });

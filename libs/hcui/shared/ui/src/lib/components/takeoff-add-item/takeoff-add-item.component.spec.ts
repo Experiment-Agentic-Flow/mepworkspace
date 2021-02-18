@@ -179,7 +179,8 @@ describe('TakeoffAddItemComponent', () => {
 
     spyOn(component.estimateLineItemQuantityCleared, 'emit');
     component.onQuantityCleared();
-    expect(component.estimateLineItemQuantityCleared).toHaveBeenCalled();
+    fixture.detectChanges();
+    expect(component.estimateLineItemQuantityCleared.emit).toHaveBeenCalled();
 
   });
 
