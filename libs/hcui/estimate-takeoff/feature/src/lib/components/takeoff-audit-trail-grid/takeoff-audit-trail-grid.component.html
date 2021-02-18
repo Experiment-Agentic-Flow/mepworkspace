@@ -1,6 +1,6 @@
 <div class="audit-trail-grid-container mep-grid mep-grid-compact" *transloco="let t; read: 'estimateTakeoff'">
   <mep-grid id="auditTrailGrid" [gridOptions]="gridOptions">
-    <div *mepCellTemplate="let cell of 'deleteButtonTemplate'">
+    <div *mepTemplate="let data of 'deleteButtonTemplate'">
       <dx-button
         id='delete-selected-row'
         class="t-button --small action-item delete-button"

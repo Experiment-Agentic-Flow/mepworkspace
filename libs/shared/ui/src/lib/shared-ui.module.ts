@@ -12,6 +12,7 @@ import { SpinnerDirective } from './components/notifications/spinner.directive';
 import { CountrySelectComponent } from './components/country-select/country-select.component';
 import { AddressComponent } from './components/inputs/address/address.component';
 import { TranslocoModule } from '@ngneat/transloco';
+import { ClearButtonDirective } from './components/directives/clear-button.directive';
 
 @NgModule({
   imports: [
@@ -30,6 +31,7 @@ import { TranslocoModule } from '@ngneat/transloco';
     SelectionGroupingComponent,
     SpinnerDirective,
     CountrySelectComponent,
+    ClearButtonDirective,
     AddressComponent,
   ],
   declarations: [
@@ -38,6 +40,7 @@ import { TranslocoModule } from '@ngneat/transloco';
     GroupItemSelectorComponent,
     SpinnerDirective,
     CountrySelectComponent,
+    ClearButtonDirective,
     AddressComponent,
   ],
   entryComponents: [NavigationBreadcrumbsComponent, SelectionGroupingComponent],

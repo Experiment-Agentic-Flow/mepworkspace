@@ -275,3 +275,20 @@ $tb_button_delete_active_background_color: $col_red_pale;
     null
   );
 }
+
+.clear-button {
+  font-size: 16px;
+  right: 2%;
+  position: absolute;
+  color: $col_gray_8;
+
+  &:hover {
+    color: $col_gray_dark_3;
+    background-color: $col_gray_1;
+    cursor: pointer;
+  }
+}
+
+.hide-button{
+  display: none;
+}

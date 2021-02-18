@@ -221,7 +221,8 @@
     "grid": {
       "noDataText1": "Il n'y a pas d'articles à afficher. Accédez à",
       "noDataTextNavigateLink": "Saisie",
-      "noDataText2": "pour ajouter des articles."
+      "noDataText2": "pour ajouter des articles.",
+      "totals": "Totaux"
     },
     "grouping": {
       "itemsGrouping": "Groupement d'articles",
@@ -235,7 +236,7 @@
       "material": "Matériel"
     },
     "notifications": {
-      "notificationsHeading" : "Notifications",
+      "notificationsHeading": "Notifications",
       "pricingUpdateHeading": "Mise à jour des prix",
       "pricingUpdateMessage": "article(s) sans un prix mis à jour",
       "missingLaborHeading": "Main d'œuvre manquante",
@@ -612,7 +613,8 @@
         "lessThanOrEqual": "Inférieur ou égal à",
         "greaterThanOrEqual": "Supérieur ou égal à",
         "between": "Entre"
-      }
+      },
+      "workBreakdown": "Subdivision"
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",
@@ -1013,8 +1015,8 @@
     "failedLoadSites": "Erreur lors du chargement des sites",
     "failedSaveSite": "Erreur lors de l'enregistrement du site",
     "failedDeleteSite": "Erreur lors de la suppression du site",
-    "deleteSite":"Supprimer le site",
-    "warningDelete":"Voulez-vous vraiment supprimer ce site?"
+    "deleteSite": "Supprimer le site",
+    "warningDelete": "Voulez-vous vraiment supprimer ce site?"
   },
   "country-select":{
     "countryPlaceholder":"Entrer un pays",
@@ -1363,6 +1365,24 @@
       "drawingsSheet": "Dessins",
       "drawing": "Dessin",
       "uploaded": "Téléchargé"
+    },
+    "bom":{
+      "bomSheet": "Liste de matériaux",
+      "itemType": "Type d'article",
+      "catalogNumber": "Référence catalogue",
+      "itemDescription": "Description de l'article",
+      "size": "Dimensions",
+      "manufacturer": "Fabricant",
+      "vendor": "Fournisseur",
+      "quantity": "Quantité",
+      "price": "Prix",
+      "discountMultiplier": "Facteur de réduction",
+      "netPrice": "Prix net",
+      "priceLaborUnit": "Unité Main d'œuvre / Prix",
+      "labor": "Main d'œuvre",
+      "totalPrice": "Prix total",
+      "totalLabor": "Total de la main d'œuvre",
+      "hrs" : "hrs"
     }
   },
   "purchaseOrders": {
@@ -1375,8 +1395,6 @@
     "description":"Description",
     "dateRequired": "Date requise",
     "creationDate":"Date de création",
-    "draft": "En traitement",
-    "confirmed": "Confirmé",
     "purchaseOrdersPanel": {
       "panelTitle": "Créer un bon de commande",
       "cancelButton": "Annuler",
@@ -1393,6 +1411,8 @@
         "draft": "En traitement",
         "confirmed": "Confirmé"
       }
-    }
+    },
+    "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
+    "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande"
   }
 }

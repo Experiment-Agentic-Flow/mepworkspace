@@ -23,24 +23,6 @@ describe('ItemDetailsComponent', () => {
     });
 
     describe('size fields', () => {
-      it('resetSize() should reset size field by id and call setSizeFieldsDisabled()', () => {
-        const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
-        const component: ItemDetailsComponent = fixture.componentInstance;
-
-        component.form = new FormBuilder().group({
-          sizeOne: 'test',
-          sizeTwo: '',
-          sizeThree: ''
-        });
-
-        spyOn(component, 'setSizeFieldsDisabled');
-
-        component.resetSize('sizeOne');
-
-        expect(component.form.controls['sizeOne'].value).toBeFalsy();
-        expect(component.setSizeFieldsDisabled).toHaveBeenCalled();
-      });
-
       it('setSizeFieldsDisabled should disable sizeTwo and sizeThree controls if sizeOne has no value', () => {
         const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
         const component: ItemDetailsComponent = fixture.componentInstance;
@@ -261,7 +243,7 @@ describe('ItemDetailsComponent', () => {
       expect(clearManufacturerInput).toBeNull();
     });
 
-    it('material input field and clear button should be visible when showFieldAsDropdown is false', () => {
+    it('material input field should be visible when showFieldAsDropdown is false', () => {
       const fixture = TestBed.createComponent(ItemDetailsComponent);
       const component: ItemDetailsComponent = fixture.componentInstance;
       component.showFieldAsDropdown = false;
@@ -272,13 +254,11 @@ describe('ItemDetailsComponent', () => {
       fixture.detectChanges();
 
       const materialInput = fixture.debugElement.query(By.css('#materialInput'));
-      const clearMaterialInput = fixture.debugElement.query(By.css('#clearMaterialInput'));
 
       expect(materialInput).not.toBeNull();
-      expect(clearMaterialInput).not.toBeNull();
     });
 
-    it('itemType input field and clear button should be visible when showFieldAsDropdown is false', () => {
+    it('itemType input field should be visible when showFieldAsDropdown is false', () => {
       const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
       const component: ItemDetailsComponent = fixture.componentInstance;
       component.showFieldAsDropdown = false;
@@ -289,12 +269,11 @@ describe('ItemDetailsComponent', () => {
       fixture.detectChanges();
 
       const itemTypeInput = fixture.debugElement.query(By.css('#itemTypeInput'));
-      const clearItemTypeInput = fixture.debugElement.query(By.css('#clearItemTypeInput'));
+
       expect(itemTypeInput).not.toBeNull();
-      expect(clearItemTypeInput).not.toBeNull();
     });
 
-    it('manufacturer input field and clear button should be visible when showFieldAsDropdown is false', () => {
+    it('manufacturer input field should be visible when showFieldAsDropdown is false', () => {
       const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
       const component: ItemDetailsComponent = fixture.componentInstance;
       component.showFieldAsDropdown = false;
@@ -305,22 +284,8 @@ describe('ItemDetailsComponent', () => {
       fixture.detectChanges();
 
       const manufacturerInput = fixture.debugElement.query(By.css('#manufacturerInput'));
-      const clearManufacturerInput = fixture.debugElement.query(By.css('#clearManufacturerInput'));
+
       expect(manufacturerInput).not.toBeNull();
-      expect(clearManufacturerInput).not.toBeNull();
-    });
-
-    it('resetInput() should reset an input field by id', () => {
-      const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
-      const component: ItemDetailsComponent = fixture.componentInstance;
-
-      component.form = new FormBuilder().group({
-        material: 'test'
-      });
-
-      component.resetInput('material');
-
-      expect(component.form.controls['material'].value).toBeFalsy();
     });
   });
 });
