@@ -76,6 +76,7 @@ describe('SummaryGridComponent', () => {
       },
       onContentReady: undefined,
       onEditorPreparing: undefined,
+      onSelectionChanged: undefined,
       columns: [
         {
           dataField: 'vendor',
@@ -518,6 +519,26 @@ describe('SummaryGridComponent', () => {
 
       expect(eventArg.fileName).toBeDefined();
     });
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should emit selectedItems on onSelectionChanged()', fakeAsync(() => {
+      const grid = document.createElement('div');
+      const onSelectionChangedEventArgs = {
+        selectedRowsData: []
+      };
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component.selectedItems, 'emit');
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onSelectionChanged(onSelectionChangedEventArgs);
+
+      expect(component.selectedItems.emit).toHaveBeenCalled();
+    }));
   });
 
   describe('Window Resize', () => {

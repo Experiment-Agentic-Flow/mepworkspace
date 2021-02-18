@@ -28,6 +28,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   groupByColumns$;
   @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
   @Output() recordsCountChanged: EventEmitter<any> = new EventEmitter();
+  @Output() selectedItems: EventEmitter<any> = new EventEmitter();
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   constructor(
@@ -49,11 +50,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.gridOptions.scrolling.showScrollbar = 'onHover';
       this.gridOptions.sorting.mode = 'multiple';
       this.gridOptions.selection.mode = 'multiple';
+      this.gridOptions.selection.showCheckBoxesMode = 'always';
       this.gridOptions.onContentReady = (event) => {
         this.addNoDataText(event);
         this.recordsCountChanged.emit(event.component.totalCount());
       };
       this.gridOptions.onEditorPreparing = this.onEditorPreparing;
+      this.gridOptions.onSelectionChanged = (event) => { this.selectedItems.emit(event.selectedRowsData); };
       this.gridOptions.summary = {
         totalsLabelText: this.translocoService.translate('newSummary.grid.totals'),
         groupItems: [
@@ -178,5 +181,5 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
       minimumFractionDigits,
       maximumFractionDigits,
-  });
+    });
 }
