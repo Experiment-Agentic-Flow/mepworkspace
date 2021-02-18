@@ -1,11 +1,4 @@
-export interface RangeRule {
-  ignoreEmptyValue?: boolean;
-  max?: Date | number;
-  message?: string;
-  min?: Date | number;
-  reevaluate?: boolean;
-  type?: 'required' | 'numeric' | 'range' | 'stringLength' | 'custom' | 'compare' | 'pattern' | 'email' | 'async';
-}
+import { RangeRule } from 'devextreme/ui/validation_engine';
 
 export const defaultRangeRule: RangeRule = {
   type: 'range'
