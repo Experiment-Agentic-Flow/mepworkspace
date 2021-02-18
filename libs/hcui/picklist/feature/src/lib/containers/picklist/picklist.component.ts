@@ -83,7 +83,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
       this.hasUnassignedScheduleItems = list.length > 0 ? true : false;
     });
 
-    this.estimateFacade.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
+    this.estimateFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
       this.selectedEstimate = estimate;
     });
   }

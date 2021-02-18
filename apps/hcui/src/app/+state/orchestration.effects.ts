@@ -446,7 +446,7 @@ export class OrchestrationEffects {
   updateEstimateVersion$ = this.actions$.pipe(
     ofType(DrawingsActionTypes.UpdateEstimateVersion, EstimatesActionTypes.DuplicatedUpdateEstimateVersion),
     concatMap((action) => of(action).pipe(
-      withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.estimatesFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
+      withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.estimatesFacade.selectedEstimate$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
       filter(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
         const hasDigitalDrawing = allDrawings.filter(d => d.isDigitalDrawing);
         if( featureNewTakeoff === false){
