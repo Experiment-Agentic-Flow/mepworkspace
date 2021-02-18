@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 @Component({
   selector: 'mep-purchase-orders-panel',
@@ -9,14 +10,48 @@ import { TranslocoService } from '@ngneat/transloco';
 export class PurchaseOrdersPanelComponent implements OnInit {
   @Input('isPanelOpen') public isPanelOpen = false;
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
+  @Output() public savePurchaseOrder = new EventEmitter<PurchaseOrder>();
 
   purchaseOrderForm: FormGroup;
   statuses: { type: string; name: any }[];
   currentStatus: { type: string; name: any };
 
-  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
+  constructor(
+    private formBuilder: FormBuilder,
+    private translocoService: TranslocoService,
+  ) {}
 
   ngOnInit(): void {
+    this.initForm();
+  }
+
+  onSubmit() {
+    const purchaseOrder: PurchaseOrder = {
+      id: '',
+      poNumber: this.purchaseOrderForm.get('purchaseOrderNumber').value.trim(),
+      status: this.currentStatus.type.trim(),
+      description: this.purchaseOrderForm.get('description').value.trim(),
+      supplier: '',
+      dateRequired: null,
+      creationDate: new Date(),
+      internalNotes: this.purchaseOrderForm.get('internalNotes').value.trim(),
+    };
+    this.savePurchaseOrder.emit(purchaseOrder);
+    this.closePanel();
+  }
+
+  onOpenPanel(){
+    this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
+    this.purchaseOrderForm.get('purchaseOrderNumber').setValue('');
+    this.purchaseOrderForm.get('description').setValue('');
+    this.purchaseOrderForm.get('internalNotes').setValue('');
+  }
+
+  closePanel() {
+    this.closePurchaseOrdersPanel.emit('close');
+  }
+
+  initForm() {
     this.purchaseOrderForm = this.formBuilder.group({
       purchaseOrderNumber: '',
       status: '',
@@ -31,10 +66,6 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       name: value,
     }));
     this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
-  }
-
-  closePanel() {
-    this.closePurchaseOrdersPanel.emit('close');
   }
 
   onStatusChanged(event) {
