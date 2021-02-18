@@ -19,6 +19,7 @@ export class SummaryGridNaMechanicalConfig {
     });
     this.stateService.currencySymbol$.subscribe(symbol => {
       this.options.currencySymbol = symbol;
+      this.columnDefinitions.currencySymbol = symbol;
     });
     this.stateService.userId$.pipe(
       take(1),
@@ -32,22 +33,16 @@ export class SummaryGridNaMechanicalConfig {
       this.columnDefinitions.itemType,
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
-      this.columnDefinitions.size,
+      this.columnDefinitions.sizeString,
       this.columnDefinitions.manufacturer,
-      this.columnDefinitions.vendor,
       this.columnDefinitions.quantity,
-      this.columnDefinitions.price,
+      this.columnDefinitions.unitPrice,
       this.columnDefinitions.discountMultiplier,
       this.columnDefinitions.netPrice,
       this.columnDefinitions.labor,
-      this.columnDefinitions.pricePerUnit,
-      this.columnDefinitions.totalPrice,
-      this.columnDefinitions.totalLabor,
-
-      // Hidden columns (required for grouping)
-      this.columnDefinitions.drawingName,
-      this.columnDefinitions.material,
-      this.columnDefinitions.system
+      this.columnDefinitions.priceLaborUnit,
+      this.columnDefinitions.priceTotal,
+      this.columnDefinitions.laborTotal
     ];
   }
 }

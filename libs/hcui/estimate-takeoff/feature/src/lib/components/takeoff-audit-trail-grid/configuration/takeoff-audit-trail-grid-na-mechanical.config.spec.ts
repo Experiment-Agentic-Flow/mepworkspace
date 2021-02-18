@@ -29,18 +29,19 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
     });
   });
 
-  it('should provide currency to TakeoffAuditTrail grid for NA Electrical', () => {
+  it('should provide currency to TakeoffAuditTrail grid for NA Mechanical', () => {
     currencySymbolSubject.next('$m');
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
     expect(config.options.currencySymbol).toEqual('$m');
   });
 
-  it('should provide the right columns to TakeoffAuditTrail grid for NA Electrical', () => {
+  it('should provide the right columns to TakeoffAuditTrail grid for NA Mechanical', () => {
     const dataFields = [
       'catalogNumber',
       'itemDescription',
-      'sizes',
+      'wbsTags',
+      'sizeString',
       'quantity',
       'unitPrice',
       'discountMultiplier',

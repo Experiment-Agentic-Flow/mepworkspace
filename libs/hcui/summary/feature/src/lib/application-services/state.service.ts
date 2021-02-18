@@ -26,6 +26,7 @@ export abstract class StateService {
   abstract isFeatureNewSummary$: Observable<boolean>;
   abstract contacts$: Observable<Contact[]>;
   abstract contentViewType$: Observable<ContentViewType>;
+  abstract selectedEstimateId$: Observable<string>;
 
   abstract luckinsCheckForPriceUpdate();
   abstract luckinsCancelCheckForPriceUpdate();

@@ -9,6 +9,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DiscountMultiplierCellTemplateComponent } from './components/templates/discount-multiplier-cell-template.component';
 import { PriceLaborUnitCellTemplateComponent } from './components/templates/price-labor-unit-cell-template.component';
 import { windowProvider, WindowToken } from './window';
+import { WorkBreakdownCellTemplateComponent } from './components/templates/work-breakdown-cell-template.component';
 
 @NgModule({
   imports: [
@@ -22,8 +23,8 @@ import { windowProvider, WindowToken } from './window';
     TranslocoLocaleModule.init(),
     AngularSvgIconModule,
   ],
-  declarations: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PriceLaborUnitCellTemplateComponent],
-  exports: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PriceLaborUnitCellTemplateComponent],
+  declarations: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PriceLaborUnitCellTemplateComponent, WorkBreakdownCellTemplateComponent],
+  exports: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PriceLaborUnitCellTemplateComponent, WorkBreakdownCellTemplateComponent],
 })
 export class HcuiEstimateTakeoffUiModule {
   public static forRoot(): ModuleWithProviders<HcuiEstimateTakeoffUiModule> {

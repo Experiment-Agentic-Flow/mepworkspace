@@ -33,7 +33,7 @@ export class EstimatesFacade {
 
   selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
 
-  selectedEstimates$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
+  selectedEstimate$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
 
   selectedEstimateMeasurementSystem$ = this.store.pipe(select(estimatesQuery.getSelectedEstimateMeasurementSystem));
 

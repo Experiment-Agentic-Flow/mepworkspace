@@ -221,7 +221,8 @@
     "grid": {
       "noDataText1": "There are no items to display. Go to",
       "noDataTextNavigateLink": "Takeoff",
-      "noDataText2": "to add items."
+      "noDataText2": "to add items.",
+      "totals": "Totals"
     },
     "grouping": {
       "itemsGrouping": "Items Grouping",
@@ -235,7 +236,7 @@
       "material": "Material"
     },
     "notifications": {
-      "notificationsHeading" : "Notifications",
+      "notificationsHeading": "Notifications",
       "pricingUpdateHeading": "Pricing Update",
       "pricingUpdateMessage": "item(s) with an updated price",
       "missingLaborHeading": "Missing Labour",
@@ -559,7 +560,9 @@
     "auditTrail": "Audit Trail"
   },
   "graphicalTakeoff":{
+    "addTakeoffButton": "Takeoff",
     "loading": "Loading",
+    "filterList": "Filter list",
     "footer": {
       "scale": "Scale"
     },
@@ -570,11 +573,13 @@
     "uploadYourDrawingsModalTitle": "Upload your drawings"
   },
   "estimateTakeoff": {
+    "addTakeoffButton": "Takeoff",
     "deleteItemAuditTrailButton": "Delete",
     "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
     "discountMultiplierARequiredValue": "Discount multiplier is a required value",
     "netPrice": "Net price must be between 0.00 and 99999.00",
     "laborGreater": "Labour must be a value of 0.0 or greater",
+    "quantityMessage": "Quantity must be a number between 0.00 and 99999.00",
     "grid": {
       "catalogueNumber": "Catalogue Number",
       "itemDescription": "Item Description",
@@ -608,10 +613,13 @@
         "lessThanOrEqual": "Less than or equal to",
         "greaterThanOrEqual": "Greater than or equal to",
         "between": "Between"
-      }
+      },
+      "workBreakdown": "Work Breakdown"
     },
     "addItem": {
       "takeoffItem": "Takeoff Item",
+      "takeoffAssembly": "Takeoff Assembly",
+      "assemblyDescription": "Assembly Description",
       "commit": "Commit",
       "cancel": "Cancel",
       "itemDescription": "Item Description",
@@ -630,7 +638,7 @@
     }
   },
   "takeoff": {
-    "takeoffItem": "Takeoff Item",
+    "addTakeoffButton": "Takeoff",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
     "addTakeoffText": "Click the drawing to take off items\n or type a quantity in the table.",
@@ -966,7 +974,7 @@
     "backToSites": "Back to Sites",
     "delete": "Delete",
     "save": "Save",
-    "editSite":"Edit Site",
+    "editSite": "Edit Site",
     "create": "Create",
     "discard": "Discard",
     "discardChanges": "Discard Changes",
@@ -988,13 +996,15 @@
     "cityPlaceholder":"Enter city",
     "stateProvincePlaceholder":"Enter state / province / region",
     "postalCodePlaceholder":"Enter ZIP / postal code",
-    "countryPlaceholder":"Enter country",
-    "noCountriesFound":"No country found",
     "failedLoadSites": "Failed to load sites",
     "failedSaveSite": "Failed to save the site",
     "failedDeleteSite": "Failed to delete the site",
-    "deleteSite":"Delete Site",
-    "warningDelete":"Are you sure you want to delete this site?"
+    "deleteSite": "Delete Site",
+    "warningDelete": "Are you sure you want to delete this site?"
+  },
+  "country-select":{
+    "countryPlaceholder":"Enter country",
+    "noCountriesFound":"No country found"
   },
   "itemCatalogDescription": {
     "itemDescription": "Item Description",
@@ -1329,16 +1339,34 @@
       "markup": "Markup",
       "total": "Total",
       "adjustment": "Adjustment",
-      "submitByDate": "Submit by date",
+      "submitByDate": "Submit by Date",
       "exportDate": "Export date",
       "subContractors": "Sub-contractors",
       "estimateExportError": "Failed to export estimate",
-      "readExcelTemplateError": "Failed to read excel template"
+      "readExcelTemplateError": "Failed to read Excel template"
     },
-    "drawings":{
+    "drawings": {
       "drawingsSheet": "Drawings",
       "drawing": "Drawing",
       "uploaded": "Uploaded"
+    },
+    "bom":{
+      "bomSheet": "BOM",
+      "itemType": "Item Type",
+      "catalogNumber": "Catalogue Number",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "manufacturer": "Manufacturer",
+      "vendor": "Supplier",
+      "quantity": "Quantity",
+      "price": "Price",
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price",
+      "priceLaborUnit": "Price / Labour Unit",
+      "labor": "Labour",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labour",
+      "hrs" : "Hrs"
     }
   },
   "purchaseOrders": {
@@ -1351,12 +1379,11 @@
     "description":"Description",
     "dateRequired": "Date Required",
     "creationDate":"Creation Date",
-    "draft": "Draft",
-    "confirmed": "Confirmed",
     "purchaseOrdersPanel": {
       "panelTitle": "Create Purchase Order",
       "cancelButton": "Cancel",
       "createButton": "Create",
+      "deleteButton": "Delete",
       "purchaseOrderNumber": "Purchase Order Number",
       "purchaseOrderNumberPlaceholder": "Enter purchase order number",
       "purchaseOrderDescription": "Description",
@@ -1368,6 +1395,8 @@
         "draft": "Draft",
         "confirmed": "Confirmed"
       }
-    }
+    },
+    "failedSavePurchaseOrder": "Failed to save purchase order",
+    "failedLoadPurchaseOrders": "Failed to load purchase orders"
   }
 }

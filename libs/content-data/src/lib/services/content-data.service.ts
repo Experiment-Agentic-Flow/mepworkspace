@@ -87,7 +87,7 @@ export class ContentDataService {
   }
 
   setItemEntryId(id: string) {
-    combineLatest([this.contentDataStateService.isEUContent$, this.estimatesFacade.selectedEstimates$]).pipe(
+    combineLatest([this.contentDataStateService.isEUContent$, this.estimatesFacade.selectedEstimate$]).pipe(
       take(1))
       .subscribe(([isEUContent, estimate]) => {
       if (isEUContent || estimate.industry === DiscriminatorIndustry.Electrical) {
@@ -124,7 +124,7 @@ export class ContentDataService {
   }
 
   getItemDetails(itemId: string): Observable<any> {
-    return combineLatest([this.contentDataStateService.isEUContent$, this.estimatesFacade.selectedEstimates$]).pipe(
+    return combineLatest([this.contentDataStateService.isEUContent$, this.estimatesFacade.selectedEstimate$]).pipe(
       take(1),
       switchMap(([isEUContent, estimate]) => {
         if (isEUContent) {

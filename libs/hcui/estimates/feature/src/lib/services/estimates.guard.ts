@@ -14,7 +14,7 @@ export class EstimatesGuard implements CanActivate {
   }
 
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return this.estimatesFacade.selectedEstimates$.pipe(
+    return this.estimatesFacade.selectedEstimate$.pipe(
       switchMap(data => {
         return data === undefined ? this.buildTree(next.data?.estimatesGuard?.redirectTo) : of(true);
       })

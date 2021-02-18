@@ -70,6 +70,7 @@ export class SummaryFeatureStateService extends StateService {
     this.isFeatureContacts$ = licenseFacade.featureContacts$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.isFeatureNewSummary$ = licenseFacade.featureNewSummary$;
+    this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;    
 
     this.luckinsDatePriceUpdateAvailable$ = luckinsFacade.datePriceUpdateAvailable$;
     this.isLuckinsPriceUpdateAvailable$ = luckinsFacade.isPriceUpdatesAvailable$;
@@ -78,11 +79,11 @@ export class SummaryFeatureStateService extends StateService {
     this.isLuckinsPriceUpdateUndefined$ = luckinsFacade.isPriceUpdateUndefined$;
     this.isLuckinsPriceUpdatePending$ = luckinsFacade.isPriceUpdatePending$;
 
-    this.datePriceUpdateAvailable$ = estimatesFacade.selectedEstimates$.pipe(
+    this.datePriceUpdateAvailable$ = estimatesFacade.selectedEstimate$.pipe(
       take(1),
       map((e) => e.datePriceUpdateAvailable)
     );
-    this.isPriceUpdateAvailable$ = estimatesFacade.selectedEstimates$.pipe(
+    this.isPriceUpdateAvailable$ = estimatesFacade.selectedEstimate$.pipe(
       take(1),
       map((e) => e.priceUpdateAvailable as boolean)
     );

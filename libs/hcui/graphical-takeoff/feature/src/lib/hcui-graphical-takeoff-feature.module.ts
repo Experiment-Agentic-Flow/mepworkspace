@@ -20,6 +20,7 @@ import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature'
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -33,6 +34,7 @@ export const graphicalTakeoffRoutes: Route[] = [
 
 @NgModule({
   imports: [CommonModule, 
+    HcuiEstimateTakeoffFeatureModule,
     HcuiEstimateTakeoffUiModule.forRoot(), 
     UiCommonModule, 
     HcuiDrawingsFeatureModule, 

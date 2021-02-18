@@ -81,6 +81,27 @@ describe('DupestimateComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should set originalEstimate to the estimate with the id in the model', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    
+    const facadeStub = TestBed.inject(EstimatesFacade);
+    facadeStub.allEstimates$ = of(<any>[
+      { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+      { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
+    ]);
+
+    fixture = TestBed.createComponent(DupestimateComponent);
+    component = fixture.componentInstance;
+    component.model = <any>{ originalId: 'est-id-1', laborColumn: true };
+    fixture.detectChanges();
+
+    component.ngOnInit();
+    const emits = [];
+    component.disableLabor$.subscribe(v => emits.push(v));
+   expect(component.originalEstimate).toEqual(<any>{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor });
+  });
+
+
   it('should emit on submit', () => {
     spyOn(component.duplicateComplete, 'emit');
     component.model = new DuplicateEstimateViewModel('a', 'user', 'en');
@@ -608,8 +629,8 @@ describe('DupestimateComponent', () => {
           const stateService: StateService = TestBed.inject(StateService);
 
           stateService.featureFlagData$ = of(<any>{ TruEst_Hide_Systems: hideSystems });
-          stateService.region$ = of(region);
-          stateService.industry$ = of(industry);
+          stateService.region$ = of(region);  
+          component.originalEstimate = <any>{industry: industry};      
 
           const emits = [];
           component.checkHideSystems().subscribe((res: boolean) => emits.push(res));

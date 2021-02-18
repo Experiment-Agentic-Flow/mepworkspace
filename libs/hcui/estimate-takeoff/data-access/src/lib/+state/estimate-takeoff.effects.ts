@@ -32,4 +32,22 @@ export class EstimateTakeoffEffects {
       )
     )
   );
+
+  createEstimateLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.createEstimateLineItem),
+      switchMap((action) =>
+        this.estimateItemService.createEstimateLineItem(action.item).pipe(
+          take(1),
+          map((item: EstimateLineItem) => {
+            return EstimateTakeoffActions.createEstimateLineItemSuccess({ item });
+          }),
+          catchError(async (error) => {
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return EstimateTakeoffActions.estimateTakeoffError();
+          })
+        )
+      )
+    )
+  );
 }
