@@ -4616,6 +4616,62 @@
             "scripts": []
           },
           "configurations": {
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/constructionxchange/src/environments/environment.ts",
+                  "with": "apps/constructionxchange/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
+            "stg": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/constructionxchange/src/environments/environment.ts",
+                  "with": "apps/constructionxchange/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
             "production": {
               "fileReplacements": [
                 {
@@ -4652,6 +4708,12 @@
             "browserTarget": "constructionxchange:build"
           },
           "configurations": {
+            "dev": {
+              "browserTarget": "constructionxchange:build:production"
+            },
+            "stg": {
+              "browserTarget": "constructionxchange:build:production"
+            },
             "production": {
               "browserTarget": "constructionxchange:build:production"
             }
@@ -4699,6 +4761,12 @@
             "devServerTarget": "constructionxchange:serve"
           },
           "configurations": {
+            "dev": {
+              "devServerTarget": "constructionxchange:build:production"
+            },
+            "stg": {
+              "devServerTarget": "constructionxchange:build:production"
+            },
             "production": {
               "devServerTarget": "constructionxchange:serve:production"
             }
