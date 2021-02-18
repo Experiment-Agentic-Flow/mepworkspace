@@ -225,7 +225,7 @@ describe('TakeoffComponent', () => {
   };
 
   estimatesFacadeStub = <any>{
-    selectedEstimates$: of({}),
+    selectedEstimate$: of({}),
     get currency$() {
       return of(null);
     }
