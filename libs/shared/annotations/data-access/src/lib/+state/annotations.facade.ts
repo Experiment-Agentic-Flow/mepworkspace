@@ -30,4 +30,8 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.cancelTakeoff())
   }
 
+  resetCurrentTakeoff() {
+    this.store.dispatch(AnnotationActions.resetCurrentTakeoff());
+  }
+
 }

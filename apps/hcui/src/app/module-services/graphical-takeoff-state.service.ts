@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Drawing, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { TakeoffFacade, TakeoffService } from '@hcworkspace/hcui/takeoff/data-access';
 import { Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
@@ -8,8 +8,7 @@ import {
   AuditTrailRecord, CanvasCommand, CanvasObject, ContentProvider,
   PhysicalDrawing, RunIncludes, TakeoffViewModel,
 } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade } from '../../../../../libs/shared/annotations/data-access/src/lib/+state/annotations.facade';
-import { DrawingsStateService } from './drawings-state.service';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -44,9 +43,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   userId$: Observable<string>;
 
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
-  //Required for HON-7266
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
-  canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
+  canDeleteDrawing = (id: string) => this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map(takeoff => takeoff.auditList.length < 1));
   clearCanvasCommand = (id: string) => this.takeoffFacade.clearCanvasCommand(id)
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -56,6 +54,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   endNewRun = (autoRun: boolean, includes?: RunIncludes) => this.takeoffFacade.endNewRun(autoRun, includes);
   loadAll = (drawingId: string) => this.takeoffFacade.loadAll(drawingId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
+  resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
   saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   saveTakeoff = (takeoffModel: TakeoffViewModel, counts: any) => this.takeoffFacade.saveTakeoff(takeoffModel, counts);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -68,12 +67,12 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   constructor(
     private estimatesFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
-    private drawingsStateService: DrawingsStateService,
     private takeoffFacade: TakeoffFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private contentProviderFactory: ContentProviderFactory,
     private contentViewTypeService: ContentViewTypeService,
-    private annotationsFacade: AnnotationsFacade
+    private annotationsFacade: AnnotationsFacade,
+    private takeoffService: TakeoffService
 
   ) {
     super();

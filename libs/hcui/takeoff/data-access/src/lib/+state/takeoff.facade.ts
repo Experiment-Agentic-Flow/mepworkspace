@@ -46,7 +46,7 @@ export class TakeoffFacade {
   auditTrail$ = this.store.select(takeoffQuery.getAuditTrail);
   selectedTakeoff$ = this.store.select(takeoffQuery.getSelectedTakeoff);
   canvasCommands$ = this.store.select(takeoffQuery.getTakeoffCanvasCommands);
-  activeCommand$ = this.store.select(takeoffQuery.getActiveCommand);
+  activeCommand$ = this.store.select(takeoffQuery.getActiveCanvasCommand);
   footerPriceTotal$ = this.store.select(takeoffQuery.getFooterPriceTotal);
   footerLaborTotal$ = this.store.select(takeoffQuery.getFooterLaborTotal);
   takeoffSaving$ = this.store.select(takeoffQuery.getTakeoffSaving);

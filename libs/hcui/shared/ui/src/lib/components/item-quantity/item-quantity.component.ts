@@ -13,13 +13,13 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
 
   @ViewChild('quantityInput') quantityInput: ElementRef;
 
-  @Input() set qty(value:number) {
+  @Input() set value(value:number) {
     this.quantityNumericRepresentation = value;
     this.quantity?.setValue(this.decimalPipe.transform(this.quantityNumericRepresentation, '1.1-2'));
   }
 
   isQuantityReadonly = false;
-  @Input() submitButtonText: string;m
+  @Input() submitButtonText: string;
   @Input() cancelButtonText: string;
   @Input() showCancelButton = true;
 
@@ -37,7 +37,7 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
   }
 
   public ngOnChanges(changes: SimpleChanges){
-    if (changes.qty.currentValue > 0) {
+    if (changes.value.currentValue > 0) {
       this.isQuantityReadonly = true;
     }
   }
@@ -99,7 +99,6 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
 
     //when field is reset
     if (!this.quantity.value) {
-      this.quantityCleared.emit();
       this.clearQuantityInput();
     }
   }

@@ -1,20 +1,27 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { ToolsService } from '@hcworkspace/canvas';
-import { CanvasCommand, CANVAS_CALLBACK, COMMAND, EstimateLineItem, CanvasObject } from '@hcworkspace/data-models/estimate-models';
-import { DrawingsDataAccessConfig, DrawingsFacade, Scale} from '@hcworkspace/hcui/drawings/data-access';
-import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
+import { Component, OnInit, ViewChild} from '@angular/core';
+import { ToolsService} from '@hcworkspace/canvas';
+import {
+  CANVAS_CALLBACK,
+  CanvasCommand,
+  CanvasObject,
+  COMMAND,
+  EstimateLineItem
+} from '@hcworkspace/data-models/estimate-models';
+import { DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { StateService } from '../../application-services/state.service';
-import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
-import {  map, take, takeWhile} from 'rxjs/operators';
-import * as _ from 'lodash';
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
-import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
-import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { Guid } from 'guid-typescript';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import * as _ from 'lodash';
+import {tap} from 'node_modules/rxjs/operators';
+import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { map, take, takeWhile} from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -87,7 +94,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   userId = null;
 
   estimateLineItem: EstimateLineItem;
-  //********************************
+
   activeRun: any;
   notificationMessage = null;
   displayNotificationPanel = false;
@@ -125,7 +132,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   systems;
   takeoffItems;
   keybindings;
-  //**********************************************
 
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
@@ -157,7 +163,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   ngOnInit(){
-
     this.streamSelectedDrawing();
     this.streamActiveCanvasCommand();
 
@@ -269,10 +274,13 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   //canvas - drawing related
-
   streamActiveCanvasCommand() {
-    this.activeCommand$.subscribe(command => {
+    this.activeCommand$.pipe(
+        takeWhile(() => this.alive),
+        tap(x => console.log(x))
+      ).subscribe(command => {
       if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
+        console.log('subscribe command', command);
         this.activeCommandId = command?.id;
         this.activeCommand = command;
       }
@@ -304,6 +312,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         break;
     }
   }
+
   extractRawShape(objects) {
     const rawShapes: CanvasObject[] = [];
     for (const obj of objects) {
@@ -562,8 +571,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   onCancelForm() {
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
     this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
-
-    //Required for HON-7266
     this.stateService.cancelCurrentTakeoff();
   }
 
@@ -572,10 +579,12 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   public handleEstimateLineItemQuantityCleared(){
-    this.stateService.cancelCurrentTakeoff();
-    this.stateService.createAnnotationGroup({
-      drawingId: this.activeDrawing.id,
-      estimateId: this.selectedEstimateId
-    });
+     this.stateService.resetCurrentTakeoff();
+     setTimeout(() => {
+       this.stateService.createAnnotationGroup({
+         drawingId: this.activeDrawing.id,
+         estimateId: this.selectedEstimateId
+       });
+     });
   }
 }

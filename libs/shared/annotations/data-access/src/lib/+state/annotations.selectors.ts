@@ -11,7 +11,6 @@ const getAnnotationsTemplate = createSelector(
 export const getCurrentLineItemQuantity = createSelector(getAnnotationsState,(state) => state.currentAnnotation?.annotations?.length);
 
 export const annotationsQuery = {
-  //getAnnotationGroups,
   getAnnotationsTemplate,
   getCurrentLineItemQuantity
 };
