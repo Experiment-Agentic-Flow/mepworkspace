@@ -28,6 +28,10 @@ export const cancelTakeoff = createAction(
     '[Annotations] Cancel Takeoff'
 )
 
+export const resetCurrentTakeoff = createAction(
+     '[Annotations] Reset Current Takeoff'
+)
+
 const allAnnotationActions = union({
   // loadAnnotations,
   // loadAnnotationsSuccess,
@@ -37,7 +41,8 @@ const allAnnotationActions = union({
   loadAnnotationsTemplate,
   loadAnnotationsTemplateSuccess,
   loadAnnotationsTemplateError,
-  cancelTakeoff
+  cancelTakeoff,
+  resetCurrentTakeoff
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

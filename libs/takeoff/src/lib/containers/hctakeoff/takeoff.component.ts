@@ -214,7 +214,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   private streamActiveCanvasCommand() {
     this.takeoffFacade.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe(command => {
-      console.log('Active Command: ', command);
       if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
         this.processActiveCommand(command);
       }
@@ -297,7 +296,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   // canvas component Output() event handlers
   onDataChanged(event: any) {
-    //console.log('Change in CANVAS => onDataChanged', event);
     if (event && event.action !== null) {
       if (this.activeCommandId) {
         this.clearActiveCommand(this.activeCommandId);
@@ -355,7 +353,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTicksheetDataEvent(event: any) {
-  console.log('Ticketsheet Data event', event);
     const objectToSave: TakeoffViewModel = {
       groupId: this.activeDrawing.id,
       itemId: event.takeoff.id,
@@ -379,8 +376,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     for (const obj of objects) {
       rawShapes.push(JSON.parse(obj.rawShape));
     }
-    //for every click rawShapes returns all the shapes in the group
-    console.log(rawShapes)
     return rawShapes;
   }
   //placeholder for future input needed events
@@ -462,7 +457,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.takeoffFacade.updateNewRunQuantity(count, this.isEUContent);
         const rawShapes = this.extractRawShape(this.activeRun);
         this.takeoffFacade.updateRun(null, rawShapes, this.isEUContent);
-        console.log('Ne Run updated', event);
         break;
       default:
         break;
@@ -557,7 +551,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTicksheetCanvasEvent(request: CanvasCommandRequest) {
-
     if (this.activeCommandId) {
       this.clearActiveCommand(this.activeCommandId);
     }
@@ -576,7 +569,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     switch (request.command) {
       case COMMAND.startRun:
         this.takeoffFacade.startRun(request.commandArgs, null);
-        console.log('TicketSheet Canvas Event => Start Run', request);
         break;
       case COMMAND.updateRun:
         this.takeoffFacade.updateRun(request.commandArgs, null, this.isEUContent);
