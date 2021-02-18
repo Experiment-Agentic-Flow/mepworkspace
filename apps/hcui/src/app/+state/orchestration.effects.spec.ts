@@ -601,6 +601,23 @@ describe('Orchestration effects', () => {
     expect(subject.clearSearchContent$).toBeObservable(hot('a', { a: ContentSearchActions.cancelSearch() }));
   });
 
+  using
+  .cases('/takeoff', '/ticksheet').it('should be starts with /takeoff or /ticksheet to dispatch UpdateEstimateVersion  on ROUTER_NAVIGATION action', (url) => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    const routerNavigatedAction = {
+      type: ROUTER_NAVIGATION,
+      payload: {
+        routerState: {
+          url: url,
+        },
+      },
+    };
+    actions$ = hot('a', { a: routerNavigatedAction });
+    expect(subject.takeoffUpdateEstimateVersion$).toBeObservable(
+      hot('a', { a: new UpdateEstimateVersion() })
+    );
+  });
+
   it('should dispatch GetSession on ClearCompanySettings action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -864,7 +881,7 @@ describe('Orchestration effects', () => {
   });
 
   describe('updateSettingsWithCustomerWbsForest$', () => {
-    it('should dispatch SaveCompanyWbsForest, WbsActions.loadNodes and Redirect to estimates actions', () => {
+    it('should dispatch SaveCompanyWbsForest and Redirect to estimates actions', () => {
       const treeResponse: WbsTreeResponse = <any>{
         id: '1234',
         forestId: 'testForestId',
@@ -881,26 +898,35 @@ describe('Orchestration effects', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
       expect(subject.updateSettingsWithCustomerWbsForest$).toBeObservable(
-        hot('(abc)', {
+        hot('(ab)', {
           a: new SaveCompanyWbsForest(companySettings),
-          b: WbsActions.loadNodes({ forestId: treeResponse.forestId, treeId: treeResponse.id }),
-          c: OrchestrationActions.navigateToEstimates(),
+          b: OrchestrationActions.navigateToEstimates()
         })
       );
     });
   });
 
-  it('should dispatch WbsActions.loadNodes and Redirect to estimates actions on WbsActions.setCustomerForest', () => {
-    const treeId = '1234';
-    const forestId = 'testForestId';
-    actions$ = hot('a', { a: WbsActions.setCustomerForest({ forestId: forestId, referenceTreeId: treeId }) });
+  it('should dispatch Redirect to estimates actions on WbsActions.createAdditionalTreesForForestSuccess', () => {
+    actions$ = hot('a', { a: WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: [] }) });
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    expect(subject.setCustomerForest$).toBeObservable(
-      hot('(ab)', {
-        a: WbsActions.loadNodes({ forestId: forestId, treeId: treeId }),
-        b: OrchestrationActions.navigateToEstimates(),
+    expect(subject.setCustomerTrees$).toBeObservable(
+      hot('(a)', {
+        a: OrchestrationActions.navigateToEstimates()
+      })
+    );
+  });
+
+
+  it('should dispatch Redirect to estimates actions on WbsActions.setCustomerTrees', () => {
+    actions$ = hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: [] }) });
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    expect(subject.setCustomerTrees$).toBeObservable(
+      hot('(a)', {
+        a: OrchestrationActions.navigateToEstimates()
       })
     );
   });

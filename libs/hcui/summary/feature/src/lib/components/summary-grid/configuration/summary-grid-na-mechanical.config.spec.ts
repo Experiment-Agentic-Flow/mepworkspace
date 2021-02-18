@@ -33,29 +33,27 @@ describe('SummaryGridNaMechanicalConfig', () => {
     currencySymbolSubject.next('$m');
 
     const config = TestBed.inject(SummaryGridNaMechanicalConfig);
+    const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+
     expect(config.options.currencySymbol).toEqual('$m');
+    expect(summaryGridColumnDefinition.currencySymbol).toEqual('$m');
   });
 
   it('should provide the right columns to summary grid for NA Electrical', () => {
     const dataFields = [
       'itemType',
-      'catalogueNumber',
+      'catalogNumber',
       'itemDescription',
-      'size',
+      'sizeString',
       'manufacturer',
-      'vendor',
       'quantity',
-      'price',
+      'unitPrice',
       'discountMultiplier',
       'netPrice',
-      'laborHours',
-      'pricePerUnit',
-      'totalPrice',
-      'totalLabor',
-      // Hidden columns (required for grouping)
-      'drawingName',
-      'material',
-      'system'
+      'labor',
+      'priceLaborUnitDisplayValue',
+      'priceTotal',
+      'laborTotal',
     ];
     const config = TestBed.inject(SummaryGridNaMechanicalConfig);
 

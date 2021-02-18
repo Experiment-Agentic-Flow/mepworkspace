@@ -221,7 +221,8 @@
     "grid": {
       "noDataText1": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
       "noDataTextNavigateLink": "Stückliste",
-      "noDataText2": "und fügen Sie Artikel hinzu"
+      "noDataText2": "und fügen Sie Artikel hinzu",
+      "totals": "Summe"
     },
     "grouping": {
       "itemsGrouping": "Artikel gruppieren",
@@ -235,7 +236,7 @@
       "material": "Material"
     },
     "notifications": {
-      "notificationsHeading" : "Benachrichtigungen",
+      "notificationsHeading": "Benachrichtigungen",
       "pricingUpdateHeading": "Aktualisierungen der Preise",
       "pricingUpdateMessage": "Artikel mit einem aktualisierten Preis",
       "missingLaborHeading": "Fehlende Arbeitsleistung",
@@ -273,7 +274,15 @@
     "editDrawingOrder": "Fehler beim Aktualisieren der Zeichnungsreihenfolge",
     "editDrawingScale": "Fehler beim Aktualisieren des Zeichnungsmasstabs auf ",
     "editDrawingRotation": "Fehler beim Aktualisieren der Zeichnungsdrehung auf ",
-    "nextTakeOff": "Weiter: Stückliste erstellen"
+    "nextTakeOff": "Weiter: Stückliste erstellen",
+    "calibrate": {
+      "title": "Zeichnung kalibrieren",
+      "message": "Klicken Sie auf die Zeichnung, um die Entfernung zwischen zwei bekannten Punkten einzuzeichnen.",
+      "labelUS": "Entfernung in Fuss",
+      "labelMetric": "Entfernung in Metern",
+      "placeholder": "Entfernung eingeben",
+      "setScale": "Masstab setzen"
+    }
   },
   "settingsMenu": {
     "picklistManagement": "Artikelverwaltung",
@@ -551,7 +560,9 @@
     "auditTrail": "Stückliste"
   },
   "graphicalTakeoff":{
+    "addTakeoffButton": "Hinzufügen",
     "loading": "Laden",
+    "filterList": "Liste filtern",
     "footer": {
       "scale": "Massstab"
     },
@@ -562,7 +573,13 @@
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
   },
   "estimateTakeoff": {
+    "addTakeoffButton": "Hinzufügen",
     "deleteItemAuditTrailButton": "Löschen",
+    "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
+    "discountMultiplierARequiredValue": "Der Rabattfaktor ist ein erforderlicher Wert",
+    "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
+    "laborGreater": "Die Arbeit muss einen Wert von 0.0 oder höher haben",
+    "quantityMessage": "Die Menge muss eine Zahl zwischen 0.00 und 99999.00 liegen",
     "grid": {
       "catalogueNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",
@@ -582,6 +599,7 @@
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
       "noData": "Keine Daten",
+      "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
       "options": {
         "reset": "Zurücksetzen",
         "contains": "Enthält",
@@ -595,10 +613,13 @@
         "lessThanOrEqual": "Kleiner oder gleich",
         "greaterThanOrEqual": "Grösser oder gleich",
         "between": "Zwischen"
-      }
+      },
+      "workBreakdown": "Gliederung"
     },
     "addItem": {
       "takeoffItem": "Artikel hinzufügen",
+      "takeoffAssembly": " Start-Baugruppe",
+      "assemblyDescription": "Beschreibung der Baugruppe",
       "commit": "Übernehmen",
       "cancel": "Abbrechen",
       "itemDescription": "Artikel Bezeichnung",
@@ -617,7 +638,7 @@
     }
   },
   "takeoff": {
-    "takeoffItem": "Artikel hinzufügen",
+    "addTakeoffButton": "Hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
     "addTakeoffText": "Klicken Sie auf die Leinwand, um Rechts die Anzahl oder den Typ des Artikel hinzuzufügen.",
@@ -680,7 +701,7 @@
       "drawNotificationMessage": "Klicken Sie, um zwei Punkte einer bekannten Entfernung zu zeichnen.",
       "noScale": "Kein Masstab",
       "noScaleSet": "Kein Massstab gesetzt",
-      "calibrateDrawing": "Calibrate Drawing"
+      "calibrateDrawing": "Zeichnung kalibrieren"
     }
   },
   "breakdownFactoring": {
@@ -890,7 +911,13 @@
     "lastNameRequired": "Nachname muss angegeben werden",
     "emailIsInvalid": "E-Mail ist ungültig",
     "oneOrMoreContactsHasInvalidEmail": "Ein oder mehrere Kontakte haben eine ungültige E-Mail-Adresse",
-    "pleaseAddContact": "Bitte fügen Sie zuerst einen Kontakt hinzu"
+    "pleaseAddContact": "Bitte fügen Sie zuerst einen Kontakt hinzu",
+    "sidePanelButton": "Kontakt Erstellen",
+    "contactsPanel": {
+      "panelTitle": "Kontakt Erstellen",
+      "cancelButton": "Abbrechen",
+      "createButton": "Erstellen"
+    }
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Ein Artikel erstellen",
@@ -938,18 +965,6 @@
       "deleteItemListErrorMessage": "Error with item deletion"
     }
   },
-  "itemLibraryProvider": {
-    "providerName": "Artikelbibliothek",
-    "catalogueNumber": "Katalognummer",
-    "itemDescription": "Artikel Bezeichnung",
-    "material": "Material",
-    "itemType": "Elementtyp",
-    "size": "Abmessung",
-    "manufacturer": "Hersteller",
-    "price": "Preis",
-    "labor": "Arbeit (Std)",
-    "priceLaborUnit": "Preis / Arbeitseinheit"
-  },
   "sites": {
     "title": "Standorte",
     "createNew": "Neu Erstellen",
@@ -981,13 +996,15 @@
     "cityPlaceholder":"[Enter city]",
     "stateProvincePlaceholder":"[Enter state / province / region]",
     "postalCodePlaceholder":"[Enter ZIP / postal code]",
-    "countryPlaceholder":"[Enter country]",
-    "noCountriesFound":"Kein Land gefunden",
     "failedLoadSites": "Fehler beim Laden der Standorte",
     "failedSaveSite": "Fehler beim Speichern des Standorts",
     "failedDeleteSite": "Fehler beim Löschen des Standorts",
-    "deleteSite":"Baustelle löschen",
-    "warningDelete":"Soll diese Baustelle wirklich gelöscht werden?"
+    "deleteSite": "Baustelle löschen",
+    "warningDelete": "Soll diese Baustelle wirklich gelöscht werden?"
+  },
+  "country-select":{
+    "countryPlaceholder":"Land eingeben",
+    "noCountriesFound":"Kein Land gefunden"
   },
   "itemCatalogDescription": {
     "itemDescription": "Artikel Bezeichnung",
@@ -1305,7 +1322,7 @@
       "finalPricingSheet": "Endgültige Preisgestaltung",
       "estimateExport": "Offert Export",
       "estimateName": "Offerten-Name",
-      "estimateNumber": "Estimate Number",
+      "estimateNumber": "Offerten-Nummer",
       "laborUnits": "Arbeitseinheiten",
       "measurementUnits": "Mengeneinheiten",
       "contentLanguage": "Katalogsprache",
@@ -1322,16 +1339,34 @@
       "markup": "Zuschlag",
       "total": "Total",
       "adjustment": "Anpassung",
-      "submitByDate": "Submit by date",
-      "exportDate": "Export date",
+      "submitByDate": "Termin für die Angebotseingabe",
+      "exportDate": "Exportdatum",
       "subContractors": "Subunternehmer",
-      "estimateExportError": "Failed to export estimate",
-      "readExcelTemplateError": "Failed to read excel template"
+      "estimateExportError": "Offerte konnte nicht exportiert werden",
+      "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden"
     },
     "drawings": {
       "drawingsSheet": "Zeichnungen",
       "drawing": "Zeichnung",
       "uploaded": "Hochgeladen"
+    },
+    "bom":{
+      "bomSheet": "Stückliste",
+      "itemType": "Artikeltyp",
+      "catalogNumber": "Katalognummer",
+      "itemDescription": "Artikel Bezeichnung",
+      "size": "Abmessung",
+      "manufacturer": "Hersteller",
+      "vendor": "Lieferant",
+      "quantity": "Menge",
+      "price": "Preis",
+      "discountMultiplier": "Rabattfaktor",
+      "netPrice": "Nettopreis",
+      "priceLaborUnit": "Preis / Arbeitseinheit",
+      "labor": "Arbeit",
+      "totalPrice": "Gesamtpreis",
+      "totalLabor": "Gesamtarbeit",
+      "hrs" : "Std"
     }
   },
   "purchaseOrders": {
@@ -1344,14 +1379,13 @@
     "description":"Bezeichnung",
     "dateRequired": "Datum erforderlich",
     "creationDate":"Datum der Erstellung",
-    "draft": "In Bearbeitung",
-    "confirmed": "Bestätigt",
     "purchaseOrdersPanel": {
       "panelTitleCreate": "Bestellung anlegen",
       "panelTitleEdit": "Bestellung bearbeiten",
       "saveButton": "Speichern",
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen",
+      "deleteButton": "Löschen",
       "purchaseOrderNumber": "Bestellnummer",
       "purchaseOrderNumberPlaceholder": "Bestellnummer eingeben",
       "purchaseOrderDescription": "Bezeichnung",
@@ -1364,6 +1398,8 @@
         "confirmed": "Bestätigt"
       },
       "creationDate":"Datum der Erstellung"
-    }
+    },
+    "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
+    "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden"
   }
 }

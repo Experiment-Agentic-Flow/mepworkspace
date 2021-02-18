@@ -29,31 +29,29 @@ describe('SummaryGridSwissConfig', () => {
     });
   });
 
-  it('should provide currency to summary grid for NA Electrical', () => {
+  it('should provide currency to summary grid for Swiss Electrical', () => {
     currencySymbolSubject.next('CHF');
 
     const config = TestBed.inject(SummaryGridSwissConfig);
+    const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+
     expect(config.options.currencySymbol).toEqual('CHF');
+    expect(summaryGridColumnDefinition.currencySymbol).toEqual('CHF');
   });
 
-  it('should provide the right columns to summary grid for NA Electrical', () => {
+  it('should provide the right columns to summary grid for Swiss Electrical', () => {
     const dataFields = [
-      'catalogueNumber',
+      'catalogNumber',
       'itemDescription',
       'manufacturer',
-      'vendor',
       'quantity',
-      'price',
+      'unitPrice',
       'discountMultiplier',
       'netPrice',
-      'laborHours',
-      'pricePerUnit',
-      'totalPrice',
-      'totalLabor',
-      // Hidden columns (required for grouping)
-      'drawingName',
-      'material',
-      'system'
+      'labor',
+      'priceLaborUnitDisplayValue',
+      'priceTotal',
+      'laborTotal',
     ];
     const config = TestBed.inject(SummaryGridSwissConfig);
 

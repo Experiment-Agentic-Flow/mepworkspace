@@ -2,13 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { CustomItemsOverviewComponent } from './custom-items-overview.component';
 import { StateService } from '../../application-services/state.service';
-import {
-  EstimateLineItem,
-  EstimateLineItemService,
-  EstimateTakeoffConfig,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItemService, EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
+import { MockComponent } from 'ng-mocks';
+import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { CustomItemGridComponent } from '../../components/custom-item-grid/custom-item-grid.component';
 
 describe('CustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
@@ -17,6 +17,16 @@ describe('CustomItemsOverviewComponent', () => {
     prepareWbsNodeCreation() {},
     wbsLastCreatedNode$: EMPTY,
     featureWBS$: EMPTY,
+    currencySymbol$: of(),
+    get isEUContent$() {
+      return of();
+    },
+    get estimateIndustry$() {
+      return of();
+    },
+    get isSwissRegion$() {
+      return of();
+    },
   };
 
   const estimateLineItemServiceStub: EstimateLineItemService = <any>{
@@ -31,7 +41,11 @@ describe('CustomItemsOverviewComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [CustomItemsOverviewComponent],
+      declarations: [
+        CustomItemsOverviewComponent,
+        MockComponent(TakeoffAddCustomItemComponent),
+        MockComponent(CustomItemGridComponent)
+      ],
       providers: [
         { provide: StateService, useFactory: () => stateService },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },

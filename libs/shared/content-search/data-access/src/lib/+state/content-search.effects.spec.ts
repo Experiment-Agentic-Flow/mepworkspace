@@ -81,6 +81,28 @@ describe('Content Search Effects', () => {
       expect(emits[0]).toEqual(ContentSearchActions.loadSearchResultsSuccess(['search-result-1', 'search-result-2']));
     });
 
+    it('should dispatch an action containing an empty array if the search term is null', () => {
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+      const mockProvider = {
+        searchAdapter: {
+          runSearchQuery() {
+          }
+        }
+      };
+      providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      searchFacade.selectedFilterCategories$ = of([]);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+      const emits = [];
+      subject.loadSearchResults$.subscribe(action => emits.push(action), () => { });
+
+      // Act
+      actions$.next(ContentSearchActions.updateSearchTerm(''));
+
+      // Assert
+      expect(emits[0]).toEqual(ContentSearchActions.loadSearchResultsSuccess([]));
+    });
+
 
     it('should dispatch a failure action when there is an error while searching the selected content provider', () => {
       const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);

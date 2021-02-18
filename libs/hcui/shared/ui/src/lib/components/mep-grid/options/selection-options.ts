@@ -1,5 +1,5 @@
 export interface DxSelectionOptions {
-  mode: 'multiple' | 'none' | 'single';
+  mode: 'multiple' | 'single' | 'none';
   showCheckBoxesMode: 'always' | 'none' | 'onClick' | 'onLongTap';
 }
 

@@ -1,4 +1,4 @@
-import { Catalog } from '../ticksheet/catalog';
+import { Catalog } from '../catalog';
 
 export interface AuditTrailRecord {
   takeoffId?: string;

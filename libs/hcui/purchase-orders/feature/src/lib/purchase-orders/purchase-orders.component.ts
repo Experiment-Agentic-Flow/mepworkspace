@@ -15,6 +15,7 @@ export class PurchaseOrdersComponent implements OnInit {
   localizationLanguage = 'en-US';
   dateFns: dateFnsType = { isValid, parse, toDate };
   isPurchaseOrdersPanelOpen: boolean;
+  isBusy$: Observable<boolean>;
   selectedPurchaseOrder: PurchaseOrder;
 
   dateFormatter = {
@@ -34,6 +35,12 @@ export class PurchaseOrdersComponent implements OnInit {
   ngOnInit() {
     this.purchaseOrders$ = this.purchaseOrdersFacade.purchaseOrders$;
     this.localizationLanguage = this.translocoService.getActiveLang();
+    this.isBusy$ = this.purchaseOrdersFacade.busySpinnerStatus$;
+    this.translateStatus = this.translateStatus.bind(this);
+  }
+
+  translateStatus(status) {
+    return this.translocoService.translateObject('purchaseOrders.purchaseOrdersPanel.statuses.' + status.value);
   }
 
   openPurchaseOrdersPanel() {
@@ -45,6 +52,10 @@ export class PurchaseOrdersComponent implements OnInit {
     this.isPurchaseOrdersPanelOpen = false;
   }
 
+  onSavePurchaseOrder(purchaseOrder:PurchaseOrder){
+    this.purchaseOrdersFacade.savePurchaseOrder(purchaseOrder);
+  }
+  
   openPurchaseOrdersPanelForEdit(data) {
     this.selectedPurchaseOrder = data.data;
     this.isPurchaseOrdersPanelOpen = true;

@@ -14,6 +14,7 @@ import { PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-acc
 import { PurchaseOrdersResolverService } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { DxDataGridModule } from 'devextreme-angular';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 export const purchaseOrdersRoutes: Route[] = [
   {
@@ -27,7 +28,19 @@ export const purchaseOrdersRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, UiCommonModule, DxDataGridModule, NgSelectModule, FormsModule, ReactiveFormsModule, NgOptionHighlightModule, DxTextBoxModule, HcuiSharedUiModule],
+  imports: [
+    SharedUiModule,
+    CommonModule,
+    TranslocoModule,
+    UiCommonModule,
+    DxDataGridModule,
+    NgSelectModule,
+    FormsModule,
+    ReactiveFormsModule,
+    NgOptionHighlightModule,
+    DxTextBoxModule,
+    HcuiSharedUiModule,
+  ],
   declarations: [PurchaseOrdersPanelComponent, PurchaseOrdersComponent],
   providers: [PurchaseOrdersFacade, PurchaseOrdersResolverService],
 })

@@ -1,7 +1,7 @@
 import { using } from 'jasmine-test-cases';
 import { EstimateTakeoffState, initialState, estimatesTakeoffReducer } from './estimate-takeoff.reducer';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import { EstimateLineItem } from '../..';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 describe('EstimateTakeoff Reducer', () => {
   beforeEach(() => {});

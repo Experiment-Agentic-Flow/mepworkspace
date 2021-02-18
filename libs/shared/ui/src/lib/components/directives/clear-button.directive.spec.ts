@@ -1,0 +1,144 @@
+import { using } from 'jasmine-test-cases';
+import { FormControl, FormsModule, ReactiveFormsModule, FormGroup } from '@angular/forms';
+import { ClearButtonDirective } from './clear-button.directive';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component } from '@angular/core';
+
+@Component({
+  template: `<div [formGroup]="testGroup">
+    <input id="inputId" name="material" formControlName="testInput" type="text" clearButton />
+  </div>`,
+})
+class TestClearButtonComponent {
+  testGroup: FormGroup;
+}
+
+@Component({
+  template: `<div [formGroup]="testGroup">
+    <textarea id="textAreaId" type="text" formControlName="testName" clearButton></textarea>
+  </div>`,
+})
+class TestClearButtonOnTextAreaComponent {
+  testGroup: FormGroup;
+}
+
+describe('ClearButtonDirective', () => {
+  let component: TestClearButtonComponent;
+  let fixture: ComponentFixture<TestClearButtonComponent>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [FormsModule, ReactiveFormsModule],
+      declarations: [TestClearButtonComponent, TestClearButtonOnTextAreaComponent, ClearButtonDirective],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(TestClearButtonComponent);
+    component = fixture.componentInstance;
+    component.testGroup = new FormGroup({
+      testInput: new FormControl(),
+    });
+    fixture.detectChanges();
+  });
+
+  it('should contain the hide-button class by default', () => {
+    const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+
+    fixture.detectChanges();
+
+    expect(clearButton.classList).toContain('hide-button');
+  });
+
+  it('should display clear button when input has value', () => {
+    const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+    const hostField = fixture.debugElement.nativeElement.querySelector('#inputId');
+
+    hostField.value = 'testValue';
+    const event = new Event('input', { bubbles: true });
+    hostField.dispatchEvent(event);
+
+    fixture.detectChanges();
+
+    expect(clearButton.classList).not.toContain('hide-button');
+  });
+
+  [{ inputValue: '' }, { inputValue: ' ' }, { inputValue: null }].forEach((testCase) => {
+    it(`should not display clear button when input value is '${testCase.inputValue}'`, () => {
+      const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+      const hostField = fixture.debugElement.nativeElement.querySelector('#inputId');
+      hostField.value = testCase.inputValue;
+
+      const event = new Event('input', { bubbles: true });
+      hostField.dispatchEvent(event);
+
+      fixture.detectChanges();
+
+      expect(clearButton.classList).toContain('hide-button');
+    });
+  });
+
+  it('should clear input value and hide clear button when click() on clearButton', () => {
+    const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+    const hostField = fixture.debugElement.nativeElement.querySelector('#inputId');
+    hostField.value = 'testValue';
+
+    const dispatchEventSpy = spyOn(hostField, 'dispatchEvent');
+
+    clearButton.click();
+
+    fixture.detectChanges();
+
+    expect(hostField.value).toEqual('');
+    expect(clearButton.classList).toContain('hide-button');
+    expect(dispatchEventSpy).toHaveBeenCalled();
+  });
+
+  it('should clear input value and hide clear button escape is pressed', () => {
+    const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+    const hostField = fixture.debugElement.nativeElement.querySelector('#inputId');
+    hostField.value = 'testValue';
+
+    const event = new Event('input', { bubbles: true });
+    hostField.dispatchEvent(event);
+
+    const keyboardEvent = new KeyboardEvent('keydown', { key: 'escape' });
+    hostField.dispatchEvent(keyboardEvent);
+
+    fixture.detectChanges();
+
+    expect(hostField.value).toEqual('');
+    expect(clearButton.classList).toContain('hide-button');
+  });
+
+  it('should set top position also when Textarea is used', () => {
+    const textAreafixture = TestBed.createComponent(TestClearButtonOnTextAreaComponent);
+    const newComponent = textAreafixture.componentInstance;
+    newComponent.testGroup = new FormGroup({
+      testName: new FormControl(),
+    });
+    textAreafixture.detectChanges();
+
+    const clearButton = textAreafixture.debugElement.nativeElement.querySelector('#textAreaIdClearBtn');
+    const hostField = textAreafixture.debugElement.nativeElement.querySelector('#textAreaId');
+
+    hostField.value = 'testValue';
+    const event = new Event('input', { bubbles: true });
+    hostField.dispatchEvent(event);
+
+    textAreafixture.detectChanges();
+
+    expect(clearButton.style['top']).toBeTruthy();
+  });
+
+  using
+    .cases([null], [''], [undefined])
+    .it('should hide the clearButton when ngControl value is not defined', (inputValue) => {
+      component.testGroup.controls['testInput'].setValue(inputValue);
+      const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+
+      fixture.detectChanges();
+
+      expect(clearButton.classList).toContain('hide-button');
+    });
+});

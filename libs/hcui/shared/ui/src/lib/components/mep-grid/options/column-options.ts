@@ -16,14 +16,15 @@ export interface DxColumnOptions {
   alignment?: 'center' | 'left' | 'right';
   allowEditing?: boolean;
   allowFiltering?: boolean;
+  allowGrouping?: boolean;
   allowHeaderFiltering?: boolean;
   allowReordering?: boolean;
   allowResizing?: boolean;
   allowSorting?: boolean;
   caption: string;
-  /** 
-  * Specify a MEPCellTemplate type. 
-  * 
+  /**
+  * Specify a MEPCellTemplate type.
+  *
   * For custom templates use the customCellTemplate property or declare a template
   * inline using the *mepCellTemplate directive.
   **/
@@ -65,7 +66,6 @@ export interface MEPColumnOptions extends DxColumnOptions {
   customCellTemplate?: { templateName: string, component: Type<any> }
   customEditCellTemplate?: { templateName: string, component: Type<any> }
   customHeaderCellTemplate?: { templateName: string, component: Type<any> }
-  summaryDecimalPlaces?: number;
 }
 
 export const defaultColumnOptions: MEPColumnOptions = {
@@ -79,7 +79,8 @@ export const defaultColumnOptions: MEPColumnOptions = {
   allowSorting: true,
   allowResizing: true,
   allowReordering: true,
-  allowEditing: false
+  allowEditing: false,
+  allowGrouping: false
 };
 
 /**
