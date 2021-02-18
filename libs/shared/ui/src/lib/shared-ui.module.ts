@@ -1,6 +1,5 @@
-import { Address } from './components/inputs/address/address.model';
 import { NgModule } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { DxPopupModule, DxListModule, DxSelectBoxModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -15,13 +14,29 @@ import { AddressComponent } from './components/inputs/address/address.component'
 import { TranslocoModule } from '@ngneat/transloco';
 
 @NgModule({
-  imports: [CommonModule, FormsModule, DxPopupModule, DxListModule, DxSelectBoxModule, TranslocoModule, NgSelectModule, NgOptionHighlightModule ],
-  exports: [NavigationBreadcrumbsComponent, SelectionGroupingComponent, SpinnerDirective, CountrySelectComponent, AddressComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    DxPopupModule,
+    DxListModule,
+    DxSelectBoxModule,
+    TranslocoModule,
+    NgSelectModule,
+    NgOptionHighlightModule,
+  ],
+  exports: [
+    NavigationBreadcrumbsComponent,
+    SelectionGroupingComponent,
+    SpinnerDirective,
+    CountrySelectComponent,
+    AddressComponent,
+  ],
   declarations: [
     NavigationBreadcrumbsComponent,
     SelectionGroupingComponent,
     GroupItemSelectorComponent,
-    SpinnerDirective, 
+    SpinnerDirective,
     CountrySelectComponent,
     AddressComponent,
   ],
