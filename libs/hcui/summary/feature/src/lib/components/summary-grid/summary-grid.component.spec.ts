@@ -356,7 +356,7 @@ describe('SummaryGridComponent', () => {
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
       grid.append(noDataSpan);
-      const contentReadyEventArgs = {
+      const contentReadyEventArgs = <any> {
         component: {
           element() {
             return grid;
@@ -393,7 +393,7 @@ describe('SummaryGridComponent', () => {
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
       grid.append(noDataSpan);
-      const contentReadyEventArgs = {
+      const contentReadyEventArgs = <any>{
         component: {
           element() {
             return grid;
@@ -418,7 +418,7 @@ describe('SummaryGridComponent', () => {
 
     it('should not show the no data text when grid have items', () => {
       const grid = document.createElement('div');
-      const contentReadyEventArgs = {
+      const contentReadyEventArgs =<any> {
         component: {
           element() {
             return grid;
@@ -440,7 +440,7 @@ describe('SummaryGridComponent', () => {
 
     it('should emit recordsCountChanged on OnContentReady()', fakeAsync(() => {
       const grid = document.createElement('div');
-      const contentReadyEventArgs = {
+      const contentReadyEventArgs =<any> {
         component: {
           element() {
             return grid;
@@ -560,7 +560,7 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = {
+      const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 0 } },
         component: { cancelEditData() {} },
@@ -577,7 +577,7 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = {
+      const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 1 } },
         component: { cancelEditData() {} },

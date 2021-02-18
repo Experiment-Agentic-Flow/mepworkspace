@@ -1,13 +1,13 @@
-export interface DxStateStoreOptions {
-  customLoad: () => Promise<any>;
-  customSave: (state: any) => void;
-  enabled: boolean,
-  savingTimeout: number,
-  storageKey: string,
-  type: 'custom' | 'localStorage' | 'sessionStorage'
+export interface dxStateStoringOptions {
+  customLoad?: () => Promise<any>;
+  customSave?: (state: any) => void;
+  enabled?: boolean,
+  savingTimeout?: number,
+  storageKey?: string,
+  type?: 'custom' | 'localStorage' | 'sessionStorage'
 }
 
-export const defaultStateStoreOptions: DxStateStoreOptions = {
+export const defaultStateStoreOptions: dxStateStoringOptions = {
   customLoad: undefined,
   customSave: undefined,
   enabled: true,
@@ -20,6 +20,6 @@ export const defaultStateStoreOptions: DxStateStoreOptions = {
  * Create default storage options for the MEP Grid.
  * @praram options: Grid storage Options. Overlapping options will override their defaults.
  **/
-export const createStateStoreOptions = (options?: Partial<DxStateStoreOptions>): DxStateStoreOptions => {
+export const createStateStoreOptions = (options?: Partial<dxStateStoringOptions>): dxStateStoringOptions => {
   return { ...defaultStateStoreOptions, ...options };
 };
