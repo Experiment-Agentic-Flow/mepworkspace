@@ -30,7 +30,7 @@ export class DrawingsStateService extends StateService {
   ) {
     super();
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.selectedEstimate$ = this.estimatesFacade.selectedEstimates$;
+    this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.featureFlags$ = this.licenseFacade.featureFlagData$;

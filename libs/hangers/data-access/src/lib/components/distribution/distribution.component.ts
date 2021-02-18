@@ -10,6 +10,8 @@ import { HangersState } from '../../+state/hangers.reducer';
 import { select, Store } from '@ngrx/store';
 import { InitPreferences, InitTable, InitTables } from '../../+state/hangers-initialize.actions';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
+import { first } from 'rxjs/operators';
+import { BehaviorSubject } from 'rxjs';
 
 @Component({
   selector: 'mep-hangers-distribution',
@@ -17,34 +19,64 @@ import { getDistributionPreferences, getTablePreferences, getTables } from '../.
   styleUrls: ['./distribution.component.scss']
 })
 export class DistributionComponent implements OnInit {
+  readonly MaxTableSize: number = 1000;
+  readonly MinTableSize: number = 1;
   preferences: DistributionPreferences;
   table: Table;
   tables: Table[];
   updatedTable: any;
   updatedPreference: any;
   selectedTableId: string;
-  last: Table;
+  connected$ = new BehaviorSubject<boolean>(false);
+  connState: boolean;
 
   constructor(protected store: Store<HangersState>, private distributionTableWSService: DistributionTableService) {}
 
   ngOnInit() {
-    this.store.dispatch(InitPreferences());
-    this.setPreferences();
-    this.store.dispatch(InitTables());
+    this.getTable();
     this.getAllTables();
-  }
+
+
+    //Disable until we have a running microservice
+    
+    // this.distributionTableWSService.checkIfApiIsAvailable().pipe(first()).subscribe(resp => {
+    //   if(resp.status==200){
+    //     this.connected(true);
+    //     this.store.dispatch(InitTables());
+    //     this.getTable();
+    //     this.getAllTables();
+    //   }else{
+    //     this.connected(false);
+    //     this.getTable();
+    //     this.getAllTables();
+    //   }
+    // }),
+    // err => {
+    //   console.log(err);
+    //     this.connected(false);
+    //     this.getTable();
+    //     this.getAllTables();
+    //   }
+
+    //   this.connected$.subscribe(connected => {
+    //     console.log("Connected: ", connected);
+    //   });
+    }
+  
+    connected(data: boolean) {
+      this.connState = data;
+      this.connected$.next(this.connState);
+    }
 
   setPreferences() {
     this.store.select(getDistributionPreferences).subscribe((value: DistributionPreferences) => {
       this.preferences = value;
-      this.store.dispatch(InitTable({ tableId: this.preferences.tableId }));
-      this.getTable();
     });
   }
 
   getTable() {
-    this.store.pipe(select(getTablePreferences)).subscribe(value => {
-      this.table = value;
+    this.store.pipe(select(getTablePreferences)).subscribe((value) => {
+      this.table = JSON.parse(JSON.stringify(value));
     });
   }
 
@@ -62,19 +94,15 @@ export class DistributionComponent implements OnInit {
   }
 
   updateTable(tableId: string, table: Table): void {
-    this.distributionTableWSService.updateTable(tableId, table).subscribe(
-      response => {
-        this.updatedTable = response;
-      }
-    );
+    this.distributionTableWSService.updateTable(tableId, table).subscribe((response) => {
+      this.updatedTable = response;
+    });
   }
 
   updateDistributionPreferences(userId: string, updatedPreference: DistributionPreferences): void {
-    this.distributionTableWSService.updateDistributionPreferences(userId, updatedPreference).subscribe(
-      response => {
-        this.updatedPreference = response;
-      }
-    );
+    this.distributionTableWSService.updateDistributionPreferences(userId, updatedPreference).subscribe((response) => {
+      this.updatedPreference = response;
+    });
   }
 
   deleteTable(tableId: string) {
@@ -82,6 +110,38 @@ export class DistributionComponent implements OnInit {
   }
 
   onPresetChange(event) {
-    this.table = this.tables.find(tb => tb.id == event.value);
+    this.table = this.tables.find((tb) => tb.id === event.value);
+    this.table = JSON.parse(JSON.stringify(this.table));
+  }
+
+  menuItems(event) {
+    console.log(event);
+    if (event.row === undefined) return;
+    if (event.row.rowType === 'data') {
+      event.items = [
+        {
+          text: 'Edit',
+          onItemClick: function () {
+            event.component.editRow(event.row.rowIndex);
+          }
+        }
+      ];
+      if (this.table.distributionDimensionsList.length < this.MaxTableSize - 1) {
+        event.items.push({
+          text: 'Insert',
+          onItemClick: function () {
+            event.component.addRow();
+          }
+        });
+      }
+      if (this.table.distributionDimensionsList.length > this.MinTableSize) {
+        event.items.push({
+          text: 'Delete',
+          onItemClick: function () {
+            event.component.deleteRow(event.row.rowIndex);
+          }
+        });
+      }
+    }
   }
 }

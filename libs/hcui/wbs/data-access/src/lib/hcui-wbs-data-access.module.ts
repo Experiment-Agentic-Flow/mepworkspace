@@ -9,7 +9,7 @@ import { EffectsModule } from '@ngrx/effects';
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(fromWbs.wbsFeatureKey, fromWbs.reducer, {
+    StoreModule.forFeature(fromWbs.wbsFeatureKey, fromWbs.wbsReducer, {
       initialState: fromWbs.initialState
     }),
     EffectsModule.forFeature([WbsEffects])

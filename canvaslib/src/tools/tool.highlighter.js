@@ -1,5 +1,15 @@
 var MEPCanvas = (function (self) {
-
+ /** Highlighter Tool
+ *  Freehand highlighting tool, remains active until enter is hit or right click end run
+ * 
+ *  canvas.manager.js init calls bindToolHighlighter
+ *  set self.tool.name = 'highlighter' to activate
+ *  it will use canvas scale for the measurement unless first point is placed inside a workspace with a different scale
+ * 
+ *  Callbacks:
+ *            self.CALLBACK.cancelRunCallBack
+ * 
+ */
     self.bindToolHighlighter = function () {
 
         var isHighlighter = function () {

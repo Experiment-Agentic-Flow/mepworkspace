@@ -1,7 +1,6 @@
 import {Drawing, Scale} from '@hcworkspace/hcui/drawings/data-access';
 import { Observable } from "rxjs";
-import { AuditTrailRecord, CanvasCommand, TakeoffViewModel } from "@hcworkspace/data-models/estimate-models";
-import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
+import { AuditTrailRecord, CanvasCommand, ContentProvider, TakeoffViewModel } from "@hcworkspace/data-models/estimate-models";
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 export abstract class StateService {
@@ -27,6 +26,7 @@ export abstract class StateService {
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
   abstract loadAll(selectedDrawingId: any): any;
+  abstract loadAllScales();
   abstract unloadTakeoff();
   abstract contentProviders$: Observable<ContentProvider[]>
   abstract convertingDrawings$: Observable<Drawing[]>;

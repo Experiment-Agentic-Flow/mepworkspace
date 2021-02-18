@@ -10,7 +10,7 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       outputDir: '../../../../testreports',
-      outputFile: 'hcui-closeout-data-access.xml',
+      outputFile: 'hcui-estimate-export-data-access.xml',
       suite: '',
       useBrowserName: false,
       nameFormatter: undefined,
