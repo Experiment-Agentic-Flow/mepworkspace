@@ -122,11 +122,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.knownLength.uom = data[0]?.drawingUoM;
     });
 
-    this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
-      if (data) {
-        this.isScaleSet = true;
-      }
-    });
+    this.streamActiveScale();   
 
     if (this.isScaleSet) {
       this.onTakeOffToolbarSearch();
@@ -209,6 +205,51 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.closeActiveBottomPanel();
       }
     });
+  }
+
+  private streamActiveScale() {
+    this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
+      if (activeScale){
+        this.isScaleSet = true;
+      }
+      if ((activeScale && !this.activeScale) || (activeScale && this.activeScale && this.activeScale.id !== activeScale.id)) {
+        this.setScale(activeScale);
+      } else if (activeScale === undefined || activeScale === null) {
+        const defaultScale = {
+          id: 'defaultscale',
+          identifier: {},
+          name: this.translocoService.translate('graphicalTakeoff.drawingScale.noScaleSet'),
+          scaleType: 'NoScale',
+          screenLength: 1,
+          order: 0,
+          screenUoM: {
+            id: 'defaultuom1',
+            name: 'Inches',
+            abbreviation: 'In',
+            isMetric: false
+          },
+          drawingLength: 10,
+          drawingUoM: {
+            id: 'defaultuom2',
+            name: 'Feet',
+            abbreviation: 'ft',
+            isMetric: false
+          }
+        };
+        this.setScale(defaultScale);
+      }
+    });
+  }
+  
+  setScale(scale: Scale) {
+    this.activeScale = scale;
+    const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {
+      displayName: 'set Scale',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false
+    });
+    this.setActiveCommand(command);
   }
 
   onNotifyUser(event: any) {
