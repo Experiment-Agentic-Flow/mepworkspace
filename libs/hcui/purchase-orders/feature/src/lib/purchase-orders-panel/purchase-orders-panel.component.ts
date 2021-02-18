@@ -21,10 +21,21 @@ type dateFnsType = { isValid: Function; parse: Function; toDate: Function };
   templateUrl: './purchase-orders-panel.component.html',
   styleUrls: ['./purchase-orders-panel.component.scss'],
 })
-export class PurchaseOrdersPanelComponent implements OnInit, OnChanges, AfterViewInit {
+export class PurchaseOrdersPanelComponent implements OnInit {
+  private _selectedPurchaseOrder: PurchaseOrder;
+
   @Input('isPanelOpen') public isPanelOpen = false;
-  @Input('selectedPurchaseOrder') public selectedPurchaseOrder: PurchaseOrder;
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
+
+  @Input('selectedPurchaseOrder') set selectedPurchaseOrder(value: PurchaseOrder) {
+    this._selectedPurchaseOrder = value;
+    if (this.isPanelOpen) {
+      this.onOpenPanel();
+    }
+  }
+  get selectedPurchaseOrder(): PurchaseOrder {
+    return this._selectedPurchaseOrder;
+  }
 
   purchaseOrderForm: FormGroup;
   statuses: { type: string; name: any }[];
@@ -38,6 +49,10 @@ export class PurchaseOrdersPanelComponent implements OnInit, OnChanges, AfterVie
   constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
+    this.initForm();
+  }
+
+  initForm() {
     this.purchaseOrderForm = this.formBuilder.group({
       purchaseOrderNumber: '',
       status: '',
@@ -54,38 +69,21 @@ export class PurchaseOrdersPanelComponent implements OnInit, OnChanges, AfterVie
     this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
   }
 
-  ngAfterViewInit(): void {
-    this.purchaseOrderPanelTitle.nativeElement.textContent = this.translocoService.translate(
-      'purchaseOrders.purchaseOrdersPanel.panelTitleCreate'
-    );
-    this.purchaseOrderOkButton.nativeElement.textContent = this.translocoService.translate(
-      'purchaseOrders.purchaseOrdersPanel.cancelButton'
-    );
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['selectedPurchaseOrder']) {
-      if (this.selectedPurchaseOrder) {
-        this.refreshSidePanel();
-      }
-    }
-  }
-
   get formattedCreationDate() {
     const creationDate = this.purchaseOrderForm.get('creationDate').value;
 
     return this.formatter(creationDate);
   }
 
-  refreshSidePanel = () => {
-    if (this.selectedPurchaseOrder.id) {
-      this.purchaseOrderForm.get('purchaseOrderNumber').setValue(this.selectedPurchaseOrder.poNumber);
-      this.purchaseOrderForm.get('status').setValue(this.selectedPurchaseOrder.status);
-      this.purchaseOrderForm.get('description').setValue(this.selectedPurchaseOrder.description);
+  onOpenPanel() {
+    if (this._selectedPurchaseOrder) {
+      this.purchaseOrderForm.get('purchaseOrderNumber').setValue(this._selectedPurchaseOrder.poNumber);
+      this.purchaseOrderForm.get('status').setValue(this._selectedPurchaseOrder.status);
+      this.purchaseOrderForm.get('description').setValue(this._selectedPurchaseOrder.description);
       this.purchaseOrderForm.get('internalNotes').setValue('');
-      this.purchaseOrderForm.get('creationDate').setValue(this.selectedPurchaseOrder.creationDate);
+      this.purchaseOrderForm.get('creationDate').setValue(this._selectedPurchaseOrder.creationDate);
 
-      this.currentStatus = this.statuses.filter((status) => status.type === this.selectedPurchaseOrder.status)[0];
+      this.currentStatus = this.statuses.filter((status) => status.type === this._selectedPurchaseOrder.status)[0];
       this.isEdit = true;
 
       this.purchaseOrderPanelTitle.nativeElement.textContent = this.translocoService.translate(

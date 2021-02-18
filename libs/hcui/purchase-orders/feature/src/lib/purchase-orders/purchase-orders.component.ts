@@ -15,7 +15,7 @@ export class PurchaseOrdersComponent implements OnInit {
   localizationLanguage = 'en-US';
   dateFns: dateFnsType = { isValid, parse, toDate };
   isPurchaseOrdersPanelOpen: boolean;
-  selectedPurchaseOrder: PurchaseOrder = null;
+  selectedPurchaseOrder: PurchaseOrder;
 
   dateFormatter = {
     formatter: (date) => {
@@ -37,19 +37,11 @@ export class PurchaseOrdersComponent implements OnInit {
   }
 
   openPurchaseOrdersPanel() {
+    this.selectedPurchaseOrder = null;
     this.isPurchaseOrdersPanelOpen = true;
   }
 
   closePurchaseOrdersPanel() {
-    this.selectedPurchaseOrder = {
-      id: "",
-      poNumber: "",
-      status: "",
-      supplier: "",
-      description: "",
-      dateRequired: new Date(),
-      creationDate: new Date(),
-    };
     this.isPurchaseOrdersPanelOpen = false;
   }
 
