@@ -161,7 +161,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   // switch tool commands to activate the correct canvas behavior
   processCommand(command: CanvasCommand) {
-    console.log('processing command..', command);
     if (command !== null && command.type !== null) {
       switch (command.type) {
         case TOOL_TYPE.mode:
@@ -245,11 +244,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
     if (callbackEvent !== null && callbackEvent.type !== null) {
       switch (callbackEvent.type) {
         case CANVAS_CALLBACK_TYPE.data:
-          console.log('Canvas callbackDelegate dataChanged', callbackEvent);
           this.dataChangedEvent.emit(callbackEvent);
           break;
         case CANVAS_CALLBACK_TYPE.input:
-          console.log('Canvas callbackDelegate input required', callbackEvent);
           this.inputRequiredEvent.emit(callbackEvent);
           break;
         case CANVAS_CALLBACK_TYPE.notify:

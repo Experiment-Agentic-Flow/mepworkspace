@@ -24,6 +24,7 @@
         (change)="formatQuantity()"
         formControlName="quantity"
         [placeholder]="t('itemQuantity.quantityPlaceholder')"
+        [readonly]="isQuantityReadonly"
         clearButton
       />
       <div
