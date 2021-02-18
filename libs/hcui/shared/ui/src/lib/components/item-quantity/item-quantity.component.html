@@ -7,7 +7,11 @@
 >
   <div class="row quantity-form-inputs">
     <div class="col-12 col-md-5">
-      <!-- This is where count/length dropdown will be implemented  -->
+      <mep-item-type 
+        [selectedItemType]="null"
+        [title]="t('takeoff.itemIs')"
+        [isDisabled]="false">
+      </mep-item-type>
     </div>
 
     <div class="form-group col-12 col-md-7">
