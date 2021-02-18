@@ -239,7 +239,8 @@ describe('GraphicalTakeoffComponent', () => {
         deleteTakeoff(drawingId: string, deleteId: any){},
         createAnnotationGroup(payload: any){},
         updateCurrentAnnotationGroup(shapes: CanvasObject[]){},
-        currentLineItemQuantity$: of()
+        currentLineItemQuantity$: of(),
+        resetCurrentTakeoff(){}
       };
 
       const MEPCanvasStub = {
@@ -1221,13 +1222,13 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
     });
 
-    it('clearing the quantity field should reset the current annotation', () => {
+    it('clearing the quantity field should reset the current annotation', fakeAsync(() => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
       const stateService = TestBed.inject(StateService);
-      spyOn(stateService,'cancelCurrentTakeoff');
+      spyOn(stateService,'resetCurrentTakeoff');
       spyOn(stateService, 'createAnnotationGroup');
 
       component.activeDrawing = { id: 'test-drawing-id'};
@@ -1242,9 +1243,11 @@ describe('GraphicalTakeoffComponent', () => {
         estimateId: 'test-estimate-id'
       };
 
-      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      flush();
+
+      expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
       expect(stateService.createAnnotationGroup).toHaveBeenCalledWith(testPayload);
-    });
+    }));
 
     it('selectedEstimateLineItem$ emit should open the add slider and close search panel', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);

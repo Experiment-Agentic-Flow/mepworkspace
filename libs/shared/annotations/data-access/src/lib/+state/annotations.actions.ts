@@ -33,9 +33,6 @@ export const resetCurrentTakeoff = createAction(
 )
 
 const allAnnotationActions = union({
-  // loadAnnotations,
-  // loadAnnotationsSuccess,
-  // loadAnnotationsError,
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
   loadAnnotationsTemplate,
