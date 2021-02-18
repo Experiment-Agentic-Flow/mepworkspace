@@ -1,8 +1,8 @@
-export interface DxGroupingOptions {
+export interface dxGroupingOptions {
   allowCollapsing?: boolean;
   autoExpandAll?: boolean;
   contextMenuEnabled?: boolean;
-  expandMode?: string;
+  expandMode?: 'buttonClick' | 'rowClick';
   texts?: {
     groupByThisColumn?: string;
     groupContinuedMessage?: string;
@@ -12,7 +12,7 @@ export interface DxGroupingOptions {
   };
 }
 
-export const defaultGroupingOptions: DxGroupingOptions = {
+export const defaultGroupingOptions: dxGroupingOptions = {
   autoExpandAll: false,
   contextMenuEnabled: false,
 };
@@ -21,6 +21,6 @@ export const defaultGroupingOptions: DxGroupingOptions = {
  * Create default scrolling options for the MEP Grid.
  * @praram options: Grid scroll Options. Overlapping options will override their defaults.
  **/
-export const createGroupingOptions = (options?: Partial<DxGroupingOptions>): DxGroupingOptions => {
+export const createGroupingOptions = (options?: Partial<dxGroupingOptions>): dxGroupingOptions => {
   return { ...defaultGroupingOptions, ...options };
 };
