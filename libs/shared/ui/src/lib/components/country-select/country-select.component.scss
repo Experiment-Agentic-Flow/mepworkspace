@@ -1,7 +1,7 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 :host ::ng-deep #country-select-container .ng-select {
-  width: 344px;
+  width: 100%;
 
   & .ng-dropdown-panel {
     margin-top: 4px;
