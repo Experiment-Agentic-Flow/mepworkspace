@@ -1,9 +1,4 @@
-export interface PatternRule {
-    ignoreEmptyValue?: boolean;
-    message?: string;
-    pattern?: RegExp | string;
-    type?: 'required' | 'numeric' | 'range' | 'stringLength' | 'custom' | 'compare' | 'pattern' | 'email' | 'async';
-}
+import { PatternRule } from 'devextreme/ui/validation_engine';
 
 export const defaultPatternRule: PatternRule = {
   type: 'pattern'

@@ -1,7 +1,7 @@
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { format } from 'devextreme/ui/widget/ui.widget';
 
-export interface DxSummaryOptions {
+export interface dxSummaryOptions {
   calculateCustomSummary?: (options: {
     component?: dxDataGrid;
     name?: string;
@@ -49,7 +49,7 @@ export interface DxSummaryOptions {
   }>;
 }
 
-export interface MepSummaryOptions extends DxSummaryOptions {
+export interface MEPSummaryOptions extends dxSummaryOptions {
   totalsLabelText?: string;
 }
 

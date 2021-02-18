@@ -1,8 +1,4 @@
-export interface RequiredRule {
-  message?: string;
-  trim?: boolean;
-  type?: 'required' | 'numeric' | 'range' | 'stringLength' | 'custom' | 'compare' | 'pattern' | 'email' | 'async';
-}
+import { RequiredRule } from 'devextreme/ui/validation_engine';
 
 export const defaultRequiredRule: RequiredRule = {
   type: 'required'
