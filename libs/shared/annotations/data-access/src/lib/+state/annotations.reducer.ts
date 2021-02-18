@@ -33,7 +33,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
   switch (action.type) {
     case createAnnotationGroup.type: {
       const newAnnotationGroup: AnnotationGroup = {
-        id: Guid.create().toString(),
+        id: action.payload.id || Guid.create().toString(),
         annotations:[],
         drawingId: action.payload.drawingId,
         estimateId: action.payload.estimateId,
