@@ -1,9 +1,0 @@
-{
-  "providerName": "Luckins",
-  "catalogueNumber": "Catalog Number",
-  "description": "Item Description",
-  "size": "Size",
-  "material": "Material",
-  "price": "Price (£)",
-  "pricePer": "Price / Labor Unit"
-}

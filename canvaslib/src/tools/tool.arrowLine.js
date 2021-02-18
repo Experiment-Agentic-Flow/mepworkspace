@@ -1,6 +1,12 @@
 var MEPCanvas = (function (self) {
+/** Arrow Tool
+ *  Simple tool to display a line with an arrow, line can be reposititoned by dragging the arrow vertex or the base circle
+ * 
+ *  canvas.manager.js init calls bindToolArrowLine
+ *  set self.tool.name = 'arrowLine' to activate
+ * configure styles by changing values of self.toolProperties in canvas.manager.js
+ */
 
-    // tool to build a line with an arrow on the end
     self.bindToolArrowLine = function() {
 
         var isArrowline = function() {

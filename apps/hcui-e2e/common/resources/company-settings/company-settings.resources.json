@@ -23,5 +23,8 @@
   "UnitedKingdomCompanyMechanical": "United Kingdom Mechanical Full License",
   "UnitedStates": "United States",  
   "UnitedStatesCompanyElectrical": "United States Electrical Full License",
-  "UnitedStatesCompanyMechanical": "United States Mechanical Full License"
+  "UnitedStatesCompanyMechanical": "United States Mechanical Full License",
+  "UKCompany": "UK Company",
+  "USCompany" : "US Company",
+  "SwissCompany" : "Swiss Company"
 }

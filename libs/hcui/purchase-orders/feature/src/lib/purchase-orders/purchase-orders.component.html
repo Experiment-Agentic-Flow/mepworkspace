@@ -1,4 +1,4 @@
-<div *transloco="let t; read: 'purchaseOrders'">
+<div [mepSpinner]="isBusy$ | async" mepSpinnerSize="medium" mepSpinnerPosition="centre" *transloco="let t; read: 'purchaseOrders'">
   <div class="container-fluid p-0">
     <div class="row purchase-orders-header-space">
       <h1 id="purchaseOrdersTitle">{{ t('title') }}</h1>
@@ -28,7 +28,7 @@
         [width]="100"
       >
       </dxi-column>
-      <dxi-column dataField="status" caption="{{ t('status') }}" cssClass="header-column" [allowSorting]="false">
+      <dxi-column dataField="status" caption="{{ t('status') }}" [customizeText]="translateStatus" cssClass="header-column" [allowSorting]="false">
       </dxi-column>
       <dxi-column dataField="supplier" caption="{{ t('supplier') }}" cssClass="header-column" [allowSorting]="false">
       </dxi-column>
@@ -78,6 +78,7 @@
         [isPanelOpen]="isPurchaseOrdersPanelOpen"
         [selectedPurchaseOrder]="selectedPurchaseOrder"
         (closePurchaseOrdersPanel)="closePurchaseOrdersPanel()"
+        (savePurchaseOrder)="onSavePurchaseOrder($event)"
       >
       </mep-purchase-orders-panel>
     </div>

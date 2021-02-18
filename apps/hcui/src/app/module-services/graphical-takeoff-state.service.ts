@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { Drawing, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { Observable } from 'rxjs';
@@ -6,15 +6,21 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
   AuditTrailRecord, CanvasCommand,
+  ContentProvider,
   PhysicalDrawing, TakeoffViewModel,
 } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsStateService } from './drawings-state.service';
-import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { map, takeWhile } from 'rxjs/operators';
+import { getCurrencySymbol } from '@angular/common';
+import { ContentViewTypeService } from '../services/content-view-type.service';
 
 @Injectable({ providedIn: 'root' })
-export class GraphicalTakeoffStateService extends StateService {
+export class GraphicalTakeoffStateService extends StateService implements OnDestroy {
+  alive = true;
+
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedPhysicalDrawingId$: Observable<string>;
   activeDrawingScale$: Observable<Scale>;
@@ -29,8 +35,13 @@ export class GraphicalTakeoffStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   accessToken$: Observable<string>;
   userId$: Observable<string>;
-  contentProviders$: Observable<ContentProviderConfig[]>;
+  contentProviders$: Observable<ContentProvider[]>;
+  convertingDrawings$: Observable<Drawing[]>;
+  contentViewType$: Observable<ContentViewType>;
+  currencySymbol$: Observable<string>;
 
+  saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -39,14 +50,16 @@ export class GraphicalTakeoffStateService extends StateService {
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
   clearSession = () => this.mepAuthenticationFacade.clearSession();
-
+  loadAllScales = () => this.drawingsFacade.loadAllScales();
+  
   constructor(
     private estimatesFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
     private drawingsStateService: DrawingsStateService,
     private takeoffFacade: TakeoffFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private contentProviderFactory: ContentProviderFactory
+    private contentProviderFactory: ContentProviderFactory,
+    private contentViewTypeService: ContentViewTypeService
   ) {
     super();
 
@@ -54,6 +67,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.allScales$ = this.drawingsFacade.allScales$
     this.selectedDrawing$ =this.drawingsFacade.selectedDrawing$
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
+    this.convertingDrawings$ = this.drawingsFacade.convertingDrawings$;
 
     this.auditTrail$ = this.takeoffFacade.auditTrail$;
     this.allTakeoffs$ = this.takeoffFacade.allTakeoff$;
@@ -64,11 +78,24 @@ export class GraphicalTakeoffStateService extends StateService {
     this.userId$ = this.mepAuthenticationFacade.userId$;
 
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
+
+    this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
+      takeWhile(() => this.alive),
+      map((data) => {
+        return getCurrencySymbol(data.toString(), 'narrow');
+      })
+    );
+
+    this.contentViewType$ = this.contentViewTypeService.viewType$;
   }
 
   public setScale(scale, activeDrawing): void {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing?.id, scale, activeDrawing?.scaleId);
     }
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

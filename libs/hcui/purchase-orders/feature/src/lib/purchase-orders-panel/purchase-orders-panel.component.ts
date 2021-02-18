@@ -1,4 +1,4 @@
-import { PurchaseOrder } from './../../../../data-access/src/lib/models/purchase-order';
+
 import {
   AfterViewInit,
   Component,
@@ -12,6 +12,7 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { parse, toDate, isValid } from 'date-fns';
 
@@ -26,7 +27,8 @@ export class PurchaseOrdersPanelComponent implements OnInit {
 
   @Input('isPanelOpen') public isPanelOpen = false;
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
-
+  @Output() public savePurchaseOrder = new EventEmitter<PurchaseOrder>();
+  
   @Input('selectedPurchaseOrder') set selectedPurchaseOrder(value: PurchaseOrder) {
     this._selectedPurchaseOrder = value;
     if (this.isPanelOpen) {
@@ -46,10 +48,28 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   @ViewChild('purchaseOrdersPanelTitle', { static: false }) purchaseOrderPanelTitle: ElementRef;
   @ViewChild('purchaseOrdersOkButton', { static: false }) purchaseOrderOkButton: ElementRef;
 
-  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
+  constructor(
+    private formBuilder: FormBuilder,
+    private translocoService: TranslocoService,
+  ) {}
 
   ngOnInit(): void {
     this.initForm();
+  }
+
+  onSubmit() {
+    const purchaseOrder: PurchaseOrder = {
+      id: '',
+      poNumber: this.purchaseOrderForm.get('purchaseOrderNumber').value.trim(),
+      status: this.currentStatus.type.trim(),
+      description: this.purchaseOrderForm.get('description').value.trim(),
+      supplier: '',
+      dateRequired: null,
+      creationDate: new Date(),
+      internalNotes: this.purchaseOrderForm.get('internalNotes').value.trim(),
+    };
+    this.savePurchaseOrder.emit(purchaseOrder);
+    this.closePanel();
   }
 
   initForm() {
@@ -60,6 +80,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       internalNotes: '',
       creationDate: '',
     });
+
     this.statuses = Object.entries(
       this.translocoService.translateObject('purchaseOrders.purchaseOrdersPanel.statuses')
     ).map(([key, value]) => ({

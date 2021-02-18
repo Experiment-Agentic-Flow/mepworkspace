@@ -7,28 +7,28 @@
   margin: 4px 0px 0px 0px;
 }
 
-:host ::ng-deep #createPurchaseOrderPanel{
-  .side-panel-right.open{
+:host ::ng-deep #createPurchaseOrderPanel {
+  .side-panel-right.open {
     height: calc(100% - 95px);
     margin-top: 48px;
   }
 }
 
-:host ::ng-deep .header{
+:host ::ng-deep .header {
   background-color: $col_trimble_gray_light;
   height: 44px;
   width: 320px;
 }
 
-:host ::ng-deep #closePanel{
+:host ::ng-deep #closePanel {
   background-color: $col_trimble_gray_light;
   padding: 8px;
   margin: 4px 0px 0px 0px;
 }
 
-.panel-footer{
+.panel-footer {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   position: fixed;
   width: 320px;
   height: 48px;
@@ -38,16 +38,22 @@
   border-left: 1px solid $col_gray_2;
   border-top: 1px solid $col_gray_2;
   min-height: 48px;
-}
+  .panel-footer-left {
+    display: flex;
+    justify-content: flex-start;
+  }
+  .panel-footer-right {
+    display: flex;
+    justify-content: flex-end;
+  }
 
-:host ::ng-deep #createNewPurchaseOrder {
-  margin: 8px;
-  font-size: 14px;
-}
+  button {
+    margin: 8px;
+  }
 
-:host ::ng-deep #cancelCreateNewPurchaseOrder {
-  margin: 8px 0px 8px 8px;
-  font-size: 14px;
+  #cancelCreateNewPurchaseOrder {
+    margin-right: 0;
+  }
 }
 
 :host ::ng-deep .ng-select.ng-select-opened.ng-select-bottom > .ng-select-container {
@@ -94,4 +100,3 @@
 #creation-date {
   font-size: 14px;
 }
-

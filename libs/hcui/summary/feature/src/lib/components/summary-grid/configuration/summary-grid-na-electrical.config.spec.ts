@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
-import { of, ReplaySubject } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridNaElectricalConfig } from './summary-grid-na-electrical.config';
@@ -33,29 +33,27 @@ describe('SummaryGridNaElectricalConfig', () => {
     currencySymbolSubject.next('$e');
 
     const config = TestBed.inject(SummaryGridNaElectricalConfig);
+    const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+
     expect(config.options.currencySymbol).toEqual('$e');
+    expect(summaryGridColumnDefinition.currencySymbol).toEqual('$e');
   });
 
   it('should provide the right columns to summary grid for NA Electrical', () => {
     const dataFields = [
       'itemType',
-      'catalogueNumber',
+      'catalogNumber',
       'itemDescription',
-      'size',
+      'sizeString',
       'manufacturer',
-      'vendor',
       'quantity',
-      'price',
+      'unitPrice',
       'discountMultiplier',
       'netPrice',
-      'laborHours',
-      'pricePerUnit',
-      'totalPrice',
-      'totalLabor',
-      // Hidden columns (required for grouping)
-      'drawingName',
-      'material',
-      'system'
+      'labor',
+      'priceLaborUnitDisplayValue',
+      'priceTotal',
+      'laborTotal',
     ];
     const config = TestBed.inject(SummaryGridNaElectricalConfig);
 

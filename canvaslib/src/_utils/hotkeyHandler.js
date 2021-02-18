@@ -1,3 +1,7 @@
+/** Partially Deprecated
+ * This hotkey handler is used for isoMode and not currently enabled for Truest
+ * If we do not need this for new features we should remove it and use the external hotkey handler in the angular code
+ */
 var HotkeyHandler;
 
 (function() {

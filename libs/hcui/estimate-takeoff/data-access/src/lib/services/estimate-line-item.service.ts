@@ -1,18 +1,18 @@
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
-import { filter, map } from 'rxjs/operators';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { filter, map, take } from 'rxjs/operators';
+import { EstimateLineItem, Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { EstimateLineItem } from '../models/estimate-line-item';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FilterOptions } from '../models/filter-options';
+import { HttpClient } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root',
@@ -32,10 +32,18 @@ export class EstimateLineItemService {
     private itemLibrarySearchService: ItemLibrarySearchService,
     private luckinsSearchService: LuckinsSearchService,
     private topazSearchService: TopazSearchService,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private httpClient: HttpClient
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
+  }
+
+  createEstimateLineItem(estimateLineItem: EstimateLineItem) {
+    const formData = new FormData();
+    formData.append('values', JSON.stringify(estimateLineItem));
+
+    return this.httpClient.post(this.takeoffConfig.estimateLineItemURI, formData);
   }
 
   loadItems(datasource: DataSource, accessToken: string, filterOptions: FilterOptions) {
@@ -59,10 +67,12 @@ export class EstimateLineItemService {
       store: store,
       filter: this.buildFilter(filterOptions),
       reshapeOnPush: true,
+      postProcess: (data) => this.mapWbsTags(data),
     });
 
     return datasource;
   }
+
   updateCustomItemSubmittedSource(shouldClearForm: boolean) {
     this.customItemSubmittedSource.next(shouldClearForm);
   }
@@ -71,8 +81,12 @@ export class EstimateLineItemService {
     this.customItemSpinnerSource.next(showSpinner);
   }
 
-  createEstimateLineItemFromCatalog(itemId: string, catalogKey: string, estimateId: string) {
-    switch (catalogKey) {
+  createEstimateLineItemFromCatalog(
+    itemId: string,
+    estimateId: string,
+    contentProvider: ContentProvider,
+  ) {
+    switch (contentProvider.providerKey) {
       case 'building-data':
         this.createBuildingDataItem(itemId, estimateId);
         break;
@@ -87,6 +101,36 @@ export class EstimateLineItemService {
       case 'topaz-electrical-ca':
         this.createTopazItem(itemId, estimateId);
         break;
+      default:
+        contentProvider
+          .getContentDetails(itemId)
+          .subscribe(contentItem => {
+            const estimateLineItem: EstimateLineItem = {
+              id: undefined,
+              itemId: contentItem.itemId,
+              itemDescription: contentItem.itemDescription,
+              catalog: contentItem.catalog,
+              discountMultiplier: 1,
+              estimateId: estimateId,
+              itemType: contentItem.itemType,
+              labor: contentItem.laborHours,
+              laborTotal: 0,
+              manufacturer: contentItem.manufacturerName,
+              unitPrice: contentItem.unitPrice,
+              catalogNumber: undefined,
+              material: contentItem.materialName,
+              netPrice: 0,
+              priceLaborUnit: contentItem.priceLaborUnit,
+              priceLaborUnitDisplayValue: contentItem.priceLaborUnitMeasure,
+              sizeString: contentItem.size,
+              sizes: [],
+              priceTotal: 0,
+              quantity: 0,
+              wbsMetadata: undefined,
+            };
+            this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem);
+          });
+        break;
     }
   }
 
@@ -98,6 +142,21 @@ export class EstimateLineItemService {
         return item;
       })
     );
+  }
+
+  //  Method added in order to get the value of datasource dynamic property and store it in another property, `mepWbsTags`.
+  // `mepWbsTags` is used to diplay the data in the template as a keyvalue pair.
+  private mapWbsTags(data: any) {
+    data.map((item: any) => {
+      const mepWbsTags: any = {};
+      Object.keys(item).map((key) => {
+        if (key.startsWith('mepwbsbase')) {
+          mepWbsTags[key] = item[key];
+        }
+      });
+      item.mepWbsTags = mepWbsTags;
+    });
+    return data;
   }
 
   private createBuildingDataItem(itemId: string, estimateId: string) {
@@ -128,7 +187,7 @@ export class EstimateLineItemService {
             priceTotal: 0,
             priceLaborUnit: 0,
             priceLaborUnitDisplayValue: itemLibraryItem.pricePer,
-            size: itemLibraryItem.sizeString,
+            sizeString: itemLibraryItem.sizeString,
             sizes: [],
             unitPrice: itemLibraryItem.price,
             quantity: 0,
@@ -170,7 +229,7 @@ export class EstimateLineItemService {
             priceTotal: 0,
             priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity,
             priceLaborUnitDisplayValue: `${luckinsFitting.sizes[0]?.priceQuantity} ${luckinsFitting.sizes[0]?.priceUnit}`,
-            size: luckinsFitting.sizesString[0],
+            sizeString: luckinsFitting.sizesString[0],
             sizes: [],
             unitPrice: 0,
             quantity: 0,
@@ -207,7 +266,7 @@ export class EstimateLineItemService {
             priceTotal: 0,
             priceLaborUnit: 0,
             priceLaborUnitDisplayValue: topazFitting.laborUnit,
-            size: topazFitting.size,
+            sizeString: topazFitting.size,
             sizes: [],
             unitPrice: topazFitting.usPrice,
             quantity: 0,

@@ -7,8 +7,9 @@ import { TakeoffToolbarComponent } from './components/takeoff-toolbar/takeoff-to
 import { DxDataGridModule, DxNumberBoxModule, DxToolbarModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DiscountMultiplierCellTemplateComponent } from './components/templates/discount-multiplier-cell-template.component';
-import { PricePerUnitCellTemplateComponent } from './components/templates/price-per-unit-cell-template.component';
+import { PriceLaborUnitCellTemplateComponent } from './components/templates/price-labor-unit-cell-template.component';
 import { windowProvider, WindowToken } from './window';
+import { WorkBreakdownCellTemplateComponent } from './components/templates/work-breakdown-cell-template.component';
 
 @NgModule({
   imports: [
@@ -20,10 +21,10 @@ import { windowProvider, WindowToken } from './window';
     RouterModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    AngularSvgIconModule
+    AngularSvgIconModule,
   ],
-  declarations: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PricePerUnitCellTemplateComponent],
-  exports: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PricePerUnitCellTemplateComponent]
+  declarations: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PriceLaborUnitCellTemplateComponent, WorkBreakdownCellTemplateComponent],
+  exports: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PriceLaborUnitCellTemplateComponent, WorkBreakdownCellTemplateComponent],
 })
 export class HcuiEstimateTakeoffUiModule {
   public static forRoot(): ModuleWithProviders<HcuiEstimateTakeoffUiModule> {
@@ -32,9 +33,9 @@ export class HcuiEstimateTakeoffUiModule {
       providers: [
         {
           provide: WindowToken,
-          useFactory: windowProvider
-        }
-      ]
+          useFactory: windowProvider,
+        },
+      ],
     };
   }
 }

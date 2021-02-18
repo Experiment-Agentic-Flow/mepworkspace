@@ -1,11 +1,19 @@
 import { TestBed } from "@angular/core/testing";
 import { ContentSearchConfigurationService } from "./content-search-configuration.service";
 import { ContentSearchOptions } from "../models/content-search-options";
-import { ContentProviderConfig } from "../models/content-provider-config";
-class MockProviderConfig extends ContentProviderConfig { 
-  providerName = '';
+import { ContentSearchProviderConfig } from "../models/content-search-provider-config";
+class MockProviderConfig implements ContentSearchProviderConfig { 
   providerKey = '';
+  providerName = '';
   searchAdapter = undefined;
+  components = {
+    searchComponent: {
+      componentOverride: undefined
+    }, 
+    resultsComponent: { 
+      componentConfig: undefined
+    }
+  }
 }
 
 describe('ContentSearchConfigurationService', () => {

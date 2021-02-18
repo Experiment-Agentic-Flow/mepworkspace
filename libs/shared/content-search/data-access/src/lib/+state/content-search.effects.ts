@@ -7,7 +7,7 @@ import { ContentProviderFacade } from './content-provider.facade';
 import { ContentSearchFacade } from './content-search.facade';
 import { PagedSearchParams } from '../models/search-params';
 import { SearchFilterCategory } from '../models/search-filter-category';
-import { ContentProvider } from '../models/content-provider';
+import { ContentSearchProvider } from '../models/content-search-provider';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchEffects {
@@ -46,15 +46,17 @@ export class ContentSearchEffects {
               pageSize: pageSize
             })
           );
-        } else {
+        } else if (action.payload) {
           return this.runSearchQuery(selectedContent,action.payload,filterCategories || []);
+        } else {
+          return of(ContentSearchActions.loadSearchResultsSuccess([]));
         }
       })
     )
   );
 
 
-  private runSearchQuery(contentProvider: ContentProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
+  private runSearchQuery(contentProvider: ContentSearchProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
     return contentProvider.searchAdapter.runSearchQuery({ 
       searchTerm: searchTerm,
       filters: searchFilters
