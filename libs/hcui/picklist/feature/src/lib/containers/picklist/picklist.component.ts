@@ -1,5 +1,5 @@
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeWhile, map, distinctUntilChanged, mapTo, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable, merge } from 'rxjs';
@@ -17,8 +17,6 @@ import { ColorSelectorComponent } from '@hcworkspace/hcui/shared/ui';
   styleUrls: ['./picklist.component.scss']
 })
 export class PicklistComponent implements OnInit, OnDestroy {
-  @ViewChild('colorSelector') colorSelector: ColorSelectorComponent;
-
   newSystemAddVisible = false;
   systemSetupViewModels: SystemSetupViewModel[];
   systemSetupViewModelsForEstimateCopy: SystemSetupViewModel[];
@@ -141,7 +139,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   getNextAvailableColor() {
-    return this.colorSelector.getNextAvailableColor(this.getUsedColors());
+    return new ColorSelectorComponent().getNextAvailableColor(this.getUsedColors());
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
