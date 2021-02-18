@@ -251,18 +251,15 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.estimateLineItem = selectedItem;
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
         this.closeActiveBottomPanel();
-
-          console.log('selectedEstimateLineItem$:', selectedItem);
-          //Dispatch an action to create a new Annotation object
-          this.stateService.createAnnotationGroup({
-            drawingId: this.activeDrawing.id,
-            estimateId: this.selectedEstimateId
-          });
+        //Dispatch an action to create a new Annotation object
+        this.stateService.createAnnotationGroup({
+          drawingId: this.activeDrawing.id,
+          estimateId: this.selectedEstimateId
+        });
         }
       });
 
     this.currentLineItemQuantity$.subscribe(quantity => {
-      console.log(quantity);
       if (this.estimateLineItem){
         this.estimateLineItem.quantity = quantity;
       }
@@ -275,7 +272,6 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   streamActiveCanvasCommand() {
     this.activeCommand$.subscribe(command => {
-      console.log('if in streamActiveCommand is = ', (command && !this.activeCommandId) || (command && command.executeImmediately));
       if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
         this.activeCommandId = command?.id;
         this.activeCommand = command;
@@ -301,9 +297,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         if (this.activeCommand) {
           this.activeRun = event.data.currentRun;
           const count = this.countRun(event.data.currentRun);
-          console.log(event.data, 'count = ', count);
           const rawShapes = this.extractRawShape(this.activeRun);
-
           //Dispatch an action to update the current 'Annotation' object
           this.stateService.updateCurrentAnnotationGroup(rawShapes)
         }
@@ -316,7 +310,6 @@ export class GraphicalTakeoffComponent implements OnInit {
       rawShapes.push(JSON.parse(obj.rawShape));
     }
     //for every click rawShapes returns all the shapes in the group
-    console.log(rawShapes)
     return rawShapes;
   }
 

@@ -5,7 +5,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 @Component({
   selector: 'mep-item-quantity',
   templateUrl: './item-quantity.component.html',
-  styleUrls: ['./item-quantity.component.scss'],
+  styleUrls: ['./item-quantity.component.scss']
 })
 export class ItemQuantityComponent implements OnInit, OnChanges {
   quantityForm: FormGroup;
@@ -32,7 +32,7 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
 
   ngOnInit() {
     this.quantityForm = this.formBuilder.group({
-      quantity: [this.quantityNumericRepresentation, [Validators.min(-9999999999.999), Validators.max(9999999999.999)]],
+      quantity: [this.quantityNumericRepresentation, [Validators.min(-9999999999.999), Validators.max(9999999999.999)]]
     });
   }
 
@@ -99,6 +99,7 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
 
     //when field is reset
     if (!this.quantity.value) {
+      this.quantityCleared.emit();
       this.clearQuantityInput();
     }
   }
