@@ -1,4 +1,12 @@
 var MEPCanvas = (function(self) {
+ /** Brush Tool
+ *  Simple tool to allow free hand drawing (like a paint brush)
+ * 
+ *  canvas.manager.js init calls bindToolBrush
+ *  set self.tool.name = 'arrowLine' to activate
+ *  configure styles by changing values of self.toolProperties in canvas.manager.js
+ */
+  
   self.bindToolBrush = function() {
     const TYPE_BRUSH = 'brush';
 

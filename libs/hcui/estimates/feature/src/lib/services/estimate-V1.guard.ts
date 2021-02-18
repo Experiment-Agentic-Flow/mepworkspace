@@ -29,7 +29,7 @@ export class EstimateV1Guard implements CanActivate {
   ): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
     return combineLatest([
       this.licenseFacade.featureNewTakeoff$,
-      this.estimatesFacade.selectedEstimates$,
+      this.estimatesFacade.selectedEstimate$,
       this.drawingsFacade.allDrawings$,
     ]).pipe(
       switchMap(([featureNewTakeoff, selectedEstimate, allDrawings]) => {

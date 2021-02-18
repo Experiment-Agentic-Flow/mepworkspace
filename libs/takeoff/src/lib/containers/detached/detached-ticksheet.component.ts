@@ -84,7 +84,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
       })
     );
 
-    this.activeEstimate = this.estimatesFacade.selectedEstimates$;
+    this.activeEstimate = this.estimatesFacade.selectedEstimate$;
     this.activeCommand = this.takeoffFacade.activeCommand$;
 
     this.streamDrawingSelected();

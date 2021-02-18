@@ -127,7 +127,7 @@ describe('PicklistComponent', () => {
         {
           provide: EstimatesFacade,
           useValue: {
-            selectedEstimates$: of({
+            selectedEstimate$: of({
               industry: DiscriminatorIndustry.Mechanical
             })
           }

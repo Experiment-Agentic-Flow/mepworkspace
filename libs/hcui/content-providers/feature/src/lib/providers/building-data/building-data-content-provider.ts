@@ -6,9 +6,8 @@ import { take, filter } from 'rxjs/operators';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { scopeName } from '../../transloco.scope';
 import { BuildingDataSearchAdapter } from '@hcworkspace/shared/content-providers/building-data/data-access';
-import { ContentProvider } from '../../models/content-provider';
 import { of } from 'rxjs';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class BuildingDataContentProvider implements ContentProvider {

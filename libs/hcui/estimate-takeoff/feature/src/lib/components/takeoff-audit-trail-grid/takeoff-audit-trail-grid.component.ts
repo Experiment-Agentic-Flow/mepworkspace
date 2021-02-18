@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
@@ -16,7 +16,7 @@ import { BehaviorSubject } from 'rxjs';
   styleUrls: ['./takeoff-audit-trail-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy {
+export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isAlive = true;
   gridOptions: MEPGridOptions;
 
@@ -75,6 +75,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy {
         noDataSpan.html(replaceNoDataSpan);
       }, 100);
     }
+  }
+
+  ngAfterViewInit() {
+    this.stateService.featureWBS$.pipe(takeWhile(() => this.isAlive)).subscribe((featureWbs) => {
+      if(!featureWbs) {
+        this.mepGrid.dxGrid.instance.columnOption('wbsTags', 'visible', false);
+      }
+    });
   }
 
   onToolbarPreparing(e) {

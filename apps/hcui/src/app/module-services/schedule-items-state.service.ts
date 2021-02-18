@@ -15,7 +15,7 @@ export class ScheduleItemsStateService extends StateService {
   constructor(estimatesFacade: EstimatesFacade, private licenseFacade: LicenseFacade) {
     super();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
-    this.estimateName$ = estimatesFacade.selectedEstimates$.pipe(filter(Boolean), map((estimate: Estimate) => estimate.name));
+    this.estimateName$ = estimatesFacade.selectedEstimate$.pipe(filter(Boolean), map((estimate: Estimate) => estimate.name));
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
   }
 }

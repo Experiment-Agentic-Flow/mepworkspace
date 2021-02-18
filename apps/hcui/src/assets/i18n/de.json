@@ -221,7 +221,8 @@
     "grid": {
       "noDataText1": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
       "noDataTextNavigateLink": "Stückliste",
-      "noDataText2": "und fügen Sie Artikel hinzu"
+      "noDataText2": "und fügen Sie Artikel hinzu",
+      "totals": "Summe"
     },
     "grouping": {
       "itemsGrouping": "Artikel gruppieren",
@@ -235,7 +236,7 @@
       "material": "Material"
     },
     "notifications": {
-      "notificationsHeading" : "Benachrichtigungen",
+      "notificationsHeading": "Benachrichtigungen",
       "pricingUpdateHeading": "Aktualisierungen der Preise",
       "pricingUpdateMessage": "Artikel mit einem aktualisierten Preis",
       "missingLaborHeading": "Fehlende Arbeitsleistung",
@@ -559,6 +560,7 @@
     "auditTrail": "Stückliste"
   },
   "graphicalTakeoff":{
+    "addTakeoffButton": "Hinzufügen",
     "loading": "Laden",
     "filterList": "Liste filtern",
     "footer": {
@@ -571,6 +573,7 @@
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
   },
   "estimateTakeoff": {
+    "addTakeoffButton": "Hinzufügen",
     "deleteItemAuditTrailButton": "Löschen",
     "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
     "discountMultiplierARequiredValue": "Der Rabattfaktor ist ein erforderlicher Wert",
@@ -610,10 +613,13 @@
         "lessThanOrEqual": "Kleiner oder gleich",
         "greaterThanOrEqual": "Grösser oder gleich",
         "between": "Zwischen"
-      }
+      },
+      "workBreakdown": "Gliederung"
     },
     "addItem": {
       "takeoffItem": "Artikel hinzufügen",
+      "takeoffAssembly": " Start-Baugruppe",
+      "assemblyDescription": "Beschreibung der Baugruppe",
       "commit": "Übernehmen",
       "cancel": "Abbrechen",
       "itemDescription": "Artikel Bezeichnung",
@@ -632,7 +638,7 @@
     }
   },
   "takeoff": {
-    "takeoffItem": "Artikel hinzufügen",
+    "addTakeoffButton": "Hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
     "addTakeoffText": "Klicken Sie auf die Leinwand, um Rechts die Anzahl oder den Typ des Artikel hinzuzufügen.",
@@ -990,13 +996,15 @@
     "cityPlaceholder":"[Enter city]",
     "stateProvincePlaceholder":"[Enter state / province / region]",
     "postalCodePlaceholder":"[Enter ZIP / postal code]",
-    "countryPlaceholder":"[Enter country]",
-    "noCountriesFound":"Kein Land gefunden",
     "failedLoadSites": "Fehler beim Laden der Standorte",
     "failedSaveSite": "Fehler beim Speichern des Standorts",
     "failedDeleteSite": "Fehler beim Löschen des Standorts",
-    "deleteSite":"Baustelle löschen",
-    "warningDelete":"Soll diese Baustelle wirklich gelöscht werden?"
+    "deleteSite": "Baustelle löschen",
+    "warningDelete": "Soll diese Baustelle wirklich gelöscht werden?"
+  },
+  "country-select":{
+    "countryPlaceholder":"Land eingeben",
+    "noCountriesFound":"Kein Land gefunden"
   },
   "itemCatalogDescription": {
     "itemDescription": "Artikel Bezeichnung",
@@ -1314,7 +1322,7 @@
       "finalPricingSheet": "Endgültige Preisgestaltung",
       "estimateExport": "Offert Export",
       "estimateName": "Offerten-Name",
-      "estimateNumber": "Estimate Number",
+      "estimateNumber": "Offerten-Nummer",
       "laborUnits": "Arbeitseinheiten",
       "measurementUnits": "Mengeneinheiten",
       "contentLanguage": "Katalogsprache",
@@ -1331,16 +1339,34 @@
       "markup": "Zuschlag",
       "total": "Total",
       "adjustment": "Anpassung",
-      "submitByDate": "Submit by date",
-      "exportDate": "Export date",
+      "submitByDate": "Termin für die Angebotseingabe",
+      "exportDate": "Exportdatum",
       "subContractors": "Subunternehmer",
-      "estimateExportError": "Failed to export estimate",
-      "readExcelTemplateError": "Failed to read excel template"
+      "estimateExportError": "Offerte konnte nicht exportiert werden",
+      "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden"
     },
     "drawings": {
       "drawingsSheet": "Zeichnungen",
       "drawing": "Zeichnung",
       "uploaded": "Hochgeladen"
+    },
+    "bom":{
+      "bomSheet": "Stückliste",
+      "itemType": "Artikeltyp",
+      "catalogNumber": "Katalognummer",
+      "itemDescription": "Artikel Bezeichnung",
+      "size": "Abmessung",
+      "manufacturer": "Hersteller",
+      "vendor": "Lieferant",
+      "quantity": "Menge",
+      "price": "Preis",
+      "discountMultiplier": "Rabattfaktor",
+      "netPrice": "Nettopreis",
+      "priceLaborUnit": "Preis / Arbeitseinheit",
+      "labor": "Arbeit",
+      "totalPrice": "Gesamtpreis",
+      "totalLabor": "Gesamtarbeit",
+      "hrs" : "Std"
     }
   },
   "purchaseOrders": {
@@ -1353,8 +1379,6 @@
     "description":"Bezeichnung",
     "dateRequired": "Datum erforderlich",
     "creationDate":"Datum der Erstellung",
-    "draft": "In Bearbeitung",
-    "confirmed": "Bestätigt",
     "purchaseOrdersPanel": {
       "panelTitle": "Bestellung anlegen",
       "cancelButton": "Abbrechen",
@@ -1371,6 +1395,8 @@
         "draft": "In Bearbeitung",
         "confirmed": "Bestätigt"
       }
-    }
+    },
+    "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
+    "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden"
   }
 }

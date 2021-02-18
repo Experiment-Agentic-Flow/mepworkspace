@@ -4,11 +4,11 @@ import * as webdriver from 'selenium-webdriver';
 export class CommonGridsPage {
     private grid;
     public columns: {};
-    private addButton;
+    private addButton?;
     public gridId;
-    private deleteButtonId;
+    private deleteButtonId?;
 
-    constructor(gridId: string, columns: {}, addButtonId: string, deleteButtonId: string) {
+    constructor(gridId: string, columns: {}, addButtonId?: string, deleteButtonId?: string) {
         this.gridId = gridId;
         this.grid = browser.element(by.id('' + gridId));
         this.columns = columns;
