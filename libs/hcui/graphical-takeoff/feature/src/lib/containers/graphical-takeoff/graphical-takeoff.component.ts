@@ -268,19 +268,13 @@ export class GraphicalTakeoffComponent implements OnInit {
       if (this.estimateLineItem){
         this.estimateLineItem.quantity = quantity;
       }
-
     });
-
   }
 
   //canvas - drawing related
   streamActiveCanvasCommand() {
-    this.activeCommand$.pipe(
-        takeWhile(() => this.alive),
-        tap(x => console.log(x))
-      ).subscribe(command => {
+    this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe(command => {
       if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
-        console.log('subscribe command', command);
         this.activeCommandId = command?.id;
         this.activeCommand = command;
       }

@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import {AnnotationsFacade} from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
-import {TakeoffFacade, TakeoffService} from '@hcworkspace/hcui/takeoff/data-access';
+import { TakeoffFacade, TakeoffService } from '@hcworkspace/hcui/takeoff/data-access';
+import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { of } from 'rxjs';
@@ -22,12 +23,12 @@ describe('GraphicalTakeoffStateService', () => {
         GraphicalTakeoffStateService,
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsFacade, useValue: {} },
+        { provide: DrawingsStateService, useValue: {} },
         { provide: TakeoffFacade, useValue: {} },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: ContentProviderFactory, useValue: {} },
         { provide: ContentViewTypeService, useValue: {} },
         { provide: AnnotationsFacade, useValue: {} },
-        { provide: TakeoffService, useValue: {} },
       ],
     });
   });
@@ -122,10 +123,10 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   it('should call canDeleteDrawing on the DrawingsStateService when canDeleteDrawing is called', () => {
-    const TakeoffServiceStub = TestBed.inject(TakeoffService) as TakeoffService;
-    TakeoffServiceStub.getAllTakeoffRecordsByDrawingId = () => of();
+    const drawingsStateServiceStub = TestBed.inject(DrawingsStateService) as DrawingsStateService;
+    drawingsStateServiceStub.canDeleteDrawing = () => of();
 
-    const serviceSpy = spyOn(TakeoffServiceStub, 'getAllTakeoffRecordsByDrawingId');
+    const serviceSpy = spyOn(drawingsStateServiceStub, 'canDeleteDrawing');
     const subject = TestBed.inject(GraphicalTakeoffStateService);
 
     subject.canDeleteDrawing('test');
