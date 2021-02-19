@@ -17,6 +17,7 @@ export interface IEnvironment {
     readonly regionLocales: LocalesRecord,
 
     readonly ampURI: string,
+    readonly annotationsURI: string,
     readonly applicationSettingsURI: string,
     readonly authenticationURI: string,
     readonly authenticationURIv2: string,

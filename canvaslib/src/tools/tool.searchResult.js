@@ -1,5 +1,13 @@
 var MEPCanvas = (function (self) {
-
+ /** Search Results Tool
+ *  Used to render the results of a pattern search
+ *  TODO verify this is even used
+ * 
+ *  canvas.manager.js init calls bindToolSearchResult
+ *  set self.tool.name = 'searchResults' to activate
+ * 
+ * 
+ */
     self.bindToolSearchResult = function () {
         var isSearchResult = function () {
             return self.tool && 'searchResults' === self.tool.name && self.mode.name !== self.MODES.pan;

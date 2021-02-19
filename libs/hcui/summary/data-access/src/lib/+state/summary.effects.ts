@@ -15,6 +15,9 @@ import {
   RequestVendorQuoteSent,
   RequestVendorQuote,
   RequestVendorQuoteError,
+  SummaryNotificationLoaded,
+  SummaryNotificationError,
+  LoadSummaryNotification,
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, take, mergeMap, concatMap, switchMap } from 'rxjs/operators';
@@ -27,6 +30,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 
 @Injectable()
 export class SummaryEffects {
@@ -38,13 +42,14 @@ export class SummaryEffects {
     private translocoService: TranslocoService,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
-    private mepAuthenticateFacade: MepAuthenticateFacade
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private lineItemSummaryService: EstimateLineItemSummaryService
   ) {}
 
   @Effect()
   loadSummary$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
     run: (action: LoadSummary, state: any) => {
-      return combineLatest([this.estimatesFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
+      return combineLatest([this.estimatesFacade.selectedEstimate$, this.drawingsFacade.allDrawings$]).pipe(
         take(1),
         switchMap(([estimate, drawings]) => {
           return this.summaryService.getSummaryWithDrawings(drawings, estimate);
@@ -78,7 +83,7 @@ export class SummaryEffects {
   @Effect()
   applyPricingUpdate$ = this.dataPersistence.fetch(SummaryActionTypes.ApplyPricingUpdate, {
     run: (action: ApplyPricingUpdate, state: SummaryPartialState) => {
-      return this.estimatesFacade.selectedEstimates$.pipe(
+      return this.estimatesFacade.selectedEstimate$.pipe(
         take(1),
         switchMap((estimate) => {
           return this.summaryService
@@ -96,7 +101,7 @@ export class SummaryEffects {
   @Effect()
   vendorQuoteRequest$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.RequestVendorQuote, {
     run: (action: RequestVendorQuote, state: any) => {
-      return combineLatest([this.estimatesFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
+      return combineLatest([this.estimatesFacade.selectedEstimate$, this.drawingsFacade.allDrawings$]).pipe(
         take(1),
         concatMap(([selectedEstimate, drawings]) => {
           const drawingsList = drawings.filter((item) => item.estimateId.indexOf(state.estimates.selectedId) !== -1);
@@ -129,9 +134,26 @@ export class SummaryEffects {
     },
   });
 
+  
+  @Effect()
+  loadSummaryNotifications$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummaryNotification, {
+    run: (action: LoadSummaryNotification, state: any) => {
+      return this.estimatesFacade.selectedEstimate$.pipe(
+        take(1),
+        switchMap((estimate) => {
+          return this.lineItemSummaryService.getNotifications(estimate.id);
+        }),
+        map((data) => new SummaryNotificationLoaded(data))
+      );
+    },
+    onError: (action: LoadSummaryNotification, error) => {
+      return new SummaryNotificationError(error);
+    },
+  });
+
   saveSummary(state: any) {
     return combineLatest([
-      this.estimatesFacade.selectedEstimates$,
+      this.estimatesFacade.selectedEstimate$,
       this.drawingsFacade.allDrawings$,
       this.mepAuthenticateFacade.isAuthenticated$,
     ]).pipe(

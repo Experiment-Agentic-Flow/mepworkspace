@@ -1,4 +1,18 @@
 var MEPCanvas = (function (self) {
+ /** LinkedView Tool
+ *  Creates a link between annotations on the same or different drawings
+ * 
+ *  canvas.manager.js init calls bindToolLinkedView
+ *  set self.tool.name = 'linkedView' to activate
+ *  This tool creates a hover status for the link point that is captured in the events.cursor.js handler
+ * 
+ *  Callbacks:
+ *            self.CALLBACK.getCurrentRunCallBack
+ *            self.CALLBACK.linkedViewInitialPointPlaced
+ *            self.CALLBACK.linkedViewSecondaryPointPlaced
+ *            self.CALLBACK.cancelRunCallBack
+ * 
+ */
 
     self.bindToolLinkedView = function () {
         var isLinkedView = function () {

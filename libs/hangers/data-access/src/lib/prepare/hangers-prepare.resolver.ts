@@ -10,7 +10,7 @@ import { HangersPrepareConfigurator } from './hangers-prepare-config';
 export class HangersPrepareResolver /* implements Resolve<HangersPrepareConfigurator>*/ {
   constructor(private configurator: HangersPrepareConfigurator) {}
 
-  // resolve(): HangersPrepareConfigurator {
-  //   return this.configurator;
-  // }
+  resolve(): HangersPrepareConfigurator {
+    return this.configurator;
+  }
 }

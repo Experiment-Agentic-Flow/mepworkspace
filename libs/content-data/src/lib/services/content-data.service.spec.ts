@@ -85,7 +85,7 @@ describe('ContentDataService', () => {
     };
 
     estimatesFacadeStub = <any>{
-      selectedEstimates$: of()
+      selectedEstimate$: of()
     };
 
     TestBed.configureTestingModule({
@@ -280,7 +280,7 @@ describe('ContentDataService', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
 
       stateService.isEUContent$ = of(true);
-      estimatesFacade.selectedEstimates$ = of<any>({ industry: 'Electrical' });
+      estimatesFacade.selectedEstimate$ = of<any>({ industry: 'Electrical' });
       const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails').and.returnValue(of<any>(true));
 
       const service: ContentDataService = TestBed.inject(ContentDataService);
@@ -303,7 +303,7 @@ describe('ContentDataService', () => {
 
       stateService.isEUContent$ = of(false);
       const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails');
-      estimatesFacade.selectedEstimates$ = of<any>({ industry: 'Mechanical ' });
+      estimatesFacade.selectedEstimate$ = of<any>({ industry: 'Mechanical ' });
 
       const emits = [];
       service.getItemDetails('1234').subscribe(item => {
@@ -320,7 +320,7 @@ describe('ContentDataService', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
 
       stateService.isEUContent$ = of(false);
-      estimatesFacade.selectedEstimates$ = of<any>({ industry: 'Electrical' });
+      estimatesFacade.selectedEstimate$ = of<any>({ industry: 'Electrical' });
       const topazServiceSpy = spyOn(topazService, 'getItemDetails').and.returnValue(of<any>('987654'));
 
       const service: ContentDataService = TestBed.inject(ContentDataService);
@@ -343,7 +343,7 @@ describe('ContentDataService', () => {
 
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(true);
-      estimatesFacade.selectedEstimates$ = of<any>({ industry: 'Electrical' });
+      estimatesFacade.selectedEstimate$ = of<any>({ industry: 'Electrical' });
 
       const errorMessage = { message: 'Server error' };
       const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails').and.returnValue(throwError(errorMessage));
@@ -534,7 +534,7 @@ describe('ContentDataService', () => {
 
     stateService.isEUContent$ = of(false);
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(<any>{
+    estimatesFacade.selectedEstimate$ = of(<any>{
       industry: 'Mechanical'
     });
     const id = 'US123';
@@ -551,7 +551,7 @@ describe('ContentDataService', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(false);
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(<any>{
+    estimatesFacade.selectedEstimate$ = of(<any>{
       industry: 'Mechanical'
     });
     const service: ContentDataService = TestBed.inject(ContentDataService);
@@ -572,7 +572,7 @@ describe('ContentDataService', () => {
 
     stateService.isEUContent$ = of(true);
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(<any>{
+    estimatesFacade.selectedEstimate$ = of(<any>{
       industry: 'Electrical'
     });
     const id = 'UK123';
@@ -589,7 +589,7 @@ describe('ContentDataService', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(true);
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(<any>{
+    estimatesFacade.selectedEstimate$ = of(<any>{
       industry: 'Electrical'
     });
     const service: ContentDataService = TestBed.inject(ContentDataService);

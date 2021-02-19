@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
+  WorkBreakdownCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
@@ -39,9 +40,23 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         },
       },
       {
+        propertyName: 'workBreakdown',
+        expected: {
+          dataField: 'wbsTags',
+          alignment: 'left',
+          customCellTemplate: {
+            templateName: 'workBreakdownTemplate',
+            component: WorkBreakdownCellTemplateComponent,
+          },
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: true,
+          allowEditing: false,
+        },
+      },
+      {
         propertyName: 'size',
         expected: {
-          dataField: 'sizes',
+          dataField: 'sizeString',
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -97,17 +112,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: true,
-          allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0 },
-          validationRules: [
-            {
-              type: 'range',
-              min: 0.0,
-              max: 99999.0,
-              message: 'caption',
-            },
-          ],
+          allowSorting: true
         },
       },
       {
@@ -117,16 +122,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true,
-          allowEditing: true,
-          editorOptions: { format: '#0.000', step: 0 },
-          validationRules: [
-            {
-              type: 'range',
-              min: 0.0,
-              message: 'caption',
-            },
-          ],
+          allowSorting: true
         },
       },
       {
