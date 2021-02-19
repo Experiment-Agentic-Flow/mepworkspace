@@ -16,7 +16,7 @@ describe('SearchBarComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [SearchBarComponent,
-      MockDirective(NgbTooltip)
+        MockDirective(NgbTooltip)
       ],
 
       imports: [
@@ -82,7 +82,7 @@ describe('SearchBarComponent', () => {
 
     it('should display a tooltip for the search icon', () => {
       const transloco = TestBed.inject(TranslocoService);
-      transloco.translate =() => 'search' as any;
+      transloco.translate = () => 'search' as any;
 
       const testfixture = TestBed.createComponent(SearchBarComponent);
       testfixture.detectChanges();
@@ -90,13 +90,10 @@ describe('SearchBarComponent', () => {
 
       expect(tooltip.placement).toEqual('top');
       expect(tooltip.ngbTooltip).toEqual('search');
-
     });
-
   });
 
   describe('clear search', () => {
-
     it('should show the clear option when there is an inputted search term', () => {
       const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
 
@@ -155,9 +152,10 @@ describe('SearchBarComponent', () => {
       expect(component.searchText).toBe('');
       expect(clearSearchSpy).toHaveBeenCalled();
     });
+
     it('should display a tooltip for the clear icon', () => {
       const transloco = TestBed.inject(TranslocoService);
-      transloco.translate =() => 'clear' as any;
+      transloco.translate = () => 'clear' as any;
 
       const testfixture = TestBed.createComponent(SearchBarComponent);
       testfixture.detectChanges();
@@ -168,24 +166,23 @@ describe('SearchBarComponent', () => {
     });
   });
 
-  describe('content search dropdown', () =>{
+  describe('content search dropdown', () => {
     it('should not show the content search dropdown if single provider in the list', () => {
 
       fixture = TestBed.createComponent(SearchBarComponent);
       component = fixture.componentInstance;
-      component.contentProviders = [{ id:'1', name:'Provider 1' }];
+      component.searchProviders = [{ id: '1', name: 'Provider 1' }];
       fixture.detectChanges();
 
       const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources'))?.nativeElement;
       expect(contentSourcesDropdown).toBeUndefined();
     });
 
-
     it('should show the content search dropdown if the multiple content providers exist', () => {
       fixture = TestBed.createComponent(SearchBarComponent);
       component = fixture.componentInstance;
 
-      component.contentProviders = [{ id:'1', name:'Provider 1' }, { id:'2', name:'Provider 2' }];
+      component.searchProviders = [{ id: '1', name: 'Provider 1' }, { id: '2', name: 'Provider 2' }];
       fixture.detectChanges();
 
       const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources')).nativeElement;
@@ -193,11 +190,10 @@ describe('SearchBarComponent', () => {
     });
 
     it('should dispatch the contentSourceChanged when the content provider is changed in the dropdown', () => {
-
       fixture = TestBed.createComponent(SearchBarComponent);
       component = fixture.componentInstance;
 
-      component.contentProviders = [{ id:'1', name:'Provider 1' }, { id:'2', name:'Provider 2' }];
+      component.searchProviders = [{ id: '1', name: 'Provider 1' }, { id: '2', name: 'Provider 2' }];
       fixture.detectChanges();
 
       const contentSourceChangeSpy = spyOn(component.contentSourceChanged, 'emit');

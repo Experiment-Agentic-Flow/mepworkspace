@@ -35,9 +35,9 @@ const getTotalResultsCount = createSelector(
   (state: ContentSearchState) => state.totalResultsCount
 );
 
-const getContentProviders = createSelector(
+const getSearchProviders = createSelector(
   getfeatureState,
-  (state: ContentSearchState) => state.contentProviders
+  (state: ContentSearchState) => state.searchProviders
 );
 
 const getSelectedProvider = createSelector(
@@ -94,7 +94,7 @@ export const contentSearchQuery = {
   getSearchTerm,
   getIsSearching,
   getSearchResults,
-  getContentProviders,
+  getSearchProviders,
   getSelectedProvider,
   getSelectedSearchResults,
   getTotalResultsCount,
