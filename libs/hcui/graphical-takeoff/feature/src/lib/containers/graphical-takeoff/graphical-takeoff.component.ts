@@ -68,7 +68,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   activeDrawing$: Observable<any>;
   drawingSearchText:  BehaviorSubject<string> = new BehaviorSubject("");
   drawingSearchText$ = this.drawingSearchText.asObservable();
-
+  formCancelled = false;
   tools: Array<CanvasCommand>;
 
   knownLength = {
@@ -255,6 +255,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       if (selectedItem) {
         this.estimateLineItem = selectedItem;
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
+        this.formCancelled = false;
         this.closeActiveBottomPanel();
         //Dispatch an action to create a new Annotation object
         this.stateService.createAnnotationGroup({
@@ -566,6 +567,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
     this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
     this.stateService.cancelCurrentTakeoff();
+    this.formCancelled = true;
   }
 
   onDrawingSearchChanged(searchText: string) {
@@ -573,12 +575,14 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   public handleEstimateLineItemQuantityCleared(){
-     this.stateService.resetCurrentTakeoff();
+    this.stateService.resetCurrentTakeoff();
+    if (!this.formCancelled) {
      setTimeout(() => {
        this.stateService.createAnnotationGroup({
          drawingId: this.activeDrawing.id,
          estimateId: this.selectedEstimateId
        });
      });
+    }
   }
 }
