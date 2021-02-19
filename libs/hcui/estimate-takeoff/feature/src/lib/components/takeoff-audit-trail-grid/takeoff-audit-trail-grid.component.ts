@@ -37,8 +37,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
+      this.createGridOptions();
     });
 
+    window.onresize = () => {
+      this.addNoDataText({
+        component: this.mepGrid.dxGrid.instance,
+      });
+    };
+  }
+
+  private createGridOptions() {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = true;
@@ -46,17 +55,28 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.addNoDataText(event);
     };
 
-    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+    this.gridOptions.filterRow = {
+      visible: true,
+      resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
+      operationDescriptions: {
+        between: this.translocoService.translate('estimateTakeoff.grid.options.between'),
+        contains: this.translocoService.translate('estimateTakeoff.grid.options.contains'),
+        endsWith: this.translocoService.translate('estimateTakeoff.grid.options.endsWith'),
+        equal: this.translocoService.translate('estimateTakeoff.grid.options.equals'),
+        greaterThan: this.translocoService.translate('estimateTakeoff.grid.options.greaterThan'),
+        greaterThanOrEqual: this.translocoService.translate('estimateTakeoff.grid.options.greaterThanOrEqual'),
+        lessThan: this.translocoService.translate('estimateTakeoff.grid.options.lessThan'),
+        lessThanOrEqual: this.translocoService.translate('estimateTakeoff.grid.options.lessThanOrEqual'),
+        notContains: this.translocoService.translate('estimateTakeoff.grid.options.notContains'),
+        notEqual: this.translocoService.translate('estimateTakeoff.grid.options.notEquals'),
+        startsWith: this.translocoService.translate('estimateTakeoff.grid.options.startsWith')
+      }
+    }
+
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onRowRemoved = (event) => this.onRowRemoved(event);
-
-    window.onresize = () => {
-      this.addNoDataText({
-        component: this.mepGrid.dxGrid.instance,
-      });
-    };
   }
 
   ngOnInit() {
@@ -116,12 +136,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
     dxGridInstance.deleteRow(selectedRowIndex);
     this.selectedItemKeys = [];
-  }
-
-  onEditorPreparing(e) {
-    if (e.dataField === 'discountMultiplier' && e.row.data.unitPrice === 0) {
-      e.component.cancelEditData();
-    }
   }
 
   onRowRemoved(e) {

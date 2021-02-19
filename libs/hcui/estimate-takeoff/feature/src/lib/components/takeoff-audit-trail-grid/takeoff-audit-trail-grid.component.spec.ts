@@ -12,7 +12,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { take } from 'rxjs/operators';
 
 describe('TakeoffAuditTrailGridComponent', () => {
-  const stateServiceStub = { 
+  const stateServiceStub = {
     contentViewType$: of(ContentViewType.NAMechanical),
     get featureWBS$() {
       return  of(true);
@@ -28,7 +28,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         showScrollbar: undefined,
       },
       onContentReady: undefined,
-      onEditorPreparing: undefined,
       onToolbarPreparing: undefined,
       onOptionChanged: undefined,
       onSelectionChanged: undefined,
@@ -98,7 +97,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     expect(mepGrid.gridOptions.onContentReady).toBeDefined();
     expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
-    expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
     expect(mepGrid.gridOptions.onOptionChanged).toBeDefined();
     expect(mepGrid.gridOptions.onToolbarPreparing).toBeDefined();
     expect(mepGrid.gridOptions.onRowRemoved).toBeDefined();
