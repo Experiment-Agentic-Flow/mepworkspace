@@ -53,6 +53,7 @@ export class EstimateLineItemService {
       loadUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
       insertUrl: `${this.takeoffConfig.estimateLineItemURI}`,
+      updateUrl: `${this.takeoffConfig.estimateLineItemURI}/record`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
