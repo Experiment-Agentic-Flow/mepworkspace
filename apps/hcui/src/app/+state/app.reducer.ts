@@ -17,6 +17,7 @@ import { ITEMMANAGER_FEATURE_KEY } from '@hcworkspace/hcui/item-manager/data-acc
 import { TERMS_FEATURE_KEY } from 'libs/shared/terms-of-service/data-access/src/lib/+state/terms-of-service.reducer';
 import { wbsFeatureKey } from 'libs/hcui/wbs/data-access/src/lib/+state/wbs.reducer';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/mep-license/data-access';
+import {ANNOTATIONS_FEATURE_KEY} from '@hcworkspace/shared/annotations/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -53,6 +54,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       TERMS_FEATURE_KEY,
       ITEMMANAGER_FEATURE_KEY,
       wbsFeatureKey,
+      ANNOTATIONS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

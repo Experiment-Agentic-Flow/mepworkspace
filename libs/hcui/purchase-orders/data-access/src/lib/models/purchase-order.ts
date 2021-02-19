@@ -6,4 +6,5 @@ export interface PurchaseOrder {
   description: string;
   dateRequired: Date;
   creationDate: Date;
+  internalNotes: string;
 }

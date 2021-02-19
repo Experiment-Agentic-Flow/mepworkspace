@@ -5,7 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PicklisteditComponent } from '../picklistedit/picklistsedit.component';
-import { ColorselectorComponent } from '@hcworkspace/share';
+import { ColorSelectorComponent } from '@hcworkspace/hcui/shared/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Discriminator } from '@hcworkspace/data-models/estimate-models';
@@ -22,7 +22,7 @@ describe('SystemhostComponent', () => {
       declarations: [
         SystemhostComponent,
         MockComponent(SystemselectorComponent),
-        MockComponent(ColorselectorComponent),
+        MockComponent(ColorSelectorComponent),
         MockComponent(PicklisteditComponent)
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]

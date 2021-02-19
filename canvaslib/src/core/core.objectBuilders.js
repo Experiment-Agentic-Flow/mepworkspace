@@ -1,7 +1,24 @@
 var MEPCanvas = (function(self) {
-  // builds an object and returns it for use on the canvas
-  // takes objects physical parameters (radius, points, width, height, etc...) and optional set of parameters
-  // has defaults if parameters are not supplied.
+  /** Build objects for rendering on canvas
+   * takes objects physical parameters (radius, points, width, height, etc...) and optional set of parameters
+   * has defaults if parameters are not supplied.
+   * 
+   * self.objects.
+   *            getDefaults
+   *            buildCircle
+   *            buildCircleForReview
+   *            buildAmorphousVertex
+   *            buildPolyVertex
+   *            buildRectangle
+   *            buildRectangleWorkspace
+   *            buildLine
+   *            buildTriangle
+   *            buildPolygon
+   *            buildStickyNote
+   *            buildPathGroup
+   *            buildHighlighterPath
+   *            buildPath
+   */
 
   self.objects = {
     getDefaults: function() {

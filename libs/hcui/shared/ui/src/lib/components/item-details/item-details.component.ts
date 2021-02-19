@@ -24,12 +24,6 @@ export class ItemDetailsComponent implements OnInit {
   ngOnInit() {
     this.isElectricalIndustry = this.industry === 'Electrical';
   }
-
-  resetSize(sizeId: sizeType) {
-    this.form.controls[sizeId].reset();
-    this.setSizeFieldsDisabled();
-  }
-
   setSizeFieldsDisabled() {
     const sizeOneControl = this.form.controls['sizeOne'];
     const sizeTwoControl = this.form.controls['sizeTwo'];
@@ -45,9 +39,5 @@ export class ItemDetailsComponent implements OnInit {
     } else {
       sizeThreeControl?.enable();
     }
-  }
-
-  resetInput(formControlName: string) {
-    this.form.controls[formControlName].reset();
   }
 }

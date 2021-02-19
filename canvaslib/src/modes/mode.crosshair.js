@@ -1,7 +1,10 @@
 var MEPCanvas = (function (self) {
+/** This mode draws crosshairs centered on the cursor that extend to the height and width of the canvas. 
+ * set self.mode.name = 'crosshair' to enable
+ * 
+ *  todo compare performance of this implementation with the CSS version from LCC
+*/
 
-    // draws crosshairs following the cursor around.
-    // todo compare performance of this implementation with the CSS version from LCC
     self.bindCrosshairMode = function () {
         var horizontalLine, verticalLine;
         var isCrosshair = function () {

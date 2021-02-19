@@ -15,7 +15,7 @@ export class LuckinsDataAccessStateService extends StateService {
     super();
 
     this.customerIdentifier$ = this.appSettingsFacade.companySettings$.pipe(      
-        withLatestFrom(this.estimateFacade.selectedEstimates$),
+        withLatestFrom(this.estimateFacade.selectedEstimate$),
         take(1),
         map(([companySettings, selectedEstimate]) => {
           let customerIdentifier = '';

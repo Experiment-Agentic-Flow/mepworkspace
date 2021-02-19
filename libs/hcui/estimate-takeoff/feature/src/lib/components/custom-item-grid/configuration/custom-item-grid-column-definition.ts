@@ -16,7 +16,7 @@ export class CustomItemGridColumnDefinition {
     dataField: 'itemDescription',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription')
   });
-
+  
   material = createColumnOptions({
     dataField: 'material',
     caption: this.translocoService.translate('estimateTakeoff.grid.material')
@@ -28,7 +28,7 @@ export class CustomItemGridColumnDefinition {
   });
 
   size = createColumnOptions({
-    dataField: 'sizes',
+    dataField: 'sizeString',
     caption: this.translocoService.translate('estimateTakeoff.grid.size')
   });
 
@@ -40,23 +40,23 @@ export class CustomItemGridColumnDefinition {
   price = createColumnOptions({
     alignment: 'right',
     dataField: 'unitPrice',
-    caption: this.translocoService.translate('estimateTakeoff.grid.price')
+    caption: this.translocoService.translate('estimateTakeoff.grid.price'),
+    headerCellTemplate: 'currencyHeaderCell',
+    cellTemplate: 'precisionTwoCell',
   });
 
   labor = createColumnOptions({
     alignment: 'right',
     dataField: 'labor',
-    caption: this.translocoService.translate('estimateTakeoff.grid.labor')
+    caption: `${this.translocoService.translate('estimateTakeoff.grid.labor')} (${this.translocoService.translate(
+      'estimateTakeoff.grid.hrs'
+    )})`,
+    cellTemplate: 'precisionThreeCell',
   });
 
   priceLaborUnit = createColumnOptions({
     alignment: 'right',
     dataField: 'priceLaborUnit',
     caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit')
-  });
-
-  quantityIs = createColumnOptions({
-    dataField: 'quantity',
-    caption: this.translocoService.translate('estimateTakeoff.grid.quantityIs')
   });
 }

@@ -1,8 +1,31 @@
-import { browser, by, element } from 'protractor/built';
+import { browser, by, element, ElementArrayFinder } from 'protractor/built';
 import { EventHandler } from '../../common/handlers/event-handler';
 import { StateHandler } from '../../common/handlers/state-handler';
 import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
 
+export enum EstimateLaborUnits {
+  TrimbleLabor = "Trimble Labor",
+  MCAALabor = "MCAA Labor",
+};
+
+export enum EstimateMeasurementUnits {
+  USCustomaryUnit = "US customary units (feet, inches)",
+  MetricUnit = "Metric (centimeters, meters)",
+};
+
+export enum EstimateContentLanguage {
+  French = "French (Switzerland)",
+  German = "German (Switzerland)"
+};
+
+export interface CreateEstimateDataModel {
+  estimateName?: string;
+  estimateId?: string;
+  bidDateTime?: string;
+  contentLanguage?: EstimateContentLanguage;      //Swiss Only
+  laborUnits?: EstimateLaborUnits;                //US Only  
+  measurementUnits?: EstimateMeasurementUnits;    //US Only
+}
 export class CreateEstimatePage {
   constructor() {
     this.BrowserWaitHelper = new BrowserWaitHelper();
@@ -24,10 +47,13 @@ export class CreateEstimatePage {
   EstimateIdTextbox = element(by.css('[name="estimateid"]'));
   EstimateNameTextbox = element(by.css('[name="name"]'));
   GermanContentLanguage = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(1);
+  frenchContentLanguage = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
   Labels = element.all(by.css('dx-field-item-label-text'));
   LaborUnitsCombobox = element.all(by.css('[name="laborUnits"]'));
   MeasurementUnitsRadioButtons = element.all(by.css('.dx-radiobutton'));
   Title = element(by.css('.dx-popup-title'));
+  laborUnitsComboBox = browser.element(by.css("div[class^='dx-show-invalid-badge dx-selectbox dx-textbox dx-texteditor']"));
+  getAllLaborUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css("div[class^='dx-item dx-list-item']")) };
 
   public async ClickCancelButton() {
     // need to set focus on window before click Cancel
@@ -55,6 +81,10 @@ export class CreateEstimatePage {
     }
     await this.EventHandler.SendKeys(bidDate);
     await browser.sleep(500);
+  }
+
+  async enterBidDate(bidDate: string): Promise<void> {
+    await this.EventHandler.sendKeys(bidDate, this.BidDateCombobox);
   }
 
   public async EnterValueInEstimateIdTextbox(estimateId: string, isClear?: boolean) {
@@ -117,4 +147,19 @@ export class CreateEstimatePage {
   public async SelectValueFromLaborUnitsCombobox(laborUnits: string) {
     await this.EventHandler.SelectValueFromElement(this.LaborUnitsCombobox, laborUnits);
   }
+
+  async selectContentLanguage(contentLanguage: EstimateContentLanguage): Promise<void> {
+    await this.ClickContentLanguageDropdown();
+    contentLanguage === EstimateContentLanguage.French ? await this.EventHandler.Click(this.frenchContentLanguage) : await this.EventHandler.Click(this.GermanContentLanguage);
+  }
+
+  async selectLaborUnit(laborUnit: EstimateLaborUnits): Promise<void> {
+    await this.laborUnitsComboBox.click();
+    await this.getAllLaborUnitsOptions().filter(async (laborUnitOptions) => {
+      const laborUnitOption = await laborUnitOptions.getText();
+      return laborUnitOption === laborUnit;
+    }).first().click();
+  }
 } // end CreateEstimatePage
+
+

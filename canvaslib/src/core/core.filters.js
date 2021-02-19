@@ -1,7 +1,25 @@
 var MEPCanvas = (function(self) {
-  // annotation object filters
-  // select different objects on the canvas and display them to the user.
+  /** annotation object filters
+   * select different objects on the canvas and display them to the user hides all others
+   * 
+   * Example use case:
+   * 
+   * Only show takeoff runs self.filters.showGroupTypes(['connectedLine'])
+   * Only show takeoff counts self.filters.showGroupTypes(['pointGroup'])
+   * Display takeoff from system1 and system2 self.filters.showSystems(['system1id','system2id'])
+   * 
+   * self.filters.
+   *              hideAll
+   *              showAll
+   *              showGroupTypes
+   *              showSystems
+   *              filterByProperty
+  */
+ 
   self.filters = {
+     /**
+     * hides all objects
+     */
     hideAll: function() {
       var objects = self.canvas.getObjects();
       for (var obj in objects) {
@@ -12,6 +30,9 @@ var MEPCanvas = (function(self) {
       self.canvas.requestRenderAll();
     },
 
+    /**
+     * show all objects
+     */
     showAll: function() {
       var objects = self.canvas.getObjects();
       for (var obj in objects) {

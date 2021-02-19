@@ -16,103 +16,6 @@
       margin-left: 10px;
       display: inline;
     }
-
-    ::ng-deep .dx-selectbox,
-    ::ng-deep .dx-textbox {
-      min-height: 22px;
-      height: auto;
-      width: auto;
-      font-size: 12px;
-      line-height: 16px;
-      margin-left: 20px;
-      margin-top: 30px;
-
-      border: 1px solid $col_gray_1;
-      background-color: $col_trimble_blue_mid;
-      border-radius: 0;
-
-      &.dx-dropdowneditor-active {
-        border-bottom: 1px solid transparent !important;
-      }
-
-      &.dx-state-hover:not(.dx-dropdowneditor-active) {
-        border: 1px solid $col_trimble_blue_light;
-      }
-
-      &.dx-state-active:not(.dx-dropdowneditor-active) {
-        border: 1px solid $col_trimble_blue_mid;
-      }
-
-      &.dx-state-focused:not(.dx-dropdowneditor-active) {
-        border: 1px solid $col_trimble_blue_mid;
-      }
-
-      &.dx-dropdowneditor-active {
-        border: 1px solid;
-        border-top-color: $col_trimble_blue_mid;
-        border-left-color: $col_trimble_blue_mid;
-        border-right-color: $col_trimble_blue_mid;
-        border-bottom: none;
-        padding-bottom: 1px;
-      }
-
-      .dx-texteditor-container .dx-texteditor-input-container {
-        padding-right: 0;
-        padding-left: 0;
-        min-width: 30px;
-        padding-bottom: 0;
-        .dx-texteditor-input {
-          min-height: 16px;
-          padding: 3px 8px;
-          margin-left: 0;
-        }
-
-        .dx-tag + .dx-texteditor-input {
-          padding-left: 2px;
-        }
-
-        .dx-placeholder {
-          color: $col_white;
-          &::before {
-            line-height: 16px;
-            padding: 1px 8px 1px;
-          }
-        }
-
-        .dx-texteditor-input {
-          color: $col_white;
-        }
-      }
-
-      .dx-texteditor-buttons-container {
-        .dx-dropdowneditor-button {
-          width: 22px;
-          min-width: 22px;
-          padding: 0;
-
-          .dx-button-content .dx-dropdowneditor-icon {
-            &::before {
-              margin-top: -8px;
-              margin-left: -10px;
-            }
-            font-size: 21px;
-            width: inherit;
-            background-color: transparent;
-            border: none;
-            border-radius: 0;
-            color: $col_white;
-          }
-        }
-      }
-    }
-
-    ::ng-deep .dx-texteditor {
-      &.dx-dropdowneditor-active{
-        border: 1px solid $col_trimble_blue_mid !important ;
-        border-bottom: none !important;
-        padding-bottom: 1px !important;
-      }
-    }
   }
 }
 
@@ -125,7 +28,7 @@
   }
   &.dx-tagbox-popup-wrapper .dx-overlay-content {
     .dx-popup-content {
-      max-height: 400px;    
+      max-height: 400px;
     }
   }
 
@@ -160,31 +63,112 @@
           border: none;
         }
 
-        .dx-item {
-          color: $col_trimble_gray;
-          display: flex;
-
-          &.dx-state-hover,
-          &.dx-list-item-selected,
-          &.dx-state-active,
-          &.dx-state-focused {
-            color: $col_white;
-          }
-
-          &.dx-state-hover,
-          &.dx-state-focused {
-            background-color: $col_trimble_blue_light;
-          }
-
-          &.dx-list-item-selected {
-            background-color: $col_trimble_blue_mid;
-          }
-
-          .dx-item-content {
-            padding: 3px 8px 3px;
-          }         
-        }
       }
     }
   }
+}
+
+::ng-deep dx-drop-down-button {
+  height: 24px;
+  width: 72px;
+  background-color: $col_trimble_blue_mid;
+}
+
+::ng-deep .selection-container {
+  margin-left: 20px;
+  margin-top: 30px;
+  .dx-button-text {
+    font-size: 12px;
+    font-family: 'Segoe UI', 'Open Sans', sans-serif;
+    color: white;
+    padding-bottom: 10px;
+  }
+  .dx-button-content {
+    padding-bottom: 10px;
+  }
+  .dx-button-has-text .dx-button-content {
+    padding: 0px;
+  }
+  .dx-button .dx-button-content {
+    padding: 0px;
+  }
+  .dx-button-mode-outlined.dx-buttongroup-last-item {
+    border-radius: 0px !important;
+  }
+  .dx-button-mode-outlined.dx-buttongroup-first-item {
+    border-radius: 0px !important;
+  }
+}
+
+::ng-deep .dx-list-item-content {
+  font-size: 12px;
+  font-family: 'Segoe UI', 'Open Sans', sans-serif;
+}
+
+::ng-deep .dx-button-mode-outlined {
+  border: none;
+  .dx-icon {
+    color: white;
+  }
+}
+
+::ng-deep .dx-dropdownbutton-popup-wrapper {
+  .dx-overlay-content {
+    width: 200px !important;
+  }
+  .dx-popup-content {
+    padding: 0px;
+  }
+}
+
+::ng-deep .dx-popup-wrapper > .dx-overlay-content {
+  border: none;
+}
+
+::ng-deep .dx-list-item {
+  &.dx-state-hover {
+    background-color: $col_trimble_blue_light !important;
+
+    .dx-item-content {
+      color: white;
+    }
+  }
+
+  &.dx-state-focused{
+    background-color: $col_trimble_blue_mid !important;
+  }
+}
+
+::ng-deep .dx-popup-wrapper > .dx-overlay-content {
+  border-radius: 0px;
+  border: 1px solid $col_trimble_blue_mid;
+  box-shadow: none;
+}
+
+::ng-deep .dx-dropdownbutton-popup-wrapper.dx-popup-wrapper .dx-overlay-content {
+  border-top-width: 1px;
+}
+
+::ng-deep .selection-container .dx-buttongroup-last-item {
+  &.dx-state-hover {
+    background-color: $col_trimble_blue !important;
+  }
+
+  &.dx-state-focused {
+    background-color: $col_trimble_blue !important;
+  }
+}
+
+::ng-deep .selection-container .dx-buttongroup-first-item {
+  &.dx-state-hover {
+    background-color: $col_trimble_blue_mid !important;
+  }
+
+  &.dx-state-focused {
+    background-color: $col_trimble_blue_mid !important;
+  }
+}
+
+::ng-deep .dx-buttongroup-last-item {
+  border-left: 0.3px solid #0d6aa8 !important;
 }
