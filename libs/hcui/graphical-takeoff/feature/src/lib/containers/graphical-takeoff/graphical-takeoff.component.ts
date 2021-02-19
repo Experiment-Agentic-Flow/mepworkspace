@@ -249,7 +249,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
     this.currentLineItemQuantity$.pipe(takeWhile(() => this.alive)).subscribe(quantity => {
       if (this.estimateLineItem){
-        this.estimateLineItem.quantity = quantity;
+        this.estimateLineItem.quantity = quantity <= 0 ? undefined : quantity;
       }
     });
   }
@@ -312,7 +312,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   //drawing select related
   // NOTE: This will need some more logic, take a look at old takeoff.component.ts function of the same name.
-  private streamActiveCanvasCommand() {
+  streamActiveCanvasCommand() {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe(command => {
       if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
         this.activeCommandId = command?.id;

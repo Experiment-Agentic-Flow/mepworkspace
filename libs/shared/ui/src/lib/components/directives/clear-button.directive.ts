@@ -23,7 +23,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
 
   @HostListener('input', ['$event.target.value'])
   onValueChanged(value: string) {
-    if (value && value.trim().length > 0 || this.alwaysShowClearButton) {
+    if (value && value.trim().length > 0) {
       this.showElement();
     } else {
       this.hideElement();
@@ -60,6 +60,8 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
       this.ngControl.control.valueChanges.pipe(takeWhile(() => this.isAlive)).subscribe(() => {
         if (!this.ngControl.value || this.ngControl.value.length == 0) {
           this.hideElement();
+        } else if (this.alwaysShowClearButton) {
+          this.showElement();
         }
       });
     }
@@ -81,7 +83,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
   }
 
   hideElement() {
-    if (this.$clearButton && !this.alwaysShowClearButton) {
+    if (this.$clearButton) {
       this.renderer.addClass(this.$clearButton, 'hide-button');
     }
   }
