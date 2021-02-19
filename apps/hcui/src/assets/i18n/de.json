@@ -124,6 +124,7 @@
       "itemType": "Artikeltyp",
       "manufacturer": "Hersteller",
       "vendor": "Lieferant",
+      "supplier": "Lieferant",
       "quote": "Angebot",
       "material": "Material"
     },
@@ -136,6 +137,7 @@
       "size": "Abmessung",
       "manufacturer": "Hersteller",
       "vendor": "Lieferant",
+      "supplier": "Lieferant",
       "quantity": "Menge",
       "price": "Preis",
       "discount": "Rabatt",
@@ -184,6 +186,7 @@
       "estimatorEmailRequired": "E-Mail des Kalkulators ist erforderlich",
       "estimatorEmailInvalid": "Der Kalkulator muss eine gültige E-Mail-Adresse besitzen",
       "vendor": "Lieferant",
+      "supplier": "Lieferant",
       "company": "Unternehmen",
       "email": "E-Mail",
       "send": "Senden",
@@ -233,6 +236,7 @@
       "itemType": "Artikeltyp",
       "manufacturer": "Hersteller",
       "vendor": "Lieferant",
+      "supplier": "Lieferant",
       "material": "Material"
     },
     "notifications": {
@@ -1358,6 +1362,7 @@
       "size": "Abmessung",
       "manufacturer": "Hersteller",
       "vendor": "Lieferant",
+      "supplier": "Lieferant",
       "quantity": "Menge",
       "price": "Preis",
       "discountMultiplier": "Rabattfaktor",

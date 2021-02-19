@@ -385,6 +385,13 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component).toBeTruthy();
     });
 
+    it('should call streamActiveScale on ngoninit', () => {
+      const streamActiveScaleSpy = spyOn(component, 'streamActiveScale');
+      component.ngOnInit();
+
+      expect(streamActiveScaleSpy).toHaveBeenCalled();
+    });
+
     it('should set activeBottomPanel to search on onTakeOffToolbarSearch call', () => {
       component.activeBottomPanel = null;
 
@@ -563,6 +570,102 @@ describe('GraphicalTakeoffComponent', () => {
       component.onDrawingSearchChanged(expected);
       component.drawingSearchText$.subscribe((searchText) => {
         expect(searchText).toEqual(expected);
+      });
+    });
+    
+    
+    describe('streamActiveScale', () => {
+      it('should set isScaleSet to true if active scale is truthy', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.activeDrawingScale$ = of({ id: '123' });
+
+        component.isScaleSet = false;
+        component.streamActiveScale();
+       
+        expect(component.isScaleSet).toEqual(true);
+      });
+
+      it('should call setScale passing the active scale associated with the drawing from state when the activeScale on the component is falsy ', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.activeDrawingScale$ = of({ id: '123' });
+        const setScaleSpy = spyOn(component, 'setScale');
+        component.activeScale = null;
+        component.streamActiveScale();
+       
+        expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' });
+      });
+
+      it('should call setScale passing the active scale associated with the drawing from state when the activeScale on the component is truthy but the ids are different ', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.activeDrawingScale$ = of({ id: '123' });
+        component.activeScale = {id: '456'}
+        const setScaleSpy = spyOn(component, 'setScale');
+       
+        component.streamActiveScale();
+       
+        expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' });
+      });
+
+      it('should not call setScale when the active scale associated with the drawing from state and the activescale on tyyhe componment are equal', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.activeDrawingScale$ = of({ id: '123' });
+        component.activeScale = {id: '123'}
+        const setScaleSpy = spyOn(component, 'setScale');
+     
+        component.streamActiveScale();
+       
+        expect(setScaleSpy).not.toHaveBeenCalled();
+      });
+
+      it('should call setScale with the default scale if state activeScale is undefined', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.activeDrawingScale$ = of(undefined);
+        component.activeScale = {id: '123'}
+        const setScaleSpy = spyOn(component, 'setScale');
+     
+        component.streamActiveScale();
+       
+        expect(setScaleSpy).toHaveBeenCalledWith({
+          id: 'defaultscale',
+          identifier: {},
+          name: 'en.graphicalTakeoff.drawingScale.noScaleSet',
+          scaleType: 'NoScale',
+          screenLength: 1,
+          order: 0,
+          screenUoM: {
+            id: 'defaultuom1',
+            name: 'Inches',
+            abbreviation: 'In',
+            isMetric: false
+          },
+          drawingLength: 10,
+          drawingUoM: {
+            id: 'defaultuom2',
+            name: 'Feet',
+            abbreviation: 'ft',
+            isMetric: false
+          }
+        });
+      });
+    });
+
+    describe('setScale', () => {
+      it('should set the active scale to the scale parameter, call the tools service to build a simple command and call setActiveCommand with built command', () => {
+        const toolsService = TestBed.inject(ToolsService);
+        const buildSimpleCommandSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(<any>{command: 'test Command'});
+        const setActiveCommandSpy = spyOn(component, 'setActiveCommand')
+        component.activeScale = null;
+
+        component.setScale({id: '123456'});
+
+        expect(component.activeScale).toEqual({id: '123456'});
+        expect(buildSimpleCommandSpy).toHaveBeenCalledWith(COMMAND.setDrawingScale,{id: '123456'},{
+          displayName: 'set Scale',
+          cssIcon: 'far fa-meh',
+          executeImmediately: true,
+          blocking: false
+        });
+        expect(setActiveCommandSpy).toHaveBeenCalledWith(<any>{command: 'test Command'});
       });
     });
 
