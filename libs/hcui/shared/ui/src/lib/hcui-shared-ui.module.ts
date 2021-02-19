@@ -11,7 +11,7 @@ import { ContentHostDirective } from './components/mep-grid/templates/content-ho
 import { MEPGridComponent } from './components/mep-grid/mep-grid.component';
 import { CommonCellTemplatesComponent } from './components/mep-grid/templates/common/common-cell-templates.component';
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
-import { MEPCellTemplateDirective } from './components/mep-grid/templates/mep-cell-template.directive';
+import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
 import { DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
 import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
@@ -51,7 +51,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     ItemCatalogDescriptionComponent,
     MEPGridComponent,
     MEPGridOptionsDirective,
-    MEPCellTemplateDirective,
+    MEPTemplateDirective,
     CommonHeaderCellTemplatesComponent,
     CommonCellTemplatesComponent,
     ContentHostDirective,
@@ -69,7 +69,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 
   exports: [
     MEPGridComponent,
-    MEPCellTemplateDirective,
+    MEPTemplateDirective,
     ItemQuantityComponent,
     PricingLaborComponent,
     ItemCatalogDescriptionComponent,
