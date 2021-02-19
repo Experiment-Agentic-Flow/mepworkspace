@@ -20,7 +20,7 @@ describe('Item Library Provider Config', () => {
     };
 
     const stateServiceStub = {
-      selectedEstimates$: of(<any>{ industry: DiscriminatorIndustry.Mechanical })
+      selectedEstimate$: of(<any>{ industry: DiscriminatorIndustry.Mechanical })
     };
 
     const licenseFacadeStub = {
@@ -119,7 +119,7 @@ describe('Item Library Provider Config', () => {
         });
     
         it('should not return \'material\' column if the estimate industry is Electrical', () => {
-          mockStateService.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+          mockStateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
     
           const subject = TestBed.inject(ItemLibraryContentProvider);
           const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;

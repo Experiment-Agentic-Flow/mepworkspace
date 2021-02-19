@@ -14,7 +14,7 @@ export class EstimateNameComponent implements OnInit {
 
   constructor(estimatesFacade: EstimatesFacade) {
     // @ts-ignore
-    this.estimateName$ = estimatesFacade.selectedEstimates$.pipe(filter(Boolean), map(estimate => estimate.name));
+    this.estimateName$ = estimatesFacade.selectedEstimate$.pipe(filter(Boolean), map(estimate => estimate.name));
   }
 
   ngOnInit() {

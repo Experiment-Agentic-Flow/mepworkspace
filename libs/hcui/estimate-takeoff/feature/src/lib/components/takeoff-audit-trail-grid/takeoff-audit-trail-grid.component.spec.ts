@@ -120,7 +120,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
       grid.append(noDataSpan);
-      const contentReadyEventArgs = {
+      const contentReadyEventArgs = <any>{
         component: {
           element() {
             return grid;
@@ -141,7 +141,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should not show the no data text when grid have items', () => {
       const grid = document.createElement('div');
-      const contentReadyEventArgs = {
+      const contentReadyEventArgs = <any>{
         component: {
           element() {
             return grid;
@@ -330,7 +330,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     fixture.detectChanges();
-    expect(await component.gridOptions.dataSource.store().totalCount()).toEqual(3);
+    expect(await (component.gridOptions.dataSource as DataSource).store().totalCount()).toEqual(3);
   });
 
   describe('onEditorPreparing', () => {
@@ -339,7 +339,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = {
+      const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 0 } },
         component: { cancelEditData() {} },
@@ -356,7 +356,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = {
+      const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { price: 1 } },
         component: { cancelEditData() {} },

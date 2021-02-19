@@ -1,8 +1,4 @@
-export interface NumericRule {
-    ignoreEmptyValue?: boolean;
-    message?: string;
-    type?: 'required' | 'numeric' | 'range' | 'stringLength' | 'custom' | 'compare' | 'pattern' | 'email' | 'async';
-}
+import { NumericRule } from 'devextreme/ui/validation_engine';
 
 export const defaultNumericRule: NumericRule = {
   type: 'numeric'
