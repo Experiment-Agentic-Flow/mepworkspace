@@ -11,7 +11,7 @@
   (close)="this.closePanel()"
  >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
-    <h2 class="title" #purchaseOrdersPanelTitle></h2>
+    <h2 class="title">{{ isEdit ? t('panelTitleEdit') : t('panelTitleCreate') }}</h2>
   </ng-template>
   <ng-template #panelContent *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
     <div class="panel-content">
@@ -77,7 +77,8 @@
         <button class="theme-button-secondary" id="cancelCreateNewPurchaseOrder" (click)="closePanel()">
           {{ t('cancelButton') }}
         </button>
-        <button class="theme-button-primary" id="createNewPurchaseOrderPanel"  form="poForm" type="submit" #purchaseOrdersOkButton>
+        <button class="theme-button-primary" id="createNewPurchaseOrderPanel"  form="poForm" type="submit">
+          {{ isEdit ? t('saveButton') : t('createButton') }}
         </button>
       </div>
     </div>

@@ -1381,7 +1381,7 @@
     "creationDate":"Date de création",
     "purchaseOrdersPanel": {
       "panelTitleCreate": "Créer un bon de commande",
-      "panelTitleSave": "Modifier le bon de commande",
+      "panelTitleEdit": "Modifier le bon de commande",
       "saveButton": "Enregistrer",
       "cancelButton": "Annuler",
       "createButton": "Créer",
