@@ -58,7 +58,6 @@ export class ItemLibraryContentProvider implements ContentProvider {
   getContentDetails(itemId: string) {
     return this.itemLibrarySearchService.getItemDetails(itemId).pipe(
       map((itemLibraryItem) => {
-        debugger;
         const item: ContentItem = {
           itemDescription: itemLibraryItem.description,
           size: itemLibraryItem.sizeString,
