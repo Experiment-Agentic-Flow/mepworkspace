@@ -69,7 +69,7 @@
     </div>
     <div class="panel-footer">
       <div class="panel-footer-left">
-        <button type="button" class="theme-button-delete">
+        <button type="button" class="theme-button-delete" *ngIf="isEdit">
           <i class="ticons ticons-delete"></i>{{ t('deleteButton') }}
         </button>
       </div>
