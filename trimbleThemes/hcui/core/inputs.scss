@@ -57,10 +57,6 @@ label.theme-input-label {
   margin-left: 4px;
 }
 
-// input.theme-input {
-//    @include shortened();
-// }
-
 form.submitted .theme-input.ng-invalid {
   border-bottom: 2px solid $col_red;
 }
