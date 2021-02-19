@@ -572,8 +572,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(searchText).toEqual(expected);
       });
     });
-    
-    
+
     describe('streamActiveScale', () => {
       it('should set isScaleSet to true if active scale is truthy', () => {
         const stateService = TestBed.inject(StateService);
@@ -581,7 +580,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         component.isScaleSet = false;
         component.streamActiveScale();
-       
+
         expect(component.isScaleSet).toEqual(true);
       });
 
@@ -591,7 +590,7 @@ describe('GraphicalTakeoffComponent', () => {
         const setScaleSpy = spyOn(component, 'setScale');
         component.activeScale = null;
         component.streamActiveScale();
-       
+
         expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' });
       });
 
@@ -600,9 +599,9 @@ describe('GraphicalTakeoffComponent', () => {
         stateService.activeDrawingScale$ = of({ id: '123' });
         component.activeScale = {id: '456'}
         const setScaleSpy = spyOn(component, 'setScale');
-       
+
         component.streamActiveScale();
-       
+
         expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' });
       });
 
@@ -611,9 +610,9 @@ describe('GraphicalTakeoffComponent', () => {
         stateService.activeDrawingScale$ = of({ id: '123' });
         component.activeScale = {id: '123'}
         const setScaleSpy = spyOn(component, 'setScale');
-     
+
         component.streamActiveScale();
-       
+
         expect(setScaleSpy).not.toHaveBeenCalled();
       });
 
@@ -622,9 +621,9 @@ describe('GraphicalTakeoffComponent', () => {
         stateService.activeDrawingScale$ = of(undefined);
         component.activeScale = {id: '123'}
         const setScaleSpy = spyOn(component, 'setScale');
-     
+
         component.streamActiveScale();
-       
+
         expect(setScaleSpy).toHaveBeenCalledWith({
           id: 'defaultscale',
           identifier: {},
@@ -1304,7 +1303,7 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('estimateLineItem form', () => {
-    it('onCancelForm should call estimateTakeoffFacade and cancel current takeoff', () => {
+    it('onCancelForm should call estimateTakeoffFacade and cancel current takeoff and re-open the bottom panel', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -1323,6 +1322,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(estimateTakeoffFacade.toggleAddTakeoffItemSlider).toHaveBeenCalled();
       expect(estimateTakeoffFacade.resetSelectedEstimateLineItem).toHaveBeenCalled();
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      expect(component.isBottomPanelOpen).toEqual(true);
     });
 
     it('clearing the quantity field should reset the current annotation', fakeAsync(() => {
