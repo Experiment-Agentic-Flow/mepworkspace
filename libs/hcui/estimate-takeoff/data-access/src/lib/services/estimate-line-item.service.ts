@@ -50,9 +50,9 @@ export class EstimateLineItemService {
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
-      loadUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
-      deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
-      insertUrl: `${this.takeoffConfig.estimateLineItemURI}`,
+      loadUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
+      deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
+      insertUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 

@@ -1,6 +1,7 @@
 import { createExtensionMethods, MEPExtensionMethods } from '../extensions/extension-methods';
 import { MEPColumnOptions } from './column-options';
 import { createEditingOptions, DxEditingOptions } from './editing-options';
+import { DxFilterRowOptions, createFilterRowOptions } from './filter-row-options';
 import { createGroupingOptions, DxGroupingOptions } from './grouping-options';
 import { createPagingOptions, DxPagingOptions } from './paging-options';
 import { createScrollOptions, DxScrollOptions } from './scroll-options';
@@ -17,6 +18,7 @@ export interface DxGridOptions {
   columnAutoWidth: boolean;
   columns: MEPColumnOptions[];
   editing: DxEditingOptions;
+  filterRow: DxFilterRowOptions;
   height: number | string;
   hoverStateEnabled: boolean;
   keyExpr: string;
@@ -56,6 +58,7 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   columns: [],
   editing: createEditingOptions(),
   extensionMethods: createExtensionMethods(),
+  filterRow: createFilterRowOptions(),
   height: '100%',
   hoverStateEnabled: true,
   keyExpr: 'id',
