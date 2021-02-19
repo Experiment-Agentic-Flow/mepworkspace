@@ -1,12 +1,10 @@
-import { By } from '@angular/platform-browser';
 import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { Component, Input, DebugElement } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ReactiveFormsModule } from '@angular/forms';
 
 import { PurchaseOrdersPanelComponent } from './purchase-orders-panel.component';
-import { title } from 'process';
 
 describe('PurchaseOrdersPanelComponent', () => {
   let component: PurchaseOrdersPanelComponent;
@@ -144,6 +142,7 @@ describe('PurchaseOrdersPanelComponent', () => {
   it('should format the date', () => {
     const expectedDate = '09/24/2020';
     const date = new Date(2020, 8, 24);
+    fixture.detectChanges();
 
     const result = component.formatter(date);
 
@@ -154,6 +153,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     component.initForm();
     component.purchaseOrderForm.get('creationDate').setValue('2020, 8, 24');
     const expectedDate = '08/24/2020';
+    fixture.detectChanges();
 
     const result = component.formattedCreationDate;
     expect(result).toEqual(expectedDate);
@@ -161,6 +161,7 @@ describe('PurchaseOrdersPanelComponent', () => {
 
   it('should get the selected Purchase Order', () => {
     component.selectedPurchaseOrder = testPurchaseOrder;
+    fixture.detectChanges();
 
     const result = component.selectedPurchaseOrder;
 
@@ -170,6 +171,7 @@ describe('PurchaseOrdersPanelComponent', () => {
   it('should do onOpenPanel if isPanelOpen is true', () => {
     component.isPanelOpen = true;
     spyOn(component, 'onOpenPanel');
+    fixture.detectChanges();
 
     component.selectedPurchaseOrder = testPurchaseOrder;
 
@@ -179,28 +181,47 @@ describe('PurchaseOrdersPanelComponent', () => {
   it('should not do onOpenPanel if isPanelOpen is true', () => {
     component.isPanelOpen = false;
     spyOn(component, 'onOpenPanel');
+    fixture.detectChanges();
 
     component.selectedPurchaseOrder = testPurchaseOrder;
 
     expect(component.onOpenPanel).toHaveBeenCalledTimes(0);
   });
 
-  it('should set form data and setup panel for edit if the selected purchase order id is not empty', () => {
-    component.initForm();
-    component.selectedPurchaseOrder = testPurchaseOrder;
+  it('should set form data, make isEdit true and change the currentStatus to the status of the selectedPurchaseOrdet if the selected purchase order id is not empty', () => {
+    const testStatuses: { type: string; name: any }[] = [
+      { type: 'draft', name: 'Draft' },
+      { type: 'confirmed', name: 'Confirmed' }
+    ];
+    component.statuses = testStatuses;
+    const testPO: PurchaseOrder = {
+      id: '111',
+      poNumber: '1234',
+      status: 'confirmed',
+      supplier: 'Supplier',
+      description: 'Description of the Purchase Order',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: null,
+      internalNotes: 'Notes',
+    };
+    const expectedStatus = { type: 'confirmed', name: 'Confirmed' };
+    component.selectedPurchaseOrder = testPO;
     spyOn(component, 'setFormData');
-    spyOn(component, 'setupPanelForCreate');
-    spyOn(component, 'setupPanelForEdit');
+    fixture.detectChanges();
 
     component.onOpenPanel();
 
     expect(component.setFormData).toHaveBeenCalledTimes(1);
-    expect(component.setupPanelForCreate).toHaveBeenCalledTimes(0);
-    expect(component.setupPanelForEdit).toHaveBeenCalledTimes(1);
+    expect(component.isEdit).toBeTruthy();
+    expect(component.currentStatus).toEqual(expectedStatus);
   });
 
-  it('should set form data and setup panel for create if the selected purchase order id is empty', () => {
-    component.initForm();
+  it('should set form data, make isEdit false and change currentStatus to draft value if the selected purchase order id is empty', () => {
+    const testStatuses: { type: string; name: any }[] = [
+      { type: 'draft', name: 'Draft' },
+      { type: 'confirmed', name: 'Confirmed' }
+    ];
+    component.statuses = testStatuses;
     const testPO: PurchaseOrder = {
       id: '',
       poNumber: '1234',
@@ -212,35 +233,14 @@ describe('PurchaseOrdersPanelComponent', () => {
       internalNotes: 'Notes',
     };
     component.selectedPurchaseOrder = testPO;
+    const expectedStatus = { type: 'draft', name: 'Draft' };
     spyOn(component, 'setFormData');
-    spyOn(component, 'setupPanelForCreate');
-    spyOn(component, 'setupPanelForEdit');
+    fixture.detectChanges();
 
     component.onOpenPanel();
 
     expect(component.setFormData).toHaveBeenCalledTimes(1);
-    expect(component.setupPanelForCreate).toHaveBeenCalledTimes(1);
-    expect(component.setupPanelForEdit).toHaveBeenCalledTimes(0);
+    expect(component.isEdit).toBeFalsy();
+    expect(component.currentStatus).toEqual(expectedStatus);
   });
-
-  // it('should setup the slider panel for editing', () => {
-  //   const translation: TranslocoService = TestBed.inject(TranslocoService);
-  //   const buttonTextExpected = 'edit button';
-  //   spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
-  //     if (translateParam === 'purchaseOrders.purchaseOrdersPanel.saveButton') {
-  //       return buttonTextExpected as any;
-  //     }
-  //     return 'somethingElse' as any;
-  //   });
-  //   component.initForm();
-  //   component.selectedPurchaseOrder = testPurchaseOrder;
-  //   component.purchaseOrderPanelTitle = fixture.debugElement.query(By.css('title'))
-  //   console.log(fixture.debugElement)
-  //   fixture.detectChanges();
-
-  //   component.setupPanelForEdit();
-
-  //   const editButton = component.purchaseOrderOkButton.nativeElement;
-  //   expect(editButton.textContent).toEqual(buttonTextExpected);
-  // });
 });
