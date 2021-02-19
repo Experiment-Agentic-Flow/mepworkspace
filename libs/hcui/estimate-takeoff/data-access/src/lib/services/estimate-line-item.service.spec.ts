@@ -1,14 +1,11 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { EstimateLineItemService } from './estimate-line-item.service';
-import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
-import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { Catalog, ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
@@ -47,9 +44,6 @@ describe('EstimateLineItemService', () => {
   };
 
   const config: EstimateTakeoffConfig = <any>{};
-  const luckinsSearchServiceStub = {};
-  const topazSearchServiceStub = {};
-  const itemLibrarySearchServiceStub = {};
   const estimateTakeoffFacadeStub = {};
 
   const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
@@ -66,9 +60,6 @@ describe('EstimateLineItemService', () => {
       providers: [
         EstimateLineItemService,
         { provide: EstimateTakeoffConfig, useFactory: () => config },
-        { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub },
-        { provide: TopazSearchService, useFactory: () => topazSearchServiceStub },
-        { provide: ItemLibrarySearchService, useFactory: () => itemLibrarySearchServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
@@ -86,84 +77,38 @@ describe('EstimateLineItemService', () => {
     estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
 
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    subject.createEstimateLineItemFromCatalog(
-      '1',
-      '1',
-      <any>{ providerKey: 'building-data' },
-    );
+    subject.createEstimateLineItemFromCatalog('1', '1', <any>{ providerKey: 'building-data' });
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledTimes(0);
   });
 
-  it('createLuckinsItemWithPrice() should returned an estimate line item with updated price', () => {
-    const item: EstimateLineItem = {
-      id: '',
-      catalog: Catalog.Luckins,
-      catalogNumber: 'cat-number',
-      discountMultiplier: 1,
-      estimateId: '1',
-      itemId: '1',
-      itemDescription: 'luckins-item-description',
-      itemType: 'item-code',
-      labor: 1,
-      laborTotal: 0,
-      manufacturer: 'test manufacturer',
-      material: 'materialName',
-      netPrice: 0,
-      priceTotal: 0,
-      priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1 M',
-      sizeString: 'size',
-      sizes: [],
-      unitPrice: 0,
-      quantity: 0,
-      wbsMetadata: null,
-    };
-
-    const priceViewModel = {
-      tsiItemCode: 'item-code',
-      price: 10,
-      labor: 10,
-      itemSize: 'size',
-    };
-
-    const luckinsSearchService = TestBed.inject(LuckinsSearchService);
-    luckinsSearchService.getItemPrice = () => of(priceViewModel);
-
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const emits = [];
-    subject.createLuckinsItemWithPrice(item).subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toEqual({ ...item, unitPrice: 10 });
-  });
-
   it('should create an estimate line item with details from item library when the item orignates from "item-library" catalog', () => {
-    const itemfromProvider = <any>{
-      id: 'test',
-      catalogNumber: 'testCatalog',
-      manufacturer: 'test manufacturer',
-      description: 'Test description',
-      sizeString: 'No Size',
-      quantityIs: 1,
-      pricePer: '100',
-      price: '123.89',
-      labor: 'test labor',
-      itemType: 'Test Type',
-      material: 'copper',
+    const itemfromProvider = <ContentItem>{
+      itemId: 'itemId',
+      itemDescription: 'itemDescription',
+      catalog: Catalog.ItemLibrary,
+      manufacturerName: 'manufacturerName',
+      materialName: 'material',
+      priceLaborUnit: 1,
+      priceLaborUnitMeasure: '1',
+      size: 'size',
+      unitPrice: 100,
+      laborHours: 10,
+      itemType: 'itemType',
+    };
+
+    const contentProvider = <any>{
+      providerKey: 'item-library',
+      getContentDetails() {
+        return of(itemfromProvider);
+      },
     };
 
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
     estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
 
-    const itemLibrarySearchService = TestBed.inject(ItemLibrarySearchService);
-    itemLibrarySearchService.getItemDetails = () => of(itemfromProvider);
-
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    subject.createEstimateLineItemFromCatalog(
-      '1',
-      '1',
-      <any>{ providerKey: 'item-library' }
-    );
+    subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
       id: null,
@@ -194,95 +139,61 @@ describe('EstimateLineItemService', () => {
     .it(
       'should create an estimate line item with details from Luckins without the price when the item orignates from "luckins-uk" or "luckins-igh" catalog',
       (provider) => {
-        const luckinsItem = {
-          tsiItemCode: 'item-code',
-          basicDetails: {
-            shortDescription: 'luckins-item-description',
-            catalogueNumber: 'cat-number',
-            product: 'product-info',
-            brandName: 'brandName',
-            otherDesc: 'otherDesc',
-            dimensions: 'dimensions',
-            luckinsLiveDescription: 'luckinsLiveDescription',
-            installationTime: 1,
-            sortkey: 'sortkey',
-            status: 'status',
-            supplierDiscountCode: 'supplierDiscountCode',
+        const itemfromProvider = <ContentItem>{
+          itemId: 'itemId',
+          itemDescription: 'itemDescription',
+          catalog: Catalog.Luckins,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          materialName: 'material',
+          priceLaborUnit: 1,
+          priceLaborUnitMeasure: '1',
+          size: 'size',
+          unitPrice: 100,
+          laborHours: 10,
+          itemType: 'itemType',
+          measureType: ItemMeasureType.Count
+        };
+
+
+        const contentProvider = <any>{
+          providerKey: provider,
+          getContentDetails() {
+            return of(itemfromProvider);
           },
-          componentGroup: 'componentGroup',
-          fittingUnitsName: 'fittingUnitsName',
-          installType: 'installType',
-          materialName: 'materialName',
-          materialSchedule: 'materialSchedule',
-          subProductName: 'subProductName',
-          sizesString: ['size'],
-          supplierDetails: undefined,
-          attributes: undefined,
-          sizes: [
-            {
-              priceQuantity: 100,
-              priceUnit: 'M',
-              nominalSize: 'nominalSize',
-              nominalSizeDN: 'nominalSizeDN',
-              orderNumber: 'orderNumber',
-              weightImperial: null,
-              weightMetric: null,
-              decimalSizes: null,
-              sizeID: null,
-              stdLaborID: null,
-              stdLaborHours: null,
-              decSizes: undefined,
-            },
-          ],
-          manufacturerName: 'test manufacturer',
         };
 
         const expectedEstimateLineItem = {
-          id: null,
+          id: undefined,
+          itemId: 'itemId',
+          itemDescription: 'itemDescription',
           catalog: 'Luckins',
-          catalogNumber: 'cat-number',
           discountMultiplier: 1,
           estimateId: '1',
-          itemId: '1',
-          itemDescription: 'luckins-item-description',
-          itemType: 'item-code',
-          labor: 1,
+          itemType: 'itemType',
+          labor: 10,
           laborTotal: 0,
-          manufacturer: 'test manufacturer',
-          material: 'materialName',
+          manufacturer: 'manufacturerName',
+          unitPrice: 100,
+          catalogNumber: 'catalogNumber',
+          material: 'material',
+          measureType: ItemMeasureType.Count,
           netPrice: 0,
-          priceTotal: 0,
-          priceLaborUnit: 100,
-          priceLaborUnitDisplayValue: '100 M',
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: '1 1',
           sizeString: 'size',
           sizes: [],
-          unitPrice: 0,
+          priceTotal: 0,
           quantity: 0,
+          wbsMetadata: undefined,
         };
 
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
-        estimateTakeoffFacade.fetchLuckinsItemPrice = jasmine.createSpy('fetchLuckinsItemPrice');
-
-        const luckinsSearchService = TestBed.inject(LuckinsSearchService);
-        luckinsSearchService.getItemDetails = () => of(luckinsItem);
 
         const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-        subject.createEstimateLineItemFromCatalog(
-          '1',
-          '1',
-          <any>{ providerKey: provider }
-        );
+        subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
 
-        expect(estimateTakeoffFacade.fetchLuckinsItemPrice).toHaveBeenCalledWith(expectedEstimateLineItem);
-
-        //check if no size is present
-        luckinsSearchService.getItemDetails = () => of({ ...luckinsItem, sizes: [] });
-        subject.createEstimateLineItemFromCatalog(
-          '1',
-          '1',
-          <any>{ providerKey: provider }
-        );
-        expect(estimateTakeoffFacade.fetchLuckinsItemPrice).toHaveBeenCalledWith({
+        expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
           ...expectedEstimateLineItem,
         });
       }
@@ -296,15 +207,29 @@ describe('EstimateLineItemService', () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
         estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
 
-        const topazSearchService = TestBed.inject(TopazSearchService);
-        topazSearchService.getItemDetails = () => of(topazItem);
+        const itemfromProvider = <ContentItem>{
+          itemId: 'itemId',
+          itemDescription: 'itemDescription',
+          catalog: Catalog.Luckins,
+          manufacturerName: 'manufacturerName',
+          materialName: 'material',
+          priceLaborUnit: 1,
+          priceLaborUnitMeasure: '1',
+          size: 'size',
+          unitPrice: 100,
+          laborHours: 10,
+          itemType: 'itemType',
+        };
+
+        const contentProvider = <any>{
+          providerKey: provider,
+          getContentDetails() {
+            return of(itemfromProvider);
+          },
+        };
 
         const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-        subject.createEstimateLineItemFromCatalog(
-          '1',
-          '1',
-          <any>{ providerKey: provider }
-        );
+        subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
 
         expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
           id: null,
@@ -336,19 +261,32 @@ describe('EstimateLineItemService', () => {
     .it(
       'should create an estimate line item with details from Topaz and without labor if not coverable when the item orignates from "topaz-electrical-us" or "topaz-electrical-ca" catalog',
       (provider) => {
-        const topazItemWithoutLabor = { ...topazItem, trimbleLabor: 'NaN' };
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
         estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
 
-        const topazSearchService = TestBed.inject(TopazSearchService);
-        topazSearchService.getItemDetails = () => of(topazItemWithoutLabor);
+        const itemfromProvider = <ContentItem>{
+          itemId: 'itemId',
+          itemDescription: 'itemDescription',
+          catalog: Catalog.Luckins,
+          manufacturerName: 'manufacturerName',
+          materialName: 'material',
+          priceLaborUnit: 1,
+          priceLaborUnitMeasure: '1',
+          size: 'size',
+          unitPrice: 100,
+          laborHours: 10,
+          itemType: 'itemType',
+        };
+
+        const contentProvider = <any>{
+          providerKey: provider,
+          getContentDetails() {
+            return of(itemfromProvider);
+          },
+        };
 
         const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-        subject.createEstimateLineItemFromCatalog(
-          '1',
-          '1',
-          <any>{ providerKey: provider }
-        );
+        subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
 
         expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
           id: null,
@@ -424,7 +362,7 @@ describe('EstimateLineItemService', () => {
       sizes: [],
       unitPrice: 100,
       quantity: 0,
-      wbsMetadata: undefined
+      wbsMetadata: undefined,
     });
   });
 
