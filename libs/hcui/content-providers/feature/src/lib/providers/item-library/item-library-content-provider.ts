@@ -58,12 +58,13 @@ export class ItemLibraryContentProvider implements ContentProvider {
   getContentDetails(itemId: string) {
     return this.itemLibrarySearchService.getItemDetails(itemId).pipe(
       map((itemLibraryItem) => {
+        debugger;
         const item: ContentItem = {
           itemDescription: itemLibraryItem.description,
           size: itemLibraryItem.sizeString,
           measureType: itemLibraryItem.quantityIs?.toString() === '0' ? ItemMeasureType.Count : ItemMeasureType.Length,
           priceLaborUnit: parseInt(itemLibraryItem.pricePer) || 0,
-          priceLaborUnitMeasure: '',
+          priceLaborUnitMeasure: itemLibraryItem.pricePer,
           itemId: itemLibraryItem.id,
           manufacturerName: itemLibraryItem.manufacturer,
           catalogNumber: itemLibraryItem.catalogNumber,
