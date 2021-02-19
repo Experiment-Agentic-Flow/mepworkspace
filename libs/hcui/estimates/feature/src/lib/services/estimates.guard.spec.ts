@@ -49,7 +49,7 @@ describe('Estimates Guard', () => {
         }
       };
 
-      estimatesFacade.selectedEstimates$ = of(<Estimate>{});
+      estimatesFacade.selectedEstimate$ = of(<Estimate>{});
       subject.canActivate(next).subscribe(result => emits.push(result));
 
       expect(emits).toEqual([true]);
@@ -65,7 +65,7 @@ describe('Estimates Guard', () => {
         }
       };
 
-      estimatesFacade.selectedEstimates$ = of(undefined);
+      estimatesFacade.selectedEstimate$ = of(undefined);
       subject.canActivate(next).subscribe(result => emits.push(result));
 
       spyOn(subject, 'buildTree').and.callFake(() => expected$);
@@ -94,7 +94,7 @@ describe('Estimates Guard', () => {
       const emits = [];
       const expected$ = hot('d|', { d: undefined });
 
-      estimatesFacade.selectedEstimates$ = of(undefined);
+      estimatesFacade.selectedEstimate$ = of(undefined);
       subject.canActivate(next).subscribe(result => emits.push(result));
 
       spyOn(subject, 'buildTree').and.callFake(() => expected$);

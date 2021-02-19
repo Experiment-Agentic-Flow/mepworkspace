@@ -129,7 +129,7 @@ describe('TakeoffTicksheetComponent', () => {
     };
 
     const estimatesStub = <any>{
-      selectedEstimates$: of(['123']),
+      selectedEstimate$: of(['123']),
       selectedEstimateId$: of('1234'),
       selectedEstimateLabor$: of('Trimble Labor')
     };
@@ -981,7 +981,7 @@ describe('TakeoffTicksheetComponent', () => {
       // drawingsFacade.allDrawings$ = of(<any>[]);
 
       // const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      // estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      // estimatesFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
       testFixture.componentInstance.tickSheetDataGrid = <any>{
@@ -1015,7 +1015,7 @@ describe('TakeoffTicksheetComponent', () => {
       // drawingsFacade.allDrawings$ = of(<any>[]);
 
       // const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      // estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      // estimatesFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
       testFixture.componentInstance.tickSheetDataGrid = <any>{
@@ -2309,7 +2309,7 @@ describe('TakeoffTicksheetComponent', () => {
         const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
         appSettingsFacade.companySettings$ = of(<any>{ region: testData.region });
         const estimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimates$ = of(<any>{ industry: testData.industry });
+        estimatesFacade.selectedEstimate$ = of(<any>{ industry: testData.industry });
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -2768,7 +2768,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       it('should be pre-configured to search for the specified item', () => {
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+        estimatesFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
 
         const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
         contentSearchService.options.searchTerm = '';

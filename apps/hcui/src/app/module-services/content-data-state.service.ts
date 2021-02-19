@@ -7,7 +7,7 @@ import { EstimatesFacade, Estimate } from "@hcworkspace/hcui/estimates/data-acce
 
 @Injectable({ providedIn: 'root' })
 export class ContentDataStateService extends StateService {
-  selectedEstimates$: Observable<Estimate>;
+  selectedEstimate$: Observable<Estimate>;
   isUkLicense$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
@@ -17,6 +17,6 @@ export class ContentDataStateService extends StateService {
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
-    this.selectedEstimates$ = estimateFacade.selectedEstimates$;
+    this.selectedEstimate$ = estimateFacade.selectedEstimate$;
   }
 }
