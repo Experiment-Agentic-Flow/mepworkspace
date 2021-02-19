@@ -206,10 +206,10 @@
       "tags": ["scope:hcui", "type:ui"]
     },
     "hcui-graphical-takeoff-feature": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": ["scope:hcui", "type:feature"]
     },
     "hcui-graphical-takeoff-data-access": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": ["scope:hcui", "type:data-access"]
     },
     "shared-content-providers-topaz-data-access": {
       "tags": ["scope:shared", "type:data-access"]
