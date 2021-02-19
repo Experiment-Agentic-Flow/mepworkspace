@@ -66,8 +66,8 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
   }
 
   cancelForm() {
-    this.clearQuantityInput();
     this.cancelFormEvent.emit();
+    this.clearQuantityInput();
     this.isQuantityReadonly = false;
   }
 
