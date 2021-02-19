@@ -252,39 +252,6 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   //canvas - drawing related
 
-  streamActiveScale() {
-    this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
-      if (!activeScale){
-        const defaultScale = {
-          id: 'defaultscale',
-          identifier: {},
-          name: this.translocoService.translate('graphicalTakeoff.drawingScale.noScaleSet'),
-          scaleType: 'NoScale',
-          screenLength: 1,
-          order: 0,
-          screenUoM: {
-            id: 'defaultuom1',
-            name: 'Inches',
-            abbreviation: 'In',
-            isMetric: false
-          },
-          drawingLength: 10,
-          drawingUoM: {
-            id: 'defaultuom2',
-            name: 'Feet',
-            abbreviation: 'ft',
-            isMetric: false
-          }
-        };
-        this.setScale(defaultScale);
-      }
-      else if ((this.activeScale?.id !== activeScale.id)) {
-        this.isScaleSet = true;
-        this.setScale(activeScale);
-      }
-    });
-  }
-
   setScale(scale: Scale) {
     this.activeScale = scale;
     const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {
@@ -352,6 +319,39 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   //drawing select related
   // NOTE: This will need some more logic, take a look at old takeoff.component.ts function of the same name.
+  streamActiveScale() {
+    this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
+      if (!activeScale){
+        const defaultScale = {
+          id: 'defaultscale',
+          identifier: {},
+          name: this.translocoService.translate('graphicalTakeoff.drawingScale.noScaleSet'),
+          scaleType: 'NoScale',
+          screenLength: 1,
+          order: 0,
+          screenUoM: {
+            id: 'defaultuom1',
+            name: 'Inches',
+            abbreviation: 'In',
+            isMetric: false
+          },
+          drawingLength: 10,
+          drawingUoM: {
+            id: 'defaultuom2',
+            name: 'Feet',
+            abbreviation: 'ft',
+            isMetric: false
+          }
+        };
+        this.setScale(defaultScale);
+      }
+      else if ((this.activeScale?.id !== activeScale.id)) {
+        this.isScaleSet = true;
+        this.setScale(activeScale);
+      }
+    });
+  }
+
   streamActiveCanvasCommand() {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe(command => {
       if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
@@ -591,6 +591,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
     this.stateService.cancelCurrentTakeoff();
     this.formCancelled = true;
+    this.isBottomPanelOpen = true;
   }
 
   onDrawingSearchChanged(searchText: string) {
