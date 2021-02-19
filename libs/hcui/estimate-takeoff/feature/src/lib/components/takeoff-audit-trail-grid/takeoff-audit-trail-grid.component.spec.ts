@@ -27,7 +27,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       scrolling: {
         showScrollbar: undefined,
       },
+      filterRow: undefined,
       onContentReady: undefined,
+      onEditorPreparing: undefined,
       onToolbarPreparing: undefined,
       onOptionChanged: undefined,
       onSelectionChanged: undefined,
@@ -101,6 +103,22 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(mepGrid.gridOptions.onToolbarPreparing).toBeDefined();
     expect(mepGrid.gridOptions.onRowRemoved).toBeDefined();
     expect(mepGrid.gridOptions.onSelectionChanged).toBeDefined();
+    expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
+
+    expect(mepGrid.gridOptions.filterRow.resetOperationText).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.between).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.contains).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.endsWith).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.equal).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.greaterThan).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.greaterThanOrEqual).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.lessThan).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.lessThanOrEqual).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.notContains).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.notEqual).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.startsWith).toBeDefined();
   });
 
   describe('OnContentReady', () => {
