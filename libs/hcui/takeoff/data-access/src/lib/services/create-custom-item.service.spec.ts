@@ -7,7 +7,7 @@ import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 
 describe('CreateCustomItemService', () => {
@@ -17,7 +17,7 @@ describe('CreateCustomItemService', () => {
     const luckinsSearchServiceStub = {};
     const topazSearchServiceStub = {};
     const estimatesFacadeStub = {};
-    const contentProviderFacadeStub = {};
+    const searchProviderFacadeStub = {};
     const itemLibrarySearchServiceStub = {};
     TestBed.configureTestingModule({
       providers: [
@@ -27,7 +27,7 @@ describe('CreateCustomItemService', () => {
         { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub },
         { provide: TopazSearchService, useFactory: () => topazSearchServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: ContentProviderFacade, useFactory: () => contentProviderFacadeStub },
+        { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: ItemLibrarySearchService, useFactory: () => itemLibrarySearchServiceStub }
       ]
     });
