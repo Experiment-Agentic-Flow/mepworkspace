@@ -1,59 +1,59 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentProviderFacade } from './content-provider.facade';
+import { SearchProviderFacade } from './search-provider.facade';
 import { provideMockStore } from '@ngrx/store/testing';
 import * as ContentSearchActions from '../+state/content-search.actions';
 import { Store } from '@ngrx/store';
-import { of, EMPTY, scheduled } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { contentSearchQuery } from './content-search.selectors';
-import { tap, map } from 'rxjs/operators';
+import { tap } from 'rxjs/operators';
 
-describe('ContentProviderFacade', () => {
+describe('SearchProviderFacade', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        ContentProviderFacade,
+        SearchProviderFacade,
         provideMockStore()
       ]
     });
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(ContentProviderFacade);
+    const subject = TestBed.inject(SearchProviderFacade);
     expect(subject).toBeTruthy();
   });
 
-  describe('addContentProvider', () => {
+  describe('addSearchProvider', () => {
     it('should dispatch an action to add the registering content provider', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = <ContentProviderFacade>TestBed.inject(ContentProviderFacade);
+      const subject = <SearchProviderFacade>TestBed.inject(SearchProviderFacade);
 
-      const providerId = subject.addContentProvider('provider-name', 'provider-key', <any>{});
+      const providerId = subject.addSearchProvider('provider-name', 'provider-key', <any>{});
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.addContentProvider(<any>{ id: providerId, name: 'provider-name', key: 'provider-key' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.addSearchProvider(<any>{ id: providerId, name: 'provider-name', key: 'provider-key' }));
     });
   });
 
-  describe('selectContentProvider', () => {
+  describe('selectSearchProvider', () => {
     it('should dispatch an action to select the specified content provider', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = <ContentProviderFacade>TestBed.inject(ContentProviderFacade);
+      const subject = <SearchProviderFacade>TestBed.inject(SearchProviderFacade);
 
-      subject.selectContentProvider('provider-id');
+      subject.selectSearchProvider('provider-id');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.selectContentProvider('provider-id'))
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.selectSearchProvider('provider-id'))
     });
   });
 
-  describe('contentProviders$', () => {
+  describe('searchProviders$', () => {
     it('should emit a list of the content providers that have been added that includes the search adapter', () => {
       let providerId = '';
       const mockStore = TestBed.inject(Store);
       mockStore.select = jasmine.createSpy('select').and.callFake(selector => {
-        if (selector === contentSearchQuery.getContentProviders) {
-          return of([{ id: providerId, name: 'content-provider-name', key: 'content-provider-key' }]).pipe(
+        if (selector === contentSearchQuery.getSearchProviders) {
+          return of([{ id: providerId, name: 'search-provider-name', key: 'search-provider-key' }]).pipe(
             tap((providers) => providers[0].id = providerId)
           );
         } else {
@@ -61,23 +61,23 @@ describe('ContentProviderFacade', () => {
         }
       });
 
-      const subject = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      providerId = subject.addContentProvider('content-provider-name', 'content-provider-key', <any>{});
+      const subject = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      providerId = subject.addSearchProvider('search-provider-name', 'search-provider-key', <any>{});
 
       const emits = [];
-      subject.contentProviders$.subscribe(result => emits.push(result));
+      subject.searchProviders$.subscribe(result => emits.push(result));
 
-      expect(emits[0][0].name).toEqual('content-provider-name');
-      expect(emits[0][0].key).toEqual('content-provider-key');
+      expect(emits[0][0].name).toEqual('search-provider-name');
+      expect(emits[0][0].key).toEqual('search-provider-key');
       expect(emits[0][0].searchAdapter).toEqual({});
     });
   });
 
-  describe('selectedContentProvider$', () => {
+  describe('selectedSearchProvider$', () => {
     it('should emit the currently selected provider', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.select = jasmine.createSpy('select').and.callFake(selector => {
-        if (selector === contentSearchQuery.getContentProviders) {
+        if (selector === contentSearchQuery.getSearchProviders) {
           return of([{ id: 'provider-id-1' }, { id: 'provider-id-2' }]);
         }
         else if (selector === contentSearchQuery.getSelectedProvider) {
@@ -87,45 +87,45 @@ describe('ContentProviderFacade', () => {
           return EMPTY;
         }
       });
-      const subject = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
+      const subject = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
 
       const emits = [];
-      subject.selectedContentProvider$.subscribe(result => emits.push(result));
+      subject.selectedSearchProvider$.subscribe(result => emits.push(result));
 
       expect(emits[0].id).toEqual('provider-id-1');
     });
   });
 
-  describe('selectedContentProviderId$', () => {
+  describe('selectedSearchProviderId$', () => {
     it('should emit the currently selected provider Id', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.select = jasmine.createSpy('select').and.callFake(selector => {
-       if (selector === contentSearchQuery.getSelectedProvider) {
+        if (selector === contentSearchQuery.getSelectedProvider) {
           return of('provider-id-1');
         }
         else {
           return EMPTY;
         }
       });
-      const subject = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
+      const subject = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
 
       const emits = [];
-      subject.selectedContentProviderId$.subscribe(result => emits.push(result));
+      subject.selectedSearchProviderId$.subscribe(result => emits.push(result));
 
       expect(emits[0]).toEqual('provider-id-1');
     });
   });
 
 
-  describe('removeContentProviders', () =>{
+  describe('removeSearchProviders', () => {
     it('should dispatch an action to remove all content providers', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
 
-      const subject = <ContentProviderFacade>TestBed.inject(ContentProviderFacade);
-      subject.removeContentProviders();
+      const subject = <SearchProviderFacade>TestBed.inject(SearchProviderFacade);
+      subject.removeSearchProviders();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.removeContentProviders());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.removeSearchProviders());
     });
   })
 });

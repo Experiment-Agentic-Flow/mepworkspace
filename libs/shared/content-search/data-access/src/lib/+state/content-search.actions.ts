@@ -21,11 +21,11 @@ export const loadPagedSearchResultsSuccess = createAction(
 );
 export const loadPagedSearchResultsFailed = createAction('[Content Search] SEARCH_RESULTS_PAGE_LOAD_FAILED');
 
-export const addContentProvider = createAction(
+export const addSearchProvider = createAction(
   '[Content Search] CONTENT_PROVIDER_ADD',
   (payload: { id: string; name: string, key: string }) => ({ payload })
 );
-export const selectContentProvider = createAction('[Content Search] CONTENT_PROVIDER_SELECT', (payload: string) => ({
+export const selectSearchProvider = createAction('[Content Search] CONTENT_PROVIDER_SELECT', (payload: string) => ({
   payload
 }));
 export const cancelSearch = createAction('[Content Search] CANCEL_SEARCH');
@@ -70,11 +70,11 @@ export const updateFilterLoading = createAction(
   (payload: boolean) => ({ payload })
 );
 
-export const loadFilterSearch = createAction('[Content Search] LOAD_FILTERED_SEARCH', (payload: {searchFilters: SearchFilterCategory[], searchTerm: string}) => ({
+export const loadFilterSearch = createAction('[Content Search] LOAD_FILTERED_SEARCH', (payload: { searchFilters: SearchFilterCategory[], searchTerm: string }) => ({
   payload
 }));
 
-export const removeContentProviders = createAction('[Content Search] REMOVE_CONTENT_PROVIDERS');
+export const removeSearchProviders = createAction('[Content Search] REMOVE_CONTENT_PROVIDERS');
 
 const contentSearchActions = union({
   updateSearchTerm,
@@ -86,8 +86,8 @@ const contentSearchActions = union({
   loadPagedSearchResultsSuccess,
   loadPagedSearchResultsFailed,
 
-  addContentProvider,
-  selectContentProvider,
+  addSearchProvider,
+  selectSearchProvider,
   cancelSearch,
   clearState,
 
@@ -103,7 +103,7 @@ const contentSearchActions = union({
   loadFilterSubCategoriesFailed,
   updateFilterLoading,
   loadFilterSearch,
-  removeContentProviders
+  removeSearchProviders
 });
 
 export type ContentSearchActionsUnion = typeof contentSearchActions;
