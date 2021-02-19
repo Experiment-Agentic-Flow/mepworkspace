@@ -1,22 +1,8 @@
-
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-  ViewChild,
-  OnChanges,
-  SimpleChanges,
-} from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { parse, toDate, isValid } from 'date-fns';
 
-type dateFnsType = { isValid: Function; parse: Function; toDate: Function };
 @Component({
   selector: 'mep-purchase-orders-panel',
   templateUrl: './purchase-orders-panel.component.html',
@@ -28,7 +14,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   @Input('isPanelOpen') public isPanelOpen = false;
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
   @Output() public savePurchaseOrder = new EventEmitter<PurchaseOrder>();
-  
+
   @Input('selectedPurchaseOrder') set selectedPurchaseOrder(value: PurchaseOrder) {
     this._selectedPurchaseOrder = value;
     if (this.isPanelOpen) {
@@ -43,31 +29,32 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   statuses: { type: string; name: any }[];
   currentStatus: { type: string; name: any };
   isEdit = false;
-  dateFns: dateFnsType = { isValid, parse, toDate };
 
   @ViewChild('purchaseOrdersPanelTitle', { static: false }) purchaseOrderPanelTitle: ElementRef;
   @ViewChild('purchaseOrdersOkButton', { static: false }) purchaseOrderOkButton: ElementRef;
 
-  constructor(
-    private formBuilder: FormBuilder,
-    private translocoService: TranslocoService,
-  ) {}
+  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
     this.initForm();
   }
 
   onSubmit() {
-    const purchaseOrder: PurchaseOrder = {
-      id: '',
+    let purchaseOrder: PurchaseOrder = {
+      id: this._selectedPurchaseOrder.id,
       poNumber: this.purchaseOrderForm.get('purchaseOrderNumber').value.trim(),
       status: this.currentStatus.type.trim(),
       description: this.purchaseOrderForm.get('description').value.trim(),
-      supplier: '',
-      dateRequired: null,
-      creationDate: new Date(),
+      supplier: this._selectedPurchaseOrder.supplier,
+      dateRequired: this._selectedPurchaseOrder.dateRequired,
+      creationDate: this._selectedPurchaseOrder.creationDate,
       internalNotes: this.purchaseOrderForm.get('internalNotes').value.trim(),
     };
+
+    if (purchaseOrder.creationDate == null) {
+      purchaseOrder.creationDate = new Date();
+    }
+
     this.savePurchaseOrder.emit(purchaseOrder);
     this.closePanel();
   }
@@ -97,40 +84,45 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   }
 
   onOpenPanel() {
-    if (this._selectedPurchaseOrder) {
-      this.purchaseOrderForm.get('purchaseOrderNumber').setValue(this._selectedPurchaseOrder.poNumber);
-      this.purchaseOrderForm.get('status').setValue(this._selectedPurchaseOrder.status);
-      this.purchaseOrderForm.get('description').setValue(this._selectedPurchaseOrder.description);
-      this.purchaseOrderForm.get('internalNotes').setValue('');
-      this.purchaseOrderForm.get('creationDate').setValue(this._selectedPurchaseOrder.creationDate);
-
-      this.currentStatus = this.statuses.filter((status) => status.type === this._selectedPurchaseOrder.status)[0];
-      this.isEdit = true;
-
-      this.purchaseOrderPanelTitle.nativeElement.textContent = this.translocoService.translate(
-        'purchaseOrders.purchaseOrdersPanel.panelTitleEdit'
-      );
-      this.purchaseOrderOkButton.nativeElement.textContent = this.translocoService.translate(
-        'purchaseOrders.purchaseOrdersPanel.saveButton'
-      );
+    this.setFormData();
+    if (this._selectedPurchaseOrder.id) {
+      this.setupPanelForEdit();
     } else {
-      this.purchaseOrderForm.get('purchaseOrderNumber').setValue('');
-      this.purchaseOrderForm.get('status').setValue('');
-      this.purchaseOrderForm.get('description').setValue('');
-      this.purchaseOrderForm.get('internalNotes').setValue('');
-      this.purchaseOrderForm.get('creationDate').setValue('');
-
-      this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
-      this.isEdit = false;
-
-      this.purchaseOrderPanelTitle.nativeElement.textContent = this.translocoService.translate(
-        'purchaseOrders.purchaseOrdersPanel.panelTitleCreate'
-      );
-      this.purchaseOrderOkButton.nativeElement.textContent = this.translocoService.translate(
-        'purchaseOrders.purchaseOrdersPanel.createButton'
-      );
+      this.setupPanelForCreate();
     }
-  };
+  }
+
+  setFormData() {
+    this.purchaseOrderForm.get('purchaseOrderNumber').setValue(this._selectedPurchaseOrder.poNumber);
+    this.purchaseOrderForm.get('status').setValue(this._selectedPurchaseOrder.status);
+    this.purchaseOrderForm.get('description').setValue(this._selectedPurchaseOrder.description);
+    this.purchaseOrderForm.get('internalNotes').setValue(this._selectedPurchaseOrder.internalNotes);
+    this.purchaseOrderForm.get('creationDate').setValue(this._selectedPurchaseOrder.creationDate);
+  }
+
+  setupPanelForCreate() {
+    this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
+    this.isEdit = false;
+
+    this.purchaseOrderPanelTitle.nativeElement.textContent = this.translocoService.translate(
+      'purchaseOrders.purchaseOrdersPanel.panelTitleCreate'
+    );
+    this.purchaseOrderOkButton.nativeElement.textContent = this.translocoService.translate(
+      'purchaseOrders.purchaseOrdersPanel.createButton'
+    );
+  }
+
+  setupPanelForEdit() {
+    this.currentStatus = this.statuses.filter((status) => status.type === this._selectedPurchaseOrder.status)[0];
+    this.isEdit = true;
+
+    this.purchaseOrderPanelTitle.nativeElement.textContent = this.translocoService.translate(
+      'purchaseOrders.purchaseOrdersPanel.panelTitleEdit'
+    );
+    this.purchaseOrderOkButton.nativeElement.textContent = this.translocoService.translate(
+      'purchaseOrders.purchaseOrdersPanel.saveButton'
+    );
+  }
 
   closePanel() {
     this.closePurchaseOrdersPanel.emit('close');

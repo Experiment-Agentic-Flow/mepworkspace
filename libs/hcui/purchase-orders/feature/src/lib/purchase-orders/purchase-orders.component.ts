@@ -44,7 +44,16 @@ export class PurchaseOrdersComponent implements OnInit {
   }
 
   openPurchaseOrdersPanel() {
-    this.selectedPurchaseOrder = null;
+    this.selectedPurchaseOrder = {
+      id: '',
+      poNumber: '',
+      status: '',
+      supplier: '',
+      description: '',
+      dateRequired: null,
+      creationDate: null,
+      internalNotes: '',
+    };
     this.isPurchaseOrdersPanelOpen = true;
   }
 
@@ -52,12 +61,12 @@ export class PurchaseOrdersComponent implements OnInit {
     this.isPurchaseOrdersPanelOpen = false;
   }
 
-  onSavePurchaseOrder(purchaseOrder:PurchaseOrder){
+  onSavePurchaseOrder(purchaseOrder: PurchaseOrder) {
     this.purchaseOrdersFacade.savePurchaseOrder(purchaseOrder);
   }
-  
-  openPurchaseOrdersPanelForEdit(data) {
-    this.selectedPurchaseOrder = data.data;
+
+  openPurchaseOrdersPanelForEdit(tableData) {
+    this.selectedPurchaseOrder = tableData.data;
     this.isPurchaseOrdersPanelOpen = true;
   }
 }
