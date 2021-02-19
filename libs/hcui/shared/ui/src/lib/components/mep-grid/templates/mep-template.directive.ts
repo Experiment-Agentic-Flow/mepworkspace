@@ -5,7 +5,7 @@ import { Directive, Input, TemplateRef, ViewContainerRef } from '@angular/core';
  * a corresponsing dxTemplate into which the original template content will be projected.
  * 
  * The reason we need this directive is that dxTemplates can only be declared directly 
- * within a dx-data-grid and not from within it's parent (consumers of MEP Grid).
+ * within a dx-data-grid and not from within its parent (consumers of MEP Grid).
  * */
 @Directive({
   selector: '[mepTemplate]'
