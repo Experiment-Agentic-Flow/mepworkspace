@@ -1,4 +1,3 @@
-// import { Address } from './../../../../../ui/src/lib/components/inputs/address/address.model';
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,16 +14,9 @@ export class ContactsPanelComponent implements OnInit {
   @Input('isPanelOpen') public isPanelOpen = false;
   @Output() public closeContactsPanel = new EventEmitter<any>();
 
-  // @ViewChild('address') addressComponent: any;
-
   contactForm: FormGroup;
 
-  constructor(
-    private formBuilder: FormBuilder,
-    private router: Router,
-    private translocoService: TranslocoService,
-    private route: ActivatedRoute
-  ) {
+  constructor(private formBuilder: FormBuilder, private router: Router) {
     this.contactForm = this.formBuilder.group({
       id: [],
       firstName: [],
@@ -77,9 +69,6 @@ export class ContactsPanelComponent implements OnInit {
         country: this.contactForm.get('address.country').value.trim(),
       },
     };
-    // this.sitesFacade.saveSite(site);
-    // this.safeForDeactivate = true;
-    // this.isSubmitted = true;
   }
 
   onCancel() {
