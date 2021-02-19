@@ -62,7 +62,7 @@ describe('ViewComponent', () => {
       dispatch() { }
     }
     const estimateFacadeStub: EstimatesFacade = <any>{
-      get selectedEstimates$() { return of([]); },
+      get selectedEstimate$() { return of([]); },
       get loaded$() { return of(); },
       get allEstimates$() { return of([]); },
       get currentStatus$() { return of() },
@@ -342,7 +342,7 @@ describe('ViewComponent', () => {
 
     component.selectEstimate("1");
 
-    expect(estimateFacadeStub.selectedEstimates$).toBeTruthy();
+    expect(estimateFacadeStub.selectedEstimate$).toBeTruthy();
     component.selectedEstimate = estimate;
     component.selectedIndex = index;
     fixture.detectChanges();

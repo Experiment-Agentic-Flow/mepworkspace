@@ -139,4 +139,13 @@ describe('ItemQuantityComponent', () => {
 
     expect(component.quantity).toEqual(undefined);
   });
+
+  it('should call clearQuantityInput method if the quantity value is null', () => {
+    const clearQuantityInputSpy = spyOn(component, 'clearQuantityInput');
+    component.quantity.setValue(null);
+
+    component.formatQuantity();
+
+    expect(clearQuantityInputSpy).toHaveBeenCalledTimes(1);
+  });
 });

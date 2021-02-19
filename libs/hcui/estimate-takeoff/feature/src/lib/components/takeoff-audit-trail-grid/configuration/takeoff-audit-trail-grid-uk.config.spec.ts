@@ -30,18 +30,19 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
     });
   });
 
-  it('should provide currency to TakeoffAuditTrail grid for NA Electrical', () => {
+  it('should provide currency to TakeoffAuditTrail grid for UK', () => {
     currencySymbolSubject.next('£');
 
     const config = TestBed.inject(TakeoffAuditTrailGridUkConfig);
     expect(config.options.currencySymbol).toEqual('£');
   });
 
-  it('should provide the right columns to TakeoffAuditTrail grid for NA Electrical', () => {
+  it('should provide the right columns to TakeoffAuditTrail grid for UK', () => {
     const dataFields = [
       'catalogNumber',
       'itemDescription',
-      'sizes',
+      'wbsTags',
+      'sizeString',
       'quantity',
       'unitPrice',
       'discountMultiplier',

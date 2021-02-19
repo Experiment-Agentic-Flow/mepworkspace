@@ -19,9 +19,7 @@ import {
   ApplicationSettingsConfigService
 } from '@hcworkspace/application-settings';
 import { PicklistsFacade, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
-import { ColorSelectorService } from '@hcworkspace/share';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -60,7 +58,7 @@ export class RouterLinkDirectiveStub {
 export function clickButton(fixture: ComponentFixture<any>, selector: string) {
   const button: HTMLButtonElement = fixture.debugElement.query(By.css(selector)).nativeElement;
   button.click();
-  fixture.detectChanges(); 
+  fixture.detectChanges();
 }
 
 @Directive({ selector: '[mepBusy]' })
@@ -103,7 +101,6 @@ describe('PicklistComponent', () => {
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule, RouterTestingModule.withRoutes(routes)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ColorSelectorService, useValue: {} },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         {
@@ -129,7 +126,7 @@ describe('PicklistComponent', () => {
         {
           provide: EstimatesFacade,
           useValue: {
-            selectedEstimates$: of({
+            selectedEstimate$: of({
               industry: DiscriminatorIndustry.Mechanical
             })
           }
@@ -532,19 +529,14 @@ describe('PicklistComponent', () => {
   });
 
   describe('getNextAvailableColor', () => {
-    it('should call colorSelectorService.getNextAvailableColor and return the next available color ', () => {
-      const colorSelectorService = TestBed.inject(ColorSelectorService);
-      colorSelectorService.getNextAvailableColor = () => {
-        return 'indigo';
-      };
-
+    it('should call getNextAvailableColor() and return the next available color ', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;
 
-      component.systemSetupViewModelsForEstimateCopy = <any>[{ color: 'red' }];
+      component.systemSetupViewModelsForEstimateCopy = <any>[{ color: '#6E0707' }];
 
-      expect(component.nextAvailableColor()).toEqual('indigo');
+      expect(component.nextAvailableColor()).toEqual('#C97800');
     });
   });
 

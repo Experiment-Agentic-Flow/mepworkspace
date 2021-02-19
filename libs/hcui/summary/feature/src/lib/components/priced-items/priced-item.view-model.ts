@@ -1,4 +1,5 @@
 import { PricedItem, VendorQuote } from "@hcworkspace/hcui/summary/data-access";
+import { SummaryCalculationsService } from "@hcworkspace/utils-common";
 
 export class PricedItemViewModel {
   material;
@@ -139,23 +140,19 @@ export class PricedItemViewModel {
 }
 
 export function calculateTotalPrice(quantity, netPrice, pricePerUnit) {
-  let total = quantity * netPrice;
-  const converted = Number(pricePerUnit);
-  if (!Number.isNaN(converted) && converted > 0) {
-    total /= converted;
-  }
-  return round(total, 2);
+  //Need new instances because DI is not possible, will be removed with the new Summary
+  const summaryCalculationsService: SummaryCalculationsService = new SummaryCalculationsService();
+  return summaryCalculationsService.calculateTotalPrice(quantity, netPrice, pricePerUnit);
 }
 
 export function calculateTotalLaborHours(laborHours, laborFactor, quantity, pricePerUnit) {
-  let total = laborHours * laborFactor * quantity;
-  const converted = Number(pricePerUnit);
-  if (!Number.isNaN(converted) && converted > 0) {
-    total /= converted;
-  }
-  return total;
+    //Need new instances because DI is not possible, will be removed with the new Summary
+  const summaryCalculationsService: SummaryCalculationsService = new SummaryCalculationsService();
+  return summaryCalculationsService.calculateTotalLaborHours(laborHours, laborFactor, quantity, pricePerUnit);
 }
 
 export function round(number: number, decimals: number) {
-  return Number(Math.round(<any>(number + 'e' + decimals)) + 'e-' + decimals);
+    //Need new instances because DI is not possible, will be removed with the new Summary
+  const summaryCalculationsService: SummaryCalculationsService = new SummaryCalculationsService();
+  return summaryCalculationsService.round(number, decimals);
 }

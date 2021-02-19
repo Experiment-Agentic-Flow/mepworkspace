@@ -1,4 +1,4 @@
-import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
   DevextremeTestDoublesModule,
@@ -12,62 +12,95 @@ import { MockComponent } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import { of } from 'rxjs';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
+import { GroupPickerService } from '../../services/grouping.service';
 import { NotificationService } from '../../services/notification.service';
 import { SummaryNotificationsComponent } from '../summary-notifications/summary-notifications.component';
 import { SummaryToolbarComponent } from './summary-toolbar.component';
 
 describe('SummaryToolbarComponent', () => {
-  let component: SummaryToolbarComponent;
-  let fixture: ComponentFixture<SummaryToolbarComponent>;
+  beforeEach(
+    waitForAsync(() => {
+      const notificationServiceStub = {
+        notifications$: new Subject().asObservable(),
+      };
 
-  beforeEach(async(() => {
-    const notificationServiceStub = {
-      notifications$: new Subject().asObservable(),
-    };
+      const groupPickerServiceStub = {
+        setSelectedGroups() {},
+      };
 
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
-      declarations: [
-        SummaryToolbarComponent,
-        MockComponent(SummaryNotificationsComponent),
-        MockComponent(SelectionGroupingComponent),
-        MockComponent(DxToolbarComponent)
-      ],
-      providers: [
-        { provide: NotificationService, useFactory: () => notificationServiceStub },
-      ],
-    }).compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(SummaryToolbarComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+        declarations: [
+          SummaryToolbarComponent,
+          MockComponent(SummaryNotificationsComponent),
+          MockComponent(SelectionGroupingComponent),
+          MockComponent(DxToolbarComponent),
+        ],
+        providers: [
+          { provide: NotificationService, useFactory: () => notificationServiceStub },
+          { provide: GroupPickerService, useFactory: () => groupPickerServiceStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   it('should create', () => {
+    const fixture = TestBed.createComponent(SummaryToolbarComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
-  it('should set item grouping visible flag to true when Item Groupings toolbar button clicked', () => {
-    component.onItemGroupingsClick();
+  describe('grouping', () => {
+    it('should set item grouping visible flag to true when Item Groupings toolbar button clicked', () => {
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    expect(component.itemGroupingsVisible).toBeTruthy();
-  });
+      component.onItemGroupingsClick();
 
-  it('should reset item grouping visible flag to false when the item groupings popup if closed', () => {
-    component.itemGroupingsVisible = true;
+      expect(component.itemGroupingsVisible).toBeTruthy();
+    });
 
-    component.onItemGroupingsHidden();
+    it('should reset item grouping visible flag to false when the item groupings popup if closed', () => {
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    expect(component.itemGroupingsVisible).toBeFalsy();
-  });
+      component.itemGroupingsVisible = true;
 
-  it('should do something (later) when the item groupings changed event is emitted', () => {
-    component.onItemGroupingsChanged();
+      component.onItemGroupingsHidden();
 
-    // To do later: Ensure that the Ids selected are reflected in the summary grid
-    expect(component).toBeTruthy();
+      expect(component.itemGroupingsVisible).toBeFalsy();
+    });
+
+    it('should update the group picker service with the currently selected grouping when the item groupings changed event is emitted', () => {
+      const groupPickerService = TestBed.inject(GroupPickerService);
+      const selectedGroupsSpy = spyOn(groupPickerService, 'setSelectedGroups');
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.groupingIds = ['group-id'];
+      component.onItemGroupingsChanged();
+
+      expect(selectedGroupsSpy).toHaveBeenCalledWith(['group-id']);
+    });
+
+    it('should load the available groups from the group picker service', () => {
+      const groupPickerService = TestBed.inject(GroupPickerService);
+      groupPickerService.allGroups$ = of([{ id: 'group-id', name: 'group-name' }]);
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      let emittedGroups;
+      component.allGroups$.subscribe((groups) => (emittedGroups = groups));
+      expect(emittedGroups).toEqual([{ id: 'group-id', name: 'group-name' }]);
+    });
   });
 
   it('show the popup when the notifications button is clicked', () => {
