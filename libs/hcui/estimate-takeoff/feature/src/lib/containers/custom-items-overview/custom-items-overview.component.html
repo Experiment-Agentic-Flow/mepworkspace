@@ -1,5 +1,9 @@
 <div class="custom-item-grid-container">
-  <mep-custom-item-grid [dataSource]="itemsDataSource"></mep-custom-item-grid>
+  <mep-custom-item-grid
+    [dataSource]="itemsDataSource"
+    (customItemSelectedEvent)="onCustomItemSelected($event)"
+    [deselectRow] = "shouldDeselectRow"
+  ></mep-custom-item-grid>
 </div>
 <mep-takeoff-add-custom-item
   (formSubmitEvent)="onCustomItemFormSubmit($event)"
@@ -13,3 +17,11 @@
   [selectedEstimateId]="selectedEstimateId"
   [featureWbs]="featureWbs"
 ></mep-takeoff-add-custom-item>
+<mep-takeoff-add-item
+  [estimateLineItem]="selectedCustomItem"
+  [viewType]="viewType$ | async"
+  [currencySymbol]="currencySymbol$ | async"
+  [isSliderOpened]="isTakeoffItemSliderOpened"
+  (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
+  (formCanceled)="onCancelForm()"
+></mep-takeoff-add-item>

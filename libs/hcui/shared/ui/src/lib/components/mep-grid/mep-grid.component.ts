@@ -3,8 +3,10 @@ import {
   Component,
   ComponentFactoryResolver,
   ContentChildren,
+  EventEmitter,
   Input,
   OnInit,
+  Output,
   QueryList,
   Type,
   ViewChild
@@ -34,6 +36,8 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     this._groupByColumns = groupByColumns;
     this.applyColumnGroupings();
   }
+
+  @Output() selectedRowEvent = new EventEmitter();
 
   _groupByColumns: string[] = [];
   private customCellTemplateComponents = [];
@@ -125,5 +129,11 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     this.gridOptions.summary?.totalItems?.forEach(item => {
       item.cssClass = [item.cssClass, 'overall-total'].join(' ');
     });
+  }
+
+  onSelectionChanged(e: { selectedRowKeys: string[]; selectedRowsData: any[] }){ 
+    if(e.selectedRowKeys.length > 0){
+      this.selectedRowEvent.emit(e.selectedRowsData);
+    }
   }
 }

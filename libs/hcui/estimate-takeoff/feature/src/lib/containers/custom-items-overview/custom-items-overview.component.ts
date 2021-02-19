@@ -1,7 +1,8 @@
+import { BehaviorSubject } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest, from } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
@@ -28,7 +29,12 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   wbsNodes$: Observable<WbsNode[]>;
   selectedEstimateId: string;
 
-  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService) {}
+  selectedCustomItem: EstimateLineItem;
+  viewType$ = this.stateService.contentViewType$;
+  isTakeoffItemSliderOpened = false;
+  shouldDeselectRow = new BehaviorSubject(false);
+
+  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService, private estimateTakeoffFacade: EstimateTakeoffFacade) {}
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -88,6 +94,24 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       this.addEstimateLineItem(estimateLineItem);
     }
   }
+
+  onAddTakeoffItemSubmitted(estimateLineItem: EstimateLineItem){
+    this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
+    this.isTakeoffItemSliderOpened = false;
+    this.shouldDeselectRow.next(true);
+  }
+
+  onCustomItemSelected(rowEventObject){
+    this.isTakeoffItemSliderOpened = true;
+    this.selectedCustomItem = rowEventObject;
+    this.selectedCustomItem.quantity = 0;
+  }
+
+  onCancelForm() {
+    this.isTakeoffItemSliderOpened = false;
+    this.shouldDeselectRow.next(true);
+  }
+
   ngOnDestroy(): void {
     this.isAlive = false;
   }
