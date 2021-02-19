@@ -1,5 +1,9 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
+import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
+import { AnnotationsConfig } from '../..';
+import { AnnotationGroup } from '../models/annotation-group.model';
 import { Annotation } from '../models/annotation.model';
 
 @Injectable({
@@ -8,6 +12,13 @@ import { Annotation } from '../models/annotation.model';
 export class AnnotationsService {
 
   headers = { headers: { 'No-Toast-On-Error' : 'true' }} ;
+
+  constructor(
+    @Inject(AnnotationsConfig) private annotationsConfig: AnnotationsConfig,
+    private logsFacade: LogsFacade,
+    private httpClient: HttpClient
+  )
+  {}
 
   getAnnotationsTemplate(): Observable<Annotation>{
     let annotationTemplate = <Annotation>JSON.parse(this.getAnnotationTemplateData())
@@ -82,6 +93,13 @@ export class AnnotationsService {
           }
        ]
     }`
+  }
+
+  saveAnnotationGroup(annotationGroup: AnnotationGroup) {
+    const formData = new FormData();
+    formData.append('values', JSON.stringify(annotationGroup));
+
+    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations', formData);
   }
 
 }
