@@ -144,7 +144,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.activeCommand$ = this.stateService.activeCommand$;
   }
 
-  ngOnInit(){
+  ngOnInit() {
     this.streamSelectedDrawing();
     this.streamActiveCanvasCommand();
 
@@ -153,11 +153,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.knownLength.uom = data[0]?.drawingUoM;
     });
 
-    this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
-      if (data) {
-        this.isScaleSet = true;
-      }
-    });
+    this.streamActiveScale();
 
     if (this.isScaleSet) {
       this.onTakeOffToolbarSearch();
@@ -256,6 +252,50 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   //canvas - drawing related
 
+  streamActiveScale() {
+    this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
+      if (!activeScale){
+        const defaultScale = {
+          id: 'defaultscale',
+          identifier: {},
+          name: this.translocoService.translate('graphicalTakeoff.drawingScale.noScaleSet'),
+          scaleType: 'NoScale',
+          screenLength: 1,
+          order: 0,
+          screenUoM: {
+            id: 'defaultuom1',
+            name: 'Inches',
+            abbreviation: 'In',
+            isMetric: false
+          },
+          drawingLength: 10,
+          drawingUoM: {
+            id: 'defaultuom2',
+            name: 'Feet',
+            abbreviation: 'ft',
+            isMetric: false
+          }
+        };
+        this.setScale(defaultScale);
+      }
+      else if ((this.activeScale?.id !== activeScale.id)) {
+        this.isScaleSet = true;
+        this.setScale(activeScale);
+      }
+    });
+  }
+
+  setScale(scale: Scale) {
+    this.activeScale = scale;
+    const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {
+      displayName: 'set Scale',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false
+    });
+    this.setActiveCommand(command);
+  }
+
   onNotifyUser(event: any) {
     if (!event) return;
     switch (event.name) {
@@ -320,6 +360,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       }
     });
   }
+
   private streamSelectedDrawing() {
     this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe((selectedDrawing) => {
       if (selectedDrawing) {

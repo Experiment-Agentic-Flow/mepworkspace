@@ -86,6 +86,7 @@ import {
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { getBrowserCultureLang } from '@ngneat/transloco';
+import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -671,20 +672,71 @@ describe('Orchestration effects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 
-  it('should dispatch [Wbs] Load Wbs Reference Data on FeatureFlagsByGroupSuccess action when TruEst_Dev_BaseWBS is true ', () => {
-    actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_Dev_BaseWBS: true }) });
+  describe('loadAnnotationsTemplateSuccess', () => {
+    it('should dispatch [Wbs] Load Wbs Reference Data action when TruEst_Dev_BaseWBS is true ', () => {
+      actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplateSuccess(<any>{}) });
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of(<any>{ TruEst_Dev_BaseWBS: true });
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      expect(subject.loadAnnotationsTemplateSuccess$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
+    });
 
-    expect(subject.loadWbsReferenceData$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
+    it('should dispatch [Wbs] Redirect to estimates action when TruEst_Dev_BaseWBS is false', () => {
+      actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplateSuccess(<any>{}) });
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of(<any>{ TruEst_Dev_BaseWBS: false });
+
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.loadAnnotationsTemplateSuccess$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
+    });
+
   });
 
-  it('should dispatch [Wbs] Redirect to estimates on FeatureFlagsByGroupSuccess action when TruEst_Dev_BaseWBS is false', () => {
-    actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_Dev_BaseWBS: false }) });
+  describe('loadAnnotationsTemplateError action', () => {
+    it('should dispatch [Wbs] Load Wbs Reference Data action when TruEst_Dev_BaseWBS is true ', () => {
+      actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplateError(<any>{}) });
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of(<any>{ TruEst_Dev_BaseWBS: true });
 
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    expect(subject.loadWbsReferenceData$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
+      expect(subject.loadAnnotationsTemplateError$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
+    });
+
+    it('should dispatch [Wbs] Redirect to estimates action when TruEst_Dev_BaseWBS is false', () => {
+      actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplateError(<any>{}) });
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of(<any>{ TruEst_Dev_BaseWBS: false });
+
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.loadAnnotationsTemplateError$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
+    });
+  });
+
+  describe('FeatureFlagsByGroupSuccess Action', () => {
+    it('should dispatch loadAnnotationsTemplate action when TruEst_NewGraphicalTakeoff is true ', () => {
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: true, TruEst_Dev_BaseWBS: false }) });
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+  
+      expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() }));
+    });
+
+    it('should dispatch [Wbs] Load Wbs Reference Data action when TruEst_Dev_BaseWBS is true and TruEst_NewGraphicalTakeoff is false', () => {
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_Dev_BaseWBS: true, TruEst_NewGraphicalTakeoff: false }) });
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+  
+      expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
+    });
+
+    it('should dispatch [Wbs] Redirect to estimates action when TruEst_Dev_BaseWBS is false and TruEst_NewGraphicalTakeoff is false', () => {
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{  }) });
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+  
+      expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
+    });
   });
 
   it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
@@ -947,7 +999,7 @@ describe('Orchestration effects', () => {
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -971,7 +1023,7 @@ describe('Orchestration effects', () => {
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
@@ -996,7 +1048,7 @@ describe('Orchestration effects', () => {
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
     actions$ = hot('a', { a: new UpdateEstimateVersion() });
@@ -1023,7 +1075,7 @@ describe('Orchestration effects', () => {
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -1052,7 +1104,7 @@ describe('Orchestration effects', () => {
       version: 2,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -1085,7 +1137,7 @@ describe('Orchestration effects', () => {
           version: 1,
         };
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimates$ = of(estimate);
+        estimatesFacade.selectedEstimate$ = of(estimate);
 
         const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 

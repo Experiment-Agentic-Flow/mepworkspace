@@ -58,7 +58,7 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const estimateShowNewFullScreenTakeoffGuard: EstimateV1Guard = TestBed.inject(
       EstimateV1Guard
@@ -92,7 +92,7 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
       version: 2,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const estimateShowNewFullScreenTakeoffGuard: EstimateV1Guard = TestBed.inject(
       EstimateV1Guard
@@ -125,7 +125,7 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const estimateShowNewFullScreenTakeoffGuard: EstimateV1Guard = TestBed.inject(
       EstimateV1Guard
@@ -159,7 +159,7 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
       version: 2,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const estimateShowNewFullScreenTakeoffGuard: EstimateV1Guard = TestBed.inject(
       EstimateV1Guard
@@ -193,7 +193,7 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
       version: 2,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const estimateShowNewFullScreenTakeoffGuard: EstimateV1Guard = TestBed.inject(
       EstimateV1Guard
