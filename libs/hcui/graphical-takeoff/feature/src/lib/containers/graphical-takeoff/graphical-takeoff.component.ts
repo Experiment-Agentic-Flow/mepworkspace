@@ -207,14 +207,9 @@ export class GraphicalTakeoffComponent implements OnInit {
     });
   }
 
-  private streamActiveScale() {
-    this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
-      if (activeScale){
-        this.isScaleSet = true;
-      }
-      if ((activeScale && !this.activeScale) || (activeScale && this.activeScale && this.activeScale.id !== activeScale.id)) {
-        this.setScale(activeScale);
-      } else if (activeScale === undefined || activeScale === null) {
+  streamActiveScale() {
+    this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {      
+      if (!activeScale){
         const defaultScale = {
           id: 'defaultscale',
           identifier: {},
@@ -237,6 +232,10 @@ export class GraphicalTakeoffComponent implements OnInit {
           }
         };
         this.setScale(defaultScale);
+      }
+      else if ((this.activeScale?.id !== activeScale.id)) {
+        this.isScaleSet = true;
+        this.setScale(activeScale);
       }
     });
   }
