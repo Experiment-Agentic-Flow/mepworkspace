@@ -73,6 +73,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       }
     }
 
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
@@ -136,6 +137,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
     dxGridInstance.deleteRow(selectedRowIndex);
     this.selectedItemKeys = [];
+  }
+
+  onEditorPreparing(e) {
+    if (e.dataField === 'discountMultiplier' && e.row?.data.unitPrice === 0) {
+      e.component.cancelEditData();
+    }
   }
 
   onRowRemoved(e) {
