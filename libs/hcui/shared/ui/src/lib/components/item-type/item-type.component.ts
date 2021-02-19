@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -12,11 +12,17 @@ export class ItemTypeComponent implements OnInit {
   @Input() title: string;
   @Input() isDisabled: boolean;
 
+  @Output() itemTypeChanged = new EventEmitter();
+
   countTranslation: string;
   lengthTranslation: string;
   types = [];
 
   constructor(private translation: TranslocoService) {}
+
+  onItemTypeChanged($event) {
+    this.itemTypeChanged.emit(this.selectedItemType);
+  }
 
   ngOnInit(): void {
     this.countTranslation = this.translation.translate<string>('takeoff.countBased');
@@ -29,6 +35,8 @@ export class ItemTypeComponent implements OnInit {
     if(!this.selectedItemType) {
       this.selectedItemType = 'count';
     }
+
+    this.onItemTypeChanged(null);
   }
 
 }

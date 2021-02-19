@@ -10,7 +10,8 @@
       <mep-item-type 
         [selectedItemType]="null"
         [title]="t('takeoff.itemIs')"
-        [isDisabled]="false">
+        [isDisabled]="isQuantityReadonly"
+        (itemTypeChanged)="onItemTypeChanged($event)">
       </mep-item-type>
     </div>
 
