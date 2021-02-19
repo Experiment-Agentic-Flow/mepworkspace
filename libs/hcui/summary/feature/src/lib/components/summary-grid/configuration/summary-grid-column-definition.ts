@@ -8,8 +8,9 @@ import { TranslocoService } from '@ngneat/transloco';
   providedIn: 'root',
 })
 export class SummaryGridColumnDefinition {
-  currencySymbol: string = '';
-  constructor(private translocoService: TranslocoService) {}
+  currencySymbol = '';
+
+  constructor(private translocoService: TranslocoService) { }
 
   get itemType(): MEPColumnOptions {
     return createColumnOptions({
@@ -53,11 +54,12 @@ export class SummaryGridColumnDefinition {
     });
   }
 
-  get vendor(): MEPColumnOptions {
+  get supplier(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'vendor',
-      caption: this.translocoService.translate('summary.grid.vendor'),
+      dataField: 'supplier',
+      caption: this.translocoService.translate('summary.grid.supplier'),
       allowEditing: true,
+      allowGrouping: true,
     });
   }
 
