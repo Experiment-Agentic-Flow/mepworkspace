@@ -720,21 +720,21 @@ describe('Orchestration effects', () => {
     it('should dispatch loadAnnotationsTemplate action when TruEst_NewGraphicalTakeoff is true ', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: true, TruEst_Dev_BaseWBS: false }) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-  
+
       expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() }));
     });
 
     it('should dispatch [Wbs] Load Wbs Reference Data action when TruEst_Dev_BaseWBS is true and TruEst_NewGraphicalTakeoff is false', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_Dev_BaseWBS: true, TruEst_NewGraphicalTakeoff: false }) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-  
+
       expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
     });
 
     it('should dispatch [Wbs] Redirect to estimates action when TruEst_Dev_BaseWBS is false and TruEst_NewGraphicalTakeoff is false', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{  }) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-  
+
       expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
     });
   });
@@ -1219,7 +1219,7 @@ describe('Orchestration effects', () => {
         version: 2,
       };
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimates$ = of(estimate);
+      estimatesFacade.selectedEstimate$ = of(estimate);
 
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
       actions$ = hot('a', { a: new LoadTotalLabor() });
@@ -1235,7 +1235,7 @@ describe('Orchestration effects', () => {
         version: 1,
       };
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimates$ = of(estimate);
+      estimatesFacade.selectedEstimate$ = of(estimate);
 
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
       actions$ = hot('a', { a: new LoadTotalLabor() });
