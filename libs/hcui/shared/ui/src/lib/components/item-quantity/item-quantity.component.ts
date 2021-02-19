@@ -27,6 +27,7 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
   @Output() quantityEdited = new EventEmitter();
   @Output() cancelFormEvent = new EventEmitter();
   @Output() quantityCleared = new EventEmitter();
+  @Output() itemTypeChanged = new EventEmitter();
 
   constructor(private formBuilder: FormBuilder, private decimalPipe: DecimalPipe) {}
 
@@ -40,6 +41,10 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
     if (changes.value.currentValue > 0) {
       this.isQuantityReadonly = true;
     }
+  }
+
+  onItemTypeChanged($event) {
+    this.itemTypeChanged.emit($event);
   }
 
   // this is used in order to update the create model when the user is done editing

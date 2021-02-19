@@ -17,6 +17,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemDetails') itemDetails;
 
   @Output() formSubmitEvent = new EventEmitter();
+  @Output() itemTypeChanged = new EventEmitter();
 
   @Input() isFormSubmitted$: Observable<boolean>;
   @Input() isSpinnerVisible$: Observable<boolean>;
@@ -80,6 +81,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       },
       { validators: sizeValidator }
     );
+  }
+
+  onItemTypeChanged($event) {
+    this.itemTypeChanged.emit($event);
   }
 
   onFormSubmit() {

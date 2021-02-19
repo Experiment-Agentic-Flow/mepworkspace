@@ -20,6 +20,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
   @Output() estimateLineItemQuantityCleared = new EventEmitter();
+  @Output() itemTypeChanged = new EventEmitter();
 
   alive = true;
   priceLaborQuantity: PriceLaborQuantity;
@@ -52,6 +53,10 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
 
   onCancelForm() {
     this.formCanceled.emit();
+  }
+
+  onItemTypeChanged($event) {
+    this.itemTypeChanged.emit($event);
   }
 
   ngOnDestroy(): void {

@@ -9,7 +9,7 @@
             [clearable]="false"
             [searchable]="false"
             [(ngModel)]="selectedItemType"
-            (change)="onItemTypeChange($event)"
+            (change)="onItemTypeChanged($event)"
     >
       <ng-option *ngFor="let type of types" [value]="type.value">
         {{type.label}}
