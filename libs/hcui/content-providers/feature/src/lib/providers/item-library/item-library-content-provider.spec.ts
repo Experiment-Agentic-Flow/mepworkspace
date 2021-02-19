@@ -170,7 +170,7 @@ describe('Item Library Provider Config', () => {
           materialName: 'material',
           measureType: ItemMeasureType.Count,
           priceLaborUnit: 100,
-          priceLaborUnitMeasure: '100',
+          priceLaborUnitMeasure: '',
           size: 'size',
           unitPrice: 50
         });
