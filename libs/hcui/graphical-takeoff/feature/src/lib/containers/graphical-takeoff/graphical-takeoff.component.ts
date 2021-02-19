@@ -29,48 +29,55 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
   styleUrls: ['./graphical-takeoff.component.scss'],
 })
 export class GraphicalTakeoffComponent implements OnInit {
-  @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
-  @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
-  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   @ViewChild('calibratePane') calibratePane: CalibrateDrawingPaneComponent;
+  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
+  @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
+  @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
 
+  activeAnnotations = null;
   activeBottomPanel: string;
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
   activeCommandId: string = null;
   activeDrawing = null;
+  activeDrawing$: Observable<any>;
+  activeRun: any;
   activeScale = null;
   activeUserSettings = null;
-  activeAnnotations = null;
   alive = true;
-  allTakeoffs$ = this.stateService.allTakeoff$;
+  appSettings = null;
   auditTrail$ = this.stateService.auditTrail$;
-
-  isDeleteDialogVisible = false;
-  isRemoveDialogVisible = false;
-  isCalibratePaneVisible = false;
-
   calculatedScale = null;
+  contextInfo = null;
+  contextPosition = {
+    position: 'absolute',
+    top: '100px',
+    left: '100px',
+    height: 'inherit',
+    overflow: 'visible'
+  };
   currentRotation = 0;
   defaultTakeoffToolbarActiveItem = '';
+  displayContext = false;
+  displaySelectedObjectBar = false;
+  drawingToDelete = null;
   drawings$: Observable<any>;
   drawingsAndConversions$: Observable<any>;
-  drawingToDelete = null;
-  editActiveScale = false;
-  editRotation = false;
-  isBottomPanelOpen = false;
-  isScaleSet = false;
-  isMetric = false;
-  isCalibrateCanvasClicked = false;
-  isCalibrationSet = false;
-  runActive$ = this.stateService.runActive$;
-  scales$: Observable<Scale[]>;
-  activeDrawing$: Observable<any>;
   drawingSearchText:  BehaviorSubject<string> = new BehaviorSubject("");
   drawingSearchText$ = this.drawingSearchText.asObservable();
+  editActiveScale = false;
+  estimateLineItem: EstimateLineItem;
   formCancelled = false;
-  tools: Array<CanvasCommand>;
-
+  isBottomPanelOpen = false;
+  isCalibrateCanvasClicked = false;
+  isCalibratePaneVisible = false;
+  isCalibrationSet = false;
+  isDeleteDialogVisible = false;
+  isEUContent: boolean;
+  isMetric = false;
+  isRemoveDialogVisible = false;
+  isScaleSet = false;
+  keybindings;
   knownLength = {
     value: 0,
     uom: {
@@ -80,45 +87,14 @@ export class GraphicalTakeoffComponent implements OnInit {
       isMetric: false,
     },
   };
-
-  tabs = [
-    {
-      name: 'tab1',
-      selected: true,
-    },
-  ];
-
-  appSettings = null;
-  styles = null;
-  selectedEstimateId = null;
-  userId = null;
-
-  estimateLineItem: EstimateLineItem;
-
-  activeRun: any;
-  notificationMessage = null;
-  displayNotificationPanel = false;
-  contextInfo = null;
-  displayContext = false;
-  displayHoverPanel = false;
-  contextPosition = {
-    position: 'absolute',
-    top: '100px',
-    left: '100px',
-    height: 'inherit',
-    overflow: 'visible'
-  };
   loading = false;
-  hoverInfo = null;
-  hoverPanelPosition = {
-    position: 'absolute',
-    top: '100px',
-    left: '100px',
-    height: 'inherit',
-    overflow: 'visible'
-  };
+  notificationMessage = null;
+  pendingCommands;
+  runActive$ = this.stateService.runActive$;
+  runValid$ = this.stateService.runValid$;
+  scales$: Observable<Scale[]>;
+  selectedEstimateId = null;
   selectedObject = null;
-  displaySelectedObjectBar = false;
   selectedObjectPosition = {
     position: 'absolute',
     top: '100px',
@@ -126,12 +102,18 @@ export class GraphicalTakeoffComponent implements OnInit {
     height: 'inherit',
     overflow: 'visible'
   };
-  isEUContent: boolean;
-  runValid$ = this.stateService.runValid$;
-  pendingCommands;
+  styles = null;
   systems;
+  tabs = [
+    {
+      name: 'tab1',
+      selected: true,
+    },
+  ];
   takeoffItems;
-  keybindings;
+  tools: Array<CanvasCommand>;
+  userId = null;
+
 
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
@@ -265,7 +247,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         }
       });
 
-    this.currentLineItemQuantity$.subscribe(quantity => {
+    this.currentLineItemQuantity$.pipe(takeWhile(() => this.alive)).subscribe(quantity => {
       if (this.estimateLineItem){
         this.estimateLineItem.quantity = quantity;
       }
@@ -273,14 +255,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   //canvas - drawing related
-  streamActiveCanvasCommand() {
-    this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe(command => {
-      if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
-        this.activeCommandId = command?.id;
-        this.activeCommand = command;
-      }
-    });
-  }
 
   onNotifyUser(event: any) {
     if (!event) return;
@@ -338,6 +312,14 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   //drawing select related
   // NOTE: This will need some more logic, take a look at old takeoff.component.ts function of the same name.
+  private streamActiveCanvasCommand() {
+    this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe(command => {
+      if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
+        this.activeCommandId = command?.id;
+        this.activeCommand = command;
+      }
+    });
+  }
   private streamSelectedDrawing() {
     this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe((selectedDrawing) => {
       if (selectedDrawing) {

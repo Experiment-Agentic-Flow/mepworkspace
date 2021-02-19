@@ -22,7 +22,7 @@ export class GraphicalPanelBottomComponent implements OnInit {
   @Input('isPanelOpen') public isPanelOpen = true;
   @Input('activePanel') public activePanel = "search";
   @Input('auditTrail') public auditTrail;
-
+  
   @Output() public close = new EventEmitter<boolean>();
 
   ngOnInit() {
