@@ -6,11 +6,11 @@ import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import {
-  AssemblyDetails,
   AssembliesSearchAdapter,
   AssembliesSearchService,
 } from '@hcworkspace/hcui/content-providers/assemblies/data-access';
-import { Catalog, ContentItem, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyItemDetails, Catalog, ContentItem, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
@@ -19,7 +19,7 @@ export class AssembliesContentProvider implements ContentProvider {
 
   constructor(
     private assembliesSearchAdapter: AssembliesSearchAdapter,
-    private assembliesSearchSerive: AssembliesSearchService,
+    private assembliesSearchService: AssembliesSearchService,
     private translocoService: TranslocoService
   ) {
     this.translocoService.events$
@@ -43,25 +43,26 @@ export class AssembliesContentProvider implements ContentProvider {
       });
   }
 
-  getContentDetails(itemId: string) {
-    return this.assembliesSearchSerive.getAssemblyDetails(itemId).pipe(
-      map((assemblyDetails: AssemblyDetails) => {
-        const item: ContentItem = {
-          itemId: itemId,
-          itemDescription: assemblyDetails.assemblyName,
-          catalogNumber: undefined,
-          laborHours: undefined,
-          manufacturerName: undefined,
-          measureType: undefined,
-          priceLaborUnit: undefined,
-          priceLaborUnitMeasure: undefined,
-          size: undefined,
-          unitPrice: undefined,
-          catalog: Catalog.Assemblies,
-        };
-        return item;
-      })
-    );
+  getContentDetails(assemblyId: string): Observable<ContentItem> {
+    // return this.assembliesSearchService.getAssemblyDetails(assemblyId).pipe(
+    //   map((assemblyDetails: AssemblyItemDetails) => {
+    //     const item: ContentItem = {
+    //       itemId: assemblyDetails.id,
+    //       itemDescription: assemblyDetails.itemDescription,
+    //       catalogNumber: undefined,
+    //       laborHours: undefined,
+    //       manufacturerName: undefined,
+    //       measureType: undefined,
+    //       priceLaborUnit: undefined,
+    //       priceLaborUnitMeasure: undefined,
+    //       size: undefined,
+    //       unitPrice: undefined,
+    //       catalog: Catalog.Assemblies,
+    //     };
+    //     return item;
+    //   })
+    // );
+    return null;
   }
 
   private getGridColumns(): GridColumn[] {
