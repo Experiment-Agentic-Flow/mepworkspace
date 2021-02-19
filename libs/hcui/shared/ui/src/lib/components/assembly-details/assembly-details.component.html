@@ -1,0 +1,22 @@
+<div id="assembleDetailsSection" *transloco="let t">
+  <div class="assembly-section">
+    <h3 class="section-title">{{ t('estimateTakeoff.addItem.assemblyDetails') }}</h3>
+  </div>
+
+  <div class="assembly-details-container">
+    <dx-data-grid
+      #assemblyDetailsGrid
+      id="assemblyDetailsGrid"
+      [showColumnHeaders]="true"
+      [showBorders]="true"
+      [hoverStateEnabled]="true"
+      [height]="'100%'"
+      [dataSource]="assemblyItems"
+    >
+      <dxo-sorting mode="none"></dxo-sorting>
+      <dxi-column width="33%" dataField="itemDescription"> </dxi-column>
+      <dxi-column width="33%" dataField="quantity"> </dxi-column>
+      <dxi-column width="33%" dataField="total"> </dxi-column>
+    </dx-data-grid>
+  </div>
+</div>

@@ -18,11 +18,13 @@
     <ng-container *ngIf="estimateLineItem">
       <div class="row item-details">
         <div class="col-md-6">
-          <div class="item-description-title">{{ t(estimateLineItem?.catalog === catalog.Assemblies ? 'assemblyDescription' : 'itemDescription') }}</div>
+          <div class="item-description-title">
+            {{ t(estimateLineItem?.catalog === catalog.Assemblies ? 'assemblyDescription' : 'itemDescription') }}
+          </div>
           <div class="item-description">{{ estimateLineItem.itemDescription }}</div>
         </div>
 
-         <!-- *ngIf condition for assemblies removed in future. For now just need to show title and item description -->
+        <!-- *ngIf condition for assemblies removed in future. For now just need to show title and item description -->
         <div class="col-md-6" *ngIf="estimateLineItem.catalog !== catalog.Assemblies">
           <ng-container *ngIf="viewType === contentViewType.NAMechanical || viewType === contentViewType.NAElectrical">
             <div class="size-title">{{ t('size') }}</div>
@@ -44,6 +46,10 @@
           (quantityEdited)="onQuantityEdited($event)"
           (quantitySubmitted)="onQuantitySubmitted($event)"
         ></mep-item-quantity>
+      </div>
+
+      <div class="" *ngIf="estimateLineItem.catalog === catalog.Assemblies">
+        <mep-assembly-details [assemblyItems]="assemblyItems"> </mep-assembly-details>
       </div>
 
       <!-- *ngIf condition for assemblies removed in future. For now just need to show title and item description -->
