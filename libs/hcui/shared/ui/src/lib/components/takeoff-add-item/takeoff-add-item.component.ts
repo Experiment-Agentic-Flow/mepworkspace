@@ -1,4 +1,4 @@
-import { Catalog, EstimateLineItem, AssemblyItemDetails } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { Component, OnInit, OnDestroy, Input, OnChanges, Output, EventEmitter } from '@angular/core';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { ContentViewType } from '../../models/content-view-type';
@@ -13,7 +13,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
   @Input() isSliderOpened: boolean;
-  @Input() assemblyItems: AssemblyItemDetails[];
+  @Input() assemblyItems: ContentItem[];
 
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;

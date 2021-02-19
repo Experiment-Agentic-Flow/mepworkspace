@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { AssemblyItemDetails } from '@hcworkspace/data-models/estimate-models';
+import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -7,7 +7,7 @@ import { AssemblyItemDetails } from '@hcworkspace/data-models/estimate-models';
   styleUrls: ['./assembly-details.component.scss'],
 })
 export class AssemblyDetailsComponent implements OnInit {
-  @Input() assemblyItems: AssemblyItemDetails[];
+  @Input() assemblyItems: ContentItem[];
   constructor() {}
 
   ngOnInit(): void {}

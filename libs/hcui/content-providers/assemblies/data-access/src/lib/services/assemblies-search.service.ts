@@ -1,11 +1,11 @@
-import { AssemblySectionData } from './../../../../../../../data-models/estimate-models/src/lib/models/estimate-takeoff/assembly-section-data';
 import { Injectable } from '@angular/core';
-import { AssemblyItemDetails } from '@hcworkspace/data-models/estimate-models';
+import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { Observable, of } from 'rxjs';
 import { mockAssemblyContent } from '../mock-assembly-content.data';
 import { mockComponentDetails } from '../mock-assembly-items';
 import { AssembliesFilter } from '../models/assemblies-filter.model';
 import { AssembliesSearchResultViewModel } from '../models/assemblies-search-results-view.model';
+import { AssemblyDetails } from '../models/assembly-details.model';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesSearchService {
@@ -18,26 +18,24 @@ export class AssembliesSearchService {
     return of(assemblies);
   }
 
-  getAssemblyDetails(assemblyId: string): Observable<AssemblySectionData> {
-    debugger;
-    const assemblySectionData = <AssemblySectionData>{
-      items: []
+  getAssemblyDetails(assemblyId: string): Observable<AssemblyDetails> {
+    let assemblyDetails = <AssemblyDetails>{
+      items: [],
     };
-    assemblySectionData.assemblyId = assemblyId;
 
-    const selectedAssembly = mockAssemblyContent.find((item) => item.id === assemblyId);
+    const selectedAssembly = mockAssemblyContent.find((assembly) => assembly.id === assemblyId);
+
+    //get through each component of the selectedAssembly in order to fetch each component details
     selectedAssembly.components.forEach((component) => {
-      const componentData = mockComponentDetails.find((item) => item.id === component.componentId);
-      const assemblyComponent = selectedAssembly.components.find(c => c.componentId === component.componentId);
-      const itemDetails = <AssemblyItemDetails>{
-        quantity: assemblyComponent.quantity,
-        total: 1,
-        itemDescription: componentData.itemDescription,
+      const item = <ContentItem>{
+        quantity: component.quantity,
+        itemDescription: mockComponentDetails.find((item) => item.id === component.componentId)?.itemDescription,
       };
-
-      assemblySectionData.items.push(itemDetails);
+      assemblyDetails.items.push(item);
     });
 
-    return of(assemblySectionData);
+    assemblyDetails.assemblyName = selectedAssembly.assemblyName;
+
+    return of(assemblyDetails);
   }
 }

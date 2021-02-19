@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { AssemblyItemDetails, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -21,7 +21,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
-  // assemblyItemsDetails$: Observable<AssemblyItemDetails[]>;
+  selectedAssemblyItems$ = this.estimateTakeoffFacade.selectedAssemblyItems$;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -33,11 +33,9 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     const options = this.contentSearchService.options;
-    debugger
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
     this.stateService.contentProviders$.pipe(takeWhile(() => this.alive)).subscribe((providers) => {
       providers.forEach((provider) => {
-        debugger
         this.contentSearchService.addSearchProvider(provider.contentSearchConfig);
       });
     });
@@ -50,7 +48,6 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
-        debugger
         this.estimateLineItemService.createEstimateLineItemFromCatalog(
           addedItem.data.id,
           selectedEstimateId,
@@ -64,19 +61,6 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
       }
     });
-
-    // this.assemblyItemsDetails$ = of( [
-    //   { itemDescription: 'desc123', total: 4, quantity: 2 },
-    //   { itemDescription: 'desc342', total: 4, quantity: 2 },
-    //   { itemDescription: 'desc453', total: 4, quantity: 2 },
-    //   { itemDescription: 'desc123', total: 4, quantity: 7 },
-    //   { itemDescription: 'desc865', total: 4, quantity: 8 },
-    //   { itemDescription: 'descfgd', total: 4, quantity: 2 },
-    //   { itemDescription: 'desc231', total: 4, quantity: 9 },
-    //   { itemDescription: 'desc756', total: 4, quantity: 2 },
-    //   { itemDescription: 'descdsa', total: 4, quantity: 6 },
-    //   { itemDescription: 'desc123', total: 4, quantity: 3 },
-    // ]);
   }
 
   onEstimateLineItemSubmitted(estimateLineItem: EstimateLineItem) {
