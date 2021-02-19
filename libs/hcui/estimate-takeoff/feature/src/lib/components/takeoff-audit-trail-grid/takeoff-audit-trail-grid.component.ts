@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
@@ -16,7 +16,7 @@ import { BehaviorSubject } from 'rxjs';
   styleUrls: ['./takeoff-audit-trail-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy {
+export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isAlive = true;
   gridOptions: MEPGridOptions;
 
@@ -42,6 +42,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = true;
+    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.paging.pageSize = 100;
+
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };
@@ -75,6 +79,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy {
         noDataSpan.html(replaceNoDataSpan);
       }, 100);
     }
+  }
+
+  ngAfterViewInit() {
+    this.stateService.featureWBS$.pipe(takeWhile(() => this.isAlive)).subscribe((featureWbs) => {
+      if(!featureWbs) {
+        this.mepGrid.dxGrid.instance.columnOption('wbsTags', 'visible', false);
+      }
+    });
   }
 
   onToolbarPreparing(e) {
@@ -111,7 +123,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy {
   }
 
   onEditorPreparing(e) {
-    if (e.dataField === 'discountMultiplier' && e.row.data.price === 0) {
+    if (e.dataField === 'discountMultiplier' && e.row.data.unitPrice === 0) {
       e.component.cancelEditData();
     }
   }

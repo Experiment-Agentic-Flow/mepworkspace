@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchAdapter, ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -7,8 +7,6 @@ import { StateService } from '../../application-services/state.service';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { ItemLibraryContentProvider } from './item-library-content-provider';
 import { scopeName } from '../../transloco.scope';
-import { ContentItem } from '../../models/content-item.model';
-import { MeasureType } from '../../models/measure-type.enum';
 
 describe('Item Library Provider Config', () => {
 
@@ -22,7 +20,7 @@ describe('Item Library Provider Config', () => {
     };
 
     const stateServiceStub = {
-      selectedEstimates$: of(<any>{ industry: DiscriminatorIndustry.Mechanical })
+      selectedEstimate$: of(<any>{ industry: DiscriminatorIndustry.Mechanical })
     };
 
     const licenseFacadeStub = {
@@ -121,7 +119,7 @@ describe('Item Library Provider Config', () => {
         });
     
         it('should not return \'material\' column if the estimate industry is Electrical', () => {
-          mockStateService.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+          mockStateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
     
           const subject = TestBed.inject(ItemLibraryContentProvider);
           const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
@@ -170,7 +168,7 @@ describe('Item Library Provider Config', () => {
           laborHours: 10,
           manufacturerName: 'manufacturer',
           materialName: 'material',
-          measureType: MeasureType.Count,
+          measureType: ItemMeasureType.Count,
           priceLaborUnit: 100,
           priceLaborUnitMeasure: '',
           size: 'size',

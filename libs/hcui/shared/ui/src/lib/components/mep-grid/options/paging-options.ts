@@ -1,10 +1,9 @@
-export interface DxPagingOptions {
-  enabled: boolean;
-  pageIndex: number;
-  pageSize: number;
+import { GridBasePaging } from 'devextreme/ui/data_grid';
+
+export interface dxPagingOptions extends GridBasePaging {
 }
 
-export const defaultPagingOptions: DxPagingOptions = {
+export const defaultPagingOptions: dxPagingOptions = {
   enabled: false,
   pageIndex: 0,
   pageSize: 0
@@ -14,6 +13,6 @@ export const defaultPagingOptions: DxPagingOptions = {
  * Create default paging options for the MEP Grid.
  * @praram options: Grid Paging Options. Overlapping options will override their defaults.
  **/
-export const createPagingOptions = (options?: Partial<DxPagingOptions>): DxPagingOptions => {
+export const createPagingOptions = (options?: Partial<dxPagingOptions>): dxPagingOptions => {
   return { ...defaultPagingOptions, ...options };
 };

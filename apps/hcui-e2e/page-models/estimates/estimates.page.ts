@@ -1,6 +1,7 @@
 import { browser, by, element } from 'protractor/built';
 import { EventHandler } from '../../common/handlers/event-handler';
 import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
+import { CreateEstimatePage } from './create-estimate.page';
 
 export class EstimatesPage {
   constructor() {
@@ -21,6 +22,7 @@ export class EstimatesPage {
   EditButton = element(by.css('[data-test="estimate-edit"]'));
   ElipsisIcon = element.all(by.id('dropdownMenuLink'));
   FilterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
+  createEstimateTrimbleButton = element(by.id('main-content')).element(by.css('trimble-button[class="btn btn-primary"]'))
 
   public async ClickCreateEstimateButton() {
     await this.EventHandler.Click(this.CreateEstimateButton);
@@ -73,5 +75,10 @@ export class EstimatesPage {
 
   public async ReturnAllDrawingNames() {
     return await this.AllDrawingNames;
+  }
+
+  async getButtonText(): Promise<string> {
+    await new BrowserWaitHelper().BrowserWaitForElementToBeClickable(this.createEstimateTrimbleButton, 1500);
+    return await this.createEstimateTrimbleButton.getText();
   }
 } // end AllEstimatesPage

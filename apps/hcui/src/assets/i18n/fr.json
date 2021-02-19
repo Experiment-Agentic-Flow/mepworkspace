@@ -124,6 +124,7 @@
       "itemType": "Type d'article",
       "manufacturer": "Fabricant",
       "vendor": "Fournisseur",
+      "supplier": "Fournisseur",
       "quote": "Offre",
       "material": "Matériel"
     },
@@ -136,6 +137,7 @@
       "size": "Dimensions",
       "manufacturer": "Fabricant",
       "vendor": "Fournisseur",
+      "supplier": "Fournisseur",
       "quantity": "Quantité",
       "price": "Prix",
       "discount": "Rabais",
@@ -184,6 +186,7 @@
       "estimatorEmailRequired": "L'e-mail du calculateur est requis",
       "estimatorEmailInvalid": "L'e-mail du calculateur doit être une adresse e-mail valide",
       "vendor": "Fournisseur",
+      "supplier": "Fournisseur",
       "company": "Entreprise",
       "email": "E-mail",
       "send": "Envoyer",
@@ -221,7 +224,8 @@
     "grid": {
       "noDataText1": "Il n'y a pas d'articles à afficher. Accédez à",
       "noDataTextNavigateLink": "Saisie",
-      "noDataText2": "pour ajouter des articles."
+      "noDataText2": "pour ajouter des articles.",
+      "totals": "Totaux"
     },
     "grouping": {
       "itemsGrouping": "Groupement d'articles",
@@ -232,10 +236,11 @@
       "itemType": "Type d'article",
       "manufacturer": "Fabricant",
       "vendor": "Fournisseur",
+      "supplier": "Fournisseur",
       "material": "Matériel"
     },
     "notifications": {
-      "notificationsHeading" : "Notifications",
+      "notificationsHeading": "Notifications",
       "pricingUpdateHeading": "Mise à jour des prix",
       "pricingUpdateMessage": "article(s) sans un prix mis à jour",
       "missingLaborHeading": "Main d'œuvre manquante",
@@ -559,7 +564,9 @@
     "auditTrail": "Liste d'articles"
   },
   "graphicalTakeoff":{
+    "addTakeoffButton": "Ajouter",
     "loading": "Chargement",
+    "filterList": "Filtrer la liste",
     "footer": {
       "scale": "Échelle"
     },
@@ -570,11 +577,13 @@
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
   },
   "estimateTakeoff": {
+    "addTakeoffButton": "Ajouter",
     "deleteItemAuditTrailButton": "Supprimer",
     "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
     "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
     "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
     "laborGreater": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
+    "quantityMessage": "La quantité doit être un nombre compris entre 0,00 et 99999,00",
     "grid": {
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
@@ -608,10 +617,13 @@
         "lessThanOrEqual": "Inférieur ou égal à",
         "greaterThanOrEqual": "Supérieur ou égal à",
         "between": "Entre"
-      }
+      },
+      "workBreakdown": "Subdivision"
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",
+      "takeoffAssembly": "Bibliothèque d'assemblages",
+      "assemblyDescription": "Description de l'assemblage",
       "commit": "Valider",
       "cancel": "Annuler",
       "itemDescription": "Description de l'article",
@@ -630,7 +642,7 @@
     }
   },
   "takeoff": {
-    "takeoffItem": "Ajouter l'article",
+    "addTakeoffButton": "Ajouter",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer la liste de dessins",
     "addTakeoffText": "Cliquez sur le dessin pour enlever des articles\n ou tapez une quantité dans le tableau.",
@@ -988,13 +1000,15 @@
     "cityPlaceholder":"[Enter city]",
     "stateProvincePlaceholder":"[Enter state / province / region]",
     "postalCodePlaceholder":"[Enter ZIP / postal code]",
-    "countryPlaceholder":"[Enter country]",
-    "noCountriesFound":"Aucun pays trouvé",
     "failedLoadSites": "Erreur lors du chargement des sites",
     "failedSaveSite": "Erreur lors de l'enregistrement du site",
     "failedDeleteSite": "Erreur lors de la suppression du site",
-    "deleteSite":"Supprimer le site",
-    "warningDelete":"Voulez-vous vraiment supprimer ce site?"
+    "deleteSite": "Supprimer le site",
+    "warningDelete": "Voulez-vous vraiment supprimer ce site?"
+  },
+  "country-select":{
+    "countryPlaceholder":"Entrer un pays",
+    "noCountriesFound":"Aucun pays trouvé"
   },
   "itemCatalogDescription": {
     "itemDescription": "Description de l'article",
@@ -1312,7 +1326,7 @@
       "finalPricingSheet": "Prix final",
       "estimateExport": "L'offre Export",
       "estimateName": "Nom de l'offre",
-      "estimateNumber": "Estimate Number",
+      "estimateNumber": "Numéro de l'offre",
       "laborUnits": "Unités de main d'œuvre",
       "measurementUnits": "Unités de mesure",
       "contentLanguage": "Langue du catalogue",
@@ -1329,16 +1343,35 @@
       "markup": "Supplément",
       "total": "Total",
       "adjustment": "Ajustement",
-      "submitByDate": "Submit by date",
-      "exportDate": "Export date",
+      "submitByDate": "Date d'échéance de l'offre",
+      "exportDate": "Date d'exportation",
       "subContractors": "Sous-traitants",
-      "estimateExportError": "Failed to export estimate",
-      "readExcelTemplateError": "Failed to read excel template"
+      "estimateExportError": "Échec de l'exportation de l'offre",
+      "readExcelTemplateError": "Échec de lecture du template Excel"
     },
     "drawings": {
       "drawingsSheet": "Dessins",
       "drawing": "Dessin",
       "uploaded": "Téléchargé"
+    },
+    "bom":{
+      "bomSheet": "Liste de matériaux",
+      "itemType": "Type d'article",
+      "catalogNumber": "Référence catalogue",
+      "itemDescription": "Description de l'article",
+      "size": "Dimensions",
+      "manufacturer": "Fabricant",
+      "vendor": "Fournisseur",
+      "supplier": "Fournisseur",
+      "quantity": "Quantité",
+      "price": "Prix",
+      "discountMultiplier": "Facteur de réduction",
+      "netPrice": "Prix net",
+      "priceLaborUnit": "Unité Main d'œuvre / Prix",
+      "labor": "Main d'œuvre",
+      "totalPrice": "Prix total",
+      "totalLabor": "Total de la main d'œuvre",
+      "hrs" : "hrs"
     }
   },
   "purchaseOrders": {
@@ -1351,12 +1384,11 @@
     "description":"Description",
     "dateRequired": "Date requise",
     "creationDate":"Date de création",
-    "draft": "En traitement",
-    "confirmed": "Confirmé",
     "purchaseOrdersPanel": {
       "panelTitle": "Créer un bon de commande",
       "cancelButton": "Annuler",
       "createButton": "Créer",
+      "deleteButton": "Supprimer",
       "purchaseOrderNumber": "Numéro de bon de commande",
       "purchaseOrderNumberPlaceholder": "Entrer le numéro du bon de commande",
       "purchaseOrderDescription": "Description",
@@ -1368,6 +1400,8 @@
         "draft": "En traitement",
         "confirmed": "Confirmé"
       }
-    }
+    },
+    "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
+    "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande"
   }
 }

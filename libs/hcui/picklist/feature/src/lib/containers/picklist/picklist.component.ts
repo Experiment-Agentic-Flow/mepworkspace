@@ -8,9 +8,8 @@ import { Router } from '@angular/router';
 import { EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { SystemSetupViewModel, PickListSetupViewModel, PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { ColorSelectorService } from '@hcworkspace/share';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-
+import { ColorSelectorComponent } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-picklist',
@@ -36,7 +35,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
     private picklistFacade: PicklistsFacade,
     navService: PicklistNavigationService,
     public router: Router,
-    private colorSelectorService: ColorSelectorService,
     private scheduleItemsFacade: ScheduleItemsFacade,
     private estimateFacade: EstimatesFacade,
     private appSettingsFacade: ApplicationSettingsFacade
@@ -83,7 +81,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
       this.hasUnassignedScheduleItems = list.length > 0 ? true : false;
     });
 
-    this.estimateFacade.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
+    this.estimateFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
       this.selectedEstimate = estimate;
     });
   }
@@ -141,7 +139,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   getNextAvailableColor() {
-    return this.colorSelectorService.getNextAvailableColor(this.getUsedColors());
+    return new ColorSelectorComponent().getNextAvailableColor(this.getUsedColors());
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
@@ -180,4 +178,3 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 }
-

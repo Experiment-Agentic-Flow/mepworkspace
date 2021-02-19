@@ -22,12 +22,11 @@ describe('CustomItemGridColumnDefinition', () => {
       },
       { propertyName: 'material', expected: { dataField: 'material', alignment: 'left' } },
       { propertyName: 'itemType', expected: { dataField: 'itemType', alignment: 'left' } },
-      { propertyName: 'size', expected: { dataField: 'sizes', alignment: 'left' } },
+      { propertyName: 'size', expected: { dataField: 'sizeString', alignment: 'left' } },
       { propertyName: 'manufacturer', expected: { dataField: 'manufacturer', alignment: 'left' } },
       { propertyName: 'price', expected: { dataField: 'unitPrice', alignment: 'right' } },
       { propertyName: 'labor', expected: { dataField: 'labor', alignment: 'right' } },
-      { propertyName: 'priceLaborUnit', expected: { dataField: 'priceLaborUnit', alignment: 'right' } },
-      { propertyName: 'quantityIs', expected: { dataField: 'quantity', alignment: 'left' } }
+      { propertyName: 'priceLaborUnit', expected: { dataField: 'priceLaborUnit', alignment: 'right' } }
     ];
     cases.forEach(testData => {
       it(`should provide the ${testData.propertyName} column`, () => {
