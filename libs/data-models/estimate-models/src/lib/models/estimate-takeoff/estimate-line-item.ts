@@ -1,10 +1,8 @@
-import { AssemblyItemDetails } from '@hcworkspace/data-models/estimate-models';
 import { WbsMetadata } from '../wbs/wbs-metadata';
 import { Catalog } from '../catalog';
 
 export interface EstimateLineItem {
   id: string;
-  assemblyItems?: AssemblyItemDetails[];
   catalog: Catalog;
   catalogNumber?: string;
   itemDescription: string;

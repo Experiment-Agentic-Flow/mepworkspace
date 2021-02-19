@@ -1,8 +1,7 @@
-import { AssembliesSearchService } from './../../../../../content-providers/assemblies/data-access/src/lib/services/assemblies-search.service';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
-import { filter, map, take } from 'rxjs/operators';
-import { EstimateLineItem, Catalog, ContentProvider, AssemblyItemDetails, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { filter, map } from 'rxjs/operators';
+import { EstimateLineItem, Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
@@ -33,7 +32,6 @@ export class EstimateLineItemService {
     private itemLibrarySearchService: ItemLibrarySearchService,
     private luckinsSearchService: LuckinsSearchService,
     private topazSearchService: TopazSearchService,
-    private assembliesSearchService: AssembliesSearchService,
     private logsFacade: LogsFacade,
     private httpClient: HttpClient
   ) {
@@ -89,9 +87,6 @@ export class EstimateLineItemService {
     contentProvider: ContentProvider,
   ) {
     switch (contentProvider.providerKey) {
-      case 'assemblies':
-        this.createAssemblyItems(itemId, estimateId, contentProvider);
-        break;
       case 'building-data':
         this.createBuildingDataItem(itemId, estimateId);
         break;
@@ -134,40 +129,10 @@ export class EstimateLineItemService {
               wbsMetadata: undefined,
             };
 
-            this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem);
+            this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem, contentItem.children);
           });
         break;
     }
-  }
-
-  createAssemblyItems(assemblyId: string, estimateId: string, contentProvider: ContentProvider) {
-    return this.assembliesSearchService.getAssemblyDetails(assemblyId).subscribe(assemblySectionData=> {
-      const estimateLineItem: EstimateLineItem = {
-        id: undefined,
-        assemblyItems: assemblySectionData.items,
-        itemId: assemblySectionData.assemblyId,
-        itemDescription: '',
-        catalog: Catalog.Assemblies,
-        discountMultiplier: 1,
-        estimateId: estimateId,
-        itemType: null,
-        labor: null,
-        laborTotal: 0,
-        manufacturer: null,
-        unitPrice: null,
-        catalogNumber: undefined,
-        material: null,
-        netPrice: 0,
-        priceLaborUnit: null,
-        priceLaborUnitDisplayValue: null,
-        sizeString: null,
-        sizes: [],
-        priceTotal: 0,
-        quantity: 0,
-        wbsMetadata: undefined
-      };
-      this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem);
-    });
   }
 
   createLuckinsItemWithPrice(item: EstimateLineItem): Observable<EstimateLineItem> {

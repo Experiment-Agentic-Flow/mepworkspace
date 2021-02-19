@@ -1,8 +1,10 @@
+import { AssemblyComponent } from '@hcworkspace/data-models/estimate-models';
+
 export const mockAssemblyContent = [
   {
     id: '42334',
     assemblyName: '30A 480V SERVICE',
-    components: [
+    components: <AssemblyComponent[]>[
       {
         componentId: '1234',
         measureType: 'Count',
@@ -33,7 +35,7 @@ export const mockAssemblyContent = [
   {
     id: '42335',
     assemblyName: '60A 480V SERVICE',
-    components: [
+    components: <AssemblyComponent[]>[
       {
         componentId: '4567',
         measureType: 'Count',
@@ -55,7 +57,7 @@ export const mockAssemblyContent = [
   {
     id: '42337',
     assemblyName: '200A 480V SERVICE',
-    components: [
+    components: <AssemblyComponent[]>[
       {
         componentId: '0101',
         measureType: 'Count',
