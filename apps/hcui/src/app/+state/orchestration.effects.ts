@@ -229,7 +229,7 @@ export class OrchestrationEffects {
   @Effect()
   loadTotalLabor$ = this.actions$.pipe(
     ofType(CloseoutActionTypes.LoadTotalLabor),
-    withLatestFrom(this.estimatesFacade.selectedEstimates$),
+    withLatestFrom(this.estimatesFacade.selectedEstimate$),
     map(([action, selectedEstimate]) => {
       if (selectedEstimate.version === 2) {
         return new LoadTotalLaborV2(selectedEstimate.id);
