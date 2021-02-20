@@ -303,10 +303,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     }
   }
 
-  onOpen() {
-    this.createCustomItem?.onOpen();
-  }
-
   ngOnDestroy() {
     // for some reason the reset not running when navigating away from /mycontent to /estimates so we run it in constructor as well
     this.itemManagerFacade.resetFolderState();
