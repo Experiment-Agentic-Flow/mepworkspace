@@ -104,7 +104,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   onCustomItemSelected(rowEventObject){
     this.isTakeoffItemSliderOpened = true;
     this.selectedCustomItem = rowEventObject;
-    this.selectedCustomItem.quantity = 0;
+    this.selectedCustomItem.quantity = null;
   }
 
   onCancelForm() {
