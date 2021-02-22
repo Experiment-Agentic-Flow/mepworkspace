@@ -119,6 +119,7 @@
     [isListExpanded]="false"
     [userSettings]="activeUserSettings"
     [canvasCommand]="activeCommand"
+    [runValid]="runValid$ | async"
     [activeAnnotations]="activeAnnotations"
     (notificationEvent)="onNotifyUser($event)"
   >
@@ -153,7 +154,9 @@
   [viewType]="viewType$ | async"
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isSliderOpened$ | async"
+  [alwaysShowClearButtonOnQuantity]="true"
   (formCanceled)="onCancelForm()"
   [panelTopPosition]="'48px'"
   [panelHeight]="'calc(100% - 98px)'"
+  (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
 ></mep-takeoff-add-item>

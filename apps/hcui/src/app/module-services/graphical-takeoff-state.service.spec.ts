@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { TakeoffFacade, TakeoffService } from '@hcworkspace/hcui/takeoff/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -26,7 +27,8 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: TakeoffFacade, useValue: {} },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: ContentProviderFactory, useValue: {} },
-        { provide: ContentViewTypeService, useValue: {} }
+        { provide: ContentViewTypeService, useValue: {} },
+        { provide: AnnotationsFacade, useValue: {} },
       ],
     });
   });

@@ -1,18 +1,28 @@
 
 import { on, createReducer, Action } from '@ngrx/store';
 import { AnnotationGroup } from '../models/annotation-group.model';
-import { AnnotationActionsUnion, loadAnnotationsTemplateSuccess } from './annotations.actions';
-
+import {
+  AnnotationActionsUnion, cancelTakeoff,
+  createAnnotationGroup,
+  loadAnnotationsTemplateSuccess, resetCurrentTakeoff,
+  updateCurrentAnnotationGroup
+} from './annotations.actions';
+import { Guid } from 'guid-typescript';
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 
 export interface AnnotationsState {
   annotationGroups: AnnotationGroup[];
+  annotationsTemplateLoaded: boolean;
   annotationsTemplate: any;
+  currentAnnotation: AnnotationGroup
 }
 
 export const initialState: AnnotationsState = {
   annotationGroups: [],
   annotationsTemplate: null,
+
+  annotationsTemplateLoaded: false,
+  currentAnnotation: null
 };
 
 export interface AnnotationsPartialState {
@@ -21,12 +31,33 @@ export interface AnnotationsPartialState {
 
 export function annotationsReducer(state: AnnotationsState = initialState, action: AnnotationActionsUnion): AnnotationsState {
   switch (action.type) {
-
+    case createAnnotationGroup.type: {
+      const newAnnotationGroup: AnnotationGroup = {
+        id: action.payload.id || Guid.create().toString(),
+        annotations:[],
+        drawingId: action.payload.drawingId,
+        estimateId: action.payload.estimateId,
+        estimateLineItemId: null
+      }
+      state = {...state, currentAnnotation: newAnnotationGroup };
+      break;
+    }
+    case updateCurrentAnnotationGroup.type: {
+      state = {...state, currentAnnotation:{...state.currentAnnotation, annotations: action.payload } }
+      break;
+    }
     case loadAnnotationsTemplateSuccess.type: {
       state = {
         ...state,
-        annotationsTemplate: action.payload
+        annotationsTemplate: action.payload,
+        annotationsTemplateLoaded: true
       };
+      break;
+    }
+
+    case cancelTakeoff.type:
+    case resetCurrentTakeoff.type:{
+      state = {...state, currentAnnotation: null};
       break;
     }
   }
