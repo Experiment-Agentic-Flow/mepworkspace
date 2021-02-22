@@ -42,7 +42,7 @@ import {
   EditEstimate,
   Estimate
 } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorCloseout, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
+import { ApiErrorCloseout, CloseoutService, LoadTotalLabor, LoadTotalLaborV1, LoadTotalLaborV2 } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/takeoff/data-access';
 import {
@@ -720,21 +720,21 @@ describe('Orchestration effects', () => {
     it('should dispatch loadAnnotationsTemplate action when TruEst_NewGraphicalTakeoff is true ', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: true, TruEst_Dev_BaseWBS: false }) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-  
+
       expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() }));
     });
 
     it('should dispatch [Wbs] Load Wbs Reference Data action when TruEst_Dev_BaseWBS is true and TruEst_NewGraphicalTakeoff is false', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_Dev_BaseWBS: true, TruEst_NewGraphicalTakeoff: false }) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-  
+
       expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
     });
 
     it('should dispatch [Wbs] Redirect to estimates action when TruEst_Dev_BaseWBS is false and TruEst_NewGraphicalTakeoff is false', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{  }) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-  
+
       expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
     });
   });
@@ -1208,4 +1208,40 @@ describe('Orchestration effects', () => {
       expect(subject.loginIsValid$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
     });
   });
+
+  describe('loadTotalLabor$', () => {
+    it('should dispatch LoadTotalLaborV2 on CloseoutActionTypes.LoadTotalLabor when estimate version is 2', () => {
+      const estimate = <Estimate>{
+        name: 'estimateName',
+        id: 'estimateId',
+        region: 'UK',
+        industry: 'Electrical',
+        version: 2,
+      };
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of(estimate);
+
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      actions$ = hot('a', { a: new LoadTotalLabor() });
+      expect(subject.loadTotalLabor$).toBeObservable(hot('a', { a: new LoadTotalLaborV2(estimate.id) }));
+    });
+
+    it('should dispatch LoadTotalLaborV1 on CloseoutActionTypes.LoadTotalLabor when estimate version is not 2', () => {
+      const estimate = <Estimate>{
+        name: 'estimateName',
+        id: 'estimateId',
+        region: 'UK',
+        industry: 'Electrical',
+        version: 1,
+      };
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of(estimate);
+
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      actions$ = hot('a', { a: new LoadTotalLabor() });
+      expect(subject.loadTotalLabor$).toBeObservable(hot('a', { a: new LoadTotalLaborV1(estimate.id) }));
+    });
+  });
+
+
 });
