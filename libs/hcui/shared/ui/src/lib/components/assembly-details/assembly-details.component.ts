@@ -9,19 +9,20 @@ import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid
   styleUrls: ['./assembly-details.component.scss'],
 })
 export class AssemblyDetailsComponent implements OnInit, OnChanges {
-  gridOptions: MEPGridOptions;
-
   @Input() assemblyItems: ContentItem[];
+  gridOptions: MEPGridOptions;
 
   constructor(private columnDefinitions: AssemblyItemsGridDefinition) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
     });
   }
+
   ngOnInit(): void {
     this.gridOptions.dataSource = this.assemblyItems;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.noDataText = 'No assembly items found';
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -29,6 +30,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
       this.gridOptions.dataSource = this.assemblyItems;
     }
   }
+
   private getGridColumns() {
     return [this.columnDefinitions.itemDescription, this.columnDefinitions.quantity, this.columnDefinitions.total];
   }

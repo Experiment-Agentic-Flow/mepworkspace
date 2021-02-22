@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { Observable, of } from 'rxjs';
 import { mockAssemblyContent } from '../mock-assembly-content.data';
 import { mockComponentDetails } from '../mock-assembly-items';
@@ -24,19 +23,18 @@ export class AssembliesSearchService {
     };
 
     const selectedAssembly = mockAssemblyContent.find((assembly) => assembly.id === assemblyId);
+    assemblyDetails.assemblyName = selectedAssembly.assemblyName;
 
     //get through each component of the selectedAssembly in order to fetch each component details
-    selectedAssembly.components.forEach((component) => {
+    selectedAssembly.components?.forEach((component) => {
       const item = <any>{
         id: component.componentId,
         quantity: component.quantity,
         itemDescription: mockComponentDetails.find((item) => item.id === component.componentId)?.itemDescription,
-        total: 0
+        total: 0,
       };
       assemblyDetails.items.push(item);
     });
-
-    assemblyDetails.assemblyName = selectedAssembly.assemblyName;
 
     return of(assemblyDetails);
   }
