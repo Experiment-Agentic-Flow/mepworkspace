@@ -74,6 +74,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
     }
     this.renderer.setProperty(this.$hostField, 'value', '');
     this.hideElement();
+    this.$hostField.focus();
   }
 
   showElement() {

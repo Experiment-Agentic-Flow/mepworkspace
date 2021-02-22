@@ -22,6 +22,7 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
   @Input() submitButtonText: string;
   @Input() cancelButtonText: string;
   @Input() showCancelButton = true;
+  @Input() alwaysShowClearButton = false;
 
   @Output() quantitySubmitted = new EventEmitter();
   @Output() quantityEdited = new EventEmitter();
