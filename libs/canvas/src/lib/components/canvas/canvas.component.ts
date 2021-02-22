@@ -107,7 +107,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
     const width = this.masterContainerElement.offsetWidth;
     return { width: width, height: height };
   }
-  
+
   // simple little change tracker, copied verbatim from angular.io tutorials
   // tracks initial and changed states of any @Input() variable
   // if Input() canvasCommand has a 'type' property we can process it change state or execute commands against the canvas
@@ -125,7 +125,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           log.push(`${propName} changed from ${from} to ${to}`);
           // console.log(log);
         }
-
         if (propName === 'canvasCommand') {
           if (changedProp.currentValue !== null && changedProp.currentValue.type !== null) {
             this.processCommand(changedProp.currentValue);

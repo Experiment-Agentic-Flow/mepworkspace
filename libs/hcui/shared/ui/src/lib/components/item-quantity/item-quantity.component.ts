@@ -1,16 +1,24 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
   selector: 'mep-item-quantity',
   templateUrl: './item-quantity.component.html',
-  styleUrls: ['./item-quantity.component.scss'],
+  styleUrls: ['./item-quantity.component.scss']
 })
-export class ItemQuantityComponent implements OnInit {
+export class ItemQuantityComponent implements OnInit, OnChanges {
   quantityForm: FormGroup;
   quantityNumericRepresentation: number;
 
+  @ViewChild('quantityInput') quantityInput: ElementRef;
+
+  @Input() set value(value:number) {
+    this.quantityNumericRepresentation = value;
+    this.quantity?.setValue(this.decimalPipe.transform(this.quantityNumericRepresentation, '1.1-2'));
+  }
+
+  isQuantityReadonly = false;
   @Input() submitButtonText: string;
   @Input() cancelButtonText: string;
   @Input() showCancelButton = true;
@@ -18,13 +26,20 @@ export class ItemQuantityComponent implements OnInit {
   @Output() quantitySubmitted = new EventEmitter();
   @Output() quantityEdited = new EventEmitter();
   @Output() cancelFormEvent = new EventEmitter();
+  @Output() quantityCleared = new EventEmitter();
 
   constructor(private formBuilder: FormBuilder, private decimalPipe: DecimalPipe) {}
 
   ngOnInit() {
     this.quantityForm = this.formBuilder.group({
-      quantity: [this.quantityNumericRepresentation, [Validators.min(-9999999999.999), Validators.max(9999999999.999)]],
+      quantity: [this.quantityNumericRepresentation, [Validators.min(-9999999999.999), Validators.max(9999999999.999)]]
     });
+  }
+
+  public ngOnChanges(changes: SimpleChanges){
+    if (changes.value.currentValue > 0) {
+      this.isQuantityReadonly = true;
+    }
   }
 
   // this is used in order to update the create model when the user is done editing
@@ -51,13 +66,16 @@ export class ItemQuantityComponent implements OnInit {
   }
 
   cancelForm() {
-    this.clearQuantityInput();
     this.cancelFormEvent.emit();
+    this.clearQuantityInput();
+    this.isQuantityReadonly = false;
   }
 
   clearQuantityInput() {
     this.quantityForm.reset();
     this.quantityEdited.emit(0);
+    this.isQuantityReadonly = false;
+    this.quantityCleared.emit();
   }
 
   onlyNumbers(event) {
@@ -93,6 +111,6 @@ export class ItemQuantityComponent implements OnInit {
   }
 
   public get quantity() {
-    return this.quantityForm.get('quantity') || undefined;
+    return this.quantityForm?.get('quantity') || undefined;
   }
 }
