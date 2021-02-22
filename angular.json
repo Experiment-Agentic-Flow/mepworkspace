@@ -4752,6 +4752,7 @@
     },
     "constructionxchange-e2e": {
       "root": "apps/constructionxchange-e2e",
+      "sourceRoot": "apps/constructionxchange-e2e/src",
       "projectType": "application",
       "architect": {
         "e2e": {
@@ -4775,8 +4776,7 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": ["apps/constructionxchange-e2e/tsconfig.e2e.json"],
-            "exclude": ["**/node_modules/**", "!apps/constructionxchange-e2e/**/*"]
+            "tsConfig": "apps/constructionxchange-e2e/tsconfig.e2e.json"
           }
         }
       }
