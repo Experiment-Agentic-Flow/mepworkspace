@@ -85,13 +85,11 @@ export class AnnotationsEffects {
     ofType(AnnotationActions.saveAnnotationGroup),
     switchMap((action) =>
       this.annotationsService.saveAnnotationGroup(action.payload).pipe(
-        take(1),
         map((group: AnnotationGroup) => {
           return AnnotationActions.saveAnnotationGroupSuccess(group);
         }),
-        catchError(async (error) => {
-          console.log('failed saving annotation group');
-          return AnnotationActions.annotationsError();
+        catchError(_ => {
+          return of(AnnotationActions.annotationsError());
         })
       )
     )
