@@ -9,6 +9,7 @@ export class AssemblyItemsGridDefinition {
   constructor(private translocoService: TranslocoService) {}
 
   itemDescription = createColumnOptions({
+    alignment: 'left',
     allowResizing: false,
     dataField: 'itemDescription',
     caption: this.translocoService.translate('estimateTakeoff.addItem.assemblyItemDescription'),
@@ -17,14 +18,17 @@ export class AssemblyItemsGridDefinition {
   });
 
   quantity = createColumnOptions({
+    alignment: 'right',
     allowResizing: false,
     caption: this.translocoService.translate('quantity'),
     cssClass: 'read-only-cell',
     dataField: 'quantity',
+    cellTemplate: 'precisionTwoCell',
     width: '20%',
   });
 
   total = createColumnOptions({
+    alignment: 'right',
     allowResizing: false,
     caption: this.translocoService.translate('total'),
     cssClass: 'read-only-cell',
