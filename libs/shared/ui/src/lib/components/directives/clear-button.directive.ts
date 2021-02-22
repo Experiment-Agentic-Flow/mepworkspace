@@ -1,5 +1,14 @@
 import { takeWhile } from 'rxjs/operators';
-import { Directive, ElementRef, HostListener, OnInit, Renderer2, Self, OnDestroy, Optional } from '@angular/core';
+import {
+  Directive,
+  ElementRef,
+  HostListener,
+  OnInit,
+  Renderer2,
+  Self,
+  OnDestroy,
+  Optional, Input,
+} from '@angular/core';
 import { NgControl } from '@angular/forms';
 
 @Directive({
@@ -10,6 +19,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
   $clearButton: HTMLElement;
   $hostField: HTMLInputElement | HTMLTextAreaElement;
   isAlive = true;
+  @Input('alwaysShowClearButton') alwaysShowClearButton = false;
 
   @HostListener('input', ['$event.target.value'])
   onValueChanged(value: string) {
@@ -34,7 +44,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
     const clearButtonId = this.$hostField.id + 'ClearBtn';
     this.renderer.setAttribute(this.$clearButton, 'id', clearButtonId);
     this.renderer.setAttribute(this.$clearButton, 'data-test', clearButtonId);
-    this.renderer.setAttribute(this.$clearButton, 'class', 'ticons ticons-clear clear-button hide-button');
+    this.renderer.setAttribute(this.$clearButton, 'class', `ticons ticons-clear clear-button ${ this.alwaysShowClearButton ? '' : 'hide-button'}`);
 
     //when X button is pressed: clears the input value and the value of the ngControl
     this.$clearButton.addEventListener('click', () => {
@@ -50,6 +60,8 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
       this.ngControl.control.valueChanges.pipe(takeWhile(() => this.isAlive)).subscribe(() => {
         if (!this.ngControl.value || this.ngControl.value.length == 0) {
           this.hideElement();
+        } else if (this.alwaysShowClearButton) {
+          this.showElement();
         }
       });
     }
