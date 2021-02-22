@@ -62,7 +62,7 @@ describe('content search selectors', () => {
   });
 
   describe('getSearchProviders', () => {
-    it('should return a list of available content providers', () => {
+    it('should return a list of available providers', () => {
       const storeState = {
         contentSearch: {
           searchProviders: [{ id: '1', name: 'provider-1', key: 'provider-1-key' }, { id: '2', name: 'provider-2', key: 'provider-2-key' }]
@@ -74,7 +74,7 @@ describe('content search selectors', () => {
   });
 
   describe('getSelectedProvider', () => {
-    it('should return the currently selected content provider id', () => {
+    it('should return the currently selected provider id', () => {
       const storeState = {
         contentSearch: {
           selectedProviderId: 'providerid'
