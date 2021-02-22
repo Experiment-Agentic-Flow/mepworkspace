@@ -94,14 +94,14 @@ describe('PurchaseOrdersPanelComponent', () => {
       expect(component.closePurchaseOrdersPanel.emit).toHaveBeenCalledWith('close');
     });
 
-    it('should set a new date if creationDate is null', () => {
+    it('should set a new creation date if creating a new Purchase Order', () => {
       component.initForm();
-      spyOn(component.savePurchaseOrder, 'emit');
+      spyOn(component.savePurchaseOrder, 'emit').and.callThrough();
       spyOn(component.closePurchaseOrdersPanel, 'emit');
       const status = { type: 'confirmed', name: 'Confirmed' };
       component.currentStatus = status;
       const testPO: PurchaseOrder = {
-        id: '111',
+        id: '',
         poNumber: '1234',
         status: 'confirmed',
         supplier: 'Supplier',
@@ -114,14 +114,15 @@ describe('PurchaseOrdersPanelComponent', () => {
       component.purchaseOrderForm.get('description').setValue('Description of the Purchase Order');
       component.purchaseOrderForm.get('internalNotes').setValue('Notes');
       component.selectedPurchaseOrder = testPO;
+      component.savePurchaseOrder.subscribe((purchaseOrder: PurchaseOrder) => {
+        expect(purchaseOrder.creationDate).not.toBeNull();
+      });
       fixture.detectChanges();
 
       component.onSubmit();
 
       expect(component.savePurchaseOrder.emit).toHaveBeenCalledTimes(1);
       expect(component.closePurchaseOrdersPanel.emit).toHaveBeenCalledTimes(1);
-      const emitedPurchaseOrder = component.savePurchaseOrder.emit();
-      expect(emitedPurchaseOrder).not.toBeNull();
     });
   });
 

@@ -58,19 +58,10 @@
 }
 
 .editPurchaseOrderButton {
+  @include trimble-icon-wrapper;
   background-color: transparent;
 }
 
-#editPurchaseOrderIcon {
-  line-height: 3;
-  font-size: 16px;
-  color: $col_gray_8;
-
-  &:hover {
-    color: $col_gray_dark_3;
-  }
-
-  &:active {
-    color: $col_gray_8;
-  }
+.command-wrapper {
+  padding-top: 8px;
 }
