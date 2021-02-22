@@ -4594,13 +4594,13 @@
     "constructionxchange": {
       "projectType": "application",
       "schematics": {
-        "@schematics/angular:component": {
+        "@nrwl/workspace:component": {
           "style": "scss"
         }
       },
       "root": "apps/constructionxchange",
       "sourceRoot": "apps/constructionxchange/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep-cx",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
@@ -4613,7 +4613,8 @@
             "aot": true,
             "assets": ["apps/constructionxchange/src/favicon.ico", "apps/constructionxchange/src/assets"],
             "styles": ["apps/constructionxchange/src/styles.scss"],
-            "scripts": []
+            "scripts": [],
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "dev": {
@@ -4623,6 +4624,7 @@
                   "with": "apps/constructionxchange/src/environments/environment.prod.ts"
                 }
               ],
+              "index": "apps/constructionxchange/src/index/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -4651,6 +4653,7 @@
                   "with": "apps/constructionxchange/src/environments/environment.prod.ts"
                 }
               ],
+              "index": "apps/constructionxchange/src/index/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -4679,24 +4682,54 @@
                   "with": "apps/constructionxchange/src/environments/environment.prod.ts"
                 }
               ],
+              "index": "apps/constructionxchange/src/index/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
               "extractCss": true,
               "namedChunks": false,
+              "aot": true,
               "extractLicenses": true,
               "vendorChunk": false,
               "buildOptimizer": true,
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2mb",
-                  "maximumError": "5mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
+                  "maximumWarning": "6kb"
+                }
+              ]
+            },
+            "production-e2e": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/constructionxchange/src/environments/environment.ts",
+                  "with": "apps/constructionxchange/src/environments/environment.prod.ts"
+                }
+              ],
+              "index": "apps/constructionxchange/src/index.html",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
                 }
               ]
             }
@@ -4709,13 +4742,16 @@
           },
           "configurations": {
             "dev": {
-              "browserTarget": "constructionxchange:build:production"
+              "browserTarget": "constructionxchange:build:dev"
             },
             "stg": {
-              "browserTarget": "constructionxchange:build:production"
+              "browserTarget": "constructionxchange:build:stg"
             },
             "production": {
               "browserTarget": "constructionxchange:build:production"
+            },
+            "production-e2e": {
+              "browserTarget": "constructionxchange:build:production-e2e"
             }
           }
         },
@@ -4761,22 +4797,26 @@
             "protractorConfig": "apps/constructionxchange-e2e/protractor.conf.js",
             "devServerTarget": "constructionxchange:serve"
           },
-          "configurations": {
+          "configuration": {
             "dev": {
-              "devServerTarget": "constructionxchange:build:production"
+              "protractorConfig": "apps/constructionxchange-e2e/protractor-prod.conf.js",
+              "devServerTarget": "constructionxchange:build:production-e2e"
             },
             "stg": {
-              "devServerTarget": "constructionxchange:build:production"
+              "protractorConfig": "apps/constructionxchange-e2e/protractor-prod.conf.js",
+              "devServerTarget": "constructionxchange:build:production-e2e"
             },
             "production": {
-              "devServerTarget": "constructionxchange:serve:production"
+              "protractorConfig": "apps/constructionxchange-e2e/protractor-prod.conf.js",
+              "devServerTarget": "constructionxchange:serve:production-e2e"
             }
           }
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": "apps/constructionxchange-e2e/tsconfig.e2e.json"
+            "tsConfig": "apps/constructionxchange-e2e/tsconfig.e2e.json",
+            "exclude": ["**/node_modules/**", "!apps/constructionxchange-e2e/**/*"]
           }
         }
       }
