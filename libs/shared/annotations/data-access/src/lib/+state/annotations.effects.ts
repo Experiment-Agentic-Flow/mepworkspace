@@ -4,9 +4,10 @@ import { CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate
 import { AddTakeoffCanvasCommand } from '@hcworkspace/hcui/takeoff/data-access';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
-import { map, catchError, concatMap, mergeMap} from 'rxjs/operators';
+import { map, catchError, concatMap, mergeMap, switchMap, take} from 'rxjs/operators';
 import { of} from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
+import { AnnotationGroup } from '../models/annotation-group.model';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -78,5 +79,21 @@ export class AnnotationsEffects {
         })
       )
     })
+  ));
+
+  saveAnnotationGroup$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.saveAnnotationGroup),
+    switchMap((action) =>
+      this.annotationsService.saveAnnotationGroup(action.payload).pipe(
+        take(1),
+        map((group: AnnotationGroup) => {
+          return AnnotationActions.saveAnnotationGroupSuccess(group);
+        }),
+        catchError(async (error) => {
+          console.log('failed saving annotation group');
+          return AnnotationActions.annotationsError();
+        })
+      )
+    )
   ));
 }

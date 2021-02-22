@@ -1,4 +1,5 @@
 import { createAction, union } from '@ngrx/store';
+import { AnnotationGroup } from '../models/annotation-group.model';
 import { Annotation } from '../models/annotation.model';
 
 export const createAnnotationGroup = createAction(
@@ -32,6 +33,20 @@ export const resetCurrentTakeoff = createAction(
      '[Annotations] Reset Current Takeoff'
 )
 
+export const saveAnnotationGroup = createAction(
+  '[Annotations] Save Annotations',
+  (payload: AnnotationGroup) => ({payload})
+)
+
+export const saveAnnotationGroupSuccess = createAction(
+  '[Annotations] Save Annotations Success',
+  (payload: AnnotationGroup) => ({payload})
+)
+
+export const annotationsError = createAction(
+  '[Annotations] Annotations Error'
+)
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -39,7 +54,10 @@ const allAnnotationActions = union({
   loadAnnotationsTemplateSuccess,
   loadAnnotationsTemplateError,
   cancelTakeoff,
-  resetCurrentTakeoff
+  resetCurrentTakeoff,
+  saveAnnotationGroup,
+  saveAnnotationGroupSuccess,
+  annotationsError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
