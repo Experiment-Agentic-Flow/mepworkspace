@@ -303,14 +303,14 @@ describe('EstimateLineItemService', () => {
     };
 
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service/';
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
     subject.createEstimateLineItem(estimateLineItem).subscribe();
 
-    const request = httpTestingController.expectOne('http://estimatelineitem.service/');
+    const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem');
     expect(request.request.method).toEqual('POST');
   });
 });
