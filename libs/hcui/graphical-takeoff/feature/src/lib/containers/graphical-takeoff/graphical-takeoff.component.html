@@ -119,6 +119,7 @@
     [isListExpanded]="false"
     [userSettings]="activeUserSettings"
     [canvasCommand]="activeCommand"
+    [runValid]="runValid$ | async"
     [activeAnnotations]="activeAnnotations"
     (notificationEvent)="onNotifyUser($event)"
   >
@@ -156,4 +157,5 @@
   (formCanceled)="onCancelForm()"
   [panelTopPosition]="'48px'"
   [panelHeight]="'calc(100% - 98px)'"
+  (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
 ></mep-takeoff-add-item>
