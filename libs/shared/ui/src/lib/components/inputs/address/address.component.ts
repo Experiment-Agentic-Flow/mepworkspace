@@ -43,9 +43,6 @@ export interface AddressFormValues {
   ],
 })
 export class AddressComponent implements ControlValueAccessor, OnInit {
-  // @Input() addressFormGroup: FormGroup;
-  // @ViewChild(CountrySelectComponent) countrySelectComponent: CountrySelectComponent;
-
   form: FormGroup;
   subscriptions: Subscription[] = [];
 
@@ -78,12 +75,7 @@ export class AddressComponent implements ControlValueAccessor, OnInit {
     return this.form.controls.email;
   }
 
-  constructor(
-    private formBuilder: FormBuilder,
-    private router: Router,
-    private translocoService: TranslocoService,
-    private route: ActivatedRoute
-  ) {
+  constructor(private formBuilder: FormBuilder) {
     this.form = this.formBuilder.group({
       addressLine1: [],
       addressLine2: [],
