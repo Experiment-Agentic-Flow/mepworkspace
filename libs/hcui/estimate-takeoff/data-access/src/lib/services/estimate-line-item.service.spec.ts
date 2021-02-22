@@ -608,7 +608,7 @@ describe('EstimateLineItemService', () => {
     });
   });
 
-  fit('should save the EstimateLineItem', () => {
+  it('should save the EstimateLineItem', () => {
     const estimateLineItem: EstimateLineItem = {
       id: null,
       catalog: Catalog.Luckins,
