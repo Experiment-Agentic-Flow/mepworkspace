@@ -1,0 +1,52 @@
+<div *transloco="let t; read: 'sites'">
+  <div id="site-select-container">
+    <form [formGroup]="siteSelectForm">
+      <ng-select
+        class="site-select"
+        [ngClass]="{ 'ng-select-option-marked-white': isMouseOnSiteSelectorFooter === true }"
+        [items]="sites$ | async"
+        [searchFn]="searchSiteFn"
+        [hideSelected]="true"
+        placeholder="{{ t('typeToFilterOrEnter') }}"
+        notFoundText="{{ t('noSitesFound') }}"
+        clearAllText=""
+        (change)="onSelectionChanged($event)"
+        formControlName="selectedSitesFormControl"
+      >
+        <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+          <div class="site-option text-truncate" [ngOptionHighlight]="search">
+            {{ item.name }}
+          </div>
+        </ng-template>
+        <ng-template ng-label-tmp let-item="item" let-clear="clear">
+          <div class="site-tag site-tag-blue">
+            <div class="site-tag-wrapper">
+              <div class="ng-value-label text-truncate site-tooltip" id="site-display-value">
+                {{ item.name }}
+                <div class="tooltip-content">
+                  <p class="mb-0 tooltip-content-site-chip text-truncate">{{ item.name }}</p>
+                  <p class="mb-0 text-truncate">{{ item.addressLine1 }}</p>
+                  <p class="mb-0 text-truncate">{{ item.addressLine2 }}</p>
+                  <p class="mb-0 text-truncate">{{ getCityDetails(item) }}</p>
+                  <p class="mb-0 text-truncate">{{ item.country }}</p>
+                </div>
+              </div>
+              <span (click)="clear(item)" aria-hidden="true"><i class="ticons ticons-clear"></i></span>
+            </div>
+          </div>
+        </ng-template>
+
+        <ng-template ng-footer-tmp class="p-0">
+          <div
+            class="ng-tag-label"
+            (mouseenter)="onSiteSelectorFooterHover()"
+            (mouseleave)="onSiteSelectorFooterOut()"
+            (click)="onCreateNewSite()"
+          >
+            {{ t('createNewSite') }}
+          </div>
+        </ng-template>
+      </ng-select>
+    </form>
+  </div>
+</div>

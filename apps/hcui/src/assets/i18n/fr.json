@@ -1004,7 +1004,9 @@
     "failedSaveSite": "Erreur lors de l'enregistrement du site",
     "failedDeleteSite": "Erreur lors de la suppression du site",
     "deleteSite": "Supprimer le site",
-    "warningDelete": "Voulez-vous vraiment supprimer ce site?"
+    "warningDelete": "Voulez-vous vraiment supprimer ce site?",
+    "noSitesFound": "Aucun site trouvé",
+    "typeToFilterOrEnter": "Taper pour filtrer ou créer un nouveau site"
   },
   "country-select":{
     "countryPlaceholder":"Entrer un pays",
