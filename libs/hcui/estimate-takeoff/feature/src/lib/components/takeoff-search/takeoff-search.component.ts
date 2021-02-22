@@ -1,10 +1,9 @@
-import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, from, of } from 'rxjs';
+import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 

@@ -49,6 +49,14 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.resetSelectedEstimateLineItem.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: undefined,
+        selectedEstimateLineItemChildren: undefined
+      };
+      break;
+    }
   }
 
   return state;
