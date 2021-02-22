@@ -1,3 +1,4 @@
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { Annotation } from '../models/annotation.model';
@@ -20,24 +21,24 @@ export class AnnotationsService {
        "version":1,
        "originX":"center",
        "originY":"center",
-       "left":-240.67,
-       "top":-115.68,
-       "width":20,
-       "height":20,
+       "left": "-240.67",
+       "top": "-115.68",
+       "width": "20",
+       "height": "20",
        "fill":"#A51D25",
        "stroke":"#A51D25",
-       "strokeWidth":3,
+       "strokeWidth": "3",
        "strokeDashArray":null,
        "strokeLineCap":"butt",
-       "strokeDashOffset":0,
+       "strokeDashOffset": "0",
        "strokeLineJoin":"miter",
-       "strokeMiterLimit":4,
-       "scaleX":1,
-       "scaleY":1,
+       "strokeMiterLimit": "4",
+       "scaleX": "1",
+       "scaleY": "1",
        "angle":306.43,
        "flipX":false,
        "flipY":false,
-       "opacity":1,
+       "opacity": "1",
        "shadow":null,
        "visible":true,
        "clipTo":null,
@@ -46,19 +47,19 @@ export class AnnotationsService {
        "paintFirst":"fill",
        "globalCompositeOperation":"source-over",
        "transformMatrix":null,
-       "skewX":0,
-       "skewY":0,
+       "skewX": "0",
+       "skewY": "0",
        "drawingId":"b6970534-ff7d-4759-9d20-8b51aa9ad56e",
        "id":"fa4f3981-fadf-49fa-9d25-4173a97287d8",
        "groupId":"383facca-593e-46e1-ad3a-d32ce1b26588",
        "groupType":"arrow",
-       "ordinal":0,
+       "ordinal": "0",
        "counted":true,
-       "elevation":0,
-       "rawLength":0,
-       "length":0,
+       "elevation": "0",
+       "rawLength": "0",
+       "length": "0",
        "locked":false,
-       "isoLength":0,
+       "isoLength": "0",
        "detailScale":null,
        "isIsometric":false,
        "linePattern":{
@@ -82,6 +83,15 @@ export class AnnotationsService {
           }
        ]
     }`
+  }
+
+  saveAnnotationGroup(annotationGroup: AnnotationGroup) {
+    const formData = new FormData();
+    formData.append('values', JSON.stringify(annotationGroup));
+    let reqHeaders = new HttpHeaders().set('Content-Type','application/json');
+
+    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations', annotationGroup);
+    //return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations', JSON.stringify(annotationGroup), {headers:reqHeaders});
   }
 
 }
