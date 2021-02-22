@@ -2,7 +2,7 @@ import { map, filter } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import {
   AssembliesContentProvider,
@@ -12,7 +12,6 @@ import {
   TopazUsElectricalContentProvider,
   TopazCaElectricalContentProvider,
   ItemLibraryContentProvider,
-  ContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
@@ -38,7 +37,7 @@ export class ContentProviderFactory {
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.isCHLicenseFlag$,
-      this.estimatesFacade.selectedEstimates$.pipe(filter((estimate) => !!estimate)),
+      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.appSettingsFacade.companySettings$.pipe(map((x) => x.region)),
       this.licenseFacade.featureAssemblies$,
     ]).pipe(

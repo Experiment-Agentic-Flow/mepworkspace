@@ -6,7 +6,7 @@ import { PurchaseOrdersState } from './purchase-orders.reducer';
 import { PurchaseOrder } from '../models/purchase-order';
 import { purchaseOrdersQuery } from './purchase-orders.selectors';
 import { EMPTY, of } from 'rxjs';
-import { loadPurchaseOrders } from './purchase-orders.actions';
+import { loadPurchaseOrders, savePurchaseOrder } from './purchase-orders.actions';
 
 describe('PurchaseOrdersFacade', () => {
   const initialState: PurchaseOrdersState = {
@@ -34,20 +34,22 @@ describe('PurchaseOrdersFacade', () => {
       {
         id: '111',
         poNumber: '1234',
-        status: 'Draft',
+        status: 'draft',
         supplier: 'Supplier 1',
         description: 'Description of the Purchase Order 1',
         dateRequired: new Date('2021-01-25T06:28:18.000Z'),
         creationDate: new Date('2021-01-25T08:28:18.000Z'),
+        internalNotes: 'Notes',
       },
       {
         id: '222',
         poNumber: '5678',
-        status: 'Draft',
+        status: 'draft',
         supplier: 'Supplier 2',
         description: 'Description of the Purchase Order 2',
         dateRequired: new Date('2021-01-25T06:28:18.000Z'),
         creationDate: new Date('2021-01-25T08:28:18.000Z'),
+        internalNotes: 'Notes',
       },
     ];
     spyOn(store, 'select').and.callFake((selector) => {
@@ -106,5 +108,25 @@ describe('PurchaseOrdersFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(loadPurchaseOrders());
+  });
+
+  it('savePurchaseOrder() should dispatch a save purchase order action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new PurchaseOrdersFacade(store);
+    const purchaseOrder: PurchaseOrder = {
+      id: '111',
+      poNumber: '1234',
+      status: 'draft',
+      supplier: 'Supplier',
+      description: 'Description of the Purchase Order',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+    };
+
+    facade.savePurchaseOrder(purchaseOrder);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(savePurchaseOrder({ payload: purchaseOrder }));
   });
 });

@@ -1,10 +1,6 @@
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
-import { filter, map } from 'rxjs/operators';
-import { EstimateLineItem, Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
-import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { EstimateLineItem, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import DataSource from 'devextreme/data/data_source';
@@ -12,6 +8,7 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FilterOptions } from '../models/filter-options';
+import { HttpClient } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root',
@@ -28,22 +25,27 @@ export class EstimateLineItemService {
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
     private auditTrailLoadService: AuditTrailLoadService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private itemLibrarySearchService: ItemLibrarySearchService,
-    private luckinsSearchService: LuckinsSearchService,
-    private topazSearchService: TopazSearchService,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private httpClient: HttpClient
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
+  }
+
+  createEstimateLineItem(estimateLineItem: EstimateLineItem) {
+    const formData = new FormData();
+    formData.append('values', JSON.stringify(estimateLineItem));
+
+    return this.httpClient.post(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`, formData);
   }
 
   loadItems(datasource: DataSource, accessToken: string, filterOptions: FilterOptions) {
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
-      loadUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
-      deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
-      insertUrl: `${this.takeoffConfig.estimateLineItemURI}`,
+      loadUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
+      deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
+      insertUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
@@ -58,10 +60,12 @@ export class EstimateLineItemService {
       store: store,
       filter: this.buildFilter(filterOptions),
       reshapeOnPush: true,
+      postProcess: (data) => this.mapWbsTags(data),
     });
 
     return datasource;
   }
+
   updateCustomItemSubmittedSource(shouldClearForm: boolean) {
     this.customItemSubmittedSource.next(shouldClearForm);
   }
@@ -70,164 +74,49 @@ export class EstimateLineItemService {
     this.customItemSpinnerSource.next(showSpinner);
   }
 
-  createEstimateLineItemFromCatalog(itemId: string, catalogKey: string, estimateId: string) {
-    switch (catalogKey) {
-      case 'building-data':
-        this.createBuildingDataItem(itemId, estimateId);
-        break;
-      case 'item-library':
-        this.createItemLibraryItem(itemId, estimateId);
-        break;
-      case 'luckins-uk':
-      case 'luckins-igh':
-        this.createLuckinsItem(itemId, estimateId);
-        break;
-      case 'topaz-electrical-us':
-      case 'topaz-electrical-ca':
-        this.createTopazItem(itemId, estimateId);
-        break;
-    }
+  createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider) {
+    contentProvider.getContentDetails(itemId).subscribe((contentItem) => {
+      const estimateLineItem: EstimateLineItem = {
+        id: undefined,
+        itemId: contentItem.itemId,
+        itemDescription: contentItem.itemDescription,
+        catalog: contentItem.catalog,
+        discountMultiplier: 1,
+        estimateId: estimateId,
+        itemType: contentItem.itemType,
+        labor: contentItem.laborHours,
+        laborTotal: 0,
+        manufacturer: contentItem.manufacturerName,
+        unitPrice: contentItem.unitPrice,
+        catalogNumber: contentItem.catalogNumber,
+        material: contentItem.materialName,
+        measureType: contentItem.measureType,
+        netPrice: 0,
+        priceLaborUnit: contentItem.priceLaborUnit,
+        priceLaborUnitDisplayValue: `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`,
+        sizeString: contentItem.size,
+        sizes: [],
+        priceTotal: 0,
+        quantity: 0,
+        wbsMetadata: undefined,
+      };
+      this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem);
+    });
   }
 
-  createLuckinsItemWithPrice(item: EstimateLineItem): Observable<EstimateLineItem> {
-    return this.luckinsSearchService.getItemPrice(item.itemType).pipe(
-      map((priceViewModel) => {
-        item.unitPrice = priceViewModel.price;
-
-        return item;
-      })
-    );
-  }
-
-  private createBuildingDataItem(itemId: string, estimateId: string) {
-    //TODO: HON-7145
-    return undefined;
-  }
-
-  private createItemLibraryItem(itemId: string, estimateId: string) {
-    this.itemLibrarySearchService
-      .getItemDetails(itemId)
-      .pipe(
-        filter((details) => !!details),
-        map((itemLibraryItem) => {
-          const item = <EstimateLineItem>{
-            id: null,
-            catalog: Catalog.Custom,
-            catalogNumber: itemLibraryItem.catalogNumber,
-            discountMultiplier: 1,
-            estimateId: estimateId,
-            itemId: itemId,
-            itemDescription: itemLibraryItem.description,
-            itemType: itemLibraryItem.itemType,
-            labor: itemLibraryItem.labor,
-            laborTotal: 0,
-            manufacturer: itemLibraryItem.manufacturer,
-            material: itemLibraryItem.material,
-            netPrice: 0,
-            priceTotal: 0,
-            priceLaborUnit: 0,
-            priceLaborUnitDisplayValue: itemLibraryItem.pricePer,
-            sizeString: itemLibraryItem.sizeString,
-            sizes: [],
-            unitPrice: itemLibraryItem.price,
-            quantity: 0,
-          };
-
-          const numericPriceLaborUnit = parseFloat(itemLibraryItem.pricePer);
-          if (numericPriceLaborUnit) {
-            item.priceLaborUnit = numericPriceLaborUnit;
-          }
-
-          return item;
-        })
-      )
-      .subscribe((item) => {
-        this.estimateTakeoffFacade.setSelectedEstimateLineItem(item);
+  //  Method added in order to get the value of datasource dynamic property and store it in another property, `mepWbsTags`.
+  // `mepWbsTags` is used to diplay the data in the template as a keyvalue pair.
+  private mapWbsTags(data: any) {
+    data.map((item: any) => {
+      const mepWbsTags: any = {};
+      Object.keys(item).map((key) => {
+        if (key.startsWith('mepwbsbase')) {
+          mepWbsTags[key] = item[key];
+        }
       });
-  }
-
-  private createLuckinsItem(itemId: string, estimateId: string) {
-    this.luckinsSearchService
-      .getItemDetails(itemId)
-      .pipe(
-        filter((details) => !!details),
-        map((luckinsFitting) => {
-          const item = <EstimateLineItem>{
-            id: null,
-            catalog: Catalog.Luckins,
-            catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
-            discountMultiplier: 1,
-            estimateId: estimateId,
-            itemId: itemId,
-            itemDescription: luckinsFitting.basicDetails.shortDescription,
-            itemType: luckinsFitting.tsiItemCode,
-            labor: luckinsFitting.basicDetails.installationTime,
-            laborTotal: 0,
-            manufacturer: luckinsFitting.manufacturerName,
-            material: luckinsFitting.materialName,
-            netPrice: 0,
-            priceTotal: 0,
-            priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity,
-            priceLaborUnitDisplayValue: `${luckinsFitting.sizes[0]?.priceQuantity} ${luckinsFitting.sizes[0]?.priceUnit}`,
-            sizeString: luckinsFitting.sizesString[0],
-            sizes: [],
-            unitPrice: 0,
-            quantity: 0,
-          };
-
-          return item;
-        })
-      )
-      .subscribe((item) => {
-        this.estimateTakeoffFacade.fetchLuckinsItemPrice(item);
-      });
-  }
-
-  private createTopazItem(itemId: string, estimateId: string) {
-    this.topazSearchService
-      .getItemDetails(itemId)
-      .pipe(
-        filter((details) => !!details),
-        map((topazFitting) => {
-          const item = <EstimateLineItem>{
-            id: null,
-            catalog: Catalog.Topaz,
-            catalogNumber: topazFitting.usCatalogueNumber,
-            discountMultiplier: 1,
-            estimateId: estimateId,
-            itemId: itemId,
-            itemDescription: topazFitting.longDescription,
-            itemType: topazFitting.itemType,
-            labor: 0,
-            laborTotal: 0,
-            manufacturer: topazFitting.manufacturerName,
-            material: topazFitting.materialName,
-            netPrice: 0,
-            priceTotal: 0,
-            priceLaborUnit: 0,
-            priceLaborUnitDisplayValue: topazFitting.laborUnit,
-            sizeString: topazFitting.size,
-            sizes: [],
-            unitPrice: topazFitting.usPrice,
-            quantity: 0,
-          };
-
-          const numericPriceLaborUnit = parseFloat(topazFitting.pricePerUnit);
-          if (numericPriceLaborUnit) {
-            item.priceLaborUnit = numericPriceLaborUnit;
-          }
-
-          const numericLabor = parseFloat(topazFitting.trimbleLabor);
-          if (numericLabor) {
-            item.labor = numericLabor;
-          }
-
-          return item;
-        })
-      )
-      .subscribe((item) => {
-        this.estimateTakeoffFacade.setSelectedEstimateLineItem(item);
-      });
+      item.mepWbsTags = mepWbsTags;
+    });
+    return data;
   }
 
   private onErrorHandler(error: Error) {

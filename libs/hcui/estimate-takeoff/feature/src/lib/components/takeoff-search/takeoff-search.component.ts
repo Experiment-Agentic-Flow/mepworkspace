@@ -40,13 +40,17 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     });
     this.contentSearchService.options.persistSearchState = true;
 
-    combineLatest([this.stateService.selectedEstimateId$, this.contentSearchService.events.searchItemAdded$])
+    combineLatest([
+      this.stateService.selectedEstimateId$,
+      this.stateService.contentProviders$,
+      this.contentSearchService.events.searchItemAdded$,
+    ])
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([selectedEstimateId, addedItem]) => {
+      .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
         this.estimateLineItemService.createEstimateLineItemFromCatalog(
           addedItem.data.id,
-          addedItem.providerKey,
-          selectedEstimateId
+          selectedEstimateId,
+          contentProviders.find(provider => provider.providerKey === addedItem.providerKey),
         );
       });
 
@@ -59,7 +63,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   }
 
   onEstimateLineItemSubmitted(estimateLineItem: EstimateLineItem) {
-    //TODO: HON-5222 Handle creation of submitted estimateLineItem
+    this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
     this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
   }

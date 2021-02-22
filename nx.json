@@ -206,10 +206,10 @@
       "tags": ["scope:hcui", "type:ui"]
     },
     "hcui-graphical-takeoff-feature": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": ["scope:hcui", "type:feature"]
     },
     "hcui-graphical-takeoff-data-access": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": ["scope:hcui", "type:data-access"]
     },
     "shared-content-providers-topaz-data-access": {
       "tags": ["scope:shared", "type:data-access"]
@@ -333,7 +333,7 @@
       "implicitDependencies": ["constructionxchange"]
     },
     "hcui-estimate-export-data-access": {
-      "tags": ["scope:hcui","type:data-access"]
+      "tags": ["scope:hcui", "type:data-access"]
     },
     "shared-mep-authenticate-data-access": {
       "tags": ["scope:shared", "type:data-access"]
@@ -349,6 +349,9 @@
     },
     "hcui-content-providers-feature": {
       "tags": ["scope:hcui", "type:feature"]
+    },
+    "shared-annotations-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     }
   }
 }

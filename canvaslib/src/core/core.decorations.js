@@ -1,8 +1,21 @@
 var MEPCanvas = (function(self) {
-  // object decorations builder
-  // build object with self.decorations.drawOBJECT
-  // pass options to specify special formatting or other considerations
-  // special type is determined by builder method called, might want to consolidate but figure we can use the drawOBJECT functions to specify different objects in the future
+  /** object decorations
+   * build object with self.decorations.draw<OBJECT>
+   * pass options to specify special formatting or other considerations
+   * special type is determined by builder method called, might want to consolidate but figure we can use the draw<OBJECT> functions to specify 
+   * different objects in the future
+   * self.decorations.
+   *                  getDefaultOptions
+   *                  drawText
+   *                  drawLengthText
+   *                  drawElevationText
+   *                  drawAdderText
+   *                  drawLink
+   *                  drawCrossPoint
+   *                  attach (creates methods updateDecorations, showDecorations and removeDecorations on a canvas object)
+   *                  updateDecorationText
+   *                  getDecorationBindingPoint
+  */
 
   self.decorations = {
     getDefaultOptions: function() {

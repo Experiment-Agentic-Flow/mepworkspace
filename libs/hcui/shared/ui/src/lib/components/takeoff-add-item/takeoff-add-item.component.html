@@ -11,18 +11,19 @@
   *transloco="let t; read: 'estimateTakeoff.addItem'"
 >
   <ng-template #headerTitleTemplate>
-    <h2 class="title">{{ t('takeoffItem') }}</h2>
+    <h2 class="title">{{ t(estimateLineItem?.catalog === catalog.Assemblies ? 'takeoffAssembly' : 'takeoffItem') }}</h2>
   </ng-template>
 
   <ng-template #panelContent>
     <ng-container *ngIf="estimateLineItem">
       <div class="row item-details">
         <div class="col-md-6">
-          <div class="item-description-title">{{ t('itemDescription') }}</div>
+          <div class="item-description-title">{{ t(estimateLineItem?.catalog === catalog.Assemblies ? 'assemblyDescription' : 'itemDescription') }}</div>
           <div class="item-description">{{ estimateLineItem.itemDescription }}</div>
         </div>
 
-        <div class="col-md-6">
+         <!-- *ngIf condition for assemblies removed in future. For now just need to show title and item description -->
+        <div class="col-md-6" *ngIf="estimateLineItem.catalog !== catalog.Assemblies">
           <ng-container *ngIf="viewType === contentViewType.NAMechanical || viewType === contentViewType.NAElectrical">
             <div class="size-title">{{ t('size') }}</div>
             <div class="size">{{ estimateLineItem.sizeString }}</div>
@@ -34,17 +35,23 @@
         </div>
       </div>
 
-      <div class="quantity-form-container">
+      <!-- *ngIf condition for assemblies removed in future. For now just need to show title and item description -->
+      <div class="quantity-form-container" *ngIf="estimateLineItem.catalog !== catalog.Assemblies">
         <mep-item-quantity
+          [value]="estimateLineItem.quantity"
           [submitButtonText]="t('commit')"
           [cancelButtonText]="t('cancel')"
+          [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
           (cancelFormEvent)="onCancelForm()"
           (quantityEdited)="onQuantityEdited($event)"
           (quantitySubmitted)="onQuantitySubmitted($event)"
+          (quantityCleared)="onQuantityCleared()"
         ></mep-item-quantity>
       </div>
-      <mep-pricing-labor
-        [priceLaborQuantity]="priceLaborQuantity"
+
+      <!-- *ngIf condition for assemblies removed in future. For now just need to show title and item description -->
+      <mep-pricing-labor  *ngIf="estimateLineItem.catalog !== catalog.Assemblies"
+        [(priceLaborQuantity)]="priceLaborQuantity"
         [currencySymbol]="currencySymbol"
       ></mep-pricing-labor>
     </ng-container>

@@ -53,11 +53,11 @@ describe('Estimate Line Item Summary Service', () => {
   describe('getDataSourceConfiguration', () => {
     it('should setup datasource for the estimate line item summary', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-  
+
       spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-  
+
       const result = estimateLineItemSummaryService.getDataSourceConfiguration(null, 'test');
-  
+
       expect(result.dataSource.key()).toEqual('id');
       result.dataSource.load().done((result) => expect(result[0].id).toEqual(123));
     });
@@ -67,12 +67,12 @@ describe('Estimate Line Item Summary Service', () => {
       config.estimateLineItemURI = 'http://estimate-line-item';
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      
+
       const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-  
+
       estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
-  
-      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual('http://estimate-line-item/records/summary/1');
+
+      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual('http://estimate-line-item/estimatelineitem/records/summary/1');
     });
 
     it('should be configured to update the summary estimate line items', () => {
@@ -80,22 +80,12 @@ describe('Estimate Line Item Summary Service', () => {
       config.estimateLineItemURI = 'http://estimate-line-item';
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      
+
       const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-  
+
       estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
-  
-      expect(createStoreSpy.calls.first().args[0].updateUrl).toEqual('http://estimate-line-item/records');
-    });
-  
-    it('should add estimate id filter in datasource for the estimate line item summary', () => {
-      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-  
-      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-  
-      const result = estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
-  
-      expect(result.dataSource.filter()).toEqual([['estimateId', '=', '1']]);
+
+      expect(createStoreSpy.calls.first().args[0].updateUrl).toEqual('http://estimate-line-item/estimatelineitem/records');
     });
   });
 
@@ -108,16 +98,6 @@ describe('Estimate Line Item Summary Service', () => {
 
     expect(result.dataSource.key()).toEqual('id');
     result.dataSource.load().done((result) => expect(result[0].id).toEqual(123));
-  });
-
-  it('should add estimate id filter in datasource for the estimate line item summary', () => {
-    const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-
-    spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-
-    const result = estimateLineItemSummaryService.getDataSourceConfiguration('1', 'test');
-
-    expect(result.dataSource.filter()).toEqual([['estimateId', '=', '1']]);
   });
 
   describe('getNotifications', () => {
@@ -133,7 +113,7 @@ describe('Estimate Line Item Summary Service', () => {
       let data: SummaryNotification;
       subject.getNotifications(estimateId).subscribe((notifications) => (data = notifications));
 
-      const expectedUrl = config.estimateLineItemURI + '/records/summary/notifications?estimateID=' + estimateId;
+      const expectedUrl = config.estimateLineItemURI + '/estimatelineitem/records/summary/notifications?estimateID=' + estimateId;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');
@@ -147,5 +127,75 @@ describe('Estimate Line Item Summary Service', () => {
       testRequest.flush(resultToReturn);
       expect(data).toEqual(resultToReturn);
     });
+  });
+
+  describe('onBeforeSend', () => {
+    it('should amend token on header before making request', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.estimateLineItemURI = 'http://estimate-line-item';
+
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+
+      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+
+      estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
+      const beforeSendOptions = { headers: <any>{} };
+      createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
+
+      expect(beforeSendOptions.headers.Authorization).toEqual('token');
+    });
+
+    it('should make the load request with rollup keys', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.estimateLineItemURI = 'http://estimate-line-item';
+
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+
+      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+
+      estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
+      const beforeSendOptions = { headers: <any>{}, url: config.estimateLineItemURI };
+      createStoreSpy.calls.first().args[0].onBeforeSend('load', beforeSendOptions);
+
+      expect(beforeSendOptions.url).toEqual(
+        `${config.estimateLineItemURI}?rollUpKeys=${JSON.stringify(['itemId', 'sizeString'])}`
+      );
+    });
+
+    it('should make the load request with group keys for roll up items', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.estimateLineItemURI = 'http://estimate-line-item';
+
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+
+      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+
+      estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
+      const beforeSendOptions = { headers: <any>{}, url: config.estimateLineItemURI };
+      estimateLineItemSummaryService.setGroupKeys(['manufacturer', 'material']);
+      createStoreSpy.calls.first().args[0].onBeforeSend('load', beforeSendOptions);
+
+      expect(beforeSendOptions.url).toEqual(
+        `${config.estimateLineItemURI}?rollUpKeys=${JSON.stringify([
+          'itemId',
+          'sizeString',
+          'manufacturer',
+          'material',
+        ])}`
+      );
+    });
+  });
+
+  it('should handle all request error', () => {
+    const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+    const logsFacade = TestBed.inject(LogsFacade);
+
+    const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    spyOn(logsFacade, 'saveLog');
+
+    estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
+    createStoreSpy.calls.first().args[0].errorHandler(<any>{ message: 'error' });
+
+    expect(logsFacade.saveLog).toHaveBeenCalledWith('There was an issue with the request: error','error')
   });
 });

@@ -14,7 +14,7 @@ import {
   LoadFinalPricingError,
   EditEstimate
 } from '@hcworkspace/hcui/estimates/data-access';
-import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutActionTypes, CloseoutService, LoadTotalLaborV1, LoadTotalLaborV2 } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
   TakeoffActionTypes,
@@ -42,8 +42,9 @@ import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
 import * as OrchestrationActions from './orchestration.actions';
-import { DrawingsActionTypes, DrawingsFacade, fromDrawingsActions, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import * as annotationsActions from '@hcworkspace/shared/annotations/data-access';
+import { DrawingsActionTypes, DrawingsFacade, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   MepAuthenticateFacade,
   MepCredentialService,
@@ -226,6 +227,19 @@ export class OrchestrationEffects {
   );
 
   @Effect()
+  loadTotalLabor$ = this.actions$.pipe(
+    ofType(CloseoutActionTypes.LoadTotalLabor),
+    withLatestFrom(this.estimatesFacade.selectedEstimate$),
+    map(([action, selectedEstimate]) => {
+      if (selectedEstimate.version === 2) {
+        return new LoadTotalLaborV2(selectedEstimate.id);
+      }
+
+      return new LoadTotalLaborV1(selectedEstimate.id);
+    })
+  );
+
+  @Effect()
   deactivateEstimateTakeoff$ = this.actions$.pipe(
     ofType(ROUTER_REQUEST),
     map((r: RouterNavigationAction) => ({
@@ -317,10 +331,38 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  loadWbsReferenceData$ = this.actions$.pipe(
+  featureFlagsByGroupSuccess$ = this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
     map((action: FeatureFlagsByGroupSuccess) => {
-      if (action.payload.TruEst_Dev_BaseWBS) {
+      if (action.payload.TruEst_NewGraphicalTakeoff) {
+        return annotationsActions.loadAnnotationsTemplate();
+      } else if (action.payload.TruEst_Dev_BaseWBS) {
+        return WbsActions.loadWbsReferenceData();
+      } else {
+        return OrchestrationActions.navigateToEstimates();
+      }
+    })
+  );
+
+  @Effect()
+  loadAnnotationsTemplateSuccess$ = this.actions$.pipe(
+    ofType(annotationsActions.loadAnnotationsTemplateSuccess),
+    withLatestFrom(this.licenseFacade.featureFlagData$),
+    map(([_, featureFlagData]) => {
+      if (featureFlagData.TruEst_Dev_BaseWBS) {
+        return WbsActions.loadWbsReferenceData();
+      } else {
+        return OrchestrationActions.navigateToEstimates();
+      }
+    })
+  );
+
+  @Effect()
+  loadAnnotationsTemplateError$ = this.actions$.pipe(
+    ofType(annotationsActions.loadAnnotationsTemplateError),
+    withLatestFrom(this.licenseFacade.featureFlagData$),
+    map(([_, featureFlagData]) => {
+      if (featureFlagData.TruEst_Dev_BaseWBS) {
         return WbsActions.loadWbsReferenceData();
       } else {
         return OrchestrationActions.navigateToEstimates();
@@ -338,19 +380,15 @@ export class OrchestrationEffects {
       };
       return [
         new SaveCompanyWbsForest(companySettings),
-        WbsActions.loadNodes({ forestId: action.wbsTreeResponse.forestId, treeId: action.wbsTreeResponse.id }),
         OrchestrationActions.navigateToEstimates(),
       ];
     })
   );
 
   @Effect()
-  setCustomerForest$ = this.actions$.pipe(
-    ofType(WbsActions.setCustomerForest),
-    mergeMap((action) => [
-      WbsActions.loadNodes({ forestId: action.forestId, treeId: action.referenceTreeId }),
-      OrchestrationActions.navigateToEstimates(),
-    ])
+  setCustomerTrees$ = this.actions$.pipe(
+    ofType(WbsActions.createAdditionalTreesForForestSuccess, WbsActions.setCustomerTrees),
+    map(() => OrchestrationActions.navigateToEstimates())
   );
 
   loadContacts$ = createEffect(() =>
@@ -450,7 +488,7 @@ export class OrchestrationEffects {
   updateEstimateVersion$ = this.actions$.pipe(
     ofType(DrawingsActionTypes.UpdateEstimateVersion, EstimatesActionTypes.DuplicatedUpdateEstimateVersion),
     concatMap((action) => of(action).pipe(
-      withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.estimatesFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
+      withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.estimatesFacade.selectedEstimate$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
       filter(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
         const hasDigitalDrawing = allDrawings.filter(d => d.isDigitalDrawing);
         if( featureNewTakeoff === false){

@@ -1,5 +1,13 @@
 var MEPCanvas = (function(self) {
-    //functions to handle mouse events
+    /** General mouse movement and click events
+     * This function is called inside the init method in canvas.manager.js 
+     * and adds listeners and handlers for the following mouse events.
+     * contextmenu (right click)
+     * mouse:down (left click)
+     * mouse:up (left click)
+     * mouse:over
+     * mouse:out
+     */
 
   self.bindCursorEvents = function() {
     

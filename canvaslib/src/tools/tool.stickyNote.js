@@ -1,5 +1,12 @@
 var MEPCanvas = (function (self) {
-
+ /** Sticky Note Tool
+ *  Tool that allows the user to enter some notes and change the font and color of said note
+ * 
+ *  canvas.manager.js init calls bindToolStickyNote
+ *  set self.tool.name = 'stickyNote' to activate
+ * 
+ * 
+ */
     self.bindToolStickyNote = function() {
         var mouseState, sticky, mouseStartCoord;
         //var newObject = function (args) {

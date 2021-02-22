@@ -14,12 +14,12 @@ export class SummaryGridUkConfig {
   options: MEPGridOptions;
 
   constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
-
     this.options = createGridOptions({
       columns: this.getGridColumns()
     });
     this.stateService.currencySymbol$.subscribe(symbol => {
       this.options.currencySymbol = symbol;
+      this.columnDefinitions.currencySymbol = symbol;
     });
     this.stateService.userId$.pipe(
       take(1),
@@ -35,6 +35,7 @@ export class SummaryGridUkConfig {
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.sizeString,
       this.columnDefinitions.manufacturer,
+      this.columnDefinitions.supplier,
       this.columnDefinitions.quantity,
       this.columnDefinitions.unitPrice,
       this.columnDefinitions.discountMultiplier,

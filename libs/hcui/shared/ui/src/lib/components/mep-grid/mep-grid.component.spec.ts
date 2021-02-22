@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { async, TestBed } from '@angular/core/testing';
+import { async, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MEPGridComponent } from './mep-grid.component';
 import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -9,7 +9,7 @@ import { CommonModule } from '@angular/common';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPGridOptionsDirective } from './configuration/mep-grid-options.directive';
 import { By } from '@angular/platform-browser';
-import { MEPCellTemplateDirective } from './templates/mep-cell-template.directive';
+import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { BaseCellTemplateComponent } from './templates/common/base-cell-template.component';
 import {
   createExtensionMethods,
@@ -39,7 +39,7 @@ class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
   selector: 'wrapper-component',
   template: `
     <mep-grid>
-      <div *mepCellTemplate="let cell of 'custom-cell-template'">
+      <div *mepTemplate="let data of 'custom-template'">
         customized text
       </div>
     </mep-grid>
@@ -58,7 +58,7 @@ describe('MEPGridComponent', () => {
         MockComponent(CommonHeaderCellTemplatesComponent),
         MockComponent(CommonCellTemplatesComponent),
         MockDirective(MEPGridOptionsDirective),
-        MockDirective(MEPCellTemplateDirective),
+        MockDirective(MEPTemplateDirective),
         GridWrapperComponent
       ],
       providers: []
@@ -311,81 +311,47 @@ describe('MEPGridComponent', () => {
     });
   });
 
-  describe('column summaries', () => {
-    it(`should register locale data for UK English`, () => {
-      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-GB' }) });
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
-      fixture.detectChanges();
-
-      expect(fixture.componentInstance).toBeTruthy();
-    });
-
-    it(`should register locale data for US English`, () => {
-      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-US' }) });
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
-      fixture.detectChanges();
-
-      expect(fixture.componentInstance).toBeTruthy();
-    });
-
-    it(`should register locale data for Swiss French`, () => {
-      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'fr-CH' }) });
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
-      fixture.detectChanges();
-
-      expect(fixture.componentInstance).toBeTruthy();
-    });
-
-    it(`should register locale data for Swiss German`, () => {
-      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'de-CH' }) });
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
-      fixture.detectChanges();
-
-      expect(fixture.componentInstance).toBeTruthy();
-    });
-
-    it(`should setup grid summaries based on the specified column configuration`, () => {
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{
-        columns: [
-          { dataField: 'col-1', summaryDecimalPlaces: 2 },
-          { dataField: 'col-2' },
-          { dataField: 'col-3', summaryDecimalPlaces: 3 },
-        ]
+  describe('summary totals', ()=> {
+    it('should add the totals label within the footer', fakeAsync(() => {
+      const grid = document.createElement('div');
+      const totalFooter = document.createElement('div');
+      totalFooter.className = 'dx-datagrid-total-footer';
+      const totalLabelContainer = document.createElement('div');
+      totalLabelContainer.className = 'dx-datagrid-content';
+      totalFooter.append(totalLabelContainer);
+      grid.append(totalFooter);
+      const contentReadyEventArgs = {
+        component: {
+          element() {
+            return grid;
+          }
+        },
       };
-      fixture.detectChanges();
 
-      fixture.whenStable().then(() => {
-        const groupItemsCols = fixture.componentInstance.dxGrid.summary.groupItems.map(gi => gi.column);
-        expect(groupItemsCols).toEqual(['col-1', 'col-3']);
-      });
-      expect(true).toEqual(true);  // Avoid "No Expectations" Jasmine warning
-    });
-
-    it(`should support 2 decimal place formatting`, () => {
-      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-GB' }) });
       const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.componentInstance.gridOptions = <any>{ summary: { totalsLabelText: 'Totals' }, columns: [] };
       fixture.detectChanges();
 
-      const value = fixture.componentInstance.format2DecimalPlaces({ value: 1234 });
+      fixture.componentInstance.onContentReady(contentReadyEventArgs);
+      tick(5);
 
-      expect(value).toEqual('1,234.00');
-    });
+      expect(totalLabelContainer.innerText).toEqual('Totals');
+      expect(totalLabelContainer.children.length).toEqual(1);
+      expect(totalLabelContainer.children[0].className).toEqual('overall-total-label');
+    }));
 
-    it(`should support 3 decimal place formatting`, () => {
-      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-GB' }) });
+    it('should apply the overall totals styling in addition to any custom styling that has been defined for summary total items', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      const options = <any>{ 
+        columns: [],
+        summary: { 
+          totalItems: [{ cssClass: 'custom-class' }]
+        }
+      };
+      fixture.componentInstance.gridOptions = options;
       fixture.detectChanges();
 
-      const value = fixture.componentInstance.format3DecimalPlaces({ value: 1234 });
-
-      expect(value).toEqual('1,234.000');
+      expect(options.summary.totalItems[0].cssClass).toEqual('custom-class overall-total');
     });
   });
 });

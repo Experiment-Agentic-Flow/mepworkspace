@@ -19,6 +19,7 @@ export class SummaryGridNaMechanicalConfig {
     });
     this.stateService.currencySymbol$.subscribe(symbol => {
       this.options.currencySymbol = symbol;
+      this.columnDefinitions.currencySymbol = symbol;
     });
     this.stateService.userId$.pipe(
       take(1),
@@ -34,6 +35,7 @@ export class SummaryGridNaMechanicalConfig {
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.sizeString,
       this.columnDefinitions.manufacturer,
+      this.columnDefinitions.supplier,
       this.columnDefinitions.quantity,
       this.columnDefinitions.unitPrice,
       this.columnDefinitions.discountMultiplier,

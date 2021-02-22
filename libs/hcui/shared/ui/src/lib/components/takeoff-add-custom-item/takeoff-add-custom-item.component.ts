@@ -22,7 +22,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() isSpinnerVisible$: Observable<boolean>;
   @Input() isSwissRegion$: Observable<boolean>;
   @Input() isEUContent$: Observable<boolean>;
-  @Input() companyIndustry$: Observable<DiscriminatorIndustry>;
+  @Input() estimateIndustry$: Observable<DiscriminatorIndustry>;
   @Input() currencySymbol$: Observable<string>;
   @Input() featureWbs: boolean;
   @Input() wbsNodes$: Observable<WbsNode[]>;

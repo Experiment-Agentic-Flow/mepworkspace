@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-estimate-footer',
@@ -6,9 +6,8 @@ import { Component, Input } from '@angular/core';
   styleUrls: ['./mep-estimate-footer.component.scss']
 })
 export class MepEstimateFooterComponent {
-
-  @Input() buttonText: string;
-  @Input() buttonRouterLink: string;
-
+  @Input() nextButtonText: string;
+  @Input() nextButtonRouterLink: string;
+  
   constructor() { }
 }

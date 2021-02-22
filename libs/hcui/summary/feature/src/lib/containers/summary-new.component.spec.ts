@@ -7,6 +7,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
+import { SummaryHeaderComponent } from '../components/summary-header/summary-header.component';
 import { SummaryToolbarComponent } from '../components/summary-toolbar/summary-toolbar.component';
 import { SummaryNewComponent } from './summary-new.component';
 
@@ -20,6 +21,7 @@ describe('SummaryNewComponent', () => {
         SummaryNewComponent,
         MockComponent(SummaryGridComponent),
         MockComponent(SummaryToolbarComponent),
+        MockComponent(SummaryHeaderComponent),
         MockComponent(MepEstimateFooterComponent)
       ],
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -43,15 +45,28 @@ describe('SummaryNewComponent', () => {
     expect(summaryGrid).toBeTruthy();
   });
 
-  it('should set groupByColumns when onGroupingIdsChanged() is fired', () => {
+  it('should display the summary toolbar component', () => {
     const fixture = TestBed.createComponent(SummaryNewComponent);
     fixture.detectChanges();
 
-    const component = fixture.componentInstance;
-    const ids = ['id-1', 'id-2'];
-    component.onGroupingIdsChanged(ids);
-    
-    expect(component.groupByColumns).toEqual(ids);
+    const toolbar = fixture.debugElement.query(By.directive(SummaryToolbarComponent));
+    expect(toolbar).toBeTruthy();
+  });
+
+  it('should display the estimate footer component', () => {
+    const fixture = TestBed.createComponent(SummaryNewComponent);
+    fixture.detectChanges();
+
+    const toolbar = fixture.debugElement.query(By.directive(MepEstimateFooterComponent));
+    expect(toolbar).toBeTruthy();
+  });
+
+  it('should display the summary header component', () => {
+    const fixture = TestBed.createComponent(SummaryNewComponent);
+    fixture.detectChanges();
+
+    const header = fixture.debugElement.query(By.directive(SummaryHeaderComponent));
+    expect(header).toBeTruthy();
   });
 
   describe('notifications', () => {
@@ -104,6 +119,38 @@ describe('SummaryNewComponent', () => {
 
       expect(loadNotificationsSpy).toHaveBeenCalledTimes(1); // has been called once during load.
     })
-  })
+  });
+
+  describe('Download BOM', () => {
+    it('should trigger downloadBom when onExportBomEvent() is fired', () => {
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(SummaryGridComponent)).componentInstance as SummaryGridComponent;
+      spyOn(mepGrid,'downloadBom');
+  
+      const component = fixture.componentInstance;        
+  
+      component.onDownloadBom(<any>{});        
+      expect(mepGrid.downloadBom).toHaveBeenCalled();
+    });
+  
+    it('should show Download BOM when onRecordsCountChanged() is fired', () => {
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;        
+  
+      component.onRecordsCountChanged(<any>{});
+      expect(component.header.disableDownloadBomButton).toBeFalsy();
+    });
+  
+    it('should hide Download BOM when onRecordsCountChanged() is fired', () => {
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;        
+  
+      component.onRecordsCountChanged(null);
+      expect(component.header.disableDownloadBomButton).toBeTruthy();
+    });
+  });
 
 });

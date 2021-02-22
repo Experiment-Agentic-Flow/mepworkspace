@@ -7,14 +7,15 @@
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
+  (open)="onOpenPanel()"
   (close)="this.closePanel()"
->
+ >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
     <h2 class="title">{{ t('panelTitle') }}</h2>
   </ng-template>
   <ng-template #panelContent *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
     <div class="panel-content">
-      <form [formGroup]="purchaseOrderForm">
+      <form [formGroup]="purchaseOrderForm" id="poForm" (ngSubmit)="onSubmit()" >
         <div class="form-group">
           <label class="t-input-label t-input-required-asterisk">{{ t('purchaseOrderNumber') }}</label>
           <input
@@ -71,7 +72,7 @@
         <button class="theme-button-secondary" id="cancelCreateNewPurchaseOrder" (click)="closePanel()">
           {{ t('cancelButton') }}
         </button>
-        <button class="theme-button-primary" id="createNewPurchaseOrderPanel" (click)="closePanel()">
+        <button class="theme-button-primary" id="createNewPurchaseOrderPanel"  form="poForm" type="submit">
           {{ t('createButton') }}
         </button>
       </div>

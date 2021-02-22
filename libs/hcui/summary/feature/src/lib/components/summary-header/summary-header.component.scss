@@ -1,0 +1,14 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.header {
+  display: flex;
+  flex-direction: row-reverse;
+  background-color: white;
+
+  .action-button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 5.5px;
+  }
+}
