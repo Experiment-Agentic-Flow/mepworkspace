@@ -50,7 +50,7 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
     if (this.contentSearchOptions.searchTerm) {
       this.contentSearchFacade.updateSearchTerm(this.contentSearchOptions.searchTerm);
     }
-    
+
     this.contentSearchFacade.isSearching$
     .pipe(takeWhile(() => !this.isSearchPerformed))
     .subscribe(isSearchPerformed => {
