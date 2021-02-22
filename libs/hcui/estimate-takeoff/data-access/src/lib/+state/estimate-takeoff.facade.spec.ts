@@ -93,19 +93,6 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.resetSelectedEstimateLineItem());
   });
 
-  it('fetchLuckinsItemPrice() should dispatch a fetchLuckinsItemPrice() action to update the prince of the selected luckins item retrieved from search', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(EstimateTakeoffFacade);
-
-    const estimateItem: EstimateLineItem = <any>{};
-    subject.fetchLuckinsItemPrice(estimateItem);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.fetchLuckinsItemPrice({ item: estimateItem })
-    );
-  });
-
   it('createEstimateLineItem() should dispatch a createEstimateLineItem() action to create the EstimateLineItem', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
