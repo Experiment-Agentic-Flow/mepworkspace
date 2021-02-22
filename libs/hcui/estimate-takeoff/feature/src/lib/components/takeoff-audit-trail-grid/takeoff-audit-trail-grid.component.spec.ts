@@ -126,6 +126,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
       translateSpy.withArgs('estimateTakeoff.grid.noDataText').and.returnValue('noDataText');
+      translateSpy.and.callThrough();
+
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
@@ -303,6 +305,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
       translateSpy.withArgs('estimateTakeoff.grid.noDataText').and.returnValue('noDataText');
+      translateSpy.and.callThrough();
+
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
