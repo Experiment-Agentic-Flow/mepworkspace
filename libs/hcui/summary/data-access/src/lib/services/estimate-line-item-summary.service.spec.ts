@@ -113,7 +113,7 @@ describe('Estimate Line Item Summary Service', () => {
       let data: SummaryNotification;
       subject.getNotifications(estimateId).subscribe((notifications) => (data = notifications));
 
-      const expectedUrl = config.estimateLineItemURI + '/records/summary/notifications?estimateID=' + estimateId;
+      const expectedUrl = config.estimateLineItemURI + '/estimatelineitem/records/summary/notifications?estimateID=' + estimateId;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');

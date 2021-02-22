@@ -42,7 +42,7 @@ export class EstimateLineItemSummaryService {
 
   getNotifications(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
-      this.summaryConfig.estimateLineItemURI + '/records/summary/notifications?estimateID=' + estimateId,
+      this.summaryConfig.estimateLineItemURI + '/estimatelineitem/records/summary/notifications?estimateID=' + estimateId,
       { headers: { 'No-Toast-On-Error': 'true' } }
     );
   }
