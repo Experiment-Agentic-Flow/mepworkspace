@@ -28,9 +28,9 @@
   &.input-with-clear {
     padding-right: 34px;
   }
-  &:focus {
+  &:focus,
+  &:focus:hover {
     border-bottom: 2px solid $col_trimble_blue;
-    padding-top: 2px;
   }
   &.invalid {
     border-bottom: 2px solid $col_red;
