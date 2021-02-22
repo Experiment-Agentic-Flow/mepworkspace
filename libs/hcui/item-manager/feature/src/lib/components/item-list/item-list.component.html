@@ -1,37 +1,22 @@
 <feature-toggle-provider [features]="featureFlagData$ | async">
-  <mep-slider-panel
-    direction="right"
-    [canTrapFocus]="true"
-    [panelWidth]="345"
-    [isOpen]="createCustomItemModalState$ | async"
-    [showCloseBtn]="true"
-    [isFooterHidden]="false"
-    [isHeaderHidden]="false"
-    (close)="closePanel()"
-    (open)="onOpen()"
-  >
-  <ng-template #headerTitleTemplate>
-    <h2 *transloco="let t; read: 'createCustomItem'" class="title"> {{ selectedItemId != null && canEdit ? t('editItemPanelTitle') : t('createNewItemPanelTitle') }}</h2>
-  </ng-template>
-    <ng-template #panelContent>
-      <mep-mycontent-custom-item
-        #createCustomItem
-        [materialsList]="materialsList$ | async"
-        [itemTypesList]="itemTypesList$ | async"
-        [manufacturersList]="manufacturersList$ | async"
-        [isSwissRegion]="isSwissRegion$ | async"
-        [isEUContent]="isEUContent$ | async"
-        [industry]="companyIndustry$ | async"
-        [selectCachedCreateCustomItemFormData]="selectCachedCreateCustomItemFormData$ | async"
-        (createCustomItem)='onCreateCustomItem($event)'
-        (editCustomItem)='onEditCustomItem($event)'
-        (updateCreateItemFormState)='onUpdateCreateItemFormState($event)'
-        (cancelEditClicked)='onCancelEditClicked($event)'
-        [selectedItem]="selectedItem"
-        [canEdit]="canEdit"
-      ></mep-mycontent-custom-item>
-    </ng-template>
-  </mep-slider-panel>
+  <mep-mycontent-custom-item
+    #createCustomItem
+    [materialsList]="materialsList$ | async"
+    [itemTypesList]="itemTypesList$ | async"
+    [manufacturersList]="manufacturersList$ | async"
+    [isSwissRegion]="isSwissRegion$ | async"
+    [isEUContent]="isEUContent$ | async"
+    [industry]="companyIndustry$ | async"
+    [selectCachedCreateCustomItemFormData]="selectCachedCreateCustomItemFormData$ | async"
+    (createCustomItem)='onCreateCustomItem($event)'
+    (editCustomItem)='onEditCustomItem($event)'
+    (updateCreateItemFormState)='onUpdateCreateItemFormState($event)'
+    (cancelEditClicked)='onCancelEditClicked()'
+    [selectedItem]="selectedItem"
+    [canEdit]="canEdit"
+    [isSliderOpen]="createCustomItemModalState$ | async"
+    (onClosePanel)="closePanel()"
+  ></mep-mycontent-custom-item>
 
   <mep-filter-grouping-edit-toolbar *featureToggle="'TruEst_EditItem'" id="filterGroupingEditToolbar"
   [showEdit]="selectedItemId"
