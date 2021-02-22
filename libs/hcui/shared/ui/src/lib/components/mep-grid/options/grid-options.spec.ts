@@ -16,14 +16,14 @@ describe('createGridOptions', () => {
     const options = createGridOptions({
       columns: <any>[{}]
     });
-
     expect(options.dataSource).toEqual([]);
     expect(options.allowColumnReordering).toEqual(true);
     expect(options.allowColumnResizing).toEqual(true);
     expect(options.columnAutoWidth).toEqual(true);
     expect(options.columns).toEqual(<any>[{}]);
     expect(options.editing).toEqual(defaultEditingOptions), expect(options.height).toEqual('100%');
-    expect(options.filterRow).toBeUndefined();
+    expect(options.filterRow).toBeDefined();
+    expect(options.filterRow.visible).toBeFalsy();
     expect(options.hoverStateEnabled).toEqual(true);
     expect(options.keyExpr).toEqual('id');
     expect(options.noDataText).toEqual(undefined);
