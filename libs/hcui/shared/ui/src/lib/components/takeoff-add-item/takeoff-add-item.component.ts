@@ -27,8 +27,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
 
   constructor() {}
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   ngOnChanges() {
     if (this.estimateLineItem) {
