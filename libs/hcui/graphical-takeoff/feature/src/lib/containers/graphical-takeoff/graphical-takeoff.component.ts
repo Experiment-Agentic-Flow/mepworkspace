@@ -77,7 +77,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   isMetric = false;
   isRemoveDialogVisible = false;
   isScaleSet = false;
-  itemType = 'count';
+  measureType = 'count';
   keybindings;
   knownLength = {
     value: 0,
@@ -402,8 +402,8 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.isRemoveDialogVisible = false;
   }
 
-  onItemTypeChanged($event) {
-    this.itemType = $event;
+  onMeasureTypeChanged($event) {
+    this.measureType = $event;
   }
 
   //canvas toolbar related

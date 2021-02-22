@@ -23,12 +23,13 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
   @Input() cancelButtonText: string;
   @Input() showCancelButton = true;
   @Input() alwaysShowClearButton = false;
+  @Input() measureType = null;
 
   @Output() quantitySubmitted = new EventEmitter();
   @Output() quantityEdited = new EventEmitter();
   @Output() cancelFormEvent = new EventEmitter();
   @Output() quantityCleared = new EventEmitter();
-  @Output() itemTypeChanged = new EventEmitter();
+  @Output() measureTypeChanged = new EventEmitter();
 
   constructor(private formBuilder: FormBuilder, private decimalPipe: DecimalPipe) {}
 
@@ -44,8 +45,8 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
     }
   }
 
-  onItemTypeChanged($event) {
-    this.itemTypeChanged.emit($event);
+  onMeasureTypeChanged($event) {
+    this.measureTypeChanged.emit($event);
   }
 
   // this is used in order to update the create model when the user is done editing

@@ -39,6 +39,7 @@
       <div class="quantity-form-container" *ngIf="estimateLineItem.catalog !== catalog.Assemblies">
         <mep-item-quantity
           [value]="estimateLineItem.quantity"
+          [measureType]="estimateLineItem.measureType"
           [submitButtonText]="t('commit')"
           [cancelButtonText]="t('cancel')"
           [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
@@ -46,7 +47,7 @@
           (quantityEdited)="onQuantityEdited($event)"
           (quantitySubmitted)="onQuantitySubmitted($event)"
           (quantityCleared)="onQuantityCleared()"
-          (itemTypeChanged)="onItemTypeChanged($event)"
+          (measureTypeChanged)="onMeasureTypeChanged($event)"
         ></mep-item-quantity>
       </div>
 

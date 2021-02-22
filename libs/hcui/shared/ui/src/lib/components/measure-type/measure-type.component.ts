@@ -2,17 +2,17 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-item-type',
-  templateUrl: './item-type.component.html',
-  styleUrls: ['./item-type.component.scss']
+  selector: 'mep-measure-type',
+  templateUrl: './measure-type.component.html',
+  styleUrls: ['./measure-type.component.scss']
 })
-export class ItemTypeComponent implements OnInit {
+export class MeasureTypeComponent implements OnInit {
   
-  @Input() selectedItemType: string;
+  @Input() selectedMeasureType: string;
   @Input() title: string;
   @Input() isDisabled: boolean;
 
-  @Output() itemTypeChanged = new EventEmitter();
+  @Output() measureTypeChanged = new EventEmitter();
 
   countTranslation: string;
   lengthTranslation: string;
@@ -20,8 +20,8 @@ export class ItemTypeComponent implements OnInit {
 
   constructor(private translation: TranslocoService) {}
 
-  onItemTypeChanged($event) {
-    this.itemTypeChanged.emit(this.selectedItemType);
+  onMeasureTypeChanged($event) {
+    this.measureTypeChanged.emit(this.selectedMeasureType);
   }
 
   ngOnInit(): void {
@@ -32,11 +32,14 @@ export class ItemTypeComponent implements OnInit {
       { value: 'length', label: this.lengthTranslation }
     ];
 
-    if(!this.selectedItemType) {
-      this.selectedItemType = 'count';
+    if(!this.selectedMeasureType) {
+      this.selectedMeasureType = 'count';
+    }
+    else {
+      this.selectedMeasureType = this.selectedMeasureType.toLocaleLowerCase();
     }
 
-    this.onItemTypeChanged(null);
+    this.onMeasureTypeChanged(null);
   }
 
 }
