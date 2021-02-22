@@ -23,12 +23,12 @@ export const environment : IEnvironment = {
     ],
     regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
+    get ampURI() {
+      return "https://ecom-stg.trimblepaas.com/account";
+    },
     get annotationsURI() {
       return "https://dev-services.trimbleplatform.ninja/annotations";
       //return "http://localhost:5025/inventories/part";
-    },
-    get ampURI() {
-      return "https://ecom-stg.trimblepaas.com/account";
     },
     get applicationSettingsURI() {
       return "https://dev-services.trimbleplatform.ninja/applicationsettings";
@@ -43,7 +43,7 @@ export const environment : IEnvironment = {
     },
     get closeoutURI() {
       return "https://dev-services.trimbleplatform.ninja/closeouts";
-      //return "http://localhost:49798/closeouts";
+      //return "http://localhost:49792/closeouts";
     },
     get companySettingsURI() {
       return "https://dev-services.trimbleplatform.ninja/companysettings";
