@@ -9,7 +9,7 @@ import { CommonModule } from '@angular/common';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPGridOptionsDirective } from './configuration/mep-grid-options.directive';
 import { By } from '@angular/platform-browser';
-import { MEPCellTemplateDirective } from './templates/mep-cell-template.directive';
+import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { BaseCellTemplateComponent } from './templates/common/base-cell-template.component';
 import {
   createExtensionMethods,
@@ -39,7 +39,7 @@ class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
   selector: 'wrapper-component',
   template: `
     <mep-grid>
-      <div *mepCellTemplate="let cell of 'custom-cell-template'">
+      <div *mepTemplate="let data of 'custom-template'">
         customized text
       </div>
     </mep-grid>
@@ -58,7 +58,7 @@ describe('MEPGridComponent', () => {
         MockComponent(CommonHeaderCellTemplatesComponent),
         MockComponent(CommonCellTemplatesComponent),
         MockDirective(MEPGridOptionsDirective),
-        MockDirective(MEPCellTemplateDirective),
+        MockDirective(MEPTemplateDirective),
         GridWrapperComponent
       ],
       providers: []

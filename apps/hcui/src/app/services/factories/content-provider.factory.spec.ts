@@ -32,7 +32,7 @@ describe('ContentProviderFactory ', () => {
     const topazCaEleContentProvider = {};
     const itemLibraryContentProvider = {};
     const estimateFacade = {
-      selectedEstimates$: of(<any>{}),
+      selectedEstimate$: of(<any>{}),
     };
     const assembliesContentProvider = {};
 
@@ -71,7 +71,7 @@ describe('ContentProviderFactory ', () => {
     luckinsContentProvider.providerKey = 'Luckins';
 
     const estimateFacade = TestBed.inject(EstimatesFacade);
-    estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+    estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
     const subject = TestBed.inject(ContentProviderFactory);
 
@@ -93,7 +93,7 @@ describe('ContentProviderFactory ', () => {
     luckinsIghContentProvider.providerKey = 'LuckinsIgh';
 
     const estimateFacade = TestBed.inject(EstimatesFacade);
-    estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+    estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
     const subject = TestBed.inject(ContentProviderFactory);
 
@@ -115,7 +115,7 @@ describe('ContentProviderFactory ', () => {
     appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.CA });
 
     const estimateFacade = TestBed.inject(EstimatesFacade);
-    estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+    estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
     const topazElecContentProvider = TestBed.inject(TopazCaElectricalContentProvider);
     topazElecContentProvider.providerKey = 'Topaz Electrical (CA)';
@@ -140,7 +140,7 @@ describe('ContentProviderFactory ', () => {
     appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
 
     const estimateFacade = TestBed.inject(EstimatesFacade);
-    estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+    estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
     const topazElecContentProvider = TestBed.inject(TopazUsElectricalContentProvider);
     topazElecContentProvider.providerKey = 'Topaz Electrical (US)';
@@ -181,7 +181,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureAssemblies$ = of(true);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies
@@ -202,7 +202,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureAssemblies$ = of(true);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
@@ -223,7 +223,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureAssemblies$ = of(false);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
