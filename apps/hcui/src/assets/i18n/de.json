@@ -973,7 +973,7 @@
     "title": "Standorte",
     "createNew": "Neu Erstellen",
     "noSite": "Es sind keine Baustellen zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Neu Erstellen\" eine Baustelle an.",
-    "createNewSite": "Neuen Standort Anlegen",
+    "createNewSite": "Neuen Standort erstellen",
     "siteNameColumn": "Name",
     "backToSites": "Zurück zu Baustellen",
     "delete": "Löschen",
@@ -1004,7 +1004,9 @@
     "failedSaveSite": "Fehler beim Speichern des Standorts",
     "failedDeleteSite": "Fehler beim Löschen des Standorts",
     "deleteSite": "Baustelle löschen",
-    "warningDelete": "Soll diese Baustelle wirklich gelöscht werden?"
+    "warningDelete": "Soll diese Baustelle wirklich gelöscht werden?",
+    "noSitesFound": "Keine Standorte gefunden",
+    "typeToFilterOrEnter": "Filterbegriff eingeben oder neuen Standort erstellen"
   },
   "country-select":{
     "countryPlaceholder":"Land eingeben",

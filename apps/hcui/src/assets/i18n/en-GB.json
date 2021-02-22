@@ -1003,7 +1003,9 @@
     "failedSaveSite": "Failed to save the site",
     "failedDeleteSite": "Failed to delete the site",
     "deleteSite": "Delete Site",
-    "warningDelete": "Are you sure you want to delete this site?"
+    "warningDelete": "Are you sure you want to delete this site?",
+    "noSitesFound": "No sites found",
+    "typeToFilterOrEnter": "Type to filter or create a new site"
   },
   "country-select":{
     "countryPlaceholder":"Enter country",
