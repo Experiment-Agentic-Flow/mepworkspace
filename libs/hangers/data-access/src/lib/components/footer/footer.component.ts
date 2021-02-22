@@ -19,7 +19,8 @@ export class FooterComponent implements OnInit {
   cancelButtonEnableState: boolean;
   cancelButtonTextName: string;
 
-  constructor(protected store: Store<HangersState>,private messageHandler: DotNetRequestMessageService,) {}
+  constructor(protected store: Store<HangersState>, 
+    private messageHandler: DotNetRequestMessageService,) {}
 
   ngOnInit() {
     this.placeButtonTextName = 'Place';
@@ -34,23 +35,19 @@ export class FooterComponent implements OnInit {
     });
   }
 
-  placeMethod() {
-    console.log('Placing hanger');
-  }
-
-  cancelMethod() {
-    console.log('Cancel');
-  }
-
-  
-  sendCancelMethod() {
-   
-    
-    var requestResponse = this.messageHandler.sendRequest('OnCancelCommand');
+  sendPlaceRequest() {
+    var requestResponse = this.messageHandler.sendRequest('OnPlaceCommand');
     if (requestResponse === null) {
-      console.log("CCANCEL");
+      console.log("Distribute hangers has failed");
       return;
     }
+  }
 
+  sendCancelRequest() {
+    var requestResponse = this.messageHandler.sendRequest('OnCancelCommand');
+    if (requestResponse === null) {
+      console.log("Window cancellation failed");
+      return;
+    }
   }
 }
