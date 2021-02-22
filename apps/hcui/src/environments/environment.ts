@@ -26,6 +26,10 @@ export const environment : IEnvironment = {
     get ampURI() {
       return "https://ecom-stg.trimblepaas.com/account";
     },
+    get annotationsURI() {
+      return "https://dev-services.trimbleplatform.ninja/annotations";
+      //return "http://localhost:5025/inventories/part";
+    },
     get applicationSettingsURI() {
       return "https://dev-services.trimbleplatform.ninja/applicationsettings";
       //return "http://localhost:49799/applicationsettings";
@@ -71,8 +75,8 @@ export const environment : IEnvironment = {
       //return "http://localhost:49791/drawings";
     },
     get estimateLineItemURI() {
-      return "https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem";
-      //return  "http://localhost:50648/estimatelineitem/estimatelineitem";
+      return "https://dev-services.trimbleplatform.ninja/estimatelineitem";
+      //return  "http://localhost:50648/estimatelineitem";
     },
     get estimateURI() {
       return "https://dev-services.trimbleplatform.ninja/estimates/estimate";

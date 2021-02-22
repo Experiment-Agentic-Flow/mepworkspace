@@ -3659,8 +3659,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
+                  "maximumWarning": "6kb"
                 }
               ]
             },
@@ -3688,8 +3687,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
+                  "maximumWarning": "6kb"
                 }
               ]
             },
@@ -3717,8 +3715,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
+                  "maximumWarning": "6kb"
                 }
               ]
             },
@@ -3746,8 +3743,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
+                  "maximumWarning": "6kb"
                 }
               ]
             },
@@ -3775,8 +3771,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
+                  "maximumWarning": "6kb"
                 }
               ]
             },
@@ -3804,8 +3799,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
+                  "maximumWarning": "6kb"
                 }
               ]
             }
@@ -4622,6 +4616,62 @@
             "scripts": []
           },
           "configurations": {
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/constructionxchange/src/environments/environment.ts",
+                  "with": "apps/constructionxchange/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
+            "stg": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/constructionxchange/src/environments/environment.ts",
+                  "with": "apps/constructionxchange/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
             "production": {
               "fileReplacements": [
                 {
@@ -4658,6 +4708,12 @@
             "browserTarget": "constructionxchange:build"
           },
           "configurations": {
+            "dev": {
+              "browserTarget": "constructionxchange:build:production"
+            },
+            "stg": {
+              "browserTarget": "constructionxchange:build:production"
+            },
             "production": {
               "browserTarget": "constructionxchange:build:production"
             }
@@ -4705,6 +4761,12 @@
             "devServerTarget": "constructionxchange:serve"
           },
           "configurations": {
+            "dev": {
+              "devServerTarget": "constructionxchange:build:production"
+            },
+            "stg": {
+              "devServerTarget": "constructionxchange:build:production"
+            },
             "production": {
               "devServerTarget": "constructionxchange:serve:production"
             }
@@ -4895,17 +4957,52 @@
           "options": {
             "main": "libs/hcui/estimate-export/data-access/src/test.ts",
             "tsConfig": "libs/hcui/estimate-export/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/estimate-export/data-access/karma.conf.js"
+            "karmaConfig": "libs/hcui/estimate-export/data-access/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           }
         }
       },
-    "schematics": {
-      "@nrwl/angular:component": {
-        "style": "scss"
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-annotations-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/annotations/data-access",
+      "sourceRoot": "libs/shared/annotations/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/annotations/data-access/tsconfig.lib.json",
+              "libs/shared/annotations/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/annotations/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/annotations/data-access/src/test.ts",
+            "tsConfig": "libs/shared/annotations/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/annotations/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
       }
     }
-  }
-},
+  },
   "cli": {
     "warnings": {
       "typescriptMismatch": false,

@@ -1,16 +1,19 @@
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType, createGridOptions, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import {
   EstimateLineItemSummaryService,
   SummaryDataAccessConfig,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { GroupPickerService } from '../../services/grouping.service';
+import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 
@@ -33,14 +36,28 @@ describe('SummaryGridComponent', () => {
 
   const estimateLineItemSummaryServiceStub = {
     getDataSourceConfiguration: () => EMPTY,
+    setGroupKeys() {},
   };
 
   const translocoServiceStub = {
     translate() {},
   };
 
+  const translocoLocaleServiceStub = {
+    localizeNumber() {},
+  };
+
   const routerStub = {
     navigate() {},
+  };
+
+  const summaryGridColumnDefinitionStub = {
+    laborTotal: {
+      dataField: 'laborTotal',
+    },
+    priceTotal: {
+      dataField: 'priceTotal',
+    },
   };
 
   const gridConfig = {
@@ -50,6 +67,9 @@ describe('SummaryGridComponent', () => {
       },
       scrolling: {
         showScrollbar: undefined,
+      },
+      selection: {
+        mode: 'none'
       },
       sorting: {
         mode: 'none',
@@ -62,6 +82,9 @@ describe('SummaryGridComponent', () => {
           lookup: undefined,
         },
       ],
+      summary: {
+
+      },
       dataSource: {},
     },
   };
@@ -72,20 +95,37 @@ describe('SummaryGridComponent', () => {
     },
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [SummaryGridComponent, MockComponent(MEPGridComponent)],
-      providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: SummaryGridConfigFactory, useFactory: () => gridConfigFactoryStub },
-        { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: Router, useFactory: () => routerStub },
-        { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
-        { provide: SummaryDataAccessConfig, useValue: {} },
-      ],
-    }).compileComponents();
-  }));
+  const groupingServiceStub = {
+    addGroups() {},
+    selectedGroupIds$: of([])
+  };
+
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [SummaryGridComponent, MockComponent(MEPGridComponent)],
+        providers: [
+          { provide: SummaryGridColumnDefinition, useFactory: () => summaryGridColumnDefinitionStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: SummaryGridConfigFactory, useFactory: () => gridConfigFactoryStub },
+          { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
+          { provide: Router, useFactory: () => routerStub },
+          { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
+          { provide: SummaryDataAccessConfig, useValue: {} },
+          { provide: GroupPickerService, useFactory: () => groupingServiceStub },
+          { provide: TranslocoLocaleService, useFactory: () => translocoLocaleServiceStub },
+        ],
+      }).compileComponents();
+
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      spyOn(translocoLocaleService, 'localizeNumber').and.callFake(
+        (value: any, type: NumberTypes, locale?: string, options?: Intl.NumberFormatOptions) => {
+          return `${value}.${'0'.padEnd(options.minimumFractionDigits, '0')}`;
+        }
+      );
+    })
+  );
 
   it('should create', () => {
     const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -97,7 +137,7 @@ describe('SummaryGridComponent', () => {
     it('should show scrollbars on hover', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
-  
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     });
@@ -105,15 +145,23 @@ describe('SummaryGridComponent', () => {
     it('should allow sorting on multiple columns', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
-  
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
+    });
+
+    it('should allow selection on multiple columns', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
     });
 
     it('should allow cell level editing', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
-  
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
     });
@@ -121,7 +169,7 @@ describe('SummaryGridComponent', () => {
     it('should perform remote operations', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
-  
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.gridOptions.remoteOperations).toBeTruthy();
     });
@@ -130,12 +178,12 @@ describe('SummaryGridComponent', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
       spyOn(estimateLineItemSummaryService, 'getDataSourceConfiguration')
         .withArgs('estimate-1', 'accessToken')
-        .and.returnValue( { dataSource: <any>['item 1', 'item 2'], store: <any>{} });
-  
+        .and.returnValue({ dataSource: <any>['item 1', 'item 2'], store: <any>{} });
+
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
     });
   });
@@ -145,51 +193,154 @@ describe('SummaryGridComponent', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-  
+
       let emptyPropertyResult;
-      fixture.componentInstance.emptyValueChange.subscribe(property => emptyPropertyResult = property);
-      
-      const rowUpdateArgs = { 
-        newData: { netPrice: 0 }, 
-        oldData: { netPrice: 100 }  
-      }
+      fixture.componentInstance.emptyValueChange.subscribe((property) => (emptyPropertyResult = property));
+
+      const rowUpdateArgs = {
+        newData: { netPrice: 0 },
+        oldData: { netPrice: 100 },
+      };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-  
+
       expect(emptyPropertyResult).toEqual('netPrice');
     });
-  
+
     it('should emit the property name when a cell value changes to no longer be empty / 0', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-  
+
       let emptyPropertyResult;
-      fixture.componentInstance.emptyValueChange.subscribe(property => emptyPropertyResult = property);
-      
-      const rowUpdateArgs = { 
-        newData: { netPrice: 100 }, 
-        oldData: { netPrice: 0 }  
-      }
+      fixture.componentInstance.emptyValueChange.subscribe((property) => (emptyPropertyResult = property));
+
+      const rowUpdateArgs = {
+        newData: { netPrice: 100 },
+        oldData: { netPrice: 0 },
+      };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-  
+
       expect(emptyPropertyResult).toEqual('netPrice');
     });
-  
+
     it('should NOT emit any property names when there has been no change to the cell empty state', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-  
+
       let emptyPropertyResult;
-      fixture.componentInstance.emptyValueChange.subscribe(property => emptyPropertyResult = property);
-      
-      const rowUpdateArgs = { 
-        newData: { netPrice: 200 }, 
-        oldData: { netPrice: 100 }  
-      }
+      fixture.componentInstance.emptyValueChange.subscribe((property) => (emptyPropertyResult = property));
+
+      const rowUpdateArgs = {
+        newData: { netPrice: 200 },
+        oldData: { netPrice: 100 },
+      };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-  
+
       expect(emptyPropertyResult).toBeUndefined();
+    });
+  });
+
+  describe('gridOptions summary configuration', () => {
+    it('should customize the text for the totals label', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue('Totals');
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      expect(mepGrid.gridOptions.summary.totalsLabelText).toEqual('Totals');
+    });
+
+    describe('groupItems', () => {
+      it('should set configuration for "priceTotal" and "laborTotal" columns', () => {
+        const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        fixture.detectChanges();
+  
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        expect(mepGrid.gridOptions.summary.groupItems[0]).toEqual(
+          jasmine.objectContaining({
+            column: columnDefinition.priceTotal.dataField,
+            summaryType: 'sum',
+            showInGroupFooter: false,
+            alignByColumn: true
+          })
+        );
+        expect(mepGrid.gridOptions.summary.groupItems[1]).toEqual(
+          jasmine.objectContaining({
+            column: columnDefinition.laborTotal.dataField,
+            summaryType: 'sum',
+            showInGroupFooter: false,
+            alignByColumn: true
+          })
+        );
+      });
+
+      it('should customize text for priceTotal', () => {
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        fixture.detectChanges();
+  
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const result = mepGrid.gridOptions.summary.groupItems[0].customizeText({ value: 2 });
+  
+        expect(result).toEqual('2.00');
+      });
+
+      it('should customize text for laborTotal', () => {
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        fixture.detectChanges();
+  
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const result = mepGrid.gridOptions.summary.groupItems[1].customizeText({ value: 2 });
+  
+        expect(result).toEqual('2.000');
+      });
+    });
+
+    describe('totalItems', () => {
+      it('should set configuration for "priceTotal" and "laborTotal" columns', () => {
+        const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        fixture.detectChanges();
+  
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        expect(mepGrid.gridOptions.summary.totalItems[0]).toEqual(
+          jasmine.objectContaining({
+            column: columnDefinition.priceTotal.dataField,
+            summaryType: 'sum',
+          })
+        );
+        expect(mepGrid.gridOptions.summary.totalItems[1]).toEqual(
+          jasmine.objectContaining({
+            column: columnDefinition.laborTotal.dataField,
+            summaryType: 'sum',
+          })
+        );
+      });
+
+      it('should customize text for priceTotal', () => {
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        fixture.detectChanges();
+  
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        mepGrid.gridOptions.currencySymbol = '€';
+        const result = mepGrid.gridOptions.summary.totalItems[0].customizeText({ value: 2 });
+  
+        expect(result).toEqual('€2.00');
+      });
+  
+      it('should customize text for laborTotal', () => {
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        fixture.detectChanges();
+  
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const result = mepGrid.gridOptions.summary.totalItems[1].customizeText({ value: 2 });
+  
+        expect(result).toEqual('2.000');
+      });
     });
   });
 
@@ -200,14 +351,18 @@ describe('SummaryGridComponent', () => {
       translateSpy.withArgs('newSummary.grid.noDataText1').and.returnValue('noDataText1');
       translateSpy.withArgs('newSummary.grid.noDataTextNavigateLink').and.returnValue('noDataTextNavigateLink');
       translateSpy.withArgs('newSummary.grid.noDataText2').and.returnValue('noDataText2');
+      translateSpy.and.callThrough();
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
       grid.append(noDataSpan);
-      const contentReadyEventArgs = {
+      const contentReadyEventArgs = <any> {
         component: {
           element() {
             return grid;
+          },
+          totalCount() {
+            return 10;
           },
         },
       };
@@ -232,15 +387,19 @@ describe('SummaryGridComponent', () => {
       translateSpy.withArgs('newSummary.grid.noDataText1').and.returnValue('noDataText1');
       translateSpy.withArgs('newSummary.grid.noDataTextNavigateLink').and.returnValue('noDataTextNavigateLink');
       translateSpy.withArgs('newSummary.grid.noDataText2').and.returnValue('noDataText2');
+      translateSpy.and.callThrough();
 
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
       grid.append(noDataSpan);
-      const contentReadyEventArgs = {
+      const contentReadyEventArgs = <any>{
         component: {
           element() {
             return grid;
+          },
+          totalCount() {
+            return 10;
           },
         },
       };
@@ -259,10 +418,13 @@ describe('SummaryGridComponent', () => {
 
     it('should not show the no data text when grid have items', () => {
       const grid = document.createElement('div');
-      const contentReadyEventArgs = {
+      const contentReadyEventArgs =<any> {
         component: {
           element() {
             return grid;
+          },
+          totalCount() {
+            return 10;
           },
         },
       };
@@ -275,6 +437,87 @@ describe('SummaryGridComponent', () => {
 
       expect(grid.innerHTML).toEqual('');
     });
+
+    it('should emit recordsCountChanged on OnContentReady()', fakeAsync(() => {
+      const grid = document.createElement('div');
+      const contentReadyEventArgs =<any> {
+        component: {
+          element() {
+            return grid;
+          },
+          totalCount() {
+            return 10;
+          },
+        },
+      };
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component.recordsCountChanged, 'emit');
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      expect(component.recordsCountChanged.emit).toHaveBeenCalled();
+    }));
+  });
+
+  describe('DownloadBom', () => {
+    it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          exportToExcel: jasmine.createSpy('exportToExcel'),
+          getSelectedRowsData() {
+            return [];
+          },
+        },
+      };
+
+      component.downloadBom();
+      expect(component.mepGrid.dxGrid.instance.exportToExcel).toHaveBeenCalledWith(false);
+    });
+
+    it('should call exportToExcel on the data grid with the selection only flag set to false if there are selected items.', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          exportToExcel: jasmine.createSpy('exportToExcel'),
+          getSelectedRowsData() {
+            return [1, 2];
+          },
+        },
+      };
+
+      component.downloadBom();
+      expect(component.mepGrid.dxGrid.instance.exportToExcel).toHaveBeenCalledWith(true);
+    });
+
+    it('should define filename when an onExporting.', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translocoService, 'translate');
+      translateSpy.withArgs('summary.grid.pricedItems').and.returnValue('new_file_name');
+      translateSpy.and.callThrough();
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const eventArg = {
+        fileName: undefined,
+      };
+      mepGrid.gridOptions.onExporting(eventArg);
+
+      expect(eventArg.fileName).toBeDefined();
+    });
   });
 
   describe('Window Resize', () => {
@@ -284,6 +527,8 @@ describe('SummaryGridComponent', () => {
       translateSpy.withArgs('newSummary.grid.noDataText1').and.returnValue('noDataText1');
       translateSpy.withArgs('newSummary.grid.noDataTextNavigateLink').and.returnValue('noDataTextNavigateLink');
       translateSpy.withArgs('newSummary.grid.noDataText2').and.returnValue('noDataText2');
+      translateSpy.and.callThrough();
+
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
@@ -298,6 +543,7 @@ describe('SummaryGridComponent', () => {
           element() {
             return grid;
           },
+          refresh() {},
         },
       };
 
@@ -309,14 +555,14 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('onEditorPreparing', () => {
-    it('should cancel discount multiplier edit when price is zero', () => {
+    it('should cancel discount multiplier edit when unit price is zero', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = {
+      const editingEvent = <any>{
         dataField: 'discountMultiplier',
-        row: { data: { price: 0 } },
+        row: { data: { unitPrice: 0 } },
         component: { cancelEditData() {} },
       };
       spyOn(editingEvent.component, 'cancelEditData');
@@ -326,14 +572,14 @@ describe('SummaryGridComponent', () => {
       expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
     });
 
-    it('should not cancel discount multiplier edit when price is greater than zero', () => {
+    it('should not cancel discount multiplier edit when unit price is greater than zero', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = {
+      const editingEvent = <any>{
         dataField: 'discountMultiplier',
-        row: { data: { price: 1 } },
+        row: { data: { unitPrice: 1 } },
         component: { cancelEditData() {} },
       };
       spyOn(editingEvent.component, 'cancelEditData');
@@ -341,6 +587,66 @@ describe('SummaryGridComponent', () => {
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
       expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('group picker', () => {
+    it('should register only those columns that are configured to be allowed for grouping with the group picker', () => {
+      const groupingService = TestBed.inject(GroupPickerService);
+      const addGroupsSpy = spyOn(groupingService, 'addGroups');
+
+      const configFactory = TestBed.inject(SummaryGridConfigFactory);
+      configFactory.getGridOptions = () => {
+        return {
+          ...createGridOptions({
+            columns: [
+              <any>{ dataField: 'columnA', caption: 'column-a', allowGrouping: true },
+              <any>{ dataField: 'columnB', allowGrouping: false },
+            ],
+          }),
+        };
+      };
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      expect(addGroupsSpy).toHaveBeenCalledWith([{ id: 'columnA', name: 'column-a' }]);
+    });
+
+    it('should apply the updated grouping when the selected groups are changed', () => {
+      const groupingService = TestBed.inject(GroupPickerService);
+      const selectedGroupSubject = new BehaviorSubject([]);
+      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      // Act
+      selectedGroupSubject.next(['columnA']);
+      fixture.detectChanges();
+
+      // Assert
+      expect(mepGrid.groupByColumns).toEqual(['columnA']);
+    });
+
+    it('should set group keys for rollup grid items', () => {
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      const groupingService = TestBed.inject(GroupPickerService);
+      const selectedGroupSubject = new BehaviorSubject([]);
+      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
+      spyOn(estimateLineItemSummaryService, 'setGroupKeys');
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      // Act
+      selectedGroupSubject.next(['columnA']);
+      fixture.detectChanges();
+
+      // Assert
+      expect(estimateLineItemSummaryService.setGroupKeys).toHaveBeenCalledWith(['columnA']);
     });
   });
 });

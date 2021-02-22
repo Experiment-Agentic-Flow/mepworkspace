@@ -19,6 +19,7 @@ export class SummaryGridSwissConfig {
     });
     this.stateService.currencySymbol$.subscribe(symbol => {
       this.options.currencySymbol = symbol;
+      this.columnDefinitions.currencySymbol = symbol;
     });
     this.stateService.userId$.pipe(
       take(1),
@@ -32,6 +33,7 @@ export class SummaryGridSwissConfig {
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.manufacturer,
+      this.columnDefinitions.supplier,
       this.columnDefinitions.quantity,
       this.columnDefinitions.unitPrice,
       this.columnDefinitions.discountMultiplier,

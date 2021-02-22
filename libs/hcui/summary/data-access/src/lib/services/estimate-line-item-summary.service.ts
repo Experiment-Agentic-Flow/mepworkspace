@@ -12,6 +12,8 @@ import { SummaryNotification } from '../models/summary-notification-model';
   providedIn: 'root',
 })
 export class EstimateLineItemSummaryService {
+  private rollUpKeys = ['itemId', 'sizeString'];
+  private groupKeys = [];
 
   constructor(
     private httpClient: HttpClient,
@@ -19,20 +21,19 @@ export class EstimateLineItemSummaryService {
     private logsFacade: LogsFacade
   ) {}
 
-  getDataSourceConfiguration(estimateId: string, accessToken: string): { store: CustomStore, dataSource: DataSource } {
+  getDataSourceConfiguration(estimateId: string, accessToken: string): { store: CustomStore; dataSource: DataSource } {
     let options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
-      loadUrl: `${this.summaryConfig.estimateLineItemURI}/records/summary/${estimateId}`,
-      updateUrl: `${this.summaryConfig.estimateLineItemURI}/records`,
-      errorHandler: (error) => this.onErrorHandler(error)
+      loadUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records/summary/${estimateId}`,
+      updateUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records`,
+      errorHandler: (error) => this.onErrorHandler(error),
     };
-    
+
     const store = createStore(options);
-    
+
     const dataSource = new DataSource({
       store: store,
-      filter: [['estimateId', '=', estimateId]],
       reshapeOnPush: true,
     });
 
@@ -41,7 +42,7 @@ export class EstimateLineItemSummaryService {
 
   getNotifications(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
-      this.summaryConfig.estimateLineItemURI + '/records/summary/notifications?estimateID=' + estimateId,
+      this.summaryConfig.estimateLineItemURI + '/estimatelineitem/records/summary/notifications?estimateID=' + estimateId,
       { headers: { 'No-Toast-On-Error': 'true' } }
     );
   }
@@ -50,7 +51,16 @@ export class EstimateLineItemSummaryService {
     options.headers = {
       Authorization: accessToken,
     };
+
+    if (method === 'load') {
+      options.url = `${options.url}?rollUpKeys=${JSON.stringify([...this.rollUpKeys, ...this.groupKeys])}`;
+    }
+
     return options;
+  }
+
+  setGroupKeys(groupKeys: string[]) {
+    this.groupKeys = groupKeys;
   }
 
   private onErrorHandler(error: Error) {

@@ -4,6 +4,12 @@ import { environment as prod } from './environment.prod';
 import { environment as prodEu } from './environment.prod-eu';
 
 describe('environment', () => {
+
+  it('should get annotationsURI', () => {
+    const expectedUri = 'https://dev-services.trimbleplatform.ninja/annotations';
+    expect(environment.annotationsURI).toEqual(expectedUri);
+  });
+
   it('should get ampURI', () => {
     const expectedUri = 'https://ecom-stg.trimblepaas.com/account';
     expect(environment.ampURI).toEqual(expectedUri);
@@ -70,7 +76,7 @@ describe('environment', () => {
   });
 
   it('should get estimateLineItemURI', () => {
-    const expectedUri = 'https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem';
+    const expectedUri = 'https://dev-services.trimbleplatform.ninja/estimatelineitem';
     expect(environment.estimateLineItemURI).toEqual(expectedUri);
   });
 

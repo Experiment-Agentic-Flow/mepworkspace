@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchAdapter, ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -7,8 +7,6 @@ import { StateService } from '../../application-services/state.service';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { ItemLibraryContentProvider } from './item-library-content-provider';
 import { scopeName } from '../../transloco.scope';
-import { ContentItem } from '../../models/content-item.model';
-import { MeasureType } from '../../models/measure-type.enum';
 
 describe('Item Library Provider Config', () => {
 
@@ -22,7 +20,7 @@ describe('Item Library Provider Config', () => {
     };
 
     const stateServiceStub = {
-      selectedEstimates$: of(<any>{ industry: DiscriminatorIndustry.Mechanical })
+      selectedEstimate$: of(<any>{ industry: DiscriminatorIndustry.Mechanical })
     };
 
     const licenseFacadeStub = {
@@ -67,69 +65,69 @@ describe('Item Library Provider Config', () => {
     describe('Content Search Configuration', () => {
       it('should configure the content provider name', () => {
         const subject = TestBed.inject(ItemLibraryContentProvider);
-  
+
         expect(subject.contentSearchConfig.providerName).toBeDefined();
       });
-  
+
       it('should configure the provider key to match that of the provider', () => {
         const subject = TestBed.inject(ItemLibraryContentProvider);
-    
+
         expect(subject.contentSearchConfig.providerKey).toEqual(subject.providerKey);
       });
-  
+
       it('should configure the content search provider', () => {
         const mockSearchProvider = TestBed.inject(ItemLibrarySearchAdapter);
         const subject = TestBed.inject(ItemLibraryContentProvider);
-  
+
         expect(subject.contentSearchConfig.searchAdapter).toBe(mockSearchProvider);
       });
-  
+
 
       describe('getGridColumns()', () => {
         let mockStateService;
         let mockLicenseFacade;
-    
+
         beforeEach(() => {
           mockStateService = TestBed.inject(StateService);
           mockLicenseFacade = TestBed.inject(LicenseFacade);
         });
-    
+
         it('should not return \'material\', \'itemType\' and \'size\' columns if licence is Swiss', () => {
           mockLicenseFacade.featureFlagData$ = of({
             TruEst_UKLicense: false,
             TruEst_SwissLicense: true
           });
-    
+
           const subject = TestBed.inject(ItemLibraryContentProvider);
           const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
-    
+
           const columns = columnDefs.filter(col => ['material', 'itemType', 'size'].includes(col.dataField));
           expect(columns.length).toEqual(0);
         });
-    
+
         it('should not return \'material\' and \'itemType\' if licence is UK', () => {
           mockLicenseFacade.featureFlagData$ = of({
             TruEst_UKLicense: true,
             TruEst_SwissLicense: false
           });
-    
+
           const subject = TestBed.inject(ItemLibraryContentProvider);
           const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
-    
+
           const columns = columnDefs.filter(col => ['material', 'itemType'].includes(col.dataField));
           expect(columns.length).toEqual(0);
         });
-    
+
         it('should not return \'material\' column if the estimate industry is Electrical', () => {
-          mockStateService.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
-    
+          mockStateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+
           const subject = TestBed.inject(ItemLibraryContentProvider);
           const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
-    
+
           const columns = columnDefs.filter(col => ['material'].includes(col.dataField));
           expect(columns.length).toEqual(0);
         });
-    
+
         it('should return all the columns', () => {
           const subject = TestBed.inject(ItemLibraryContentProvider);
           const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
@@ -160,7 +158,7 @@ describe('Item Library Provider Config', () => {
 
         let item: ContentItem;
         subject.getContentDetails('item-id').subscribe(content => item = content);
-        
+
         expect(item).toEqual({
           catalog: Catalog.ItemLibrary,
           catalogNumber: 'catalog-number',
@@ -170,7 +168,7 @@ describe('Item Library Provider Config', () => {
           laborHours: 10,
           manufacturerName: 'manufacturer',
           materialName: 'material',
-          measureType: MeasureType.Count,
+          measureType: ItemMeasureType.Count,
           priceLaborUnit: 100,
           priceLaborUnitMeasure: '',
           size: 'size',

@@ -1,35 +1,50 @@
 import {Drawing, Scale} from '@hcworkspace/hcui/drawings/data-access';
 import { Observable } from "rxjs";
-import { AuditTrailRecord, CanvasCommand, TakeoffViewModel } from "@hcworkspace/data-models/estimate-models";
-import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
+import { AuditTrailRecord, CanvasCommand, ContentProvider, TakeoffViewModel, CanvasObject, RunIncludes, } from "@hcworkspace/data-models/estimate-models";
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 export abstract class StateService {
   abstract accessToken$: Observable<string>;
   abstract activeDrawingScale$: Observable<Scale>;
-  abstract auditTrail$ : Observable<AuditTrailRecord[]>;
-  abstract allTakeoffs$: Observable<TakeoffViewModel[]>;
-  abstract runActive$: Observable<boolean>;
+  abstract activeCommand$: Observable<CanvasCommand>;
+  abstract allDrawings$: Observable<Drawing[]>;
   abstract allScales$: Observable<Scale[]>
   abstract allTakeoff$: any;
-  abstract selectedDrawing$: any;
-  abstract allDrawings$: Observable<Drawing[]>;
+  abstract allTakeoffs$: Observable<TakeoffViewModel[]>;
+  abstract auditTrail$ : Observable<AuditTrailRecord[]>;
+  abstract canvasCommands$:  Observable<CanvasCommand[]>;
   abstract canvasMetrics$: any;
+  abstract contentProviders$: Observable<ContentProvider[]>
+  abstract contentViewType$: Observable<ContentViewType>;
+  abstract convertingDrawings$: Observable<Drawing[]>;
+  abstract currentLineItemQuantity$: Observable<number>;
+  abstract currencySymbol$: Observable<string>;
+  abstract runActive$: Observable<boolean>;
+  abstract runValid$: Observable<boolean>;
+  abstract selectedDrawing$: any;
+  abstract selectedEstimateId$: Observable<string>;
   abstract userId$: Observable<string>;
+
+  abstract addCanvasCommand(command: CanvasCommand);
+  abstract cancelCurrentTakeoff();
+  abstract canDeleteDrawing(id: string): Observable<boolean>;
+  abstract clearCanvasCommand(id: string);
   abstract clearSession();
   abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
-  abstract setScale(scale, activeDrawing): void;
-  abstract selectDrawingScale(scaleId: string);
-  abstract addCanvasCommand(command: CanvasCommand);
-  abstract canDeleteDrawing(id: string): Observable<boolean>;
-  abstract selectedEstimateId$: Observable<string>;
-  abstract selectDrawing(drawing: any): any;
-  abstract saveCalibratedDrawingScale(calibratedScale: Scale);
+  abstract createAnnotationGroup(payload: any);
+  abstract deleteTakeoff(drawingId: string, deleteId: any);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
+  abstract endNewRun(autoRun: boolean, includes?: RunIncludes);
   abstract loadAll(selectedDrawingId: any): any;
+  abstract loadAllScales();
+  abstract saveCalibratedDrawingScale(calibratedScale: Scale);
+  abstract saveTakeoff(takeoffModel: TakeoffViewModel, counts: any);
+  abstract resetCurrentTakeoff();
+  abstract selectDrawing(drawing: any): any;
+  abstract selectDrawingScale(scaleId: string);
+  abstract setScale(scale, activeDrawing): void;
   abstract unloadTakeoff();
-  abstract contentProviders$: Observable<ContentProvider[]>
-  abstract convertingDrawings$: Observable<Drawing[]>;
-  abstract contentViewType$: Observable<ContentViewType>;
-  abstract currencySymbol$: Observable<string>;
+  abstract updateCurrentAnnotationGroup(shapes: CanvasObject[]);
+  abstract updateNewRunQuantity(quantity: number, isUkLicense: boolean);
+  abstract updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean);
 }

@@ -93,11 +93,29 @@ describe('TakeoffAddItemComponent', () => {
     const estimateLineItemSubmittedSpy = spyOn(component.estimateLineItemSubmitted, 'emit');
 
     component.estimateLineItem = estimateLineItem;
+    component.priceLaborQuantity = {
+      price: {
+        price: 2,
+      },
+      labor: {
+        labor: 2,
+      },
+      quantity: 1,
+      priceLaborUnit: 2,
+      priceLaborUnitDisplayValue: '2',
+    };
     fixture.detectChanges();
 
-    component.onQuantitySubmitted(1);
+    const quantity = 1;
+    component.onQuantitySubmitted(quantity);
 
-    expect(component.estimateLineItem.quantity).toEqual(1);
+    expect(component.estimateLineItem.labor).toEqual(component.priceLaborQuantity.labor.labor);
+    expect(component.estimateLineItem.unitPrice).toEqual(component.priceLaborQuantity.price.price);
+    expect(component.estimateLineItem.quantity).toEqual(quantity);
+    expect(component.estimateLineItem.priceLaborUnit).toEqual(component.priceLaborQuantity.priceLaborUnit);
+    expect(component.estimateLineItem.priceLaborUnitDisplayValue).toEqual(
+      component.priceLaborQuantity.priceLaborUnitDisplayValue
+    );
     expect(estimateLineItemSubmittedSpy).toHaveBeenCalled();
   });
 
@@ -152,6 +170,18 @@ describe('TakeoffAddItemComponent', () => {
     fixture.detectChanges();
 
     expect(component.contentViewType.UK).toEqual(ContentViewType.UK);
+  });
+
+  it('should emit estimateLineItemQuantityCleared event when quantity is cleared', () =>{
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    spyOn(component.estimateLineItemQuantityCleared, 'emit');
+    component.onQuantityCleared();
+    fixture.detectChanges();
+    expect(component.estimateLineItemQuantityCleared.emit).toHaveBeenCalled();
+
   });
 
   it('should set alive to false when component is destroyed', () => {

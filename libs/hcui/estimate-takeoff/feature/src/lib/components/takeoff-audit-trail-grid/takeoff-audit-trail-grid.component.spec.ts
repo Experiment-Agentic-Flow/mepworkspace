@@ -1,11 +1,10 @@
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
-import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService,  TranslocoTestingModule,  TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
@@ -13,7 +12,12 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { take } from 'rxjs/operators';
 
 describe('TakeoffAuditTrailGridComponent', () => {
-  const stateServiceStub = { contentViewType$: of(ContentViewType.NAMechanical) };
+  const stateServiceStub = {
+    contentViewType$: of(ContentViewType.NAMechanical),
+    get featureWBS$() {
+      return  of(true);
+    }
+  };
 
   const gridConfig = <any>{
     options: <any>{
@@ -22,6 +26,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       scrolling: {
         showScrollbar: undefined,
+      },
+      paging: {
+        pageSize: undefined
       },
       onContentReady: undefined,
       onEditorPreparing: undefined,
@@ -92,6 +99,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
     expect(mepGrid).toBeTruthy();
     expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+    expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+    expect(mepGrid.gridOptions.scrolling.mode).toEqual('virtual');
+    expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
     expect(mepGrid.gridOptions.onContentReady).toBeDefined();
     expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
     expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
@@ -110,7 +120,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
       grid.append(noDataSpan);
-      const contentReadyEventArgs = {
+      const contentReadyEventArgs = <any>{
         component: {
           element() {
             return grid;
@@ -131,7 +141,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should not show the no data text when grid have items', () => {
       const grid = document.createElement('div');
-      const contentReadyEventArgs = {
+      const contentReadyEventArgs = <any>{
         component: {
           element() {
             return grid;
@@ -320,7 +330,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     fixture.detectChanges();
-    expect(await component.gridOptions.dataSource.store().totalCount()).toEqual(3);
+    expect(await (component.gridOptions.dataSource as DataSource).store().totalCount()).toEqual(3);
   });
 
   describe('onEditorPreparing', () => {
@@ -329,7 +339,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = {
+      const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 0 } },
         component: { cancelEditData() {} },
@@ -346,7 +356,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const editingEvent = {
+      const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { price: 1 } },
         component: { cancelEditData() {} },
@@ -357,5 +367,20 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
     });
+  });
+
+  it('should hide `wbsTags` column when featureWBS$ is false', () => {
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    const dataGridStub = { dxGrid: {instance: { columnOption: jasmine.createSpy('columnOption') } } };
+    Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => { } });
+
+    fixture.detectChanges();
+
+    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('wbsTags', 'visible', false);
   });
 });

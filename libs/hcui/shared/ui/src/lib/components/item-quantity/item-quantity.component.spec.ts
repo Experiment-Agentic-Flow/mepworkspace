@@ -77,6 +77,16 @@ describe('ItemQuantityComponent', () => {
     expect(quantityEditedSpy).toHaveBeenCalledWith(0);
   });
 
+  it('should emit a quantity cleared event when the input field is cleared', () => {
+    component.quantity.setValue('15');
+    const quantityClearedSpy = spyOn(component.quantityCleared, 'emit');
+
+    component.clearQuantityInput();
+
+    expect(quantityClearedSpy).toHaveBeenCalled();
+  });
+
+
   it('should emit a form canceled event', () => {
     const cancelFormSpy = spyOn(component.cancelFormEvent, 'emit');
 
@@ -138,5 +148,14 @@ describe('ItemQuantityComponent', () => {
     component.quantityForm = formBuilder.group({});
 
     expect(component.quantity).toEqual(undefined);
+  });
+
+  it('should call clearQuantityInput method if the quantity value is null', () => {
+    const clearQuantityInputSpy = spyOn(component, 'clearQuantityInput');
+    component.quantity.setValue(null);
+
+    component.formatQuantity();
+
+    expect(clearQuantityInputSpy).toHaveBeenCalledTimes(1);
   });
 });

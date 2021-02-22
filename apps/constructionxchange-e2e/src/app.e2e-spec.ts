@@ -10,7 +10,7 @@ describe('workspace-project App', () => {
 
   it('should display welcome message', () => {
     page.navigateTo();
-    expect(page.getTitleText()).toEqual('Welcome to constructionxchange!');
+    expect(page.getTitleText()).toEqual('Construction Xchange');
   });
 
   afterEach(async () => {

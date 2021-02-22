@@ -1,12 +1,6 @@
-export interface DxScrollOptions {
-  columnRenderingMode: 'standard' | 'virtual';
-  mode: 'standard' | 'virtual' | 'infinite';
-  rowRenderingMode: 'standard' | 'virtual';
-  showScrollbar: 'onScroll' | 'always' | 'never' | 'onHover';
-  useNative: 'auto' | 'true' | 'false';
-}
+import { dxDataGridScrolling } from 'devextreme/ui/data_grid';
 
-export const defaultScrollOptions: DxScrollOptions = {
+export const defaultScrollOptions: dxDataGridScrolling = {
   columnRenderingMode: 'standard',
   mode: 'standard',
   rowRenderingMode: 'standard',
@@ -18,6 +12,6 @@ export const defaultScrollOptions: DxScrollOptions = {
  * Create default scrolling options for the MEP Grid.
  * @praram options: Grid scroll Options. Overlapping options will override their defaults.
  **/
-export const createScrollOptions = (options?: Partial<DxScrollOptions>): DxScrollOptions => {
+export const createScrollOptions = (options?: Partial<dxDataGridScrolling>): dxDataGridScrolling => {
   return { ...defaultScrollOptions, ...options };
 };

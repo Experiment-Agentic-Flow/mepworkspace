@@ -1,5 +1,16 @@
 var MEPCanvas = (function(self) {
-  //Object event functions, handlers for object moving, modified and added events
+  /** Special handlers for canvas object events
+   * Fabric fires these events internally and we tap into them to provide specific MEP features
+   * Extends the following events
+   *    object:moving
+   *    object:modified
+   *    key:down
+   *    object:added
+   *    selection:updated
+   *    selection:cleared
+   *    selection:created
+   */
+  
 
   self.bindObjectEvents = function() {
     self.canvas.on(self.EVENTS.newObjectAdded, onNewObjectAdded);

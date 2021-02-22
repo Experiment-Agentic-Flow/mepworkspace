@@ -27,7 +27,7 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.resetSelectedEstimateLineItem());
   }
 
-  fetchLuckinsItemPrice(item: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.fetchLuckinsItemPrice({ item }));
+  createEstimateLineItem(item: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.createEstimateLineItem({ item }));
   }
 }

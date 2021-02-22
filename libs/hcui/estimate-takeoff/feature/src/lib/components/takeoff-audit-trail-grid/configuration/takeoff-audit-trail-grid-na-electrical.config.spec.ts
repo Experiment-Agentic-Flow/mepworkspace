@@ -40,6 +40,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     const dataFields = [
       'catalogNumber',
       'itemDescription',
+      'wbsTags',
       'sizeString',
       'quantity',
       'unitPrice',
