@@ -22,10 +22,10 @@ export const loadPagedSearchResultsSuccess = createAction(
 export const loadPagedSearchResultsFailed = createAction('[Content Search] SEARCH_RESULTS_PAGE_LOAD_FAILED');
 
 export const addSearchProvider = createAction(
-  '[Content Search] CONTENT_PROVIDER_ADD',
+  '[Content Search] SEARCH_PROVIDER_ADD',
   (payload: { id: string; name: string, key: string }) => ({ payload })
 );
-export const selectSearchProvider = createAction('[Content Search] CONTENT_PROVIDER_SELECT', (payload: string) => ({
+export const selectSearchProvider = createAction('[Content Search] SEARCH_PROVIDER_SELECT', (payload: string) => ({
   payload
 }));
 export const cancelSearch = createAction('[Content Search] CANCEL_SEARCH');
@@ -74,7 +74,7 @@ export const loadFilterSearch = createAction('[Content Search] LOAD_FILTERED_SEA
   payload
 }));
 
-export const removeSearchProviders = createAction('[Content Search] REMOVE_CONTENT_PROVIDERS');
+export const removeSearchProviders = createAction('[Content Search] REMOVE_SEARCH_PROVIDERS');
 
 const contentSearchActions = union({
   updateSearchTerm,

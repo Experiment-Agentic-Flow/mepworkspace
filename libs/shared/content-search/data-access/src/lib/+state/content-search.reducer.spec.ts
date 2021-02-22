@@ -16,7 +16,7 @@ describe('Content Search Reducer', () => {
   });
 
   describe('addSearchProvider', () => {
-    it('should update the content providers list to be a new list that contains both the existing content providers and the one being added', () => {
+    it('should update the providers list to be a new list that contains both the existing providers and the one being added', () => {
       const initialState: ContentSearchState = <any>{ searchProviders: [{ id: '1', name: 'provider 1', key: 'provider-1-key' }] };
       const payload = { id: '2', name: 'provider 2', key: 'provider-2-key' };
       const action = ContentSearchActions.addSearchProvider(payload);
@@ -30,7 +30,7 @@ describe('Content Search Reducer', () => {
   });
 
   describe('removeSearchProviders', () => {
-    it('removes all content providers', () => {
+    it('removes all providers', () => {
       const initialState: ContentSearchState = <any>{ searchProviders: [{ id: '1', name: 'Item Library' }, { id: '2', name: 'Topaz' }] };
       const action = ContentSearchActions.removeSearchProviders();
 

@@ -178,7 +178,7 @@ describe('SearchBarComponent', () => {
       expect(contentSourcesDropdown).toBeUndefined();
     });
 
-    it('should show the content search dropdown if the multiple content providers exist', () => {
+    it('should show the content search dropdown if the multiple providers exist', () => {
       fixture = TestBed.createComponent(SearchBarComponent);
       component = fixture.componentInstance;
 
@@ -189,7 +189,7 @@ describe('SearchBarComponent', () => {
       expect(contentSourcesDropdown).not.toBeNull();
     });
 
-    it('should dispatch the contentSourceChanged when the content provider is changed in the dropdown', () => {
+    it('should dispatch the contentSourceChanged when the provider is changed in the dropdown', () => {
       fixture = TestBed.createComponent(SearchBarComponent);
       component = fixture.componentInstance;
 

@@ -24,7 +24,7 @@ describe('SearchProviderFacade', () => {
   });
 
   describe('addSearchProvider', () => {
-    it('should dispatch an action to add the registering content provider', () => {
+    it('should dispatch an action to add the registering provider', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = <SearchProviderFacade>TestBed.inject(SearchProviderFacade);
@@ -36,7 +36,7 @@ describe('SearchProviderFacade', () => {
   });
 
   describe('selectSearchProvider', () => {
-    it('should dispatch an action to select the specified content provider', () => {
+    it('should dispatch an action to select the specified provider', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = <SearchProviderFacade>TestBed.inject(SearchProviderFacade);
@@ -48,7 +48,7 @@ describe('SearchProviderFacade', () => {
   });
 
   describe('searchProviders$', () => {
-    it('should emit a list of the content providers that have been added that includes the search adapter', () => {
+    it('should emit a list of the providers that have been added that includes the search adapter', () => {
       let providerId = '';
       const mockStore = TestBed.inject(Store);
       mockStore.select = jasmine.createSpy('select').and.callFake(selector => {
@@ -118,7 +118,7 @@ describe('SearchProviderFacade', () => {
 
 
   describe('removeSearchProviders', () => {
-    it('should dispatch an action to remove all content providers', () => {
+    it('should dispatch an action to remove all providers', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
 
