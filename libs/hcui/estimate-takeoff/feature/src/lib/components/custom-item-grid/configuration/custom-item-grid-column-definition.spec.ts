@@ -1,13 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
 
 describe('CustomItemGridColumnDefinition', () => {
   beforeEach(() => {
-    const translocoService = {};
-
     TestBed.configureTestingModule({
-      providers: [CustomItemGridColumnDefinition, { provide: TranslocoService, useFactory: () => translocoService }],
+      imports: [TranslocoTestingModule],
+      providers: [CustomItemGridColumnDefinition],
     });
   });
 
