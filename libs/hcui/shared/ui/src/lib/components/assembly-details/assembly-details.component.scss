@@ -1,9 +1,8 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 :host #assembleDetailsSection ::ng-deep {
-  .assembly-details-container {
+  height: 100%;
 
-  }
   .assembly-section {
     display: flex;
     flex-direction: row;
@@ -21,5 +20,10 @@
       align-items: center;
       color: $col_gray_8;
     }
+  }
+  .assembly-details-container {
+    height: 100%;
+    width: 96%;
+    margin: 0 auto;
   }
 }

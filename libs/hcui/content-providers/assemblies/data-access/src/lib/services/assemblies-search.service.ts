@@ -27,9 +27,11 @@ export class AssembliesSearchService {
 
     //get through each component of the selectedAssembly in order to fetch each component details
     selectedAssembly.components.forEach((component) => {
-      const item = <ContentItem>{
+      const item = <any>{
+        id: 0,
         quantity: component.quantity,
         itemDescription: mockComponentDetails.find((item) => item.id === component.componentId)?.itemDescription,
+        total: 0
       };
       assemblyDetails.items.push(item);
     });
