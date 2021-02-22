@@ -77,7 +77,7 @@ describe('SearchComponent', () => {
     get isEUContent$() {
       return of(true);
     },
-    selectedEstimates$: of({ industry: '' })
+    selectedEstimate$: of({ industry: '' })
   };
 
   beforeEach(async(() => {
@@ -189,7 +189,7 @@ describe('SearchComponent', () => {
             searchTerm: 'test',
             unitsOriginID: inputUnitsOriginID
           };
-          stateService.selectedEstimates$ = of({ industry: 'estimates industry' });
+          stateService.selectedEstimate$ = of({ industry: 'estimates industry' });
           component.onSearch();
 
           expect(loadAllSpy).toHaveBeenCalledWith({

@@ -124,6 +124,7 @@
       "itemType": "Item Type",
       "manufacturer": "Manufacturer",
       "vendor": "Supplier",
+      "supplier": "Supplier",
       "quote": "Quote",
       "material": "Material"
     },
@@ -136,6 +137,7 @@
       "size": "Size",
       "manufacturer": "Manufacturer",
       "vendor": "Supplier",
+      "supplier": "Supplier",
       "quantity": "Quantity",
       "price": "Price",
       "discount": "Discount",
@@ -184,6 +186,7 @@
       "estimatorEmailRequired": "Estimator email is required",
       "estimatorEmailInvalid": "Estimator email must be a valid email address",
       "vendor": "Supplier",
+      "supplier": "Supplier",
       "company": "Company",
       "email": "Email",
       "send": "Send",
@@ -232,7 +235,7 @@
       "system": "System",
       "itemType": "Item Type",
       "manufacturer": "Manufacturer",
-      "vendor": "Supplier",
+      "supplier": "Supplier",
       "material": "Material"
     },
     "notifications": {
@@ -1358,6 +1361,7 @@
       "size": "Size",
       "manufacturer": "Manufacturer",
       "vendor": "Supplier",
+      "supplier": "Supplier",
       "quantity": "Quantity",
       "price": "Price",
       "discountMultiplier": "Discount Multiplier",

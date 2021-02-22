@@ -69,9 +69,9 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'vendor',
+        propertyName: 'supplier',
         expected: {
-          dataField: 'vendor',
+          dataField: 'supplier',
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
