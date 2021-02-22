@@ -14,7 +14,7 @@ import {
   LoadFinalPricingError,
   EditEstimate
 } from '@hcworkspace/hcui/estimates/data-access';
-import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutActionTypes, CloseoutService, LoadTotalLaborV1, LoadTotalLaborV2 } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
   TakeoffActionTypes,
@@ -224,6 +224,19 @@ export class OrchestrationEffects {
       return url.startsWith('/estimate-takeoff');
     }),
     map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: true }))
+  );
+
+  @Effect()
+  loadTotalLabor$ = this.actions$.pipe(
+    ofType(CloseoutActionTypes.LoadTotalLabor),
+    withLatestFrom(this.estimatesFacade.selectedEstimate$),
+    map(([action, selectedEstimate]) => {
+      if (selectedEstimate.version === 2) {
+        return new LoadTotalLaborV2(selectedEstimate.id);
+      }
+
+      return new LoadTotalLaborV1(selectedEstimate.id);
+    })
   );
 
   @Effect()
