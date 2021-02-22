@@ -44,13 +44,9 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       description: this.purchaseOrderForm.get('description').value.trim(),
       supplier: this._selectedPurchaseOrder.supplier,
       dateRequired: this._selectedPurchaseOrder.dateRequired,
-      creationDate: this._selectedPurchaseOrder.creationDate,
+      creationDate: this._selectedPurchaseOrder.id ? this._selectedPurchaseOrder.creationDate : new Date(),
       internalNotes: this.purchaseOrderForm.get('internalNotes').value.trim(),
     };
-
-    if (purchaseOrder.creationDate == null) {
-      purchaseOrder.creationDate = new Date();
-    }
 
     this.savePurchaseOrder.emit(purchaseOrder);
     this.closePanel();
