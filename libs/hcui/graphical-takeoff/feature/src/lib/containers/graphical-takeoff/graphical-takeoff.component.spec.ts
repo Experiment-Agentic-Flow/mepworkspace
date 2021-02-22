@@ -385,6 +385,14 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component).toBeTruthy();
     });
 
+    it('should set measureType when onMeasureTypeChanged is called', () => {
+      component.measureType = null;
+
+      component.onMeasureTypeChanged('test');
+  
+      expect(component.measureType).toBe('test');
+    });
+
     it('should call streamActiveScale on ngoninit', () => {
       const streamActiveScaleSpy = spyOn(component, 'streamActiveScale');
       component.ngOnInit();

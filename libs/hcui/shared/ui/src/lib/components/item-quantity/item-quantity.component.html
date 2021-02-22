@@ -7,12 +7,12 @@
 >
   <div class="row quantity-form-inputs">
     <div class="col-12 col-md-5">
-      <mep-item-type 
-        [selectedItemType]="null"
+      <mep-measure-type 
+        [selectedMeasureType]="measureType"
         [title]="t('takeoff.itemIs')"
         [isDisabled]="isQuantityReadonly"
-        (itemTypeChanged)="onItemTypeChanged($event)">
-      </mep-item-type>
+        (measureTypeChanged)="onMeasureTypeChanged($event)">
+      </mep-measure-type>
     </div>
 
     <div class="form-group col-12 col-md-7">

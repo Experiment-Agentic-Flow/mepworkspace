@@ -28,7 +28,7 @@ import { A11yModule } from '@angular/cdk/a11y';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
-import { ItemTypeComponent } from './components/item-type/item-type.component';
+import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
 
 @NgModule({
   imports: [
@@ -66,7 +66,7 @@ import { ItemTypeComponent } from './components/item-type/item-type.component';
     SliderPanelComponent,
     ColorSelectorComponent,
     TakeoffAddCustomItemComponent,
-    ItemTypeComponent
+    MeasureTypeComponent
   ],
 
   exports: [
