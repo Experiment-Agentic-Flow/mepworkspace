@@ -22,8 +22,7 @@ describe('createGridOptions', () => {
     expect(options.columnAutoWidth).toEqual(true);
     expect(options.columns).toEqual(<any>[{}]);
     expect(options.editing).toEqual(defaultEditingOptions), expect(options.height).toEqual('100%');
-    expect(options.filterRow).toBeDefined();
-    expect(options.filterRow.visible).toBeFalsy();
+    expect(options.filterRow).toBeUndefined();
     expect(options.hoverStateEnabled).toEqual(true);
     expect(options.keyExpr).toEqual('id');
     expect(options.noDataText).toEqual(undefined);
