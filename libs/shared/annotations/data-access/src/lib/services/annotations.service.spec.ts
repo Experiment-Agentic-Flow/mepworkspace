@@ -2,9 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('AnnotationsService', () => {
   const config: AnnotationsConfig = <any>{};  
+  const logsFacadeStub = {};
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -12,6 +14,7 @@ describe('AnnotationsService', () => {
       providers: [
         AnnotationsService,
         { provide: AnnotationsConfig, useFactory: () => config },
+        { provide: LogsFacade, useFactory: () => logsFacadeStub }
       ],
     })
   );

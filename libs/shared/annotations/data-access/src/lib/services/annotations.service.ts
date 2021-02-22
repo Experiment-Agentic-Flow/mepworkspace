@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
-import { AnnotationsConfig } from '../..';
+import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationGroup } from '../models/annotation-group.model';
 import { Annotation } from '../models/annotation.model';
 
