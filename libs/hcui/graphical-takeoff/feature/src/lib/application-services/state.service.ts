@@ -40,6 +40,7 @@ export abstract class StateService {
   abstract deleteTakeoff(drawingId: string, deleteId: any);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
   abstract endNewRun(autoRun: boolean, includes?: RunIncludes);
+  abstract getDefaultUserSettings(userId: string);
   abstract loadAll(selectedDrawingId: any): any;
   abstract loadAllScales();
   abstract resetCurrentTakeoff();
