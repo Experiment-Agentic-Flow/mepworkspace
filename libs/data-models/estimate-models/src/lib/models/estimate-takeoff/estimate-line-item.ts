@@ -1,3 +1,4 @@
+import { ItemMeasureType } from '../content/item-measure-type.enum';
 import { WbsMetadata } from '../wbs/wbs-metadata';
 import { Catalog } from '../catalog';
 
@@ -14,6 +15,7 @@ export interface EstimateLineItem {
   laborTotal: number;
   manufacturer: string;
   material: string;
+  measureType?: ItemMeasureType;
   netPrice: number;
   priceLaborUnit: number;
   priceLaborUnitDisplayValue: string;
