@@ -642,9 +642,9 @@
     }
   },
   "takeoff": {
-    "countBased": "Count Based",
-    "lengthBased": "Length Based",
-    "itemIs": "Item Is",
+    "countBased": "Anzahl",
+    "lengthBased": "Länge",
+    "itemIs": "Artikel ist",
     "addTakeoffButton": "Hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
