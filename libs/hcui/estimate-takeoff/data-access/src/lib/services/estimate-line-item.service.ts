@@ -299,7 +299,15 @@ export class EstimateLineItemService {
   private onBeforeSend(method: any, options: any, accessToken: string): any {
     options.headers = {
       Authorization: accessToken,
-    };
+    }
+    if(options.data){
+      if(options.data.filter){
+        if(options.data.filter.search('Custom') !== -1 ){
+          options.url = `${options.url}?showDistinct=true`;
+        }
+      }
+    }
+
     return options;
   }
 
