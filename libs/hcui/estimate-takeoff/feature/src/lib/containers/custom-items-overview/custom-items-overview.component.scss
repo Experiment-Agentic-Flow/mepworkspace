@@ -1,10 +1,3 @@
 .custom-item-grid-container {
-  width: calc(100% - 385px);
-}
-
-:host ::ng-deep #takeoffItemSlider {
-  .side-panel-right.open {
-    margin-top: 95px;
-    width: 385px !important;
-  }
+    width: calc(100% - 382px);
 }
