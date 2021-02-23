@@ -13,9 +13,7 @@ export class QuotesHelper {
         await quotesSliderPage.clickConfirmSendForQuoteButton();
     }
 
-    async setImapDetails(username: string, password: string) {
-        const notifier = require('mail-notifier');
-
+    async setUpImap(username: string, password:string): Promise<{}> {
         const imap = {
             user: username,
             password: password,
@@ -25,20 +23,15 @@ export class QuotesHelper {
             tlsOptions: { rejectUnauthorized: false },
             search: ["UNSEEN"]
         };
-
-        let notifierClient = notifier(imap);
-
-        return notifierClient; 
+        return imap;
     }
 
-    async getEmailInfo(username: string, password: string): Promise<any[]> {
-        let notifierClient = await this.setImapDetails(username, password)
-
+    async getEmailInfo(notifierClient): Promise<any[]> {
         const emailInfo = [];
         await new Promise((resolve) => {
             notifierClient
                 .on('mail', mail => {
-                    emailInfo.push(mail.from[0].address, mail.subject, JSON.stringify(mail.html));
+                    emailInfo.push(mail.from[0].address, mail.subject,JSON.stringify(mail.html.replace(/(<([^>]+)>)/gi, "")));
                     resolve(emailInfo);
                 })
                 .start();
