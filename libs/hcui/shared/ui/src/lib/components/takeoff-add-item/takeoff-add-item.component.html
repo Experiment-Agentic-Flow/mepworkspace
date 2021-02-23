@@ -43,6 +43,7 @@
           [value]="estimateLineItem.quantity"
           [submitButtonText]="t('commit')"
           [cancelButtonText]="t('cancel')"
+          [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
           (cancelFormEvent)="onCancelForm()"
           (quantityEdited)="onQuantityEdited($event)"
           (quantitySubmitted)="onQuantitySubmitted($event)"
