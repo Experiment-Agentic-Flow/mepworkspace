@@ -132,7 +132,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }){ 
-    if(event && event.selectedRowKeys?.length > 0){
+    if(event?.selectedRowKeys?.length){
       this.selectedRowEvent.emit(event.selectedRowsData);
     }
   }

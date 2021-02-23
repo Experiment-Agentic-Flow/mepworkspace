@@ -37,7 +37,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       if(deselectRow){
         this.mepGrid.dxGrid.instance.deselectAll();
       }
-    })
+    });
   }
 
   onCustomItemSelected(eventObject: EstimateLineItem[]) {
