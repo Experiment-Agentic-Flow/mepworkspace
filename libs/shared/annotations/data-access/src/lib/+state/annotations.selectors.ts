@@ -8,6 +8,9 @@ const getAnnotationsTemplate = createSelector(
   (state: AnnotationsState) => state.annotationsTemplate
 );
 
+export const getCurrentLineItemQuantity = createSelector(getAnnotationsState,(state) => state.currentAnnotation?.annotations?.length);
+
 export const annotationsQuery = {
-  getAnnotationsTemplate
+  getAnnotationsTemplate,
+  getCurrentLineItemQuantity
 };
