@@ -7,6 +7,7 @@ import { MockComponent } from 'ng-mocks';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 describe('CustomItemGridComponent', () => {
   beforeEach(() => {
@@ -32,6 +33,7 @@ describe('CustomItemGridComponent', () => {
     const component = fixture.componentInstance;
     component.gridOptions = <any>{};
     component.dataSource = <any>{};
+    component.deselectRow = of(false);
 
     fixture.detectChanges();
 
@@ -56,6 +58,7 @@ describe('CustomItemGridComponent', () => {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = <any>{};
+    component.deselectRow = of(false);
     fixture.detectChanges();
 
     expect(customItemGridConfigFactorySpy).toHaveBeenCalledWith(ContentViewType.UK);
@@ -72,5 +75,55 @@ describe('CustomItemGridComponent', () => {
     };
 
     expect(component.gridOptions).toEqual(expectedGridOptions);
+  });
+
+  it('should deselect the row when deselectRow is true', () => {
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.gridOptions = <any>{};
+    component.dataSource = <any>{};
+    component.deselectRow = of(true);
+    component.mepGrid = <any>{ dxGrid: <any> { instance: <any> { deselectAll() {} } }};
+
+    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+
+    fixture.detectChanges();
+
+    expect(deselectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should emit when onCustomItemSelected is called', () => {
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.gridOptions = <any>{};
+    component.dataSource = <any>{};
+    component.deselectRow = of(false);
+
+    spyOn(component.customItemSelectedEvent, 'emit');
+
+    const estimateLineItem = <EstimateLineItem>{
+      id: "testId",
+      quantity: 6
+    }
+    component.onCustomItemSelected([estimateLineItem]);
+
+    fixture.detectChanges();
+    expect(component.customItemSelectedEvent.emit).toHaveBeenCalledWith(estimateLineItem);
+  });
+
+ 
+  it('should not emit when eventObject is not defined', () => {
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.gridOptions = <any>{};
+    component.dataSource = <any>{};
+    component.deselectRow = of(false);
+
+    spyOn(component.customItemSelectedEvent, 'emit');
+
+    component.onCustomItemSelected(undefined);
+    fixture.detectChanges();
+
+    expect(component.customItemSelectedEvent.emit).not.toHaveBeenCalled();
   });
 });
