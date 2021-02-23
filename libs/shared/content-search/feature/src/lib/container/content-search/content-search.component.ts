@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map, withLatestFrom, takeWhile } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
-import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { ContentSearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchConfigurationService } from '../../services/content-search-configuration.service';
 
@@ -22,11 +22,11 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
     private contentSearchFacade: ContentSearchFacade,
     private eventPublisherService: EventPublisherService,
     private configurationService: ContentSearchConfigurationService,
-    contentProviderFacade: ContentProviderFacade
+    searchProviderFacade: SearchProviderFacade
   ) {
     this.contentSearchOptions = this.configurationService.options;
 
-    this.showFilterPanel$ = contentProviderFacade.selectedContentProvider$.pipe(
+    this.showFilterPanel$ = searchProviderFacade.selectedSearchProvider$.pipe(
       map(provider => this.contentSearchOptions.showFilterPanel && provider.searchAdapter.filterCategoriesSupported)
     );
 
@@ -52,10 +52,10 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
     }
 
     this.contentSearchFacade.isSearching$
-    .pipe(takeWhile(() => !this.isSearchPerformed))
-    .subscribe(isSearchPerformed => {
-      this.isSearchPerformed = isSearchPerformed;
-    });
+      .pipe(takeWhile(() => !this.isSearchPerformed))
+      .subscribe(isSearchPerformed => {
+        this.isSearchPerformed = isSearchPerformed;
+      });
   }
 
   ngOnDestroy() {
