@@ -4600,7 +4600,7 @@
       },
       "root": "apps/constructionxchange",
       "sourceRoot": "apps/constructionxchange/src",
-      "prefix": "mep-cx",
+      "prefix": "mep",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
