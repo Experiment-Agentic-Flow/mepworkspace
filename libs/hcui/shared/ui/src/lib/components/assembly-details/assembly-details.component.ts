@@ -1,7 +1,8 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { createGridOptions, MEPGridOptions } from '../mep-grid/options/grid-options';
+import { defaultMEPGridOptions, MEPGridOptions } from '../mep-grid/options/grid-options';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -13,16 +14,19 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   gridOptions: MEPGridOptions;
 
   constructor(private columnDefinitions: AssemblyItemsGridDefinition) {
-    this.gridOptions = createGridOptions({
+    //this is needed because the `defaultMEPGridOptions` will get overriden when using createGridOptions()
+    const defaultOptions = _.cloneDeep(defaultMEPGridOptions);
+    this.gridOptions = {
+      ...defaultOptions,
       columns: this.getGridColumns(),
-    });
+    };
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.noDataText = 'No assembly items found';
   }
 
   ngOnInit(): void {
     this.gridOptions.dataSource = this.assemblyItems;
-    this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.noDataText = 'No assembly items found';
   }
 
   ngOnChanges(changes: SimpleChanges): void {

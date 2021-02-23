@@ -102,7 +102,7 @@ export class EstimateLineItemService {
       };
       this.estimateTakeoffFacade.setSelectedEstimateLineItem(
         estimateLineItem,
-        contentItem.children.map((item) => {
+        contentItem.children?.map((item) => {
           const estimateLineItem: EstimateLineItem = <EstimateLineItem>{};
           Object.assign(estimateLineItem, item);
           return estimateLineItem;

@@ -20,7 +20,7 @@ describe('AssemblyDetailsComponent', () => {
   };
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [AssemblyDetailsComponent, MockComponent(MEPGridComponent)],
       providers: [{ provide: AssemblyItemsGridDefinition, useFactory: () => assemblyItemsGridConfigurationStub }],
@@ -46,7 +46,7 @@ describe('AssemblyDetailsComponent', () => {
     expect(component.gridOptions.columns[2].dataField).toEqual('total');
   });
 
-  it('should configure gridOptions when component is initialized', () => {
+  it('should configure gridOptions on ctor', () => {
     fixture = TestBed.createComponent(AssemblyDetailsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
