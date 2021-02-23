@@ -28,17 +28,6 @@ export class ContactsPanelComponent implements OnInit {
     });
   }
 
-  constructor(private formBuilder: FormBuilder, private router: Router) {
-    this.contactForm = this.formBuilder.group({
-      id: [],
-      firstName: [],
-      lastName: [],
-      email: [],
-      company: [],
-      address: [],
-    });
-  }
-
   ngOnInit(): void {
     let address: Address = {
       addressLine1: '',
