@@ -9,11 +9,14 @@
 
 @import './core/theme-variables.scss';
 @import './core/trimble-icons.scss';
-@import './core/buttons.scss';
 @import './core/colors.scss';
 @import './core/font.scss';
-@import './core/table.scss';
+@import './core/mixins.scss';
 @import './core/inputs.scss';
+@import './core/buttons.scss';
+
+@import './core/table.scss';
+
 @import './libraries/devextreme-overrides/dx-datagrid-overrides.scss';
 @import './libraries/devextreme-overrides/dx-common-grid-overrides.scss';
 @import './libraries/devextreme-overrides/dx-compact-grid-overrides.scss';
