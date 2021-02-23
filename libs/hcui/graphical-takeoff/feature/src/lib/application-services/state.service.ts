@@ -54,4 +54,5 @@ export abstract class StateService {
   abstract updateCurrentAnnotationGroup(shapes: CanvasObject[]);
   abstract updateNewRunQuantity(quantity: number, isUkLicense: boolean);
   abstract updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean);
+  abstract updateSelectedEstimateLineItemMeasureType(measureType: string);
 }
