@@ -124,6 +124,7 @@
       "itemType": "Type d'article",
       "manufacturer": "Fabricant",
       "vendor": "Fournisseur",
+      "supplier": "Fournisseur",
       "quote": "Offre",
       "material": "Matériel"
     },
@@ -136,6 +137,7 @@
       "size": "Dimensions",
       "manufacturer": "Fabricant",
       "vendor": "Fournisseur",
+      "supplier": "Fournisseur",
       "quantity": "Quantité",
       "price": "Prix",
       "discount": "Rabais",
@@ -184,6 +186,7 @@
       "estimatorEmailRequired": "L'e-mail du calculateur est requis",
       "estimatorEmailInvalid": "L'e-mail du calculateur doit être une adresse e-mail valide",
       "vendor": "Fournisseur",
+      "supplier": "Fournisseur",
       "company": "Entreprise",
       "email": "E-mail",
       "send": "Envoyer",
@@ -233,6 +236,7 @@
       "itemType": "Type d'article",
       "manufacturer": "Fabricant",
       "vendor": "Fournisseur",
+      "supplier": "Fournisseur",
       "material": "Matériel"
     },
     "notifications": {
@@ -638,6 +642,9 @@
     }
   },
   "takeoff": {
+    "countBased": "Count Based",
+    "lengthBased": "Length Based",
+    "itemIs": "Item Is",
     "addTakeoffButton": "Ajouter",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer la liste de dessins",
@@ -892,6 +899,10 @@
     "editContact": "Modifier le contact",
     "firstName": "Prénom",
     "lastName": "Nom de Famille",
+    "firstNamePlaceholder":"Entrer le prénom",
+    "lastNamePlaceholder":"Entrer le nom",
+    "emailPlaceholder":"Entrer l'e-mail",
+    "companyPlaceholder":"Entrer la raison sociale",
     "create": "Créer",
     "save": "Enregistrer",
     "cancel": "Annuler",
@@ -1374,6 +1385,7 @@
       "size": "Dimensions",
       "manufacturer": "Fabricant",
       "vendor": "Fournisseur",
+      "supplier": "Fournisseur",
       "quantity": "Quantité",
       "price": "Prix",
       "discountMultiplier": "Facteur de réduction",

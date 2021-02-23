@@ -65,6 +65,14 @@ describe('TakeoffAddItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should emit measureTypeChanged when onMeasureTypeChanged is called', () => {
+    const measureSpy = spyOn(component.measureTypeChanged, 'emit');
+
+    component.onMeasureTypeChanged('test');
+
+    expect(measureSpy).toHaveBeenCalledWith('test');
+  });
+
   it("should update the price and labor when it's emited", () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
@@ -170,6 +178,18 @@ describe('TakeoffAddItemComponent', () => {
     fixture.detectChanges();
 
     expect(component.contentViewType.UK).toEqual(ContentViewType.UK);
+  });
+
+  it('should emit estimateLineItemQuantityCleared event when quantity is cleared', () =>{
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    spyOn(component.estimateLineItemQuantityCleared, 'emit');
+    component.onQuantityCleared();
+    fixture.detectChanges();
+    expect(component.estimateLineItemQuantityCleared.emit).toHaveBeenCalled();
+
   });
 
   it('should set alive to false when component is destroyed', () => {

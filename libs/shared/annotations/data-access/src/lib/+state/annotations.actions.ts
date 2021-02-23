@@ -1,5 +1,16 @@
 import { createAction, union } from '@ngrx/store';
+import { AnnotationGroup } from '../models/annotation-group.model';
 import { Annotation } from '../models/annotation.model';
+
+export const createAnnotationGroup = createAction(
+  '[Annotations] Create AnnotationGroup',
+  (payload: any) => ({payload})
+);
+
+export const updateCurrentAnnotationGroup = createAction(
+    '[Annotations] Update Current AnnotationGroup',
+    (payload: any) => ({payload})
+);
 
 export const loadAnnotationsTemplate = createAction(
   '[Annotations] Load Annotation Templates'
@@ -14,10 +25,39 @@ export const loadAnnotationsTemplateError = createAction(
   (payload: any) => ({payload})
 );
 
-const allAnnotationActions = union({  
+export const cancelTakeoff = createAction(
+    '[Annotations] Cancel Takeoff'
+)
+
+export const resetCurrentTakeoff = createAction(
+     '[Annotations] Reset Current Takeoff'
+)
+
+export const saveAnnotationGroup = createAction(
+  '[Annotations] Save Annotations',
+  (payload: AnnotationGroup) => ({payload})
+)
+
+export const saveAnnotationGroupSuccess = createAction(
+  '[Annotations] Save Annotations Success',
+  (payload: AnnotationGroup) => ({payload})
+)
+
+export const annotationsError = createAction(
+  '[Annotations] Annotations Error'
+)
+
+const allAnnotationActions = union({
+  createAnnotationGroup,
+  updateCurrentAnnotationGroup,
   loadAnnotationsTemplate,
   loadAnnotationsTemplateSuccess,
-  loadAnnotationsTemplateError
+  loadAnnotationsTemplateError,
+  cancelTakeoff,
+  resetCurrentTakeoff,
+  saveAnnotationGroup,
+  saveAnnotationGroupSuccess,
+  annotationsError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
