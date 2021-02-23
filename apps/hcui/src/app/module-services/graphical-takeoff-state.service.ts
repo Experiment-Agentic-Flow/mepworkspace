@@ -1,5 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Drawing, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -35,11 +36,14 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   convertingDrawings$: Observable<Drawing[]>;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   currencySymbol$: Observable<string>;
+  drawingsConvertURI = this.config.drawingsConvertURI;
+  isAddTakeoffItemSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   runActive$:  Observable<boolean>;
   runValid$ = this.takeoffFacade.runValid$;
   selectedDrawing$: any;
   selectedEstimateId$: Observable<string>;
+  selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
   selectedPhysicalDrawingId$: Observable<string>;
   userId$: Observable<string>;
 
@@ -50,30 +54,41 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
+  createEstimateLineItem = (itemId: string, estimateId: string, contentProvider: ContentProvider) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
+      itemId,
+      estimateId,
+      contentProvider,
+  );
+  deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   deleteTakeoff = (drawingId: string, deleteId: any) => this.takeoffFacade.deleteTakeoff(drawingId, deleteId);
   editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
   endNewRun = (autoRun: boolean, includes?: RunIncludes) => this.takeoffFacade.endNewRun(autoRun, includes);
   loadAll = (drawingId: string) => this.takeoffFacade.loadAll(drawingId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
+  resetSelectedEstimateLineItem = () => this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
   saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   saveTakeoff = (takeoffModel: TakeoffViewModel, counts: any) => this.takeoffFacade.saveTakeoff(takeoffModel, counts);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
+  toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
   unloadTakeoff = () => this.takeoffFacade.unloadTakeoff();
   updateCurrentAnnotationGroup = (shapes: CanvasObject[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
   updateRun = (options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean) => this.takeoffFacade.updateRun(options, canvasMetrics, isUkLicense);
   updateNewRunQuantity = (quantity: number, isUkLicense: boolean) => this.takeoffFacade.updateNewRunQuantity(quantity, isUkLicense);
 
   constructor(
-    private estimatesFacade: EstimatesFacade,
-    private drawingsFacade: DrawingsFacade,
-    private takeoffFacade: TakeoffFacade,
-    private mepAuthenticationFacade: MepAuthenticateFacade,
+    private annotationsFacade: AnnotationsFacade,
+    private config: DrawingsDataAccessConfig,
     private contentProviderFactory: ContentProviderFactory,
     private contentViewTypeService: ContentViewTypeService,
-    private annotationsFacade: AnnotationsFacade,
-    private drawingsStateService: DrawingsStateService
+    private drawingsFacade: DrawingsFacade,
+    private drawingsStateService: DrawingsStateService,
+    private estimatesFacade: EstimatesFacade,
+    private estimateLineItemService: EstimateLineItemService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private mepAuthenticationFacade: MepAuthenticateFacade,
+    private takeoffFacade: TakeoffFacade,
   ) {
     super();
 
