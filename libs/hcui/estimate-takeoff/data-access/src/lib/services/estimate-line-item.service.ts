@@ -100,7 +100,14 @@ export class EstimateLineItemService {
         quantity: 0,
         wbsMetadata: undefined,
       };
-      this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem, contentItem.children);
+      this.estimateTakeoffFacade.setSelectedEstimateLineItem(
+        estimateLineItem,
+        contentItem.children.map((item) => {
+          const estimateLineItem: EstimateLineItem = <EstimateLineItem>{};
+          Object.assign(estimateLineItem, item);
+          return estimateLineItem;
+        })
+      );
     });
   }
 

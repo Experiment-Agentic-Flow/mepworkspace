@@ -1,4 +1,4 @@
-import { ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
@@ -7,7 +7,7 @@ export interface EstimateTakeoffState {
   activated: boolean; // has the EstimateTakeoff been activated
   isAddTakeoffSliderOpened: boolean;
   selectedEstimateLineItem: EstimateLineItem;
-  selectedEstimateLineItemChildren: ContentItem[];
+  selectedEstimateLineItemChildren: EstimateLineItem[];
 }
 
 export interface EstimateTakeoffPartialState {
@@ -19,7 +19,7 @@ export const initialState: EstimateTakeoffState = {
   activated: false,
   isAddTakeoffSliderOpened: false,
   selectedEstimateLineItem: undefined,
-  selectedEstimateLineItemChildren: undefined
+  selectedEstimateLineItemChildren: undefined,
 };
 
 export function estimatesTakeoffReducer(
@@ -30,14 +30,14 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.setActivateTakeoff.type: {
       state = {
         ...state,
-        activated: action.activated
+        activated: action.activated,
       };
       break;
     }
     case EstimateTakeoffActions.toggleAddTakeoffItemSlider.type: {
       state = {
         ...state,
-        isAddTakeoffSliderOpened: action.opened
+        isAddTakeoffSliderOpened: action.opened,
       };
       break;
     }
@@ -45,7 +45,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: action.item,
-        selectedEstimateLineItemChildren: action.children
+        selectedEstimateLineItemChildren: action.children,
       };
       break;
     }
@@ -53,7 +53,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
-        selectedEstimateLineItemChildren: undefined
+        selectedEstimateLineItemChildren: undefined,
       };
       break;
     }

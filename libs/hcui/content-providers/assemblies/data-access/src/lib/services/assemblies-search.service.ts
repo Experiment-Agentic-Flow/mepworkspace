@@ -5,6 +5,7 @@ import { mockComponentDetails } from '../mock-assembly-items';
 import { AssembliesFilter } from '../models/assemblies-filter.model';
 import { AssembliesSearchResultViewModel } from '../models/assemblies-search-results-view.model';
 import { AssemblyDetails } from '../models/assembly-details.model';
+import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesSearchService {
@@ -18,20 +19,21 @@ export class AssembliesSearchService {
   }
 
   getAssemblyDetails(assemblyId: string): Observable<AssemblyDetails> {
-    let assemblyDetails = <AssemblyDetails>{
+    const assemblyDetails = <AssemblyDetails>{
       items: [],
     };
 
     const selectedAssembly = mockAssemblyContent.find((assembly) => assembly.id === assemblyId);
+    assemblyDetails.id = selectedAssembly.id;
     assemblyDetails.assemblyName = selectedAssembly.assemblyName;
 
     //get through each component of the selectedAssembly in order to fetch each component details
     selectedAssembly.components?.forEach((component) => {
-      const item = <any>{
+      const item: ContentItem = <any>{
         id: component.componentId,
-        quantity: component.quantity,
         itemDescription: mockComponentDetails.find((item) => item.id === component.componentId)?.itemDescription,
         total: 0,
+        quantity: component.quantity,
       };
       assemblyDetails.items.push(item);
     });

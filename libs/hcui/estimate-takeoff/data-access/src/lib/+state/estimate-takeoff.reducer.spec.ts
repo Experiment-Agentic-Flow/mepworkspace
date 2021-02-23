@@ -51,4 +51,23 @@ describe('EstimateTakeoff Reducer', () => {
 
     expect(result).toBe(initialState);
   });
+
+  it('should reset the selectedEstimateLineItem and selectedEstimateLineItemChildren when resetSelectedEstimateLineItem()', () => {
+    const action = EstimateTakeoffActions.resetSelectedEstimateLineItem();
+    const item = <EstimateLineItem>{
+      id: 'test123',
+      itemDescription: 'description',
+    };
+    const newState: EstimateTakeoffState = {
+      ...initialState,
+      selectedEstimateLineItem: item,
+      selectedEstimateLineItemChildren: [item],
+    };
+
+    const result: EstimateTakeoffState = estimatesTakeoffReducer(newState, action);
+
+    expect(result).toBeDefined();
+    expect(result.selectedEstimateLineItem).toBeUndefined();
+    expect(result.selectedEstimateLineItemChildren).toBeUndefined();
+  });
 });

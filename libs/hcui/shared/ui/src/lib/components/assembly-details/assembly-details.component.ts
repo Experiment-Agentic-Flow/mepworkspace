@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
-import { ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { createGridOptions, MEPGridOptions } from '../mep-grid/options/grid-options';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 
@@ -9,7 +9,7 @@ import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid
   styleUrls: ['./assembly-details.component.scss'],
 })
 export class AssemblyDetailsComponent implements OnInit, OnChanges {
-  @Input() assemblyItems: ContentItem[];
+  @Input() assemblyItems: EstimateLineItem[];
   gridOptions: MEPGridOptions;
 
   constructor(private columnDefinitions: AssemblyItemsGridDefinition) {

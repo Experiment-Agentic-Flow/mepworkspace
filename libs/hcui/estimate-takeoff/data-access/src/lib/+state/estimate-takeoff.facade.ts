@@ -1,5 +1,4 @@
-
-import { ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
@@ -21,7 +20,7 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened }));
   }
 
-  setSelectedEstimateLineItem(item: EstimateLineItem, children?: ContentItem[]) {
+  setSelectedEstimateLineItem(item: EstimateLineItem, children?: EstimateLineItem[]) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedEstimateLineItem({ item, children }));
   }
 
