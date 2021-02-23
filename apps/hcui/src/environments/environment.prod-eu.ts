@@ -35,7 +35,7 @@ export const environment: IEnvironment = {
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
-  estimateLineItemURI: "https://euservices.trimbleplatform.com/estimatelineitem/estimatelineitem",
+  estimateLineItemURI: "https://euservices.trimbleplatform.com/estimatelineitem",
   estimateURI: 'https://euservices.trimbleplatform.com/estimates/estimate',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',
