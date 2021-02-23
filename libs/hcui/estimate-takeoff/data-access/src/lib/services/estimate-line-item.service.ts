@@ -13,6 +13,7 @@ import { AuditTrailLoadService } from './audit-trail-load.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FilterOptions } from '../models/filter-options';
 import { HttpClient } from '@angular/common/http';
+import { Guid } from 'guid-typescript';
 
 @Injectable({
   providedIn: 'root',
@@ -171,7 +172,7 @@ export class EstimateLineItemService {
         filter((details) => !!details),
         map((itemLibraryItem) => {
           const item = <EstimateLineItem>{
-            id: null,
+            id: Guid.create().toString(),
             catalog: Catalog.Custom,
             catalogNumber: itemLibraryItem.catalogNumber,
             discountMultiplier: 1,
@@ -213,7 +214,7 @@ export class EstimateLineItemService {
         filter((details) => !!details),
         map((luckinsFitting) => {
           const item = <EstimateLineItem>{
-            id: null,
+            id: Guid.create().toString(),
             catalog: Catalog.Luckins,
             catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
             discountMultiplier: 1,
@@ -250,7 +251,7 @@ export class EstimateLineItemService {
         filter((details) => !!details),
         map((topazFitting) => {
           const item = <EstimateLineItem>{
-            id: null,
+            id: Guid.create().toString(),
             catalog: Catalog.Topaz,
             catalogNumber: topazFitting.usCatalogueNumber,
             discountMultiplier: 1,
