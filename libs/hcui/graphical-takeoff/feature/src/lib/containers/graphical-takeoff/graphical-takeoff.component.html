@@ -158,5 +158,6 @@
   (formCanceled)="onCancelForm()"
   [panelTopPosition]="'48px'"
   [panelHeight]="'calc(100% - 98px)'"
+  (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
 ></mep-takeoff-add-item>
