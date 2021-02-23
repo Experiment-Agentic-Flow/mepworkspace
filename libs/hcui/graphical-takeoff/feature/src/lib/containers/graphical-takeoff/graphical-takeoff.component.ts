@@ -7,17 +7,15 @@ import {
   COMMAND,
   EstimateLineItem
 } from '@hcworkspace/data-models/estimate-models';
-import { DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsDataAccessConfig, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import {SettingsService} from '@hcworkspace/hcui/takeoff/data-access';
+import { SettingsService } from '@hcworkspace/hcui/takeoff/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
-import {tap} from 'node_modules/rxjs/operators';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import { map, take, takeWhile} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -242,7 +240,8 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.stateService.createAnnotationGroup({
           drawingId: this.activeDrawing.id,
           estimateId: this.selectedEstimateId,
-          measureType: selectedItem.measureType
+          measureType: selectedItem.measureType,
+          estimateLineItemId: selectedItem.id
         });
         }
       });
@@ -408,6 +407,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   onMeasureTypeChanged($event) {
     this.measureType = $event;
+    this.stateService.updateSelectedEstimateLineItemMeasureType(this.measureType);
   }
 
   //canvas toolbar related
