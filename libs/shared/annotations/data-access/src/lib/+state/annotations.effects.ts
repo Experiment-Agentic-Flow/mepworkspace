@@ -19,10 +19,10 @@ export class AnnotationsEffects {
 
    createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
      ofType(AnnotationActions.createAnnotationGroup),
-     concatMap(_ => {
+     concatMap(action => {
        const commandRequest: CanvasCommandRequest = {
          command: COMMAND.startRun,
-         commandArgs: {type: 'count'},
+         commandArgs: {type: action.payload.measureType},
          message: ''
        };
        return this.toolsService.buildCommand(commandRequest).pipe(
