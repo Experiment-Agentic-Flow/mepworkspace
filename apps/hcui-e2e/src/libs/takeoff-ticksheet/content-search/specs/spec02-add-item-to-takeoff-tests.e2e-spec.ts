@@ -54,17 +54,17 @@ describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.logi
                 await searchAndAddTakeoffItem(contentSearchTestData.ContentSearchData1.searchKey, 0);
                 await ticksheetPage.enterQuantity(contentSearchTestData.ContentSearchData1.quantity);
                 expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual([
-                contentSearchTestData.ContentSearchData1.searchKey,
-                contentSearchTestData.ContentSearchData1.itemName,
-                contentSearchTestData.ContentSearchData1.size,
-                contentSearchTestData.ContentSearchData1.validateQuantity,
-                contentSearchTestData.ContentSearchData1.price,
-                contentSearchTestData.ContentSearchData1.discountMultiplier,
-                contentSearchTestData.ContentSearchData1.netPrice,
-                contentSearchTestData.ContentSearchData1.pricePer,
-                contentSearchTestData.ContentSearchData1.labourHrs,
-                contentSearchTestData.ContentSearchData1.totalPrice,
-                contentSearchTestData.ContentSearchData1.totalLabourHrs]);
+                    contentSearchTestData.ContentSearchData1.searchKey,
+                    contentSearchTestData.ContentSearchData1.itemName,
+                    contentSearchTestData.ContentSearchData1.size,
+                    contentSearchTestData.ContentSearchData1.validateQuantity,
+                    contentSearchTestData.ContentSearchData1.price,
+                    contentSearchTestData.ContentSearchData1.discountMultiplier,
+                    contentSearchTestData.ContentSearchData1.netPrice,
+                    contentSearchTestData.ContentSearchData1.pricePer,
+                    contentSearchTestData.ContentSearchData1.labourHrs,
+                    contentSearchTestData.ContentSearchData1.totalPrice,
+                    contentSearchTestData.ContentSearchData1.totalLabourHrs]);
             })
 
             it('Test02 ensure that selected and items which are added to takeoff are available for selection in items drop down list', async () => {
@@ -83,10 +83,10 @@ describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.logi
         case 'CH':
             it('Test01 ensure that selected search item can be added to takeoff', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
-                await searchAndAddTakeoffItem('prod', 1);
+                await searchAndAddTakeoffItem('4503856', 1);
                 await ticksheetPage.enterQuantity(100);
-                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['11490', 'Ista 11490 doprimo 3 radio net ready - e',
-                    '100.00', '50.00', '1.000', '50.00', 'EACH', '0.000', '5’000.00', '0.000']);
+                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['4503856', 'Zertifizierte Inbetriebsetzung Wärmeerzeuger Pellet',
+                    '100.00', '1’260.00', '1.000', '1’260.00', '1', '0.000', '126’000.00', '0.000']);
             })
 
             it('Test02 ensure that selected and items which are added to takeoff are available for selection in items drop down list', async () => {
@@ -98,7 +98,9 @@ describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.logi
                 await ticksheetPage.clickStartTakeoffButton();
                 await ticksheetPage.clickItemSelectCell();
                 expect(await ticksheetPage.getAllItemsInDropDownList()).toEqual(jasmine.arrayContaining(
-                    ['Ista 39995 ista Montageblock duo eco fu', 'Ista 11490 doprimo 3 radio net ready - e', 'Arthur Flury 414.060.181 Presskabelschuh']));
+                    ['ista Montageblock duo eco für optimale UP- Montage von Absperrventilen und Wasserzähler', 
+                    'Zertifizierte Inbetriebsetzung Wärmeerzeuger Pellet', 
+                    'Presskabelschuh DIN Flury PKCU 501, Cu verzinnt, 50mm2, Bohrung D. 17mm']));
             })
             break;
 
