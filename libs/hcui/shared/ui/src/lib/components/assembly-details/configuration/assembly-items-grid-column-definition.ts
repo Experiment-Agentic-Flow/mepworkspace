@@ -33,6 +33,6 @@ export class AssemblyItemsGridDefinition {
     caption: this.translocoService.translate('total'),
     cssClass: 'read-only-cell',
     dataField: 'total',
-    width: '10%',
+    width: '20%',
   });
 }

@@ -27,7 +27,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes && changes.assemblyItems) {
-      this.gridOptions.dataSource = this.assemblyItems;
+      this.gridOptions.dataSource = changes.assemblyItems.currentValue;
     }
   }
 
