@@ -71,9 +71,12 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   }
 
   get formattedCreationDate() {
-    const creationDate = this.purchaseOrderForm.get('creationDate').value;
-
-    return this.formatter(creationDate);
+    const creationDate = this._selectedPurchaseOrder.creationDate;
+    if (creationDate) {
+      return this.formatter(creationDate);
+    } else {
+      return '';
+    }
   }
 
   onOpenPanel() {
