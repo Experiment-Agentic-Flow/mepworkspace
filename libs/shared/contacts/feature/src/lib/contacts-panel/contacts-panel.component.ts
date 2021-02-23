@@ -17,7 +17,7 @@ export class ContactsPanelComponent implements OnInit {
 
   contactForm: FormGroup;
   isFormSubmitted = false;
-  constructor(private formBuilder: FormBuilder) {
+  constructor(private formBuilder: FormBuilder, private router: Router) {
     this.contactForm = this.formBuilder.group({
       id: [],
       firstName: [],
