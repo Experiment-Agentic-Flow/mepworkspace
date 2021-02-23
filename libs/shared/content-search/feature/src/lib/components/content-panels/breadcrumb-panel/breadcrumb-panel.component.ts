@@ -3,7 +3,7 @@ import { takeWhile, map, withLatestFrom } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { IBreadcrumbPanelComponent } from '@hcworkspace/shared/content-search/ui';
 
 @Component({
@@ -16,7 +16,7 @@ export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelC
   private isAlive = true;
 
   constructor(
-    private contentProviderFacade: ContentProviderFacade,
+    private searchProviderFacade: SearchProviderFacade,
     private contentSearchFacade: ContentSearchFacade,
     componentCreatorService: ComponentCreatorService
   ) {
@@ -28,7 +28,7 @@ export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelC
   }
 
   ngOnInit() {
-    this.contentProviderFacade.selectedContentProvider$
+    this.searchProviderFacade.selectedSearchProvider$
       .pipe(
         takeWhile(() => this.isAlive),
         map(provider => provider.id)
