@@ -28,9 +28,9 @@
   &.input-with-clear {
     padding-right: 34px;
   }
-  &:focus {
+  &:focus,
+  &:focus:hover {
     border-bottom: 2px solid $col_trimble_blue;
-    padding-top: 2px;
   }
   &.invalid {
     border-bottom: 2px solid $col_red;
@@ -56,10 +56,6 @@ label.theme-input-label {
   content: '*';
   margin-left: 4px;
 }
-
-// input.theme-input {
-//   @include shortened();
-// }
 
 form.submitted .theme-input.ng-invalid {
   border-bottom: 2px solid $col_red;
@@ -96,6 +92,10 @@ button.theme-input-icon {
     right: 5px;
   }
   &.selected {
+    color: $col_gray_dark_3;
+    background-color: $col_gray_1;
+  }
+}
     color: $col_gray_dark_3;
     background-color: $col_gray_1;
   }

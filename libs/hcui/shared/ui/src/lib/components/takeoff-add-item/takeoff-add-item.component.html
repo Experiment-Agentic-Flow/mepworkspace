@@ -36,13 +36,18 @@
       </div>
 
       <!-- *ngIf condition for assemblies removed in future. For now just need to show title and item description -->
-      <div class="quantity-form-container" *ngIf="estimateLineItem.catalog !== catalog.Assemblies">
+      <div class="quantity-form-container">
         <mep-item-quantity
+          [value]="estimateLineItem.quantity"
+          [measureType]="estimateLineItem.measureType"
           [submitButtonText]="t('commit')"
           [cancelButtonText]="t('cancel')"
+          [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
           (cancelFormEvent)="onCancelForm()"
           (quantityEdited)="onQuantityEdited($event)"
           (quantitySubmitted)="onQuantitySubmitted($event)"
+          (quantityCleared)="onQuantityCleared()"
+          (measureTypeChanged)="onMeasureTypeChanged($event)"
         ></mep-item-quantity>
       </div>
 

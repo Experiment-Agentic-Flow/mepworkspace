@@ -17,6 +17,16 @@ export class ContactsPanelComponent implements OnInit {
 
   contactForm: FormGroup;
   isFormSubmitted = false;
+  constructor(private formBuilder: FormBuilder) {
+    this.contactForm = this.formBuilder.group({
+      id: [],
+      firstName: [],
+      lastName: [],
+      email: [],
+      company: [],
+      address: [],
+    });
+  }
 
   constructor(private formBuilder: FormBuilder, private router: Router) {
     this.contactForm = this.formBuilder.group({
@@ -72,7 +82,6 @@ export class ContactsPanelComponent implements OnInit {
       },
     };
   }
-
   onCancel() {
     this.router.navigate(['contacts']);
   }

@@ -64,6 +64,12 @@
       <mep-address-inputs #address [form]="contactForm" [isFormSubmitted]="isFormSubmitted"> </mep-address-inputs>
     </form>
     <div class="panel-footer" *transloco="let t; read: 'contacts.contactsPanel'">
+      <div class="form-group">
+        <label class="theme-input-label">{{ t('company') }}</label>
+        <input class="theme-input" name="company" formControlName="company" [placeholder]="t('companyPlaceholder')" />
+      </div>
+    </form>
+    <div class="panel-footer" *transloco="let t; read: 'contacts.contactsPanel'">
       <div class="panel-footer-right">
         <button class="theme-button-secondary" id="cancelCreateNewContact" (click)="closePanel()">
           {{ t('cancelButton') }}
