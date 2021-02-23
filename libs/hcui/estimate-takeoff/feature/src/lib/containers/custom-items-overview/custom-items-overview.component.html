@@ -16,6 +16,7 @@
   [wbsNodes$]="wbsNodes$"
   [selectedEstimateId]="selectedEstimateId"
   [featureWbs]="featureWbs"
+  [panelWidth]="382"
 ></mep-takeoff-add-custom-item>
 <mep-takeoff-add-item
   id="takeoffItemSlider"
@@ -23,6 +24,7 @@
   [viewType]="viewType$ | async"
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isTakeoffItemSliderOpened"
+  [panelTopPosition]="'95px'"
   (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
   (formCanceled)="onCancelForm()"
 ></mep-takeoff-add-item>

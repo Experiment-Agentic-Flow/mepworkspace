@@ -27,6 +27,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() featureWbs: boolean;
   @Input() wbsNodes$: Observable<WbsNode[]>;
   @Input() selectedEstimateId: string;
+  @Input() panelWidth: string;
 
   itemForm: FormGroup;
   isFormSubmitted: boolean;
