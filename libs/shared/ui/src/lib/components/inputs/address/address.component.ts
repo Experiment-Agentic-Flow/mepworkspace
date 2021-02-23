@@ -1,148 +1,46 @@
-import { Component, forwardRef, OnDestroy, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import {
-  ControlValueAccessor,
-  NG_VALUE_ACCESSOR,
-  FormBuilder,
-  FormGroup,
-  Validators,
-  FormControl,
-  NG_VALIDATORS,
-} from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
-// import { CountrySelectComponent } from '../../../../../../../../../libs/shared/sites/ui/src/lib/shared/country-select/country-select.component';
-
-import { Address } from './address.model';
-import { Subscription } from 'rxjs';
-
-// describes what the return value of the form control will look like
-export interface AddressFormValues {
-  addressLine1: string;
-  addressLine2: string;
-  city: string;
-  stateProvince: string;
-  postalCode: string;
-  country: string;
-}
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-address-inputs',
   templateUrl: './address.component.html',
   styleUrls: ['./address.component.scss'],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => AddressComponent),
-      multi: true,
-    },
-    {
-      provide: NG_VALIDATORS,
-      useExisting: forwardRef(() => AddressComponent),
-      multi: true,
-    },
-  ],
 })
-export class AddressComponent implements ControlValueAccessor, OnInit {
-  form: FormGroup;
-  subscriptions: Subscription[] = [];
+export class AddressComponent implements OnInit {
+  @ViewChild('address') address;
 
-  addressForm: FormGroup;
-  //isBusy$: Observable<boolean>;
-  safeForDeactivate = true;
-  alive = true;
-  isSubmitted: boolean;
-  country: { code: string; name: any };
-  address: Address = {
-    addressLine1: '',
-    addressLine2: '',
-    city: '',
-    country: '',
-    postalCode: '',
-    stateProvince: '',
-  };
+  @Input() form: FormGroup;
+  @Input() isFormSubmitted: boolean;
 
-  get value(): AddressFormValues {
-    return this.form.value;
+  constructor() {}
+
+  ngOnInit() {}
+
+  public get addressLine1() {
+    return this.form.get('addressLine1') || null;
   }
 
-  set value(value: AddressFormValues) {
-    this.form.setValue(value);
-    this.onChange(value);
-    this.onTouched();
+  public get addressLine2() {
+    return this.form.get('addressLine2') || null;
   }
 
-  get emailControl() {
-    return this.form.controls.email;
+  public get city() {
+    return this.form.get('city') || null;
   }
 
-  constructor(private formBuilder: FormBuilder) {
-    this.form = this.formBuilder.group({
-      addressLine1: [],
-      addressLine2: [],
-      city: [],
-      country: [],
-      postalCode: [],
-      stateProvince: [],
-    });
-
-    this.subscriptions.push(
-      // any time the inner form changes update the parent of any change
-      this.form.valueChanges.subscribe((value) => {
-        this.onChange(value);
-        this.onTouched();
-      })
-    );
+  public get stateProvince() {
+    return this.form.get('stateProvince') || null;
   }
 
-  ngOnDestroy() {
-    this.subscriptions.forEach((s) => s.unsubscribe());
+  public get postalCode() {
+    return this.form.get('postalCode') || null;
   }
 
-  onChange: any = () => {};
-  onTouched: any = () => {};
-
-  registerOnChange(fn) {
-    this.onChange = fn;
+  public get country() {
+    return this.form.get('country') || null;
   }
-
-  writeValue(value) {
-    if (value) {
-      this.value = value;
-    }
-
-    if (value === null) {
-      this.form.reset();
-    }
-  }
-
-  registerOnTouched(fn) {
-    this.onTouched = fn;
-  }
-
-  // communicate the inner form validation to the parent form
-  validate(_: FormControl) {
-    return this.form.valid ? null : { address: { valid: false } };
-  }
-
-  // controls() {
-  //   let address: Address = {
-  //     addressLine1: '',
-  //     addressLine2: '',
-  //     city: '',
-  //     country: '',
-  //     postalCode: '',
-  //     stateProvince: '',
-  //   };
-  //   return address;
-  // }
-
-  // ngOnDestroy(): void {
-  //   this.alive = false;
-  // }
-
-  ngOnInit(): void {}
 
   onSelectedCountryChanged(event) {
-    this.form.get('address.country').setValue(event);
+    this.form.get('country').setValue(event);
   }
 }

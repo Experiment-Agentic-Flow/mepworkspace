@@ -26,11 +26,11 @@
         <input type="hidden" name="id" formControlName="id" />
         <div class="form-group">
           <label class="theme-input-label">{{ t('firstName') }}</label>
-          <input class="theme-input" name="firstName" formControlName="firstName" />
+          <input class="theme-input" name="firstName" formControlName="firstName" clearButton />
         </div>
         <div class="form-group" style="margin-left: 16px">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('lastName') }}</label>
-          <input class="theme-input" name="lastName" formControlName="lastName" />
+          <input class="theme-input" name="lastName" formControlName="lastName" clearButton />
           <div>
             <label
               class="theme-input-error-message"
@@ -44,7 +44,7 @@
 
       <div class="form-group">
         <label class="theme-input-label">{{ t('email') }}</label>
-        <input class="theme-input" name="email" formControlName="email" />
+        <input class="theme-input" name="email" formControlName="email" clearButton />
         <div>
           <label
             class="theme-input-error-message"
@@ -57,10 +57,11 @@
 
       <div class="form-group">
         <label class="theme-input-label">{{ t('company') }}</label>
-        <input class="theme-input" name="company" formControlName="company" />
+        <input class="theme-input" name="company" formControlName="company" clearButton />
       </div>
 
-      <mep-address-inputs formControlName="address"></mep-address-inputs>
+      <!--Address-->
+      <mep-address-inputs #address [form]="contactForm" [isFormSubmitted]="isFormSubmitted"> </mep-address-inputs>
     </form>
     <div class="panel-footer" *transloco="let t; read: 'contacts.contactsPanel'">
       <div class="panel-footer-right">

@@ -11,10 +11,12 @@ import { Address } from '@hcworkspace/shared/ui';
   styleUrls: ['./contacts-panel.component.scss'],
 })
 export class ContactsPanelComponent implements OnInit {
+  @ViewChild('address') address;
   @Input('isPanelOpen') public isPanelOpen = false;
   @Output() public closeContactsPanel = new EventEmitter<any>();
 
   contactForm: FormGroup;
+  isFormSubmitted = false;
 
   constructor(private formBuilder: FormBuilder, private router: Router) {
     this.contactForm = this.formBuilder.group({
