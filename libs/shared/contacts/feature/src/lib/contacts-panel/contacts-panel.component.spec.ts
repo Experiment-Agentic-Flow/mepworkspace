@@ -1,6 +1,8 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { ContactsPanelComponent } from './contacts-panel.component';
 
@@ -20,11 +22,10 @@ describe('ContactsPanelComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ContactsPanelComponent, SliderPanelStub ],
-      imports: [ TranslocoTestingModule ],
+      declarations: [ContactsPanelComponent, SliderPanelStub],
+      imports: [TranslocoTestingModule, ReactiveFormsModule, RouterTestingModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
-    })
-    .compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {
