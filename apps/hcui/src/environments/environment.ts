@@ -27,8 +27,8 @@ export const environment : IEnvironment = {
       return "https://ecom-stg.trimblepaas.com/account";
     },
     get annotationsURI() {
-      return "https://dev-services.trimbleplatform.ninja/annotations";
-      //return "http://localhost:5025/inventories/part";
+      return "https://dev-services.trimbleplatform.ninja/annotationservice";
+      //return "http://localhost:12485";
     },
     get applicationSettingsURI() {
       return "https://dev-services.trimbleplatform.ninja/applicationsettings";
