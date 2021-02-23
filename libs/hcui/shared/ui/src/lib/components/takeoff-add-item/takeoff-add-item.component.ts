@@ -13,12 +13,14 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
   @Input() isSliderOpened: boolean;
+  @Input() alwaysShowClearButtonOnQuantity = false;
 
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
+  @Output() estimateLineItemQuantityCleared = new EventEmitter();
 
   alive = true;
   priceLaborQuantity: PriceLaborQuantity;
@@ -43,6 +45,10 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
     this.updateEstimateLineItemPriceLabor();
 
     this.estimateLineItemSubmitted.emit(this.estimateLineItem);
+  }
+
+  onQuantityCleared() {
+    this.estimateLineItemQuantityCleared.emit();
   }
 
   onCancelForm() {
