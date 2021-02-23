@@ -1,0 +1,78 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, OnInit } from '@angular/core';
+import { Store, select } from '@ngrx/store';
+
+import * as fromNSState from '../+state/qc-shell.reducer';
+import { NodeSolution } from '../util/element-model';
+import { UserConfig } from '../user-config/user-config';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
+import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
+
+@Component({
+  selector: 'hcworkspace-quick-connector-shell',
+  templateUrl: './quick-connector-shell.component.html',
+  styleUrls: ['./quick-connector-shell.component.scss']
+})
+export class QuickConnectorShellComponent implements OnInit {
+  enablePrimaryButton = true;
+  selectedSolution: NodeSolution;
+  boundObjectName: string;
+  boundMethodNamePrimaryButton = 'getSelectionResult';
+  boundMethodNameSecondaryButton = 'cancelSelection';
+  primaryButtonTextName = 'connect';
+  secondaryButtonTextName = 'cancel';
+  primaryButtonEnableState = true;
+  secondaryButtonEnableState = true;
+  parsedValue: string;
+  currentError: string;
+
+  constructor(
+    private readonly storeSolutions: Store<fromNSState.SolutionsState>,
+    private readonly storeError: Store<fromNSState.ErrorState>,
+    private readonly handlerService: ErrorHandlerService,
+  ) {}
+
+  ngOnInit() {
+    const url = new URL(window.location.href);
+    this.boundObjectName = UserConfig.setBoundObject(url);
+    this.storeSolutions
+      .pipe(select(fromNSState.getSelectedSolution))
+      .subscribe(selectedSolution => {
+        this.selectedSolution = selectedSolution;
+        this.parsedValue = JSON.stringify({
+          node_solution:
+            selectedSolution === null ? '' : selectedSolution.nodeSolutionJson
+        });
+        this.enablePrimaryButton = !!this.selectedSolution;
+      });
+
+    // Check for errors
+    this.setError();
+  }
+
+  /**
+   * Sets error
+   */
+  private setError() {
+    this.storeError.pipe(select(fromNSState.getError)).subscribe(error => {
+      this.handlerService.handleError(error);
+      if (!error || !error.status) {
+        return;
+      }
+      if (error.status !== UNAUTHORIZED && error.status !== FORBIDDEN) {
+        return;
+      }
+      // if an authorization error occurs, the selector will emit the error, which will be handled by error handling service
+      this.currentError = JSON.stringify(error);
+      const boundObjectSetErrorMethod = 'setErrorCode';
+      if (window[this.boundObjectName]) {
+        window[this.boundObjectName][boundObjectSetErrorMethod](
+          error.status.toString()
+        );
+      }
+    });
+  }
+}

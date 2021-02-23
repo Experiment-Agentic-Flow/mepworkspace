@@ -4,7 +4,7 @@
 
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule, ErrorHandler } from '@angular/core';
-import { NsNodeSolverShellModule } from '@contentselectorworkspacenew/ns/node-solver-shell'; //todo
+import { TeklamepQuickconnectorShellModule } from '@hcworkspace/teklamep/quickconnector/shell';
 import { RouterModule } from '@angular/router';
 
 import { EffectsModule } from '@ngrx/effects';
@@ -28,7 +28,7 @@ import { httpLoader } from './transloco.loader';
   declarations: [AppComponent],
   imports: [
     BrowserModule,
-    NsNodeSolverShellModule,
+    TeklamepQuickconnectorShellModule,
     TeklamepSharedErrorModule,
     RouterModule.forRoot([]),
     EffectsModule.forRoot([]),

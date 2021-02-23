@@ -1,0 +1,29 @@
+<div class="container-fluid ns-container">
+    <div class="row list-detail-height">
+      <div class="col-flex-list no-padding">
+        <hcworkspace-solution-list
+          class="solution-list"
+        ></hcworkspace-solution-list>
+      </div>
+      <div class="col-flex-details no-padding">
+        <hcworkspace-solution-details
+          class="solution-details"
+        ></hcworkspace-solution-details>
+      </div>
+    </div>
+    <div class="row selector-buttons">
+      <div class="col-12">
+        <app-ok-cancel-buttons
+          [primaryButtonTextName]="primaryButtonTextName | transloco"
+          [secondaryButtonTextName]="secondaryButtonTextName | transloco"
+          [primaryButtonEnableState]="enablePrimaryButton"
+          [parsedValue]="parsedValue"
+          [boundObjectName]="boundObjectName"
+          [boundMethodNamePrimaryButton]="boundMethodNamePrimaryButton"
+          [boundMethodNameSecondaryButton]="boundMethodNameSecondaryButton"
+        >
+        </app-ok-cancel-buttons>
+      </div>
+    </div>
+  </div>
+  
