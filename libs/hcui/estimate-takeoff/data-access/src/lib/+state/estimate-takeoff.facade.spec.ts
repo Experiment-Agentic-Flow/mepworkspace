@@ -83,6 +83,19 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
+  it('setSelectedEstimateLineItemMeasureType() should dispatch a setSelectedEstimateLineItemMeasureType() action to set the measureType in state so that it can be displayed in the slider', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const mockMeasureType = 'length';
+    subject.setSelectedEstimateLineItemMeasureType(mockMeasureType);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+        EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType({ measureType: mockMeasureType })
+    );
+  });
+
   it('resetSelectedEstimateLineItem() should dispatch a resetSelectedEstimateLineItem() action to clear the currently displayed item in the slider', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
