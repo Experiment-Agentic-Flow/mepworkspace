@@ -1,3 +1,4 @@
+import { using } from 'jasmine-test-cases';
 import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -110,9 +111,6 @@ describe('PurchaseOrdersPanelComponent', () => {
         creationDate: null,
         internalNotes: 'Notes',
       };
-      component.purchaseOrderForm.get('purchaseOrderNumber').setValue('1234');
-      component.purchaseOrderForm.get('description').setValue('Description of the Purchase Order');
-      component.purchaseOrderForm.get('internalNotes').setValue('Notes');
       component.selectedPurchaseOrder = testPO;
       component.savePurchaseOrder.subscribe((purchaseOrder: PurchaseOrder) => {
         expect(purchaseOrder.creationDate).not.toBeNull();
@@ -120,9 +118,6 @@ describe('PurchaseOrdersPanelComponent', () => {
       fixture.detectChanges();
 
       component.onSubmit();
-
-      expect(component.savePurchaseOrder.emit).toHaveBeenCalledTimes(1);
-      expect(component.closePurchaseOrdersPanel.emit).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -152,13 +147,62 @@ describe('PurchaseOrdersPanelComponent', () => {
 
   it('should get the formated date', () => {
     component.initForm();
-    component.purchaseOrderForm.get('creationDate').setValue('2020, 8, 24');
-    const expectedDate = '08/24/2020';
+    component.selectedPurchaseOrder = testPurchaseOrder;
+    const expectedDate = '01/25/2021';
     fixture.detectChanges();
 
     const result = component.formattedCreationDate;
     expect(result).toEqual(expectedDate);
   });
+
+  using
+    .cases(
+      [
+        {
+          id: '111',
+          poNumber: '1234',
+          status: 'confirmed',
+          supplier: 'Supplier',
+          description: 'Description of the Purchase Order',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: null,
+          internalNotes: 'Notes',
+        },
+      ],
+      [
+        {
+          id: '111',
+          poNumber: '1234',
+          status: 'confirmed',
+          supplier: 'Supplier',
+          description: 'Description of the Purchase Order',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: undefined,
+          internalNotes: 'Notes',
+        },
+      ],
+      [
+        {
+          id: '111',
+          poNumber: '1234',
+          status: 'confirmed',
+          supplier: 'Supplier',
+          description: 'Description of the Purchase Order',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: '',
+          internalNotes: 'Notes',
+        },
+      ]
+    )
+    .it('should not format the date if it is invalid', (purchaseOrder) => {
+      component.initForm();
+      component.selectedPurchaseOrder = purchaseOrder;
+      const expectedDate = '';
+      fixture.detectChanges();
+
+      const result = component.formattedCreationDate;
+      expect(result).toEqual(expectedDate);
+    });
 
   it('should get the selected Purchase Order', () => {
     component.selectedPurchaseOrder = testPurchaseOrder;
@@ -179,7 +223,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(component.onOpenPanel).toHaveBeenCalledTimes(1);
   });
 
-  it('should not do onOpenPanel if isPanelOpen is true', () => {
+  it('should not do onOpenPanel if isPanelOpen is false', () => {
     component.isPanelOpen = false;
     spyOn(component, 'onOpenPanel');
     fixture.detectChanges();
@@ -189,59 +233,117 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(component.onOpenPanel).toHaveBeenCalledTimes(0);
   });
 
-  it('should set form data, make isEdit true and change the currentStatus to the status of the selectedPurchaseOrdet if the selected purchase order id is not empty', () => {
+  using
+    .cases(
+      [
+        {
+          id: '111',
+          poNumber: '1234',
+          status: 'confirmed',
+          supplier: 'Supplier',
+          description: 'Description of the Purchase Order',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: new Date('2021-01-25T06:28:18.000Z'),
+          internalNotes: 'Notes',
+        },
+        true,
+      ],
+      [
+        {
+          id: '',
+          poNumber: '',
+          status: '',
+          supplier: '',
+          description: '',
+          dateRequired: '',
+          creationDate: '',
+          internalNotes: '',
+        },
+        false,
+      ]
+    )
+    .it('should change isEdit if creating or editing a purchase order', (purchaseOrder, expectedValue) => {
+      const testStatuses: { type: string; name: any }[] = [
+        { type: 'draft', name: 'Draft' },
+        { type: 'confirmed', name: 'Confirmed' },
+      ];
+      component.statuses = testStatuses;
+      component.selectedPurchaseOrder = purchaseOrder;
+      fixture.detectChanges();
+
+      component.onOpenPanel();
+
+      expect(component.isEdit).toEqual(expectedValue);
+    });
+
+  using
+    .cases(
+      [
+        {
+          id: '',
+          poNumber: '',
+          status: '',
+          supplier: '',
+          description: '',
+          dateRequired: '',
+          creationDate: '',
+          internalNotes: '',
+        },
+        { type: 'draft', name: 'Draft' },
+      ],
+      [
+        {
+          id: '111',
+          poNumber: '1234',
+          status: 'confirmed',
+          supplier: 'Supplier',
+          description: 'Description of the Purchase Order',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: '',
+          internalNotes: 'Notes',
+        },
+        { type: 'confirmed', name: 'Confirmed' },
+      ],
+      [
+        {
+          id: '111',
+          poNumber: '1234',
+          status: 'draft',
+          supplier: 'Supplier',
+          description: 'Description of the Purchase Order',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: '',
+          internalNotes: 'Notes',
+        },
+        { type: 'draft', name: 'Draft' },
+      ]
+    )
+    .it('should change current status if creating or editing a purchase order', (purchaseOrder, expectedValue) => {
+      const testStatuses: { type: string; name: any }[] = [
+        { type: 'draft', name: 'Draft' },
+        { type: 'confirmed', name: 'Confirmed' },
+      ];
+      component.statuses = testStatuses;
+      component.selectedPurchaseOrder = purchaseOrder;
+      fixture.detectChanges();
+
+      component.onOpenPanel();
+
+      expect(component.currentStatus).toEqual(expectedValue);
+    });
+
+  it('should set form data when opening the panel', () => {
     const testStatuses: { type: string; name: any }[] = [
       { type: 'draft', name: 'Draft' },
-      { type: 'confirmed', name: 'Confirmed' }
+      { type: 'confirmed', name: 'Confirmed' },
     ];
     component.statuses = testStatuses;
-    const testPO: PurchaseOrder = {
-      id: '111',
-      poNumber: '1234',
-      status: 'confirmed',
-      supplier: 'Supplier',
-      description: 'Description of the Purchase Order',
-      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
-      creationDate: null,
-      internalNotes: 'Notes',
-    };
-    const expectedStatus = { type: 'confirmed', name: 'Confirmed' };
-    component.selectedPurchaseOrder = testPO;
+    component.selectedPurchaseOrder = testPurchaseOrder;
     spyOn(component, 'setFormData');
     fixture.detectChanges();
 
     component.onOpenPanel();
 
     expect(component.setFormData).toHaveBeenCalledTimes(1);
-    expect(component.isEdit).toBeTruthy();
-    expect(component.currentStatus).toEqual(expectedStatus);
-  });
-
-  it('should set form data, make isEdit false and change currentStatus to draft value if the selected purchase order id is empty', () => {
-    const testStatuses: { type: string; name: any }[] = [
-      { type: 'draft', name: 'Draft' },
-      { type: 'confirmed', name: 'Confirmed' }
-    ];
-    component.statuses = testStatuses;
-    const testPO: PurchaseOrder = {
-      id: '',
-      poNumber: '1234',
-      status: 'confirmed',
-      supplier: 'Supplier',
-      description: 'Description of the Purchase Order',
-      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
-      creationDate: null,
-      internalNotes: 'Notes',
-    };
-    component.selectedPurchaseOrder = testPO;
-    const expectedStatus = { type: 'draft', name: 'Draft' };
-    spyOn(component, 'setFormData');
-    fixture.detectChanges();
-
-    component.onOpenPanel();
-
-    expect(component.setFormData).toHaveBeenCalledTimes(1);
-    expect(component.isEdit).toBeFalsy();
-    expect(component.currentStatus).toEqual(expectedStatus);
   });
 });
