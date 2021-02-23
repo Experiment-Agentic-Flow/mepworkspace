@@ -643,6 +643,9 @@
     }
   },
   "takeoff": {
+    "countBased": "Count Based",
+    "lengthBased": "Length Based",
+    "itemIs": "Item Is",
     "addTakeoffButton": "Takeoff",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
