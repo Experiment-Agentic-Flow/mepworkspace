@@ -40,9 +40,11 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     })
   }
 
-  onCustomItemSelected(eventObject) {
-    const customItem: EstimateLineItem = eventObject[0];
-    this.customItemSelectedEvent.emit(customItem);
+  onCustomItemSelected(eventObject: EstimateLineItem[]) {
+    if(eventObject && eventObject[0]){
+      const customItem: EstimateLineItem = eventObject[0];
+      this.customItemSelectedEvent.emit(customItem);
+    }
   }
 
   ngOnDestroy(): void {

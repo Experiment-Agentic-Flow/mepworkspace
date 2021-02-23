@@ -16,6 +16,7 @@ import {
   defaultMEPExtensionMethods,
   MEPExtensionMethods
 } from './extensions/extension-methods';
+import { using } from 'jasmine-test-cases';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -353,5 +354,38 @@ describe('MEPGridComponent', () => {
 
       expect(options.summary.totalItems[0].cssClass).toEqual('custom-class overall-total');
     });
+  });
+
+  it('should emit when onSelectionChanged is called ', () => {
+    const fixture = TestBed.createComponent(MEPGridComponent);
+    const component = fixture.componentInstance;
+    component.gridOptions = <any>{ columns: [{}], editing: {} };
+
+    spyOn(component.selectedRowEvent, 'emit');
+
+    const row = <any> {
+      selectedRowKeys: '12',
+      selectedRowsData: []
+    }
+
+    component.onSelectionChanged(row);
+
+    fixture.detectChanges();
+    expect(component.selectedRowEvent.emit).toHaveBeenCalledWith(row.selectedRowsData);
+  });
+
+  using
+  .cases([undefined], [{selectedRowsData: []}], [{ selectedRowKeys: '', selectedRowsData: [] }])
+  .it('should not emit when onSelectionChanged is called and event is not defined ', (event) => {
+    const fixture = TestBed.createComponent(MEPGridComponent);
+    const component = fixture.componentInstance;
+    component.gridOptions = <any>{ columns: [{}], editing: {} };
+
+    spyOn(component.selectedRowEvent, 'emit');
+
+    component.onSelectionChanged(event);
+
+    fixture.detectChanges();
+    expect(component.selectedRowEvent.emit).not.toHaveBeenCalled();
   });
 });

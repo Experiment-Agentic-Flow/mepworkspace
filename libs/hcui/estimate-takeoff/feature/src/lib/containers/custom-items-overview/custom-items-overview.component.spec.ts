@@ -4,7 +4,7 @@ import { CustomItemsOverviewComponent } from './custom-items-overview.component'
 import { StateService } from '../../application-services/state.service';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent } from 'ng-mocks';
 import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
@@ -39,6 +39,10 @@ describe('CustomItemsOverviewComponent', () => {
     estimateItemURI: 'http://service/estimateLineItem',
   };
 
+  const estimateTakeoffFacadeStub = <any>{
+    createEstimateLineItem() {},
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [
@@ -50,6 +54,7 @@ describe('CustomItemsOverviewComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: EstimateTakeoffConfig, useFactory: () => config },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub }
       ],
     }).compileComponents();
   });
@@ -273,5 +278,56 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(spinnerSourceSpy).toHaveBeenCalledTimes(2);
     expect(formSubmittedSourceSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should set isTakeoffItemSliderOpened on false when an item is submitted', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const createSpy = spyOn(estimateTakeoffFacade, 'createEstimateLineItem').and.callFake(() => {});
+    
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const estimateLineItem = <EstimateLineItem> {
+      id: "testId",
+      quantity: 6
+    }
+
+    component.onAddTakeoffItemSubmitted(estimateLineItem);
+
+    expect(createSpy).toHaveBeenCalledWith(estimateLineItem);
+    expect(component.isTakeoffItemSliderOpened).toBe(false);
+    component.shouldDeselectRow.subscribe((response) => {
+      expect(response).toBe(true);
+    })
+  });
+
+  it('should set isTakeoffItemSliderOpened on true and reset quantity when a row is selected', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const estimateLineItem = <EstimateLineItem>{
+      id: "testId",
+      quantity: 6
+    }
+
+    component.onCustomItemSelected([estimateLineItem]);
+
+    expect(component.isTakeoffItemSliderOpened).toBe(true);
+    expect(component.selectedCustomItem.quantity).toBe(null);
+  });
+
+  it('should set isTakeoffItemSliderOpened on false when cancel button is pressed', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onCancelForm();
+
+    component.shouldDeselectRow.subscribe((response) => {
+      expect(response).toBe(true);
+    })
+    expect(component.isTakeoffItemSliderOpened).toBe(false);
   });
 });
