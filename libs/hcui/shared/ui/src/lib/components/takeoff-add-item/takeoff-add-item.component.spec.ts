@@ -65,6 +65,14 @@ describe('TakeoffAddItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should emit measureTypeChanged when onMeasureTypeChanged is called', () => {
+    const measureSpy = spyOn(component.measureTypeChanged, 'emit');
+
+    component.onMeasureTypeChanged('test');
+
+    expect(measureSpy).toHaveBeenCalledWith('test');
+  });
+
   it("should update the price and labor when it's emited", () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;

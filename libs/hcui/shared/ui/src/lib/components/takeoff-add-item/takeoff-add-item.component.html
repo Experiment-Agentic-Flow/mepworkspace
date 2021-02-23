@@ -41,6 +41,7 @@
       <div class="quantity-form-container">
         <mep-item-quantity
           [value]="estimateLineItem.quantity"
+          [measureType]="estimateLineItem.measureType"
           [submitButtonText]="t('commit')"
           [cancelButtonText]="t('cancel')"
           [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
@@ -48,6 +49,7 @@
           (quantityEdited)="onQuantityEdited($event)"
           (quantitySubmitted)="onQuantitySubmitted($event)"
           (quantityCleared)="onQuantityCleared()"
+          (measureTypeChanged)="onMeasureTypeChanged($event)"
         ></mep-item-quantity>
       </div>
 
