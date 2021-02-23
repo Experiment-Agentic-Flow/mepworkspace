@@ -4,6 +4,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 
 import { ItemQuantityComponent } from './item-quantity.component';
+import { SimpleChanges } from '@angular/core';
 
 describe('ItemQuantityComponent', () => {
   let component: ItemQuantityComponent;
@@ -28,6 +29,56 @@ describe('ItemQuantityComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit measureTypeChanged when onMeasureTypeChanged is called', () => {
+    const measureSpy = spyOn(component.measureTypeChanged, 'emit');
+
+    component.onMeasureTypeChanged('test');
+
+    expect(measureSpy).toHaveBeenCalledWith('test');
+  });
+
+  it('should set isQuantityReadonly to true if changes.value.currentValue is greater than 0 on ngOnChanges', () => {
+    const changes = {value: {currentValue: 1}} as unknown as SimpleChanges;
+    component.isQuantityReadonly = false;
+
+    component.ngOnChanges(changes);
+
+    expect(component.isQuantityReadonly).toBe(true);
+  });
+
+  it('should leave isQuantityReadonly as false if changes.value.currentValue is not greater than 0 on ngOnChanges', () => {
+    const changes = {value: {currentValue: 0}} as unknown as SimpleChanges;
+    component.isQuantityReadonly = false;
+
+    component.ngOnChanges(changes);
+
+    expect(component.isQuantityReadonly).toBe(false);
+  });
+
+  it('should set quantityNumericRepresentation upon setting value', () => {
+    component.quantityNumericRepresentation = 0;
+
+    component.value = 1;
+
+    expect(component.quantityNumericRepresentation).toBe(1.0);
+  });
+
+  it('should set quantityNumericRepresentation upon setting value even if quantity is falsy', () => {
+    component.quantityNumericRepresentation = 0;
+
+    component.quantityForm = new FormBuilder().group({});
+    component.value = 1;
+
+    expect(component.quantity).toBeFalsy();
+    expect(component.quantityNumericRepresentation).toBe(1);
+  });
+
+  it('should set undefined for quantity if quantityForm is falsy', () => {
+    component.quantityForm = null;
+
+    expect(component.quantity).toBeUndefined();
   });
 
   it('should emit an event when the form is submitted', () => {
@@ -126,6 +177,17 @@ describe('ItemQuantityComponent', () => {
 
     expect(component.quantityNumericRepresentation).toEqual(1);
     expect(component.quantity.value).toEqual('1.0');
+  });
+
+  it('should not set the value of a quantity with errors', () => {
+    component.quantity.setErrors({test: true})
+    const setSpy = spyOn(component.quantity, 'setValue');
+    const resetSpy = spyOn(component, 'clearQuantityInput');
+
+    component.formatQuantity();
+
+    expect(component.quantity.errors).toBeTruthy();
+    expect(setSpy).not.toHaveBeenCalled();
   });
 
   it('should reset the numeric representation if the value if not a number', () => {

@@ -4,6 +4,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { DotNetRequestMessageService } from 'web-browser-bridge';
 import { HangersState } from '../../+state/hangers.reducer';
 import { getValidSelection } from '../../+state/hangers.selectors';
 
@@ -18,7 +19,8 @@ export class FooterComponent implements OnInit {
   cancelButtonEnableState: boolean;
   cancelButtonTextName: string;
 
-  constructor(protected store: Store<HangersState>) {}
+  constructor(protected store: Store<HangersState>, 
+    private messageHandler: DotNetRequestMessageService,) {}
 
   ngOnInit() {
     this.placeButtonTextName = 'Place';
@@ -33,11 +35,19 @@ export class FooterComponent implements OnInit {
     });
   }
 
-  placeMethod() {
-    console.log('Placing hanger');
+  sendPlaceRequest() {
+    const requestResponse = this.messageHandler.sendRequest('OnPlaceCommand');
+    if (requestResponse === null) {
+      console.log("Distribute hangers has failed");
+      return;
+    }
   }
 
-  cancelMethod() {
-    console.log('Cancel');
+  sendCancelRequest() {
+    const requestResponse = this.messageHandler.sendRequest('OnCancelCommand');
+    if (requestResponse === null) {
+      console.log("Window cancellation failed");
+      return;
+    }
   }
 }
