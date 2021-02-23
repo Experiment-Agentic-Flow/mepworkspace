@@ -36,7 +36,7 @@ export class FooterComponent implements OnInit {
   }
 
   sendPlaceRequest() {
-    var requestResponse = this.messageHandler.sendRequest('OnPlaceCommand');
+    const requestResponse = this.messageHandler.sendRequest('OnPlaceCommand');
     if (requestResponse === null) {
       console.log("Distribute hangers has failed");
       return;
@@ -44,7 +44,7 @@ export class FooterComponent implements OnInit {
   }
 
   sendCancelRequest() {
-    var requestResponse = this.messageHandler.sendRequest('OnCancelCommand');
+    const requestResponse = this.messageHandler.sendRequest('OnCancelCommand');
     if (requestResponse === null) {
       console.log("Window cancellation failed");
       return;
