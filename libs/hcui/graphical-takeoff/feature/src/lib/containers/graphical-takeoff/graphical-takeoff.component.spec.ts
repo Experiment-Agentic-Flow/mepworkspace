@@ -3,7 +3,6 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from 
 import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
-import { SettingsService} from '@hcworkspace/hcui/takeoff/data-access';
 import { LoggerConfig, LogsFacade } from '@hcworkspace/logger';
 import { DxPopupModule } from 'devextreme-angular';
 import {
@@ -22,7 +21,6 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { EMPTY, of, Subject } from 'rxjs';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
-
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { HotkeysService } from 'angular2-hotkeys';
 import { GraphicalPanelBottomComponent } from '../../components/graphical-panel-bottom/graphical-panel-bottom.component';
@@ -252,7 +250,8 @@ describe('GraphicalTakeoffComponent', () => {
         toggleAddTakeoffItemSlider: () => {},
         resetSelectedEstimateLineItem: () => {},
         selectedEstimateLineItem$: of(),
-        updateSelectedEstimateLineItemMeasureType(){}
+        updateSelectedEstimateLineItemMeasureType(){},
+        getDefaultUserSettings(userId: any){ return { keybindings:{} }}
       };
       const mockEstimateTakeoffConfig = {};
 
@@ -339,14 +338,6 @@ describe('GraphicalTakeoffComponent', () => {
         },
       };
 
-      const settingsServiceStub = {
-        getDefaultUserSettings(userId: any){
-          return {
-            keybindings: {}
-          }
-        }
-      }
-
       TestBed.configureTestingModule({
         imports: [
           TranslocoTestingModule,
@@ -377,7 +368,6 @@ describe('GraphicalTakeoffComponent', () => {
           { provide: MEPCanvas, useFactory: () => MEPCanvasStub },
           { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
           { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
-          { provide: SettingsService, useFactory: () => settingsServiceStub },
           { provide: EstimateTakeoffConfig, useFactory: () => mockEstimateTakeoffConfig },
           { provide: LoggerService, useValue: {} },
           { provide: LoggerConfig, useValue: {} },

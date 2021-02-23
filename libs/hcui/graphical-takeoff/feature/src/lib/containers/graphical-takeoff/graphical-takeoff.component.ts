@@ -10,7 +10,6 @@ import {
 import { DrawingsDataAccessConfig, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { SettingsService } from '@hcworkspace/hcui/takeoff/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -134,7 +133,6 @@ export class GraphicalTakeoffComponent implements OnInit {
     private translocoService: TranslocoService,
     private config: DrawingsDataAccessConfig,
     private contentSearchService: ContentSearchService,
-    private settingsService: SettingsService,
   ) {
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools('pro', false);
@@ -143,7 +141,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
+    this.activeUserSettings = this.stateService.getDefaultUserSettings('UserId');
     this.keybindings = this.activeUserSettings.keybindings;
 
     this.streamSelectedDrawing();
