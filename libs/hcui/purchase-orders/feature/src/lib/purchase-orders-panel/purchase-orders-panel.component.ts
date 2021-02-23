@@ -80,7 +80,14 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   }
 
   onOpenPanel() {
-    this.setFormData();
+    const newFormValues = {
+      purchaseOrderNumber: this._selectedPurchaseOrder.poNumber,
+      status: this._selectedPurchaseOrder.status,
+      description: this._selectedPurchaseOrder.description,
+      internalNotes: this._selectedPurchaseOrder.internalNotes,
+      creationDate: this._selectedPurchaseOrder.creationDate,
+    };
+    this.purchaseOrderForm.patchValue(newFormValues);
     if (this._selectedPurchaseOrder.id) {
       this.currentStatus = this.statuses.filter((status) => status.type === this._selectedPurchaseOrder.status)[0];
       this.isEdit = true;
@@ -88,14 +95,6 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
       this.isEdit = false;
     }
-  }
-
-  setFormData() {
-    this.purchaseOrderForm.get('purchaseOrderNumber').setValue(this._selectedPurchaseOrder.poNumber);
-    this.purchaseOrderForm.get('status').setValue(this._selectedPurchaseOrder.status);
-    this.purchaseOrderForm.get('description').setValue(this._selectedPurchaseOrder.description);
-    this.purchaseOrderForm.get('internalNotes').setValue(this._selectedPurchaseOrder.internalNotes);
-    this.purchaseOrderForm.get('creationDate').setValue(this._selectedPurchaseOrder.creationDate);
   }
 
   closePanel() {

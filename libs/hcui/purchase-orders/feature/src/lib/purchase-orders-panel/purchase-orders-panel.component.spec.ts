@@ -121,20 +121,6 @@ describe('PurchaseOrdersPanelComponent', () => {
     });
   });
 
-  it('should set form data with selection data', () => {
-    component.initForm();
-    component.selectedPurchaseOrder = testPurchaseOrder;
-    fixture.detectChanges();
-
-    component.setFormData();
-
-    expect(component.purchaseOrderForm.get('purchaseOrderNumber').value).toEqual('1234');
-    expect(component.purchaseOrderForm.get('status').value).toEqual('draft');
-    expect(component.purchaseOrderForm.get('description').value).toEqual('Description of the Purchase Order');
-    expect(component.purchaseOrderForm.get('internalNotes').value).toEqual('Notes');
-    expect(component.purchaseOrderForm.get('creationDate').value).toEqual(new Date('2021-01-25T08:28:18.000Z'));
-  });
-
   it('should format the date', () => {
     const expectedDate = '09/24/2020';
     const date = new Date(2020, 8, 24);
@@ -338,12 +324,16 @@ describe('PurchaseOrdersPanelComponent', () => {
       { type: 'confirmed', name: 'Confirmed' },
     ];
     component.statuses = testStatuses;
+    component.initForm();
     component.selectedPurchaseOrder = testPurchaseOrder;
-    spyOn(component, 'setFormData');
     fixture.detectChanges();
 
     component.onOpenPanel();
 
-    expect(component.setFormData).toHaveBeenCalledTimes(1);
+    expect(component.purchaseOrderForm.get('purchaseOrderNumber').value).toEqual('1234');
+    expect(component.purchaseOrderForm.get('status').value).toEqual('draft');
+    expect(component.purchaseOrderForm.get('description').value).toEqual('Description of the Purchase Order');
+    expect(component.purchaseOrderForm.get('internalNotes').value).toEqual('Notes');
+    expect(component.purchaseOrderForm.get('creationDate').value).toEqual(new Date('2021-01-25T08:28:18.000Z'));
   });
 });
