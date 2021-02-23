@@ -15,7 +15,7 @@ export const toggleAddTakeoffItemSlider = createAction(
 
 export const setSelectedEstimateLineItem = createAction(
   '[EstimateTakeoff] Set Selected EstimateLineItem',
-  props<{ item: EstimateLineItem, children?: ContentItem[] }>()
+  props<{ item: EstimateLineItem, children?: EstimateLineItem[] }>()
 );
 
 export const fetchLuckinsItemPrice = createAction(
