@@ -3,7 +3,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from 
 import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
-import { LoggerConfig, LogsFacade } from '@hcworkspace/logger';
+import { LoggerConfig, LogsFacade, LoggerService } from '@hcworkspace/logger';
 import { DxPopupModule } from 'devextreme-angular';
 import {
   CanvasCommand,
@@ -30,7 +30,6 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent } from 'ng-mocks';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { LoggerService } from 'libs/logger/src/lib/services/logger.service';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
