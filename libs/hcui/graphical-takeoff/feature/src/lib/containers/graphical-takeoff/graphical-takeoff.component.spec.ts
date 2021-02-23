@@ -3,6 +3,7 @@ import {ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync} from '@
 import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
+import {SettingsService} from '@hcworkspace/hcui/takeoff/data-access';
 import { DxPopupModule } from 'devextreme-angular';
 import {
   CanvasCommand,
@@ -337,6 +338,10 @@ describe('GraphicalTakeoffComponent', () => {
         createEstimateLineItemFromCatalog: () => {},
       };
 
+      const settingsServiceStub = {
+        getDefaultUserSettings(userId: any) {}
+      }
+
       TestBed.configureTestingModule({
         imports: [
           TranslocoTestingModule,
@@ -369,6 +374,7 @@ describe('GraphicalTakeoffComponent', () => {
           { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
           { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
           { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+          { provide: SettingsService, useFactory: () => settingsServiceStub }
         ],
       }).compileComponents();
     })

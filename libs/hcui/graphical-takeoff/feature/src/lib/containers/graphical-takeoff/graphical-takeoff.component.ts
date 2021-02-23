@@ -11,6 +11,7 @@ import { DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/hc
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import {SettingsService} from '@hcworkspace/hcui/takeoff/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -136,7 +137,8 @@ export class GraphicalTakeoffComponent implements OnInit {
     private config: DrawingsDataAccessConfig,
     private contentSearchService: ContentSearchService,
     private estimateLineItemService: EstimateLineItemService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private settingsService: SettingsService,
   ) {
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools('pro', false);
@@ -145,6 +147,9 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
+    this.keybindings = this.activeUserSettings.keybindings;
+
     this.streamSelectedDrawing();
     this.streamActiveCanvasCommand();
 
@@ -265,6 +270,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   onNotifyUser(event: any) {
     if (!event) return;
+
     switch (event.name) {
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
@@ -286,6 +292,15 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.stateService.updateCurrentAnnotationGroup(rawShapes)
         }
         break;
+      /* Presently happens when ESC is pressed on the last length-based annotation drawn */
+      // case CANVAS_CALLBACK.cancelRunCallBack:
+      //   if (this.activeCommandId && !this.formCancelled) {
+      //     this.clearActiveCommand(this.activeCommandId);
+      //     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
+      //     this.formCancelled = false;
+      //     this.isBottomPanelOpen = true;
+      //   }
+      //   break;
     }
   }
 
