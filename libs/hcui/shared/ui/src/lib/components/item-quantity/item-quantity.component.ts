@@ -7,7 +7,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
   templateUrl: './item-quantity.component.html',
   styleUrls: ['./item-quantity.component.scss']
 })
-export class ItemQuantityComponent implements OnInit, OnChanges {
+export class ItemQuantityComponent implements OnInit {
   quantityForm: FormGroup;
   quantityNumericRepresentation: number;
 
