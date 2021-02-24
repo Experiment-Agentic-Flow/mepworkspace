@@ -1,26 +1,24 @@
-import { async, TestBed, ComponentFixture } from '@angular/core/testing';
+import { async, TestBed } from '@angular/core/testing';
 import { ActionPanelComponent } from './action-panel.component';
-import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { By } from '@angular/platform-browser';
 import { of, EMPTY } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TEMPORARY_NAME } from '@angular/compiler/src/render3/view/util';
-
 
 describe('ActionPanelComponent', () => {
   beforeEach(async(() => {
     const contentSearchFacadeStub = {
       selectedSearchResults$: EMPTY
     };
-    const contentProviderFacadeStub = {
-      selectedContentProvider$: EMPTY
+    const searchProviderFacadeStub = {
+      selectedSearchProvider$: EMPTY
     };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [ActionPanelComponent],
       providers: [
         { provide: ContentSearchFacade, useValue: contentSearchFacadeStub },
-        { provide: ContentProviderFacade, useValue: contentProviderFacadeStub }
+        { provide: SearchProviderFacade, useValue: searchProviderFacadeStub }
       ]
     })
       .compileComponents();
@@ -103,8 +101,8 @@ describe('ActionPanelComponent', () => {
       const contentSearchFacade = TestBed.inject(ContentSearchFacade);
       contentSearchFacade.selectedSearchResults$ = of(<any>[{}]);
 
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade);
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ key: 'provider-key'});
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ key: 'provider-key' });
 
       const fixture = TestBed.createComponent(ActionPanelComponent);
 

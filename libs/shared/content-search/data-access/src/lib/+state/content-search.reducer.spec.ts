@@ -15,46 +15,47 @@ describe('Content Search Reducer', () => {
     expect(newState).toBe(reducerInitialState);
   });
 
-  describe('addContentProvider', () => {
-    it('should update the content providers list to be a new list that contains both the existing content providers and the one being added', () => {
-      const initialState: ContentSearchState = <any>{ contentProviders: [{ id: '1', name: 'provider 1', key: 'provider-1-key' }] };
+  describe('addSearchProvider', () => {
+    it('should update the providers list to be a new list that contains both the existing providers and the one being added', () => {
+      const initialState: ContentSearchState = <any>{ searchProviders: [{ id: '1', name: 'provider 1', key: 'provider-1-key' }] };
       const payload = { id: '2', name: 'provider 2', key: 'provider-2-key' };
-      const action = ContentSearchActions.addContentProvider(payload);
+      const action = ContentSearchActions.addSearchProvider(payload);
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
-      expect(newState.contentProviders).not.toBe(initialState.contentProviders);
-      expect(newState.contentProviders).toEqual([
-        { id: '1', name: 'provider 1', key: 'provider-1-key' }, 
-        { id: '2', name: 'provider 2', key: 'provider-2-key'}]);
+      expect(newState.searchProviders).not.toBe(initialState.searchProviders);
+      expect(newState.searchProviders).toEqual([
+        { id: '1', name: 'provider 1', key: 'provider-1-key' },
+        { id: '2', name: 'provider 2', key: 'provider-2-key' }]);
     });
   });
 
-  describe('removeContentProviders', () => {
-    it('removes all content providers', () => {
-      const initialState: ContentSearchState = <any>{ contentProviders: [{ id: '1', name: 'Item Library' }, { id: '2', name: 'Topaz' }] };
-      const action = ContentSearchActions.removeContentProviders();
+  describe('removeSearchProviders', () => {
+    it('removes all providers', () => {
+      const initialState: ContentSearchState = <any>{ searchProviders: [{ id: '1', name: 'Item Library' }, { id: '2', name: 'Topaz' }] };
+      const action = ContentSearchActions.removeSearchProviders();
 
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
-      expect(newState.contentProviders).toEqual([]);
+      expect(newState.searchProviders).toEqual([]);
     })
   });
 
-  describe('selectContentProvider', () => {
+  describe('selectSearchProvider', () => {
     it('should update the selectedProviderId', () => {
       const initialState: ContentSearchState = <any>{ selectedProviderId: '' };
-      const action = ContentSearchActions.selectContentProvider('provider-id');
+      const action = ContentSearchActions.selectSearchProvider('provider-id');
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.selectedProviderId).toEqual('provider-id');
     });
 
     it('should set filterCategories and searchresults to an empty array and isloadingFilters to false', () => {
-      const initialState: ContentSearchState = <any>{ 
-        filterCategories: ['1'], 
-        searchResults: ['1'], 
-        isLoadingFilters: true };
-      const action = ContentSearchActions.selectContentProvider('provider-id');
+      const initialState: ContentSearchState = <any>{
+        filterCategories: ['1'],
+        searchResults: ['1'],
+        isLoadingFilters: true
+      };
+      const action = ContentSearchActions.selectSearchProvider('provider-id');
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.filterCategories).toEqual([]);
@@ -287,15 +288,15 @@ describe('Content Search Reducer', () => {
 
   describe('loadFilterCategories', () => {
     it('should set isLoadingFilters to true', () => {
-      const initialState: ContentSearchState = <any>{       
+      const initialState: ContentSearchState = <any>{
         isLoadingFilters: false
-       };
+      };
       const action = ContentSearchActions.loadFilterCategories();
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.isLoadingFilters).toEqual(true);
     });
-   
+
   });
 
   describe('loadFilterCategoriesSuccess', () => {
@@ -418,7 +419,7 @@ describe('Content Search Reducer', () => {
   describe('loadFilterSearch', () => {
     it('should update the search flag as loading', () => {
       const initialState: ContentSearchState = <any>{ filterCategories: [], isSearching: false };
-      const action = ContentSearchActions.loadFilterSearch({searchFilters: [],searchTerm: ''});
+      const action = ContentSearchActions.loadFilterSearch({ searchFilters: [], searchTerm: '' });
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.isSearching).toBeTruthy();
@@ -426,7 +427,7 @@ describe('Content Search Reducer', () => {
 
     it('should clear existing search results', () => {
       const initialState: ContentSearchState = <any>{ filterCategories: [], searchResults: ['existing-result'] };
-      const action = ContentSearchActions.loadFilterSearch({searchFilters: [],searchTerm: ''});
+      const action = ContentSearchActions.loadFilterSearch({ searchFilters: [], searchTerm: '' });
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.searchResults).toEqual([]);
@@ -434,7 +435,7 @@ describe('Content Search Reducer', () => {
 
     it('should reset previous searches paging information', () => {
       const initialState: ContentSearchState = <any>{ filterCategories: [], totalResultsCount: 100, pageNumber: 20 };
-      const action = ContentSearchActions.loadFilterSearch({searchFilters: [],searchTerm: ''});
+      const action = ContentSearchActions.loadFilterSearch({ searchFilters: [], searchTerm: '' });
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.totalResultsCount).toEqual(0);

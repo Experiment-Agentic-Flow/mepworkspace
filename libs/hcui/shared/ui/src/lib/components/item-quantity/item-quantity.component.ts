@@ -22,11 +22,14 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
   @Input() submitButtonText: string;
   @Input() cancelButtonText: string;
   @Input() showCancelButton = true;
+  @Input() alwaysShowClearButton = false;
+  @Input() measureType = null;
 
   @Output() quantitySubmitted = new EventEmitter();
   @Output() quantityEdited = new EventEmitter();
   @Output() cancelFormEvent = new EventEmitter();
   @Output() quantityCleared = new EventEmitter();
+  @Output() measureTypeChanged = new EventEmitter();
 
   constructor(private formBuilder: FormBuilder, private decimalPipe: DecimalPipe) {}
 
@@ -37,9 +40,13 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
   }
 
   public ngOnChanges(changes: SimpleChanges){
-    if (changes.value.currentValue > 0) {
+    if (changes?.value?.currentValue > 0) {
       this.isQuantityReadonly = true;
     }
+  }
+
+  onMeasureTypeChanged($event) {
+    this.measureTypeChanged.emit($event);
   }
 
   // this is used in order to update the create model when the user is done editing

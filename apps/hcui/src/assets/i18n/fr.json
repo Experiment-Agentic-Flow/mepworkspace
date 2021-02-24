@@ -642,6 +642,9 @@
     }
   },
   "takeoff": {
+    "countBased": "Coût",
+    "lengthBased": "Longueur",
+    "itemIs": "L'article est basé sur",
     "addTakeoffButton": "Ajouter",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer la liste de dessins",
@@ -896,6 +899,10 @@
     "editContact": "Modifier le contact",
     "firstName": "Prénom",
     "lastName": "Nom de Famille",
+    "firstNamePlaceholder":"Entrer le prénom",
+    "lastNamePlaceholder":"Entrer le nom",
+    "emailPlaceholder":"Entrer l'e-mail",
+    "companyPlaceholder":"Entrer la raison sociale",
     "create": "Créer",
     "save": "Enregistrer",
     "cancel": "Annuler",
