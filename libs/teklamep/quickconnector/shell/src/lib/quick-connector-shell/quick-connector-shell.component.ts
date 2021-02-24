@@ -5,7 +5,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 
-import * as fromNSState from '../+state/qc-shell.reducer';
+import * as fromQCState from '../+state/qc-shell.reducer';
 import { NodeSolution } from '../util/element-model';
 import { UserConfig } from '../user-config/user-config';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
@@ -30,8 +30,8 @@ export class QuickConnectorShellComponent implements OnInit {
   currentError: string;
 
   constructor(
-    private readonly storeSolutions: Store<fromNSState.SolutionsState>,
-    private readonly storeError: Store<fromNSState.ErrorState>,
+    private readonly storeSolutions: Store<fromQCState.SolutionsState>,
+    private readonly storeError: Store<fromQCState.ErrorState>,
     private readonly handlerService: ErrorHandlerService,
   ) {}
 
@@ -39,7 +39,7 @@ export class QuickConnectorShellComponent implements OnInit {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
     this.storeSolutions
-      .pipe(select(fromNSState.getSelectedSolution))
+      .pipe(select(fromQCState.getSelectedSolution))
       .subscribe(selectedSolution => {
         this.selectedSolution = selectedSolution;
         this.parsedValue = JSON.stringify({
@@ -57,7 +57,7 @@ export class QuickConnectorShellComponent implements OnInit {
    * Sets error
    */
   private setError() {
-    this.storeError.pipe(select(fromNSState.getError)).subscribe(error => {
+    this.storeError.pipe(select(fromQCState.getError)).subscribe(error => {
       this.handlerService.handleError(error);
       if (!error || !error.status) {
         return;

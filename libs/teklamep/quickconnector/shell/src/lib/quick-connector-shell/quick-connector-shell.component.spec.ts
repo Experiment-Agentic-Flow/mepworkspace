@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuickConnectorShellComponent } from './quick-connector-shell.component';
 import { SolutionDetailsComponent } from '../solution-details/solution-details.component';
 import { SolutionListComponent } from '../solution-list/solution-list.component';
-import { SharedButtonsModule } from '@hcworkspace/teklamep/shared/button';
+import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/buttons';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
@@ -48,7 +48,7 @@ describe('QuickConnectorShellComponent', () => {
         SolutionListComponent
       ],
       imports: [
-        SharedButtonsModule,
+        TeklamepSharedButtonsModule,
         TranslocoTestingModule,
         DxDataGridModule,
         DxLoadPanelModule
