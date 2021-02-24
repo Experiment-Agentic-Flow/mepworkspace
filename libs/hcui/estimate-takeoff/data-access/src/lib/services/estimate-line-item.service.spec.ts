@@ -86,7 +86,7 @@ describe('EstimateLineItemService', () => {
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
       {
-        id: undefined,
+        id: '1',
         itemId: 'itemId',
         itemDescription: 'itemDescription',
         catalog: 'Assemblies',
@@ -99,7 +99,7 @@ describe('EstimateLineItemService', () => {
         unitPrice: 100,
         catalogNumber: 'catalogNumber',
         material: 'material',
-        measureType: 'Count',
+        measureType: 'count',
         netPrice: 0,
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1 M',
