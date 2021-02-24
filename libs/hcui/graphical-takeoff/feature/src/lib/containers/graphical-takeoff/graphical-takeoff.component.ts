@@ -611,7 +611,9 @@ export class GraphicalTakeoffComponent implements OnInit {
      setTimeout(() => {
        this.stateService.createAnnotationGroup({
          drawingId: this.activeDrawing.id,
-         estimateId: this.selectedEstimateId
+         estimateId: this.selectedEstimateId,
+         measureType: this.estimateLineItem.measureType,
+         estimateLineItemId: this.estimateLineItem.id
        });
      });
     }

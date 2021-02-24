@@ -1348,6 +1348,10 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.activeDrawing = { id: 'test-drawing-id'};
       component.selectedEstimateId = 'test-estimate-id';
+      component.estimateLineItem = <EstimateLineItem>{
+        measureType: 'count',
+        id: 'estimate-line-item-id'
+      };
 
       component.handleEstimateLineItemQuantityCleared();
 
@@ -1355,7 +1359,9 @@ describe('GraphicalTakeoffComponent', () => {
 
       const testPayload = {
         drawingId: 'test-drawing-id',
-        estimateId: 'test-estimate-id'
+        estimateId: 'test-estimate-id',
+        measureType:'count',
+        estimateLineItemId: 'estimate-line-item-id'
       };
 
       flush();
