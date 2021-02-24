@@ -279,6 +279,12 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.clearActiveCommand(this.activeCommandId);
         }
         break;
+      case CANVAS_CALLBACK.cancelRunCallBack:
+        this.activeRun = null;
+        break;
+      case CANVAS_CALLBACK.endRunCallBack:
+        this.activeRun = null;
+        break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
           this.activeRun = event.data.currentRun;
