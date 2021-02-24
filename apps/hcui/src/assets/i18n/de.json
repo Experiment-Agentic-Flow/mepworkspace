@@ -1392,7 +1392,9 @@
     "dateRequired": "Datum erforderlich",
     "creationDate":"Datum der Erstellung",
     "purchaseOrdersPanel": {
-      "panelTitle": "Bestellung anlegen",
+      "panelTitleCreate": "Bestellung anlegen",
+      "panelTitleEdit": "Bestellung bearbeiten",
+      "saveButton": "Speichern",
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen",
       "deleteButton": "Löschen",
@@ -1406,7 +1408,8 @@
       "statuses": {
         "draft": "In Bearbeitung",
         "confirmed": "Bestätigt"
-      }
+      },
+      "creationDate":"Datum der Erstellung"
     },
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
     "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden"
