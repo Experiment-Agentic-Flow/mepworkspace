@@ -18,6 +18,11 @@ export const setSelectedEstimateLineItem = createAction(
   props<{ item: EstimateLineItem, children?: EstimateLineItem[] }>()
 );
 
+export const setSelectedEstimateLineItemMeasureType = createAction(
+    '[EstimateTakeoff] Set Selected EstimateLineItem Measure Type',
+    props<{ measureType: string }>()
+);
+
 export const fetchLuckinsItemPrice = createAction(
   '[EstimateTakeoff] Fetch the Price for a Luckins Item',
   props<{ item: EstimateLineItem }>()
@@ -39,6 +44,7 @@ const estimateTakeoffActions = union({
   setActivateTakeoff,
   toggleAddTakeoffItemSlider,
   setSelectedEstimateLineItem,
+  setSelectedEstimateLineItemMeasureType,
   estimateTakeoffError,
   resetSelectedEstimateLineItem,
   fetchLuckinsItemPrice,

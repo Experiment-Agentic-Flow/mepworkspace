@@ -1,4 +1,4 @@
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import {EstimateLineItem, ItemMeasureType} from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
@@ -22,6 +22,10 @@ export class EstimateTakeoffFacade {
 
   setSelectedEstimateLineItem(item: EstimateLineItem, children?: EstimateLineItem[]) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedEstimateLineItem({ item, children }));
+  }
+
+  setSelectedEstimateLineItemMeasureType(measureType: string) {
+    this.store.dispatch(EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType({ measureType }));
   }
 
   resetSelectedEstimateLineItem() {

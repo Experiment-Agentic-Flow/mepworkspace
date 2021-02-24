@@ -1,4 +1,4 @@
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import {EstimateLineItem, ItemMeasureType} from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
@@ -54,6 +54,13 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: undefined,
         selectedEstimateLineItemChildren: undefined,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: {...state.selectedEstimateLineItem, measureType: action.measureType as ItemMeasureType}
       };
       break;
     }
