@@ -104,7 +104,7 @@ describe('CustomItemGridComponent', () => {
     const estimateLineItem = <EstimateLineItem>{
       id: "testId",
       quantity: 6
-    }
+    };
     component.onCustomItemSelected([estimateLineItem]);
 
     fixture.detectChanges();

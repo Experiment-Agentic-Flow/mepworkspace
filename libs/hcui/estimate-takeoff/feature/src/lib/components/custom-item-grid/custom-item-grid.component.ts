@@ -1,5 +1,4 @@
 import { Observable } from 'rxjs';
-import { BehaviorSubject } from 'rxjs';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
