@@ -642,9 +642,9 @@
     }
   },
   "takeoff": {
-    "countBased": "Count Based",
-    "lengthBased": "Length Based",
-    "itemIs": "Item Is",
+    "countBased": "Coût",
+    "lengthBased": "Longueur",
+    "itemIs": "L'article est basé sur",
     "addTakeoffButton": "Ajouter",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer la liste de dessins",

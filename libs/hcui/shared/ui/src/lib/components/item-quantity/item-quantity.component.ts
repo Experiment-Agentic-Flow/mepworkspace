@@ -40,7 +40,7 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
   }
 
   public ngOnChanges(changes: SimpleChanges){
-    if (changes.value.currentValue > 0) {
+    if (changes?.value?.currentValue > 0) {
       this.isQuantityReadonly = true;
     }
   }
