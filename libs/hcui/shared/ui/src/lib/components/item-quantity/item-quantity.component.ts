@@ -18,7 +18,6 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
     this.quantity?.setValue(this.decimalPipe.transform(this.quantityNumericRepresentation, '1.1-2'));
   }
 
-  isQuantityReadonly = false;
   @Input() submitButtonText: string;
   @Input() cancelButtonText: string;
   @Input() forceReadonly = false;
@@ -38,12 +37,6 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
     this.quantityForm = this.formBuilder.group({
       quantity: [this.quantityNumericRepresentation, [Validators.min(-9999999999.999), Validators.max(9999999999.999)]]
     });
-  }
-
-  public ngOnChanges(changes: SimpleChanges){
-    if (changes?.value?.currentValue > 0) {
-      this.isQuantityReadonly = true;
-    }
   }
 
   onMeasureTypeChanged($event) {
@@ -76,13 +69,11 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
   cancelForm() {
     this.cancelFormEvent.emit();
     this.clearQuantityInput();
-    this.isQuantityReadonly = false;
   }
 
   clearQuantityInput() {
     this.quantityForm.reset();
     this.quantityEdited.emit(0);
-    this.isQuantityReadonly = false;
     this.quantityCleared.emit();
   }
 
