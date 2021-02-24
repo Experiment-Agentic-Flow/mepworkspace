@@ -42,45 +42,6 @@ describe('EstimateTakeoffEffects', () => {
     expect(effect).toBeTruthy();
   });
 
-  describe('fetchLuckinsItemPrice$', () => {
-    it('should call createLuckinsItemWithPrice() method and dispatch setSelectedEstimateLineItem() action when service result is valid', () => {
-      let estimateItem: EstimateLineItem = <any>{};
-      estimateItem.unitPrice = 1;
-      estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'createLuckinsItemWithPrice').and.returnValue(of(estimateItem));
-
-      actions$ = hot('a', { a: EstimateTakeoffActions.fetchLuckinsItemPrice({ item: estimateItem }) });
-      effect = TestBed.inject(EstimateTakeoffEffects);
-
-      expect(effect.fetchLuckinsItemPrice$).toBeObservable(
-        hot('a', { a: EstimateTakeoffActions.setSelectedEstimateLineItem({ item: estimateItem }) })
-      );
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createLuckinsItemWithPrice()', fakeAsync(() => {
-      actions$ = of(EstimateTakeoffActions.fetchLuckinsItemPrice({ item: <any>{} }));
-      estimateItemService = TestBed.inject(EstimateLineItemService);
-
-      const errorMessage = { message: 'Server error' };
-      const serviceSpy = spyOn(estimateItemService, 'createLuckinsItemWithPrice').and.returnValue(
-        cold('#', {}, errorMessage)
-      );
-
-      effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.fetchLuckinsItemPrice$.subscribe((result) => {
-        emits.push(result);
-        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      });
-      tick();
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    }));
-  });
-
   describe('createEstimateLineItem$', () => {
     it('should call createEstimateLineItem() method and dispatch createEstimateLineItemSuccess() action when service result is valid', () => {
       const estimateItem: EstimateLineItem = <any>{ id: '1' };
