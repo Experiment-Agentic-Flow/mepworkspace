@@ -12,31 +12,4 @@ export class QuotesHelper {
         await quotesSliderPage.selectContact();
         await quotesSliderPage.clickConfirmSendForQuoteButton();
     }
-
-    async setUpImap(username: string, password:string): Promise<{}> {
-        const imap = {
-            user: username,
-            password: password,
-            host: "imap.gmail.com",
-            port: 993, // imap port
-            tls: true,// use secure connection
-            tlsOptions: { rejectUnauthorized: false },
-            search: ["UNSEEN"]
-        };
-        return imap;
-    }
-
-    async getEmailInfo(notifierClient): Promise<any[]> {
-        const emailInfo = [];
-        await new Promise((resolve) => {
-            notifierClient
-                .on('mail', mail => {
-                    emailInfo.push(mail.from[0].address, mail.subject,JSON.stringify(mail.html.replace(/(<([^>]+)>)/gi, "")));
-                    resolve(emailInfo);
-                })
-                .start();
-        })
-
-        return emailInfo;
-    }
 }
