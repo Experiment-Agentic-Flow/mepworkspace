@@ -19,7 +19,6 @@ import {
   ApplicationSettingsConfigService
 } from '@hcworkspace/application-settings';
 import { PicklistsFacade, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
-import { ColorSelectorComponent } from '@hcworkspace/hcui/shared/ui';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 
 @Component({ selector: 'mep-systemhost', template: '' })
@@ -127,7 +126,7 @@ describe('PicklistComponent', () => {
         {
           provide: EstimatesFacade,
           useValue: {
-            selectedEstimates$: of({
+            selectedEstimate$: of({
               industry: DiscriminatorIndustry.Mechanical
             })
           }
@@ -535,10 +534,9 @@ describe('PicklistComponent', () => {
       fixture.detectChanges();
       const component = fixture.componentInstance;
 
-      component.colorSelector = <any>{ getNextAvailableColor() { return 'indigo' } };
-      component.systemSetupViewModelsForEstimateCopy = <any>[{ color: 'red' }];
+      component.systemSetupViewModelsForEstimateCopy = <any>[{ color: '#6E0707' }];
 
-      expect(component.nextAvailableColor()).toEqual('indigo');
+      expect(component.nextAvailableColor()).toEqual('#C97800');
     });
   });
 

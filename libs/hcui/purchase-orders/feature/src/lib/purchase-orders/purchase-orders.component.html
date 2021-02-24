@@ -1,13 +1,12 @@
-<div *transloco="let t; read: 'purchaseOrders'">
+<div [mepSpinner]="isBusy$ | async" mepSpinnerSize="medium" mepSpinnerPosition="centre" *transloco="let t; read: 'purchaseOrders'">
   <div class="container-fluid p-0">
     <div class="row purchase-orders-header-space">
       <h1 id="purchaseOrdersTitle">{{ t('title') }}</h1>
     </div>
   </div>
   <div class="row purchase-orders-create-button">
-    <button class="t-button --small" type="button" id="createNewPurchaseOrder"
-      (click)="openPurchaseOrdersPanel()">
-      {{t('createPurchaseOrderButton')}}
+    <button class="t-button --small" type="button" id="createNewPurchaseOrder" (click)="openPurchaseOrdersPanel()">
+      {{ t('createPurchaseOrderButton') }}
     </button>
   </div>
   <div class="row">
@@ -21,9 +20,15 @@
       [hoverStateEnabled]="true"
     >
       <dxi-column id="sorter" [visible]="false" dataField="creationDate" sortOrder="desc" name="sorter"> </dxi-column>
-      <dxi-column dataField="poNumber" caption="{{ t('poNumber') }}" [allowSorting]="false" cssClass="header-column" [width]="100">
+      <dxi-column
+        dataField="poNumber"
+        caption="{{ t('poNumber') }}"
+        [allowSorting]="false"
+        cssClass="header-column"
+        [width]="100"
+      >
       </dxi-column>
-      <dxi-column dataField="status" caption="{{ t('status') }}" cssClass="header-column" [allowSorting]="false">
+      <dxi-column dataField="status" caption="{{ t('status') }}" [customizeText]="translateStatus" cssClass="header-column" [allowSorting]="false">
       </dxi-column>
       <dxi-column dataField="supplier" caption="{{ t('supplier') }}" cssClass="header-column" [allowSorting]="false">
       </dxi-column>
@@ -52,11 +57,28 @@
         [allowSorting]="false"
       >
       </dxi-column>
+      <dxi-column
+        caption=""
+        [allowFiltering]="false"
+        [allowSorting]="false"
+        cellTemplate="commandTemplate"
+        cssClass="editable-cell"
+        alignment="center"
+        width="48px"
+      >
+        <div *dxTemplate="let data of 'commandTemplate'" class="command-wrapper">
+          <a (click)="openPurchaseOrdersPanelForEdit(data)" class="editPurchaseOrderButton">
+            <i class="ticons ticons-create small-icon"></i>
+          </a>
+        </div>
+      </dxi-column>
     </dx-data-grid>
     <div>
       <mep-purchase-orders-panel
         [isPanelOpen]="isPurchaseOrdersPanelOpen"
+        [selectedPurchaseOrder]="selectedPurchaseOrder"
         (closePurchaseOrdersPanel)="closePurchaseOrdersPanel()"
+        (savePurchaseOrder)="onSavePurchaseOrder($event)"
       >
       </mep-purchase-orders-panel>
     </div>

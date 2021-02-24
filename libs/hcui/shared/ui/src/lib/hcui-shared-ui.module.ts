@@ -11,7 +11,7 @@ import { ContentHostDirective } from './components/mep-grid/templates/content-ho
 import { MEPGridComponent } from './components/mep-grid/mep-grid.component';
 import { CommonCellTemplatesComponent } from './components/mep-grid/templates/common/common-cell-templates.component';
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
-import { MEPCellTemplateDirective } from './components/mep-grid/templates/mep-cell-template.directive';
+import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
 import { DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
 import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
@@ -28,6 +28,7 @@ import { A11yModule } from '@angular/cdk/a11y';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
 
 @NgModule({
   imports: [
@@ -51,7 +52,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     ItemCatalogDescriptionComponent,
     MEPGridComponent,
     MEPGridOptionsDirective,
-    MEPCellTemplateDirective,
+    MEPTemplateDirective,
     CommonHeaderCellTemplatesComponent,
     CommonCellTemplatesComponent,
     ContentHostDirective,
@@ -65,11 +66,12 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     SliderPanelComponent,
     ColorSelectorComponent,
     TakeoffAddCustomItemComponent,
+    MeasureTypeComponent
   ],
 
   exports: [
     MEPGridComponent,
-    MEPCellTemplateDirective,
+    MEPTemplateDirective,
     ItemQuantityComponent,
     PricingLaborComponent,
     ItemCatalogDescriptionComponent,

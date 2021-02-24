@@ -1,11 +1,4 @@
-export interface CompareRule {
-  comparisonTarget?: () => any;
-  comparisonType?: '!=' | '!==' | '<' | '<=' | '==' | '===' | '>' | '>=';
-  ignoreEmptyValue?: boolean;
-  message?: string;
-  reevaluate?: boolean;
-  type?: 'required' | 'numeric' | 'range' | 'stringLength' | 'custom' | 'compare' | 'pattern' | 'email' | 'async';
-}
+import { CompareRule } from 'devextreme/ui/validation_engine';
 
 export const defaultCompareRule: CompareRule = {
   type: 'compare'

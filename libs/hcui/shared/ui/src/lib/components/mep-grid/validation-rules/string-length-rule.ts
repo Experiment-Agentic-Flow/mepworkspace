@@ -1,11 +1,4 @@
-export interface StringLengthRule {
-  ignoreEmptyValue?: boolean;
-  max?: number;
-  message?: string;
-  min?: number;
-  trim?: boolean;
-  type?: 'required' | 'numeric' | 'range' | 'stringLength' | 'custom' | 'compare' | 'pattern' | 'email' | 'async';
-}
+import { StringLengthRule } from 'devextreme/ui/validation_engine';
 
 export const defaultStringLengthRule: StringLengthRule = {
   type: 'stringLength'

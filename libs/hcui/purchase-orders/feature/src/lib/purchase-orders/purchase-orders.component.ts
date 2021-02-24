@@ -15,6 +15,8 @@ export class PurchaseOrdersComponent implements OnInit {
   localizationLanguage = 'en-US';
   dateFns: dateFnsType = { isValid, parse, toDate };
   isPurchaseOrdersPanelOpen: boolean;
+  isBusy$: Observable<boolean>;
+  selectedPurchaseOrder: PurchaseOrder;
 
   dateFormatter = {
     formatter: (date) => {
@@ -33,13 +35,38 @@ export class PurchaseOrdersComponent implements OnInit {
   ngOnInit() {
     this.purchaseOrders$ = this.purchaseOrdersFacade.purchaseOrders$;
     this.localizationLanguage = this.translocoService.getActiveLang();
+    this.isBusy$ = this.purchaseOrdersFacade.busySpinnerStatus$;
+    this.translateStatus = this.translateStatus.bind(this);
+  }
+
+  translateStatus(status) {
+    return this.translocoService.translateObject('purchaseOrders.purchaseOrdersPanel.statuses.' + status.value);
   }
 
   openPurchaseOrdersPanel() {
+    this.selectedPurchaseOrder = {
+      id: '',
+      poNumber: '',
+      status: '',
+      supplier: '',
+      description: '',
+      dateRequired: null,
+      creationDate: null,
+      internalNotes: '',
+    };
     this.isPurchaseOrdersPanelOpen = true;
   }
 
   closePurchaseOrdersPanel() {
     this.isPurchaseOrdersPanelOpen = false;
+  }
+
+  onSavePurchaseOrder(purchaseOrder: PurchaseOrder) {
+    this.purchaseOrdersFacade.savePurchaseOrder(purchaseOrder);
+  }
+
+  openPurchaseOrdersPanelForEdit(tableData) {
+    this.selectedPurchaseOrder = tableData.data;
+    this.isPurchaseOrdersPanelOpen = true;
   }
 }

@@ -5,6 +5,7 @@ import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { ItemCatalogDescriptionComponent } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { CreateCustomItemComponent } from './create-custom-item.component';
+import { Component, Input } from '@angular/core';
 
 describe('CreateCustomItemComponent', () => {
   const mockItemCatalogDescriptionComponent = {
@@ -15,12 +16,22 @@ describe('CreateCustomItemComponent', () => {
     }
   };
 
+  @Component({ selector: 'mep-slider-panel', template: '' })
+  class SliderPanelStub {
+    @Input() canTrapFocus = true;
+    @Input() isOpen = false;
+    @Input() isFooterHidden = false;
+    @Input() isHeaderHidden = false;
+    @Input() showCloseBtn = true;
+    @Input() panelWidth = 320;
+  }
+
   // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [CreateCustomItemComponent, ItemCatalogDescriptionComponent],
+      declarations: [CreateCustomItemComponent, ItemCatalogDescriptionComponent, SliderPanelStub],
       providers: [
         DecimalPipe,
         FormBuilder,
@@ -29,6 +40,14 @@ describe('CreateCustomItemComponent', () => {
     }).compileComponents();
 
 
+  });
+
+  it('closePanel() should emit onClosePanel', () => {
+    const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+    const component: CreateCustomItemComponent = fixture.componentInstance;
+    spyOn(component.onClosePanel, 'emit');
+    component.closePanel()
+    expect(component.onClosePanel.emit).toHaveBeenCalled();
   });
 
   describe('setFormData', () =>{

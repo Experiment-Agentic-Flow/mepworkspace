@@ -58,7 +58,7 @@ describe('EstimateTakeoffGuard', () => {
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
     const emits = [];
@@ -101,7 +101,7 @@ describe('EstimateTakeoffGuard', () => {
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
     const emits = [];
@@ -134,7 +134,7 @@ describe('EstimateTakeoffGuard', () => {
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
     const emits = [];
@@ -169,7 +169,7 @@ describe('EstimateTakeoffGuard', () => {
         version: 2,
       };
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimates$ = of(estimate);
+      estimatesFacade.selectedEstimate$ = of(estimate);
 
       const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
       const emits = [];
@@ -202,7 +202,7 @@ describe('EstimateTakeoffGuard', () => {
       version: 2,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
     const emits = [];
