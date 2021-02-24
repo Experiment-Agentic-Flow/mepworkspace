@@ -366,7 +366,7 @@ describe('MEPGridComponent', () => {
     const row = <any> {
       selectedRowKeys: '12',
       selectedRowsData: []
-    }
+    };
 
     component.onSelectionChanged(row);
 

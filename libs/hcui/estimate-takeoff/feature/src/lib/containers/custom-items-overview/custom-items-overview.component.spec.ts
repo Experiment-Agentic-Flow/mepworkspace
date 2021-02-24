@@ -291,7 +291,7 @@ describe('CustomItemsOverviewComponent', () => {
     const estimateLineItem = <EstimateLineItem> {
       id: "testId",
       quantity: 6
-    }
+    };
 
     component.onAddTakeoffItemSubmitted(estimateLineItem);
 
@@ -299,7 +299,7 @@ describe('CustomItemsOverviewComponent', () => {
     expect(component.isTakeoffItemSliderOpened).toBe(false);
     component.shouldDeselectRow.subscribe((response) => {
       expect(response).toBe(true);
-    })
+    });
   });
 
   it('should set isTakeoffItemSliderOpened on true and reset quantity when a row is selected', () => {
@@ -310,7 +310,7 @@ describe('CustomItemsOverviewComponent', () => {
     const estimateLineItem = <EstimateLineItem>{
       id: "testId",
       quantity: 6
-    }
+    };
 
     component.onCustomItemSelected([estimateLineItem]);
 
@@ -327,7 +327,7 @@ describe('CustomItemsOverviewComponent', () => {
 
     component.shouldDeselectRow.subscribe((response) => {
       expect(response).toBe(true);
-    })
+    });
     expect(component.isTakeoffItemSliderOpened).toBe(false);
   });
 });
