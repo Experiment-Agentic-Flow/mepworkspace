@@ -23,7 +23,7 @@ describe('LuckinsDataAccessStateService', () => {
       regionSettings: { luckinsIdentifier: 'uk-luckins-identifier' }
     });
     const estimatesFacadeStub = TestBed.inject(EstimatesFacade) as EstimatesFacade;
-    estimatesFacadeStub.selectedEstimates$ = of(<any>{});
+    estimatesFacadeStub.selectedEstimate$ = of(<any>{});
 
     const subject = TestBed.inject(LuckinsDataAccessStateService);
     expect(subject).toBeDefined();
@@ -37,7 +37,7 @@ describe('LuckinsDataAccessStateService', () => {
           regionSettings: { luckinsIdentifier: 'uk-luckins-identifier' }
         });
         const estimatesFacadeStub = TestBed.inject(EstimatesFacade) as EstimatesFacade;
-        estimatesFacadeStub.selectedEstimates$ = of(<any>{});
+        estimatesFacadeStub.selectedEstimate$ = of(<any>{});
 
         const subject = TestBed.inject(LuckinsDataAccessStateService);
 
@@ -60,7 +60,7 @@ describe('LuckinsDataAccessStateService', () => {
           }
         });
         const estimatesFacadeStub = TestBed.inject(EstimatesFacade) as EstimatesFacade;
-        estimatesFacadeStub.selectedEstimates$ = of(<any>{ contentLanguage: 'fr-CH' });
+        estimatesFacadeStub.selectedEstimate$ = of(<any>{ contentLanguage: 'fr-CH' });
 
         const subject = TestBed.inject(LuckinsDataAccessStateService);
 
@@ -81,7 +81,7 @@ describe('LuckinsDataAccessStateService', () => {
           }
         });
         const estimatesFacadeStub = TestBed.inject(EstimatesFacade) as EstimatesFacade;
-        estimatesFacadeStub.selectedEstimates$ = of(<any>{ contentLanguage: 'de-CH' });
+        estimatesFacadeStub.selectedEstimate$ = of(<any>{ contentLanguage: 'de-CH' });
 
         const subject = TestBed.inject(LuckinsDataAccessStateService);
 
@@ -98,7 +98,7 @@ describe('LuckinsDataAccessStateService', () => {
           regionSettings: { luckinsIdentifier: 'luckins-identifier' }
         });
         const estimatesFacadeStub = TestBed.inject(EstimatesFacade) as EstimatesFacade;
-        estimatesFacadeStub.selectedEstimates$ = of(<any>{ contentLanguage: '' });
+        estimatesFacadeStub.selectedEstimate$ = of(<any>{ contentLanguage: '' });
 
         const subject = TestBed.inject(LuckinsDataAccessStateService);
 

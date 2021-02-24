@@ -124,6 +124,7 @@
       "itemType": "Item Type",
       "manufacturer": "Manufacturer",
       "vendor": "Supplier",
+      "supplier": "Supplier",
       "quote": "Quote",
       "material": "Material"
     },
@@ -136,6 +137,7 @@
       "size": "Size",
       "manufacturer": "Manufacturer",
       "vendor": "Supplier",
+      "supplier": "Supplier",
       "quantity": "Quantity",
       "price": "Price",
       "discount": "Discount",
@@ -184,6 +186,7 @@
       "estimatorEmailRequired": "Estimator email is required",
       "estimatorEmailInvalid": "Estimator email must be a valid email address",
       "vendor": "Supplier",
+      "supplier": "Supplier",
       "company": "Company",
       "email": "Email",
       "send": "Send",
@@ -233,6 +236,7 @@
       "itemType": "Item Type",
       "manufacturer": "Manufacturer",
       "vendor": "Supplier",
+      "supplier": "Supplier",
       "material": "Material"
     },
     "notifications": {
@@ -638,6 +642,9 @@
     }
   },
   "takeoff": {
+    "countBased": "Count Based",
+    "lengthBased": "Length Based",
+    "itemIs": "Item Is",
     "addTakeoffButton": "Takeoff",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
@@ -892,6 +899,10 @@
     "editContact": "Edit Contact",
     "firstName": "First Name",
     "lastName": "Last Name",
+    "firstNamePlaceholder":"Enter first name",
+    "lastNamePlaceholder":"Enter last name",
+    "emailPlaceholder":"Enter email",
+    "companyPlaceholder":"Enter company",
     "create": "Create",
     "save": "Save",
     "cancel": "Cancel",
@@ -1349,6 +1360,25 @@
       "drawingsSheet": "Drawings",
       "drawing": "Drawing",
       "uploaded": "Uploaded"
+    },
+    "bom":{
+      "bomSheet": "BOM",
+      "itemType": "Item Type",
+      "catalogNumber": "Catalog Number",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "manufacturer": "Manufacturer",
+      "vendor": "Supplier",
+      "supplier": "Supplier",
+      "quantity": "Quantity",
+      "price": "Price",
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price",
+      "priceLaborUnit": "Price / Labor Unit",
+      "labor": "Labor",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labor",
+      "hrs" : "Hrs"
     }
   },
   "purchaseOrders": {
@@ -1361,10 +1391,10 @@
     "description":"Description",
     "dateRequired": "Date Required",
     "creationDate":"Creation Date",
-    "draft": "Draft",
-    "confirmed": "Confirmed",
     "purchaseOrdersPanel": {
-      "panelTitle": "Create Purchase Order",
+      "panelTitleCreate": "Create Purchase Order",
+      "panelTitleEdit": "Edit Purchase Order",
+      "saveButton": "Save",
       "cancelButton": "Cancel",
       "createButton": "Create",
       "deleteButton": "Delete",
@@ -1378,8 +1408,10 @@
       "statuses": {
         "draft": "Draft",
         "confirmed": "Confirmed"
-      }
+      },
+      "creationDate":"Creation Date"
     },
+    "failedSavePurchaseOrder": "Failed to save purchase order",
     "failedLoadPurchaseOrders": "Failed to load purchase orders"
   }
 }

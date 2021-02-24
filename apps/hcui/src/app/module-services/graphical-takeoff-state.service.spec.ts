@@ -1,16 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
+import { EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 describe('GraphicalTakeoffStateService', () => {
+  const mockDrawingConfig = <any>{
+    drawingsConvertURI: 'test-url',
+  };
+
   beforeEach(() => {
     const estimatesFacadeStub = {
       currency$: of('USD'),
@@ -20,13 +26,18 @@ describe('GraphicalTakeoffStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         GraphicalTakeoffStateService,
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: AnnotationsFacade, useValue: {} },
+        { provide: ContentProviderFactory, useValue: {} },
+        { provide: ContentViewTypeService, useValue: {} },
+        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: DrawingsFacade, useValue: {} },
         { provide: DrawingsStateService, useValue: {} },
-        { provide: TakeoffFacade, useValue: {} },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: EstimateLineItemService, useValue: {} },
+        { provide: EstimateTakeoffConfig, useValue: {} },
+        { provide: EstimateTakeoffFacade, useValue: {} },
         { provide: MepAuthenticateFacade, useValue: {} },
-        { provide: ContentProviderFactory, useValue: {} },
-        { provide: ContentViewTypeService, useValue: {} }
+        { provide: TakeoffFacade, useValue: {} },
       ],
     });
   });

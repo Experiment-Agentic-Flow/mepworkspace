@@ -27,7 +27,7 @@ export class NavigationService {
         return featureScheduleItems ? [{ text: menuText.estimateSetup, link: estimateSetupLink, dataTest: 'estimate-setup-link' }] : []
       })
     );
-    const drawingsLink$ = combineLatest([menuText$, this.estimateFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$]).pipe(
+    const drawingsLink$ = combineLatest([menuText$, this.estimateFacade.selectedEstimate$, this.licenseFacade.featureScheduleItems$]).pipe(
       map(([menuText, estimate, featureScheduleItems]) => {
         const entry = [];
         if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0 && !featureScheduleItems && estimate.version !==2) {
@@ -41,7 +41,7 @@ export class NavigationService {
         return (featureScheduleItems || hideSystems) ? [] : [{ text: menuText.systems, link: '/systems', dataTest: 'systems-link' }]
       })
     );
-    const takeOffLink$ = combineLatest([menuText$, this.estimateFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
+    const takeOffLink$ = combineLatest([menuText$, this.estimateFacade.selectedEstimate$, this.drawingsFacade.allDrawings$]).pipe(
       map(([menuText, estimate, drawings]) => {
         const showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
         return [{ text: menuText.takeoff, link: showTicksheet ? '/ticksheet' : '/takeoff', dataTest: 'takeoff-link' }]
@@ -64,7 +64,7 @@ export class NavigationService {
   buildEstimateSetupMenu() {
     const menuText$ = this.translocoService.selectTranslateObject('menu');
 
-    this.menuEstimateSetupItems$ = combineLatest([menuText$, this.estimateFacade.selectedEstimates$, this.hideSystems$]).pipe(
+    this.menuEstimateSetupItems$ = combineLatest([menuText$, this.estimateFacade.selectedEstimate$, this.hideSystems$]).pipe(
       map(([menuText, estimate, hideSystems]) => {
         const estimateSetupMenu = [];
 
