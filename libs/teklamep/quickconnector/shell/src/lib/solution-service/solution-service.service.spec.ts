@@ -9,8 +9,8 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 
-import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
+import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { SolutionServiceMocks } from './solution-service.service.mocks';
 import { SolutionService } from './solution-service.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
