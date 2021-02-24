@@ -42,7 +42,7 @@ export const defaultMEPGridOptions: MEPGridOptions  = {
   width: undefined,
   grouping: createGroupingOptions(),
   summary: {},
-  wordWrapEnabled :true,
+  wordWrapEnabled: true,
   columnResizingMode: 'widget'
 };
 
