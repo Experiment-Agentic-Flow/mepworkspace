@@ -12,6 +12,7 @@ import { CreateCustomItemHelper } from "../../../common/helpers/estimates/takeof
 import { EstimateTakeoffPage } from "../../../page-models/estimates/takeoff/estimate-takeoff.page";
 import { QuotesHelper } from "../../../common/helpers/estimates/summary/quotes.helper";
 import { CompanySettingsHelper } from "../../../common/helpers/company-settings/company-settings.helper";
+import { EmailHelper } from "../../../common/helpers/estimates/summary/email.helper";
 
 const notifier = require('mail-notifier');
 
@@ -20,7 +21,7 @@ describe('Full screen takeoff and send quote tests', () => {
     let notifierClient;
 
     beforeAll(async () => {
-        const imap = await new QuotesHelper().setUpImap("trimbleQA@gmail.com",'QASolihull123!');
+        const imap = await new EmailHelper().setUpImap("trimbleQA@gmail.com",'QASolihull123!');
         notifierClient = notifier(imap);
 
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
@@ -42,7 +43,7 @@ describe('Full screen takeoff and send quote tests', () => {
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItem1);
             await new EstimateTakeoffPage().clickNextSummaryButton();
             await new QuotesHelper().sendQuoteRequestToForRows('trimbleQA@gmail.com', 1);
-            emailInfo = await new QuotesHelper().getEmailInfo(notifierClient);
+            emailInfo = await new EmailHelper().getEmailInfo(notifierClient);
         })
 
         it('should have correct sender email address', async () => {
@@ -71,7 +72,7 @@ describe('Full screen takeoff and send quote tests', () => {
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem1);
             await new EstimateTakeoffPage().clickNextSummaryButton();
             await new QuotesHelper().sendQuoteRequestToForRows('trimbleQA@gmail.com', 1);
-            emailInfo = await new QuotesHelper().getEmailInfo(notifierClient);
+            emailInfo = await new EmailHelper().getEmailInfo(notifierClient);
         })
 
         it('should have correct sender email address', async () => {
@@ -102,7 +103,7 @@ describe('Full screen takeoff and send quote tests', () => {
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItem1);
             await new EstimateTakeoffPage().clickNextSummaryButton();
             await new QuotesHelper().sendQuoteRequestToForRows('trimbleQA@gmail.com', 1);
-            emailInfo = await new QuotesHelper().getEmailInfo(notifierClient);
+            emailInfo = await new EmailHelper().getEmailInfo(notifierClient);
         })
 
         it('should have correct sender email address', async () => {
