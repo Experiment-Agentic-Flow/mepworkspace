@@ -1392,7 +1392,9 @@
     "dateRequired": "Date requise",
     "creationDate":"Date de création",
     "purchaseOrdersPanel": {
-      "panelTitle": "Créer un bon de commande",
+      "panelTitleCreate": "Créer un bon de commande",
+      "panelTitleEdit": "Modifier le bon de commande",
+      "saveButton": "Enregistrer",
       "cancelButton": "Annuler",
       "createButton": "Créer",
       "deleteButton": "Supprimer",
@@ -1406,7 +1408,8 @@
       "statuses": {
         "draft": "En traitement",
         "confirmed": "Confirmé"
-      }
+      },
+      "creationDate":"Date de création"
     },
     "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
     "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande"
