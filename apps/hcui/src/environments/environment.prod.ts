@@ -24,7 +24,7 @@ export const environment: IEnvironment = {
     regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
     ampURI: "https://ecom-prd.trimblepaas.com/account",
-    annotationsURI: "https://services.trimbleplatform.com/annotations",
+    annotationsURI: "https://services.trimbleplatform.com/annotationservice",
     applicationSettingsURI: "https://services.trimbleplatform.com/applicationsettings",
     authenticationURI : "https://services.trimbleplatform.com/authentications",
     authenticationURIv2 : "https://services.trimbleplatform.com/authentications/v2",
@@ -37,7 +37,7 @@ export const environment: IEnvironment = {
     drawingConvertURI : "https://services.trimbleplatform.com/conversions",
     drawingScalesURI : "https://services.trimbleplatform.com/canvasutilities",
     drawingsURI : "https://services.trimbleplatform.com/drawings",
-    estimateLineItemURI: "https://services.trimbleplatform.com/estimatelineitem/estimatelineitem",
+    estimateLineItemURI: "https://services.trimbleplatform.com/estimatelineitem",
     estimateURI : "https://services.trimbleplatform.com/estimates/estimate",
     featureFlagURI : "https://services.trimbleplatform.com/featureflags",
     ipServiceURI: "https://api.ipify.org?format=json",

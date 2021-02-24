@@ -1,98 +1,134 @@
-<div class="header" *ngIf="formTitle">
-  <h2 class="title">{{ formTitle }}</h2>
-</div>
-<form [formGroup] ="customItemForm" (change)="onChange($event)" autocomplete="off"
-    [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()" *transloco="let t; read: 'createCustomItem'">
+<mep-slider-panel
+  direction="right"
+  [canTrapFocus]="true"
+  [panelWidth]="345"
+  [isOpen]="isSliderOpen"
+  [showCloseBtn]="true"
+  [isFooterHidden]="false"
+  [isHeaderHidden]="false"
+  (close)="closePanel()"
+  (open)="onOpen()"
+  *transloco="let t; read: 'createCustomItem'"
+>
+  <ng-template #headerTitleTemplate>
+    <h2 class="title">
+      {{ selectedItemId != null && canEdit ? t('editItemPanelTitle') : t('createNewItemPanelTitle') }}
+    </h2>
+  </ng-template>
 
+  <ng-template #panelContent>
+    <form
+      [formGroup]="customItemForm"
+      (change)="onChange($event)"
+      autocomplete="off"
+      [class.submitted]="isFormSubmitted"
+      (ngSubmit)="onFormSubmit()"
+    >
       <!--Item Description-->
-      <mep-item-catalog-description
-          #itemCatalogDescription
-          [form]="customItemForm"
-          [isFormSubmitted]="isFormSubmitted">
+      <mep-item-catalog-description #itemCatalogDescription [form]="customItemForm" [isFormSubmitted]="isFormSubmitted">
       </mep-item-catalog-description>
       <!--Pricing And Labor-->
-     <div id="pricing-and-labor">
-       <h3 class="pt-3 mb-1">{{ t('pricingSectionHeader') }}</h3>
-       <div class="row">
-         <div class="form-group col-md-6">
-           <label for="txtPrice">{{ t('priceLabel') }}</label>
-           <input id="txtPrice"
-                  class="t-input"
-                  [class.invalid]="price.errors && (isFormSubmitted || price.dirty || price.touched)"
-                  formControlName="price"
-                  [placeholder]="t('pricePlaceholder')"
-                  (keypress)="numericOnly($event)"
-                  (change)="formatPrice()"
-           />
-           <div class="t-input-error-message" *ngIf="price.invalid && price.errors && (isFormSubmitted || price.dirty || price.touched)">
-             <div>{{t('priceValidationRangeMessage')}}</div>
-           </div>
-         </div>
+      <div id="pricing-and-labor">
+        <h3 class="pt-3 mb-1">{{ t('pricingSectionHeader') }}</h3>
+        <div class="row">
+          <div class="form-group col-md-6">
+            <label for="txtPrice">{{ t('priceLabel') }}</label>
+            <input
+              id="txtPrice"
+              class="t-input"
+              [class.invalid]="price.errors && (isFormSubmitted || price.dirty || price.touched)"
+              formControlName="price"
+              [placeholder]="t('pricePlaceholder')"
+              (keypress)="numericOnly($event)"
+              (change)="formatPrice()"
+            />
+            <div
+              class="t-input-error-message"
+              *ngIf="price.invalid && price.errors && (isFormSubmitted || price.dirty || price.touched)"
+            >
+              <div>{{ t('priceValidationRangeMessage') }}</div>
+            </div>
+          </div>
 
-         <div class="form-group col-md-6">
-           <label for="txtLabor">{{ t('laborLabel') }}</label>
-           <input id="txtLabor"
-                  class="t-input"
-                  [class.invalid]="labor.errors && (isFormSubmitted || labor.dirty || labor.touched)"
-                  formControlName="labor"
-                  [placeholder]="t('laborPlaceholder')"
-                  (keypress)="numericOnly($event)"
-                  (change)="formatLabor()"
-           />
-           <div class="t-input-error-message" *ngIf="labor.invalid && labor.errors && (isFormSubmitted || labor.dirty || labor.touched)">
-             <div>{{t('laborValidationMessage')}}</div>
-           </div>
-         </div>
-       </div>
-       <div class="row">
-         <div class="form-group col-md-6">
-           <label for="txtPricePer">{{ t('pricePerLabel') }}</label>
-           <input id="txtPricePer" class="t-input" name="pricePer" type="number" formControlName="pricePer"
-                  [placeholder]="t('pricePerPlaceholder')"
-                  (change)="formatPricePer()"
-           />
-
-         </div>
-       </div>
-     </div>
-
-    <div id="item-details-section">
-      <!--Details: -->
-      <mep-item-details
-        #itemDetails
-        [industry]="industry"
-        [isSwissRegion]="isSwissRegion"
-        [isEUContent]="isEUContent"
-        [materialsList]="materialsList"
-        [itemTypesList]="itemTypesList"
-        [manufacturersList]="manufacturersList"
-        [form]="customItemForm"
-      >
-      </mep-item-details>
-    </div>
-
-    <div id="takeoff-section">
-      <h3 class="pt-3 mb-1">{{ t('takeoffSectionHeader') }}</h3>
-      <div class="form-group">
-        <label for="quantity-is">{{ t('quantityIs') }}</label>
-        <ng-select
-                (change)="onChange($event)"
-                [clearable]="false"
-                [searchable]="false"
-                bindLabel="{{ t('quantityIs')}}"
-                bindValue="region"
-                id="quantity-is"
-                formControlName="quantityIs">
-          <ng-option [value]="item.value" *ngFor="let item of quantityIs">
-            <span id="{{item.localizedLabelKey}}">{{ t(item.localizedLabelKey) }}</span>
-          </ng-option>
-        </ng-select>
+          <div class="form-group col-md-6">
+            <label for="txtLabor">{{ t('laborLabel') }}</label>
+            <input
+              id="txtLabor"
+              class="t-input"
+              [class.invalid]="labor.errors && (isFormSubmitted || labor.dirty || labor.touched)"
+              formControlName="labor"
+              [placeholder]="t('laborPlaceholder')"
+              (keypress)="numericOnly($event)"
+              (change)="formatLabor()"
+            />
+            <div
+              class="t-input-error-message"
+              *ngIf="labor.invalid && labor.errors && (isFormSubmitted || labor.dirty || labor.touched)"
+            >
+              <div>{{ t('laborValidationMessage') }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="form-group col-md-6">
+            <label for="txtPricePer">{{ t('pricePerLabel') }}</label>
+            <input
+              id="txtPricePer"
+              class="t-input"
+              name="pricePer"
+              type="number"
+              formControlName="pricePer"
+              [placeholder]="t('pricePerPlaceholder')"
+              (change)="formatPricePer()"
+            />
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="panel-footer">
-      <button id="btnClearCreateCustomItem" type="button" class="btn btn-secondary --small" (click)="clearForm()">{{ !inEditMode ? t('clearButtonText') : t('cancelButtonText') }}</button>
-      <button id="btnCreateNewCustomItem" type="button" class="btn btn-primary --small" (click)="onFormSubmit()"> {{ !inEditMode ? t('submitButtonText') : t('saveButtonText') }}</button>
-    </div>
+      <div id="item-details-section">
+        <!--Details: -->
+        <mep-item-details
+          #itemDetails
+          [industry]="industry"
+          [isSwissRegion]="isSwissRegion"
+          [isEUContent]="isEUContent"
+          [materialsList]="materialsList"
+          [itemTypesList]="itemTypesList"
+          [manufacturersList]="manufacturersList"
+          [form]="customItemForm"
+        >
+        </mep-item-details>
+      </div>
+
+      <div id="takeoff-section">
+        <h3 class="pt-3 mb-1">{{ t('takeoffSectionHeader') }}</h3>
+        <div class="form-group">
+          <label for="quantity-is">{{ t('quantityIs') }}</label>
+          <ng-select
+            (change)="onChange($event)"
+            [clearable]="false"
+            [searchable]="false"
+            bindLabel="{{ t('quantityIs') }}"
+            bindValue="region"
+            id="quantity-is"
+            formControlName="quantityIs"
+          >
+            <ng-option [value]="item.value" *ngFor="let item of quantityIs">
+              <span id="{{ item.localizedLabelKey }}">{{ t(item.localizedLabelKey) }}</span>
+            </ng-option>
+          </ng-select>
+        </div>
+      </div>
 
     </form>
+  </ng-template>
+
+  <ng-template #panelFooter>
+    <button id="btnClearCreateCustomItem" type="button" class="btn btn-secondary --small" (click)="clearForm()">
+      {{ !inEditMode ? t('clearButtonText') : t('cancelButtonText') }}
+    </button>
+    <button id="btnCreateNewCustomItem" type="button" class="btn btn-primary --small" (click)="onFormSubmit()">
+      {{ !inEditMode ? t('submitButtonText') : t('saveButtonText') }}
+    </button>
+  </ng-template>
+</mep-slider-panel>
