@@ -32,6 +32,12 @@
         background: $col_gray_light;
         height: 32px;
         line-height: 32px;
+        &.editable-cell {
+          background-color: $col_white;
+        }
+      }
+      &.editable-cell {
+        background-color: $col_white;
       }
     }
     tr.dx-data-row.dx-state-hover td {
