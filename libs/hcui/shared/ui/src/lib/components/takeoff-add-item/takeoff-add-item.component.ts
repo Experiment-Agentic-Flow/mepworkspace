@@ -12,6 +12,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() estimateLineItem: EstimateLineItem;
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
+  @Input() forceQuantityReadonly: boolean;
   @Input() isSliderOpened: boolean;
   @Input() alwaysShowClearButtonOnQuantity = false;
 
