@@ -1,5 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Guid } from 'guid-typescript';
 import { of } from 'rxjs';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { EstimateLineItemService } from './estimate-line-item.service';
@@ -74,6 +75,8 @@ describe('EstimateLineItemService', () => {
         return of(assemblyItem);
       },
     };
+
+    Guid.create = jasmine.createSpy('create').and.returnValue('1');
 
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);

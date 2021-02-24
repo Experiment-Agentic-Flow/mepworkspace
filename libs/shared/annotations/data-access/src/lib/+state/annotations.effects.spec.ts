@@ -3,7 +3,6 @@ import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE} from '@hcworkspace/da
 import { AddTakeoffCanvasCommand } from '@hcworkspace/hcui/takeoff/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from '@nrwl/angular/testing';
 import {  TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
@@ -151,7 +150,8 @@ describe('AnnotationEffects', () => {
         id: 'id',
         drawingId: 'drawingId',
         estimateId: 'estimateId',
-        estimateLineItemId: null,
+        estimateLineItemId: 'line-item-id',
+        measureType: 'count',
         annotations:[ {
           id: 'id',
             linePattern: 'pattern',
@@ -166,7 +166,7 @@ describe('AnnotationEffects', () => {
           }
         ]
       };
-      
+
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroup(annotationGroup) });
 
       annotationsService = TestBed.inject(AnnotationsService);
@@ -185,7 +185,8 @@ describe('AnnotationEffects', () => {
         id: 'id',
         drawingId: 'drawingId',
         estimateId: 'estimateId',
-        estimateLineItemId: null,
+        estimateLineItemId: 'line-item-id',
+        measureType: 'count',
         annotations:[ {
           id: 'id',
             linePattern: 'pattern',
@@ -203,15 +204,15 @@ describe('AnnotationEffects', () => {
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroup(annotationGroup) });
       annotationsService = TestBed.inject(AnnotationsService);
-  
+
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(throwError("Save annotations error"));
       effects = TestBed.inject(AnnotationsEffects);
-  
+
       expect(effects.saveAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.annotationsError() }));
-  
+
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-    }); 
+    });
   });
 
-  
+
 });

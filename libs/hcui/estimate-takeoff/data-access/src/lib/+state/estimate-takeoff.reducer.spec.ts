@@ -1,7 +1,7 @@
-import { using } from 'jasmine-test-cases';
-import { EstimateTakeoffState, initialState, estimatesTakeoffReducer } from './estimate-takeoff.reducer';
+import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { using} from 'jasmine-test-cases';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { estimatesTakeoffReducer, EstimateTakeoffState, initialState } from './estimate-takeoff.reducer';
 
 describe('EstimateTakeoff Reducer', () => {
   beforeEach(() => {});
@@ -43,6 +43,14 @@ describe('EstimateTakeoff Reducer', () => {
 
     expect(result).toBeDefined();
     expect(result.selectedEstimateLineItem).toEqual(item);
+  });
+
+  it('should set the measureType on the selectedEstimateLineItem in state when setSelectedEstimateLineItemMeasureType is executed', () => {
+    const action = EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType({ measureType: 'length' });
+    const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+    expect(result).toBeDefined();
+    expect(result.selectedEstimateLineItem.measureType).toEqual(ItemMeasureType.Length);
   });
 
   it('should return the previous state', () => {
