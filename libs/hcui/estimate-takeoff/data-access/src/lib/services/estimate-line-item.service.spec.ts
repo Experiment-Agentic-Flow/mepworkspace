@@ -1,5 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Guid } from 'guid-typescript';
 import { of } from 'rxjs';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { EstimateLineItemService } from './estimate-line-item.service';
@@ -68,11 +69,13 @@ describe('EstimateLineItemService', () => {
       },
     };
 
+    Guid.create = jasmine.createSpy('create').and.returnValue('1');
+
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
-      id: undefined,
+      id: '1',
       itemId: 'itemId',
       itemDescription: 'itemDescription',
       catalog: 'Assemblies',
@@ -85,7 +88,7 @@ describe('EstimateLineItemService', () => {
       unitPrice: 100,
       catalogNumber: 'catalogNumber',
       material: 'material',
-      measureType: 'Count',
+      measureType: 'count',
       netPrice: 0,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1 M',

@@ -13,6 +13,7 @@
         div.dx-datagrid-text-content {
           height: auto;
           min-height: $tb_compact_header_height;
+          padding: $tb_compact_header_padding_top_bottom $tb_compact_header_padding_left_right;
         }
       }
 
@@ -37,6 +38,7 @@
       tr.dx-data-row {
         td {
           height: $tb_compact_row_height;
+          padding: $tb_compact_row_padding_top_bottom $tb_compact_row_padding_left_right;
 
           div.dx-template-wrapper {
             height: $tb_compact_row_height;
@@ -47,6 +49,7 @@
 
           &.read-only-cell {
             background-color: $tb_compact_row_read_only_background_color;
+
             > div.dx-template-wrapper {
               background-color: $tb_compact_row_read_only_background_color;
             }
@@ -77,17 +80,18 @@
 
         &.dx-selection {
           &.dx-row:not(.dx-row-focused):not(.dx-row-lines) > td {
-            border-bottom: $tb_compact_selected_row_border_width $tb_compact_selected_row_border_style
-              $tb_compact_selected_row_border_color;
-            border-top: $tb_compact_selected_row_border_width $tb_compact_selected_row_border_style
-              $tb_compact_selected_row_border_color;
+            border-bottom: $tb_compact_selected_row_border_width $tb_compact_selected_row_border_style $tb_compact_selected_row_border_color;
+            border-top: $tb_compact_selected_row_border_width $tb_compact_selected_row_border_style $tb_compact_selected_row_border_color;
           }
+
           &.dx-row:not(.dx-row-focused):hover:not(.dx-row-lines) > td {
-            border-top: none;
-            border-bottom: none;
+            border-bottom: $tb_compact_selected_row_border_width $tb_compact_selected_row_border_style $tb_compact_selected_row_border_color;
+            border-top: $tb_compact_selected_row_border_width $tb_compact_selected_row_border_style $tb_compact_selected_row_border_color;
           }
+
           td {
             background-color: $tb_compact_selected_row_background_color;
+
             div.dx-template-wrapper {
               background-color: $tb_compact_selected_row_background_color;
             }
