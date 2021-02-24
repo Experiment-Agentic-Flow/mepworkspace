@@ -61,6 +61,7 @@ describe('GraphicalTakeoffComponent', () => {
 
   @Component({ selector: 'mep-takeoff-add-item', template: '' })
   class MockTakeoffAddItemComponent {
+    @Input() forceQuantityReadonly: boolean;
     @Input() estimateLineItem;
     @Input() viewType;
     @Input() currencySymbol: string;
