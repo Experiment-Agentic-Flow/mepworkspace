@@ -114,7 +114,7 @@
 
   <!-- Canvas -->
   <mep-canvas
-    [activeDrawing]="activeDrawing"
+    [activeDrawing]="activeDrawing$ | async"
     [appSettings]="appSettings"
     [isListExpanded]="false"
     [userSettings]="activeUserSettings"
