@@ -207,6 +207,27 @@ describe('SummaryGridColumnDefinition', () => {
           allowFiltering: true,
         },
       },
+      {
+        propertyName: 'drawing',
+        expected: {
+          dataField: 'drawingName',
+          visible: false,
+        },
+      },
+      {
+        propertyName: 'material',
+        expected: {
+          dataField: 'material',
+          visible: false,
+        },
+      },
+      {
+        propertyName: 'system',
+        expected: {
+          dataField: 'system',
+          visible: false,
+        },
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
