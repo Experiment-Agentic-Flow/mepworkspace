@@ -47,6 +47,7 @@ export class EstimateLineItemService {
       loadUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       insertUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
+      updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
@@ -101,7 +102,14 @@ export class EstimateLineItemService {
         quantity: 0,
         wbsMetadata: undefined,
       };
-      this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem);
+      this.estimateTakeoffFacade.setSelectedEstimateLineItem(
+        estimateLineItem,
+        contentItem.children?.map((item) => {
+          const estimateLineItem: EstimateLineItem = <EstimateLineItem>{};
+          Object.assign(estimateLineItem, item);
+          return estimateLineItem;
+        })
+      );
     });
   }
 
