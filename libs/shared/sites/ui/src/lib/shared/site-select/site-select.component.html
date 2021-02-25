@@ -28,7 +28,7 @@
                   <p class="mb-0 text-truncate">{{ item.addressLine1 }}</p>
                   <p class="mb-0 text-truncate">{{ item.addressLine2 }}</p>
                   <p class="mb-0 text-truncate">{{ getCityDetails(item) }}</p>
-                  <p class="mb-0 text-truncate">{{ item.country }}</p>
+                  <p class="mb-0 text-truncate">{{ getCountryTranslation(item) }}</p>
                 </div>
               </div>
               <span (click)="clear(item)" aria-hidden="true"><i class="ticons ticons-clear"></i></span>

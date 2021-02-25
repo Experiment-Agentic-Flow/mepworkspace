@@ -19,7 +19,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   currentStatus: { type: string; name: any };
 
   sites$: Observable<Site[]>;
-  
+
   constructor(
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
@@ -83,6 +83,9 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   }
 
   onSelectedSitesChange(event) {
-    
+
+  }
+  onCreateNewSite(event) {
+
   }
 }

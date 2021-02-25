@@ -45,6 +45,11 @@
     box-shadow: none;
 
     & .ng-value-container{
+
+      .ng-input {
+        position: fixed;
+      }
+
       & .ng-value{
         border-radius: 12px;
       }

@@ -1,3 +1,4 @@
+import { TranslocoService } from '@ngneat/transloco';
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -18,7 +19,7 @@ export class SiteSelectComponent implements OnInit {
   showRequiredValidatorError = false;
   isMouseOnSiteSelectorFooter = false;
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
 
   ngOnInit() {
     this.sortedSites$ = this.sites$.pipe(map((data) => data.sort((a, b) => this.compareSites(a, b))));
@@ -64,10 +65,22 @@ export class SiteSelectComponent implements OnInit {
   }
 
   getCityDetails(site: Site) {
-    return [site.city, site.stateProvince, site.postalCode].join(' ');
+    if (site.stateProvince) {
+      return [site.city, site.stateProvince, site.postalCode].join(' ').trim();
+    } else {
+      return [site.city, site.postalCode].join(' ').trim();
+    }
   }
 
   onSelectionChanged(event) {
     this.selectedSitesChange.emit(event);
+  }
+
+  getCountryTranslation(site: Site) {
+    let translatedCountryName: string = '';
+    if (Object.keys(this.translocoService.translateObject('countries')).includes(site.country)) {
+      translatedCountryName = this.translocoService.translate('countries.' + site.country);
+    }
+    return translatedCountryName;
   }
 }
