@@ -52,3 +52,16 @@
   background-color: $col_blue_pale_2;
   cursor: pointer;
 }
+
+:host ::ng-deep #gridPurchaseOrders .dx-datagrid .dx-datagrid-content tr.dx-data-row td div.dx-template-wrapper {
+  background-color: transparent;
+}
+
+.editPurchaseOrderButton {
+  @include trimble-icon-wrapper;
+  background-color: transparent;
+}
+
+.command-wrapper {
+  padding-top: 8px;
+}

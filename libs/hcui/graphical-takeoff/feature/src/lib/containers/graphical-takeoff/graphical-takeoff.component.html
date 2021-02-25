@@ -114,7 +114,7 @@
 
   <!-- Canvas -->
   <mep-canvas
-    [activeDrawing]="activeDrawing"
+    [activeDrawing]="activeDrawing$ | async"
     [appSettings]="appSettings"
     [isListExpanded]="false"
     [userSettings]="activeUserSettings"
@@ -150,12 +150,15 @@
 </hcworkspace-graphical-panel-bottom>
 
 <mep-takeoff-add-item
+  [forceQuantityReadonly]="!!activeRun"
   [estimateLineItem]="estimateLineItem"
   [viewType]="viewType$ | async"
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isSliderOpened$ | async"
+  [alwaysShowClearButtonOnQuantity]="true"
   (formCanceled)="onCancelForm()"
   [panelTopPosition]="'48px'"
   [panelHeight]="'calc(100% - 98px)'"
+  (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
 ></mep-takeoff-add-item>

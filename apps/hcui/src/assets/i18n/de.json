@@ -624,6 +624,8 @@
       "takeoffItem": "Artikel hinzufügen",
       "takeoffAssembly": " Start-Baugruppe",
       "assemblyDescription": "Beschreibung der Baugruppe",
+      "assemblyDetails": "Baugruppeninformationen",
+      "assemblyItemDescription": "Artikel Bezeichnung",
       "commit": "Übernehmen",
       "cancel": "Abbrechen",
       "itemDescription": "Artikel Bezeichnung",
@@ -642,6 +644,9 @@
     }
   },
   "takeoff": {
+    "countBased": "Anzahl",
+    "lengthBased": "Länge",
+    "itemIs": "Artikel ist",
     "addTakeoffButton": "Hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
@@ -896,6 +901,10 @@
     "editContact": "Kontakt Bearbeiten",
     "firstName": "Vorname",
     "lastName": "Nachname",
+    "firstNamePlaceholder":"Vorname eingeben",
+    "lastNamePlaceholder":"Nachname eingeben",
+    "emailPlaceholder":"E-Mail eingeben",
+    "companyPlaceholder":"Firma eingeben",
     "create": "Erstellen",
     "save": "Speichern",
     "cancel": "Abbrechen",
@@ -1385,7 +1394,9 @@
     "dateRequired": "Datum erforderlich",
     "creationDate":"Datum der Erstellung",
     "purchaseOrdersPanel": {
-      "panelTitle": "Bestellung anlegen",
+      "panelTitleCreate": "Bestellung anlegen",
+      "panelTitleEdit": "Bestellung bearbeiten",
+      "saveButton": "Speichern",
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen",
       "deleteButton": "Löschen",
@@ -1399,7 +1410,8 @@
       "statuses": {
         "draft": "In Bearbeitung",
         "confirmed": "Bestätigt"
-      }
+      },
+      "creationDate":"Datum der Erstellung"
     },
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
     "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden"
