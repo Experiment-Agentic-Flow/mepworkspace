@@ -3,7 +3,18 @@ import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take, concatMap } from 'rxjs/operators';
+import {
+  tap,
+  filter,
+  switchMapTo,
+  map,
+  switchMap,
+  withLatestFrom,
+  mergeMap,
+  catchError,
+  take,
+  concatMap,
+} from 'rxjs/operators';
 
 import {
   EstimatesActionTypes,
@@ -12,7 +23,7 @@ import {
   LoadEstimateFinalPricing,
   EstimateFinalPricingLoaded,
   LoadFinalPricingError,
-  EditEstimate
+  EditEstimate,
 } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 
@@ -53,7 +64,24 @@ import {
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
-import { CheckoutLicense, ClearCustomerState, ClearLicenseState, CustomerActionTypes, CustomerClaimAdded, CustomerFacade, CustomerSelected, FeatureFlagsByGroupSuccess, LicenseActionTypes, LicenseFacade, LoadFeatureFlagsByGroup, NewCustomerSelection, RequestInitialFeatureFlags, RequestTrial } from '@hcworkspace/hcui/mep-license/data-access';
+import {
+  CheckoutLicense,
+  ClearCustomerState,
+  ClearLicenseState,
+  CustomerActionTypes,
+  CustomerClaimAdded,
+  CustomerFacade,
+  CustomerSelected,
+  FeatureFlagsByGroupSuccess,
+  LicenseActionTypes,
+  LicenseFacade,
+  LoadFeatureFlagsByGroup,
+  NewCustomerSelection,
+  RequestInitialFeatureFlags,
+  RequestTrial,
+} from '@hcworkspace/hcui/mep-license/data-access';
+import { OrchestrationFacade } from './orchestration.facade';
+import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -71,7 +99,8 @@ export class OrchestrationEffects {
     private cookieService: CookieService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private drawingFacade: DrawingsFacade,
-    private aptrinsicService: AptrinsicService
+    private aptrinsicService: AptrinsicService,
+    private orchestrationFacade: OrchestrationFacade
   ) {}
 
   @Effect()
@@ -297,85 +326,103 @@ export class OrchestrationEffects {
     tap(() => this.router.navigate(['estimates']))
   );
 
-  @Effect({ dispatch: false })
-  authenticateMCAAToken$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
-    switchMapTo(this.licenseFacade.featureMCAALabor$),
-    filter((flag) => flag === true),
-    take(1),
-    tap(() => {
-      const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
-
-      if (mcaaAuthDetailsAsCookieString) {
-        const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
-
-        if (mcaaAuthDetails && this.isCookieMcaaAuthCookie(mcaaAuthDetails)) {
-          //Existing Auth details will be undefined otherwise would be passing the same value twice
-          this.mcaaFacade.authenticateMcaaTokenWithExistingDetails(mcaaAuthDetails, undefined, true);
-        }
-      }
-    })
-  );
-
   @Effect()
   featureFlagsByGroupSuccess$ = this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
     map((action: FeatureFlagsByGroupSuccess) => {
-      if (action.payload.TruEst_NewGraphicalTakeoff) {
-        return annotationsActions.loadAnnotationsTemplate();
-      } else if (action.payload.TruEst_Dev_BaseWBS) {
-        return WbsActions.loadWbsReferenceData();
-      } else {
-        return OrchestrationActions.navigateToEstimates();
-      }
+      return OrchestrationActions.doWorkBehindFeatureFlag();
     })
+  );
+
+  @Effect()
+  doWorkBehindFeatureFlag$ = this.actions$.pipe(
+    ofType(OrchestrationActions.doWorkBehindFeatureFlag),
+    map(() => {
+      return OrchestrationActions.checkNextActionWithFeatureFlag();
+    })
+  );
+
+  @Effect()
+  handleWorkBehindFeatureFlag$ = this.actions$.pipe(
+    ofType(OrchestrationActions.checkNextActionWithFeatureFlag),
+    withLatestFrom(this.orchestrationFacade.actionsWithFeatureFlag$),
+    map(([_, actionsWithFeatureFlag]) => {
+      const nextActionToDispatch = actionsWithFeatureFlag.find((item) => item.isExecuted === false);
+      if (nextActionToDispatch == null) {
+        return OrchestrationActions.workBehindFeatureFlagDone();
+      }
+      return OrchestrationActions.executeActionWithFeatureFlag({ payload: nextActionToDispatch });
+    })
+  );
+
+  @Effect()
+  executeActionBehindFeatureFlag$ = this.actions$.pipe(
+    ofType(OrchestrationActions.executeActionWithFeatureFlag),
+    withLatestFrom(this.licenseFacade.featureFlagData$),
+    map(([action, featureFlagData]) => {
+      if (featureFlagData[action.payload.flag] === true) {
+        return action.payload.action;
+      }
+      return OrchestrationActions.checkNextActionWithFeatureFlag();
+    })
+  );
+
+  @Effect()
+  mcaaAuthenticationTokenNotFound$ = this.actions$.pipe(
+    ofType(McaaActions.authenticateMcaaTokenOnLoginCalled, McaaActions.mcaaAuthenticationTokenNotFound),
+    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );
 
   @Effect()
   loadAnnotationsTemplateSuccess$ = this.actions$.pipe(
     ofType(annotationsActions.loadAnnotationsTemplateSuccess),
-    withLatestFrom(this.licenseFacade.featureFlagData$),
-    map(([_, featureFlagData]) => {
-      if (featureFlagData.TruEst_Dev_BaseWBS) {
-        return WbsActions.loadWbsReferenceData();
-      } else {
-        return OrchestrationActions.navigateToEstimates();
-      }
-    })
+    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );
 
   @Effect()
   loadAnnotationsTemplateError$ = this.actions$.pipe(
     ofType(annotationsActions.loadAnnotationsTemplateError),
-    withLatestFrom(this.licenseFacade.featureFlagData$),
-    map(([_, featureFlagData]) => {
-      if (featureFlagData.TruEst_Dev_BaseWBS) {
-        return WbsActions.loadWbsReferenceData();
-      } else {
-        return OrchestrationActions.navigateToEstimates();
-      }
-    })
+    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+  );
+
+  @Effect()
+  workBehindFeatureFlagDone$ = this.actions$.pipe(
+    ofType(OrchestrationActions.workBehindFeatureFlagDone),
+    map(() => OrchestrationActions.loginAndCustomerSetupDone())
+  );
+
+  @Effect()
+  loginAndCustomerSetupDone$ = this.actions$.pipe(
+    ofType(OrchestrationActions.loginAndCustomerSetupDone),
+    map(() => OrchestrationActions.navigateToEstimates())
   );
 
   @Effect()
   updateSettingsWithCustomerWbsForest$ = this.actions$.pipe(
     ofType(WbsActions.createCustomerForestWbsSuccess),
     withLatestFrom(this.appSettingsFacade.companySettings$),
-    mergeMap(([action, companySettings]) => {
+    map(([action, companySettings]) => {
       companySettings.estimationSettings = {
         wbsForestId: action.wbsTreeResponse.forestId,
       };
-      return [
-        new SaveCompanyWbsForest(companySettings),
-        OrchestrationActions.navigateToEstimates(),
-      ];
+      return new SaveCompanyWbsForest(companySettings);
     })
   );
 
   @Effect()
+  saveCompanyWbsForestSuccess$ = this.actions$.pipe(
+    ofType(AppSettingsActionTypes.SaveCompanyWbsForestSuccess),
+    map(() => WbsActions.checkAdditionalTreesForForest())
+  );
+
+  @Effect()
   setCustomerTrees$ = this.actions$.pipe(
-    ofType(WbsActions.createAdditionalTreesForForestSuccess, WbsActions.setCustomerTrees),
-    map(() => OrchestrationActions.navigateToEstimates())
+    ofType(
+      WbsActions.createAdditionalTreesForForestSuccess,
+      WbsActions.setCustomerTrees,
+      WbsActions.additionalTreesForForestChecked
+    ),
+    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );
 
   loadContacts$ = createEffect(() =>
@@ -474,31 +521,40 @@ export class OrchestrationEffects {
   @Effect()
   updateEstimateVersion$ = this.actions$.pipe(
     ofType(DrawingsActionTypes.UpdateEstimateVersion, EstimatesActionTypes.DuplicatedUpdateEstimateVersion),
-    concatMap((action) => of(action).pipe(
-      withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.estimatesFacade.selectedEstimate$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
-      filter(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
-        const hasDigitalDrawing = allDrawings.filter(d => d.isDigitalDrawing);
-        if( featureNewTakeoff === false){
-          return false;
-        }
-        if(hasDigitalDrawing.length !== 0 ){
-          return false;
-        }
-        if(selectedEstimate.version == 2){
-           return false;
-        }
-        if((selectedEstimate.region === 'US' || selectedEstimate.region === 'CA') && selectedEstimate.industry === DiscriminatorIndustry.Mechanical){
-          return false;
-        }
-        return true;
-      }),
-    )),
+    concatMap((action) =>
+      of(action).pipe(
+        withLatestFrom(
+          this.licenseFacade.featureNewTakeoff$,
+          this.estimatesFacade.selectedEstimate$,
+          this.licenseFacade.featureScheduleItems$,
+          this.drawingFacade.allDrawings$
+        ),
+        filter(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
+          const hasDigitalDrawing = allDrawings.filter((d) => d.isDigitalDrawing);
+          if (featureNewTakeoff === false) {
+            return false;
+          }
+          if (hasDigitalDrawing.length !== 0) {
+            return false;
+          }
+          if (selectedEstimate.version == 2) {
+            return false;
+          }
+          if (
+            (selectedEstimate.region === 'US' || selectedEstimate.region === 'CA') &&
+            selectedEstimate.industry === DiscriminatorIndustry.Mechanical
+          ) {
+            return false;
+          }
+          return true;
+        })
+      )
+    ),
     map(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
       selectedEstimate.version = 2;
-      return new EditEstimate(selectedEstimate,featureScheduleItems );
+      return new EditEstimate(selectedEstimate, featureScheduleItems);
     })
   );
-
 
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);

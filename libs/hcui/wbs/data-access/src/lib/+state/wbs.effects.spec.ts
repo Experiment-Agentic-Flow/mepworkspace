@@ -28,17 +28,17 @@ describe('WbsEffects', () => {
     listNodes() {},
     createNode() {},
     createTree() {},
-    listTrees() {}
+    listTrees() {},
   };
 
   const wbsConfig: WbsConfig = <any>{};
 
   const logsFacadeStub = <any>{
-    saveLog() {}
+    saveLog() {},
   };
 
   let wbsServiceStub: WbsService = <any>{
-    loadReferenceData() {}
+    loadReferenceData() {},
   };
 
   const wbsFacade: WbsFacade = <any>{
@@ -47,7 +47,13 @@ describe('WbsEffects', () => {
     },
     getRegionalWbsReferenceData() {
       return of();
-    }
+    },
+    get customerForestId$() {
+      return EMPTY;
+    },
+    get additionalTreesToCreate$() {
+      return EMPTY;
+    },
   };
 
   const wbsStateService: WbsStateService = <any>{
@@ -55,7 +61,7 @@ describe('WbsEffects', () => {
       return EMPTY;
     },
     estimateRegion$: EMPTY,
-    estimateIndustry$: EMPTY
+    estimateIndustry$: EMPTY,
   };
 
   beforeEach(() => {
@@ -69,8 +75,8 @@ describe('WbsEffects', () => {
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacade },
         { provide: WbsStateService, useFactory: () => wbsStateService },
-        provideMockActions(() => actions$)
-      ]
+        provideMockActions(() => actions$),
+      ],
     });
   });
 
@@ -80,50 +86,32 @@ describe('WbsEffects', () => {
   });
 
   describe('createCustomerForest$', () => {
-    it('should call createCustomerForest() method and dispatch createCustomerForestWbsSuccess action when service result is Ok and no additional trees have to be set', () => {
+    it('should call createCustomerForest() method and dispatch createCustomerForestWbsSuccess action with wbsTreeResponse and additionalTreesToCreate when service result is Ok', () => {
       const organizerServiceStub = TestBed.inject(WbsOrganizerService);
       const treeResponse: WbsTreeResponse = <any>{
-        forestId: 'testForestId'
+        forestId: 'testForestId',
       };
       const serviceResponse: TC.ServiceResponse<WbsTreeResponse> = <any>{
         data: treeResponse,
-        response: <any>{ ok: true, status: 200, statusText: 'OK' }
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(of(serviceResponse));
 
-      actions$ = hot('a', { a: WbsActions.createCustomerWbsForest({ customerId: 'testForestId', referenceTreeIdList: [''] })});
+      actions$ = hot('a', {
+        a: WbsActions.createCustomerWbsForest({
+          customerId: 'testForestId',
+          referenceTreeIdList: ['testTree1', 'testTree2'],
+        }),
+      });
 
       const effects = TestBed.inject(WbsEffects);
 
       expect(effects.createCustomerForest$).toBeObservable(
         hot('(a)', {
-          a: WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: treeResponse })
-        })
-      );
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call createCustomerForest() method and dispatch createCustomerForestWbsSuccess and createAdditionalTreesForForest actions when service result is Ok and additional trees have to be set', () => {
-      actions$ = hot('a', { a: WbsActions.createCustomerWbsForest({ customerId: 'testForestId', referenceTreeIdList: ['testTree1', 'testTree2'] })});
-      const organizerServiceStub = TestBed.inject(WbsOrganizerService);
-
-      const treeResponse: WbsTreeResponse = <any>{
-        forestId: 'testForestId'
-      };
-      const serviceResponse: TC.ServiceResponse<WbsTreeResponse> = <any>{
-        data: treeResponse,
-        response: <any>{ ok: true, status: 200, statusText: 'OK' }
-      };
-      const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(of(serviceResponse));
-
-      const effects = TestBed.inject(WbsEffects);
-
-      expect(effects.createCustomerForest$).toBeObservable(
-        hot('(ab)', {
-          a: WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: treeResponse }),
-          b: WbsActions.createAdditionalTreesForForest({ forestId: 'testForestId',
-            referenceTreeIdList: ['testTree2'] })
+          a: WbsActions.createCustomerForestWbsSuccess({
+            wbsTreeResponse: treeResponse,
+            additionalTreesToCreate: ['testTree2'],
+          }),
         })
       );
 
@@ -135,11 +123,11 @@ describe('WbsEffects', () => {
       organizerServiceStub = TestBed.inject(WbsOrganizerService);
 
       const treeResponse: WbsTreeResponse = <any>{
-        forestId: 'testForestId'
+        forestId: 'testForestId',
       };
       const serviceResponse: TC.ServiceResponse<WbsTreeResponse> = <any>{
         data: treeResponse,
-        response: <any>{ ok: false, status: 404, statusText: 'Not found' }
+        response: <any>{ ok: false, status: 404, statusText: 'Not found' },
       };
       const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(of(serviceResponse));
       const payloadError = { message: 'Create Customer Wbs Forest request failed. Status: 404', error: 'Not found' };
@@ -147,7 +135,7 @@ describe('WbsEffects', () => {
       effects = TestBed.inject(WbsEffects);
 
       const result = [];
-      effects.createCustomerForest$.subscribe(res => {
+      effects.createCustomerForest$.subscribe((res) => {
         result.push(res);
         expect(res).toEqual(WbsActions.wbsSetupError(payloadError));
       });
@@ -165,7 +153,7 @@ describe('WbsEffects', () => {
       effects = TestBed.inject(WbsEffects);
 
       const result = [];
-      effects.createCustomerForest$.subscribe(res => {
+      effects.createCustomerForest$.subscribe((res) => {
         result.push(res);
         expect(res).toEqual(WbsActions.wbsSetupError(payloadError));
       });
@@ -176,21 +164,27 @@ describe('WbsEffects', () => {
   describe('wbsSetupError$', () => {
     using
       .cases([{ message: 'error message', error: { message: 'error-stack' } }], [{ message: 'error message' }])
-      .it('should redirect to /apiError and call saveLog() when wbsSetupError action is dispatched ', payloadError => {
-        const router = TestBed.inject(Router);
-        const routerSpy = spyOn(router, 'navigate');
+      .it(
+        'should redirect to /apiError and call saveLog() when wbsSetupError action is dispatched ',
+        (payloadError) => {
+          const router = TestBed.inject(Router);
+          const routerSpy = spyOn(router, 'navigate');
 
-        const logsFacade = TestBed.inject(LogsFacade);
-        const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
+          const logsFacade = TestBed.inject(LogsFacade);
+          const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-        actions$ = hot('a', { a: WbsActions.wbsSetupError(payloadError) });
+          actions$ = hot('a', { a: WbsActions.wbsSetupError(payloadError) });
 
-        effects = TestBed.inject(WbsEffects);
+          effects = TestBed.inject(WbsEffects);
 
-        expect(effects.wbsSetupError$).toBeObservable(actions$);
-        expect(routerSpy).toHaveBeenCalledWith(['apiError']);
-        expect(logsFacadeSpy).toHaveBeenCalledWith(`${payloadError.message}: ${payloadError.error?.message}`, 'error');
-      });
+          expect(effects.wbsSetupError$).toBeObservable(actions$);
+          expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+          expect(logsFacadeSpy).toHaveBeenCalledWith(
+            `${payloadError.message}: ${payloadError.error?.message}`,
+            'error'
+          );
+        }
+      );
   });
 
   describe('loadReferenceData$', () => {
@@ -205,8 +199,8 @@ describe('WbsEffects', () => {
           industry: DiscriminatorIndustry.Electrical,
           region: 'US',
           treeId: 'testTreeId',
-          treeName: 'testTreeName'
-        }
+          treeName: 'testTreeName',
+        },
       ];
 
       const serviceSpy = spyOn(wbsServiceStub, 'loadReferenceData').and.returnValue(of(wbsReferenceDataResponse));
@@ -214,7 +208,7 @@ describe('WbsEffects', () => {
       effects = TestBed.inject(WbsEffects);
 
       const result = [];
-      effects.loadReferenceData$.subscribe(response => {
+      effects.loadReferenceData$.subscribe((response) => {
         result.push(response);
       });
       tick();
@@ -249,14 +243,14 @@ describe('WbsEffects', () => {
 
       expect(subject.checkForCustomerWbsForest$).toBeObservable(
         hot('a', {
-          a: WbsActions.createCustomerWbsForest({ customerId: '12345678', referenceTreeIdList: [referenceTreeId] })
+          a: WbsActions.createCustomerWbsForest({ customerId: '12345678', referenceTreeIdList: [referenceTreeId] }),
         })
       );
     });
 
     it('should dispatch [Wbs] Customer Has Wbs Forest on checkforCustomerWbsForest action when wbsForestId is not null ', () => {
       const estimationSettings: EstimationSettings = {
-        wbsForestId: 'forestID'
+        wbsForestId: 'forestID',
       };
       const wbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
@@ -272,8 +266,8 @@ describe('WbsEffects', () => {
         hot('a', {
           a: WbsActions.setCustomerForest({
             forestId: estimationSettings.wbsForestId,
-            referenceTreeIdList: [referenceTreeId]
-          })
+            referenceTreeIdList: [referenceTreeId],
+          }),
         })
       );
     });
@@ -289,19 +283,21 @@ describe('WbsEffects', () => {
       );
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      const wbsReferenceDataList: WbsReferenceData[] = [{
-        forestId: 'testForestId',
-        id: 'testId',
-        industry: DiscriminatorIndustry.Electrical,
-        region: 'US',
-        treeId: 'testTreeId',
-        treeName: 'testTreeName'
-      }];
+      const wbsReferenceDataList: WbsReferenceData[] = [
+        {
+          forestId: 'testForestId',
+          id: 'testId',
+          industry: DiscriminatorIndustry.Electrical,
+          region: 'US',
+          treeId: 'testTreeId',
+          treeName: 'testTreeName',
+        },
+      ];
       const selectorSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceData').and.returnValue(of(wbsReferenceDataList));
 
       effects = TestBed.inject(WbsEffects);
 
-      const expectedReferenceTreeIdList = wbsReferenceDataList.map(wbs => wbs.treeId);
+      const expectedReferenceTreeIdList = wbsReferenceDataList.map((wbs) => wbs.treeId);
 
       expect(effects.loadReferenceDataSuccess$).toBeObservable(
         hot('a', { a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdList: expectedReferenceTreeIdList }) })
@@ -323,7 +319,9 @@ describe('WbsEffects', () => {
       effects = TestBed.inject(WbsEffects);
       const payloadError = { message: 'Setup work breakdown for customer failed!' };
 
-      expect(effects.loadReferenceDataSuccess$).toBeObservable(cold('a', { a: WbsActions.wbsSetupError(payloadError) }));
+      expect(effects.loadReferenceDataSuccess$).toBeObservable(
+        cold('a', { a: WbsActions.wbsSetupError(payloadError) })
+      );
       expect(selectorSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -340,12 +338,12 @@ describe('WbsEffects', () => {
           forestId: forestId,
           treeId: treeId,
           name: 'testNodeName',
-          id: 'testNodeId'
-        }
+          id: 'testNodeId',
+        },
       ];
       const serviceResponse: TC.ServiceResponse<ListNodesResponse> = <any>{
         data: { items: nodes },
-        response: <any>{ ok: true, status: 200, statusText: 'OK' }
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
       const listNodesSpy = spyOn(wbsOrganizerService, 'listNodes').and.returnValue(of(serviceResponse));
@@ -356,8 +354,8 @@ describe('WbsEffects', () => {
           forestId: nodes[0].forestId,
           treeId: nodes[0].treeId,
           nodeName: nodes[0].name,
-          id: nodes[0].id
-        }
+          id: nodes[0].id,
+        },
       ];
 
       expect(effects.loadNodes$).toBeObservable(
@@ -649,6 +647,44 @@ describe('WbsEffects', () => {
       const payloadError = { message: 'Create Additional Trees For Forest request failed!', error: 'error' };
       expect(effects.createAdditionalTreesForForest$).toBeObservable(
         hot('a', { a: WbsActions.wbsSetupError({ message: payloadError.message, error: payloadError.error }) })
+      );
+    });
+  });
+
+  describe('checkAdditionalTreesForForest$', () => {
+    it('should return createAdditionalTreesForForest action when there are additional trees to create on checkAdditionalTreesForForest payload', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const forestId = 'forestId';
+      const additionalTrees = ['testTree1'];
+      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(forestId));
+      spyOnProperty(wbsFacade, 'additionalTreesToCreate$').and.returnValue(of(additionalTrees));
+      actions$ = hot('a', {
+        a: WbsActions.checkAdditionalTreesForForest(),
+      });
+
+      const effects = TestBed.inject(WbsEffects);
+
+      expect(effects.checkAdditionalTreesForForest$).toBeObservable(
+        hot('a', {
+          a: WbsActions.createAdditionalTreesForForest({ forestId: forestId, referenceTreeIdList: additionalTrees }),
+        })
+      );
+    });
+
+    it('should return additionalTreesForForestChecked action when there are no additional trees to create on checkAdditionalTreesForForest payload', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const forestId = 'forestId';
+      const additionalTrees = [];
+      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(forestId));
+      spyOnProperty(wbsFacade, 'additionalTreesToCreate$').and.returnValue(of(additionalTrees));
+      actions$ = hot('a', {
+        a: WbsActions.checkAdditionalTreesForForest(),
+      });
+
+      const effects = TestBed.inject(WbsEffects);
+
+      expect(effects.checkAdditionalTreesForForest$).toBeObservable(
+        hot('a', { a: WbsActions.additionalTreesForForestChecked() })
       );
     });
   });
