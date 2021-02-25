@@ -4,13 +4,14 @@ import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { SummaryNotification } from '../models/summary-notification-model';
+import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 
 export enum SummaryActionTypes {
   LoadSummary = '[Summary] Load',
   SummaryLoaded = '[Summary] Loaded',
   SummaryLoadError = '[Summary] Error',
   UpdatePricedItemDiscountMultiplier = '[Summary] Update Priced Item Discount Multiplier',
-  BulkUpdatePricedItemDiscountMultiplier= '[Summary] Bulk Update Priced Item Discount Multiplier',
+  BulkUpdatePricedItemDiscountMultiplier = '[Summary] Bulk Update Priced Item Discount Multiplier',
   UpdatePricedItemNetPrice = '[Summary] Update Priced Item Net Price',
   UpdatePricedItemLaborHours = '[Summary] Update Priced Item Labor Hours',
   UpdateSelectedPricedItems = '[Summary] Update Selected Priced Items',
@@ -28,9 +29,10 @@ export enum SummaryActionTypes {
   LoadContacts = '[Summary] Load Contacts',
   LoadSummaryNotification = '[Summary] Load Summary Notifications(Missing Price Information)',
   SummaryNotificationLoaded = '[Summary] Load Summary Notifications(Missing Price Information) Loaded',
-  SummaryNotificationError = '[Summary] Load Summary Notifications(Missing Price Information) Error'
+  SummaryNotificationError = '[Summary] Load Summary Notifications(Missing Price Information) Error',
+  CheckingPriceUpdateForEstimateLineItems = '[Summary] Checking Price Update For Estimate Line Items',
+  UpdatedPriceEstimateLineItems = '[Summary] Updated Price Estimate Line Items'
 }
-
 
 export class LoadSummary implements Action {
   readonly type = SummaryActionTypes.LoadSummary;
@@ -39,7 +41,7 @@ export class LoadSummary implements Action {
 
 export class SummaryLoadError implements Action {
   readonly type = SummaryActionTypes.SummaryLoadError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class SummaryLoaded implements Action {
@@ -63,43 +65,42 @@ export class SummarySaved implements Action {
 
 export class UpdatePricedItemDiscountMultiplier implements Action {
   readonly type = SummaryActionTypes.UpdatePricedItemDiscountMultiplier;
-  constructor(public payload: { ids: string[], discountMultiplier: number }) { }
+  constructor(public payload: { ids: string[]; discountMultiplier: number }) {}
 }
 
 export class BulkUpdatePricedItemDiscountMultiplier implements Action {
   readonly type = SummaryActionTypes.BulkUpdatePricedItemDiscountMultiplier;
-  constructor(public payload: { discountMultiplier: number }) { }
+  constructor(public payload: { discountMultiplier: number }) {}
 }
 
 export class UpdatePricedItemNetPrice implements Action {
   readonly type = SummaryActionTypes.UpdatePricedItemNetPrice;
-  constructor(public payload: { ids: string[], netPrice: number }) { }
+  constructor(public payload: { ids: string[]; netPrice: number }) {}
 }
 
 export class UpdatePricedItemVendor implements Action {
   readonly type = SummaryActionTypes.UpdatePricedItemVendor;
-  constructor(public payload: { ids: string[], vendor: string }) { }
+  constructor(public payload: { ids: string[]; vendor: string }) {}
 }
-
 
 export class UpdatePricedItemLaborHours implements Action {
   readonly type = SummaryActionTypes.UpdatePricedItemLaborHours;
-  constructor(public payload: { ids: string[], laborHours: number }) { }
+  constructor(public payload: { ids: string[]; laborHours: number }) {}
 }
 
 export class UpdateSelectedPricedItems implements Action {
   readonly type = SummaryActionTypes.UpdateSelectedPricedItems;
-  constructor(public payload: { ids: string[] }) { }
+  constructor(public payload: { ids: string[] }) {}
 }
 
 export class ApplyPricingUpdate implements Action {
   readonly type = SummaryActionTypes.ApplyPricingUpdate;
-  constructor() { }
+  constructor() {}
 }
 
 export class ApplyPricingUpdateSuccess implements Action {
   readonly type = SummaryActionTypes.ApplyPricingUpdateSuccess;
-  constructor(public payload: string) { }
+  constructor(public payload: string) {}
 }
 
 export class ApplyPricingUpdateError implements Action {
@@ -130,7 +131,7 @@ export class SaveAndRefreshPage implements Action {
   constructor() {}
 }
 
-export class LoadContacts implements Action{
+export class LoadContacts implements Action {
   readonly type = SummaryActionTypes.LoadContacts;
   constructor() {}
 }
@@ -142,7 +143,7 @@ export class LoadSummaryNotification implements Action {
 
 export class SummaryNotificationError implements Action {
   readonly type = SummaryActionTypes.SummaryNotificationError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class SummaryNotificationLoaded implements Action {
@@ -150,11 +151,41 @@ export class SummaryNotificationLoaded implements Action {
   constructor(public payload: SummaryNotification) {}
 }
 
-export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier |
-  BulkUpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice| UpdatePricedItemLaborHours | UpdateSelectedPricedItems |
-  SaveSummary | SummarySaved | SummarySaveError | ApplyPricingUpdate | ApplyPricingUpdateSuccess | ApplyPricingUpdateError | UpdatePricedItemVendor |
-  RequestVendorQuote | RequestVendorQuoteSent | RequestVendorQuoteError | SaveAndRefreshPage | LoadContacts |
-  LoadSummaryNotification |  SummaryNotificationLoaded |  SummaryNotificationError ;
+export class CheckingPriceUpdateForEstimateLineItems implements Action {
+  readonly type = SummaryActionTypes.CheckingPriceUpdateForEstimateLineItems;
+}
+
+export class UpdatedPriceEstimateLineItems implements Action {
+  readonly type = SummaryActionTypes.UpdatedPriceEstimateLineItems;
+  constructor(public payload: EstimateLineItemPriceUpdate[]) {}
+}
+
+export type SummaryAction =
+  | LoadSummary
+  | SummaryLoaded
+  | SummaryLoadError
+  | UpdatePricedItemDiscountMultiplier
+  | BulkUpdatePricedItemDiscountMultiplier
+  | UpdatePricedItemNetPrice
+  | UpdatePricedItemLaborHours
+  | UpdateSelectedPricedItems
+  | SaveSummary
+  | SummarySaved
+  | SummarySaveError
+  | ApplyPricingUpdate
+  | ApplyPricingUpdateSuccess
+  | ApplyPricingUpdateError
+  | UpdatePricedItemVendor
+  | RequestVendorQuote
+  | RequestVendorQuoteSent
+  | RequestVendorQuoteError
+  | SaveAndRefreshPage
+  | LoadContacts
+  | LoadSummaryNotification
+  | SummaryNotificationLoaded
+  | SummaryNotificationError
+  | CheckingPriceUpdateForEstimateLineItems
+  | UpdatedPriceEstimateLineItems;
 
 export const fromSummaryActions = {
   LoadSummary,
@@ -176,5 +207,7 @@ export const fromSummaryActions = {
   LoadContacts,
   LoadSummaryNotification,
   SummaryNotificationLoaded,
-  SummaryNotificationError
+  SummaryNotificationError,
+  CheckingPriceUpdateForEstimateLineItems,
+  UpdatedPriceEstimateLineItems
 };
