@@ -34,7 +34,11 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isTakeoffItemSliderOpened = false;
   shouldDeselectRow = new BehaviorSubject(false);
 
-  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService, private estimateTakeoffFacade: EstimateTakeoffFacade) {}
+  constructor(
+    private stateService: StateService,
+    private estimateItemService: EstimateLineItemService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
+  ) {}
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -65,7 +69,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.estimateItemService.updateCustomItemSpinnerSource(true);
-
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
     const node: WbsNode = eventObject.node;
 
@@ -95,13 +98,41 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     }
   }
 
-  onAddTakeoffItemSubmitted(estimateLineItem: EstimateLineItem){
-    this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
+  onAddTakeoffItemSubmitted(estimateLineItem: EstimateLineItem) {
+    const estimateTakeoffItem: EstimateLineItem = {
+      id: null,
+      catalog: null,
+      catalogNumber: null,
+      itemDescription: null,
+      discountMultiplier: null,
+      estimateId: null,
+      itemId: null,
+      itemType: null,
+      labor: null,
+      laborTotal: null,
+      manufacturer: null,
+      material: null,
+      measureType: null,
+      netPrice: null,
+      priceLaborUnit: null,
+      priceLaborUnitDisplayValue: null,
+      priceTotal: null,
+      sizeString: null,
+      sizes: null,
+      unitPrice: null,
+      quantity: null,
+      wbsMetadata: null,
+    };
+
+    Object.keys(estimateTakeoffItem).forEach((key) => (estimateTakeoffItem[key] = estimateLineItem[key]));
+    estimateTakeoffItem.wbsMetadata = {};
+
+    this.estimateTakeoffFacade.createEstimateLineItem(estimateTakeoffItem);
     this.isTakeoffItemSliderOpened = false;
     this.shouldDeselectRow.next(true);
   }
 
-  onCustomItemSelected(rowEventObject){
+  onCustomItemSelected(rowEventObject) {
     this.isTakeoffItemSliderOpened = true;
     this.selectedCustomItem = rowEventObject;
     this.selectedCustomItem.quantity = null;
