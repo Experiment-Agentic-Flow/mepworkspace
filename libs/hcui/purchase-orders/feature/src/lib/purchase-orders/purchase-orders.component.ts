@@ -16,6 +16,7 @@ export class PurchaseOrdersComponent implements OnInit {
   dateFns: dateFnsType = { isValid, parse, toDate };
   isPurchaseOrdersPanelOpen: boolean;
   isBusy$: Observable<boolean>;
+  selectedPurchaseOrder: PurchaseOrder;
 
   dateFormatter = {
     formatter: (date) => {
@@ -43,6 +44,16 @@ export class PurchaseOrdersComponent implements OnInit {
   }
 
   openPurchaseOrdersPanel() {
+    this.selectedPurchaseOrder = {
+      id: '',
+      poNumber: '',
+      status: '',
+      supplier: '',
+      description: '',
+      dateRequired: null,
+      creationDate: null,
+      internalNotes: '',
+    };
     this.isPurchaseOrdersPanelOpen = true;
   }
 
@@ -50,7 +61,12 @@ export class PurchaseOrdersComponent implements OnInit {
     this.isPurchaseOrdersPanelOpen = false;
   }
 
-  onSavePurchaseOrder(purchaseOrder:PurchaseOrder){
+  onSavePurchaseOrder(purchaseOrder: PurchaseOrder) {
     this.purchaseOrdersFacade.savePurchaseOrder(purchaseOrder);
+  }
+
+  openPurchaseOrdersPanelForEdit(tableData) {
+    this.selectedPurchaseOrder = tableData.data;
+    this.isPurchaseOrdersPanelOpen = true;
   }
 }

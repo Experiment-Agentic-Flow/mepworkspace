@@ -11,7 +11,7 @@
   (close)="this.closePanel()"
  >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
-    <h2 class="title">{{ t('panelTitle') }}</h2>
+    <h2 class="title">{{ isEdit ? t('panelTitleEdit') : t('panelTitleCreate') }}</h2>
   </ng-template>
   <ng-template #panelContent *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
     <div class="panel-content">
@@ -60,11 +60,16 @@
             [placeholder]="t('purchaseOrderInternalNotesPlaceholder')"
           ></textarea>
         </div>
+
+        <div class="form-group" *ngIf="isEdit">
+          <label class="t-input-label">{{ t('creationDate') }}</label>
+          <h3 id="creation-date">{{ formattedCreationDate }}</h3>
+        </div>
       </form>
     </div>
     <div class="panel-footer">
       <div class="panel-footer-left">
-        <button type="button" class="theme-button-delete">
+        <button type="button" class="theme-button-delete" *ngIf="isEdit">
           <i class="ticons ticons-delete"></i>{{ t('deleteButton') }}
         </button>
       </div>
@@ -73,7 +78,7 @@
           {{ t('cancelButton') }}
         </button>
         <button class="theme-button-primary" id="createNewPurchaseOrderPanel"  form="poForm" type="submit">
-          {{ t('createButton') }}
+          {{ isEdit ? t('saveButton') : t('createButton') }}
         </button>
       </div>
     </div>
