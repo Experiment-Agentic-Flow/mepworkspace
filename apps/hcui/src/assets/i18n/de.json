@@ -939,9 +939,9 @@
     "emailIsInvalid": "E-Mail ist ungültig",
     "oneOrMoreContactsHasInvalidEmail": "Ein oder mehrere Kontakte haben eine ungültige E-Mail-Adresse",
     "pleaseAddContact": "Bitte fügen Sie zuerst einen Kontakt hinzu",
-    "sidePanelButton": "Kontakt Erstellen",
+    "sidePanelButton": "Kontakt erstellen",
     "contactsPanel": {
-      "panelTitle": "Kontakt Erstellen",
+      "panelTitle": "Kontakt erstellen",
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen"
     }
@@ -1399,8 +1399,8 @@
   },
   "purchaseOrders": {
     "title": "Bestellungen",
-    "createPurchaseOrderButton": "Bestellung anlegen",
-    "noPurchaseOrders": "Es sind keine Bestellungen zur Anzeige vorhanden. Tippen Sie auf die Schaltfläche \"Bestellung anlegen\", um eine neue Bestellung anzulegen ",
+    "createPurchaseOrderButton": "Bestellung erstellen",
+    "noPurchaseOrders": "Es sind keine Bestellungen zur Anzeige vorhanden. Tippen Sie auf die Schaltfläche \"Bestellung erstellen\", um eine neue Bestellung anzulegen",
     "poNumber": "Bestellnummer",
     "status": "Status",
     "supplier": "Lieferant",
