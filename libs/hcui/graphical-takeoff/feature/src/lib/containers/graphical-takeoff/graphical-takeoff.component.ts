@@ -279,6 +279,12 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.clearActiveCommand(this.activeCommandId);
         }
         break;
+      case CANVAS_CALLBACK.cancelRunCallBack:
+        this.activeRun = null;
+        break;
+      case CANVAS_CALLBACK.endRunCallBack:
+        this.activeRun = null;
+        break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
           this.activeRun = event.data.currentRun;
@@ -611,7 +617,9 @@ export class GraphicalTakeoffComponent implements OnInit {
      setTimeout(() => {
        this.stateService.createAnnotationGroup({
          drawingId: this.activeDrawing.id,
-         estimateId: this.selectedEstimateId
+         estimateId: this.selectedEstimateId,
+         measureType: this.estimateLineItem.measureType,
+         estimateLineItemId: this.estimateLineItem.id
        });
      });
     }

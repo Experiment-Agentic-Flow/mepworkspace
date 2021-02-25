@@ -61,6 +61,7 @@ describe('GraphicalTakeoffComponent', () => {
 
   @Component({ selector: 'mep-takeoff-add-item', template: '' })
   class MockTakeoffAddItemComponent {
+    @Input() forceQuantityReadonly: boolean;
     @Input() estimateLineItem;
     @Input() viewType;
     @Input() currencySymbol: string;
@@ -883,6 +884,26 @@ describe('GraphicalTakeoffComponent', () => {
         expect(clearSpy).toHaveBeenCalledWith(activeCommandId);
       });
 
+      it('should set activeRun to null if called with cancelRunCallBack', () => {
+        const event = { name: CANVAS_CALLBACK.cancelRunCallBack };
+        component.activeRun = {};
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+
+        expect(component.activeRun).toBeNull();
+      });
+
+      it('should set activeRun to null if called with endRunCallBack', () => {
+        const event = { name: CANVAS_CALLBACK.endRunCallBack };
+        component.activeRun = {};
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+
+        expect(component.activeRun).toBeNull();
+      });
+
       it('should set calculatedScale and NOT call clearActiveCommand with the commandId if called with presentCalibratedScaleCallBack and activeCommandId is null', () => {
         const calculatedScale = 'calculatedScale';
         const activeCommandId = null;
@@ -1348,6 +1369,10 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.activeDrawing = { id: 'test-drawing-id'};
       component.selectedEstimateId = 'test-estimate-id';
+      component.estimateLineItem = <EstimateLineItem>{
+        measureType: 'count',
+        id: 'estimate-line-item-id'
+      };
 
       component.handleEstimateLineItemQuantityCleared();
 
@@ -1355,7 +1380,9 @@ describe('GraphicalTakeoffComponent', () => {
 
       const testPayload = {
         drawingId: 'test-drawing-id',
-        estimateId: 'test-estimate-id'
+        estimateId: 'test-estimate-id',
+        measureType:'count',
+        estimateLineItemId: 'estimate-line-item-id'
       };
 
       flush();
