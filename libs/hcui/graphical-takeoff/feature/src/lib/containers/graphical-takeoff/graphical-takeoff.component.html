@@ -150,6 +150,7 @@
 </hcworkspace-graphical-panel-bottom>
 
 <mep-takeoff-add-item
+  [forceQuantityReadonly]="!!activeRun"
   [estimateLineItem]="estimateLineItem"
   [viewType]="viewType$ | async"
   [currencySymbol]="currencySymbol$ | async"

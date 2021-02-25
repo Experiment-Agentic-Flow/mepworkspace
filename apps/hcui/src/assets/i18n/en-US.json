@@ -624,6 +624,8 @@
       "takeoffItem": "Takeoff Item",
       "takeoffAssembly": "Takeoff Assembly",
       "assemblyDescription": "Assembly Description",
+      "assemblyDetails": "Assembly details",
+      "assemblyItemDescription": "Item Description",
       "commit": "Commit",
       "cancel": "Cancel",
       "itemDescription": "Item Description",
@@ -1392,7 +1394,9 @@
     "dateRequired": "Date Required",
     "creationDate":"Creation Date",
     "purchaseOrdersPanel": {
-      "panelTitle": "Create Purchase Order",
+      "panelTitleCreate": "Create Purchase Order",
+      "panelTitleEdit": "Edit Purchase Order",
+      "saveButton": "Save",
       "cancelButton": "Cancel",
       "createButton": "Create",
       "deleteButton": "Delete",
@@ -1406,7 +1410,8 @@
       "statuses": {
         "draft": "Draft",
         "confirmed": "Confirmed"
-      }
+      },
+      "creationDate":"Creation Date"
     },
     "failedSavePurchaseOrder": "Failed to save purchase order",
     "failedLoadPurchaseOrders": "Failed to load purchase orders"
