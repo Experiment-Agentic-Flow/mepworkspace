@@ -5,7 +5,6 @@ const { SpecReporter } = require('jasmine-spec-reporter');
 exports.config = {
   allScriptsTimeout: 30000,
   SELENIUM_PROMISE_MANAGER: false,
-  specs: ['./src/**/*.e2e-spec.ts'],
   capabilities: {
     browserName: 'chrome',
     args: ['--headless', '--disable-gpu']
