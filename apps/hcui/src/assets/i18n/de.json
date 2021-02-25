@@ -225,7 +225,21 @@
       "noDataText1": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
       "noDataTextNavigateLink": "Stückliste",
       "noDataText2": "und fügen Sie Artikel hinzu",
-      "totals": "Summe"
+      "totals": "Summe",
+      "options": {
+        "reset": "Zurücksetzen",
+        "contains": "Enthält",
+        "notContains": "Enthält nicht",
+        "startsWith": "Beginnt mit",
+        "endsWith": "Endet mit",
+        "equals": "Ist gleich",
+        "notEquals": "Ist nicht gleich",
+        "lessThan": "Kleiner als",
+        "greaterThan": "Grösser als",
+        "lessThanOrEqual": "Kleiner oder gleich",
+        "greaterThanOrEqual": "Grösser oder gleich",
+        "between": "Zwischen"
+      }      
     },
     "grouping": {
       "itemsGrouping": "Artikel gruppieren",
@@ -624,6 +638,8 @@
       "takeoffItem": "Artikel hinzufügen",
       "takeoffAssembly": " Start-Baugruppe",
       "assemblyDescription": "Beschreibung der Baugruppe",
+      "assemblyDetails": "Baugruppeninformationen",
+      "assemblyItemDescription": "Artikel Bezeichnung",
       "commit": "Übernehmen",
       "cancel": "Abbrechen",
       "itemDescription": "Artikel Bezeichnung",
@@ -1392,7 +1408,9 @@
     "dateRequired": "Datum erforderlich",
     "creationDate":"Datum der Erstellung",
     "purchaseOrdersPanel": {
-      "panelTitle": "Bestellung anlegen",
+      "panelTitleCreate": "Bestellung anlegen",
+      "panelTitleEdit": "Bestellung bearbeiten",
+      "saveButton": "Speichern",
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen",
       "deleteButton": "Löschen",
@@ -1406,7 +1424,8 @@
       "statuses": {
         "draft": "In Bearbeitung",
         "confirmed": "Bestätigt"
-      }
+      },
+      "creationDate":"Datum der Erstellung"
     },
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
     "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden"
