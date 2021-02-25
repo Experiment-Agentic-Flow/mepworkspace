@@ -103,23 +103,6 @@ describe('Navigation service', () => {
         expect(staticItems).toEqual([]);
       });
 
-      it('should NOT display the drawings link in the main menu if estimate version is 2', () => {
-        const setupTranslationsMenu = <any>{ drawings: 'Drawings' };
-        const subject = new NavigationService(
-          <any>{ selectedEstimate$: of({ physicalDrawings: [], version:2 }), estimateSetupUrlForEstimate$: of(undefined) },
-          <any>{ allDrawings$: of([]) },
-          <any>{ featureScheduleItems$: of(true) },
-          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
-          <any>{ checkHideSystems() { return of(false) } }
-        );
-
-        const emissions = [];
-        subject.menuItems$.subscribe(v => emissions.push(v));
-
-        const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.drawings);
-        expect(staticItems).toEqual([]);
-      });
-
       it('should display the drawings link in the main menu if there are no physical drawings on the estimate', () => {
         const setupTranslationsMenu = <any>{ drawings: 'Drawings' };
         const subject = new NavigationService(

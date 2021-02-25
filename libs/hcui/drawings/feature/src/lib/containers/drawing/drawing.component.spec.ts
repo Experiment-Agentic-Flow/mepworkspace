@@ -450,83 +450,35 @@ describe('DrawingComponent', () => {
     });
   });
 
-  describe('okNavigateSystems', () => {
-    it('should update estimate version when the estimate do not have any drawings', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      const fixture = TestBed.createComponent(DrawingComponent);
-      fixture.componentInstance.selectedEstimate ={id:"estimate-id"}
-      drawingsFacade.updateEstimateVersion = jasmine.createSpy('updateEstimateVersion');
-      fixture.componentInstance.digitalDrawings =[];
-      fixture.componentInstance.onNavigateSystems('/systems');
-      expect(drawingsFacade.updateEstimateVersion).toHaveBeenCalled();
-
-    });
-  });
-
-  describe('okNavigateTicksheet', () => {
-    it('should update estimate version when the estimate do not have any drawings', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      const fixture = TestBed.createComponent(DrawingComponent);
-      fixture.componentInstance.selectedEstimate ={id:"estimate-id1"}
-      drawingsFacade.updateEstimateVersion = jasmine.createSpy('updateEstimateVersion');
-      fixture.componentInstance.digitalDrawings =[];
-      fixture.componentInstance.onNavigateTicksheet('/ticksheet');
-      expect(drawingsFacade.updateEstimateVersion).toHaveBeenCalled();
-
-    });
-  });
-
-  describe('okNavigateTakeOff', () => {
-    it('should update estimate version when the estimate do not have any drawings', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      const fixture = TestBed.createComponent(DrawingComponent);
-      fixture.componentInstance.selectedEstimate ={id:"estimate-id2"}
-      drawingsFacade.updateEstimateVersion = jasmine.createSpy('updateEstimateVersion');
-      fixture.componentInstance.digitalDrawings =[];
-      fixture.componentInstance.takeoffLink ='/takeoff';
-      fixture.componentInstance.onNavigateTakeOff();
-      expect(drawingsFacade.updateEstimateVersion).toHaveBeenCalled();
-
-    });
-  });
-
   describe('Next: Begin Takeoff', () => {
     it('should navigate to the location specified by the navigation service for Takeoff ("/takeoff") menu item.', fakeAsync(() => {
       const navService: DrawingsNavigationService = TestBed.inject(DrawingsNavigationService);
       navService.menuItems$ = of([<any>{ text: 'Takeoff menu item', link: '/takeoff' }]);
       navService.hideSystems$ = of(true);
-      const routerStub = TestBed.inject(Router);
-      const routerSpy = spyOn(routerStub, 'navigate');
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.updateEstimateVersion = jasmine.createSpy('updateEstimateVersion');
-
       const fixture = TestBed.createComponent(DrawingComponent);
-      fixture.componentInstance.digitalDrawings =[];
       fixture.detectChanges();
 
-      fixture.componentInstance.onNavigateTakeOff();
-      expect(routerSpy).toHaveBeenCalledWith(['/takeoff'])
-      expect(drawingsFacade.updateEstimateVersion).toHaveBeenCalled();
+      const linkElement = fixture.debugElement.query(By.css('#nextTakeOffButton'));
+      linkElement.nativeElement.click();
+      const stub = linkElement.injector.get(RouterLinkDirectiveStub);
+
+      flush();
+      expect(stub.navigatedTo).toEqual(['/takeoff']);
     }));
 
     it('should navigate to the location specified by the navigation service for Takeoff ("/ticksheet") menu item.', fakeAsync(() => {
       const navService: DrawingsNavigationService = TestBed.inject(DrawingsNavigationService);
       navService.menuItems$ = of([<any>{ text: 'Ticksheet menu item', link: '/ticksheet' }]);
       navService.hideSystems$ = of(true);
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.updateEstimateVersion = jasmine.createSpy('updateEstimateVersion');
-      const routerStub = TestBed.inject(Router);
-      const routerSpy = spyOn(routerStub, 'navigate');
-
       const fixture = TestBed.createComponent(DrawingComponent);
-      fixture.componentInstance.digitalDrawings =[];
       fixture.detectChanges();
 
-      fixture.componentInstance.onNavigateTakeOff();
-      expect(routerSpy).toHaveBeenCalledWith(['/ticksheet'])
-      expect(drawingsFacade.updateEstimateVersion).toHaveBeenCalled();
+      const linkElement = fixture.debugElement.query(By.css('#nextTakeOffButton'));
+      linkElement.nativeElement.click();
+      const stub = linkElement.injector.get(RouterLinkDirectiveStub);
 
-
+      flush();
+      expect(stub.navigatedTo).toEqual(['/ticksheet']);
     }));
   });
 });
