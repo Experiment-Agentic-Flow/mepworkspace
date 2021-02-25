@@ -6,6 +6,7 @@ import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable } from 'rxjs';
 import { SummaryDataAccessConfig } from '../config/summary.config';
+import { QuoteGetModel } from '../models/quote-get.model';
 import { SummaryNotification } from '../models/summary-notification-model';
 
 @Injectable({
@@ -19,10 +20,10 @@ export class EstimateLineItemSummaryService {
     private httpClient: HttpClient,
     private summaryConfig: SummaryDataAccessConfig,
     private logsFacade: LogsFacade
-  ) {}
+  ) { }
 
   getDataSourceConfiguration(estimateId: string, accessToken: string): { store: CustomStore; dataSource: DataSource } {
-    let options: Options = {
+    const options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
       loadUrl: `${this.summaryConfig.estimateLineItemURI}/records/summary/${estimateId}`,
@@ -43,6 +44,17 @@ export class EstimateLineItemSummaryService {
   getNotifications(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
       this.summaryConfig.estimateLineItemURI + '/records/summary/notifications?estimateID=' + estimateId,
+      { headers: { 'No-Toast-On-Error': 'true' } }
+    );
+  }
+
+  getQuoteByName(estimateId: string, quoteName: string): Observable<QuoteGetModel> {
+    console.log('getQuoteByName()...'); //!!!
+    console.log('estimateLineItemURI =', this.summaryConfig.estimateLineItemURI); //!!!
+
+    return this.httpClient.get<QuoteGetModel>(
+      this.summaryConfig.estimateLineItemURI + '/Quote/records?estimateID=' + estimateId +
+      '&quoteName=' + encodeURIComponent(quoteName),
       { headers: { 'No-Toast-On-Error': 'true' } }
     );
   }
