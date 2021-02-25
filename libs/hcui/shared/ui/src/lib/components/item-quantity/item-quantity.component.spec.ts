@@ -39,24 +39,6 @@ describe('ItemQuantityComponent', () => {
     expect(measureSpy).toHaveBeenCalledWith('test');
   });
 
-  it('should set isQuantityReadonly to true if changes.value.currentValue is greater than 0 on ngOnChanges', () => {
-    const changes = {value: {currentValue: 1}} as unknown as SimpleChanges;
-    component.isQuantityReadonly = false;
-
-    component.ngOnChanges(changes);
-
-    expect(component.isQuantityReadonly).toBe(true);
-  });
-
-  it('should leave isQuantityReadonly as false if changes.value.currentValue is not greater than 0 on ngOnChanges', () => {
-    const changes = {value: {currentValue: 0}} as unknown as SimpleChanges;
-    component.isQuantityReadonly = false;
-
-    component.ngOnChanges(changes);
-
-    expect(component.isQuantityReadonly).toBe(false);
-  });
-
   it('should set quantityNumericRepresentation upon setting value', () => {
     component.quantityNumericRepresentation = 0;
 

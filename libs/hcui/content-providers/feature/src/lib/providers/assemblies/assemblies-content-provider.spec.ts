@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import {
   AssembliesSearchAdapter,
   AssembliesSearchService,
+  AssemblyDetails,
 } from '@hcworkspace/hcui/content-providers/assemblies/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
@@ -83,19 +84,29 @@ describe('AssembliesContentProvider', () => {
   describe('getContentDetails', () => {
     it('should return details of selected assembly', () => {
       const subject = TestBed.inject(AssembliesContentProvider);
-      const assembliesSearchSerive = TestBed.inject(AssembliesSearchService);
-      const assemblyDetail = { id: '42336', assemblyName: '100A 480V SERVICE' };
+      const assembliesSearchService = TestBed.inject(AssembliesSearchService);
+      const assemblyDetails: AssemblyDetails = {
+        id: '42336',
+        assemblyName: '100A 480V SERVICE',
+        items: [
+          <ContentItem>{
+            itemDescription: 'Test1',
+            itemId: '99',
+          },
+        ],
+      };
 
-      spyOn(assembliesSearchSerive, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetail));
+      spyOn(assembliesSearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
 
       const emits = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(emits[0]).toEqual(
         jasmine.objectContaining({
-          itemId: assemblyDetail.id,
+          itemId: assemblyDetails.id,
           catalog: Catalog.Assemblies,
-          itemDescription: assemblyDetail.assemblyName,
+          itemDescription: assemblyDetails.assemblyName,
+          children: assemblyDetails.items,
         })
       );
     });
