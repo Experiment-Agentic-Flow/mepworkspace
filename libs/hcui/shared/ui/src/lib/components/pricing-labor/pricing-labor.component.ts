@@ -80,7 +80,7 @@ export class PricingLaborComponent implements OnInit {
 
   private updateDatasources() {
 
-    const priceValue = this.priceLaborQuantity.price.price === undefined ? 0:this.priceLaborQuantity.price.price;
+    const priceValue = this.priceLaborQuantity.price.price === undefined ? 0 : this.priceLaborQuantity.price.price;
     this.priceDataSource = [
       { price: priceValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit },
     ];
