@@ -38,8 +38,6 @@ import {
   EstimateFinalPricingLoaded,
   EstimatesFacade,
   LoadFinalPricingError,
-  DuplicatedUpdateEstimateVersion,
-  EditEstimate,
   Estimate
 } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout, CloseoutService, LoadTotalLabor, LoadTotalLaborV1, LoadTotalLaborV2 } from '@hcworkspace/hcui/closeout/data-access';
@@ -73,8 +71,8 @@ import { CompanySettings, EstimationSettings } from '@hcworkspace/data-models/es
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import * as OrchestrationActions from './orchestration.actions';
-import { DrawingsFacade, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
-import { using } from 'jasmine-test-cases';
+import { DrawingsFacade, SelectDrawing } from '@hcworkspace/hcui/drawings/data-access';
+
 import {
   GetSession,
   LoginIsValid,
@@ -138,6 +136,7 @@ describe('Orchestration effects', () => {
     };
 
     const drawingFacadeStub: DrawingsFacade = <any>{
+      selectedDrawing$: of(),
       allDrawings$: of([])
     };
 
@@ -553,6 +552,80 @@ describe('Orchestration effects', () => {
     expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: new ClearCompanySettings() }));
   });
 
+  it('should select a drawing if none is selected on navigation to /graphical-takeoff', () => {
+    const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of([
+      { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
+      { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+      { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
+    ]);
+    drawingsFacade.selectedDrawing$ = of(null);
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    const routerNavigatedAction = {
+      type: ROUTER_NAVIGATED,
+      payload: {
+        routerState: {
+          url: '/graphical-takeoff',
+        },
+      },
+    };
+
+    actions$ = hot('a', { a: routerNavigatedAction });
+
+    expect(subject.selectDrawingGraphicalTakeoff$).toBeObservable(
+      hot('a', { a: new SelectDrawing("id1") })
+    );
+  });
+
+  it('should not select a drawing if one is already selected on navigation to /graphical-takeoff', () => {
+    const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of([
+      { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
+      { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+      { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
+    ]);
+    drawingsFacade.selectedDrawing$ = of({id: "id1"});
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    const routerNavigatedAction = {
+      type: ROUTER_NAVIGATED,
+      payload: {
+        routerState: {
+          url: '/graphical-takeoff',
+        },
+      },
+    };
+
+    actions$ = hot('a', { a: routerNavigatedAction });
+
+    expect(subject.selectDrawingGraphicalTakeoff$).toBeObservable(
+      hot('-')
+    );
+  });
+
+  it('should not select a drawing if the list of drawings is empty on navigation to /graphical-takeoff', () => {
+    const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of([]);
+    drawingsFacade.selectedDrawing$ = of({id: "id1"});
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    const routerNavigatedAction = {
+      type: ROUTER_NAVIGATED,
+      payload: {
+        routerState: {
+          url: '/graphical-takeoff',
+        },
+      },
+    };
+
+    actions$ = hot('a', { a: routerNavigatedAction });
+
+    expect(subject.selectDrawingGraphicalTakeoff$).toBeObservable(
+      hot('-')
+    );
+  });
+
+
   it('should be starts with /estimate-takeoff to  dispatch setActivateTakeoff true on ROUTER_NAVIGATION action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
     const routerNavigatedAction = {
@@ -600,23 +673,6 @@ describe('Orchestration effects', () => {
     };
     actions$ = hot('a', { a: routerNavigatedAction });
     expect(subject.clearSearchContent$).toBeObservable(hot('a', { a: ContentSearchActions.cancelSearch() }));
-  });
-
-  using
-  .cases('/takeoff', '/ticksheet').it('should be starts with /takeoff or /ticksheet to dispatch UpdateEstimateVersion  on ROUTER_NAVIGATION action', (url) => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-    const routerNavigatedAction = {
-      type: ROUTER_NAVIGATION,
-      payload: {
-        routerState: {
-          url: url,
-        },
-      },
-    };
-    actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.takeoffUpdateEstimateVersion$).toBeObservable(
-      hot('a', { a: new UpdateEstimateVersion() })
-    );
   });
 
   it('should dispatch GetSession on ClearCompanySettings action', () => {
@@ -717,21 +773,21 @@ describe('Orchestration effects', () => {
   });
 
   describe('FeatureFlagsByGroupSuccess Action', () => {
-    it('should dispatch loadAnnotationsTemplate action when TruEst_NewGraphicalTakeoff is true ', () => {
-      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: true, TruEst_Dev_BaseWBS: false }) });
+    it('should dispatch loadAnnotationsTemplate action when TruEst_NewTakeoff is true ', () => {
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewTakeoff: true, TruEst_Dev_BaseWBS: false }) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
       expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() }));
     });
 
-    it('should dispatch [Wbs] Load Wbs Reference Data action when TruEst_Dev_BaseWBS is true and TruEst_NewGraphicalTakeoff is false', () => {
-      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_Dev_BaseWBS: true, TruEst_NewGraphicalTakeoff: false }) });
+    it('should dispatch [Wbs] Load Wbs Reference Data action when TruEst_Dev_BaseWBS is true and TruEst_NewTakeoff is false', () => {
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_Dev_BaseWBS: true, TruEst_NewTakeoff: false }) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
       expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
     });
 
-    it('should dispatch [Wbs] Redirect to estimates action when TruEst_Dev_BaseWBS is false and TruEst_NewGraphicalTakeoff is false', () => {
+    it('should dispatch [Wbs] Redirect to estimates action when TruEst_Dev_BaseWBS is false and TruEst_NewTakeoff is false', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{  }) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -982,174 +1038,6 @@ describe('Orchestration effects', () => {
       })
     );
   });
-
-  it('should dispatch EditEstimate on EstimatesActionTypes.DuplicatedUpdateEstimateVersion action', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureScheduleItems$ = of(true);
-    licenseFacade.featureNewTakeoff$ = of(true);
-
-    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
-
-    const estimate = <Estimate>{
-      name: 'estimateName',
-      id: 'estimateId',
-      region: 'UK',
-      industry: 'Electrical',
-      version: 1,
-    };
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(estimate);
-
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: new DuplicatedUpdateEstimateVersion() });
-    expect(subject.updateEstimateVersion$).toBeObservable(hot('a', { a: new EditEstimate(estimate, true) }));
-  });
-
-  it('should dispatch EditEstimate on DrawingsActionTypes.UpdateEstimateVersion action', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureScheduleItems$ = of(true);
-    licenseFacade.featureNewTakeoff$ = of(true);
-
-    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
-
-    const estimate = <Estimate>{
-      name: 'estimateName',
-      id: 'estimateId',
-      region: 'CA',
-      industry: 'Electrical',
-      version: 1,
-    };
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(estimate);
-
-
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: new UpdateEstimateVersion() });
-    expect(subject.updateEstimateVersion$).toBeObservable(hot('a', { a: new EditEstimate(estimate, true) }));
-  });
-
-  it('should not dispatch EditEstimate on DrawingsActionTypes.UpdateEstimateVersion action when featureNewTakeoff is false', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureScheduleItems$ = of(true);
-    licenseFacade.featureNewTakeoff$ = of(false);
-
-    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
-
-    const estimate = <Estimate>{
-      name: 'estimateName',
-      id: 'estimateId',
-      region: 'CA',
-      industry: 'Electrical',
-      version: 1,
-    };
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(estimate);
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: new UpdateEstimateVersion() });
-    const result = [];
-    subject.updateEstimateVersion$.subscribe((data) => {
-      result.push(data);
-    });
-    expect(result[0]).toEqual(undefined);
-  });
-
-  it('should not dispatch EditEstimate on DrawingsActionTypes.UpdateEstimateVersion action when estimate has digital drawings ', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureScheduleItems$ = of(true);
-    licenseFacade.featureNewTakeoff$ = of(true);
-
-    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: true }]);
-
-    const estimate = <Estimate>{
-      name: 'estimateName',
-      id: 'estimateId',
-      region: 'CA',
-      industry: 'Electrical',
-      version: 1,
-    };
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(estimate);
-
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: new UpdateEstimateVersion() });
-
-    const result = [];
-    subject.updateEstimateVersion$.subscribe((data) => {
-      result.push(data);
-    });
-    expect(result[0]).toEqual(undefined);
-  });
-
-  it('should not dispatch EditEstimate on DrawingsActionTypes.UpdateEstimateVersion action when estimate version is 2 ', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureScheduleItems$ = of(true);
-    licenseFacade.featureNewTakeoff$ = of(true);
-
-    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
-
-    const estimate = <Estimate>{
-      name: 'estimateName1',
-      id: 'estimateId1',
-      region: 'CA',
-      industry: 'Electrical',
-      version: 2,
-    };
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(estimate);
-
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: new UpdateEstimateVersion() });
-
-    const result = [];
-    subject.updateEstimateVersion$.subscribe((data) => {
-      result.push(data);
-    });
-    expect(result[0]).toEqual(undefined);
-  });
-
-  using
-    .cases('US', 'UK')
-    .it(
-      'should not dispatch EditEstimate on DrawingsActionTypes.UpdateEstimateVersion action when region is US/CA industry is Mechanical',
-      (regionValue) => {
-        const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureScheduleItems$ = of(true);
-        licenseFacade.featureNewTakeoff$ = of(true);
-
-        const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-        drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
-
-        const estimate = <Estimate>{
-          name: 'estimateName',
-          id: 'estimateId',
-          region: regionValue,
-          industry: 'Mechanical',
-          version: 1,
-        };
-        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimate$ = of(estimate);
-
-        const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-        actions$ = hot('a', { a: new UpdateEstimateVersion() });
-
-        const result = [];
-        subject.updateEstimateVersion$.subscribe((data) => {
-          result.push(data);
-        });
-        expect(result[0]).toEqual(undefined);
-      }
-    );
   describe('sendGainSightInfo', () => {
     it('should setup the gain sight with customer details', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
