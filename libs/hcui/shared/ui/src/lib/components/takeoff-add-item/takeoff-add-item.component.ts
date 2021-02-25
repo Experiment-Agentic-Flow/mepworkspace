@@ -15,6 +15,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() forceQuantityReadonly: boolean;
   @Input() isSliderOpened: boolean;
   @Input() alwaysShowClearButtonOnQuantity = false;
+  @Input() assemblyItems: EstimateLineItem[];
 
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
