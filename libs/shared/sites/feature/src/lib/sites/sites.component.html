@@ -9,6 +9,15 @@
     }}</trimble-button>
   </div>
 
+  <div class="form-group">
+    <label class="t-input-label">Delivery Site Address</label>
+    <mep-site-select
+    [sites$]="sites$"
+    (selectedSitesChange)="onSelectedSitesChange($event)"
+    (createNewSite)="onCreateNewSite($event)"
+    ></mep-site-select>
+  </div>
+
   <div class="row">
     <dx-data-grid
       #gridContainerSites
