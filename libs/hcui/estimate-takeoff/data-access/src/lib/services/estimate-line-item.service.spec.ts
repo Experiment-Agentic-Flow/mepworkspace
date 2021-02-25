@@ -43,7 +43,7 @@ describe('EstimateLineItemService', () => {
   });
 
   it('should create an estimate line item from details retrieved from content provider', () => {
-    const assemblyDetails = <ContentItem>{
+    const assemblyItem = <ContentItem>{
       itemId: 'itemId',
       itemDescription: 'itemDescription',
       catalog: Catalog.Assemblies,
@@ -58,6 +58,13 @@ describe('EstimateLineItemService', () => {
       catalogNumber: 'catalogNumber',
       measureType: ItemMeasureType.Count,
     };
+    const children = [
+      <ContentItem>{
+        itemId: 'child1',
+        itemDescription: 'childDesc',
+      },
+    ];
+    assemblyItem.children = children;
 
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
     estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
@@ -65,7 +72,7 @@ describe('EstimateLineItemService', () => {
     const contentProvider = <any>{
       providerKey: 'assemblies',
       getContentDetails() {
-        return of(assemblyDetails);
+        return of(assemblyItem);
       },
     };
 
@@ -74,30 +81,36 @@ describe('EstimateLineItemService', () => {
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
 
-    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
-      id: '1',
-      itemId: 'itemId',
-      itemDescription: 'itemDescription',
-      catalog: 'Assemblies',
-      discountMultiplier: 1,
-      estimateId: '1',
-      itemType: 'itemType',
-      labor: 10,
-      laborTotal: 0,
-      manufacturer: 'manufacturerName',
-      unitPrice: 100,
-      catalogNumber: 'catalogNumber',
-      material: 'material',
-      measureType: 'count',
-      netPrice: 0,
-      priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1 M',
-      sizeString: 'size',
-      sizes: [],
-      priceTotal: 0,
-      quantity: 0,
-      wbsMetadata: undefined,
-    });
+    const mappedEstimateItem: EstimateLineItem = <EstimateLineItem>{};
+    Object.assign(mappedEstimateItem, children[0]);
+
+    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+      {
+        id: '1',
+        itemId: 'itemId',
+        itemDescription: 'itemDescription',
+        catalog: 'Assemblies',
+        discountMultiplier: 1,
+        estimateId: '1',
+        itemType: 'itemType',
+        labor: 10,
+        laborTotal: 0,
+        manufacturer: 'manufacturerName',
+        unitPrice: 100,
+        catalogNumber: 'catalogNumber',
+        material: 'material',
+        measureType: 'count',
+        netPrice: 0,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1 M',
+        sizeString: 'size',
+        sizes: [],
+        priceTotal: 0,
+        quantity: 0,
+        wbsMetadata: undefined,
+      },
+      [mappedEstimateItem]
+    );
   });
 
   it('loadItems should check the value of the data source', () => {

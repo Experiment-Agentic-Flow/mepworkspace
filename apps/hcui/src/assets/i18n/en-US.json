@@ -624,6 +624,8 @@
       "takeoffItem": "Takeoff Item",
       "takeoffAssembly": "Takeoff Assembly",
       "assemblyDescription": "Assembly Description",
+      "assemblyDetails": "Assembly details",
+      "assemblyItemDescription": "Item Description",
       "commit": "Commit",
       "cancel": "Cancel",
       "itemDescription": "Item Description",

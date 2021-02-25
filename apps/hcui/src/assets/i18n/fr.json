@@ -624,6 +624,8 @@
       "takeoffItem": "Ajouter un article",
       "takeoffAssembly": "Bibliothèque d'assemblages",
       "assemblyDescription": "Description de l'assemblage",
+      "assemblyDetails": "Détails de l'assemblage",
+      "assemblyItemDescription": "Description de l'article",
       "commit": "Valider",
       "cancel": "Annuler",
       "itemDescription": "Description de l'article",
