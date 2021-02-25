@@ -15,7 +15,6 @@ import { Router } from '@angular/router';
   styleUrls: ['./send-quote.component.scss']
 })
 export class SendQuoteComponent implements OnInit {
-
   @Output() closeSendQuotePanel = new EventEmitter<any>();
   @Output() sendQuotePanel = new EventEmitter<any>();
   @Input() showSendQuotePanel: boolean;
@@ -24,13 +23,14 @@ export class SendQuoteComponent implements OnInit {
 
   @ViewChild('sendQuoteTitle') titleEdit: ElementRef;
   @ViewChild('additionalAttachmentUpload') additionalAttachmentUpload: ElementRef;
-  @ViewChild(NgForm, {static:true}) submitQuoteForm: NgForm;
+  @ViewChild(NgForm, { static: true }) submitQuoteForm: NgForm;
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
+
   editingSubject = false;
   isTranslationNeeded = true;
   isQuoteMessageInvalid = false;
 
-  sender: {name: string, email: string};
+  sender: { name: string, email: string };
 
   vendorList;
   attachedFiles: File[] = []; // Separate array of the raw (pre-base64 conversion) "File" types so we can keep track of their size
@@ -38,14 +38,14 @@ export class SendQuoteComponent implements OnInit {
 
   maxNumAttachments = 50; // Currently 50 but made this a variable so we don't have to ctrl+f 50 everywhere if we change this
 
-  contacts$:Observable<Contact[]> = this.stateService.contacts$;
+  contacts$: Observable<Contact[]> = this.stateService.contacts$;
 
   constructor(
     private translocoService: TranslocoService,
-    private summaryFacade:SummaryFacade,
+    private summaryFacade: SummaryFacade,
     private stateService: StateService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.stateService.isFeatureContacts$.pipe(take(1)).subscribe(isFeatureContacts$ => {
@@ -57,10 +57,10 @@ export class SendQuoteComponent implements OnInit {
     this.translateTemplate();
   }
 
-  cancelSendQuote(){
+  cancelSendQuote() {
     this.attachedFiles = []; // Clear out our copy of the attached files
     this.updateTotalFileSize(); // Update total file size (should be 0)
-    this.closeSendQuotePanel.emit("close");
+    this.closeSendQuotePanel.emit('close');
     this.isTranslationNeeded = true;
   }
 
@@ -95,14 +95,16 @@ export class SendQuoteComponent implements OnInit {
 
   addVendor() {
     this.sendQuoteModel.vendors.push(
-      { vendorName: "",
-        vendorEmail: "" }
+      {
+        vendorName: '',
+        vendorEmail: ''
+      }
     );
   }
 
   deleteVendor(index) {
     // Check for valid index, simply do nothing if index is invalid
-    if(index < 0 || index > this.sendQuoteModel.vendors.length - 1) {
+    if (index < 0 || index > this.sendQuoteModel.vendors.length - 1) {
       return;
     }
 
@@ -112,13 +114,13 @@ export class SendQuoteComponent implements OnInit {
   startEditSubject() {
     this.translateTemplate();
     this.editingSubject = true;
-    setTimeout(()=>{ // For some reason this doesn't work if called inline but always works with 0 timeout
+    setTimeout(() => { // For some reason this doesn't work if called inline but always works with 0 timeout
       this.selectVendorQuoteTitleInput();
-    },0);
+    }, 0);
   }
 
   endEditSubject() {
-    if(this.submitQuoteForm.form.controls['send-quote-title'].valid) {
+    if (this.submitQuoteForm.form.controls['send-quote-title'].valid) {
       this.editingSubject = false;
     }
     else {
@@ -127,7 +129,7 @@ export class SendQuoteComponent implements OnInit {
   }
 
   selectVendorQuoteTitleInput() {
-    if(this.titleEdit) {
+    if (this.titleEdit) {
       this.titleEdit.nativeElement.getElementsByTagName('input')[0].select();
     }
   }
@@ -140,7 +142,7 @@ export class SendQuoteComponent implements OnInit {
 
   uploadedFilesChange(event) {
     const eventFiles: File[] = event.srcElement.files;
-    for(let i = 0; i < eventFiles.length; i++){
+    for (let i = 0; i < eventFiles.length; i++) {
       this.processFileForModel(eventFiles[i]);
     }
     this.additionalAttachmentUpload.nativeElement.value = null; // "Clear" the file input after so this change event always fires, needed for user to delete/upload same file again
@@ -149,14 +151,14 @@ export class SendQuoteComponent implements OnInit {
   async processFileForModel(file: File) {
     // Check if file already exists, if not add it
     let exists = false;
-    for(let i = 0; i < this.sendQuoteModel.attachments.length; i++) {
-      if(this.sendQuoteModel.attachments[i].fileName === file.name) {
+    for (let i = 0; i < this.sendQuoteModel.attachments.length; i++) {
+      if (this.sendQuoteModel.attachments[i].fileName === file.name) {
         exists = true;
         i = this.sendQuoteModel.attachments.length;
       }
     }
 
-    if(exists) {
+    if (exists) {
       //console.log("Duplicate file '" + file.name + "' already attached to quote request");
       return;
     }
@@ -164,8 +166,9 @@ export class SendQuoteComponent implements OnInit {
       this.convertToBase64String(file).then(result => {
         this.sendQuoteModel.attachments.push({
           fileName: file.name,
-          fileData: <string>result }
-          );
+          fileData: <string>result
+        }
+        );
         this.attachedFiles.push(file);
         this.updateTotalFileSize();
       });
@@ -205,7 +208,7 @@ export class SendQuoteComponent implements OnInit {
   updateTotalFileSize(): number {
     let accumulatedVal = 0;
 
-    for(let i = 0; i < this.attachedFiles.length; i++) {
+    for (let i = 0; i < this.attachedFiles.length; i++) {
       accumulatedVal += this.attachedFiles[i].size;
     }
 
@@ -214,27 +217,26 @@ export class SendQuoteComponent implements OnInit {
   }
 
   allFilesUnderLimit() {
-    for(const file of this.attachedFiles) {
-      if(this.checkFileSizeLimit(file) > 10) return false;
+    for (const file of this.attachedFiles) {
+      if (this.checkFileSizeLimit(file) > 10) return false;
     }
     return true;
   }
 
-
   translateTemplate() {
-    if(this.isTranslationNeeded) {
+    if (this.isTranslationNeeded) {
       this.sendQuoteModel.htmlContent = this.translocoService.translate('summary.template',
-        {name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress});
-      this.sender = {name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress};
+        { name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress });
+      this.sender = { name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress };
     }
   }
 
   nameChanged(event) {
     this.isTranslationNeeded = false;
-    if(!this.sendQuoteModel.fromName) {
+    if (!this.sendQuoteModel.fromName) {
       return;
     }
-    if(this.sendQuoteModel.htmlContent.toLocaleLowerCase().includes(this.sender.name.toLocaleLowerCase())) {
+    if (this.sendQuoteModel.htmlContent.toLocaleLowerCase().includes(this.sender.name.toLocaleLowerCase())) {
       this.sendQuoteModel.htmlContent = this.replaceAll(this.sendQuoteModel.htmlContent, this.sender.name, this.sendQuoteModel.fromName);
     }
     this.sender.name = this.sendQuoteModel.fromName;
@@ -242,27 +244,27 @@ export class SendQuoteComponent implements OnInit {
 
   emailChanged(event) {
     this.isTranslationNeeded = false;
-    if(!this.sendQuoteModel.fromAddress) {
+    if (!this.sendQuoteModel.fromAddress) {
       return;
     }
-    if(this.sendQuoteModel.htmlContent.toLocaleLowerCase().includes(this.sender.email.toLocaleLowerCase())) {
+    if (this.sendQuoteModel.htmlContent.toLocaleLowerCase().includes(this.sender.email.toLocaleLowerCase())) {
       this.sendQuoteModel.htmlContent = this.replaceAll(this.sendQuoteModel.htmlContent, this.sender.email, this.sendQuoteModel.fromAddress);
     }
     this.sender.email = this.sendQuoteModel.fromAddress;
   }
 
-  onSelectedContactsChange(event){
+  onSelectedContactsChange(event) {
     const contacts = event.map(contact => {
-      let name = [contact.firstName,contact.lastName].join(' ');
-      if(contact.company){
-        name = [name,`(${contact.company})`].join(' ');
+      let name = [contact.firstName, contact.lastName].join(' ');
+      if (contact.company) {
+        name = [name, `(${contact.company})`].join(' ');
       }
       name = name.trim();
-      if(name === '') {
+      if (name === '') {
         name = contact.email;
       }
       return {
-        vendorName : name.trim(),
+        vendorName: name.trim(),
         vendorEmail: contact.email.trim()
       }
     });
@@ -270,13 +272,13 @@ export class SendQuoteComponent implements OnInit {
     this.sendQuoteModel.vendors = contacts;
   }
 
-  onCreateNewContact(event){
+  onCreateNewContact(event) {
     this.router.navigate([{ outlets: { 'create-contact-popup': ['contact'] } }]);
   }
 
   // Helper function to work around JS not having a replace all function (yet)
   replaceAll(sourceString, searchValue, replaceValue) {
-    const regExp = new RegExp(this.escapeRegExp(searchValue), "ig");
+    const regExp = new RegExp(this.escapeRegExp(searchValue), 'ig');
     return sourceString.replace(regExp, replaceValue);
   }
 
@@ -289,27 +291,27 @@ export class SendQuoteComponent implements OnInit {
   // Code below forcibly injects newline upon pressing enter. If you are able to resolve this, please feel free.
   textAreaKeyUp(event) {
     const keyEvent = event as KeyboardEvent;
-    if(keyEvent.key === "Enter" && !keyEvent.shiftKey) {
-      const textArea = document.getElementById("send-quote-message") as HTMLInputElement;
+    if (keyEvent.key === 'Enter' && !keyEvent.shiftKey) {
+      const textArea = document.getElementById('send-quote-message') as HTMLInputElement;
 
-      const newText = "\n";
+      const newText = '\n';
       const start = textArea.selectionStart;
       const end = textArea.selectionEnd;
       const text = textArea.value;
       const before = text.substring(0, start);
-      const after  = text.substring(end, text.length);
+      const after = text.substring(end, text.length);
       textArea.value = (before + newText + after);
       textArea.selectionStart = textArea.selectionEnd = start + newText.length;
       textArea.focus();
     }
 
-    if(this.isQuoteMessageInvalid) {
+    if (this.isQuoteMessageInvalid) {
       this.isQuoteMessageInvalid = this.isTextAreaEmpty();
     }
   }
 
-  isTextAreaEmpty() : boolean {
-    const textArea = document.getElementById("send-quote-message") as HTMLInputElement;
+  isTextAreaEmpty(): boolean {
+    const textArea = document.getElementById('send-quote-message') as HTMLInputElement;
     return textArea.value.trim() ? false : true;
   }
 }
