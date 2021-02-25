@@ -1,11 +1,10 @@
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map, switchMap, takeWhile } from 'rxjs/operators';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { map, switchMap, takeWhile, withLatestFrom,filter } from 'rxjs/operators';
+import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentViewTypeService } from '../services/content-view-type.service';
@@ -62,12 +61,11 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
-    this.regionIndustryReferenceTreeId$ = combineLatest([
-      this.estimatesFacade.selectedEstimateRegion$,
-      this.estimatesFacade.selectedEstimateIndustry$,
-    ]).pipe(
+    this.regionIndustryReferenceTreeId$ = this.licenseFacade.featureWBS$.pipe(
+      filter((isWbsFeatureFlag) => isWbsFeatureFlag),
+      withLatestFrom(this.estimatesFacade.selectedEstimateRegion$, this.estimatesFacade.selectedEstimateIndustry$),
       takeWhile(() => this.alive),
-      switchMap(([region, industry]) => {
+      switchMap(([_, region, industry]) => {
         return this.wbsFacade
           .getWbsReferenceData(region, industry, 'Work Breakdown')
           .pipe(map((referenceTree) => referenceTree.treeId));

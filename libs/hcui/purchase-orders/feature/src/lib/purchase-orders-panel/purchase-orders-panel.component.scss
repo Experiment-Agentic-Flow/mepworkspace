@@ -85,7 +85,18 @@
   padding: 4px 8px 4px 8px;
   border: 1px solid $col_gray_1;
 
+  &::placeholder {
+    font-style: italic;
+    font-size: 14px;
+    font-weight: 400;
+    color: $col_gray_5;
+  }
+
   &:focus {
     border-bottom: 2px solid $col_trimble_blue;
   }
+}
+
+#creation-date {
+  font-size: $font-size-14;
 }

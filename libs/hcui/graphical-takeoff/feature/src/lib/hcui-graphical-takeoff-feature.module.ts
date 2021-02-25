@@ -33,14 +33,14 @@ export const graphicalTakeoffRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, 
+  imports: [CommonModule,
     HcuiEstimateTakeoffFeatureModule,
-    HcuiEstimateTakeoffUiModule.forRoot(), 
-    UiCommonModule, 
-    HcuiDrawingsFeatureModule, 
-    CanvasModule, 
-    TranslocoModule, 
-    NgSelectModule, 
+    HcuiEstimateTakeoffUiModule.forRoot(),
+    UiCommonModule,
+    HcuiDrawingsFeatureModule,
+    CanvasModule,
+    TranslocoModule,
+    NgSelectModule,
     ReactiveFormsModule,
     FormsModule,
     SharedContentSearchFeatureModule,

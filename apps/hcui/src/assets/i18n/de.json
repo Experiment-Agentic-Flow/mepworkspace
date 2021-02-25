@@ -124,6 +124,7 @@
       "itemType": "Artikeltyp",
       "manufacturer": "Hersteller",
       "vendor": "Lieferant",
+      "supplier": "Lieferant",
       "quote": "Angebot",
       "material": "Material"
     },
@@ -136,6 +137,7 @@
       "size": "Abmessung",
       "manufacturer": "Hersteller",
       "vendor": "Lieferant",
+      "supplier": "Lieferant",
       "quantity": "Menge",
       "price": "Preis",
       "discount": "Rabatt",
@@ -184,6 +186,7 @@
       "estimatorEmailRequired": "E-Mail des Kalkulators ist erforderlich",
       "estimatorEmailInvalid": "Der Kalkulator muss eine gültige E-Mail-Adresse besitzen",
       "vendor": "Lieferant",
+      "supplier": "Lieferant",
       "company": "Unternehmen",
       "email": "E-Mail",
       "send": "Senden",
@@ -233,6 +236,7 @@
       "itemType": "Artikeltyp",
       "manufacturer": "Hersteller",
       "vendor": "Lieferant",
+      "supplier": "Lieferant",
       "material": "Material"
     },
     "notifications": {
@@ -655,6 +659,8 @@
       "takeoffItem": "Artikel hinzufügen",
       "takeoffAssembly": " Start-Baugruppe",
       "assemblyDescription": "Beschreibung der Baugruppe",
+      "assemblyDetails": "Baugruppeninformationen",
+      "assemblyItemDescription": "Artikel Bezeichnung",
       "commit": "Übernehmen",
       "cancel": "Abbrechen",
       "itemDescription": "Artikel Bezeichnung",
@@ -673,6 +679,9 @@
     }
   },
   "takeoff": {
+    "countBased": "Anzahl",
+    "lengthBased": "Länge",
+    "itemIs": "Artikel ist",
     "addTakeoffButton": "Hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
@@ -927,6 +936,10 @@
     "editContact": "Kontakt Bearbeiten",
     "firstName": "Vorname",
     "lastName": "Nachname",
+    "firstNamePlaceholder":"Vorname eingeben",
+    "lastNamePlaceholder":"Nachname eingeben",
+    "emailPlaceholder":"E-Mail eingeben",
+    "companyPlaceholder":"Firma eingeben",
     "create": "Erstellen",
     "save": "Speichern",
     "cancel": "Abbrechen",
@@ -1393,6 +1406,7 @@
       "size": "Abmessung",
       "manufacturer": "Hersteller",
       "vendor": "Lieferant",
+      "supplier": "Lieferant",
       "quantity": "Menge",
       "price": "Preis",
       "discountMultiplier": "Rabattfaktor",
@@ -1415,7 +1429,9 @@
     "dateRequired": "Datum erforderlich",
     "creationDate":"Datum der Erstellung",
     "purchaseOrdersPanel": {
-      "panelTitle": "Bestellung anlegen",
+      "panelTitleCreate": "Bestellung anlegen",
+      "panelTitleEdit": "Bestellung bearbeiten",
+      "saveButton": "Speichern",
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen",
       "deleteButton": "Löschen",
@@ -1429,7 +1445,8 @@
       "statuses": {
         "draft": "In Bearbeitung",
         "confirmed": "Bestätigt"
-      }
+      },
+      "creationDate":"Datum der Erstellung"
     },
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
     "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden"
