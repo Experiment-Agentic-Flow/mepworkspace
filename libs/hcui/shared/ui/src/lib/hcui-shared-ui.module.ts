@@ -29,6 +29,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
+import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
 
 @NgModule({
   imports: [
@@ -66,7 +67,8 @@ import { MeasureTypeComponent } from './components/measure-type/measure-type.com
     SliderPanelComponent,
     ColorSelectorComponent,
     TakeoffAddCustomItemComponent,
-    MeasureTypeComponent
+    MeasureTypeComponent,
+    AssemblyDetailsComponent,
   ],
 
   exports: [
@@ -83,6 +85,7 @@ import { MeasureTypeComponent } from './components/measure-type/measure-type.com
     SliderPanelComponent,
     ColorSelectorComponent,
     TakeoffAddCustomItemComponent,
+    AssemblyDetailsComponent,
   ],
 })
 export class HcuiSharedUiModule {}
