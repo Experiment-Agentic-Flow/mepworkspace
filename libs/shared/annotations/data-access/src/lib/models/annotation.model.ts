@@ -9,4 +9,5 @@ export interface Annotation {
   version: string;
   width?: number;
   height?: number;
+  length?: any;
 }
