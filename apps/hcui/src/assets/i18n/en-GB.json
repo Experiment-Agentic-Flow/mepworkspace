@@ -623,6 +623,8 @@
       "takeoffItem": "Takeoff Item",
       "takeoffAssembly": "Takeoff Assembly",
       "assemblyDescription": "Assembly Description",
+      "assemblyDetails": "Assembly details",
+      "assemblyItemDescription": "Item Description",
       "commit": "Commit",
       "cancel": "Cancel",
       "itemDescription": "Item Description",
@@ -641,6 +643,9 @@
     }
   },
   "takeoff": {
+    "countBased": "Count Based",
+    "lengthBased": "Length Based",
+    "itemIs": "Item Is",
     "addTakeoffButton": "Takeoff",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
@@ -895,6 +900,10 @@
     "editContact": "Edit Contact",
     "firstName": "First Name",
     "lastName": "Last Name",
+    "firstNamePlaceholder":"Enter first name",
+    "lastNamePlaceholder":"Enter last name",
+    "emailPlaceholder":"Enter email",
+    "companyPlaceholder":"Enter company",
     "create": "Create",
     "save": "Save",
     "cancel": "Cancel",
@@ -1384,7 +1393,9 @@
     "dateRequired": "Date Required",
     "creationDate":"Creation Date",
     "purchaseOrdersPanel": {
-      "panelTitle": "Create Purchase Order",
+      "panelTitleCreate": "Create Purchase Order",
+      "panelTitleEdit": "Edit Purchase Order",
+      "saveButton": "Save",
       "cancelButton": "Cancel",
       "createButton": "Create",
       "deleteButton": "Delete",
@@ -1398,7 +1409,8 @@
       "statuses": {
         "draft": "Draft",
         "confirmed": "Confirmed"
-      }
+      },
+      "creationDate":"Creation Date"
     },
     "failedSavePurchaseOrder": "Failed to save purchase order",
     "failedLoadPurchaseOrders": "Failed to load purchase orders"
