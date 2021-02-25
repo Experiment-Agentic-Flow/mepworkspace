@@ -1,4 +1,5 @@
 import { Estimate } from "@hcworkspace/hcui/estimates/data-access";
+import { PricedItem } from "@hcworkspace/hcui/summary/data-access";
 import { createAction, props } from "@ngrx/store";
 
  export const ReadExportEstimateTemplate = createAction (
@@ -8,7 +9,7 @@ import { createAction, props } from "@ngrx/store";
 
 export const ExportEstimate = createAction (
   "[EstimateExport] ExportEstimate",
-  props<{ resource: Blob, selectedEstimate: Estimate }> ()
+  props<{ resource: Blob, selectedEstimate: Estimate, pricedItems: PricedItem[] }> ()
 )
 
 export const ExportEstimateSuccess = createAction (
@@ -22,4 +23,14 @@ export const ExportEstimateError = createAction (
 export const ReadExportEstimateTemplateError = createAction (
   "[EstimateExport] ReadExportEstimateTemplateError",
   props<{ error: any }> ()
+)
+
+export const GetSummaryInfo = createAction (
+  "[EstimateExport] GetSummaryInfo",
+  props<{ resource: Blob, selectedEstimate: Estimate }> ()
+)
+
+export const CheckSummaryInfo = createAction (
+  "[EstimateExport] CheckSummaryInfo",
+  props<{ resource: Blob, selectedEstimate: Estimate }> ()
 )
