@@ -15,23 +15,6 @@ export class EstimateTakeoffEffects {
     private logsFacade: LogsFacade
   ) {}
 
-  fetchLuckinsItemPrice$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.fetchLuckinsItemPrice),
-      switchMap((action) =>
-        this.estimateItemService.createLuckinsItemWithPrice(action.item).pipe(
-          take(1),
-          map((item: EstimateLineItem) => {
-            return EstimateTakeoffActions.setSelectedEstimateLineItem({ item });
-          }),
-          catchError(async (error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
-            return EstimateTakeoffActions.estimateTakeoffError();
-          })
-        )
-      )
-    )
-  );
 
   createEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(

@@ -46,7 +46,8 @@ describe('EstimateTakeoff Reducer', () => {
         annotations:[],
         drawingId:'222',
         estimateId: '333',
-        estimateLineItemId: null
+        estimateLineItemId: '999',
+        measureType: 'count'
       }
 
       const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
@@ -111,6 +112,7 @@ describe('EstimateTakeoff Reducer', () => {
         drawingId: '111',
         estimateId: '222',
         estimateLineItemId:'333',
+        measureType: 'count',
         annotations: [mockPayload]
       }
 
