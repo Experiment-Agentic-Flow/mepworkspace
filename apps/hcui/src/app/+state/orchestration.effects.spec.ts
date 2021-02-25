@@ -87,6 +87,7 @@ import {
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
+import { OrchestrationFacade } from './orchestration.facade';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -141,6 +142,12 @@ describe('Orchestration effects', () => {
       allDrawings$: of([])
     };
 
+    const orchestrationFacadeStub: OrchestrationFacade = <any>{
+      get actionsWithFeatureFlag$() {
+        return EMPTY;
+      },
+    };
+
     TestBed.configureTestingModule({
       providers: [
         OrchestrationEffects,
@@ -157,6 +164,7 @@ describe('Orchestration effects', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
+        { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -720,21 +728,21 @@ describe('Orchestration effects', () => {
     it('should dispatch loadAnnotationsTemplate action when TruEst_NewGraphicalTakeoff is true ', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: true, TruEst_Dev_BaseWBS: false }) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-  
+
       expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() }));
     });
 
     it('should dispatch [Wbs] Load Wbs Reference Data action when TruEst_Dev_BaseWBS is true and TruEst_NewGraphicalTakeoff is false', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_Dev_BaseWBS: true, TruEst_NewGraphicalTakeoff: false }) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-  
+
       expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
     });
 
     it('should dispatch [Wbs] Redirect to estimates action when TruEst_Dev_BaseWBS is false and TruEst_NewGraphicalTakeoff is false', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{  }) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-  
+
       expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
     });
   });
@@ -849,91 +857,8 @@ describe('Orchestration effects', () => {
     expect(subject.clearCustomerState$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToCustomers() }));
   });
 
-  describe('authenticateMCAAToken$', () => {
-    it('Should authenticate mcaa auth details from the cookie', (done) => {
-      const mcaaAuthDetails = {
-        mcaaTokenExpired: false,
-        mcaaLinkDate: new Date(),
-        mcaaToken: 'mcaaToken',
-      };
-      const mcaaFacade = TestBed.inject(McaaFacade);
-      spyOn(mcaaFacade, 'authenticateMcaaTokenWithExistingDetails');
-      const cookieService = TestBed.inject(CookieService);
-      spyOn(cookieService, 'get').and.returnValue(JSON.stringify(mcaaAuthDetails));
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureMCAALabor$ = of(true);
-
-      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{}) });
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      subject.authenticateMCAAToken$.subscribe((_) => {
-        expect(mcaaFacade.authenticateMcaaTokenWithExistingDetails).toHaveBeenCalledWith(
-          JSON.parse(JSON.stringify(mcaaAuthDetails)),
-          undefined,
-          true
-        );
-        done();
-      });
-      getTestScheduler().flush();
-    });
-
-    it('Should not authenticate mcaa auth details if mcaa cookie is empty', () => {
-      const mcaaFacade = TestBed.inject(McaaFacade);
-      spyOn(mcaaFacade, 'authenticateMcaaTokenWithExistingDetails');
-      const cookieService = TestBed.inject(CookieService);
-      spyOn(cookieService, 'get').and.returnValue('');
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureMCAALabor$ = of(true);
-
-      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{}) });
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      subject.authenticateMCAAToken$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mcaaFacade.authenticateMcaaTokenWithExistingDetails).not.toHaveBeenCalled();
-    });
-
-    it('Should not authenticate mcaa auth details if mcaa details not valid', () => {
-      const mcaaAuthDetails = {
-        mcaaTokenExpired: undefined,
-        mcaaLinkDate: undefined,
-        mcaaToken: undefined,
-      };
-      const mcaaFacade = TestBed.inject(McaaFacade);
-      spyOn(mcaaFacade, 'authenticateMcaaTokenWithExistingDetails');
-      const cookieService = TestBed.inject(CookieService);
-      spyOn(cookieService, 'get').and.returnValue(JSON.stringify(mcaaAuthDetails));
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureMCAALabor$ = of(true);
-
-      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{}) });
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      subject.authenticateMCAAToken$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mcaaFacade.authenticateMcaaTokenWithExistingDetails).not.toHaveBeenCalled();
-    });
-
-    it('Should not authenticate mcaa auth details if mcaa feature flag not set', () => {
-      const mcaaFacade = TestBed.inject(McaaFacade);
-      spyOn(mcaaFacade, 'authenticateMcaaTokenWithExistingDetails');
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureMCAALabor$ = of(false);
-
-      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{}) });
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      subject.authenticateMCAAToken$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mcaaFacade.authenticateMcaaTokenWithExistingDetails).not.toHaveBeenCalled();
-    });
-  });
-
   describe('updateSettingsWithCustomerWbsForest$', () => {
-    it('should dispatch SaveCompanyWbsForest and Redirect to estimates actions', () => {
+    it('should dispatch SaveCompanyWbsForest', () => {
       const treeResponse: WbsTreeResponse = <any>{
         id: '1234',
         forestId: 'testForestId',
@@ -945,14 +870,15 @@ describe('Orchestration effects', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of(<any>{});
 
-      actions$ = hot('a', { a: WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: treeResponse }) });
+      actions$ = hot('a', {
+        a: WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: treeResponse, additionalTreesToCreate: [] }),
+      });
 
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
       expect(subject.updateSettingsWithCustomerWbsForest$).toBeObservable(
-        hot('(ab)', {
+        hot('a', {
           a: new SaveCompanyWbsForest(companySettings),
-          b: OrchestrationActions.navigateToEstimates()
         })
       );
     });

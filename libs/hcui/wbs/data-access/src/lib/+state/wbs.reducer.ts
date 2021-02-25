@@ -11,8 +11,9 @@ export interface WbsState {
   customerTrees: WbsTreeResponse[];
   wbsReferenceDataList: WbsReferenceData[];
   nodes: WbsNode[];
-  lastCreatedNode: WbsNode;
   nodesLoaded: boolean;
+  lastCreatedNode: WbsNode;
+  additionalTreesToCreate: string[];
 }
 
 export interface WbsPartialState {
@@ -24,8 +25,9 @@ export const initialState: WbsState = {
   customerTrees: [],
   wbsReferenceDataList: null,
   nodes: [],
+  nodesLoaded: false,
   lastCreatedNode: null,
-  nodesLoaded: false
+  additionalTreesToCreate: []
 };
 
 export const reducer = createReducer(
@@ -33,7 +35,8 @@ export const reducer = createReducer(
   on(WbsActions.createCustomerForestWbsSuccess, (state, action) => ({
     ...state,
     customerForest: action.wbsTreeResponse.forestId,
-    customerTrees: [...state.customerTrees, action.wbsTreeResponse]
+    customerTrees: [...state.customerTrees, action.wbsTreeResponse],
+    additionalTreesToCreate: [...state.additionalTreesToCreate, ...action.additionalTreesToCreate]
   })),
   on(WbsActions.loadWbsReferenceDataSuccess, (state, action) => ({
     ...state,
