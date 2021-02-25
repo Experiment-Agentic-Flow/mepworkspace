@@ -53,11 +53,11 @@ describe('Estimate Line Item Summary Service', () => {
   describe('getDataSourceConfiguration', () => {
     it('should setup datasource for the estimate line item summary', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-  
+
       spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-  
+
       const result = estimateLineItemSummaryService.getDataSourceConfiguration(null, 'test');
-  
+
       expect(result.dataSource.key()).toEqual('id');
       result.dataSource.load().done((result) => expect(result[0].id).toEqual(123));
     });
@@ -67,12 +67,12 @@ describe('Estimate Line Item Summary Service', () => {
       config.estimateLineItemURI = 'http://estimate-line-item';
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      
+
       const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-  
+
       estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
-  
-      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual('http://estimate-line-item/records/summary/1');
+
+      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual('http://estimate-line-item/estimatelineitem/records/summary/1');
     });
 
     it('should be configured to update the summary estimate line items', () => {
@@ -80,12 +80,12 @@ describe('Estimate Line Item Summary Service', () => {
       config.estimateLineItemURI = 'http://estimate-line-item';
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      
+
       const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-  
+
       estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
-  
-      expect(createStoreSpy.calls.first().args[0].updateUrl).toEqual('http://estimate-line-item/records');
+
+      expect(createStoreSpy.calls.first().args[0].updateUrl).toEqual('http://estimate-line-item/estimatelineitem/records');
     });
   });
 
@@ -113,7 +113,7 @@ describe('Estimate Line Item Summary Service', () => {
       let data: SummaryNotification;
       subject.getNotifications(estimateId).subscribe((notifications) => (data = notifications));
 
-      const expectedUrl = config.estimateLineItemURI + '/records/summary/notifications?estimateID=' + estimateId;
+      const expectedUrl = config.estimateLineItemURI + '/estimatelineitem/records/summary/notifications?estimateID=' + estimateId;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');

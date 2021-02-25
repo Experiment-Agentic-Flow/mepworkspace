@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { DistributionPreferences } from '../models/distribution-preferences.model';
 import { Table } from '../models/table.model';
-import 'rxjs/add/observable/of';
+import { from } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -13,14 +13,15 @@ export class DistributionTableService {
 
   constructor(private http: HttpClient) {}
 
- table: {
+  table: [{
     id: '5fca0b620737f008b936afb7',
     presetName: 'demo',
     distributionDimensionsList: [
       { diameter: 10, maxHangersDistance: 6 },
       { diameter: 88, maxHangersDistance: 45 },
     ]
-  };
+  }];
+  
    tables: [
     {
       id: '5fca0b620737f008b936afb3',
@@ -70,11 +71,11 @@ export class DistributionTableService {
   ];
 
   getAllTablesHardcoded(): Observable<any>{
-    return Observable.of(this.tables);
+    return from(this.tables);
   }
 
   getHardcodedTable(): Observable<any>{
-    return Observable.of(this.table);
+    return from(this.table);
   }
   
   getDistributionPreferences(userId: string) {

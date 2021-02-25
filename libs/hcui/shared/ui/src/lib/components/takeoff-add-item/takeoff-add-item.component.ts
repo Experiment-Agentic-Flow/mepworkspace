@@ -12,13 +12,18 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() estimateLineItem: EstimateLineItem;
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
+  @Input() forceQuantityReadonly: boolean;
   @Input() isSliderOpened: boolean;
+  @Input() alwaysShowClearButtonOnQuantity = false;
+  @Input() assemblyItems: EstimateLineItem[];
 
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
+  @Output() estimateLineItemQuantityCleared = new EventEmitter();
+  @Output() measureTypeChanged = new EventEmitter();
 
   alive = true;
   priceLaborQuantity: PriceLaborQuantity;
@@ -45,8 +50,16 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
     this.estimateLineItemSubmitted.emit(this.estimateLineItem);
   }
 
+  onQuantityCleared() {
+    this.estimateLineItemQuantityCleared.emit();
+  }
+
   onCancelForm() {
     this.formCanceled.emit();
+  }
+
+  onMeasureTypeChanged($event) {
+    this.measureTypeChanged.emit($event);
   }
 
   ngOnDestroy(): void {
