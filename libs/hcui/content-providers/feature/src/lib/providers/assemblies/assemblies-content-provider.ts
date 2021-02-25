@@ -19,7 +19,7 @@ export class AssembliesContentProvider implements ContentProvider {
 
   constructor(
     private assembliesSearchAdapter: AssembliesSearchAdapter,
-    private assembliesSearchSerive: AssembliesSearchService,
+    private assembliesSearchService: AssembliesSearchService,
     private translocoService: TranslocoService
   ) {
     this.translocoService.events$
@@ -44,12 +44,13 @@ export class AssembliesContentProvider implements ContentProvider {
   }
 
   getContentDetails(itemId: string) {
-    return this.assembliesSearchSerive.getAssemblyDetails(itemId).pipe(
+    return this.assembliesSearchService.getAssemblyDetails(itemId).pipe(
       map((assemblyDetails: AssemblyDetails) => {
         const item: ContentItem = {
           itemId: itemId,
           itemDescription: assemblyDetails.assemblyName,
           catalogNumber: undefined,
+          children: assemblyDetails.items,
           laborHours: undefined,
           manufacturerName: undefined,
           measureType: undefined,

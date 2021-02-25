@@ -4797,14 +4797,14 @@
             "protractorConfig": "apps/constructionxchange-e2e/protractor.conf.js",
             "devServerTarget": "constructionxchange:serve"
           },
-          "configuration": {
+          "configurations": {
             "dev": {
               "protractorConfig": "apps/constructionxchange-e2e/protractor-prod.conf.js",
-              "devServerTarget": "constructionxchange:build:production-e2e"
+              "devServerTarget": "constructionxchange:serve:production-e2e"
             },
             "stg": {
               "protractorConfig": "apps/constructionxchange-e2e/protractor-prod.conf.js",
-              "devServerTarget": "constructionxchange:build:production-e2e"
+              "devServerTarget": "constructionxchange:serve:production-e2e"
             },
             "production": {
               "protractorConfig": "apps/constructionxchange-e2e/protractor-prod.conf.js",
