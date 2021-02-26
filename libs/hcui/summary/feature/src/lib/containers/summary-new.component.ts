@@ -2,23 +2,25 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { MantaEmailRequestModel, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { SendQuoteComponent } from '../components/send-quote/send-quote.component';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryHeaderComponent } from '../components/summary-header/summary-header.component';
 import * as _ from 'lodash';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+
 const emptySendQuoteModel: MantaEmailRequestModel = {
   subject: null,
   fromName: null,
   fromAddress: null,
   vendors: [
     {
-      vendorName: "",
-      vendorEmail: ""
+      vendorName: '',
+      vendorEmail: ''
     }
   ],
-  //documentType: "excel",
+  //documentType: 'excel',
   textContent: null,
   htmlContent: null,
   estimateName: null,
@@ -32,6 +34,7 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   drawings: [],
   //attachedFiles: []
 };
+
 @Component({
   selector: 'mep-summary-new',
   templateUrl: './summary-new.component.html',
@@ -41,12 +44,17 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   @ViewChild(SummaryGridComponent, { static: true }) summaryGrid: SummaryGridComponent;
   @ViewChild(SummaryHeaderComponent, { static: true }) header: SummaryHeaderComponent;
   @ViewChild(SendQuoteComponent, { static: true }) sendQuoteComponent: SendQuoteComponent;
+
   alive = true;
+  estimateVersion = 1;
   selectionCount = 0;
+  selectedItemIds: string[][] = [];
+
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    estimatesFacade: EstimatesFacade
   ) {
     this.sendQuoteModel = _.cloneDeep(emptySendQuoteModel);
 
@@ -55,9 +63,12 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
       emptySendQuoteModel.fromAddress = x.email;
     });
 
-    const vendorQuoteText = this.translocoService.translateObject('summary.sendQuote.vendorQuote');
-    emptySendQuoteModel.subject = vendorQuoteText; //+ " " + (this.vendorQuoteList.size + 1);
-
+    estimatesFacade.selectedEstimate$.pipe(take(1)).subscribe(estimate => {
+      if (estimate.version < 2) {
+        const vendorQuoteText = this.translocoService.translateObject('summary.sendQuote.vendorQuote');
+        emptySendQuoteModel.subject = vendorQuoteText; //+ ' ' + (this.vendorQuoteList.size + 1);
+      }
+    });
   }
 
   public showSendQuote = false;
@@ -80,15 +91,16 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   }
 
   onRecordsCountChanged(e) {
-    this.header.disableDownloadBomButton = (e === null || e === 0);    
+    this.header.disableDownloadBomButton = (e === null || e === 0);
   }
 
   onSendQuote(e) {
     this.showSendGroupPanel();
   }
 
-  onSelectionChanges(e) {
-    this.selectionCount = e.length;
+  onSelectionChanges(selectedRows: any) {
+    this.selectionCount = selectedRows.length;
+    this.selectedItemIds = selectedRows.map(row => row.id);
   }
 
   showSendGroupPanel() {

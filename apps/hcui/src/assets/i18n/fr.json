@@ -179,6 +179,7 @@
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
+      "quoteName": "Le nom du devis",
       "quoteNameExists": "Une offre portant ce nom existe déjà",
       "estimatorName": "Nom du calculateur",
       "estimatorNameRequired": "Le nom du calculateur est requis",

@@ -179,6 +179,7 @@
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
+      "quoteName": "Angebotsname",
       "quoteNameExists": "Ein Angebot mit diesem Namen ist bereits vorhanden",
       "estimatorName": "Name des Kalkulators",
       "estimatorNameRequired": "Name des Kalkulators ist erforderlich",
