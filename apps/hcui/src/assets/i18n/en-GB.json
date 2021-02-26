@@ -179,6 +179,7 @@
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
+      "quoteName": "Quote name",
       "quoteNameExists": "There is already a quote with that name",
       "estimatorName": "Estimator Name",
       "estimatorNameRequired": "Estimator name is required",

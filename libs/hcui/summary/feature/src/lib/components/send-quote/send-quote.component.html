@@ -8,10 +8,12 @@
     </div>
 
     <div [hidden]="!editingSubject" class="send-quote-title-edit-holder">
-      <input id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title" (focusin)="startEditSubject()"
-        (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()" type="text" #sendquotetitleedit="ngModel" [uniqueQuoteName]="sendquotetitleedit" />
+      <input id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title"
+        [placeholder]="t('quoteName')"
+        (focusin)="startEditSubject()" (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()"
+        type="text" #sendquotetitleedit="ngModel" [uniqueQuoteName]="sendquotetitleedit" />
       <div class="t-input-error-message" *ngIf="(sendquotetitleedit.invalid)">
-        <div *ngIf="sendquotetitleedit.errors.required">
+        <div *ngIf="sendquotetitleedit.errors.required && !sendquotetitleedit.pristine">
           {{t('quoteNameRequired')}}
         </div>
         <div *ngIf="!sendquotetitleedit.errors.required && sendquotetitleedit.errors.uniqueName">

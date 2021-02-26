@@ -1,10 +1,12 @@
 import { QuoteSupplierModel } from "./quote-supplier.model";
+import { AttachedFile } from "./send-quote.model";
 
 export interface QuoteCreateRequestModel {
   customerName: string;
   quoteName: string;
 
   estimateId: string;
+  estimateNumber?: string;
   estimateName?: string;
 
   estimateLineItemIds: string[];
@@ -17,7 +19,6 @@ export interface QuoteCreateRequestModel {
   fromName?: string;
 
   htmlContent?: string;
-  textContent?: string;
 
-  //attachments TBC
+  attachments: AttachedFile[];
 }

@@ -4,8 +4,10 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { catchError, mapTo } from 'rxjs/operators';
 import { SummaryDataAccessConfig } from '../config/summary.config';
+import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { QuoteGetModel } from '../models/quote-get.model';
 import { SummaryNotification } from '../models/summary-notification-model';
 
@@ -48,13 +50,20 @@ export class EstimateLineItemSummaryService {
     );
   }
 
-  getQuoteByName(estimateId: string, quoteName: string): Observable<QuoteGetModel> {
-    console.log('getQuoteByName()...'); //!!!
-    console.log('estimateLineItemURI =', this.summaryConfig.estimateLineItemURI); //!!!
-
+  isQuoteNameUnique(estimateId: string, quoteName: string): Observable<boolean> {
     return this.httpClient.get<QuoteGetModel>(
-      this.summaryConfig.estimateLineItemURI + '/Quote/records?estimateID=' + estimateId +
+      this.summaryConfig.estimateLineItemURI + '/quote/records?estimateID=' + estimateId +
       '&quoteName=' + encodeURIComponent(quoteName),
+      { headers: { 'No-Toast-On-Error': 'true' } }
+    ).pipe(
+      mapTo(false),
+      catchError(() => of(true))
+    );
+  }
+
+  createAndSendQuote(quoteCreateRequest: QuoteCreateRequestModel): Observable<string> {
+    return this.httpClient.post<string>(
+      this.summaryConfig.estimateLineItemURI + '/quote/records', quoteCreateRequest,
       { headers: { 'No-Toast-On-Error': 'true' } }
     );
   }

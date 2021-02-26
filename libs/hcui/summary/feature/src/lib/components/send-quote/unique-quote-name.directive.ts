@@ -1,7 +1,7 @@
 import { AsyncValidator, AbstractControl, NG_ASYNC_VALIDATORS } from "@angular/forms";
 import { Injectable, Directive, forwardRef, Input, OnDestroy } from "@angular/core";
 import { of } from "rxjs";
-import { debounceTime, map, takeWhile, tap } from "rxjs/operators";
+import { debounceTime, map, takeWhile } from "rxjs/operators";
 import { EstimateLineItemSummaryService, SummaryFacade } from "@hcworkspace/hcui/summary/data-access";
 import { Estimate, EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
 
@@ -32,8 +32,7 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDest
       this.pricedItems = x.pricedItems;
     })
 
-    estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe(estimate =>
-      this.estimate = estimate);
+    estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe(estimate => this.estimate = estimate);
   }
 
   validate(control: AbstractControl) {
@@ -42,15 +41,13 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDest
 
     if (this.estimate.version >= 2) {
       // NEW way, using EstimateLineItem service
-      console.log('Uniqueness check on "' + spySubject.value + '"'); //!!!
-      return this.lineItemSummaryService.getQuoteByName(this.estimate.id, spySubject.value).pipe(
+      return this.lineItemSummaryService.isQuoteNameUnique(this.estimate.id, spySubject.value).pipe(
         debounceTime(500),
-        tap(x => console.dir(x)), //!!!
-        map(quote => quote ? null : { uniqueName: true } )
+        map(isNameUnique => isNameUnique ? null : { uniqueName: true })
       )
     }
     else {
-      // OLD way, using Est.Takeoff service
+      // OLD way, using state
       this.pricedItems.forEach(y => {
         if (y.vendorQuotes) { // Can be null, added this check to avoid breaking with null error
           y.vendorQuotes.forEach(z => {
@@ -63,7 +60,7 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDest
         }
       });
 
-      return of(this.alreadyExists ? { uniqueName: true } : null)
+      return of(this.alreadyExists ? { uniqueName: true } : null);
     }
   }
 

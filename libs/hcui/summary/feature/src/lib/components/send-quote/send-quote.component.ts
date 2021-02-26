@@ -6,8 +6,11 @@ import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs/operators';
 import { ContactSelectComponent } from '@hcworkspace/shared/contacts/ui';
-import { MantaEmailRequest, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService, MantaEmailRequest, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { Router } from '@angular/router';
+import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { QuoteCreateRequestModel } from 'libs/hcui/summary/data-access/src/lib/models/quote-create-request.model';
+import { QuoteSupplierModel } from 'libs/hcui/summary/data-access/src/lib/models/quote-supplier.model';
 
 @Component({
   selector: 'mep-send-quote',
@@ -17,9 +20,11 @@ import { Router } from '@angular/router';
 export class SendQuoteComponent implements OnInit {
   @Output() closeSendQuotePanel = new EventEmitter<any>();
   @Output() sendQuotePanel = new EventEmitter<any>();
+
   @Input() showSendQuotePanel: boolean;
   @Input() sendQuoteModel: MantaEmailRequest;
   @Input() numSelected: number;
+  @Input() selectedItemIds: string[][] = [];
 
   @ViewChild('sendQuoteTitle') titleEdit: ElementRef;
   @ViewChild('additionalAttachmentUpload') additionalAttachmentUpload: ElementRef;
@@ -40,12 +45,20 @@ export class SendQuoteComponent implements OnInit {
 
   contacts$: Observable<Contact[]> = this.stateService.contacts$;
 
+  estimate: Estimate;
+  accountName = '';
+
   constructor(
     private translocoService: TranslocoService,
     private summaryFacade: SummaryFacade,
+    estimatesFacade: EstimatesFacade,
+    private lineItemSummaryService: EstimateLineItemSummaryService,
     private stateService: StateService,
     private router: Router
-  ) { }
+  ) {
+    estimatesFacade.selectedEstimate$.pipe(take(1)).subscribe(estimate => this.estimate = estimate);
+    stateService.selectedCustomer$.pipe(take(1)).subscribe(customer => this.accountName = customer.accountName);
+  }
 
   ngOnInit() {
     this.stateService.isFeatureContacts$.pipe(take(1)).subscribe(isFeatureContacts$ => {
@@ -82,15 +95,58 @@ export class SendQuoteComponent implements OnInit {
         return true;
       }
     }
+
     return false; // Need to return false or else it submits anyways which leads to weird behavior
   }
 
   sendQuote() {
-    this.sendQuotePanel.emit(this.sendQuoteModel);
+    if (this.estimate.version >= 2) {
+      // Use new EstimateLineItem service
+      this.createAndSendQuoteRequest();
+    }
+    else {
+      // Prevent state effect being fired off the back of this event
+      this.sendQuotePanel.emit(this.sendQuoteModel);
+    }
+
     this.isTranslationNeeded = true;
     this.attachedFiles = []; // Clear out our copy of the attached files if they want to send again
     this.updateTotalFileSize(); // Update total file size (should be 0)
     this.contactSelectComponent.clearSelectedContacts();
+  }
+
+  private createAndSendQuoteRequest() {
+    // Flatten the selected item Ids into a single array
+    const itemIds: string[] = [];
+    this.selectedItemIds.forEach(ids => ids.forEach(id => itemIds.push(id)));
+
+    // Convert list of vendors into list of suppliers
+    const suppliers: QuoteSupplierModel[] = [];
+    this.sendQuoteModel.vendors.forEach(vendor => suppliers.push({ supplierName: vendor.vendorName, supplierEmail: vendor.vendorEmail }));
+
+    const quoteCreateRequest: QuoteCreateRequestModel = {
+      customerName: this.accountName,
+
+      estimateId: this.estimate.id,
+      estimateNumber: this.estimate.estimateid,
+      estimateName: this.estimate.name,
+
+      quoteName: this.sendQuoteModel.subject,
+
+      estimateLineItemIds: itemIds,
+      suppliers: suppliers,
+
+      dueDate: this.sendQuoteModel.dueDate,
+
+      fromAddress: this.sendQuoteModel.fromAddress,
+      fromName: this.sendQuoteModel.fromName,
+
+      htmlContent: this.sendQuoteModel.htmlContent,
+
+      attachments: this.sendQuoteModel.attachments
+    }
+
+    this.lineItemSummaryService.createAndSendQuote(quoteCreateRequest).subscribe();
   }
 
   addVendor() {
@@ -268,7 +324,6 @@ export class SendQuoteComponent implements OnInit {
         vendorEmail: contact.email.trim()
       }
     });
-
     this.sendQuoteModel.vendors = contacts;
   }
 

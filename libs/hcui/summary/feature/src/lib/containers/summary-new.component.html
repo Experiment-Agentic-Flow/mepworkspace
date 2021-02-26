@@ -16,7 +16,7 @@
   </mep-estimate-footer>
 
   <mep-send-quote #sendQuote [showSendQuotePanel]="showSendQuote" [sendQuoteModel]="sendQuoteModel"
-    [numSelected]="selectionCount" (closeSendQuotePanel)="closeSendQuotePanel()"
+    [numSelected]="selectionCount" [selectedItemIds]="selectedItemIds" (closeSendQuotePanel)="closeSendQuotePanel()"
     (sendQuotePanel)="onSendQuotePanel($event)">
   </mep-send-quote>
 </div>
