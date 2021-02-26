@@ -11,8 +11,7 @@ import {
   EstimatesFacade,
   LoadEstimateFinalPricing,
   EstimateFinalPricingLoaded,
-  LoadFinalPricingError,
-  EditEstimate
+  LoadFinalPricingError
 } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 
@@ -43,8 +42,7 @@ import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access'
 import { CookieService } from 'ngx-cookie-service';
 import * as OrchestrationActions from './orchestration.actions';
 import * as annotationsActions from '@hcworkspace/shared/annotations/data-access';
-import { DrawingsActionTypes, DrawingsFacade, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DrawingsFacade, SelectDrawing } from '@hcworkspace/hcui/drawings/data-access';
 import {
   MepAuthenticateFacade,
   MepCredentialService,
@@ -226,6 +224,31 @@ export class OrchestrationEffects {
     map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: true }))
   );
 
+  // Select drawing on navigation to graphical-takeoff (avoid the error related to activeDrawing attribute on canvas not set)
+  @Effect()
+  selectDrawingGraphicalTakeoff$ = this.actions$.pipe(
+    ofType(ROUTER_NAVIGATED),
+    map((r: RouterNavigationAction) => ({
+      url: r.payload.routerState.url,
+    })),
+    withLatestFrom(this.drawingFacade.selectedDrawing$, this.drawingFacade.allDrawings$),
+    filter(([{ url }, selectedDrawing, allDrawings]) => {
+      return url.startsWith('/graphical-takeoff') && !selectedDrawing && allDrawings?.length > 0;
+    }),
+    map(([url, selectedDrawing, drawings]) => {
+      drawings = drawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
+      // Put "No Drawing" at top of list
+      const ndIndex = drawings.findIndex(drawing => drawing.order === 1000000);
+      if (ndIndex > -1) {
+        drawings.unshift(drawings[ndIndex]);
+        drawings.splice(ndIndex+1, 1);
+      }
+      // Select first in list that's not "No drawing" otherwise choose "No Drawing"
+      const selection = drawings[0].order === 1000000 && drawings.length > 1 ? 1 : 0;
+      return new SelectDrawing(drawings[selection].id);
+    })
+  );
+
   @Effect()
   deactivateEstimateTakeoff$ = this.actions$.pipe(
     ofType(ROUTER_REQUEST),
@@ -321,7 +344,7 @@ export class OrchestrationEffects {
   featureFlagsByGroupSuccess$ = this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
     map((action: FeatureFlagsByGroupSuccess) => {
-      if (action.payload.TruEst_NewGraphicalTakeoff) {
+      if (action.payload.TruEst_NewTakeoff) {
         return annotationsActions.loadAnnotationsTemplate();
       } else if (action.payload.TruEst_Dev_BaseWBS) {
         return WbsActions.loadWbsReferenceData();
@@ -458,48 +481,6 @@ export class OrchestrationEffects {
     ofType(OrchestrationActions.navigateToCustomers),
     tap(() => this.router.navigate(['customers']))
   );
-
-  @Effect()
-  takeoffUpdateEstimateVersion$ = this.actions$.pipe(
-    ofType(ROUTER_NAVIGATION),
-    map((r: RouterNavigationAction) => ({
-      url: r.payload.routerState.url,
-    })),
-    filter(({ url }) => {
-      return url.startsWith('/takeoff') || url.startsWith('/ticksheet');
-    }),
-    map(() => new UpdateEstimateVersion())
-  );
-
-  @Effect()
-  updateEstimateVersion$ = this.actions$.pipe(
-    ofType(DrawingsActionTypes.UpdateEstimateVersion, EstimatesActionTypes.DuplicatedUpdateEstimateVersion),
-    concatMap((action) => of(action).pipe(
-      withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.estimatesFacade.selectedEstimate$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
-      filter(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
-        const hasDigitalDrawing = allDrawings.filter(d => d.isDigitalDrawing);
-        if( featureNewTakeoff === false){
-          return false;
-        }
-        if(hasDigitalDrawing.length !== 0 ){
-          return false;
-        }
-        if(selectedEstimate.version == 2){
-           return false;
-        }
-        if((selectedEstimate.region === 'US' || selectedEstimate.region === 'CA') && selectedEstimate.industry === DiscriminatorIndustry.Mechanical){
-          return false;
-        }
-        return true;
-      }),
-    )),
-    map(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
-      selectedEstimate.version = 2;
-      return new EditEstimate(selectedEstimate,featureScheduleItems );
-    })
-  );
-
-
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
