@@ -9,7 +9,7 @@ import { ContentViewType } from '../../models/content-view-type';
   styleUrls: ['./takeoff-add-item.component.scss'],
 })
 export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
-  @ViewChild('quantityInput', { static: false }) quantityInput;
+  @ViewChild('itemQuantity', { static: false }) itemQuantity;
   
   @Input() estimateLineItem: EstimateLineItem;
   @Input() viewType: ContentViewType;
@@ -39,7 +39,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
       this.updateLaborAndPrice();
       //when quantity on model is null, reset the displayed value of quantity input
       if(!this.estimateLineItem.quantity){
-        this.quantityInput?.clearQuantityInput();
+        this.itemQuantity?.clearQuantityInput();
       }
     }
   }

@@ -3,7 +3,7 @@ import { EMPTY, of } from 'rxjs';
 import { CustomItemsOverviewComponent } from './custom-items-overview.component';
 import { StateService } from '../../application-services/state.service';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent } from 'ng-mocks';
@@ -280,7 +280,7 @@ describe('CustomItemsOverviewComponent', () => {
     expect(formSubmittedSourceSpy).toHaveBeenCalledWith(true);
   });
 
-  it('should set isTakeoffItemSliderOpened on false when an item is submitted', () => {
+  it('onAddTakeoffItemSubmitted should set isTakeoffItemSliderOpened on false and submit proper model when an item is submitted', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const createSpy = spyOn(estimateTakeoffFacade, 'createEstimateLineItem').and.callFake(() => {});
     
@@ -288,33 +288,54 @@ describe('CustomItemsOverviewComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const estimateLineItem = <EstimateLineItem> {
+    const estimateLineItem = <any> {
       id: "testId",
-      quantity: 6
+      catalog: "Custom",
+      catalogNumber: "1234",
+      itemDescription: "description",
+      discountMultiplier: 1,
+      estimateId: "id123",
+      itemId: "itemId123",
+      itemType: "type",
+      labor: 11,
+      laborTotal: 44,
+      manufacturer: "manufacturer",
+      material: null,
+      measureType: ItemMeasureType.Count,
+      netPrice: 10,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: "1",
+      priceTotal: 40,
+      sizeString: "4x3x5",
+      sizes: ["4","3","5"],
+      unitPrice: 10,
+      quantity: 4,
+      wbsMetadata: {}
     };
+    estimateLineItem.mepWbsTags = [];
 
     const expectedEstimateLineItem = <EstimateLineItem> {
       id: null,
-      catalog: undefined,
-      catalogNumber: undefined,
-      itemDescription: undefined,
-      discountMultiplier: undefined,
-      estimateId: undefined,
-      itemId: undefined,
-      itemType: undefined,
-      labor: undefined,
-      laborTotal: undefined,
-      manufacturer: undefined,
-      material: undefined,
-      measureType: undefined,
-      netPrice: undefined,
-      priceLaborUnit: undefined,
-      priceLaborUnitDisplayValue: undefined,
-      priceTotal: undefined,
-      sizeString: undefined,
-      sizes: undefined,
-      unitPrice: undefined,
-      quantity: 6,
+      catalog: estimateLineItem.catalog,
+      catalogNumber: estimateLineItem.catalogNumber,
+      itemDescription: estimateLineItem.itemDescription,
+      discountMultiplier: estimateLineItem.discountMultiplier,
+      estimateId: estimateLineItem.estimateId,
+      itemId: estimateLineItem.itemId,
+      itemType: estimateLineItem.itemType,
+      labor: estimateLineItem.labor,
+      laborTotal: estimateLineItem.laborTotal,
+      manufacturer: estimateLineItem.manufacturer,
+      material: estimateLineItem.material,
+      measureType: estimateLineItem.measureType,
+      netPrice: estimateLineItem.netPrice,
+      priceLaborUnit: estimateLineItem.priceLaborUnit,
+      priceLaborUnitDisplayValue: estimateLineItem.priceLaborUnitDisplayValue,
+      priceTotal: estimateLineItem.priceTotal,
+      sizeString: estimateLineItem.sizeString,
+      sizes: estimateLineItem.sizes,
+      unitPrice: estimateLineItem.unitPrice,
+      quantity: estimateLineItem.quantity,
       wbsMetadata: {}
     }
 
