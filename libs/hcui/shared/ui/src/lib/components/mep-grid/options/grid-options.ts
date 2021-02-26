@@ -8,6 +8,7 @@ import { createSelectionOptions } from './selection-options';
 import { createStateStoreOptions } from './state-store-options';
 import { dxDataGridOptions } from 'devextreme/ui/data_grid';
 import { MEPSummaryOptions } from './summary-options';
+import * as _ from 'lodash';
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
 export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns'|'summary'> {
@@ -15,6 +16,7 @@ export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns'|'summa
   extensionMethods?: MEPExtensionMethods;
   columns: MEPColumnOptions[];
   summary?: MEPSummaryOptions;
+  columnAutoWidth?: boolean;
 }
 
 export const defaultMEPGridOptions: MEPGridOptions  = {
@@ -40,7 +42,9 @@ export const defaultMEPGridOptions: MEPGridOptions  = {
   visible: true,
   width: undefined,
   grouping: createGroupingOptions(),
-  summary: {}
+  summary: {},
+  wordWrapEnabled: true,
+  columnResizingMode: 'widget'
 };
 
 /**
@@ -49,5 +53,7 @@ export const defaultMEPGridOptions: MEPGridOptions  = {
  **/
 export const createGridOptions = (options: Partial<MEPGridOptions>): MEPGridOptions => {
   if (!options.columns?.length) throw new Error("'specified grid options missing property 'columns'");
-  return { ...defaultMEPGridOptions, ...options };
+  //this is needed because the `defaultMEPGridOptions` will get overriden otherwise
+  const defaultGridOptions =  _.cloneDeep(defaultMEPGridOptions);
+  return { ...defaultGridOptions, ...options };
 };
