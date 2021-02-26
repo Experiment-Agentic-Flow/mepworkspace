@@ -36,6 +36,7 @@ describe('ContactsPanelComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(component.contactForm).not.toBeNull();
   });
 
   it('should emit an event which indicates closing of the contacts side panel', () => {
@@ -44,5 +45,56 @@ describe('ContactsPanelComponent', () => {
     component.closePanel();
 
     expect(component.closeContactsPanel.emit).toHaveBeenCalledWith('close');
+  });
+
+  describe('onSubmit', () => {
+    // it('should emit savePurchaseOrder event when Create button is pressed ', () => {
+    //   spyOn(component.savePurchaseOrder, 'emit');
+    //   const status = { type: 'confirmed', name: 'Confirmed' };
+    //   component.currentStatus = status;
+    //   component.selectedPurchaseOrder = testPurchaseOrder;
+    //   fixture.detectChanges();
+
+    //   component.onSubmit();
+
+    //   expect(component.savePurchaseOrder.emit).toHaveBeenCalledTimes(1);
+    // });
+
+    it('should close the slider when the form is submitted', () => {
+      // const status = { type: 'confirmed', name: 'Confirmed' };
+      // component.currentStatus = status;
+      // component.selectedPurchaseOrder = testPurchaseOrder;
+      spyOn(component.closeContactsPanel, 'emit');
+      fixture.detectChanges();
+
+      component.onSubmit();
+
+      expect(component.closeContactsPanel.emit).toHaveBeenCalledWith('close');
+    });
+
+    // it('should set a new creation date if creating a new Purchase Order', () => {
+    //   component.initForm();
+    //   spyOn(component.savePurchaseOrder, 'emit').and.callThrough();
+    //   spyOn(component.closeContactsPanel, 'emit');
+    //   const status = { type: 'confirmed', name: 'Confirmed' };
+    //   component.currentStatus = status;
+    //   const testPO: PurchaseOrder = {
+    //     id: '',
+    //     poNumber: '1234',
+    //     status: 'confirmed',
+    //     supplier: 'Supplier',
+    //     description: 'Description of the Purchase Order',
+    //     dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+    //     creationDate: null,
+    //     internalNotes: 'Notes',
+    //   };
+    //   component.selectedPurchaseOrder = testPO;
+    //   component.savePurchaseOrder.subscribe((purchaseOrder: PurchaseOrder) => {
+    //     expect(purchaseOrder.creationDate).not.toBeNull();
+    //   });
+    //   fixture.detectChanges();
+
+    //   component.onSubmit();
+    // });
   });
 });
