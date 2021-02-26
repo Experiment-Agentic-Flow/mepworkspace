@@ -10,18 +10,15 @@ import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 export class EstimateExportStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
   closeoutState$: Observable<CloseoutState>;
-  summary$: Observable<TakeoffSummary>;
 
   constructor(
     private closeoutFacade: CloseoutFacade,
-    private summaryFacade: SummaryFacade,
     private drawingsFacade: DrawingsFacade,
     private summaryService: SummaryService
   ) {
     super();
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.closeoutState$ = this.closeoutFacade.closeoutState$;
-    this.summary$ = this.summaryFacade.summary$;
   }
 
   getSummaryWithDrawings(drawingList: Drawing[], estimate: Estimate): Observable<TakeoffSummary> {

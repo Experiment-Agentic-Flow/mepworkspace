@@ -29,8 +29,3 @@ export const GetSummaryInfo = createAction (
   "[EstimateExport] GetSummaryInfo",
   props<{ resource: Blob, selectedEstimate: Estimate }> ()
 )
-
-export const CheckSummaryInfo = createAction (
-  "[EstimateExport] CheckSummaryInfo",
-  props<{ resource: Blob, selectedEstimate: Estimate }> ()
-)
