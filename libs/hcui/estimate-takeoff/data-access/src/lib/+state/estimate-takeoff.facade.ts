@@ -12,6 +12,7 @@ export class EstimateTakeoffFacade {
   activated$ = this.store.select(estimateTakeoffQuery.getEstimateTakeoffActivated);
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
   getSelectedEstimateLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedEstimateLineItem);
+  selectedAssemblyItems$ = this.store.select(estimateTakeoffQuery.getSelectedEstimateLineItemChildren);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
 
@@ -19,8 +20,8 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened }));
   }
 
-  setSelectedEstimateLineItem(item: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.setSelectedEstimateLineItem({ item }));
+  setSelectedEstimateLineItem(item: EstimateLineItem, children?: EstimateLineItem[]) {
+    this.store.dispatch(EstimateTakeoffActions.setSelectedEstimateLineItem({ item, children }));
   }
 
   setSelectedEstimateLineItemMeasureType(measureType: string) {
