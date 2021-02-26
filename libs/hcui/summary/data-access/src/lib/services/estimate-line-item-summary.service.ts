@@ -38,6 +38,7 @@ export class EstimateLineItemSummaryService {
     const dataSource = new DataSource({
       store: store,
       reshapeOnPush: true,
+      filter: [['estimateId', '=', estimateId]],
     });
 
     return { store, dataSource };
