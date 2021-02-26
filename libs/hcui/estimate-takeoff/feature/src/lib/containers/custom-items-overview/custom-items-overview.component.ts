@@ -121,11 +121,13 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       sizes: null,
       unitPrice: null,
       quantity: null,
-      wbsMetadata: null,
+      wbsMetadata: null
     };
 
     Object.keys(estimateTakeoffItem).forEach((key) => (estimateTakeoffItem[key] = estimateLineItem[key]));
+    //id and wbsMetadata must be reset for the newly created custom-item
     estimateTakeoffItem.wbsMetadata = {};
+    estimateTakeoffItem.id = null;
 
     this.estimateTakeoffFacade.createEstimateLineItem(estimateTakeoffItem);
     this.isTakeoffItemSliderOpened = false;

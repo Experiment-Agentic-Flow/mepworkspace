@@ -293,9 +293,34 @@ describe('CustomItemsOverviewComponent', () => {
       quantity: 6
     };
 
+    const expectedEstimateLineItem = <EstimateLineItem> {
+      id: null,
+      catalog: undefined,
+      catalogNumber: undefined,
+      itemDescription: undefined,
+      discountMultiplier: undefined,
+      estimateId: undefined,
+      itemId: undefined,
+      itemType: undefined,
+      labor: undefined,
+      laborTotal: undefined,
+      manufacturer: undefined,
+      material: undefined,
+      measureType: undefined,
+      netPrice: undefined,
+      priceLaborUnit: undefined,
+      priceLaborUnitDisplayValue: undefined,
+      priceTotal: undefined,
+      sizeString: undefined,
+      sizes: undefined,
+      unitPrice: undefined,
+      quantity: 6,
+      wbsMetadata: {}
+    }
+
     component.onAddTakeoffItemSubmitted(estimateLineItem);
 
-    expect(createSpy).toHaveBeenCalledWith(estimateLineItem);
+    expect(createSpy).toHaveBeenCalledWith(expectedEstimateLineItem);
     expect(component.isTakeoffItemSliderOpened).toBe(false);
     component.shouldDeselectRow.subscribe((response) => {
       expect(response).toBe(true);
