@@ -44,6 +44,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   selectedDrawing$: any;
   selectedEstimateId$: Observable<string>;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
+  selectedAssemblyItems$ = this.estimateTakeoffFacade.selectedAssemblyItems$;
   selectedPhysicalDrawingId$: Observable<string>;
   userId$: Observable<string>;
 
