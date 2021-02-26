@@ -40,6 +40,8 @@ describe('createGridOptions', () => {
     expect(options.onContentReady).toBeUndefined();
     expect(options.onEditorPreparing).toBeUndefined();
     expect(options.grouping).toEqual(defaultGroupingOptions);
+    expect(options.wordWrapEnabled).toEqual(true);
+    expect(options.columnResizingMode).toEqual('widget');
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -63,6 +65,8 @@ describe('createGridOptions', () => {
       visible: false,
       onContentReady: onContentReady,
       onEditorPreparing: onEditorPreparing,
+      wordWrapEnabled: true,
+      columnResizingMode : 'widget',
       summary: {
         totalItems: [],
         groupItems: []
@@ -91,6 +95,8 @@ describe('createGridOptions', () => {
     expect(options.stateStoring).toEqual(defaultStateStoreOptions)
     expect(options.extensionMethods).toEqual(defaultMEPExtensionMethods);
     expect(options.onEditorPreparing).toEqual(onEditorPreparing);
+    expect(options.wordWrapEnabled).toEqual(true);
+    expect(options.columnResizingMode).toEqual('widget');
     expect(options.summary).toEqual({
       totalItems: [],
       groupItems: []

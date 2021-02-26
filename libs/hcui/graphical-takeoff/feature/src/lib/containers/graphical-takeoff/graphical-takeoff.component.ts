@@ -7,16 +7,14 @@ import {
   COMMAND,
   EstimateLineItem
 } from '@hcworkspace/data-models/estimate-models';
-import { DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsDataAccessConfig, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
-import {tap} from 'node_modules/rxjs/operators';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import { map, take, takeWhile} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -120,24 +118,22 @@ export class GraphicalTakeoffComponent implements OnInit {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
   }
   get uploadUrl() {
-    return `${this.config.drawingsConvertURI}/convert`;
+    return `${this.stateService.drawingsConvertURI}/convert`;
   }
 
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
-  isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
-  selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
+  isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
+  selectedEstimateLineItem$ = this.stateService.selectedEstimateLineItem$;
+  assemblyItems$ = this.stateService.selectedAssemblyItems$;
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
 
   constructor(
     private toolsService: ToolsService,
     public stateService: StateService,
-    private drawingsFacade: DrawingsFacade,
     private translocoService: TranslocoService,
     private config: DrawingsDataAccessConfig,
     private contentSearchService: ContentSearchService,
-    private estimateLineItemService: EstimateLineItemService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools('pro', false);
@@ -146,6 +142,9 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.activeUserSettings = this.stateService.getDefaultUserSettings('UserId');
+    this.keybindings = this.activeUserSettings.keybindings;
+
     this.streamSelectedDrawing();
     this.streamActiveCanvasCommand();
 
@@ -223,7 +222,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
-        this.estimateLineItemService.createEstimateLineItemFromCatalog(
+        this.stateService.createEstimateLineItem(
           addedItem.data.id,
           selectedEstimateId,
           contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
@@ -233,13 +232,15 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
       if (selectedItem) {
         this.estimateLineItem = selectedItem;
-        this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
+        this.stateService.toggleAddTakeoffItemSlider(true);
         this.formCancelled = false;
         this.closeActiveBottomPanel();
         //Dispatch an action to create a new Annotation object
         this.stateService.createAnnotationGroup({
           drawingId: this.activeDrawing.id,
-          estimateId: this.selectedEstimateId
+          estimateId: this.selectedEstimateId,
+          measureType: selectedItem.measureType,
+          estimateLineItemId: selectedItem.id
         });
         }
       });
@@ -266,6 +267,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   onNotifyUser(event: any) {
     if (!event) return;
+
     switch (event.name) {
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
@@ -277,6 +279,12 @@ export class GraphicalTakeoffComponent implements OnInit {
         if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
         }
+        break;
+      case CANVAS_CALLBACK.cancelRunCallBack:
+        this.activeRun = null;
+        break;
+      case CANVAS_CALLBACK.endRunCallBack:
+        this.activeRun = null;
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
@@ -376,7 +384,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   deleteDrawing(drawing: DrawingListModel) {
-    this.drawingsFacade.deleteDrawing(drawing.id);
+    this.stateService.deleteDrawing(drawing.id);
     this.isDeleteDialogVisible = false;
     this.drawingToDelete = null;
   }
@@ -404,6 +412,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   onMeasureTypeChanged($event) {
     this.measureType = $event;
+    this.stateService.updateSelectedEstimateLineItemMeasureType(this.measureType);
   }
 
   //canvas toolbar related
@@ -592,8 +601,8 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   onCancelForm() {
-    this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
-    this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
+    this.stateService.toggleAddTakeoffItemSlider(false);
+    this.stateService.resetSelectedEstimateLineItem();
     this.stateService.cancelCurrentTakeoff();
     this.formCancelled = true;
     this.isBottomPanelOpen = true;
@@ -609,7 +618,9 @@ export class GraphicalTakeoffComponent implements OnInit {
      setTimeout(() => {
        this.stateService.createAnnotationGroup({
          drawingId: this.activeDrawing.id,
-         estimateId: this.selectedEstimateId
+         estimateId: this.selectedEstimateId,
+         measureType: this.estimateLineItem.measureType,
+         estimateLineItemId: this.estimateLineItem.id
        });
      });
     }
