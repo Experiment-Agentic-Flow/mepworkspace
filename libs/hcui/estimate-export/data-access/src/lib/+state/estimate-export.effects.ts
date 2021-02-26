@@ -24,7 +24,7 @@ export class ExportEstimateEffects {
       switchMap((action) => {
         return this.estimateExportService.getExcelTemplate().pipe(
           map((resource) => {
-            return EstimateActions.CheckSummaryInfo({ resource: resource, selectedEstimate: action.selectedEstimate });
+            return EstimateActions.GetSummaryInfo({ resource: resource, selectedEstimate: action.selectedEstimate });
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('estimateExport.readExcelTemplateError'));
@@ -56,27 +56,6 @@ export class ExportEstimateEffects {
     )
   );
 
-  checkSummaryInfo$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateActions.CheckSummaryInfo),
-      withLatestFrom(this.stateService.summary$),
-      map(([action, summary]) => {
-        if (summary != null && summary.id === action.selectedEstimate.id) {
-          return EstimateActions.ExportEstimate({
-            resource: action.resource,
-            selectedEstimate: action.selectedEstimate,
-            pricedItems: summary.pricedItems
-          });
-        } else {
-          return EstimateActions.GetSummaryInfo({
-            resource: action.resource,
-            selectedEstimate: action.selectedEstimate
-          });
-        }
-      })
-    )
-  );
-
   getSummaryInfo$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.GetSummaryInfo),
@@ -91,8 +70,8 @@ export class ExportEstimateEffects {
               });
             }),
             catchError((error) => {
-              this.toastService.error(this.translocoService.translate('estimateExport.readExcelTemplateError'));
-              return of(EstimateActions.ReadExportEstimateTemplateError({ error: error }));
+              this.toastService.error(this.translocoService.translate('estimateExport.estimateExportError' + error));
+              return of(EstimateActions.ExportEstimateError({ error: error }));
             })
           );
       })

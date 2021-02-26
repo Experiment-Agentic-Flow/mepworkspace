@@ -7,6 +7,5 @@ import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
   abstract closeoutState$: Observable<CloseoutState>;
-  abstract summary$: Observable<TakeoffSummary>;
   abstract getSummaryWithDrawings(drawingList: Drawing[], estimate: Estimate): Observable<TakeoffSummary>;
 }
