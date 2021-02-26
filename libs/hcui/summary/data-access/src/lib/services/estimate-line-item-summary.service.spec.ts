@@ -62,6 +62,17 @@ describe('Estimate Line Item Summary Service', () => {
       result.dataSource.load().done((result) => expect(result[0].id).toEqual(123));
     });
 
+    it('should add estimate id filter in datasource for the estimate line item summary', () => {
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+  
+      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+  
+      const result = estimateLineItemSummaryService.getDataSourceConfiguration('1', 'test');
+  
+      expect(result).toBeDefined();
+      expect(result.dataSource.filter()).toEqual([['estimateId', '=', '1']]);
+    });
+
     it('should be configured to load summary view of estimate line items for the specified estimate', () => {
       const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
       config.estimateLineItemURI = 'http://estimate-line-item';

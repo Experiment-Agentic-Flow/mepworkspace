@@ -125,6 +125,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.stateService.selectedEstimateLineItem$;
+  assemblyItems$ = this.stateService.selectedAssemblyItems$;
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
 
   constructor(
