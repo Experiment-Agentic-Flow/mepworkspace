@@ -103,27 +103,6 @@ export class DrawingComponent implements OnInit, OnDestroy {
     this.hasUploadedFile = false;
   }
 
- onUpdateEstimateVersion(){
-    if(this.selectedEstimate && this.digitalDrawings.length === 0){
-      this.drawingsFacade.updateEstimateVersion();
-    }
-  }
-
-  onNavigateSystems(url){
-    this.onUpdateEstimateVersion();
-    this.router.navigate([url]);
-  }
-
-  onNavigateTicksheet(url){
-    this.onUpdateEstimateVersion();
-    this.router.navigate([url]);
-  }
-
-  onNavigateTakeOff(){
-    this.onUpdateEstimateVersion();
-    this.router.navigate([this.takeoffLink]);
-  }
-
   ngOnDestroy(): void {
     this.alive = false;
   }

@@ -226,7 +226,21 @@
       "noDataText1": "There are no items to display. Go to",
       "noDataTextNavigateLink": "Takeoff",
       "noDataText2": "to add items.",
-      "totals": "Totals"
+      "totals": "Totals",
+      "options": {
+        "reset": "Reset",
+        "contains": "Contains",
+        "notContains": "Does not contain",
+        "startsWith": "Starts with",
+        "endsWith": "Ends with",
+        "equals": "Equals",
+        "notEquals": "Does not equal",
+        "lessThan": "Less than",
+        "greaterThan": "Greater than",
+        "lessThanOrEqual": "Less than or equal to",
+        "greaterThanOrEqual": "Greater than or equal to",
+        "between": "Between"
+      }
     },
     "grouping": {
       "itemsGrouping": "Items Grouping",
