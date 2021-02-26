@@ -153,6 +153,7 @@
 <mep-takeoff-add-item
   [forceQuantityReadonly]="!!activeRun"
   [estimateLineItem]="estimateLineItem"
+  [assemblyItems]="assemblyItems$ | async"
   [viewType]="viewType$ | async"
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isSliderOpened$ | async"
