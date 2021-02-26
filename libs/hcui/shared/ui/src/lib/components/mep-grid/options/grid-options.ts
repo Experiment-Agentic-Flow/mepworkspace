@@ -16,6 +16,7 @@ export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns'|'summa
   extensionMethods?: MEPExtensionMethods;
   columns: MEPColumnOptions[];
   summary?: MEPSummaryOptions;
+  columnAutoWidth?: boolean;
 }
 
 export const defaultMEPGridOptions: MEPGridOptions  = {
@@ -41,7 +42,9 @@ export const defaultMEPGridOptions: MEPGridOptions  = {
   visible: true,
   width: undefined,
   grouping: createGroupingOptions(),
-  summary: {}
+  summary: {},
+  wordWrapEnabled: true,
+  columnResizingMode: 'widget'
 };
 
 /**
