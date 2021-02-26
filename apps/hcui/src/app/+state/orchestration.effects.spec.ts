@@ -87,6 +87,8 @@ import {
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
+import { loadSites as PurchaseOrdersLoadSitesAction } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { loadSites as SitesLoadSitesAction } from '@hcworkspace/shared/sites/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -745,6 +747,14 @@ describe('Orchestration effects', () => {
     actions$ = hot('a', { a: new SummaryLoadContactsAction() });
 
     expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
+  });
+
+  it('should dispatch [Sites] loadSites action on [PurchaseOrders] loadSites action', () => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: PurchaseOrdersLoadSitesAction() });
+
+    expect(subject.loadSites$).toBeObservable(hot('a', { a: SitesLoadSitesAction() }));
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerClaimAdded action', () => {
