@@ -239,7 +239,7 @@
         "lessThanOrEqual": "Inférieur ou égal à",
         "greaterThanOrEqual": "Supérieur ou égal à",
         "between": "Entre"
-      }      
+      }
     },
     "grouping": {
       "itemsGrouping": "Groupement d'articles",
@@ -652,6 +652,9 @@
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} a bien été supprimé du saisie"
+    },
+    "insertItem": {
+      "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
