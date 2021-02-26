@@ -1,6 +1,8 @@
 <mep-slider-panel
   id="contactsPanel"
   [panelWidth]="320"
+  [panelTopPosition]="'48px'"
+  [panelHeight]="'calc(100% - 48px)'"
   direction="right"
   [canTrapFocus]="true"
   [isOpen]="isPanelOpen"
@@ -26,11 +28,23 @@
         <input type="hidden" name="id" formControlName="id" />
         <div class="form-group">
           <label class="theme-input-label">{{ t('firstName') }}</label>
-          <input class="theme-input" name="firstName" formControlName="firstName" clearButton />
+          <input
+            class="theme-input"
+            name="firstName"
+            formControlName="firstName"
+            [placeholder]="t('firstNamePlaceholder')"
+            clearButton
+          />
         </div>
         <div class="form-group" style="margin-left: 16px">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('lastName') }}</label>
-          <input class="theme-input" name="lastName" formControlName="lastName" clearButton />
+          <input
+            class="theme-input"
+            name="lastName"
+            formControlName="lastName"
+            [placeholder]="t('lastNamePlaceholder')"
+            clearButton
+          />
           <div>
             <label
               class="theme-input-error-message"
@@ -44,7 +58,13 @@
 
       <div class="form-group">
         <label class="theme-input-label">{{ t('email') }}</label>
-        <input class="theme-input" name="email" formControlName="email" clearButton />
+        <input
+          class="theme-input"
+          name="email"
+          formControlName="email"
+          [placeholder]="t('emailPlaceholder')"
+          clearButton
+        />
         <div>
           <label
             class="theme-input-error-message"
@@ -57,22 +77,27 @@
 
       <div class="form-group">
         <label class="theme-input-label">{{ t('company') }}</label>
-        <input class="theme-input" name="company" formControlName="company" clearButton />
+        <input
+          class="theme-input"
+          name="company"
+          formControlName="company"
+          [placeholder]="t('companyPlaceholder')"
+          clearButton
+        />
       </div>
 
       <!--Address-->
-      <mep-address-inputs #address [form]="contactForm" [isFormSubmitted]="isFormSubmitted"> </mep-address-inputs>
+      <mep-address-inputs [form]="contactForm" [isFormSubmitted]="isFormSubmitted"> </mep-address-inputs>
     </form>
-
-    <div class="panel-footer" *transloco="let t; read: 'contacts.contactsPanel'">
-      <div class="panel-footer-right">
-        <button class="theme-button-secondary" id="cancelCreateNewContact" (click)="closePanel()">
-          {{ t('cancelButton') }}
-        </button>
-        <button class="theme-button-primary" id="createNewContact" (click)="closePanel()">
-          {{ t('createButton') }}
-        </button>
-      </div>
+  </ng-template>
+  <ng-template #panelFooter *transloco="let t; read: 'contacts.contactsPanel'">
+    <div class="panel-footer-right">
+      <button class="theme-button-secondary" id="cancelCreateNewContact" (click)="closePanel()">
+        {{ t('cancelButton') }}
+      </button>
+      <button class="theme-button-primary" id="createNewContact" (click)="closePanel()">
+        {{ t('createButton') }}
+      </button>
     </div>
   </ng-template>
 </mep-slider-panel>

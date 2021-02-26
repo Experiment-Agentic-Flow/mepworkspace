@@ -13,4 +13,3 @@ export * from './lib/components/country-select/country-select.component';
 export * from './lib/components/directives/clear-button.directive';
 
 export * from './lib/components/inputs/address/address.component';
-export * from './lib/components/inputs/address/address.model';

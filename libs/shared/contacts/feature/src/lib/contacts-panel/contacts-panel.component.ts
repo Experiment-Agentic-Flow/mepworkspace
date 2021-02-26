@@ -3,7 +3,6 @@ import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule } from '@a
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { ContactsFacade, Contact } from '@hcworkspace/shared/contacts/data-access';
-import { Address } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -11,40 +10,27 @@ import { Address } from '@hcworkspace/shared/ui';
   styleUrls: ['./contacts-panel.component.scss'],
 })
 export class ContactsPanelComponent implements OnInit {
-  @ViewChild('address') address;
   @Input('isPanelOpen') public isPanelOpen = false;
   @Output() public closeContactsPanel = new EventEmitter<any>();
 
   contactForm: FormGroup;
   isFormSubmitted = false;
-  constructor(private formBuilder: FormBuilder, private router: Router) {
+
+  constructor(private formBuilder: FormBuilder) {}
+
+  ngOnInit(): void {
     this.contactForm = this.formBuilder.group({
       id: [],
       firstName: [],
       lastName: [],
       email: [],
       company: [],
-      address: [],
-    });
-  }
-
-  ngOnInit(): void {
-    let address: Address = {
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      country: '',
-      postalCode: '',
-      stateProvince: '',
-    };
-    let contact: Contact = { id: '', firstName: '', lastName: '', email: '', company: '' };
-    this.contactForm = this.formBuilder.group({
-      id: contact.id,
-      firstName: contact.firstName,
-      lastName: contact.lastName,
-      email: contact.email,
-      company: contact.company,
-      address: this.formBuilder.group(address),
+      addressLine1: [],
+      addressLine2: [],
+      city: [],
+      stateProvince: [],
+      postalCode: [],
+      country: [],
     });
   }
 
@@ -61,17 +47,12 @@ export class ContactsPanelComponent implements OnInit {
       lastName: this.contactForm.get('lastName').value.trim(),
       email: this.contactForm.get('email').value.trim(),
       company: this.contactForm.get('company').value.trim(),
-      address: {
-        addressLine1: this.contactForm.get('address.addressLine1').value.trim(),
-        addressLine2: this.contactForm.get('address.addressLine2').value.trim(),
-        city: this.contactForm.get('address.city').value.trim(),
-        stateProvince: this.contactForm.get('address.stateProvince').value.trim(),
-        postalCode: this.contactForm.get('address.postalCode').value.trim(),
-        country: this.contactForm.get('address.country').value.trim(),
-      },
+      addressLine1: this.contactForm.get('addressLine1').value.trim(),
+      addressLine2: this.contactForm.get('addressLine2').value.trim(),
+      city: this.contactForm.get('city').value.trim(),
+      stateProvince: this.contactForm.get('stateProvince').value.trim(),
+      postalCode: this.contactForm.get('postalCode').value.trim(),
+      country: this.contactForm.get('country').value.trim(),
     };
-  }
-  onCancel() {
-    this.router.navigate(['contacts']);
   }
 }

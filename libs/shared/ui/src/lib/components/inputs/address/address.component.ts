@@ -1,20 +1,25 @@
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { FormGroup, FormBuilder } from '@angular/forms';
 
 @Component({
   selector: 'mep-address-inputs',
   templateUrl: './address.component.html',
   styleUrls: ['./address.component.scss'],
 })
-export class AddressComponent implements OnInit {
-  @ViewChild('address') address;
-
+export class AddressComponent {
   @Input() form: FormGroup;
   @Input() isFormSubmitted: boolean;
 
-  constructor() {}
-
-  ngOnInit() {}
+  constructor(private formBuilder: FormBuilder) {
+    this.form = this.formBuilder.group({
+      addressLine1: [],
+      addressLine2: [],
+      city: [],
+      country: [],
+      postalCode: [],
+      stateProvince: [],
+    });
+  }
 
   public get addressLine1() {
     return this.form.get('addressLine1') || null;
