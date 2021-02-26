@@ -4,7 +4,7 @@
       <ng-select
         class="site-select"
         [ngClass]="{ 'ng-select-option-marked-white': isMouseOnSiteSelectorFooter === true }"
-        [items]="sites$ | async"
+        [items]="sortedSites$ | async"
         [searchFn]="searchSiteFn"
         [hideSelected]="true"
         placeholder="{{ t('typeToFilterOrEnter') }}"

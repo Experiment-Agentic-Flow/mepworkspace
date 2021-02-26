@@ -42,11 +42,11 @@ export class SiteSelectComponent implements OnInit {
   }
 
   compareSites(first: Site, second: Site) {
-    if (first.name < second.name) {
+    if (first.name.toLocaleLowerCase() < second.name.toLocaleLowerCase()) {
       return -1;
     }
 
-    if (first.name > second.name) {
+    if (first.name.toLocaleLowerCase() > second.name.toLocaleLowerCase()) {
       return 1;
     }
 

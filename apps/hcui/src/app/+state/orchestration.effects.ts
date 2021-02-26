@@ -54,6 +54,8 @@ import {
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
 import { CheckoutLicense, ClearCustomerState, ClearLicenseState, CustomerActionTypes, CustomerClaimAdded, CustomerFacade, CustomerSelected, FeatureFlagsByGroupSuccess, LicenseActionTypes, LicenseFacade, LoadFeatureFlagsByGroup, NewCustomerSelection, RequestInitialFeatureFlags, RequestTrial } from '@hcworkspace/hcui/mep-license/data-access';
+import { PurchaseOrdersActionTypes } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { loadSites } from '@hcworkspace/shared/sites/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -382,6 +384,13 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(SummaryActionTypes.LoadContacts),
       map(() => ContactsLoadContactsAction())
+    )
+  );
+  
+  loadSites$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(PurchaseOrdersActionTypes.LoadSites),
+      map(() => loadSites())
     )
   );
 

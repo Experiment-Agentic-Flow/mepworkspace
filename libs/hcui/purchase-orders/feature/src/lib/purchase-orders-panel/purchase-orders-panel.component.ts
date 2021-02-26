@@ -11,6 +11,7 @@ import { Observable, of } from 'rxjs';
 })
 export class PurchaseOrdersPanelComponent implements OnInit {
   @Input('isPanelOpen') public isPanelOpen = false;
+  @Input() sites$: Observable<Site[]>;
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
   @Output() public savePurchaseOrder = new EventEmitter<PurchaseOrder>();
 
@@ -18,7 +19,6 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   statuses: { type: string; name: any }[];
   currentStatus: { type: string; name: any };
 
-  sites$: Observable<Site[]>;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -70,11 +70,6 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       name: value,
     }));
     this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
-    this.sites$ = of([
-      {id: '1',name:'Site A',addressLine1:'addres 1a', addressLine2:'address 2a',city:'new york a',stateProvince:'state prov a',postalCode:'1239',country:'Angora'},
-      {id: '2',name:'Site B',addressLine1:'addres 1b', addressLine2:'address 2b',city:'new york b',stateProvince:'state prov b',postalCode:'213',country:'Texas'},
-      {id: '3',name:'Site C',addressLine1:'addres 1c', addressLine2:'address 2c',city:'new york c',stateProvince:'state prov c',postalCode:'12453239',country:'Malta'}
-    ])
   }
 
   onStatusChanged(event) {

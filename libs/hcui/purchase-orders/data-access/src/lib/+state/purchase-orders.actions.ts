@@ -9,6 +9,8 @@ export enum PurchaseOrdersActionTypes {
   SavePurchaseOrder = '[PurchaseOrders] Save PurchaseOrder',
   SavePurchaseOrderSuccess = '[PurchaseOrders] Save PurchaseOrder Success',
   SavePurchaseOrderFailure = '[PurchaseOrders] Save PurchaseOrder Failure',
+
+  LoadSites = '[PurchaseOrders] Load Sites'
 }
 
 export const loadPurchaseOrders = createAction(PurchaseOrdersActionTypes.LoadPurchaseOrders);
@@ -31,3 +33,5 @@ export const savePurchaseOrderSuccess = createAction(
 );
 
 export const savePurchaseOrderFailure = createAction(PurchaseOrdersActionTypes.SavePurchaseOrderFailure);
+
+export const loadSites = createAction(PurchaseOrdersActionTypes.LoadSites);

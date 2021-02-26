@@ -6,7 +6,7 @@ import { PurchaseOrdersState } from './purchase-orders.reducer';
 import { PurchaseOrder } from '../models/purchase-order';
 import { purchaseOrdersQuery } from './purchase-orders.selectors';
 import { EMPTY, of } from 'rxjs';
-import { loadPurchaseOrders, savePurchaseOrder } from './purchase-orders.actions';
+import { loadPurchaseOrders, loadSites, savePurchaseOrder } from './purchase-orders.actions';
 
 describe('PurchaseOrdersFacade', () => {
   const initialState: PurchaseOrdersState = {
@@ -128,5 +128,16 @@ describe('PurchaseOrdersFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(savePurchaseOrder({ payload: purchaseOrder }));
+  });
+
+  
+  it('loadSites() should dispatch a LoadSites action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new PurchaseOrdersFacade(store);
+
+    facade.loadSites();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(loadSites());
   });
 });
