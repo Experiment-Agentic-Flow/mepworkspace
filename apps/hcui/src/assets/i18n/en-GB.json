@@ -652,6 +652,9 @@
     "deleteItem": {
       "successDelete": "{{itemDescription}} successfully deleted from Audit Trail"
     },
+    "insertItem": {
+      "successInsert": "{{itemDescription}} successfully added from Audit Trail"
+    },
     "footer": {
       "nextSummary": "Next: Summary"
     }
