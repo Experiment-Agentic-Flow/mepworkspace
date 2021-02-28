@@ -21,6 +21,7 @@ export class ItemQuantityComponent implements OnInit {
   @Input() submitButtonText: string;
   @Input() cancelButtonText: string;
   @Input() forceReadonly = false;
+  @Input() measureTypeDisabled = false;
   @Input() showCancelButton = true;
   @Input() alwaysShowClearButton = false;
   @Input() measureType = null;
