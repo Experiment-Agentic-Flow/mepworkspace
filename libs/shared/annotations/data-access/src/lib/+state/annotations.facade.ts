@@ -34,4 +34,8 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.resetCurrentTakeoff());
   }
 
+  loadAnnotationsForDrawing(drawingId: string) {
+    this.store.dispatch(AnnotationActions.loadDrawingAnnotations(drawingId));
+  }
+
 }

@@ -66,6 +66,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   endNewRun = (autoRun: boolean, includes?: RunIncludes) => this.takeoffFacade.endNewRun(autoRun, includes);
   loadAll = (drawingId: string) => this.takeoffFacade.loadAll(drawingId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
+  loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
   resetSelectedEstimateLineItem = () => this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
   saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);

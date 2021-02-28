@@ -44,6 +44,7 @@ export abstract class StateService {
   abstract getDefaultUserSettings(userId: string);
   abstract loadAll(selectedDrawingId: any): any;
   abstract loadAllScales();
+  abstract loadAnnotationsForDrawing(drawingId: string);
   abstract resetCurrentTakeoff();
   abstract resetSelectedEstimateLineItem();
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
