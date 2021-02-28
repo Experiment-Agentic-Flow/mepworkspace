@@ -423,6 +423,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   onselectedDrawingChanged = (selectedDrawing) => {
     this.stateService.selectDrawing(selectedDrawing.id);
+    this.stateService.loadAnnotationsForDrawing(selectedDrawing.id);
   };
 
   setActiveCommand(command: CanvasCommand) {

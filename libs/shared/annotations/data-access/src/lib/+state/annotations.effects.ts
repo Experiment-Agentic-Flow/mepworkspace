@@ -94,4 +94,20 @@ export class AnnotationsEffects {
       )
     )
   ));
+
+  loadAnnotationsForDrawing$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.loadDrawingAnnotations),
+    concatMap(action => {
+      return this.annotationsService.loadAnnotationsForDrawing(action.payload).pipe(
+        map((annotations: AnnotationGroup[]) => {
+          return AnnotationActions.loadDrawingAnnotationsSuccess(annotations);
+        }),
+        catchError(_ => {
+          return of(
+            AnnotationActions.loadDrawingAnnotationsError()
+          );
+        })
+      )
+    })
+  ));
 }
