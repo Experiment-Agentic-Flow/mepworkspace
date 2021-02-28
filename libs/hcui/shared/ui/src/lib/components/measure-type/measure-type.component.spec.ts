@@ -40,4 +40,12 @@ describe('MeasureTypeComponent', () => {
 
     expect(component.selectedMeasureType).toBe('length');
   });
+
+  it('should emit measureTypeChanged when selectedMeasureType is set', () => {
+    const measureSpy = spyOn(component.measureTypeChanged, 'emit');
+
+    component.selectedMeasureType = 'test';
+
+    expect(measureSpy).toHaveBeenCalledWith('test');
+  });
 });
