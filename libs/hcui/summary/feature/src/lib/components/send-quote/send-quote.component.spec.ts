@@ -12,6 +12,7 @@ import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { MockDirective } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
+import { By } from '@angular/platform-browser';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -31,7 +32,7 @@ class UniqueQuoteNameValidatorStubDirective {
     control.value === 'NON-UNIQUE-SUBJECT' ? of({ uniqueName: true }) : of(null);
 }
 
-fdescribe('SendQuoteComponent', () => {
+describe('SendQuoteComponent', () => {
   let component: SendQuoteComponent;
   let fixture: ComponentFixture<SendQuoteComponent>;
 
@@ -65,7 +66,6 @@ fdescribe('SendQuoteComponent', () => {
     selectedCustomer$: of({}),
     isFeatureContacts$: of(false)
   };
-  const summaryLineItemService = {}
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -86,8 +86,7 @@ fdescribe('SendQuoteComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: EstimateLineItemSummaryService, useFactory: () => summaryLineItemService }
+        { provide: StateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();
   }));
@@ -141,6 +140,17 @@ fdescribe('SendQuoteComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should put the quote name into edit mode on load when no quote name has been provided', () => {
+    fixture = TestBed.createComponent(SendQuoteComponent);
+    component = fixture.componentInstance;
+    component.sendQuoteModel = <any>{};
+    spyOn(component, 'startEditSubject')
+
+    fixture.detectChanges();
+
+    expect(component.startEditSubject).toHaveBeenCalled();
   });
 
   it('cancelSendQuote should emit to close the send quote panel', () => {

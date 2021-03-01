@@ -6,7 +6,7 @@
     [sendQuoteButtonText]="'newSummary.sendQuote.sendForQuote' | transloco"
     [showSendQuoteButton]="selectedItemIds.length > 0 && !isQuotePanelVisible"
     [disableSendQuoteButton]="false"
-    (sendQuoteTriggered)="onSendQuote($event)"
+    (sendQuoteTriggered)="onHeaderSendQuoteClicked($event)"
   >
   </mep-summary-header>
 
@@ -30,8 +30,8 @@
     [showSendQuotePanel]="isQuotePanelVisible"
     [sendQuoteModel]="newQuoteModel"
     [numSelected]="selectedItemIds.length"
-    (closeSendQuotePanel)="closeSendQuotePanel()"
-    (sendQuotePanel)="onSendQuotePanel($event)"
+    (closeSendQuotePanel)="onQuotePanelCloseClicked()"
+    (sendQuotePanel)="onQuotePanelSendQuoteClicked($event)"
   >
   </mep-send-quote>
 </div>
