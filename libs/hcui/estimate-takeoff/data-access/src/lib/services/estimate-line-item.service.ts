@@ -3,13 +3,14 @@ import { Inject, Injectable } from '@angular/core';
 import { EstimateLineItem, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
-import DataSource from 'devextreme/data/data_source';
+import DataSource, { DataSourceOptions } from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FilterOptions } from '../models/filter-options';
 import { HttpClient } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
+import { RequestOptions } from '../models/request-options';
 
 @Injectable({
   providedIn: 'root',
@@ -40,7 +41,7 @@ export class EstimateLineItemService {
     return this.httpClient.post(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`, formData);
   }
 
-  loadItems(datasource: DataSource, accessToken: string, filterOptions: FilterOptions) {
+  loadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
@@ -51,6 +52,10 @@ export class EstimateLineItemService {
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
+    if (requestOptions.distinctBy) {
+      options.loadParams = { distinctBy: requestOptions.distinctBy };
+    }
+
     const store = AspNetData.createStore(options);
     const loadFunction = this.auditTrailLoadService.getLoadFunction();
 
@@ -58,9 +63,9 @@ export class EstimateLineItemService {
       store.load = loadFunction;
     }
 
-    datasource = new DataSource({
+    datasource = new DataSource(<DataSourceOptions>{
       store: store,
-      filter: this.buildFilter(filterOptions),
+      filter: this.buildFilter(requestOptions.filterOptions),
       reshapeOnPush: true,
       postProcess: (data) => this.mapWbsTags(data),
     });
@@ -137,14 +142,7 @@ export class EstimateLineItemService {
   private onBeforeSend(method: any, options: any, accessToken: string): any {
     options.headers = {
       Authorization: accessToken,
-    }
-    if(options.data){
-      if(options.data.filter){
-        if(options.data.filter.search('Custom') !== -1 ){
-          options.url = `${options.url}?showDistinct=true`;
-        }
-      }
-    }
+    };
 
     return options;
   }
