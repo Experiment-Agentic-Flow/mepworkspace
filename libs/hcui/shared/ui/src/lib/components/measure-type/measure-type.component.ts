@@ -7,10 +7,10 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./measure-type.component.scss']
 })
 export class MeasureTypeComponent implements OnInit {
-  
+
   _selectedMeasureType: string;
   @Input() set selectedMeasureType(value: string) {
-    if(!value) {
+    if (!value) {
       this._selectedMeasureType = 'count';
     }
     else {
@@ -18,9 +18,10 @@ export class MeasureTypeComponent implements OnInit {
     }
     this.onMeasureTypeChanged(this._selectedMeasureType);
   }
-  get selectedMeasureType(): string {    
+  get selectedMeasureType(): string {
     return this._selectedMeasureType;
   }
+
   @Input() title: string;
   @Input() isDisabled: boolean;
 
@@ -30,7 +31,7 @@ export class MeasureTypeComponent implements OnInit {
   lengthTranslation: string;
   types = [];
 
-  constructor(private translation: TranslocoService) {}
+  constructor(private translation: TranslocoService) { }
 
   onMeasureTypeChanged($event) {
     this.measureTypeChanged.emit(this.selectedMeasureType);
