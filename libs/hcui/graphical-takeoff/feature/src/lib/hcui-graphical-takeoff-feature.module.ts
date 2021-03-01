@@ -28,7 +28,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     component: GraphicalTakeoffComponent,
     canActivate: [FeatureFlagGuard],
     canActivateChild: [FeatureFlagGuard],
-    data: { featureFlagGuard: { name: 'TruEst_NewGraphicalTakeoff' }}
+    data: { featureFlagGuard: { name: 'TruEst_NewTakeoff' }}
   }
 ];
 
