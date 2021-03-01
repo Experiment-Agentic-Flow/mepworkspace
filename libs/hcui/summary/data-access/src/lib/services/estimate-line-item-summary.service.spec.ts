@@ -8,6 +8,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import CustomStore from 'devextreme/data/custom_store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { SummaryNotification } from '../models/summary-notification-model';
+import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 
 describe('Estimate Line Item Summary Service', () => {
   const getStore = (options: AspNetData.Options) => {
@@ -26,14 +27,14 @@ describe('Estimate Line Item Summary Service', () => {
 
   const options: AspNetData.Options = {
     key: 'id',
-    onBeforeSend: (method: any, options: any) => {},
+    onBeforeSend: (method: any, options: any) => { },
     loadUrl: `summaryURI`,
-    errorHandler: (error) => {},
+    errorHandler: (error) => { },
   };
 
   beforeEach(() => {
     const logsFacadeStub = <any>{
-      saveLog() {},
+      saveLog() { },
     };
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -64,11 +65,11 @@ describe('Estimate Line Item Summary Service', () => {
 
     it('should add estimate id filter in datasource for the estimate line item summary', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-  
+
       spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-  
+
       const result = estimateLineItemSummaryService.getDataSourceConfiguration('1', 'test');
-  
+
       expect(result).toBeDefined();
       expect(result.dataSource.filter()).toEqual([['estimateId', '=', '1']]);
     });
@@ -112,7 +113,7 @@ describe('Estimate Line Item Summary Service', () => {
   });
 
   describe('getNotifications', () => {
-    it('should succesfully retrieve notifications from the EstimateLineItem API.', () => {
+    it('should succesfully retrieve notifications from the EstimateLineItem API', () => {
       const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
       config.estimateLineItemURI = 'http://estimate-line-item/summary.service';
 
@@ -137,6 +138,72 @@ describe('Estimate Line Item Summary Service', () => {
 
       testRequest.flush(resultToReturn);
       expect(data).toEqual(resultToReturn);
+    });
+  });
+
+  describe('isQuoteNameUnique', () => {
+    it('should succesfully retrieve "quote is unique" response from the EstimateLineItem API', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.estimateLineItemURI = 'http://estimate-line-item/quote.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(EstimateLineItemSummaryService);
+      const estimateId = 'estimate-fakeid';
+      const quoteName = 'Quote name';
+
+      let data = null;
+      subject.isQuoteNameUnique(estimateId, quoteName).subscribe((notification) => (data = notification));
+
+      const expectedUrl = config.estimateLineItemURI + '/quote/records?estimateID=' + estimateId + '&quoteName=Quote%20name';
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+
+      testRequest.flush('x');
+      expect(data).toEqual(false);
+    });
+
+    it('should catch error response when "quote is unique" (i.e. does not already exist) from the EstimateLineItem API', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.estimateLineItemURI = 'http://estimate-line-item/quote.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(EstimateLineItemSummaryService);
+      const estimateId = 'estimate-fakeid';
+      const quoteName = 'Quote name';
+
+      let data = null;
+      subject.isQuoteNameUnique(estimateId, quoteName).subscribe((notification) => (data = notification));
+
+      const expectedUrl = config.estimateLineItemURI + '/quote/records?estimateID=' + estimateId + '&quoteName=Quote%20name';
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+
+      testRequest.flush('404 error', { status: 404, statusText: 'Not Found' });
+      expect(data).toEqual(true);
+    });
+  });
+
+  describe('createAndSendQuote', () => {
+    it('should call httpClient get with correct URL', () => {
+      const estimateLineItem: QuoteCreateRequestModel = <any>{};
+
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.estimateLineItemURI = 'http://estimate-line-item/quote.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+
+      subject.createAndSendQuote(estimateLineItem).subscribe();
+
+      const expectedUrl = config.estimateLineItemURI + '/quote/records';
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('POST');
     });
   });
 
@@ -207,6 +274,6 @@ describe('Estimate Line Item Summary Service', () => {
     estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
     createStoreSpy.calls.first().args[0].errorHandler(<any>{ message: 'error' });
 
-    expect(logsFacade.saveLog).toHaveBeenCalledWith('There was an issue with the request: error','error')
+    expect(logsFacade.saveLog).toHaveBeenCalledWith('There was an issue with the request: error', 'error')
   });
 });
