@@ -4,6 +4,7 @@ import { Contact } from '@hcworkspace/shared/contacts/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Customer } from '@hcworkspace/hcui/mep-license/data-access';
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 export abstract class StateService {
   abstract userId$: Observable<string>;
@@ -27,6 +28,7 @@ export abstract class StateService {
   abstract isFeatureNewSummary$: Observable<boolean>;
   abstract contacts$: Observable<Contact[]>;
   abstract contentViewType$: Observable<ContentViewType>;
+  abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedCustomer$: Observable<Customer>;
 

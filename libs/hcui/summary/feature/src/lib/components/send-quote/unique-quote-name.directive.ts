@@ -40,16 +40,16 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDest
     this.alreadyExists = null;
 
     if (this.estimate.version >= 2) {
-      // NEW way, using EstimateLineItem service
+      // NEW way, using EstimateLineItem API
       return this.lineItemSummaryService.isQuoteNameUnique(this.estimate.id, spySubject.value).pipe(
         debounceTime(500),
-        map(isNameUnique => isNameUnique ? null : { uniqueName: true })
+        map(isNameUnique => isNameUnique ? null : { nonUniqueName: true })
       )
     }
     else {
       // OLD way, using state
       this.pricedItems.forEach(y => {
-        if (y.vendorQuotes) { // Can be null, added this check to avoid breaking with null error
+        if (y.vendorQuotes) {
           y.vendorQuotes.forEach(z => {
             if (z) {
               if (spySubject && z.subject === spySubject.value) {
@@ -60,7 +60,7 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDest
         }
       });
 
-      return of(this.alreadyExists ? { uniqueName: true } : null);
+      return of(this.alreadyExists ? { nonUniqueName: true } : null);
     }
   }
 

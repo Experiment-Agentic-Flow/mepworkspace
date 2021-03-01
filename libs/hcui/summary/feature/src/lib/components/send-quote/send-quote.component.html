@@ -11,12 +11,12 @@
       <input id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title"
         [placeholder]="t('quoteName')"
         (focusin)="startEditSubject()" (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()"
-        type="text" #sendquotetitleedit="ngModel" [uniqueQuoteName]="sendquotetitleedit" />
-      <div class="t-input-error-message" *ngIf="(sendquotetitleedit.invalid)">
-        <div *ngIf="sendquotetitleedit.errors.required && !sendquotetitleedit.pristine">
+        type="text" #sendQuoteTitleEdit="ngModel" [uniqueQuoteName]="sendQuoteTitleEdit" />
+      <div class="t-input-error-message" *ngIf="(sendQuoteTitleEdit.invalid)">
+        <div *ngIf="sendQuoteTitleEdit.errors.required && (!sendQuoteTitleEdit.pristine || submitQuoteForm.submitted)">
           {{t('quoteNameRequired')}}
         </div>
-        <div *ngIf="!sendquotetitleedit.errors.required && sendquotetitleedit.errors.uniqueName">
+        <div *ngIf="!sendQuoteTitleEdit.errors.required && sendQuoteTitleEdit.errors.nonUniqueName">
           {{t('quoteNameExists')}}
         </div>
       </div>

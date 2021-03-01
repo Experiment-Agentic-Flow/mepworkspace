@@ -7,7 +7,7 @@ import { Directive, forwardRef, Input, ElementRef, Component, Inject } from '@an
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { StateService } from '../../application-services/state.service';
-import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { MockDirective } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -31,7 +31,7 @@ class UniqueQuoteNameValidatorStubDirective {
     control.value === 'NON-UNIQUE-SUBJECT' ? of({ uniqueName: true }) : of(null);
 }
 
-describe('SendQuoteComponent', () => {
+fdescribe('SendQuoteComponent', () => {
   let component: SendQuoteComponent;
   let fixture: ComponentFixture<SendQuoteComponent>;
 
@@ -61,8 +61,11 @@ describe('SendQuoteComponent', () => {
     get contacts$() {
       return of([]);
     },
+    selectedEstimate$: of({}),
+    selectedCustomer$: of({}),
     isFeatureContacts$: of(false)
   };
+  const summaryLineItemService = {}
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -83,7 +86,8 @@ describe('SendQuoteComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimateLineItemSummaryService, useFactory: () => summaryLineItemService }
       ]
     }).compileComponents();
   }));
@@ -91,17 +95,14 @@ describe('SendQuoteComponent', () => {
   beforeEach(() => {
     const sendQuoteModel = {
       subject: 'Vendor Quote',
-      //estimatorName: "",
       fromName: '',
       fromAddress: '',
-      //numItems: 69,
       vendors: [
         {
           vendorName: '',
           vendorEmail: ''
         }
       ],
-      //documentType: "excel",
       textContent: '',
       htmlContent: '',
       estimateName: '',
