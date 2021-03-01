@@ -4,6 +4,7 @@ interface Resource {
   DuplicateItemListError: string;
   DuplicateNameError: string;
   Folder: string;
+  FolderEdited: string;
   ItemList: string;
   ListLower: string;
   ModalLabel: string;

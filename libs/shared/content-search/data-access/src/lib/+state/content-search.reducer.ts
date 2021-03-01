@@ -5,7 +5,7 @@ import { ContentSearchProvider } from '../models/content-search-provider';
 export const CONTENTSEARCH_FEATURE_KEY = 'contentSearch';
 
 export interface ContentSearchState {
-  contentProviders: Pick<ContentSearchProvider, 'id' | 'name' | 'key'>[];
+  searchProviders: Pick<ContentSearchProvider, 'id' | 'name' | 'key'>[];
   selectedProviderId: string;
   isSearching: boolean;
   searchTerm: string;
@@ -24,7 +24,7 @@ export interface ContentSearchPartialState {
 }
 
 export const initialState: ContentSearchState = {
-  contentProviders: [],
+  searchProviders: [],
   selectedProviderId: '',
   isSearching: false,
   searchTerm: '',
@@ -43,15 +43,15 @@ export function contentSearchReducer(
   action: ContentSearchActions.ContentSearchActionsUnion
 ): ContentSearchState {
   switch (action.type) {
-    case ContentSearchActions.addContentProvider.type: {
-      const isExisting = state.contentProviders.find(x => x.name === action.payload.name);
+    case ContentSearchActions.addSearchProvider.type: {
+      const isExisting = state.searchProviders.find(x => x.name === action.payload.name);
       state = {
         ...state,
-        contentProviders: !isExisting ? [...state.contentProviders, action.payload] : [...state.contentProviders]
+        searchProviders: !isExisting ? [...state.searchProviders, action.payload] : [...state.searchProviders]
       };
       break;
     }
-    case ContentSearchActions.selectContentProvider.type: {
+    case ContentSearchActions.selectSearchProvider.type: {
       state = {
         ...state,
         filterCategories: [],
@@ -216,11 +216,11 @@ export function contentSearchReducer(
       break;
     }
 
-    case ContentSearchActions.removeContentProviders.type: {
+    case ContentSearchActions.removeSearchProviders.type: {
       state = {
         ...state,
         selectedProviderId: '',
-        contentProviders: [],
+        searchProviders: [],
       };
       break;
     }
