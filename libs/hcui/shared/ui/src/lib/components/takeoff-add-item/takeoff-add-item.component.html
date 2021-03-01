@@ -44,7 +44,7 @@
           [forceReadonly]="forceQuantityReadonly"
           [value]="estimateLineItem.quantity"
           [measureType]="estimateLineItem.measureType"
-          [measureTypeDisabled]="estimateLineItem.catalog === catalog.Assemblies"
+          [isMeasureTypeDisabled]="estimateLineItem.catalog === catalog.Assemblies"
           [submitButtonText]="t('commit')"
           [cancelButtonText]="t('cancel')"
           [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
