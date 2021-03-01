@@ -20,22 +20,25 @@ export class McaaEffects {
     this.actions$.pipe(
       ofType(McaaActions.authenticateMcaaTokenOnLogin),
       mergeMap(() => {
-          const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
+        const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
 
-          if (mcaaAuthDetailsAsCookieString) {
-            const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
+        if (mcaaAuthDetailsAsCookieString) {
+          const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
 
-            if (mcaaAuthDetails && this.isCookieMcaaAuthCookie(mcaaAuthDetails)) {
-              //Existing Auth details will be undefined otherwise would be passing the same value twice
-              return [McaaActions.authenticateMcaaToken({
+          if (mcaaAuthDetails && this.isCookieMcaaAuthCookie(mcaaAuthDetails)) {
+            //Existing Auth details will be undefined otherwise would be passing the same value twice
+            return [
+              McaaActions.authenticateMcaaToken({
                 mcaaAuthDetails: mcaaAuthDetails,
                 isAtLogonCheck: true,
                 existingMcaaAuthDetails: undefined,
-              }), McaaActions.authenticateMcaaTokenOnLoginCalled()];
-            }
+              }),
+              McaaActions.authenticateMcaaTokenOnLoginCalled(),
+            ];
           }
+        }
 
-          return [McaaActions.mcaaAuthenticationTokenNotFound()];
+        return [McaaActions.mcaaAuthenticationTokenNotFound()];
       })
     )
   );

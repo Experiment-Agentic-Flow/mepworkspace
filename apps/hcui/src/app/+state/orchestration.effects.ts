@@ -96,7 +96,6 @@ export class OrchestrationEffects {
     private closeoutService: CloseoutService,
     private estimatesFacade: EstimatesFacade,
     private mcaaFacade: McaaFacade,
-    private cookieService: CookieService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private drawingFacade: DrawingsFacade,
     private aptrinsicService: AptrinsicService,
@@ -329,7 +328,7 @@ export class OrchestrationEffects {
   @Effect()
   featureFlagsByGroupSuccess$ = this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
-    map((action: FeatureFlagsByGroupSuccess) => {
+    map(() => {
       return OrchestrationActions.doWorkBehindFeatureFlag();
     })
   );
@@ -559,10 +558,5 @@ export class OrchestrationEffects {
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
-  }
-
-  private isCookieMcaaAuthCookie(cookie): cookie is McaaAuthDetails {
-    const mcaa = cookie as McaaAuthDetails;
-    return mcaa.mcaaTokenExpired != null && mcaa.mcaaLinkDate != null && mcaa.mcaaToken != null;
   }
 }
