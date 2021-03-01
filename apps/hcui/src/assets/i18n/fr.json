@@ -587,6 +587,10 @@
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie"
     },
+    "contextMenu": {
+      "commit": "Valider",
+      "cancel": "Annuler"
+    },
     "upload": "Télécharger",
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
   },
