@@ -79,6 +79,11 @@ export class LuckinsContentProvider implements ContentProvider {
         caption: this.translocoService.translate(`${scopeName}.luckins.material`)
       },
       {
+        dataField: 'manufacturer',
+        caption:this.translocoService.translate(`${scopeName}.luckins.manufacturer`),
+        cellTextAlign: 'left'
+      },
+      {
         dataField: 'price',
         caption: this.translocoService.translate(`${scopeName}.luckins.price`),
         cellTextAlign: 'right'
@@ -86,7 +91,7 @@ export class LuckinsContentProvider implements ContentProvider {
       {
         dataField: 'per',
         caption: this.translocoService.translate(`${scopeName}.luckins.pricePer`)
-      }
+      }     
     ];
   }
 }
