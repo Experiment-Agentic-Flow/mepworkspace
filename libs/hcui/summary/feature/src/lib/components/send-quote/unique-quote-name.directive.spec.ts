@@ -1,144 +1,196 @@
+import { of, BehaviorSubject } from 'rxjs';
+import { UniqueQuoteNameValidatorDirective } from './unique-quote-name.directive';
+import {
+  TakeoffSummaryModel,
+  PricedItem,
+  VendorQuote,
+  EstimateLineItemSummaryService,
+} from '@hcworkspace/hcui/summary/data-access';
+import { StateService } from '../../application-services/state.service';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 
-// import { of, BehaviorSubject } from 'rxjs';
-// import { UniqueQuoteNameValidatorDirective } from './unique-quote-name.directive';
-// import { TakeoffSummaryModel, PricedItem, VendorQuote } from '@hcworkspace/hcui/summary/data-access';
+describe('UniqueQuoteNameValidatorDirective', () => {
+  it('should create an instance', () => {
+    const summaryFacade = {
+      summary$: of({
+        pricedItems: [],
+      }),
+    };
+    const stateServiceStub = <any>{
+      selectedEstimate$: of({}),
+    };
+    const summaryLineItemService = <any>{
+      createAndSendQuote: () => of(),
+    };
+    const subject = new UniqueQuoteNameValidatorDirective(<any>summaryFacade, stateServiceStub, summaryLineItemService);
+    expect(subject).toBeTruthy();
+  });
 
-// describe('UniqueQuoteNameValidatorDirective', () => {
-//   it('should create an instance', () => {
-//     const mockStateService = {
-//       summary$: of({
-//         pricedItems: []
-//       })
-//     };
-//     const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
-//     expect(subject).toBeTruthy();
-//   });
+  describe('validate', () => {
+    describe('Estimate V1', () => {
+      it('should pass validation if the current quote name does not already exist', () => {
+        const stateService = <any>{
+          selectedEstimate$: of(<any>{ version: 1 }),
+        };
+        const summaryFacade = <any>{};
 
-//   describe('validate', () => {
-//     // it('should pass validation if the current drawing name is the same as the original drawing name', () => {
-//     //   const mockDrawingFacade = {};
-//     //   const subject = new UniqueDrawingNameValidatorDirective(<any>mockDrawingFacade);
-//     //   subject.originalName = 'drawing-name';
+        const takeoffSummaryView = new TakeoffSummaryModel();
+        takeoffSummaryView.id = '123';
 
-//     //   const emits = [];
-//     //   subject.validate(<any>{ value: 'drawing-name'}).subscribe(x => emits.push(x));
+        const piArray = new Array<PricedItem>();
+        const piSingle = new PricedItem();
+        piSingle.vendorQuotes = new Array<VendorQuote>();
+        const vqSingle = { subject: 'test' };
+        piSingle.vendorQuotes.push(vqSingle);
+        piArray.push(piSingle);
+        takeoffSummaryView.pricedItems = piArray;
+        summaryFacade.summary$ = of(takeoffSummaryView);
 
-//     //   expect(emits[0]).toBeNull();
-//     // });
+        const subject = new UniqueQuoteNameValidatorDirective(<any>summaryFacade, stateService, <any>{});
 
-//     it('should pass validation if the current quote name does not already exist', () => {
-//     const mockStateService = <any>{ };
+        const emits = [];
+        subject.validate(<any>{ subject: 'Vendor Quote' }).subscribe((x) => emits.push(x));
 
-//     const takeoffSummaryView = new TakeoffSummaryModel();
-//     takeoffSummaryView.id = '123';
+        expect(emits[0]).toBeNull();
+      });
 
-//      const piArray = new Array<PricedItem>();
-//      const piSingle = new PricedItem();
-//      piSingle.vendorQuotes = new Array<VendorQuote>();
-//      const vqSingle = { subject: "test" };
-//      piSingle.vendorQuotes.push(vqSingle);
-//      piArray.push(piSingle);
-//      takeoffSummaryView.pricedItems = piArray;
-//      mockStateService.summary$ = of(takeoffSummaryView);
+      it('should fail validation if the current quote name already exists', () => {
+        const summaryFacade = <any>{};
+        const stateService = <any>{
+          selectedEstimate$: of(<any>{ version: 1 }),
+        };
 
-//       const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
+        const takeoffSummaryView = new TakeoffSummaryModel();
+        takeoffSummaryView.id = '123';
+        const piArray = new Array<PricedItem>();
+        const piSingle = new PricedItem();
+        piSingle.vendorQuotes = new Array<VendorQuote>();
+        const vqSingle = { subject: 'test' };
+        piSingle.vendorQuotes.push(vqSingle);
+        piArray.push(piSingle);
+        takeoffSummaryView.pricedItems = piArray;
+        summaryFacade.summary$ = of(takeoffSummaryView);
 
-//       const emits = [];
-//       subject.validate(<any>{subject: 'Vendor Quote'}).subscribe(x => emits.push(x));
+        const subject = new UniqueQuoteNameValidatorDirective(<any>summaryFacade, stateService, <any>{});
 
-//       expect(emits[0]).toBeNull();
-//     });
+        const emits = [];
+        subject.validate(<any>{ subject: 'test' }).subscribe((x) => emits.push(x));
 
-//     it('should fail validation if the current quote name already exists', () => {
-//       const mockStateService = <any>{ };
+        expect(emits[0]).toBeNull();
+      });
 
-//       const takeoffSummaryView = new TakeoffSummaryModel();
-//       takeoffSummaryView.id = '123';
-//       const piArray = new Array<PricedItem>();
-//       const piSingle = new PricedItem();
-//       piSingle.vendorQuotes = new Array<VendorQuote>();
-//       const vqSingle = { subject: "test" };
-//       piSingle.vendorQuotes.push(vqSingle);
-//       piArray.push(piSingle);
-//       takeoffSummaryView.pricedItems = piArray;
-//       mockStateService.summary$ = of(takeoffSummaryView);
+      it('should complete the stream', () => {
+        const stateService = <any>{
+          selectedEstimate$: of(<any>{ version: 1 }),
+        };
+        const takeoffSummaryView = new TakeoffSummaryModel();
+        takeoffSummaryView.id = '123';
+        const piArray = new Array<PricedItem>();
+        const piSingle = new PricedItem();
+        piSingle.vendorQuotes = new Array<VendorQuote>();
+        const vqSingle = { subject: 'test' };
+        piSingle.vendorQuotes.push(vqSingle);
+        piArray.push(piSingle);
+        takeoffSummaryView.pricedItems = piArray;
+        const source = new BehaviorSubject(takeoffSummaryView);
+        const summaryFacade = <any>{};
+        summaryFacade.summary$ = source.asObservable();
 
-//       const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
+        const subject = new UniqueQuoteNameValidatorDirective(<any>summaryFacade, stateService, <any>{});
+        expect(subject.validate(<any>{ value: 'test' }).subscribe().closed).toBeTruthy();
+      });
 
-//       const emits = [];
-//       subject.validate(<any>{subject: 'test'}).subscribe(x => emits.push(x));
+      it('should pass through success if there is a null vendorQuotes array as this can happen from the service', () => {
+        const stateService = <any>{
+          selectedEstimate$: of(<any>{ version: 1 }),
+        };
+        const takeoffSummaryView = new TakeoffSummaryModel();
+        takeoffSummaryView.id = '123';
+        const piArray = new Array<PricedItem>();
+        const piSingle = new PricedItem();
+        piSingle.vendorQuotes = null;
 
-//       expect(emits[0]).toBeNull();
-//     });
+        piArray.push(piSingle);
+        takeoffSummaryView.pricedItems = piArray;
+        const source = new BehaviorSubject(takeoffSummaryView);
+        const summaryFacade = <any>{};
+        summaryFacade.summary$ = source.asObservable();
 
-//     it('should complete the stream', () => {
+        const subject = new UniqueQuoteNameValidatorDirective(<any>summaryFacade, stateService, <any>{});
+        expect(subject.validate(<any>{ value: 'test' }).subscribe().closed).toBeTruthy();
+      });
 
-//       const takeoffSummaryView = new TakeoffSummaryModel();
-//       takeoffSummaryView.id = '123';
-//       const piArray = new Array<PricedItem>();
-//       const piSingle = new PricedItem();
-//       piSingle.vendorQuotes = new Array<VendorQuote>();
-//       const vqSingle = { subject: "test" };
-//       piSingle.vendorQuotes.push(vqSingle);
-//       piArray.push(piSingle);
-//       takeoffSummaryView.pricedItems = piArray;
-//       const source = new BehaviorSubject(takeoffSummaryView);
-//       const mockStateService = <any>{ };
-//       mockStateService.summary$ = source.asObservable();
+      it('should pass through success if there is an empty vendorQuotes array', () => {
+        const stateService = <any>{
+          selectedEstimate$: of(<any>{ version: 1 }),
+        };
+        const takeoffSummaryView = new TakeoffSummaryModel();
+        takeoffSummaryView.id = '123';
+        const piArray = new Array<PricedItem>();
+        const piSingle = new PricedItem();
+        piSingle.vendorQuotes = new Array<VendorQuote>();
 
-//       const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
-//       expect(subject.validate(<any>{ value: 'test'}).subscribe().closed).toBeTruthy()
-//     });
+        piSingle.vendorQuotes.push(undefined);
+        piArray.push(piSingle);
+        takeoffSummaryView.pricedItems = piArray;
+        const source = new BehaviorSubject(takeoffSummaryView);
+        const summaryFacade = <any>{};
+        summaryFacade.summary$ = source.asObservable();
 
-//     it('should pass through success if there is a null vendorQuotes array as this can happen from the service', () => {
+        const subject = new UniqueQuoteNameValidatorDirective(<any>summaryFacade, stateService, <any>{});
+        expect(subject.validate(<any>{ value: 'test' }).subscribe().closed).toBeTruthy();
+      });
+    });
 
-//       const takeoffSummaryView = new TakeoffSummaryModel();
-//       takeoffSummaryView.id = '123';
-//       const piArray = new Array<PricedItem>();
-//       const piSingle = new PricedItem();
-//       piSingle.vendorQuotes = null;
+    describe('Estimate V2', () => {
+      it('should pass validation if the current quote name does not already exist', () => {});
 
-//       piArray.push(piSingle);
-//       takeoffSummaryView.pricedItems = piArray;
-//       const source = new BehaviorSubject(takeoffSummaryView);
-//       const mockStateService = <any>{ };
-//       mockStateService.summary$ = source.asObservable();
+      it('should fail validation if the current quote name already exist', () => {});
 
-//       const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
-//       expect(subject.validate(<any>{ value: 'test'}).subscribe().closed).toBeTruthy()
-//     });
+      it('should delay validation until the user has finished typing for at least 0.5 seconds', fakeAsync(() => {
+        const summaryFacade = <any>{
+          summary$: of({}),
+        };
+        const stateService = <any>{
+          selectedEstimate$: of(<any>{ version: 2 }),
+        };
+        const lineItemService = <any>{
+          isQuoteNameUnique() { return of(true) },
+        };
 
-//     it('should pass through success if there is an empty vendorQuotes array', () => {
+        const subject = new UniqueQuoteNameValidatorDirective(summaryFacade, stateService, lineItemService);
+        subject.subjectParam = {};
+        const emits = [];
+        
+        // Act
+        subject
+        .validate(<any>{ subject: 'Vendor Quote' })
+        .subscribe((value) => emits.push(value));
+        tick(100);
 
-//       const takeoffSummaryView = new TakeoffSummaryModel();
-//       takeoffSummaryView.id = '123';
-//       const piArray = new Array<PricedItem>();
-//       const piSingle = new PricedItem();
-//       piSingle.vendorQuotes = new Array<VendorQuote>();
+        // Assert
+        expect(emits.length).toEqual(0);
+        tick(100);
+        expect(emits.length).toEqual(1);
+      }));
+    });
+  });
 
-//       piSingle.vendorQuotes.push(undefined);
-//       piArray.push(piSingle);
-//       takeoffSummaryView.pricedItems = piArray;
-//       const source = new BehaviorSubject(takeoffSummaryView);
-//       const mockStateService = <any>{ };
-//       mockStateService.summary$ = source.asObservable();
+  it('should set alive to false on ngOnDestroy', () => {
+    const stateService = <any>{
+      selectedEstimate$: of(<any>{ version: 1 }),
+    };
 
-//       const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
-//       expect(subject.validate(<any>{ value: 'test'}).subscribe().closed).toBeTruthy()
-//     });
-//   });
+    const summaryFacade = <any>{
+      summary$: of({
+        pricedItems: [],
+      }),
+    };
+    const subject = new UniqueQuoteNameValidatorDirective(<any>summaryFacade, stateService, <any>{});
 
-//   it('should set alive to false on ngOnDestroy', () => {
-//     const mockStateService = <any>{
-//       summary$: of({
-//         pricedItems: []
-//       })
-//     };
-//     const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
+    subject.alive = true;
+    subject.ngOnDestroy();
 
-//     subject.alive = true;
-//     subject.ngOnDestroy();
-
-//     expect(subject.alive).toEqual(false);
-//   });
-// });
+    expect(subject.alive).toEqual(false);
+  });
+});

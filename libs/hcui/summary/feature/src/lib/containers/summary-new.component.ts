@@ -6,7 +6,7 @@ import {
   QuoteCreateRequestModel,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
-import { map, switchMap, take } from 'rxjs/operators';
+import { concatMap, map, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryHeaderComponent } from '../components/summary-header/summary-header.component';
@@ -52,28 +52,23 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
     this.header.disableDownloadBomButton = e === null || e === 0;
   }
 
-  onSendQuote(e) {
-    this.showSendGroupPanel();
-  }
-
-  onSelectionChanges(selectedRows: any) {
-    this.selectedItemIds = selectedRows.map((row) => row.id);
-  }
-
-  showSendGroupPanel() {
+  onHeaderSendQuoteClicked = (e) => {
     if (!this.isQuotePanelVisible) {
       this.initializeNewQuoteModel();
       this.isQuotePanelVisible = true;
     }
   }
 
-  closeSendQuotePanel() {
-    this.isQuotePanelVisible = false;
+  onSelectionChanges(selectedRows: any) {
+    this.selectedItemIds = selectedRows.map((row) => row.id);
   }
 
-  onSendQuotePanel(sendQuoteModel: MantaEmailRequestModel) {
+  onQuotePanelSendQuoteClicked(sendQuoteModel) {
     this.createAndSendQuoteRequest(sendQuoteModel);
-    this.closeSendQuotePanel();
+  }
+
+  onQuotePanelCloseClicked() {
+    this.isQuotePanelVisible = false;
   }
 
   private createAndSendQuoteRequest(sendQuoteModel) {
@@ -101,9 +96,11 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
           };
           return createQuoteModel;
         }),
-        switchMap((quoteCreateRequest) => this.lineItemSummaryService.createAndSendQuote(quoteCreateRequest))
+        concatMap((quoteCreateRequest) => this.lineItemSummaryService.createAndSendQuote(quoteCreateRequest))
       )
       .subscribe();
+
+      this.isQuotePanelVisible = false;
   }
 
   private initializeNewQuoteModel() {
@@ -116,7 +113,6 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
             fromName: user.name,
             fromAddress: user.email,
             vendors: [{ vendorName: '', vendorEmail: '' }],
-            textContent: null,
             htmlContent: null,
             attachments: [],
           };
