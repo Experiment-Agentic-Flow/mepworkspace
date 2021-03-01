@@ -37,4 +37,8 @@ export class ContactsComponent implements OnInit {
   closeContactsPanel() {
     this.isContactsPanelOpen = false;
   }
+
+  onSaveContact(contact:Contact){
+    this.contactsFacade.saveContact(contact);
+  }
 }

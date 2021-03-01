@@ -14,7 +14,11 @@
       {{t('sidePanelButton')}}
     </button>
     <div>
-      <mep-contacts-panel [isPanelOpen]="isContactsPanelOpen" (closeContactsPanel)="closeContactsPanel()">
+      <mep-contacts-panel
+      [isPanelOpen]="isContactsPanelOpen"
+      (closeContactsPanel)="closeContactsPanel()"
+      (saveContact)="onSaveContact($event)"
+      >
       </mep-contacts-panel>
     </div>
   </div>
