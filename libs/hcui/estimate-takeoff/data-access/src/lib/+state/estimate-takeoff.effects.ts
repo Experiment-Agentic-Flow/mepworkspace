@@ -33,6 +33,7 @@ export class EstimateTakeoffEffects {
           }),
           catchError(async (error) => {
             this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'), null,20000);
             return EstimateTakeoffActions.estimateTakeoffError();
           })
         )

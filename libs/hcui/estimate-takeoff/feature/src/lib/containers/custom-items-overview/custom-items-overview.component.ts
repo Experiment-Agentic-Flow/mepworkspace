@@ -104,7 +104,9 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         this.estimateItemService.updateCustomItemSpinnerSource(false);
         const itemDescription = result.itemDescription;
         this.toastService.success(this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription }));
-
+      }
+      else{
+        this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
       }
     });
   }
