@@ -72,6 +72,7 @@ export class SummaryFeatureStateService extends StateService {
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.isFeatureNewSummary$ = licenseFacade.featureNewSummary$;
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
+    this.selectedEstimate$ = estimatesFacade.selectedEstimate$;
 
     this.luckinsDatePriceUpdateAvailable$ = luckinsFacade.datePriceUpdateAvailable$;
     this.isLuckinsPriceUpdateAvailable$ = luckinsFacade.isPriceUpdatesAvailable$;
