@@ -587,6 +587,10 @@
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt"
     },
+    "contextMenu": {
+      "commit": "Verpflichten",
+      "cancel": "Abbrechen"
+    },
     "upload": "Hochladen",
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
   },

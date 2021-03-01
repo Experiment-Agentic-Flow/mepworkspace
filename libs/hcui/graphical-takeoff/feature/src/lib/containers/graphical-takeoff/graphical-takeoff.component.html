@@ -115,6 +115,7 @@
 
   <!-- Canvas -->
   <mep-canvas
+    id="canvas"
     [activeDrawing]="activeDrawing$ | async"
     [appSettings]="appSettings"
     [isListExpanded]="false"
@@ -126,12 +127,20 @@
   >
   </mep-canvas>
 
-  <!-- For reference, these are the inputs to canvas currently unused from old takeoff:
-  [canvasCommand]="activeCommand" [runValid]="runValid$ | async" [userSettings]="activeUserSettings" [appSettings]="appSettings"
-  [activeAnnotations]="activeAnnotations"  [rotationChange]="currentRotation"
-  (dataChangedEvent)="onDataChanged($event)" (inputRequiredEvent)="onInputRequired($event)"
-  (notificationEvent)="onNotifyUser($event)" [tempAnnotations]="(allTakeoffs$ | async)"
-  [isListExpanded]="collapseVisible" -->
+  <dx-context-menu 
+    [elementAttr]="{ id: 'context-menu' }"    
+    [dataSource]="takeoffCanvasContextMenuCommands" 
+    [width]="128" 
+    target="#canvas" 
+    (onItemClick)="onItemClick($event)"
+    (onShowing)="onShowing($event)">
+    <div *dxTemplate="let e of 'item'">
+      <div class="menu-item">
+        <span id="{{e.id}}">{{e.text}}</span>                   
+      </div>
+    </div>
+  </dx-context-menu>
+
 </div>
 <div id="takeoff-toolbar" [class.disabled]="!isScaleSet">
   <mep-takeoff-toolbar
