@@ -35,6 +35,7 @@ export abstract class StateService {
   abstract clearCanvasCommand(id: string);
   abstract clearSession();
   abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
+  abstract commitTakeoff(): Observable<any>;
   abstract createAnnotationGroup(payload: any);
   abstract createEstimateLineItem(itemId: string, estimateId: string, contentProvider: ContentProvider);
   abstract deleteDrawing(drawingId: string);
