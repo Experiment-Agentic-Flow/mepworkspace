@@ -30,7 +30,7 @@ export class NavigationService {
     const drawingsLink$ = combineLatest([menuText$, this.estimateFacade.selectedEstimate$, this.licenseFacade.featureScheduleItems$]).pipe(
       map(([menuText, estimate, featureScheduleItems]) => {
         const entry = [];
-        if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0 && !featureScheduleItems && estimate.version !==2) {
+        if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0 && !featureScheduleItems) {
           entry.push({ text: menuText.drawings, link: '/drawings', dataTest: 'drawings-link' });
         }
         return entry;

@@ -26,6 +26,7 @@ export abstract class StateService {
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedEstimateLineItem$:  Observable<EstimateLineItem>;// = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
+  abstract selectedAssemblyItems$:  Observable<EstimateLineItem[]>;
   abstract userId$: Observable<string>;
 
   abstract addCanvasCommand(command: CanvasCommand);
