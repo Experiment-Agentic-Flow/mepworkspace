@@ -1,8 +1,8 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { WbsReferenceData } from './../models/wbsReferenceData';
-import { wbsFeatureKey, WbsState } from './wbs.reducer';
+import { WBS_FEATURE_KEY, WbsState } from './wbs.reducer';
 
-const getWbsState = createFeatureSelector<WbsState>(wbsFeatureKey);
+const getWbsState = createFeatureSelector<WbsState>(WBS_FEATURE_KEY);
 const getAllWbsReferenceData = createSelector(getWbsState, (state) => state.wbsReferenceDataList);
 
 const getWbsByRegionIndustryName = createSelector(

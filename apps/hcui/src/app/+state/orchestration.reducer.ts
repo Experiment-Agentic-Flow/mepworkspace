@@ -1,9 +1,13 @@
 import { Action, createReducer, on } from '@ngrx/store';
-
 import * as annotationsActions from '@hcworkspace/shared/annotations/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as MccaActions from '@hcworkspace/hcui/mcaa/data-access';
 import * as OrchestrationAction from './orchestration.actions';
+
+// OrchestrationState is used to manage actions which have to be dispatched based on a feature flag in the login+customer selection process
+// Each action with feature flag is described by the flag name, a typed action that represents the action dispatched in case a flag is true and a flag that indicates if the action was executed (initially set to false)
+// When an action with feature flag is handled (with executeActionWithFeatureFlag action), the state will be updated by changing the isExecuted property to true for the executed action
+// The boolean value of a flag is checked in effects, so all the actions that use a feature flag in the login+customer selection process must be set in the initialState->actionsWithFeatureFlag array
 
 export interface ActionWithFeatureFlag {
   flag: string;
@@ -11,14 +15,14 @@ export interface ActionWithFeatureFlag {
   isExecuted: boolean;
 }
 
-export const orchestrationFeatureKey = 'orchestration';
+export const ORCHESTRATION_FEATURE_KEY = 'orchestration';
 
 export interface OrchestrationState {
   actionsWithFeatureFlag: ActionWithFeatureFlag[];
 }
 
 export interface OrchestrationPartialState {
-  readonly [orchestrationFeatureKey]: OrchestrationState;
+  readonly [ORCHESTRATION_FEATURE_KEY]: OrchestrationState;
 }
 
 export const initialState: OrchestrationState = {

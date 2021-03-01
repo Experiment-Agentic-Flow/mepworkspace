@@ -147,6 +147,7 @@ import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/da
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -247,7 +248,7 @@ import { OrchestrationFacade } from './+state/orchestration.facade';
         strictActionSerializability: false
       }
     }),
-    EffectsModule.forRoot([OrchestrationEffects]),
+    EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects]),
     GainsightModule.forRoot(gainsightConfig),
     HcuiMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
@@ -277,7 +278,7 @@ import { OrchestrationFacade } from './+state/orchestration.facade';
     HcuiContractsDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
-    StoreModule.forFeature(fromOrchestration.orchestrationFeatureKey, fromOrchestration.reducer)
+    StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer)
   ],
   bootstrap: [AppComponent]
 })

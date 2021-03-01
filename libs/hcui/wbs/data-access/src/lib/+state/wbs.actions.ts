@@ -5,7 +5,7 @@ import { WbsNode } from '../models/wbs-node';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
 
 export const checkForCustomerWbsForest = createAction(
-  '[Wbs] Check for Customer Wbs Forest',
+  '[Wbs] Check For Customer Wbs Forest',
   props<{ referenceTreeIdList: string[] }>()
 );
 
