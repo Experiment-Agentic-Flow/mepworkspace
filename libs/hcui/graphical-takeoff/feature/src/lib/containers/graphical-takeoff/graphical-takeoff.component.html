@@ -151,7 +151,7 @@
 </hcworkspace-graphical-panel-bottom>
 
 <mep-takeoff-add-item
-  [forceQuantityReadonly]="!!activeRun"
+  [forceQuantityReadonly]="estimateLineItem?.quantity > 0 || false"
   [estimateLineItem]="estimateLineItem"
   [assemblyItems]="assemblyItems$ | async"
   [viewType]="viewType$ | async"
@@ -163,4 +163,5 @@
   [panelHeight]="'calc(100% - 98px)'"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
+  (estimateLineItemSubmitted)="onCommit()"
 ></mep-takeoff-add-item>

@@ -43,6 +43,7 @@ describe('GraphicalTakeoffComponent', () => {
     @Input() uploadHeaders: any;
     @Input() uploadUrl: any;
     @Input() drawingsAndConversions: [];
+    @Input() isDisabled;
     @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
     @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   }
@@ -67,7 +68,7 @@ describe('GraphicalTakeoffComponent', () => {
     @Input() currencySymbol: string;
     @Input() isSliderOpened: boolean;
     @Input() alwaysShowClearButtonOnQuantity: boolean;
-
+    @Input() assemblyItems;
     @Input('panelHeight') public panelHeight: string = null;
     @Input('panelTopPosition') public panelTopPosition: string = null;
 
@@ -233,6 +234,7 @@ describe('GraphicalTakeoffComponent', () => {
         activeCommand$: of(),
         runValid$: of(),
         saveTakeoff(takeoffModel: TakeoffViewModel, counts: any){},
+        commitTakeoff() { return of()},
         clearCanvasCommand(id: string) {},
         updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){},
         updateNewRunQuantity(quantity: number, isUkLicense: boolean){},
@@ -1451,6 +1453,32 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(createItemSpy).toHaveBeenCalledWith('1', 'estimate-1', contentProviders[0]);
     });
+
+    it('should close the slider and open the bottom panel on commit takeoff', fakeAsync(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const stateService: StateService = TestBed.inject(StateService);
+
+      spyOn(stateService, 'resetSelectedEstimateLineItem');
+      spyOn(stateService, 'cancelCurrentTakeoff');
+      spyOn(stateService, 'toggleAddTakeoffItemSlider');
+      spyOn(stateService, 'commitTakeoff').and.returnValue(of({ }));
+
+      component.onCommit();
+
+      fixture.detectChanges();
+
+      flush();
+
+      expect(stateService.resetSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
+
+      expect(component.formCancelled).toBe(true);
+      expect(component.isBottomPanelOpen).toBe(true)
+    }))
   });
 
   it('assemblyItems$ should get populated with selectedAssemblyItems$ from StateService ', () => {

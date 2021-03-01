@@ -61,11 +61,12 @@ export class GraphicalTakeoffComponent implements OnInit {
   drawingToDelete = null;
   drawings$: Observable<any>;
   drawingsAndConversions$: Observable<any>;
-  drawingSearchText:  BehaviorSubject<string> = new BehaviorSubject("");
+  drawingSearchText: BehaviorSubject<string> = new BehaviorSubject("");
   drawingSearchText$ = this.drawingSearchText.asObservable();
   editActiveScale = false;
   estimateLineItem: EstimateLineItem;
   formCancelled = false;
+  formSubmitted = false;
   isBottomPanelOpen = false;
   isCalibrateCanvasClicked = false;
   isCalibratePaneVisible = false;
@@ -234,6 +235,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.estimateLineItem = selectedItem;
         this.stateService.toggleAddTakeoffItemSlider(true);
         this.formCancelled = false;
+        this.formSubmitted = false;
         this.closeActiveBottomPanel();
         //Dispatch an action to create a new Annotation object
         this.stateService.createAnnotationGroup({
@@ -242,11 +244,11 @@ export class GraphicalTakeoffComponent implements OnInit {
           measureType: selectedItem.measureType,
           estimateLineItemId: selectedItem.id
         });
-        }
-      });
+      }
+    });
 
     this.currentLineItemQuantity$.pipe(takeWhile(() => this.alive)).subscribe(quantity => {
-      if (this.estimateLineItem){
+      if (this.estimateLineItem) {
         this.estimateLineItem.quantity = quantity <= 0 ? undefined : quantity;
       }
     });
@@ -280,16 +282,12 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.clearActiveCommand(this.activeCommandId);
         }
         break;
-      case CANVAS_CALLBACK.cancelRunCallBack:
-        this.activeRun = null;
-        break;
       case CANVAS_CALLBACK.endRunCallBack:
         this.activeRun = null;
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
           this.activeRun = event.data.currentRun;
-          const count = this.countRun(event.data.currentRun);
           const rawShapes = this.extractRawShape(this.activeRun);
           //Dispatch an action to update the current 'Annotation' object
           this.stateService.updateCurrentAnnotationGroup(rawShapes)
@@ -612,17 +610,34 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.drawingSearchText.next(searchText);
   }
 
-  public handleEstimateLineItemQuantityCleared(){
-    this.stateService.resetCurrentTakeoff();
-    if (!this.formCancelled) {
-     setTimeout(() => {
-       this.stateService.createAnnotationGroup({
-         drawingId: this.activeDrawing.id,
-         estimateId: this.selectedEstimateId,
-         measureType: this.estimateLineItem.measureType,
-         estimateLineItemId: this.estimateLineItem.id
-       });
-     });
+  public handleEstimateLineItemQuantityCleared() {
+    if (!this.formSubmitted) {
+      this.stateService.resetCurrentTakeoff();
     }
+    if (!this.formCancelled && !this.formSubmitted) {
+      setTimeout(() => {
+        this.stateService.createAnnotationGroup({
+          drawingId: this.activeDrawing.id,
+          estimateId: this.selectedEstimateId,
+          measureType: this.estimateLineItem.measureType,
+          estimateLineItemId: this.estimateLineItem.id
+        });
+      });
+    }
+  }
+
+  onCommit() {
+    this.formSubmitted = true;
+    this.stateService.commitTakeoff().pipe(take(1))
+      .subscribe(
+        _ => {
+          this.stateService.resetSelectedEstimateLineItem();
+          this.stateService.cancelCurrentTakeoff();
+          this.stateService.toggleAddTakeoffItemSlider(false);
+          this.formCancelled = true;
+          this.isBottomPanelOpen = true;
+
+        },
+      );
   }
 }
