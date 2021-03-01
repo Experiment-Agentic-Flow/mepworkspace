@@ -7,6 +7,7 @@
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
+  (open)="onOpenPanel()"
   (close)="this.closePanel()"
 >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'contacts.contactsPanel'">
@@ -18,46 +19,42 @@
       id="contactForm"
       (ngSubmit)="onSubmit()"
       #submitContactForm="ngForm"
-      [ngClass]="{ submitted: submitContactForm.submitted }"
+
       *transloco="let t; read: 'contacts'"
     >
-      <div class="d-flex">
-        <input type="hidden" name="id" formControlName="id" />
-        <div class="form-group">
-          <label class="theme-input-label">{{ t('firstName') }}</label>
-          <input
-            class="theme-input"
-            name="firstName"
-            formControlName="firstName"
-            [placeholder]="t('firstNamePlaceholder')"
-          />
-        </div>
-        <div class="form-group" style="margin-left: 16px">
-          <label class="theme-input-label theme-input-required-asterisk">{{ t('lastName') }}</label>
-          <input
-            class="theme-input"
-            name="lastName"
-            formControlName="lastName"
-            [placeholder]="t('lastNamePlaceholder')"
-          />
-          <div>
-            <label
-              class="theme-input-error-message"
-              *ngIf="contactForm.get('lastName').hasError('whitespace') && submitContactForm.submitted"
-            >
-              {{ t('lastNameRequired') }}
-            </label>
-          </div>
+      <div class="form-group">
+        <label class="theme-input-label">{{ t('firstName') }}</label>
+        <input
+          class="theme-input"
+          name="firstName"
+          formControlName="firstName"
+          [placeholder]="t('firstNamePlaceholder')"
+        />
+      </div>
+      <div class="form-group">
+        <label class="theme-input-label theme-input-required-asterisk">{{ t('lastName') }}</label>
+        <input
+          class="theme-input"
+          name="lastName"
+          formControlName="lastName"
+          [placeholder]="t('lastNamePlaceholder')"
+        />
+        <div>
+          <label
+            class="theme-input-error-message"
+            *ngIf="contactForm.get('lastName').hasError('whitespace') && invalidForm "
+          >
+            {{ t('lastNameRequired') }}
+          </label>
         </div>
       </div>
-
       <div class="form-group">
         <label class="theme-input-label">{{ t('email') }}</label>
         <input class="theme-input" name="email" formControlName="email" [placeholder]="t('emailPlaceholder')" />
         <div>
           <label
             class="theme-input-error-message"
-            *ngIf="contactForm.get('email').hasError('email') && submitContactForm.submitted"
+            *ngIf="contactForm.get('email').hasError('email') "
           >
             {{ t('emailIsInvalid') }}
           </label>
@@ -71,10 +68,10 @@
     </form>
     <div class="panel-footer" *transloco="let t; read: 'contacts.contactsPanel'">
       <div class="panel-footer-right">
-        <button class="t-button secondary-color --small" id="cancelCreateNewContact" (click)="closePanel()">
+        <button class="theme-button-secondary" id="cancelCreateNewContact" (click)="closePanel()">
           {{ t('cancelButton') }}
         </button>
-        <button class="t-button --small" id="createNewContact" (click)="closePanel()">
+        <button class="theme-button-primary" id="createNewContact" form="contactForm" type="submit" (click)="closePanel()">
           {{ t('createButton') }}
         </button>
       </div>
