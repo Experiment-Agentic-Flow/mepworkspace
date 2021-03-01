@@ -147,7 +147,7 @@ describe('ExportEstimateEffects', () => {
       );
     });
 
-    it('should emit an GetSummaryInfoError action when there was an error on getSummaryWithDrawings', () => {
+    it('should emit an ExportEstimateError action when there was an error on getSummaryWithDrawings', () => {
       const resource = <any>{};
       const selectedEstimate = <Estimate>{ id: 'id' };
 
