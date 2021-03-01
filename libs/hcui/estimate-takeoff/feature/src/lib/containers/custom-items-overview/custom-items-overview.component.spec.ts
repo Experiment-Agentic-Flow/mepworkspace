@@ -9,6 +9,8 @@ import DataSource from 'devextreme/data/data_source';
 import { MockComponent } from 'ng-mocks';
 import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemGridComponent } from '../../components/custom-item-grid/custom-item-grid.component';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('CustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
@@ -39,17 +41,24 @@ describe('CustomItemsOverviewComponent', () => {
     estimateItemURI: 'http://service/estimateLineItem',
   };
 
+  let toastServiceStub: ToastService = <any>{
+    success(): any {}
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [
         CustomItemsOverviewComponent,
         MockComponent(TakeoffAddCustomItemComponent),
-        MockComponent(CustomItemGridComponent)
+        MockComponent(CustomItemGridComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateService },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: EstimateTakeoffConfig, useFactory: () => config },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ToastService, useFactory: () => toastServiceStub }
       ],
     }).compileComponents();
   });
@@ -125,6 +134,9 @@ describe('CustomItemsOverviewComponent', () => {
     const spinnerSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSpinnerSource');
     const formSubmittedSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSubmittedSource');
 
+    toastServiceStub = TestBed.inject(ToastService);
+    const createToastSpy = spyOn(toastServiceStub, 'success');
+
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -145,6 +157,7 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(spinnerSourceSpy).toHaveBeenCalledTimes(2);
     expect(formSubmittedSourceSpy).toHaveBeenCalledWith(true);
+    expect(createToastSpy).toHaveBeenCalledTimes(1);
   });
 
   it('onCustomItemFormSubmit() should call only addEstimateLineItem() when featureWbs is false', () => {
@@ -164,6 +177,9 @@ describe('CustomItemsOverviewComponent', () => {
     });
     const spinnerSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSpinnerSource');
     const formSubmittedSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSubmittedSource');
+
+    toastServiceStub = TestBed.inject(ToastService);
+    const createToastSpy = spyOn(toastServiceStub, 'success');
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -186,6 +202,7 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(spinnerSourceSpy).toHaveBeenCalledTimes(2);
     expect(formSubmittedSourceSpy).toHaveBeenCalledWith(true);
+    expect(createToastSpy).toHaveBeenCalledTimes(1);
   });
 
   it('onCustomItemFormSubmit() should call only addEstimateLineItem() with wbsMetaData built when node exists and featureWbs is true', () => {
@@ -208,6 +225,8 @@ describe('CustomItemsOverviewComponent', () => {
     });
     const spinnerSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSpinnerSource');
     const formSubmittedSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSubmittedSource');
+    toastServiceStub = TestBed.inject(ToastService);
+    const createToastSpy = spyOn(toastServiceStub, 'success');
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -230,6 +249,7 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(spinnerSourceSpy).toHaveBeenCalledTimes(2);
     expect(formSubmittedSourceSpy).toHaveBeenCalledWith(true);
+    expect(createToastSpy).toHaveBeenCalledTimes(1);
   });
 
   it('onCustomItemFormSubmit() should call only addEstimateLineItem() when featureWbs is true and node id and node name are null', () => {
@@ -251,6 +271,8 @@ describe('CustomItemsOverviewComponent', () => {
     const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const spinnerSourceSpy = spyOn(estimateItemService, 'updateCustomItemSpinnerSource');
     const formSubmittedSourceSpy = spyOn(estimateItemService, 'updateCustomItemSubmittedSource');
+    toastServiceStub = TestBed.inject(ToastService);
+    const createToastSpy = spyOn(toastServiceStub, 'success');
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -273,5 +295,6 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(spinnerSourceSpy).toHaveBeenCalledTimes(2);
     expect(formSubmittedSourceSpy).toHaveBeenCalledWith(true);
+    expect(createToastSpy).toHaveBeenCalledTimes(1);
   });
 });
