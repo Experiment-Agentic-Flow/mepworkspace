@@ -13,10 +13,14 @@ export class LuckinsContentProvider implements ContentProvider {
   providerKey = 'luckins-uk';
   contentSearchConfig: ContentSearchProviderConfig;
 
-  constructor(luckinsSearchAdapter: LuckinsSearchAdapter, private translocoService: TranslocoService, private luckinsSearchService: LuckinsSearchService) {
+  constructor(
+    luckinsSearchAdapter: LuckinsSearchAdapter,
+    private translocoService: TranslocoService,
+    private luckinsSearchService: LuckinsSearchService
+  ) {
     this.translocoService.events$
       .pipe(
-        filter(event => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
         take(1)
       )
       .subscribe(() => {
@@ -28,7 +32,7 @@ export class LuckinsContentProvider implements ContentProvider {
             resultsComponent: {
               componentConfig: {
                 columnDefinitions: this.getGridColumns(),
-              }
+              },
             },
           },
         };
@@ -36,62 +40,59 @@ export class LuckinsContentProvider implements ContentProvider {
   }
 
   getContentDetails(itemId: string) {
-    return this.luckinsSearchService
-      .getItemDetails(itemId)
-      .pipe(
-        map(luckinsFitting => {
-          const item: ContentItem = {
-            itemId: luckinsFitting.tsiItemCode,
-            itemDescription: luckinsFitting.basicDetails.shortDescription,
-            size: luckinsFitting.sizesString[0],
-            measureType: luckinsFitting.sizes[0]?.priceUnit === 'M' ? ItemMeasureType.Length : ItemMeasureType.Count,
-            priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity || 0,
-            priceLaborUnitMeasure: luckinsFitting.sizes[0]?.priceUnit,
-            manufacturerName: luckinsFitting.manufacturerName,
-            catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
-            materialName: luckinsFitting.materialName,
-            itemType: luckinsFitting.basicDetails.product,
-            laborHours: luckinsFitting.sizes[0]?.stdLaborHours || 0,
-            unitPrice:  luckinsFitting.sizes[0]?.harrisonPriceData || 0, 
-            catalog: Catalog.Luckins
-          };
-          return item;
-        })
-      );
+    return this.luckinsSearchService.getItemDetails(itemId).pipe(
+      map((luckinsFitting) => {
+        const item: ContentItem = {
+          itemId: luckinsFitting.tsiItemCode,
+          itemDescription: luckinsFitting.basicDetails.shortDescription,
+          size: luckinsFitting.sizesString[0],
+          measureType: luckinsFitting.sizes[0]?.priceUnit === 'M' ? ItemMeasureType.Length : ItemMeasureType.Count,
+          priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity || 0,
+          priceLaborUnitMeasure: luckinsFitting.sizes[0]?.priceUnit,
+          manufacturerName: luckinsFitting.manufacturerName,
+          catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
+          materialName: luckinsFitting.materialName,
+          itemType: luckinsFitting.basicDetails.product,
+          laborHours: luckinsFitting.sizes[0]?.stdLaborHours || 0,
+          unitPrice: luckinsFitting.sizes[0]?.harrisonPriceData || 0,
+          catalog: Catalog.Luckins,
+        };
+        return item;
+      })
+    );
   }
 
   private getGridColumns(): GridColumn[] {
     return [
       {
         dataField: 'catalogueNumber',
-        caption: this.translocoService.translate(`${scopeName}.luckins.catalogNumber`)
+        caption: this.translocoService.translate(`${scopeName}.luckins.catalogNumber`),
       },
       {
         dataField: 'description',
-        caption: this.translocoService.translate(`${scopeName}.luckins.description`)
+        caption: this.translocoService.translate(`${scopeName}.luckins.description`),
       },
       {
         dataField: 'size',
-        caption: this.translocoService.translate(`${scopeName}.luckins.size`)
+        caption: this.translocoService.translate(`${scopeName}.luckins.size`),
       },
       {
         dataField: 'finish',
-        caption: this.translocoService.translate(`${scopeName}.luckins.material`)
+        caption: this.translocoService.translate(`${scopeName}.luckins.material`),
       },
       {
         dataField: 'manufacturer',
-        caption:this.translocoService.translate(`${scopeName}.luckins.manufacturer`),
-        cellTextAlign: 'left'
+        caption: this.translocoService.translate(`${scopeName}.luckins.manufacturer`),
       },
       {
         dataField: 'price',
         caption: this.translocoService.translate(`${scopeName}.luckins.price`),
-        cellTextAlign: 'right'
+        cellTextAlign: 'right',
       },
       {
         dataField: 'per',
-        caption: this.translocoService.translate(`${scopeName}.luckins.pricePer`)
-      }     
+        caption: this.translocoService.translate(`${scopeName}.luckins.pricePer`),
+      },
     ];
   }
 }
