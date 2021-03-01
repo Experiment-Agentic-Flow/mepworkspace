@@ -40,7 +40,7 @@ import {
   LoadFinalPricingError,
   DuplicatedUpdateEstimateVersion,
   EditEstimate,
-  Estimate
+  Estimate,
 } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
@@ -54,6 +54,7 @@ import {
   UpdateCompanySettingsLoading,
   ApplicationSettingsFacade,
   SaveCompanyWbsForest,
+  SaveCompanyWbsForestSuccess,
 } from '@hcworkspace/application-settings';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
@@ -88,6 +89,8 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
 import { OrchestrationFacade } from './orchestration.facade';
+import { ActionWithFeatureFlag } from './orchestration.reducer';
+import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -127,9 +130,6 @@ describe('Orchestration effects', () => {
       clearMcaaToken() {},
     };
 
-    const cookieServiceStub = {
-      get() {},
-    };
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
       companySettings$: of(),
     };
@@ -139,11 +139,17 @@ describe('Orchestration effects', () => {
     };
 
     const drawingFacadeStub: DrawingsFacade = <any>{
-      allDrawings$: of([])
+      allDrawings$: of([]),
     };
 
     const orchestrationFacadeStub: OrchestrationFacade = <any>{
       get actionsWithFeatureFlag$() {
+        return EMPTY;
+      },
+    };
+
+    const licenseFacadeStub: LicenseFacade = <any>{
+      get featureFlagData$() {
         return EMPTY;
       },
     };
@@ -154,13 +160,12 @@ describe('Orchestration effects', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepCredentialService, useFactory: () => mepCredentialService },
         { provide: MepAuthenticateFacade, useValue: <any>{} },
-        { provide: LicenseFacade, useValue: <any>{} },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: CloseoutService, useFactory: () => closeoutServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
-        { provide: CookieService, useFactory: () => cookieServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
@@ -611,21 +616,23 @@ describe('Orchestration effects', () => {
   });
 
   using
-  .cases('/takeoff', '/ticksheet').it('should be starts with /takeoff or /ticksheet to dispatch UpdateEstimateVersion  on ROUTER_NAVIGATION action', (url) => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-    const routerNavigatedAction = {
-      type: ROUTER_NAVIGATION,
-      payload: {
-        routerState: {
-          url: url,
-        },
-      },
-    };
-    actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.takeoffUpdateEstimateVersion$).toBeObservable(
-      hot('a', { a: new UpdateEstimateVersion() })
+    .cases('/takeoff', '/ticksheet')
+    .it(
+      'should be starts with /takeoff or /ticksheet to dispatch UpdateEstimateVersion  on ROUTER_NAVIGATION action',
+      (url) => {
+        const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+        const routerNavigatedAction = {
+          type: ROUTER_NAVIGATION,
+          payload: {
+            routerState: {
+              url: url,
+            },
+          },
+        };
+        actions$ = hot('a', { a: routerNavigatedAction });
+        expect(subject.takeoffUpdateEstimateVersion$).toBeObservable(hot('a', { a: new UpdateEstimateVersion() }));
+      }
     );
-  });
 
   it('should dispatch GetSession on ClearCompanySettings action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
@@ -680,70 +687,38 @@ describe('Orchestration effects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 
-  describe('loadAnnotationsTemplateSuccess', () => {
-    it('should dispatch [Wbs] Load Wbs Reference Data action when TruEst_Dev_BaseWBS is true ', () => {
+  describe('loadAnnotationsTemplateSuccess$', () => {
+    it('should dispatch checkNextActionWithFeatureFlag on loadAnnotationsTemplateSuccess action', () => {
       actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplateSuccess(<any>{}) });
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of(<any>{ TruEst_Dev_BaseWBS: true });
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.loadAnnotationsTemplateSuccess$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
-    });
-
-    it('should dispatch [Wbs] Redirect to estimates action when TruEst_Dev_BaseWBS is false', () => {
-      actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplateSuccess(<any>{}) });
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of(<any>{ TruEst_Dev_BaseWBS: false });
 
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.loadAnnotationsTemplateSuccess$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
-    });
-
-  });
-
-  describe('loadAnnotationsTemplateError action', () => {
-    it('should dispatch [Wbs] Load Wbs Reference Data action when TruEst_Dev_BaseWBS is true ', () => {
-      actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplateError(<any>{}) });
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of(<any>{ TruEst_Dev_BaseWBS: true });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.loadAnnotationsTemplateError$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
-    });
-
-    it('should dispatch [Wbs] Redirect to estimates action when TruEst_Dev_BaseWBS is false', () => {
-      actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplateError(<any>{}) });
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of(<any>{ TruEst_Dev_BaseWBS: false });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.loadAnnotationsTemplateError$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
+      expect(subject.loadAnnotationsTemplateSuccess$).toBeObservable(
+        hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
+      );
     });
   });
 
-  describe('FeatureFlagsByGroupSuccess Action', () => {
-    it('should dispatch loadAnnotationsTemplate action when TruEst_NewGraphicalTakeoff is true ', () => {
-      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: true, TruEst_Dev_BaseWBS: false }) });
+  describe('loadAnnotationsTemplateError$', () => {
+    it('should dispatch checkNextActionWithFeatureFlag on loadAnnotationsTemplateError action', () => {
+      actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplateError(<any>{}) });
+
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() }));
+      expect(subject.loadAnnotationsTemplateError$).toBeObservable(
+        hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
+      );
     });
+  });
 
-    it('should dispatch [Wbs] Load Wbs Reference Data action when TruEst_Dev_BaseWBS is true and TruEst_NewGraphicalTakeoff is false', () => {
-      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_Dev_BaseWBS: true, TruEst_NewGraphicalTakeoff: false }) });
+  describe('featureFlagsByGroupSuccess$', () => {
+    it('should dispatch doWorkBehindFeatureFlag action', () => {
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: true }) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
-    });
-
-    it('should dispatch [Wbs] Redirect to estimates action when TruEst_Dev_BaseWBS is false and TruEst_NewGraphicalTakeoff is false', () => {
-      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{  }) });
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
+      expect(subject.featureFlagsByGroupSuccess$).toBeObservable(
+        hot('a', { a: OrchestrationActions.doWorkBehindFeatureFlag() })
+      );
     });
   });
 
@@ -884,29 +859,42 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should dispatch Redirect to estimates actions on WbsActions.createAdditionalTreesForForestSuccess', () => {
-    actions$ = hot('a', { a: WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: [] }) });
+  describe('setCustomerTrees$', () => {
+    it('should dispatch checkNextActionWithFeatureFlag actions on WbsActions.createAdditionalTreesForForestSuccess', () => {
+      actions$ = hot('a', { a: WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: [] }) });
 
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    expect(subject.setCustomerTrees$).toBeObservable(
-      hot('(a)', {
-        a: OrchestrationActions.navigateToEstimates()
-      })
-    );
-  });
+      expect(subject.setCustomerTrees$).toBeObservable(
+        hot('(a)', {
+          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
+        })
+      );
+    });
 
+    it('should dispatch checkNextActionWithFeatureFlag actions on WbsActions.setCustomerTrees', () => {
+      actions$ = hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: [] }) });
 
-  it('should dispatch Redirect to estimates actions on WbsActions.setCustomerTrees', () => {
-    actions$ = hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: [] }) });
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      expect(subject.setCustomerTrees$).toBeObservable(
+        hot('(a)', {
+          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
+        })
+      );
+    });
 
-    expect(subject.setCustomerTrees$).toBeObservable(
-      hot('(a)', {
-        a: OrchestrationActions.navigateToEstimates()
-      })
-    );
+    it('should dispatch checkNextActionWithFeatureFlag actions on WbsActions.additionalTreesForForestChecked', () => {
+      actions$ = hot('a', { a: WbsActions.additionalTreesForForestChecked() });
+
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.setCustomerTrees$).toBeObservable(
+        hot('(a)', {
+          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
+        })
+      );
+    });
   });
 
   it('should dispatch EditEstimate on EstimatesActionTypes.DuplicatedUpdateEstimateVersion action', () => {
@@ -950,7 +938,6 @@ describe('Orchestration effects', () => {
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of(estimate);
-
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -1132,6 +1119,174 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: new LoginIsValid() });
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.loginIsValid$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
+    });
+  });
+
+  describe('saveCompanyWbsForestSuccess$', () => {
+    it('should dispatch checkAdditionalTreesForForest on SaveCompanyWbsForestSuccess action', () => {
+      actions$ = hot('a', {
+        a: new SaveCompanyWbsForestSuccess(<any>{}),
+      });
+
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.saveCompanyWbsForestSuccess$).toBeObservable(
+        hot('a', {
+          a: WbsActions.checkAdditionalTreesForForest(),
+        })
+      );
+    });
+  });
+
+  describe('mcaaAuthenticationTokenNotFound$', () => {
+    it('should dispatch checkNextActionWithFeatureFlag on authenticateMcaaTokenOnLoginCalled action', () => {
+      actions$ = hot('a', {
+        a: McaaActions.authenticateMcaaTokenOnLoginCalled(),
+      });
+
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.mcaaAuthenticationTokenNotFound$).toBeObservable(
+        hot('a', {
+          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
+        })
+      );
+    });
+
+    it('should dispatch checkNextActionWithFeatureFlag on mcaaAuthenticationTokenNotFound action', () => {
+      actions$ = hot('a', {
+        a: McaaActions.mcaaAuthenticationTokenNotFound(),
+      });
+
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.mcaaAuthenticationTokenNotFound$).toBeObservable(
+        hot('a', {
+          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
+        })
+      );
+    });
+  });
+
+  it('should dispatch checkNextActionWithFeatureFlag on doWorkBehindFeatureFlag action', () => {
+    actions$ = hot('a', { a: OrchestrationActions.doWorkBehindFeatureFlag() });
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    expect(subject.doWorkBehindFeatureFlag$).toBeObservable(
+      hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
+    );
+  });
+
+  describe('handleWorkBehindFeatureFlag$', () => {
+    it('should dispatch executeActionWithFeatureFlag on checkNextActionWithFeatureFlag action when a action with feature flag is not executed', () => {
+      actions$ = hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() });
+
+      const orchestrationFacade: OrchestrationFacade = TestBed.inject(OrchestrationFacade);
+      const actionWithFeatureFlag: ActionWithFeatureFlag = {
+        action: <any>{},
+        flag: 'Flag',
+        isExecuted: false,
+      };
+      spyOnProperty(orchestrationFacade, 'actionsWithFeatureFlag$').and.returnValue(of([actionWithFeatureFlag]));
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.handleWorkBehindFeatureFlag$).toBeObservable(
+        hot('a', { a: OrchestrationActions.executeActionWithFeatureFlag({ payload: actionWithFeatureFlag }) })
+      );
+    });
+
+    it('should dispatch workBehindFeatureFlagDone on checkNextActionWithFeatureFlag action when all actions with feature flag are executed', () => {
+      actions$ = hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() });
+
+      const orchestrationFacade: OrchestrationFacade = TestBed.inject(OrchestrationFacade);
+      const actionsWithFeatureFlag: ActionWithFeatureFlag[] = [
+        {
+          action: <any>{},
+          flag: 'Flag1',
+          isExecuted: true,
+        },
+        {
+          action: <any>{},
+          flag: 'Flag2',
+          isExecuted: true,
+        },
+      ];
+      spyOnProperty(orchestrationFacade, 'actionsWithFeatureFlag$').and.returnValue(of(actionsWithFeatureFlag));
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.handleWorkBehindFeatureFlag$).toBeObservable(
+        hot('a', { a: OrchestrationActions.workBehindFeatureFlagDone() })
+      );
+    });
+  });
+
+  describe('executeActionBehindFeatureFlag$', () => {
+    it('should dispatch the action set on payload on executeActionWithFeatureFlag action when a flag is set to false', () => {
+      const actionWithFeatureFlag: ActionWithFeatureFlag = {
+        action: <any>{},
+        flag: 'Test_Flag',
+        isExecuted: true,
+      };
+
+      actions$ = hot('a', { a: OrchestrationActions.executeActionWithFeatureFlag({ payload: actionWithFeatureFlag }) });
+
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of(<any>{ Test_Flag: true }));
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.executeActionBehindFeatureFlag$).toBeObservable(hot('a', { a: <any>{} }));
+    });
+
+    it('should dispatch checkNextActionWithFeatureFlag on executeActionWithFeatureFlag action when a flag is set to false', () => {
+      const actionWithFeatureFlag: ActionWithFeatureFlag = {
+        action: <any>{},
+        flag: 'Test_Flag',
+        isExecuted: false,
+      };
+
+      actions$ = hot('a', { a: OrchestrationActions.executeActionWithFeatureFlag({ payload: actionWithFeatureFlag }) });
+
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of(<any>{ Test_Flag: false }));
+
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.executeActionBehindFeatureFlag$).toBeObservable(
+        hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
+      );
+    });
+  });
+
+  describe('workBehindFeatureFlagDone$', () => {
+    it('should dispatch loginAndCustomerSetupDone on workBehindFeatureFlagDone action', () => {
+      actions$ = hot('a', {
+        a: OrchestrationActions.workBehindFeatureFlagDone(),
+      });
+
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.workBehindFeatureFlagDone$).toBeObservable(
+        hot('a', {
+          a: OrchestrationActions.loginAndCustomerSetupDone(),
+        })
+      );
+    });
+  });
+
+  describe('loginAndCustomerSetupDone$', () => {
+    it('should dispatch navigateToEstimates on loginAndCustomerSetupDone action', () => {
+      actions$ = hot('a', {
+        a: OrchestrationActions.loginAndCustomerSetupDone(),
+      });
+
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.loginAndCustomerSetupDone$).toBeObservable(
+        hot('a', {
+          a: OrchestrationActions.navigateToEstimates(),
+        })
+      );
     });
   });
 });
