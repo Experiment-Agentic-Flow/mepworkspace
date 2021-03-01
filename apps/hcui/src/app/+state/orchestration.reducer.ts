@@ -29,7 +29,7 @@ export const initialState: OrchestrationState = {
       isExecuted: false,
     },
     {
-      flag: 'TruEst_NewGraphicalTakeoff',
+      flag: 'TruEst_NewTakeoff',
       action: annotationsActions.loadAnnotationsTemplate(),
       isExecuted: false,
     },
