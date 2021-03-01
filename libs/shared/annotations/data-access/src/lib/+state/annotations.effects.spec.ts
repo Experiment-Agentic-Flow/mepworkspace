@@ -1,5 +1,11 @@
 import { ToolsService} from '@hcworkspace/canvas';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE} from '@hcworkspace/data-models/estimate-models';
+import {
+  CanvasCommand,
+  CanvasCommandRequest,
+  COMMAND,
+  TOOL_CATEGORY,
+  TOOL_TYPE
+} from '@hcworkspace/data-models/estimate-models';
 import { AddTakeoffCanvasCommand } from '@hcworkspace/hcui/takeoff/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -13,6 +19,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationGroup } from '../models/annotation-group.model';
+import { AnnotationsFacade } from './annotations.facade';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -21,6 +28,10 @@ describe('AnnotationEffects', () => {
   let annotationsService: AnnotationsService = <any>{
     getAnnotationsTemplate() {},
     saveAnnotationGroup(group) {}
+  };
+
+  const annotationsFacade = {
+    currentAnnotation$: of(<AnnotationGroup> { })
   };
 
   const logsFacade: LogsFacade = <any>{
@@ -51,12 +62,24 @@ describe('AnnotationEffects', () => {
     enabled: true
   }
 
+  const mockEndRunCommand = <CanvasCommand> {
+    id: 'id', // single use commands need a guid so we can remove them easily after execution
+    type: TOOL_TYPE.simple,
+    command: COMMAND.endRun,
+    commandArgs: 'args',
+    category: TOOL_CATEGORY.singleUseCommand,
+    name: 'name',
+    cssIcon: 'icon',
+    enabled: true
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         AnnotationsEffects,
         { provide: AnnotationsService, useFactory: () => annotationsService },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: ToolsService, useValue: mockToolsService },
         provideMockActions(() => actions$),
@@ -167,7 +190,7 @@ describe('AnnotationEffects', () => {
         ]
       };
 
-      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroup(annotationGroup) });
+      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroup() });
 
       annotationsService = TestBed.inject(AnnotationsService);
 
@@ -202,7 +225,7 @@ describe('AnnotationEffects', () => {
         ]
       };
 
-      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroup(annotationGroup) });
+      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroup() });
       annotationsService = TestBed.inject(AnnotationsService);
 
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(throwError("Save annotations error"));
@@ -214,5 +237,14 @@ describe('AnnotationEffects', () => {
     });
   });
 
+  describe('endRun$', () => {
+    it('should dispatch end run command upon save annotation success', () => {
+      mockToolsService.buildCommand.and.returnValue(of(mockEndRunCommand));
+      actions$ = hot('-a-|', { a: AnnotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup>{}) });
+      expect(effects.endRun$).toBeObservable(
+          hot('-a-|', { a: new AddTakeoffCanvasCommand(mockEndRunCommand) })
+      );
+    })
+  })
 
 });

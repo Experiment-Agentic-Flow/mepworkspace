@@ -11,6 +11,7 @@ export class AnnotationsFacade {
 
   annotationsTemplate$ = this.store.select(annotationsQuery.getAnnotationsTemplate);
   currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentLineItemQuantity);
+  currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -30,8 +31,16 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.cancelTakeoff())
   }
 
+  persistAnnotation(annotation) {
+    this.store.dispatch(AnnotationActions.saveAnnotationGroupSuccess(annotation));
+  }
+
   resetCurrentTakeoff() {
     this.store.dispatch(AnnotationActions.resetCurrentTakeoff());
+  }
+
+  saveAnnotationGroup() {
+    this.store.dispatch(AnnotationActions.saveAnnotationGroup());
   }
 
 }
