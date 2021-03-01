@@ -32,6 +32,14 @@ describe('MeasureTypeComponent', () => {
 
     expect(component.selectedMeasureType).toBe('count');
   });
+  
+  it('should default selectedMeasureType to count provided value isnt available', () => {
+    component.selectedMeasureType = 'test';
+
+    component.ngOnInit();
+
+    expect(component.selectedMeasureType).toBe('count');
+  });
 
   it('should set selectedMeasureType to count if count provided', () => {
     component.selectedMeasureType = 'count';
@@ -52,8 +60,8 @@ describe('MeasureTypeComponent', () => {
   it('should emit measureTypeChanged when selectedMeasureType is set', () => {
     const measureSpy = spyOn(component.measureTypeChanged, 'emit');
 
-    component.selectedMeasureType = 'test';
+    component.selectedMeasureType = 'count';
 
-    expect(measureSpy).toHaveBeenCalledWith('test');
+    expect(measureSpy).toHaveBeenCalledWith('count');
   });
 });
