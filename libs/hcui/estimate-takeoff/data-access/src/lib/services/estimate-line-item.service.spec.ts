@@ -11,6 +11,7 @@ import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
 import { LogsFacade } from '@hcworkspace/logger';
 import DataSource from 'devextreme/data/data_source';
+import { RequestOptions } from '../models/request-options';
 
 describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
@@ -125,17 +126,39 @@ describe('EstimateLineItemService', () => {
       return deferred.promise();
     });
 
-    const filterOptions: FilterOptions = {
-      catalog: 'testCatalog',
-      estimateId: 'testEstimateId',
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: 'Custom',
+        estimateId: 'testEstimateId',
+      },
     };
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(null, 'test', filterOptions);
+    const result = service.loadItems(null, 'test', requestOptions);
 
     expect(result).toBeDefined();
     expect(result.key()).toEqual('id');
     result.load().done((result) => expect(result[0].id).toEqual(123));
+  });
+
+  it('loadItems should not set loadFunction when is undefined', () => {
+    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+
+    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(undefined);
+
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: 'Custom',
+        estimateId: '123',
+      },
+    };
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const result = service.loadItems(null, 'test', requestOptions);
+
+    expect(result).toBeDefined();
+
+    result.load().done((result) => expect(result).toBeUndefined());
   });
 
   it('loadItems should set the filter with estimateId and catalog', () => {
@@ -150,18 +173,20 @@ describe('EstimateLineItemService', () => {
       return deferred.promise();
     });
 
-    const filterOptions: FilterOptions = {
-      catalog: 'testCatalog',
-      estimateId: 'testEstimateId',
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: 'Custom',
+        estimateId: 'testEstimateId',
+      },
     };
 
     const expectedFilterOptions = [
-      ['estimateId', '=', filterOptions.estimateId],
-      ['catalog', '=', filterOptions.catalog],
+      ['estimateId', '=', requestOptions.filterOptions.estimateId],
+      ['catalog', '=', requestOptions.filterOptions.catalog],
     ];
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(null, 'test', filterOptions);
+    const result = service.loadItems(null, 'test', requestOptions);
 
     expect(result).toBeDefined();
     expect(result.filter()).toEqual(expectedFilterOptions);
@@ -179,15 +204,17 @@ describe('EstimateLineItemService', () => {
       return deferred.promise();
     });
 
-    const filterOptions: FilterOptions = {
-      catalog: undefined,
-      estimateId: 'testEstimateId',
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: undefined,
+        estimateId: 'testEstimateId',
+      },
     };
 
-    const expectedFilterOptions = [['estimateId', '=', filterOptions.estimateId]];
+    const expectedFilterOptions = [['estimateId', '=', requestOptions.filterOptions.estimateId]];
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(null, 'test', filterOptions);
+    const result = service.loadItems(null, 'test', requestOptions);
 
     expect(result).toBeDefined();
     expect(result.filter()).toEqual(expectedFilterOptions);
@@ -208,16 +235,18 @@ describe('EstimateLineItemService', () => {
     const logsFacade = TestBed.inject(LogsFacade);
     const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-    const filterOptions: FilterOptions = {
-      estimateId: 'testEstimateId',
-      catalog: '123',
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: 'Luckins',
+        estimateId: 'testEstimateId',
+      },
     };
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const spinnerSpy = spyOn(service, 'updateCustomItemSpinnerSource');
     const submittedSpy = spyOn(service, 'updateCustomItemSubmittedSource');
 
-    const resultDataSource: DataSource = service.loadItems(null, 'test', filterOptions);
+    const resultDataSource: DataSource = service.loadItems(null, 'test', requestOptions);
 
     try {
       //trigger one insert call, so the beforeSend() method is also called
@@ -252,19 +281,47 @@ describe('EstimateLineItemService', () => {
       return deferred.promise();
     });
 
-    const filterOptions: FilterOptions = {
-      catalog: 'testCatalog',
-      estimateId: 'testEstimateId',
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: 'Custom',
+        estimateId: 'testEstimateId',
+      },
     };
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(<any>{}, 'test', filterOptions);
+    const result = service.loadItems(<any>{}, 'test', requestOptions);
 
     expect(result).toBeDefined();
     expect(result.key()).toEqual('id');
     result.load().done((result) => {
       expect(result[0].mepWbsTags[wbsTags.key]).toEqual(wbsTags.value);
     });
+  });
+
+  it('loadItems should set loadParams when requestOptions is defined', () => {
+    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+
+    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
+      const deferred = $.Deferred();
+      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'test item' }])).then((value) =>
+        deferred.resolve(value)
+      );
+
+      return deferred.promise();
+    });
+
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: 'Custom',
+        estimateId: '5558-9666',
+      },
+      distinctBy: 'ItemId',
+    };
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const result = service.loadItems(null, 'test', requestOptions);
+
+    expect(result).toBeDefined();
   });
 
   describe('updateCustomItemSubmittedSource', () => {
