@@ -18,6 +18,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
     cssClass: 'read-only-cell',
     allowSorting: false,
+    allowFiltering: true
   });
 
   itemDescription = createColumnOptions({
@@ -26,6 +27,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     width: 300,
     cssClass: 'read-only-cell',
     allowSorting: false,
+    allowFiltering: true
   });
 
   workBreakdown = createColumnOptions({
@@ -37,6 +39,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     },
     allowEditing: false,
     allowSorting: false,
+    allowFiltering: false
   });
 
   size = createColumnOptions({
@@ -44,6 +47,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.size'),
     cssClass: 'read-only-cell',
     allowSorting: false,
+    allowFiltering: true
   });
 
   quantity = createColumnOptions({
@@ -52,6 +56,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.quantity'),
     cellTemplate: 'precisionTwoCell',
     allowEditing: true,
+    allowFiltering: true,
     editorOptions: { format: '#0.00', step: 0 },
     validationRules: [
       createRangeRule({
@@ -66,6 +71,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   price = createColumnOptions({
     alignment: 'right',
     dataField: 'unitPrice',
+    allowFiltering: true,
     caption: this.translocoService.translate('estimateTakeoff.grid.price'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
@@ -82,6 +88,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
       component: DiscountMultiplierCellTemplateComponent,
     },
     allowEditing: true,
+    allowFiltering: true,
     editorOptions: { format: '#0.000', step: 0 },
     validationRules: [
       createRangeRule({
@@ -100,6 +107,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     cellTemplate: 'precisionTwoCell',
     cssClass: 'read-only-cell',
     allowSorting: false,
+    allowFiltering: true,
   });
 
   labor = createColumnOptions({
@@ -111,6 +119,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     cellTemplate: 'precisionThreeCell',
     cssClass: 'read-only-cell',
     allowSorting: false,
+    allowFiltering: true,
   });
 
   pricePerUnit = createColumnOptions({
@@ -119,6 +128,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
     cssClass: 'read-only-cell',
     allowSorting: false,
+    allowFiltering: true,
   });
 
   totalPrice = createColumnOptions({
@@ -129,6 +139,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     cellTemplate: 'precisionTwoCell',
     cssClass: 'read-only-cell',
     allowSorting: false,
+    allowFiltering: true,
   });
 
   totalLabor = createColumnOptions({
@@ -140,5 +151,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     cellTemplate: 'precisionThreeCell',
     cssClass: 'read-only-cell',
     allowSorting: false,
+    allowFiltering: true,
   });
 }

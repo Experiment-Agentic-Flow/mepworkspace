@@ -159,9 +159,10 @@ const appRoutes: Routes = [
     ],
     resolve: { TakeoffResolverService },
     data: {
-    estimateV1Guard: { redirectTo: 'estimate-takeoff/search' },
-    estimatesGuard: { redirectTo: 'estimates' },
-    takeoffGuard: { redirectTo: 'ticksheet' } },
+      estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' },
+      estimatesGuard: { redirectTo: 'estimates' },
+      takeoffGuard: { redirectTo: 'ticksheet' } 
+    },
   },
   {
     path: 'ticksheet',
@@ -177,7 +178,7 @@ const appRoutes: Routes = [
     resolve: { TakeoffResolverService },
     data: {
        estimatesGuard: { redirectTo: 'estimates' },
-       estimateV1Guard: { redirectTo: 'estimate-takeoff/search' }
+       estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' },
    },
   },
   {
@@ -185,19 +186,20 @@ const appRoutes: Routes = [
     children: [...estimateTakeoffRoutes],
     canActivate: [FeatureFlagGuard, EstimatesGuard, EstimateV2Guard],
     data: {
-      estimateV2Guard: { redirectTo: 'takeoff' },
       featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
       estimatesGuard: { redirectTo: 'estimates' },
+      estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' }
     },
     resolve: { EstimateTakeoffResolverService }
   },
   {
     path: 'graphical-takeoff',
     children: [...graphicalTakeoffRoutes],
-    canActivate: [FeatureFlagGuard, EstimatesGuard],
+    canActivate: [FeatureFlagGuard, EstimatesGuard, EstimateV2Guard],
     data: {
-      featureFlagGuard: { name: 'TruEst_NewGraphicalTakeoff', redirectTo: 'takeoff' },
-      estimatesGuard: { redirectTo: 'takeoff' },
+      featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+      estimatesGuard: { redirectTo: 'estimates' },
+      estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' }
     },
   },
   {
@@ -210,11 +212,10 @@ const appRoutes: Routes = [
   {
     path: 'drawings',
     children: [...drawingRoutes, estimateNameRoute],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard,EstimateV1Guard, PhysicalDrawingsGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, PhysicalDrawingsGuard],
     resolve: [DrawingsResolver],
     data: {
-      estimatesGuard: { redirectTo: 'estimates' } ,
-      estimateV1Guard: { redirectTo: 'estimate-takeoff/search' }
+      estimatesGuard: { redirectTo: 'estimates' }
     },
   },
   { path: 'picklist', redirectTo: '/systems' },
