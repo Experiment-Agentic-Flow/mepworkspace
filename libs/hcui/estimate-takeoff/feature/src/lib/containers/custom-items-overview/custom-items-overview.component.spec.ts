@@ -4,7 +4,7 @@ import { CustomItemsOverviewComponent } from './custom-items-overview.component'
 import { StateService } from '../../application-services/state.service';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffConfig, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent } from 'ng-mocks';
 import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
@@ -273,5 +273,36 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(spinnerSourceSpy).toHaveBeenCalledTimes(2);
     expect(formSubmittedSourceSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('loadItems() should be called with catalog="Custom" and distinctBy "ItemId"', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const estimateId = '88877434532432';
+    const accessToken = '979659659-23131-2313';
+    stateService.selectedEstimateId$ = of(estimateId);
+    stateService.accessToken$ = of(accessToken);
+
+    const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const dataSource = <DataSource>{
+      store() {},
+      reload() {},
+    };
+    const loadItemsSpy = spyOn(estimateLineItemService, 'loadItems').and.returnValue(dataSource);
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.itemsDataSource = dataSource;
+    fixture.detectChanges();
+
+    const expectedRequestOptions = <RequestOptions>{
+      filterOptions: <FilterOptions>{
+        estimateId: estimateId,
+        catalog: 'Custom',
+      },
+      distinctBy: 'ItemId',
+    };
+
+    expect(loadItemsSpy).toHaveBeenCalledTimes(1);
+    expect(loadItemsSpy).toHaveBeenCalledWith(dataSource, accessToken, expectedRequestOptions);
   });
 });
