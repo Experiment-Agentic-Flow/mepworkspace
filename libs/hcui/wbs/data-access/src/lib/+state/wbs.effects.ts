@@ -73,9 +73,9 @@ export class WbsEffects {
                 });
               } else {
                 return WbsActions.wbsSetupError({
-                    message: `Create Customer Wbs Forest request failed. Status: ${result.response.status}`,
-                    error: result.response.statusText,
-                  });
+                  message: `Create Customer Wbs Forest request failed. Status: ${result.response.status}`,
+                  error: result.response.statusText,
+                });
               }
             })
           );
@@ -270,7 +270,7 @@ export class WbsEffects {
       ofType(WbsActions.checkAdditionalTreesForForest),
       withLatestFrom(this.wbsFacade.customerForestId$, this.wbsFacade.additionalTreesToCreate$),
       map(([_, customerForestId, additionalTreesToCreate]) => {
-        if (additionalTreesToCreate.length != 0) {
+        if (additionalTreesToCreate?.length > 0) {
           return WbsActions.createAdditionalTreesForForest({
             forestId: customerForestId,
             referenceTreeIdList: additionalTreesToCreate,

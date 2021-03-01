@@ -15,10 +15,10 @@ import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/data-models/estimate-models';
 import { IPADDRESS_FEATURE_KEY } from '@hcworkspace/ipaddress';
 import { ITEMMANAGER_FEATURE_KEY } from '@hcworkspace/hcui/item-manager/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/terms-of-service/data-access';
-import { wbsFeatureKey } from '@hcworkspace/hcui/wbs/data-access';
+import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/mep-license/data-access';
 import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/annotations/data-access';
-import { orchestrationFeatureKey } from './orchestration.reducer';
+import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -54,9 +54,9 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       IPADDRESS_FEATURE_KEY,
       TERMS_FEATURE_KEY,
       ITEMMANAGER_FEATURE_KEY,
-      wbsFeatureKey,
+      WBS_FEATURE_KEY,
       ANNOTATIONS_FEATURE_KEY,
-      orchestrationFeatureKey,
+      ORCHESTRATION_FEATURE_KEY,
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

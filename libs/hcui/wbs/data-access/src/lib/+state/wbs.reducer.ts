@@ -4,7 +4,7 @@ import * as WbsActions from './wbs.actions';
 import { WbsNode } from '../models/wbs-node';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 
-export const wbsFeatureKey = 'workBreakdownStructures';
+export const WBS_FEATURE_KEY = 'workBreakdownStructures';
 
 export interface WbsState {
   customerForest: string;
@@ -17,7 +17,7 @@ export interface WbsState {
 }
 
 export interface WbsPartialState {
-  readonly [wbsFeatureKey]: WbsState;
+  readonly [WBS_FEATURE_KEY]: WbsState;
 }
 
 export const initialState: WbsState = {

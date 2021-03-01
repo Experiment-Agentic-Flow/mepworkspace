@@ -671,21 +671,25 @@ describe('WbsEffects', () => {
       );
     });
 
-    it('should return additionalTreesForForestChecked action when there are no additional trees to create on checkAdditionalTreesForForest payload', () => {
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const forestId = 'forestId';
-      const additionalTrees = [];
-      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(forestId));
-      spyOnProperty(wbsFacade, 'additionalTreesToCreate$').and.returnValue(of(additionalTrees));
-      actions$ = hot('a', {
-        a: WbsActions.checkAdditionalTreesForForest(),
-      });
+    using
+      .cases([[]], [null])
+      .it(
+        'should return additionalTreesForForestChecked action when there are no additional trees to create on checkAdditionalTreesForForest payload',
+        (additionalTrees) => {
+          const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+          const forestId = 'forestId';
+          spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(forestId));
+          spyOnProperty(wbsFacade, 'additionalTreesToCreate$').and.returnValue(of(additionalTrees));
+          actions$ = hot('a', {
+            a: WbsActions.checkAdditionalTreesForForest(),
+          });
 
-      const effects = TestBed.inject(WbsEffects);
+          const effects = TestBed.inject(WbsEffects);
 
-      expect(effects.checkAdditionalTreesForForest$).toBeObservable(
-        hot('a', { a: WbsActions.additionalTreesForForestChecked() })
+          expect(effects.checkAdditionalTreesForForest$).toBeObservable(
+            hot('a', { a: WbsActions.additionalTreesForForestChecked() })
+          );
+        }
       );
-    });
   });
 });
