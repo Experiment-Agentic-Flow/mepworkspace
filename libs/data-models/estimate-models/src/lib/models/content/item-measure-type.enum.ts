@@ -1,4 +1,4 @@
 export enum ItemMeasureType {
-    Count,
-    Length
+  Count = 'count',
+  Length = 'length',
 }

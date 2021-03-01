@@ -24,6 +24,7 @@ describe('SummaryGridColumnDefinition', () => {
           allowSorting: true,
           sortIndex: 0,
           sortOrder: 'asc',
+          allowFiltering: true,
         },
       },
       {
@@ -34,6 +35,7 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
+          allowFiltering: true,
         },
       },
       {
@@ -46,6 +48,7 @@ describe('SummaryGridColumnDefinition', () => {
           allowSorting: true,
           sortIndex: 1,
           sortOrder: 'asc',
+          allowFiltering: true,
         },
       },
       {
@@ -56,6 +59,7 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
+          allowFiltering: true,
         },
       },
       {
@@ -66,17 +70,19 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
+          allowFiltering: true,
         },
       },
       {
-        propertyName: 'vendor',
+        propertyName: 'supplier',
         expected: {
-          dataField: 'vendor',
+          dataField: 'supplier',
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowEditing: true,
+          allowFiltering: true,
         },
       },
       {
@@ -87,6 +93,7 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
+          allowFiltering: true,
         },
       },
       {
@@ -97,6 +104,7 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
+          allowFiltering: true,
         },
       },
       {
@@ -119,6 +127,7 @@ describe('SummaryGridColumnDefinition', () => {
               message: 'caption',
             },
           ],
+          allowFiltering: true,
         },
       },
       {
@@ -139,6 +148,7 @@ describe('SummaryGridColumnDefinition', () => {
               message: 'caption',
             },
           ],
+          allowFiltering: true,
         },
       },
       {
@@ -158,6 +168,7 @@ describe('SummaryGridColumnDefinition', () => {
               message: 'caption',
             },
           ],
+          allowFiltering: true,
         },
       },
       {
@@ -171,6 +182,7 @@ describe('SummaryGridColumnDefinition', () => {
           },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
+          allowFiltering: true,
         },
       },
       {
@@ -181,6 +193,7 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
+          allowFiltering: true,
         },
       },
       {
@@ -191,6 +204,7 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
+          allowFiltering: true,
         },
       },
     ];

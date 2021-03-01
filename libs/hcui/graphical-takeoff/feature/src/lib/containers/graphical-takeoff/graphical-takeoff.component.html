@@ -7,6 +7,7 @@
     [selectedDrawing]="activeDrawing$ | async"
     [uploadHeaders]="headers$ | async"
     [uploadUrl]="uploadUrl"
+    [isDisabled]="!!activeRun"
     (fileUploadComplete)="onDrawingUploadComplete($event)"
     (fileUploadError)="onDrawingUploadFailed($event)"
     (drawingSearchChanged)="onDrawingSearchChanged($event)"
@@ -114,11 +115,12 @@
 
   <!-- Canvas -->
   <mep-canvas
-    [activeDrawing]="activeDrawing"
+    [activeDrawing]="activeDrawing$ | async"
     [appSettings]="appSettings"
     [isListExpanded]="false"
     [userSettings]="activeUserSettings"
     [canvasCommand]="activeCommand"
+    [runValid]="runValid$ | async"
     [activeAnnotations]="activeAnnotations"
     (notificationEvent)="onNotifyUser($event)"
   >
@@ -149,11 +151,16 @@
 </hcworkspace-graphical-panel-bottom>
 
 <mep-takeoff-add-item
+  [forceQuantityReadonly]="!!activeRun"
   [estimateLineItem]="estimateLineItem"
+  [assemblyItems]="assemblyItems$ | async"
   [viewType]="viewType$ | async"
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isSliderOpened$ | async"
+  [alwaysShowClearButtonOnQuantity]="true"
   (formCanceled)="onCancelForm()"
   [panelTopPosition]="'48px'"
   [panelHeight]="'calc(100% - 98px)'"
+  (measureTypeChanged)="onMeasureTypeChanged($event)"
+  (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
 ></mep-takeoff-add-item>

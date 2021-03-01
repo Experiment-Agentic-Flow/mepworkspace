@@ -26,6 +26,7 @@
           [allowEditing]="editable"
           headerCellTemplate="priceHeader"
           editCellTemplate="priceEditTemplate"
+          [cssClass]="editable ? 'editable-cell' : ''"
         >
           <dxi-validation-rule
             type="range"
@@ -41,6 +42,7 @@
           editCellTemplate="priceLaborUnitEditTemplate"
           [caption]="t('priceLaborUnit')"
           [visible]="editable"
+          [cssClass]="'editable-cell'"
         >
           <dxi-validation-rule
             type="range"
@@ -77,6 +79,7 @@
           *dxTemplate="let cell of 'precisionTwoCellBold'"
           [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField"
+          [ngClass]="editable && cell.column.dataField === 'price' ? 'editable-cell' : ''"
         >
           {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
         </div>
@@ -129,6 +132,7 @@
           [allowEditing]="editable"
           headerCellTemplate="laborHeader"
           editCellTemplate="laborEditTemplate"
+          [cssClass]="editable ? 'editable-cell' : ''"
         >
           <dxi-validation-rule
             type="range"
@@ -143,6 +147,7 @@
           editCellTemplate="priceLaborUnitEditTemplate"
           [caption]="t('priceLaborUnit')"
           [visible]="editable"
+          [cssClass]="'editable-cell'"
         >
           <dxi-validation-rule
             type="range"
@@ -191,6 +196,7 @@
           *dxTemplate="let cell of 'precisionThreeCellBold'"
           [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField"
+          [ngClass]="editable && cell.column.dataField === 'labor' ? 'editable-cell' : ''"
         >
           {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
         </div>
