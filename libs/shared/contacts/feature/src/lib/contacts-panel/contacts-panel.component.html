@@ -42,7 +42,7 @@
         <div>
           <label
             class="theme-input-error-message"
-            *ngIf="contactForm.get('lastName').hasError('whitespace') && invalidForm "
+            *ngIf="contactForm.get('lastName').hasError('whitespace') && isIncompleteForm "
           >
             {{ t('lastNameRequired') }}
           </label>
