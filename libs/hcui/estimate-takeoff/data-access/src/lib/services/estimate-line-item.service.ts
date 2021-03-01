@@ -9,6 +9,7 @@ import { AuditTrailLoadService } from './audit-trail-load.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FilterOptions } from '../models/filter-options';
 import { HttpClient } from '@angular/common/http';
+import { Guid } from 'guid-typescript';
 
 @Injectable({
   providedIn: 'root',
@@ -46,6 +47,7 @@ export class EstimateLineItemService {
       loadUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       insertUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
+      updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
@@ -77,7 +79,7 @@ export class EstimateLineItemService {
   createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider) {
     contentProvider.getContentDetails(itemId).subscribe((contentItem) => {
       const estimateLineItem: EstimateLineItem = {
-        id: undefined,
+        id: Guid.create().toString(),
         itemId: contentItem.itemId,
         itemDescription: contentItem.itemDescription,
         catalog: contentItem.catalog,
@@ -100,7 +102,14 @@ export class EstimateLineItemService {
         quantity: 0,
         wbsMetadata: undefined,
       };
-      this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem);
+      this.estimateTakeoffFacade.setSelectedEstimateLineItem(
+        estimateLineItem,
+        contentItem.children?.map((item) => {
+          const estimateLineItem: EstimateLineItem = <EstimateLineItem>{};
+          Object.assign(estimateLineItem, item);
+          return estimateLineItem;
+        })
+      );
     });
   }
 
