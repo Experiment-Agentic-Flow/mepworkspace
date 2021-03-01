@@ -33,6 +33,7 @@ export class SummaryGridSwissConfig {
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.manufacturer,
+      this.columnDefinitions.supplier,
       this.columnDefinitions.quantity,
       this.columnDefinitions.unitPrice,
       this.columnDefinitions.discountMultiplier,

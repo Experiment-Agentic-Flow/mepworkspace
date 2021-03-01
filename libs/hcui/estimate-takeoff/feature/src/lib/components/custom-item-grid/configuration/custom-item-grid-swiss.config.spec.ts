@@ -1,0 +1,45 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
+import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
+import { CustomItemGridSwissConfig } from './custom-item-grid-swiss.config';
+
+describe('CustomItemGridSwissConfig', () => {
+  beforeEach(() => {
+    const translocoServiceStub = {
+      translate() {},
+    };
+
+    const stateServiceStub = <any>{
+      currencySymbol$: of(),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        CustomItemGridSwissConfig,
+        CustomItemGridColumnDefinition,
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
+    });
+  });
+
+  it('should provide currency to CustomItem grid for Swiss', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.currencySymbol$ = of('CHF');
+
+    const config = TestBed.inject(CustomItemGridSwissConfig);
+    expect(config.options.currencySymbol).toEqual('CHF');
+  });
+
+  it('should provide the right columns to CustomItem grid for Swiss', () => {
+    const dataFields = ['catalogNumber', 'itemDescription', 'manufacturer', 'unitPrice', 'labor', 'priceLaborUnit'];
+    const config = TestBed.inject(CustomItemGridSwissConfig);
+
+    expect(config.options.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
+  });
+});

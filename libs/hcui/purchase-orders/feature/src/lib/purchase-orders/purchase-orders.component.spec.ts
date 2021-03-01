@@ -14,6 +14,7 @@ describe('PurchaseOrdersComponent', () => {
   @Component({ selector: 'mep-purchase-orders-panel', template: '' })
   class PurchaseOrdersPanelStub {
     @Input() isPanelOpen = false;
+    @Input() selectedPurchaseOrder = null;
   }
   @Directive({ selector: '[mepSpinner]' })
   class BusyStubDirective {
@@ -76,10 +77,23 @@ describe('PurchaseOrdersComponent', () => {
     expect(spyTranslocoService).toHaveBeenCalledTimes(1);
   });
 
-  it('should open the purchase orders side panel', () => {
+  it('should open the purchase orders side panel and set the selected Purchase Order to empty values', () => {
     component.isPurchaseOrdersPanelOpen = false;
+    const expectedPurchaseOrder: PurchaseOrder = {
+      id: '',
+      poNumber: '',
+      status: '',
+      supplier: '',
+      description: '',
+      dateRequired: null,
+      creationDate: null,
+      internalNotes: '',
+    };
+
     component.openPurchaseOrdersPanel();
+
     expect(component.isPurchaseOrdersPanelOpen).toBeTruthy();
+    expect(component.selectedPurchaseOrder).toEqual(expectedPurchaseOrder);
   });
 
   it('should close the purchase orders side panel', () => {
@@ -176,5 +190,27 @@ describe('PurchaseOrdersComponent', () => {
     component.onSavePurchaseOrder(purchaseOrder);
 
     expect(spy).toHaveBeenCalledWith(purchaseOrder);
+  });
+
+  it('should open the purchase orders side panel and set the selected Purchase Order to the given values', () => {
+    component.isPurchaseOrdersPanelOpen = false;
+    const expectedPurchaseOrder: PurchaseOrder = {
+      id: 'test',
+      poNumber: 'test',
+      status: 'test',
+      supplier: 'test',
+      description: 'test',
+      dateRequired: null,
+      creationDate: null,
+      internalNotes: 'test',
+    };
+    const receivedData = {
+      data: expectedPurchaseOrder
+    }
+
+    component.openPurchaseOrdersPanelForEdit(receivedData);
+
+    expect(component.isPurchaseOrdersPanelOpen).toBeTruthy();
+    expect(component.selectedPurchaseOrder).toEqual(expectedPurchaseOrder);
   });
 });

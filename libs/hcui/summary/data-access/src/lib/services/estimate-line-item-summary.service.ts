@@ -25,8 +25,8 @@ export class EstimateLineItemSummaryService {
     let options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
-      loadUrl: `${this.summaryConfig.estimateLineItemURI}/records/summary/${estimateId}`,
-      updateUrl: `${this.summaryConfig.estimateLineItemURI}/records`,
+      loadUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records/summary/${estimateId}`,
+      updateUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
@@ -35,6 +35,7 @@ export class EstimateLineItemSummaryService {
     const dataSource = new DataSource({
       store: store,
       reshapeOnPush: true,
+      filter: [['estimateId', '=', estimateId]],
     });
 
     return { store, dataSource };
@@ -42,7 +43,7 @@ export class EstimateLineItemSummaryService {
 
   getNotifications(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
-      this.summaryConfig.estimateLineItemURI + '/records/summary/notifications?estimateID=' + estimateId,
+      this.summaryConfig.estimateLineItemURI + '/estimatelineitem/records/summary/notifications?estimateID=' + estimateId,
       { headers: { 'No-Toast-On-Error': 'true' } }
     );
   }
