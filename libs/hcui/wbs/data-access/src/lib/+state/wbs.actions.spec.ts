@@ -5,7 +5,7 @@ import * as fromWbs from './wbs.actions';
 describe('Wbs Actions', () => {
   it('should return checkforCustomerWbsForest action', () => {
     expect(fromWbs.checkForCustomerWbsForest({ referenceTreeIdList: [''] }).type).toBe(
-      '[Wbs] Check for Customer Wbs Forest'
+      '[Wbs] Check For Customer Wbs Forest'
     );
   });
 
