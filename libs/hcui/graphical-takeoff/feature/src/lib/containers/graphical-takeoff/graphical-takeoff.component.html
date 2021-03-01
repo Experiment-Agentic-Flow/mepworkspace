@@ -7,6 +7,7 @@
     [selectedDrawing]="activeDrawing$ | async"
     [uploadHeaders]="headers$ | async"
     [uploadUrl]="uploadUrl"
+    [isDisabled]="!!activeRun"
     (fileUploadComplete)="onDrawingUploadComplete($event)"
     (fileUploadError)="onDrawingUploadFailed($event)"
     (drawingSearchChanged)="onDrawingSearchChanged($event)"
@@ -152,6 +153,7 @@
 <mep-takeoff-add-item
   [forceQuantityReadonly]="!!activeRun"
   [estimateLineItem]="estimateLineItem"
+  [assemblyItems]="assemblyItems$ | async"
   [viewType]="viewType$ | async"
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isSliderOpened$ | async"
