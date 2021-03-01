@@ -3,8 +3,8 @@ import { EMPTY, of } from 'rxjs';
 import { CustomItemsOverviewComponent } from './custom-items-overview.component';
 import { StateService } from '../../application-services/state.service';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent } from 'ng-mocks';
 import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
@@ -41,6 +41,10 @@ describe('CustomItemsOverviewComponent', () => {
     estimateItemURI: 'http://service/estimateLineItem',
   };
 
+  const estimateTakeoffFacadeStub = <any>{
+    createEstimateLineItem() {},
+  };
+
   let toastServiceStub: ToastService = <any>{
     success(): any {}
   };
@@ -57,6 +61,7 @@ describe('CustomItemsOverviewComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: EstimateTakeoffConfig, useFactory: () => config },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub }
       ],
@@ -296,5 +301,102 @@ describe('CustomItemsOverviewComponent', () => {
     expect(spinnerSourceSpy).toHaveBeenCalledTimes(2);
     expect(formSubmittedSourceSpy).toHaveBeenCalledWith(true);
     expect(createToastSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('onAddTakeoffItemSubmitted should set isTakeoffItemSliderOpened on false and submit proper model when an item is submitted', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const createSpy = spyOn(estimateTakeoffFacade, 'createEstimateLineItem').and.callFake(() => {});
+    
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const estimateLineItem = <any> {
+      id: "testId",
+      catalog: "Custom",
+      catalogNumber: "1234",
+      itemDescription: "description",
+      discountMultiplier: 1,
+      estimateId: "id123",
+      itemId: "itemId123",
+      itemType: "type",
+      labor: 11,
+      laborTotal: 44,
+      manufacturer: "manufacturer",
+      material: null,
+      measureType: ItemMeasureType.Count,
+      netPrice: 10,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: "1",
+      priceTotal: 40,
+      sizeString: "4x3x5",
+      sizes: ["4","3","5"],
+      unitPrice: 10,
+      quantity: 4,
+      wbsMetadata: {}
+    };
+    estimateLineItem.mepWbsTags = [];
+
+    const expectedEstimateLineItem = <EstimateLineItem> {
+      id: null,
+      catalog: estimateLineItem.catalog,
+      catalogNumber: estimateLineItem.catalogNumber,
+      itemDescription: estimateLineItem.itemDescription,
+      discountMultiplier: estimateLineItem.discountMultiplier,
+      estimateId: estimateLineItem.estimateId,
+      itemId: estimateLineItem.itemId,
+      itemType: estimateLineItem.itemType,
+      labor: estimateLineItem.labor,
+      laborTotal: estimateLineItem.laborTotal,
+      manufacturer: estimateLineItem.manufacturer,
+      material: estimateLineItem.material,
+      measureType: estimateLineItem.measureType,
+      netPrice: estimateLineItem.netPrice,
+      priceLaborUnit: estimateLineItem.priceLaborUnit,
+      priceLaborUnitDisplayValue: estimateLineItem.priceLaborUnitDisplayValue,
+      priceTotal: estimateLineItem.priceTotal,
+      sizeString: estimateLineItem.sizeString,
+      sizes: estimateLineItem.sizes,
+      unitPrice: estimateLineItem.unitPrice,
+      quantity: estimateLineItem.quantity,
+      wbsMetadata: {}
+    }
+
+    component.onAddTakeoffItemSubmitted(estimateLineItem);
+
+    expect(createSpy).toHaveBeenCalledWith(expectedEstimateLineItem);
+    expect(component.isTakeoffItemSliderOpened).toBe(false);
+    component.shouldDeselectRow.subscribe((response) => {
+      expect(response).toBe(true);
+    });
+  });
+
+  it('should set isTakeoffItemSliderOpened on true and reset quantity when a row is selected', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const estimateLineItem = <EstimateLineItem>{
+      id: "testId",
+      quantity: 6
+    };
+
+    component.onCustomItemSelected([estimateLineItem]);
+
+    expect(component.isTakeoffItemSliderOpened).toBe(true);
+    expect(component.selectedCustomItem.quantity).toBe(null);
+  });
+
+  it('should set isTakeoffItemSliderOpened on false when cancel button is pressed', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onCancelForm();
+
+    component.shouldDeselectRow.subscribe((response) => {
+      expect(response).toBe(true);
+    });
+    expect(component.isTakeoffItemSliderOpened).toBe(false);
   });
 });
