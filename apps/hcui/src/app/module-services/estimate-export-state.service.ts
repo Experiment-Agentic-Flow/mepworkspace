@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { CloseoutFacade, CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-export/data-access';
 import { Observable } from 'rxjs';
-import { SummaryFacade, SummaryService, TakeoffSummary } from '@hcworkspace/hcui/summary/data-access';
+import { SummaryService, TakeoffSummary } from '@hcworkspace/hcui/summary/data-access';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 @Injectable({ providedIn: 'root' })
