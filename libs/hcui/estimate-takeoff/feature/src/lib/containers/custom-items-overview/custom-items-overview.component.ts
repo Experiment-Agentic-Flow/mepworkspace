@@ -1,7 +1,8 @@
+import { BehaviorSubject } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest, from } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
@@ -28,7 +29,16 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   wbsNodes$: Observable<WbsNode[]>;
   selectedEstimateId: string;
 
-  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService) {}
+  selectedCustomItem: EstimateLineItem;
+  viewType$ = this.stateService.contentViewType$;
+  isTakeoffItemSliderOpened = false;
+  shouldDeselectRow = new BehaviorSubject(false);
+
+  constructor(
+    private stateService: StateService,
+    private estimateItemService: EstimateLineItemService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
+  ) {}
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -59,7 +69,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.estimateItemService.updateCustomItemSpinnerSource(true);
-
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
     const node: WbsNode = eventObject.node;
 
@@ -88,6 +97,54 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       this.addEstimateLineItem(estimateLineItem);
     }
   }
+
+  onAddTakeoffItemSubmitted(estimateLineItem: EstimateLineItem) {
+    const estimateTakeoffItem: EstimateLineItem = {
+      id: null,
+      catalog: null,
+      catalogNumber: null,
+      itemDescription: null,
+      discountMultiplier: null,
+      estimateId: null,
+      itemId: null,
+      itemType: null,
+      labor: null,
+      laborTotal: null,
+      manufacturer: null,
+      material: null,
+      measureType: null,
+      netPrice: null,
+      priceLaborUnit: null,
+      priceLaborUnitDisplayValue: null,
+      priceTotal: null,
+      sizeString: null,
+      sizes: null,
+      unitPrice: null,
+      quantity: null,
+      wbsMetadata: null
+    };
+
+    Object.keys(estimateTakeoffItem).forEach((key) => (estimateTakeoffItem[key] = estimateLineItem[key]));
+    //id and wbsMetadata must be reset for the newly created custom-item
+    estimateTakeoffItem.wbsMetadata = {};
+    estimateTakeoffItem.id = null;
+
+    this.estimateTakeoffFacade.createEstimateLineItem(estimateTakeoffItem);
+    this.isTakeoffItemSliderOpened = false;
+    this.shouldDeselectRow.next(true);
+  }
+
+  onCustomItemSelected(rowEventObject) {
+    this.isTakeoffItemSliderOpened = true;
+    this.selectedCustomItem = rowEventObject;
+    this.selectedCustomItem.quantity = null;
+  }
+
+  onCancelForm() {
+    this.isTakeoffItemSliderOpened = false;
+    this.shouldDeselectRow.next(true);
+  }
+
   ngOnDestroy(): void {
     this.isAlive = false;
   }
