@@ -146,4 +146,51 @@ describe('SiteSelectComponent', () => {
 
       expect(component.createNewSite.emit).toHaveBeenCalled();
     });
+
+    using
+    .cases(
+      [
+        'tes',
+        { id: 'Id', name: 'TestName', addressLine1: 'AddLine1', addressLine2: 'AddLine2', city: 'City', stateProvince: 'Region', postalCode: 'Zip', country: 'FR' },
+        true
+      ],
+      [
+        'ras',
+        { id: 'Id', name: 'Name', addressLine1: 'AddLine1', addressLine2: 'AddLine2', city: 'City', stateProvince: 'Region', postalCode: 'Zip', country: 'FR' },
+        false
+      ]
+    )
+    .it('searchSiteFn should match searched name within the existing sites', (searchTerm, site: Site, isMatched) => {
+      const result = component.searchSiteFn(searchTerm, site);
+
+      expect(result).toEqual(isMatched);
+    });
+
+    using
+    .cases(
+      [
+        { id: 'Id', name: 'Brasov', addressLine1: 'AddLine1', addressLine2: 'AddLine2', city: 'City', stateProvince: 'Region', postalCode: 'Zip', country: 'FR' },
+        { id: 'Id', name: 'Ploiesti', addressLine1: 'AddLine1', addressLine2: 'AddLine2', city: 'City', stateProvince: 'Region', postalCode: 'Zip', country: 'FR' },
+        -1
+      ],
+      [
+        { id: 'Id', name: 'Ploiesti', addressLine1: 'AddLine1', addressLine2: 'AddLine2', city: 'City', stateProvince: 'Region', postalCode: 'Zip', country: 'FR' },
+        { id: 'Id', name: 'Brasov', addressLine1: 'AddLine1', addressLine2: 'AddLine2', city: 'City', stateProvince: 'Region', postalCode: 'Zip', country: 'FR' },
+        1
+      ],
+      [
+        { id: 'Id', name: 'Brasov', addressLine1: 'AddLine1', addressLine2: 'AddLine2', city: 'City', stateProvince: 'Region', postalCode: 'Zip', country: 'FR' },
+        { id: 'Id', name: 'Brasov', addressLine1: 'AddLine1', addressLine2: 'AddLine2', city: 'City', stateProvince: 'Region', postalCode: 'Zip', country: 'FR' },
+        0
+      ]
+    )
+    .it(
+      'compareSites should compare two sites by name',
+      (one: Site, two: Site, expectedValue) => {
+        const result = component.compareSites(one, two);
+
+        expect(result).toEqual(expectedValue);
+      }
+  );
+
 });
