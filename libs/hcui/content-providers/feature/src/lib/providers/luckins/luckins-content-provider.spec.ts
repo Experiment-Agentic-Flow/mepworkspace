@@ -13,7 +13,7 @@ describe('LuckinsContentProvider', () => {
     const searchAdapter = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName }  }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
       translate(item) { return item; }
     };
 
@@ -40,27 +40,27 @@ describe('LuckinsContentProvider', () => {
   describe('Content Search Configuration', () => {
     it('should configure the content provider name', () => {
       const subject = TestBed.inject(LuckinsContentProvider);
-  
+
       expect(subject.contentSearchConfig.providerName).toBeDefined();
     });
-  
+
     it('should configure the provider key to match that of the provider', () => {
       const subject = TestBed.inject(LuckinsContentProvider);
-  
+
       expect(subject.contentSearchConfig.providerKey).toEqual(subject.providerKey);
     });
-  
+
     it('should configure the content search adapter', () => {
       const mockAdapter = TestBed.inject(LuckinsSearchAdapter);
       const subject = TestBed.inject(LuckinsContentProvider);
-  
+
       expect(subject.contentSearchConfig.searchAdapter).toBe(mockAdapter);
     });
 
     describe('Results Component Configuration', () => {
       it('should display the Catalogue Number column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
-  
+
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
           [{
             dataField: 'catalogueNumber',
@@ -68,10 +68,10 @@ describe('LuckinsContentProvider', () => {
           }]
         ));
       });
-  
+
       it('should display the Description column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
-  
+
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
           [{
             dataField: 'description',
@@ -79,10 +79,10 @@ describe('LuckinsContentProvider', () => {
           }]
         ));
       });
-  
+
       it('should display the Size column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
-  
+
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
           [{
             dataField: 'size',
@@ -90,10 +90,10 @@ describe('LuckinsContentProvider', () => {
           }]
         ));
       });
-  
+
       it('should display the Material column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
-  
+
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
           [{
             dataField: 'finish',
@@ -101,10 +101,10 @@ describe('LuckinsContentProvider', () => {
           }]
         ));
       });
-  
+
       it('should display the Price column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
-  
+
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
           [{
             dataField: 'price',
@@ -113,10 +113,10 @@ describe('LuckinsContentProvider', () => {
           }]
         ));
       });
-  
+
       it('should display the Price Per column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
-  
+
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
           [{
             dataField: 'per',
@@ -124,38 +124,51 @@ describe('LuckinsContentProvider', () => {
           }]
         ));
       });
+      it('should display Manufacturer column', () => {
+        const subject = TestBed.inject(LuckinsContentProvider);
+
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+          [{
+            dataField: 'manufacturer',
+            caption: 'contentProviders.luckins.manufacturer',
+            cellTextAlign: 'left'
+          }]
+
+        ));
+      });
+
     });
   });
 
-  describe('Content Details', ()=> {
+  describe('Content Details', () => {
     it('should return the correctly mapped content item', () => {
       const searchService = TestBed.inject(LuckinsSearchService);
 
       searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of(({
-          basicDetails: {
-            catalogueNumber: 'catalog-number',
-            product: 'item-type',
-            shortDescription: 'item-description' 
-          },
-          sizesString: ['size'],
-          sizes: [{ 
-            priceUnit: 'M', 
-            priceQuantity: 100,
-            harrisonPriceData: 200,
-            stdLaborHours: 1.5,
-          }],
-          quantityIs: '0',
-          tsiItemCode: 'item-id',
-          manufacturerName: 'manufacturer',
-          materialName: 'material'
-        }))
+        basicDetails: {
+          catalogueNumber: 'catalog-number',
+          product: 'item-type',
+          shortDescription: 'item-description'
+        },
+        sizesString: ['size'],
+        sizes: [{
+          priceUnit: 'M',
+          priceQuantity: 100,
+          harrisonPriceData: 200,
+          stdLaborHours: 1.5,
+        }],
+        quantityIs: '0',
+        tsiItemCode: 'item-id',
+        manufacturerName: 'manufacturer',
+        materialName: 'material'
+      }))
       );
 
       const subject = TestBed.inject(LuckinsContentProvider);
 
       let item: ContentItem;
       subject.getContentDetails('item-id').subscribe(content => item = content);
-      
+
       expect(item).toEqual({
         catalog: Catalog.Luckins,
         catalogNumber: 'catalog-number',
