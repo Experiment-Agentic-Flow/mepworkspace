@@ -26,7 +26,16 @@ module.exports = function(config) {
           subdir: 'html'
         }
       },
-      dir: join(__dirname, '../../../../../testreports/hcui-content-providers-assemblies-data-access/coverage')
+      dir: join(__dirname, '../../../../../testreports/hcui-content-providers-assemblies-data-access/coverage'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 98,
+          branches: 75,
+          functions: 96,
+          lines: 98,
+        }
+      }
     },
     reporters: ['progress', 'junit', 'kjhtml', 'verbose']
   });
