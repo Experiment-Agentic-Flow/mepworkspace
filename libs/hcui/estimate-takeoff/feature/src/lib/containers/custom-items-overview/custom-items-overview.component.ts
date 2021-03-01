@@ -1,7 +1,7 @@
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { RequestOptions, EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest, from } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
@@ -38,7 +38,11 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
           estimateId: selectedEstimateId,
           catalog: 'Custom',
         };
-        this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, filter);
+        const requestOptions: RequestOptions = {
+          filterOptions: filter,
+          distinctBy: 'ItemId',
+        };
+        this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, requestOptions);
         this.selectedEstimateId = selectedEstimateId;
       });
 
