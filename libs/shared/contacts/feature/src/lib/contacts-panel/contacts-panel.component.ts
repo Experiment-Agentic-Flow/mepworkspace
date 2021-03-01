@@ -19,24 +19,29 @@ export class ContactsPanelComponent implements OnInit {
   constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit(): void {
+    this.initForm();
+  }
+
+  initForm() {
     this.contactForm = this.formBuilder.group({
-      id: [],
-      firstName: [],
-      lastName: [],
-      email: [],
-      company: [],
-      addressLine1: [],
-      addressLine2: [],
-      city: [],
-      stateProvince: [],
-      postalCode: [],
-      country: [],
+      id: '',
+      firstName: '',
+      lastName: '',
+      email: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     });
   }
 
   closePanel() {
     this.closeContactsPanel.emit('close');
   }
+
   onSubmit() {
     if (this.contactForm.invalid) {
       return;
@@ -54,5 +59,8 @@ export class ContactsPanelComponent implements OnInit {
       postalCode: this.contactForm.get('postalCode').value.trim(),
       country: this.contactForm.get('country').value.trim(),
     };
+
+    this.closeContactsPanel.emit(contact);
+    this.closePanel();
   }
 }
