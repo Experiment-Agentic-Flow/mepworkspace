@@ -372,32 +372,6 @@ describe('SendQuoteComponent', () => {
     });
   });
 
-  it('addVendor should add a new empty vendor to the list of vendors', () => {
-    expect(component.sendQuoteModel.vendors.length).toEqual(1);
-    component.addVendor();
-    expect(component.sendQuoteModel.vendors.length).toEqual(2);
-  });
-
-  it('deleteVendor should delete the correct index', () => {
-    expect(component.sendQuoteModel.vendors.length).toEqual(1);
-    component.addVendor();
-    component.addVendor();
-    expect(component.sendQuoteModel.vendors.length).toEqual(3);
-    component.sendQuoteModel.vendors[0].vendorName = 'first';
-    component.sendQuoteModel.vendors[1].vendorName = 'second';
-    component.sendQuoteModel.vendors[2].vendorName = 'third';
-
-    component.deleteVendor(1);
-
-    expect(component.sendQuoteModel.vendors.length).toEqual(2);
-    expect(component.sendQuoteModel.vendors[1].vendorName).toEqual('third');
-  });
-
-  it('deleteVendor should not error if given a bad index', () => {
-    expect(component.sendQuoteModel.vendors.length).toEqual(1);
-    component.deleteVendor(100);
-    component.deleteVendor(-2);
-  });
 
   it('startEditSubject should call translateTemplate', () => {
     const translocoService = TestBed.inject(TranslocoService);
