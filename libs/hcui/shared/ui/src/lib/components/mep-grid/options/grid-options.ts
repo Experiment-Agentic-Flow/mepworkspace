@@ -1,4 +1,4 @@
-import { createExtensionMethods, MEPExtensionMethods } from '../extensions/extension-methods';
+import { MEPExtensionMethods } from '../extensions/extension-methods';
 import { MEPColumnOptions } from './column-options';
 import { createEditingOptions } from './editing-options';
 import { createGroupingOptions } from './grouping-options';
@@ -26,7 +26,6 @@ export const defaultMEPGridOptions: MEPGridOptions  = {
   columnAutoWidth: true,
   columns: [],
   editing: createEditingOptions(),
-  extensionMethods: createExtensionMethods(),
   height: '100%',
   hoverStateEnabled: true,
   keyExpr: 'id',

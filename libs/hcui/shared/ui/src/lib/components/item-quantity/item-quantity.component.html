@@ -10,7 +10,7 @@
       <mep-measure-type
         [selectedMeasureType]="measureType"
         [title]="t('takeoff.itemIs')"
-        [isDisabled]="forceReadonly"
+        [isDisabled]="forceReadonly || isMeasureTypeDisabled"
         (measureTypeChanged)="onMeasureTypeChanged($event)">
       </mep-measure-type>
     </div>
