@@ -49,14 +49,12 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.gridOptions.editing.mode = 'cell';
       this.gridOptions.scrolling.showScrollbar = 'onHover';
       this.gridOptions.sorting.mode = 'multiple';
-      this.gridOptions.selection.showCheckBoxesMode = 'always';
       this.gridOptions.extensionMethods = createExtensionMethods();
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
         showCheckBoxesMode: 'always',
         allowSelectAll: true
       });
-      
       this.gridOptions.onContentReady = (event) => {
         this.addNoDataText(event);
         this.recordsCountChanged.emit(event.component.totalCount());
