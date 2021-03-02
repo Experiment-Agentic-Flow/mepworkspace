@@ -91,4 +91,18 @@ export class PricingLaborComponent implements OnInit {
       this.laborDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
     }
   }
+
+  setPriceCellValue = (newData: PriceDataSource, value: number, currentRowData: PriceDataSource) => {
+    newData.priceLaborUnit = currentRowData.priceLaborUnit;
+    newData.price = value;
+    debugger;
+    //this.priceDataSource[0].price = value;
+  };
+
+  setLaborCellValue = (newData: LaborDataSource, value: number, currentRowData: LaborDataSource) => {
+    newData.priceLaborUnit = currentRowData.priceLaborUnit;
+    newData.labor = value;
+
+    //this.laborDataSource[0].labor = value;
+  };
 }
