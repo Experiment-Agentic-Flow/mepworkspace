@@ -156,6 +156,8 @@ describe('SummaryGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
+      expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
+      expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
     });
 
     it('should allow cell level editing', () => {
