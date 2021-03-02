@@ -43,9 +43,7 @@ export enum DrawingsActionTypes {
   UnitsOfMeasurementLoaded = '[Drawing UoM] UoM Loaded',
   UnitsOfMeasurementLoadError = '[Drawing UoM] UoM Load Error',
   SelectUnitOfMeasurement = '[Drawing UoM] Select UoM',
-
-  ActiveEstimateChanged = '[Drawings] Active Estimate Changed',
-  UpdateEstimateVersion = "[Drawings] Update Estimate Version"
+  ActiveEstimateChanged = '[Drawings] Active Estimate Changed'
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -207,10 +205,6 @@ export class SelectUnitOfMeasurement implements Action {
   constructor(public scaleId: string) {}
 }
 
-export class UpdateEstimateVersion implements Action {
-  readonly type = DrawingsActionTypes.UpdateEstimateVersion;
-}
-
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
@@ -223,7 +217,7 @@ export type DrawingsAction =
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded
   | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement
-  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError|UpdateEstimateVersion;
+  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -264,6 +258,5 @@ export const fromDrawingsActions = {
   LoadUnitsOfMeasurement,
   UnitsOfMeasurementLoaded,
   UnitsOfMeasurementLoadError,
-  SelectUnitOfMeasurement,
-  UpdateEstimateVersion
+  SelectUnitOfMeasurement
 };

@@ -9,7 +9,7 @@ import { ResultsComponentConfig } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchAdapter } from '@hcworkspace/shared/content-search/data-access';
 
 /**
- * Configuration required by a content provider to be searchable by content search
+ * Configuration required by a search provider to be searchable by content search
  */
 export interface ContentSearchProviderConfig {
   /**

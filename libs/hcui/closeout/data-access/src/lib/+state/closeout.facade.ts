@@ -19,7 +19,8 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   ApiErrorCloseout,
   UpdateTotals,
   LoadTotalLabor,
-  ResetFinalPricing} from './closeout.actions';
+  ResetFinalPricing
+  } from './closeout.actions';
 import { BehaviorSubject } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
   SubContractorGroup, SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel,
@@ -101,10 +102,11 @@ export class CloseoutFacade {
     this.store.dispatch(new LoadLabor());
   }
 
+  // it raises LoadTotalLabor that is handled in orchestration effects in order to get the totals based on estimation version
+  // from estimateLineItem - v2 service or closeout service - v1
   loadTotalLabor() {
     this.store.dispatch(new LoadTotalLabor());
   }
-
 
   saveLabor(laborPayloadModel: LaborPayloadModel) {
     this.store.dispatch(new CreateLaborPayloadModel(laborPayloadModel));

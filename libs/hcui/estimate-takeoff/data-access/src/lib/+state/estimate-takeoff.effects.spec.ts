@@ -8,6 +8,8 @@ import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import { LogsFacade } from '@hcworkspace/logger';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: Observable<any>;
@@ -22,14 +24,19 @@ describe('EstimateTakeoffEffects', () => {
   const logsFacade: LogsFacade = <any>{
     saveLog() {},
   };
+  let toastServiceStub: ToastService = <any>{
+    success(): any {}
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot()],
+      imports: [NxModule.forRoot(), TranslocoTestingModule],
       providers: [
         EstimateTakeoffEffects,
         { provide: EstimateLineItemService, useFactory: () => estimateItemService },
         { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ToastService, useFactory: () => toastServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -42,50 +49,14 @@ describe('EstimateTakeoffEffects', () => {
     expect(effect).toBeTruthy();
   });
 
-  describe('fetchLuckinsItemPrice$', () => {
-    it('should call createLuckinsItemWithPrice() method and dispatch setSelectedEstimateLineItem() action when service result is valid', () => {
-      let estimateItem: EstimateLineItem = <any>{};
-      estimateItem.unitPrice = 1;
-      estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'createLuckinsItemWithPrice').and.returnValue(of(estimateItem));
-
-      actions$ = hot('a', { a: EstimateTakeoffActions.fetchLuckinsItemPrice({ item: estimateItem }) });
-      effect = TestBed.inject(EstimateTakeoffEffects);
-
-      expect(effect.fetchLuckinsItemPrice$).toBeObservable(
-        hot('a', { a: EstimateTakeoffActions.setSelectedEstimateLineItem({ item: estimateItem }) })
-      );
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createLuckinsItemWithPrice()', fakeAsync(() => {
-      actions$ = of(EstimateTakeoffActions.fetchLuckinsItemPrice({ item: <any>{} }));
-      estimateItemService = TestBed.inject(EstimateLineItemService);
-
-      const errorMessage = { message: 'Server error' };
-      const serviceSpy = spyOn(estimateItemService, 'createLuckinsItemWithPrice').and.returnValue(
-        cold('#', {}, errorMessage)
-      );
-
-      effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.fetchLuckinsItemPrice$.subscribe((result) => {
-        emits.push(result);
-        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      });
-      tick();
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    }));
-  });
-
   describe('createEstimateLineItem$', () => {
     it('should call createEstimateLineItem() method and dispatch createEstimateLineItemSuccess() action when service result is valid', () => {
       const estimateItem: EstimateLineItem = <any>{ id: '1' };
       estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(of(estimateItem));
+
+      toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'success');
 
       actions$ = hot('a', { a: EstimateTakeoffActions.createEstimateLineItem({ item: estimateItem }) });
       effect = TestBed.inject(EstimateTakeoffEffects);
@@ -95,6 +66,7 @@ describe('EstimateTakeoffEffects', () => {
       );
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem()', fakeAsync(() => {
