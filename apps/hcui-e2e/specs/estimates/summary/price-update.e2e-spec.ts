@@ -9,8 +9,10 @@ import * as CompanySettingsResources from '../../../common/resources/company-set
 import { NameHandler } from "../../../common/handlers/name-handler";
 import { SeedDataHelper } from "../../../common/helpers/common/seed-data.helper";
 import { EstimatesPage } from "../../../page-models/estimates/estimates.page";
+import { EstimateTakeoffPage } from "../../../page-models/estimates/takeoff/estimate-takeoff.page";
+import { SummaryPage } from "../../../page-models/estimates/summary/summary.page";
 
-describe('Full screen takeoff , Custom Item and Summary Tests', () => {
+describe('Full screen takeoff , Price Update Tests', () => {
     const dataArray = [
         {
             catalog: "Luckins",
@@ -18,28 +20,32 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
             discountMultiplier: 1,
             itemDescription: "Marley EPB110010 10mmx100m Pipe Barrier",
             itemId: "385617037",
-            sizeString: "200mm",
-            quantity: 34,
             itemType: "Pipe",
-            labor: 20,
+            labor: 1.333,
             manufacturer: "Marley Plumbing & Drainage",
             material: "PE-X Grey",
             measureType: "length",
-            unitPrice: 0,
+            priceLaborUnit: 1,
+            priceLaborUnitDisplayValue: 1,
+            quantity: 34,
+            sizeString: "200mm",
+            unitPrice: 10,
         },
         {   
             catalog: "Luckins",
-            itemId: '401468319',
-            itemType: 'Custom',
-            material: '',
             itemDescription: "Ansell ACONLED/FBEND Flexi Bend 200mm",
-            sizeString: "200mm",
+            itemId: '401468319',
+            itemType: 'Custom',    
             manufacturer: 'Metsec Cable Management',
+            material: '',
             quantity: 34,
             unitPrice: 1.10,
             discountMultiplier: 1.000,
             measureType: "count",
-            labor: 0.428,
+            labor: 0.450,
+            priceLaborUnit: 1,
+            priceLaborUnitDisplayValue: 1,
+            sizeString: "200mm",
         },
     ]
 
@@ -52,26 +58,25 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
         } else {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
         }
-        await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
-        await browser.sleep(15000)
     })
 
     describe('UK Company - Price updae tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'PriceUpdateTests', 'PriceUpdateTestsId');
         beforeAll(async () => {
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
             await new SeedDataHelper().createEUEstimateWithNoDrawingUploadTakeoff(testEstimate.estimateName, dataArray);
-            await browser.sleep(10000);
+            await browser.refresh();
         })
 
-        it('should display correct column values on summary page of custom item - takeoff from full screeen takeoff page', async () => {
-            await browser.refresh();
-            await browser.sleep(10000);
+        it('should display price update notification when item price is not up to date', async () => {
             await new EstimatesPage().clickOnEstimate(testEstimate.estimateName);
-            await browser.sleep(120000);
+            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new SummaryPage().clickNotificationsToolbarIcon();
+            expect(await new SummaryPage().getAllNotifications()).toEqual(jasmine.arrayContaining(['Pricing Update\n2 item(s) with an updated price']));
         })
 
         afterAll(async () => {
-            //await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 })

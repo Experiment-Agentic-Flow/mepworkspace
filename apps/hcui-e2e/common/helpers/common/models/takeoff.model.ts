@@ -12,6 +12,7 @@ export class Takeoff {
   discountMultiplierManuallyChanged?: boolean;
   unitLaborManuallyChanged?: boolean;
   netPriceManuallyChanged?: boolean;
+  priceLaborUnit:number;
   version?: number;
   catalog: string;
   changedLabor?: number;

@@ -44,14 +44,12 @@ export class SeedDataHelper {
     this.httpService.headers['Content-Type'] = 'application/x-www-form-urlencoded';
 
     const resultsArray = [];
-    //for (let i = 0; i < takeoffItems.length; i++) {
-      takeoffItems[0].estimateId = estimate.id;
-      //takeoffItems[0].id = Guid.create().toString();
+    for (let i = 0; i < takeoffItems.length; i++) {
+      takeoffItems[i].estimateId = estimate.id;
+      takeoffItems[i].id = Guid.create().toString();
       
-       await this.httpService.postForm(`${this.estimateLineItemUrl}`, JSON.stringify(takeoffItems[0])).catch((err)=>{
-        console.log(err)
-      })
-   // }
-    //await Promise.all(resultsArray);
+       await this.httpService.postForm(`${this.estimateLineItemUrl}`, JSON.stringify(takeoffItems[i]));
+   }
+    await Promise.all(resultsArray);
   }
 }
