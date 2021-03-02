@@ -32,7 +32,6 @@ export class SendQuoteComponent implements OnInit {
 
   sender: {name: string, email: string};
 
-  vendorList;
   attachedFiles: File[] = []; // Separate array of the raw (pre-base64 conversion) "File" types so we can keep track of their size
   totalFileSizeMB = 0;
 
@@ -48,12 +47,7 @@ export class SendQuoteComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.stateService.isFeatureContacts$.pipe(take(1)).subscribe(isFeatureContacts$ => {
-      if (isFeatureContacts$) {
-        this.summaryFacade.loadContacts();
-      }
-    });
-
+    this.summaryFacade.loadContacts();
     this.translateTemplate();
   }
 
@@ -91,22 +85,6 @@ export class SendQuoteComponent implements OnInit {
     this.attachedFiles = []; // Clear out our copy of the attached files if they want to send again
     this.updateTotalFileSize(); // Update total file size (should be 0)
     this.contactSelectComponent.clearSelectedContacts();
-  }
-
-  addVendor() {
-    this.sendQuoteModel.vendors.push(
-      { vendorName: "",
-        vendorEmail: "" }
-    );
-  }
-
-  deleteVendor(index) {
-    // Check for valid index, simply do nothing if index is invalid
-    if(index < 0 || index > this.sendQuoteModel.vendors.length - 1) {
-      return;
-    }
-
-    this.sendQuoteModel.vendors.splice(index, 1);
   }
 
   startEditSubject() {

@@ -20,28 +20,22 @@ export const newContactPopupRoute: Route = {
   path: 'contact',
   outlet: 'create-contact-popup',
   component: ContactPopupComponent,
-  resolve: [ContactsResolverService],
-  canActivate: [FeatureFlagGuard],
-  canDeactivate: [SharedCanDeactivateGuard],
-  data: { featureFlagGuard: { name: 'TruEst_Contacts', redirectTo: 'estimates' } }
+  resolve: [ContactsResolverService],  
+  canDeactivate: [SharedCanDeactivateGuard],  
 };
 
 export const contactsFeatureRoutes: Route[] = [
   {
     path: '',
     component: ContactsComponent,
-    resolve: [ContactsResolverService],
-    canActivate: [FeatureFlagGuard],
-    data: { featureFlagGuard: { name: 'TruEst_Contacts', redirectTo: 'estimates' } }
+    resolve: [ContactsResolverService]
   },
   {
     path: 'details',
     component: ContactDetailsComponent,
     resolve: [ContactsResolverService],
-    pathMatch: 'full',
-    canActivate: [FeatureFlagGuard],
-    canDeactivate: [SharedCanDeactivateGuard],
-    data: { featureFlagGuard: { name: 'TruEst_Contacts', redirectTo: 'estimates' } }
+    pathMatch: 'full',    
+    canDeactivate: [SharedCanDeactivateGuard]    
   }
 ];
 

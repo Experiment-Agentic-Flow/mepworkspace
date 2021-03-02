@@ -21,8 +21,7 @@ export abstract class StateService {
   abstract isLuckinsPriceUpdateUndefined$: Observable<boolean>;
   abstract isEUContent$: Observable<boolean>;
   abstract isCHLicense$: Observable<boolean>;
-  abstract hideSystems$: Observable<boolean>;
-  abstract isFeatureContacts$: Observable<boolean>;
+  abstract hideSystems$: Observable<boolean>;  
   abstract isFeatureNewSummary$: Observable<boolean>;
   abstract contacts$: Observable<Contact[]>;
   abstract contentViewType$: Observable<ContentViewType>;
