@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { AfterContentInit, AfterViewInit, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -7,8 +7,21 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./measure-type.component.scss']
 })
 export class MeasureTypeComponent implements OnInit {
-  
-  @Input() selectedMeasureType: string;
+
+  _selectedMeasureType: string;
+  @Input() set selectedMeasureType(value: string) {
+    if (!value || (value != undefined && this.types?.findIndex(t => t.value == value) < 0)) {
+      this._selectedMeasureType = 'count';
+    }
+    else {
+      this._selectedMeasureType = value.toLocaleLowerCase();
+    }
+    this.onMeasureTypeChanged(this._selectedMeasureType);
+  }
+  get selectedMeasureType(): string {
+    return this._selectedMeasureType;
+  }
+
   @Input() title: string;
   @Input() isDisabled: boolean;
 
@@ -18,7 +31,7 @@ export class MeasureTypeComponent implements OnInit {
   lengthTranslation: string;
   types = [];
 
-  constructor(private translation: TranslocoService) {}
+  constructor(private translation: TranslocoService) { }
 
   onMeasureTypeChanged($event) {
     this.measureTypeChanged.emit(this.selectedMeasureType);
@@ -31,15 +44,5 @@ export class MeasureTypeComponent implements OnInit {
       { value: 'count', label: this.countTranslation },
       { value: 'length', label: this.lengthTranslation }
     ];
-
-    if(!this.selectedMeasureType) {
-      this.selectedMeasureType = 'count';
-    }
-    else {
-      this.selectedMeasureType = this.selectedMeasureType.toLocaleLowerCase();
-    }
-
-    this.onMeasureTypeChanged(null);
   }
-
 }

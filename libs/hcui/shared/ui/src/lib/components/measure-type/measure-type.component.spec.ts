@@ -9,10 +9,10 @@ describe('MeasureTypeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ MeasureTypeComponent ],
+      declarations: [MeasureTypeComponent],
       imports: [TranslocoTestingModule]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -32,12 +32,36 @@ describe('MeasureTypeComponent', () => {
 
     expect(component.selectedMeasureType).toBe('count');
   });
+  
+  it('should default selectedMeasureType to count provided value isnt available', () => {
+    component.selectedMeasureType = 'test';
 
-  it('should not default selectedMeasureType to count if one is provided', () => {
+    component.ngOnInit();
+
+    expect(component.selectedMeasureType).toBe('count');
+  });
+
+  it('should set selectedMeasureType to count if count provided', () => {
+    component.selectedMeasureType = 'count';
+
+    component.ngOnInit();
+
+    expect(component.selectedMeasureType).toBe('count');
+  });
+
+  it('should set selectedMeasureType to length if length is provided', () => {
     component.selectedMeasureType = 'length';
 
     component.ngOnInit();
 
     expect(component.selectedMeasureType).toBe('length');
+  });
+
+  it('should emit measureTypeChanged when selectedMeasureType is set', () => {
+    const measureSpy = spyOn(component.measureTypeChanged, 'emit');
+
+    component.selectedMeasureType = 'count';
+
+    expect(measureSpy).toHaveBeenCalledWith('count');
   });
 });
