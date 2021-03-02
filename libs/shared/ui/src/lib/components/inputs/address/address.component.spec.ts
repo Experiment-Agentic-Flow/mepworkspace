@@ -6,7 +6,6 @@ describe('AddressComponent', () => {
   let component: AddressComponent;
   let fixture: ComponentFixture<AddressComponent>;
 
-  // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(async(() => {
@@ -22,164 +21,162 @@ describe('AddressComponent', () => {
     fixture.detectChanges();
   });
 
-  describe('Post-Constructor tests', () => {
-    it('should create', () => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
+  it('should create', () => {
+    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+    const component: AddressComponent = fixture.componentInstance;
 
-      expect(component).toBeTruthy();
+    expect(component).toBeTruthy();
+  });
+
+  it('should get addressLine1 value if addressLine1 is defined', fakeAsync(() => {
+    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+    const component: AddressComponent = fixture.componentInstance;
+
+    component.form = new FormBuilder().group({
+      addressLine1: 'addressLine1',
     });
 
-    it('should get addressLine1 if addressLine1 is defined', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
+    tick();
+    fixture.detectChanges();
 
-      component.form = new FormBuilder().group({
-        addressLine1: 'addressLine1',
-      });
+    expect(component.addressLine1).not.toBeNull();
+    expect(component.addressLine1).toBe(component.form.get('addressLine1'));
+  }));
 
-      tick();
-      fixture.detectChanges();
+  it('should return sting empty if cannot find addressLine1', fakeAsync(() => {
+    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+    const component: AddressComponent = fixture.componentInstance;
 
-      expect(component.addressLine1).not.toBeNull();
-      expect(component.addressLine1).toBe(component.form.get('addressLine1'));
-    }));
+    component.form = new FormBuilder().group({});
+    expect(component.addressLine1).toBe('');
+  }));
 
-    it('should return null if cannot find addressLine1', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
+  it('should get addressLine2 value if addressLine2 is defined', fakeAsync(() => {
+    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+    const component: AddressComponent = fixture.componentInstance;
 
-      component.form = new FormBuilder().group({});
-      expect(component.addressLine1).toBeNull();
-    }));
+    component.form = new FormBuilder().group({
+      addressLine2: 'addressLine2',
+    });
 
-    it('should get addressLine2 if addressLine2 is defined', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
+    tick();
+    fixture.detectChanges();
 
-      component.form = new FormBuilder().group({
-        addressLine2: 'addressLine2',
-      });
+    expect(component.addressLine2).not.toBeNull();
+    expect(component.addressLine2).toBe(component.form.get('addressLine2'));
+  }));
 
-      tick();
-      fixture.detectChanges();
+  it('should return sting empty if cannot find addressLine2', fakeAsync(() => {
+    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+    const component: AddressComponent = fixture.componentInstance;
 
-      expect(component.addressLine2).not.toBeNull();
-      expect(component.addressLine2).toBe(component.form.get('addressLine2'));
-    }));
+    component.form = new FormBuilder().group({});
+    expect(component.addressLine2).toBe('');
+  }));
 
-    it('should return null if cannot find addressLine2', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
+  it('should get city value if city is defined', fakeAsync(() => {
+    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+    const component: AddressComponent = fixture.componentInstance;
+    component.form = new FormBuilder().group({
+      city: 'city',
+    });
 
-      component.form = new FormBuilder().group({});
-      expect(component.addressLine2).toBeNull();
-    }));
+    tick();
+    fixture.detectChanges();
 
-    it('should get city if city is defined', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-      component.form = new FormBuilder().group({
-        city: 'city',
-      });
+    expect(component.city).not.toBeNull();
+    expect(component.city).toBe(component.form.get('city'));
+  }));
 
-      tick();
-      fixture.detectChanges();
+  it('should return sting empty if cannot find city', fakeAsync(() => {
+    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+    const component: AddressComponent = fixture.componentInstance;
 
-      expect(component.city).not.toBeNull();
-      expect(component.city).toBe(component.form.get('city'));
-    }));
+    component.form = new FormBuilder().group({});
+    expect(component.city).toBe('');
+  }));
 
-    it('should return null if cannot find city', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
+  it('should get stateProvince value if stateProvince is defined', fakeAsync(() => {
+    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+    const component: AddressComponent = fixture.componentInstance;
+    component.form = new FormBuilder().group({
+      stateProvince: 'stateProvince',
+    });
 
-      component.form = new FormBuilder().group({});
-      expect(component.city).toBeNull();
-    }));
+    tick();
+    fixture.detectChanges();
 
-    it('should get stateProvince if stateProvince is defined', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-      component.form = new FormBuilder().group({
-        stateProvince: 'stateProvince',
-      });
+    expect(component.stateProvince).not.toBeNull();
+    expect(component.stateProvince).toBe(component.form.get('stateProvince'));
+  }));
 
-      tick();
-      fixture.detectChanges();
+  it('should return sting empty if cannot find stateProvince', fakeAsync(() => {
+    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+    const component: AddressComponent = fixture.componentInstance;
 
-      expect(component.stateProvince).not.toBeNull();
-      expect(component.stateProvince).toBe(component.form.get('stateProvince'));
-    }));
+    component.form = new FormBuilder().group({});
+    expect(component.stateProvince).toBe('');
+  }));
 
-    it('should return null if cannot find stateProvince', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
+  it('should get postalCode value if postalCode is defined', fakeAsync(() => {
+    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+    const component: AddressComponent = fixture.componentInstance;
+    component.form = new FormBuilder().group({
+      postalCode: 'postalCode',
+    });
 
-      component.form = new FormBuilder().group({});
-      expect(component.stateProvince).toBeNull();
-    }));
+    tick();
+    fixture.detectChanges();
 
-    it('should get postalCode if postalCode is defined', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-      component.form = new FormBuilder().group({
-        postalCode: 'postalCode',
-      });
+    expect(component.postalCode).not.toBeNull();
+    expect(component.postalCode).toBe(component.form.get('postalCode'));
+  }));
 
-      tick();
-      fixture.detectChanges();
+  it('should return sting empty if cannot find postalCode', fakeAsync(() => {
+    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+    const component: AddressComponent = fixture.componentInstance;
+    component.form = new FormBuilder().group({});
+    expect(component.postalCode).toBe('');
+  }));
 
-      expect(component.postalCode).not.toBeNull();
-      expect(component.postalCode).toBe(component.form.get('postalCode'));
-    }));
+  it('should get country value if country is defined', fakeAsync(() => {
+    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+    const component: AddressComponent = fixture.componentInstance;
+    component.form = new FormBuilder().group({
+      country: 'country',
+    });
 
-    it('should return null if cannot find postalCode', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-      component.form = new FormBuilder().group({});
-      expect(component.postalCode).toBeNull();
-    }));
+    tick();
+    fixture.detectChanges();
 
-    it('should get country if country is defined', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-      component.form = new FormBuilder().group({
-        country: 'country',
-      });
+    expect(component.country).not.toBeNull();
+    expect(component.country).toBe(component.form.get('country'));
+  }));
 
-      tick();
-      fixture.detectChanges();
+  it('should return sting empty if cannot find country', fakeAsync(() => {
+    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+    const component: AddressComponent = fixture.componentInstance;
+    component.form = new FormBuilder().group({});
+    expect(component.country).toBe('');
+  }));
 
-      expect(component.country).not.toBeNull();
-      expect(component.country).toBe(component.form.get('country'));
-    }));
+  it('should change the country value in the form when country selection changed', fakeAsync(() => {
+    const expectedValue = 'DE';
+    const testValue = 'DE';
 
-    it('should return null if cannot find country', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-      component.form = new FormBuilder().group({});
-      expect(component.country).toBeNull();
-    }));
+    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+    const component: AddressComponent = fixture.componentInstance;
+    component.form = new FormBuilder().group({
+      country: 'country',
+    });
 
-    it('should change the country value in the form when country selection changed', fakeAsync(() => {
-      const expectedValue = 'DE';
-      const testValue = 'DE';
+    tick();
+    fixture.detectChanges();
 
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-      component.form = new FormBuilder().group({
-        country: 'country',
-      });
+    component.onSelectedCountryChanged(testValue);
+    tick();
+    fixture.detectChanges();
 
-      tick();
-      fixture.detectChanges();
-
-      component.onSelectedCountryChanged(testValue);
-      tick();
-      fixture.detectChanges();
-
-      expect(component.form.get('country').value).toEqual(expectedValue);
-    }));
-  });
+    expect(component.form.get('country').value).toEqual(expectedValue);
+  }));
 });
