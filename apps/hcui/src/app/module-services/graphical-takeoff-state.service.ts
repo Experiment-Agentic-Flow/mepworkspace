@@ -61,6 +61,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
      take(1),
      switchMap(item => this.estimateLineItemService.createEstimateLineItem(item).pipe(
        take(1),
+       retry(3),
        map(estimateItem => estimateItem)
      ))
    );
