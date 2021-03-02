@@ -166,11 +166,11 @@ describe('UniqueQuoteNameValidatorDirective', () => {
         subject
         .validate(<any>{ subject: 'Vendor Quote' })
         .subscribe((value) => emits.push(value));
-        tick(100);
+        tick(250);
 
         // Assert
         expect(emits.length).toEqual(0);
-        tick(100);
+        tick(250);
         expect(emits.length).toEqual(1);
       }));
     });
