@@ -27,6 +27,7 @@
           headerCellTemplate="priceHeader"
           editCellTemplate="priceEditTemplate"
           [cssClass]="editable ? 'editable-cell' : ''"
+          [setCellValue]="setPriceCellValue"
         >
           <dxi-validation-rule
             type="range"
@@ -133,6 +134,7 @@
           headerCellTemplate="laborHeader"
           editCellTemplate="laborEditTemplate"
           [cssClass]="editable ? 'editable-cell' : ''"
+          [setCellValue]="setLaborCellValue"
         >
           <dxi-validation-rule
             type="range"
