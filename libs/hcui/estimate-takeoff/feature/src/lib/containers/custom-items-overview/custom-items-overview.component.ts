@@ -9,6 +9,8 @@ import { filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-custom-items-overview',
@@ -33,12 +35,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   viewType$ = this.stateService.contentViewType$;
   isTakeoffItemSliderOpened = false;
   shouldDeselectRow = new BehaviorSubject(false);
-
-  constructor(
-    private stateService: StateService,
-    private estimateItemService: EstimateLineItemService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
-  ) {}
+  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService, private estimateTakeoffFacade: EstimateTakeoffFacade, private toastService: ToastService,
+    private translocoService: TranslocoService) {}
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -156,6 +154,11 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         this.itemsDataSource.reload();
         this.estimateItemService.updateCustomItemSubmittedSource(true);
         this.estimateItemService.updateCustomItemSpinnerSource(false);
+        const itemDescription = result.itemDescription;
+        this.toastService.success(this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription }));
+      }
+      else{
+        this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
       }
     });
   }
