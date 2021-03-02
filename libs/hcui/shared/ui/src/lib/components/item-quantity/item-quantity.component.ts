@@ -7,7 +7,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
   templateUrl: './item-quantity.component.html',
   styleUrls: ['./item-quantity.component.scss']
 })
-export class ItemQuantityComponent implements OnInit, OnChanges {
+export class ItemQuantityComponent implements OnInit {
   quantityForm: FormGroup;
   quantityNumericRepresentation: number;
 
@@ -18,15 +18,19 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
     this.quantity?.setValue(this.decimalPipe.transform(this.quantityNumericRepresentation, '1.1-2'));
   }
 
-  isQuantityReadonly = false;
   @Input() submitButtonText: string;
   @Input() cancelButtonText: string;
+  @Input() forceReadonly = false;
+  @Input() isMeasureTypeDisabled = false;
   @Input() showCancelButton = true;
+  @Input() alwaysShowClearButton = false;
+  @Input() measureType = null;
 
   @Output() quantitySubmitted = new EventEmitter();
   @Output() quantityEdited = new EventEmitter();
   @Output() cancelFormEvent = new EventEmitter();
   @Output() quantityCleared = new EventEmitter();
+  @Output() measureTypeChanged = new EventEmitter();
 
   constructor(private formBuilder: FormBuilder, private decimalPipe: DecimalPipe) {}
 
@@ -36,10 +40,8 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
     });
   }
 
-  public ngOnChanges(changes: SimpleChanges){
-    if (changes.value.currentValue > 0) {
-      this.isQuantityReadonly = true;
-    }
+  onMeasureTypeChanged($event) {
+    this.measureTypeChanged.emit($event);
   }
 
   // this is used in order to update the create model when the user is done editing
@@ -68,13 +70,11 @@ export class ItemQuantityComponent implements OnInit, OnChanges {
   cancelForm() {
     this.cancelFormEvent.emit();
     this.clearQuantityInput();
-    this.isQuantityReadonly = false;
   }
 
   clearQuantityInput() {
     this.quantityForm.reset();
     this.quantityEdited.emit(0);
-    this.isQuantityReadonly = false;
     this.quantityCleared.emit();
   }
 

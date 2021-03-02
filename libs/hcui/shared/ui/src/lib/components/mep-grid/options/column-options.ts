@@ -33,6 +33,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
   visible: true,
   allowSorting: true,
   allowResizing: true,
+  allowFiltering: false,
   allowReordering: true,
   allowEditing: false,
   allowGrouping: false,

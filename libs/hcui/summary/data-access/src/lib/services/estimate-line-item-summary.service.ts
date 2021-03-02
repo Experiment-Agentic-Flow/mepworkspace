@@ -6,6 +6,7 @@ import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable } from 'rxjs';
 import { SummaryDataAccessConfig } from '../config/summary.config';
+import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { SummaryNotification } from '../models/summary-notification-model';
 
 @Injectable({
@@ -25,8 +26,8 @@ export class EstimateLineItemSummaryService {
     let options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
-      loadUrl: `${this.summaryConfig.estimateLineItemURI}/records/summary/${estimateId}`,
-      updateUrl: `${this.summaryConfig.estimateLineItemURI}/records`,
+      loadUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records/summary/${estimateId}`,
+      updateUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
@@ -35,6 +36,7 @@ export class EstimateLineItemSummaryService {
     const dataSource = new DataSource({
       store: store,
       reshapeOnPush: true,
+      filter: [['estimateId', '=', estimateId]],
     });
 
     return { store, dataSource };
@@ -42,7 +44,25 @@ export class EstimateLineItemSummaryService {
 
   getNotifications(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
-      this.summaryConfig.estimateLineItemURI + '/records/summary/notifications?estimateID=' + estimateId,
+      this.summaryConfig.estimateLineItemURI + '/estimatelineitem/records/summary/notifications?estimateID=' + estimateId,
+      { headers: { 'No-Toast-On-Error': 'true' } }
+    );
+  }
+
+  setGroupKeys(groupKeys: string[]) {
+    this.groupKeys = groupKeys;
+  }
+
+  getEstimateLineItemsForPriceUpdate(
+    estimateId: string,
+    catalogs: string[]
+  ): Observable<EstimateLineItemPriceUpdate[]> {
+    return this.httpClient.get<EstimateLineItemPriceUpdate[]>(
+      `${
+        this.summaryConfig.estimateLineItemURI
+      }/estimatelineitem/records/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(
+        catalogs
+      )}`,
       { headers: { 'No-Toast-On-Error': 'true' } }
     );
   }
@@ -57,10 +77,6 @@ export class EstimateLineItemSummaryService {
     }
 
     return options;
-  }
-
-  setGroupKeys(groupKeys: string[]) {
-    this.groupKeys = groupKeys;
   }
 
   private onErrorHandler(error: Error) {

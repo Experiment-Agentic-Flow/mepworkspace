@@ -7,7 +7,12 @@
 >
   <div class="row quantity-form-inputs">
     <div class="col-12 col-md-5">
-      <!-- This is where count/length dropdown will be implemented  -->
+      <mep-measure-type
+        [selectedMeasureType]="measureType"
+        [title]="t('takeoff.itemIs')"
+        [isDisabled]="forceReadonly || isMeasureTypeDisabled"
+        (measureTypeChanged)="onMeasureTypeChanged($event)">
+      </mep-measure-type>
     </div>
 
     <div class="form-group col-12 col-md-7">
@@ -18,15 +23,16 @@
         #quantityInput
         id="quantityInput"
         class="t-input"
+        [class.quantity-active]="alwaysShowClearButton"
         [class.invalid]="quantity.errors && (quantity.dirty || quantity.touched)"
         (keypress)="onlyNumbers($event)"
         (keyup)="emitCurrentQuantity($event)"
         (change)="formatQuantity()"
         formControlName="quantity"
         [placeholder]="t('itemQuantity.quantityPlaceholder')"
-        [readonly]="isQuantityReadonly"
+        [readonly]="forceReadonly"
         clearButton
-        [alwaysShowClearButton]="true"
+        [alwaysShowClearButton]="alwaysShowClearButton"
       />
       <div
         class="t-input-error-message"

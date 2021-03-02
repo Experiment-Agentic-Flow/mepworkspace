@@ -156,6 +156,8 @@ describe('SummaryGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
+      expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
+      expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
     });
 
     it('should allow cell level editing', () => {
@@ -186,6 +188,14 @@ describe('SummaryGridComponent', () => {
 
       expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
     });
+
+    it('should defined extension methods for other grid activities', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.extensionMethods).toBeDefined();
+    })
   });
 
   describe('EmptyValueChange', () => {

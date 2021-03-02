@@ -5,6 +5,7 @@ import { PicklistsFacade, CreateJobItemModel } from '@hcworkspace/hcui/picklist/
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+
 @Injectable({
   providedIn: 'root'
 })
