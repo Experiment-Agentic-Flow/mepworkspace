@@ -213,7 +213,9 @@ describe('GraphicalTakeoffComponent', () => {
           },
         ]),
         canvasMetrics$: of(),
+        drawingAnnotations$: of(),
         selectDrawingScale(scaleId: string) {},
+        loadAnnotationsForDrawing(drawingId: string) {},
         addCanvasCommand(command: CanvasCommand) {},
         canDeleteDrawing() {},
         selectedEstimateId$: of(),
@@ -498,6 +500,23 @@ describe('GraphicalTakeoffComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
       expect(component.selectedEstimateId).toEqual('Estimate123');
+    });
+
+    it('should call loadAnnotationsForDrawing on ngOnInit', () => {
+      const stateService = TestBed.inject(StateService);
+      const loadSpy = spyOn(stateService, "loadAnnotationsForDrawing");
+      stateService.canvasMetrics$ = of('Estimate123');
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(loadSpy).toHaveBeenCalled();
+    });
+
+    it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.drawingAnnotations$ = of([{key: "value"}]);
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.activeAnnotations[0].key).toBe("value");
     });
 
     it('should set the User Id on ngOnInit', () => {
