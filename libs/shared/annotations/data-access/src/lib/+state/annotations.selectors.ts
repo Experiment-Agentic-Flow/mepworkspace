@@ -16,8 +16,13 @@ export const getCurrentLineItemQuantity = createSelector(getAnnotationsState,(st
 });
 
 export const getFlattenedAnnotations = createSelector(getAnnotationsState, (state) => {
-  const annotations = state.annotationGroups[0]?.annotations;
-  return annotations;
+  let annotations = [];
+  state.annotationGroups.forEach(g => {
+    g.annotations.forEach(a => {
+      annotations.push(a);
+    });
+  });
+  return {objects: annotations};
 });
 
 export const annotationsQuery = {
