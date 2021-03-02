@@ -57,4 +57,54 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.loadAnnotationsTemplate());
     });
   });
+
+  describe('createAnnotationGroup', () => {
+    it('should dispatch an action to create the annotation group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.createAnnotationGroup(null);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.createAnnotationGroup(null));
+    });
+  });
+
+  describe('updateCurrentAnnotationGroup', () => {
+    it('should dispatch an action to update the current annotation group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.updateCurrentAnnotationGroup(null);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.updateCurrentAnnotationGroup(null));
+    });
+  });
+
+  describe('cancelTakeoff', () => {
+    it('should dispatch an action to cancel the takeoff', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.cancelTakeoff();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.cancelTakeoff());
+    });
+  });
+
+  describe('resetCurrentTakeoff', () => {
+    it('should dispatch an action to reset the takeoff', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.resetCurrentTakeoff();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.resetCurrentTakeoff());
+    });
+  });
+
+  describe('loadAnnotationsForDrawing', () => {
+    it('should dispatch an action to load the annotations for a drawing', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.loadAnnotationsForDrawing(null);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.loadDrawingAnnotations(null));
+    });
+  });
 });
