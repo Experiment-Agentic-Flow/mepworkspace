@@ -79,15 +79,15 @@ const getSummaryNotifications = createSelector(
     isLoaded ? state.summaryNotification : { missingLaborCount: 0, missingNetPriceCount: 0 }
 );
 
-const getPriceUpdatedEstimateLineItemsLoaded = createSelector(
+const getPriceUpdateEstimateLineItemsLoaded = createSelector(
   getSummaryState,
-  (state: SummaryState) => state.priceUpdatedEstimateLineItemsLoaded
+  (state: SummaryState) => state.priceUpdateEstimateLineItemsLoaded
 );
 
-const getPriceUpdatedEstimateLineItems = createSelector(
+const getPriceUpdateEstimateLineItems = createSelector(
   getSummaryState,
-  getPriceUpdatedEstimateLineItemsLoaded,
-  (state: SummaryState, isLoaded) => (isLoaded ? state.priceUpdatedEstimateLineItems : [])
+  getPriceUpdateEstimateLineItemsLoaded,
+  (state: SummaryState, isLoaded) => (isLoaded ? state.priceUpdateEstimateLineItems : [])
 );
 
 export const summaryQuery = {
@@ -103,6 +103,6 @@ export const summaryQuery = {
   gettotalLaborHours,
   getSummaryNotificationLoaded,
   getSummaryNotifications,
-  getPriceUpdatedEstimateLineItemsLoaded,
-  getPriceUpdatedEstimateLineItems,
+  getPriceUpdateEstimateLineItemsLoaded,
+  getPriceUpdateEstimateLineItems,
 };

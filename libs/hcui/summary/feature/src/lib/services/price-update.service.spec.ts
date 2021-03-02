@@ -6,7 +6,7 @@ import {
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
 import { LuckinsPriceUpdateService } from '@hcworkspace/luckinsmodule';
-import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { PriceUpdateService } from './price-update.service';
 
 describe('Notification Service', () => {
@@ -14,7 +14,7 @@ describe('Notification Service', () => {
     waitForAsync(() => {
       const summaryFacadeStub = {
         checkingPriceUpdateForEstimateLineItems() {},
-        updatedPriceEstimateLineItems() {},
+        priceUpdateEstimateLineItemsLoaded() {},
       };
 
       const luckinsPriceUpdateServiceStub = {
@@ -48,39 +48,39 @@ describe('Notification Service', () => {
   describe('checkForPriceUpdate', () => {
     it('should empty updated price estimate line items while estimateId is undefined', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      spyOn(summaryFacade, 'updatedPriceEstimateLineItems');
+      spyOn(summaryFacade, 'priceUpdateEstimateLineItemsLoaded');
 
       const priceUpdateService = TestBed.inject(PriceUpdateService);
       priceUpdateService.checkForPriceUpdate(undefined, [Catalog.Luckins.toString()]);
 
-      expect(summaryFacade.updatedPriceEstimateLineItems).toHaveBeenCalledWith([]);
+      expect(summaryFacade.priceUpdateEstimateLineItemsLoaded).toHaveBeenCalledWith([]);
     });
 
     it('should empty updated price estimate line items while catalogs is empty', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      spyOn(summaryFacade, 'updatedPriceEstimateLineItems');
+      spyOn(summaryFacade, 'priceUpdateEstimateLineItemsLoaded');
 
       const priceUpdateService = TestBed.inject(PriceUpdateService);
       priceUpdateService.checkForPriceUpdate('1', []);
 
-      expect(summaryFacade.updatedPriceEstimateLineItems).toHaveBeenCalledWith([]);
+      expect(summaryFacade.priceUpdateEstimateLineItemsLoaded).toHaveBeenCalledWith([]);
     });
 
     it('should empty updated price estimate line items while throwing error on getting estimate line items for price update', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      spyOn(summaryFacade, 'updatedPriceEstimateLineItems');
+      spyOn(summaryFacade, 'priceUpdateEstimateLineItemsLoaded');
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
       spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate').and.returnValue(throwError('error'));
 
       const priceUpdateService = TestBed.inject(PriceUpdateService);
       priceUpdateService.checkForPriceUpdate('1', [Catalog.Luckins.toString()]);
 
-      expect(summaryFacade.updatedPriceEstimateLineItems).toHaveBeenCalledWith([]);
+      expect(summaryFacade.priceUpdateEstimateLineItemsLoaded).toHaveBeenCalledWith([]);
     });
 
     it('should empty updated price estimate line items while throwing error on checking luckins price update', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      spyOn(summaryFacade, 'updatedPriceEstimateLineItems');
+      spyOn(summaryFacade, 'priceUpdateEstimateLineItemsLoaded');
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
       spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate').and.returnValue(
         of([
@@ -99,12 +99,12 @@ describe('Notification Service', () => {
       const priceUpdateService = TestBed.inject(PriceUpdateService);
       priceUpdateService.checkForPriceUpdate('1', [Catalog.Luckins.toString()]);
 
-      expect(summaryFacade.updatedPriceEstimateLineItems).toHaveBeenCalledWith([]);
+      expect(summaryFacade.priceUpdateEstimateLineItemsLoaded).toHaveBeenCalledWith([]);
     });
 
     it('should set updated price estimate line items', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      spyOn(summaryFacade, 'updatedPriceEstimateLineItems');
+      spyOn(summaryFacade, 'priceUpdateEstimateLineItemsLoaded');
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
       spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate').and.returnValue(
         of([
@@ -133,7 +133,7 @@ describe('Notification Service', () => {
       const priceUpdateService = TestBed.inject(PriceUpdateService);
       priceUpdateService.checkForPriceUpdate('1', [Catalog.Luckins.toString()]);
 
-      expect(summaryFacade.updatedPriceEstimateLineItems).toHaveBeenCalledWith([{
+      expect(summaryFacade.priceUpdateEstimateLineItemsLoaded).toHaveBeenCalledWith([{
         itemId: '1',
         unitPrice: 30,
         labor: 20,

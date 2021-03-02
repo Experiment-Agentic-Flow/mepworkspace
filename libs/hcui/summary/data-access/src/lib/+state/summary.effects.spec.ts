@@ -36,7 +36,6 @@ import { Drawing, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access'
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryNotification } from '../models/summary-notification-model';
-import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 
 describe('SummaryEffects', () => {
   let actions$: ReplaySubject<any>;

@@ -31,7 +31,7 @@ export enum SummaryActionTypes {
   SummaryNotificationLoaded = '[Summary] Load Summary Notifications(Missing Price Information) Loaded',
   SummaryNotificationError = '[Summary] Load Summary Notifications(Missing Price Information) Error',
   CheckingPriceUpdateForEstimateLineItems = '[Summary] Checking Price Update For Estimate Line Items',
-  UpdatedPriceEstimateLineItems = '[Summary] Updated Price Estimate Line Items'
+  PriceUpdateEstimateLineItemsLoaded = '[Summary] Price Update Estimate Line Items Loaded'
 }
 
 export class LoadSummary implements Action {
@@ -155,8 +155,8 @@ export class CheckingPriceUpdateForEstimateLineItems implements Action {
   readonly type = SummaryActionTypes.CheckingPriceUpdateForEstimateLineItems;
 }
 
-export class UpdatedPriceEstimateLineItems implements Action {
-  readonly type = SummaryActionTypes.UpdatedPriceEstimateLineItems;
+export class PriceUpdateEstimateLineItemsLoaded implements Action {
+  readonly type = SummaryActionTypes.PriceUpdateEstimateLineItemsLoaded;
   constructor(public payload: EstimateLineItemPriceUpdate[]) {}
 }
 
@@ -185,7 +185,7 @@ export type SummaryAction =
   | SummaryNotificationLoaded
   | SummaryNotificationError
   | CheckingPriceUpdateForEstimateLineItems
-  | UpdatedPriceEstimateLineItems;
+  | PriceUpdateEstimateLineItemsLoaded;
 
 export const fromSummaryActions = {
   LoadSummary,
@@ -209,5 +209,5 @@ export const fromSummaryActions = {
   SummaryNotificationLoaded,
   SummaryNotificationError,
   CheckingPriceUpdateForEstimateLineItems,
-  UpdatedPriceEstimateLineItems
+  PriceUpdateEstimateLineItemsLoaded
 };

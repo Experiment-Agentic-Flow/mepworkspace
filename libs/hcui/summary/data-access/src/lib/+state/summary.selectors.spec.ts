@@ -25,8 +25,8 @@ describe('Summary Selectors', () => {
         priceUpdateStatus: PriceUpdateStatus.Undefined,
         summaryNotificationLoaded: true,
         summaryNotification: <any>{ missingLaborCount: 0, missingNetPriceCount: 0 },
-        priceUpdatedEstimateLineItems: [],
-        priceUpdatedEstimateLineItemsLoaded: true,
+        priceUpdateEstimateLineItems: [],
+        priceUpdateEstimateLineItemsLoaded: true,
       },
     };
   });
@@ -132,8 +132,8 @@ describe('Summary Selectors', () => {
     it('should get price update estimate line items', () => {
       const state = {
         summary: {
-          priceUpdatedEstimateLineItemsLoaded: true,
-          priceUpdatedEstimateLineItems: [
+          priceUpdateEstimateLineItemsLoaded: true,
+          priceUpdateEstimateLineItems: [
             {
               itemId: '1',
               catalog: 'luckins',
@@ -146,7 +146,7 @@ describe('Summary Selectors', () => {
         },
       };
 
-      const result = summaryQuery.getPriceUpdatedEstimateLineItems(state);
+      const result = summaryQuery.getPriceUpdateEstimateLineItems(state);
       expect(result).toEqual([
         {
           itemId: '1',
