@@ -16,13 +16,13 @@ describe('createGridOptions', () => {
     const options = createGridOptions({
       columns: <any>[{}]
     });
-
     expect(options.dataSource).toEqual([]);
     expect(options.allowColumnReordering).toEqual(true);
     expect(options.allowColumnResizing).toEqual(true);
     expect(options.columnAutoWidth).toEqual(true);
     expect(options.columns).toEqual(<any>[{}]);
     expect(options.editing).toEqual(defaultEditingOptions), expect(options.height).toEqual('100%');
+    expect(options.filterRow).toBeUndefined();
     expect(options.hoverStateEnabled).toEqual(true);
     expect(options.keyExpr).toEqual('id');
     expect(options.noDataText).toEqual(undefined);
@@ -36,7 +36,7 @@ describe('createGridOptions', () => {
     expect(options.visible).toEqual(true);
     expect(options.onContentReady).toEqual(undefined);
     expect(options.stateStoring).toEqual(defaultStateStoreOptions)
-    expect(options.extensionMethods).toEqual(defaultMEPExtensionMethods);
+    expect(options.extensionMethods).toEqual(undefined);
     expect(options.onContentReady).toBeUndefined();
     expect(options.onEditorPreparing).toBeUndefined();
     expect(options.grouping).toEqual(defaultGroupingOptions);
@@ -93,7 +93,6 @@ describe('createGridOptions', () => {
     expect(options.visible).toEqual(false);
     expect(options.onContentReady).toEqual(onContentReady);
     expect(options.stateStoring).toEqual(defaultStateStoreOptions)
-    expect(options.extensionMethods).toEqual(defaultMEPExtensionMethods);
     expect(options.onEditorPreparing).toEqual(onEditorPreparing);
     expect(options.wordWrapEnabled).toEqual(true);
     expect(options.columnResizingMode).toEqual('widget');
