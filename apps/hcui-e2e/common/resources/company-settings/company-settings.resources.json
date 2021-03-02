@@ -26,5 +26,8 @@
   "UnitedStatesCompanyMechanical": "United States Mechanical Full License",
   "UKCompany": "UK Company",
   "USCompany" : "US Company",
-  "SwissCompany" : "Swiss Company"
+  "SwissCompany" : "Swiss Company",
+  "US_Company" : "Beethoven UK",
+  "UK_Company" : "BeethovenUKReal",
+  "Swiss_Company" : "BeethovenSwiss"
 }
