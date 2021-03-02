@@ -1,10 +1,9 @@
 import { HideSystemsService } from '../services/hide-systems.service';
 import { Injectable } from '@angular/core';
-
-import { Observable, combineLatest } from 'rxjs';
+import { Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { Customer, CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/summary/feature';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
@@ -44,12 +43,14 @@ export class SummaryFeatureStateService extends StateService {
   contacts$: Observable<Contact[]>;
   selectedEstimate$: Observable<Estimate>;
   drawings$: Observable<Drawing>;
+  selectedCustomer$: Observable<Customer>;
 
   constructor(
     estimatesFacade: EstimatesFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
     licenseFacade: LicenseFacade,
     contactsFacade: ContactsFacade,
+    customerFacade: CustomerFacade,
     private luckinsFacade: LuckinsFacade,
     private hideSystemsService: HideSystemsService,
     contentViewTypeService: ContentViewTypeService
@@ -70,7 +71,8 @@ export class SummaryFeatureStateService extends StateService {
     this.isFeatureContacts$ = licenseFacade.featureContacts$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.isFeatureNewSummary$ = licenseFacade.featureNewSummary$;
-    this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;    
+    this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
+    this.selectedEstimate$ = estimatesFacade.selectedEstimate$;
 
     this.luckinsDatePriceUpdateAvailable$ = luckinsFacade.datePriceUpdateAvailable$;
     this.isLuckinsPriceUpdateAvailable$ = luckinsFacade.isPriceUpdatesAvailable$;
@@ -91,6 +93,8 @@ export class SummaryFeatureStateService extends StateService {
     this.contacts$ = contactsFacade.contacts$;
 
     this.contentViewType$ = contentViewTypeService.viewType$;
+
+    this.selectedCustomer$ = customerFacade.selectedCustomer$;
   }
 
   luckinsCheckForPriceUpdate() {

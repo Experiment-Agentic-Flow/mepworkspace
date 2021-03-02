@@ -150,6 +150,10 @@ export class ItemManagerPage {
     return await this.EventHandler.GetElementText(this.AllFoldersDisplayed, index);
   };
 
+  public async ReturnAllItemListDisplayedText(index) {
+    return await this.EventHandler.GetElementText(this.AllItemListDisplayed, index);
+  };
+
   public async IsAddNewButtonDisplayed() {
     return await this.AddNewButton.isDisplayed().then(
       () => {

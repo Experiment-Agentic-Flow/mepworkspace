@@ -24,7 +24,7 @@ export class ExportEstimateEffects {
       switchMap((action) => {
         return this.estimateExportService.getExcelTemplate().pipe(
           map((resource) => {
-            return EstimateActions.ExportEstimate({ resource: resource, selectedEstimate: action.selectedEstimate });
+            return EstimateActions.GetSummaryInfo({ resource: resource, selectedEstimate: action.selectedEstimate });
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('estimateExport.readExcelTemplateError'));
@@ -38,14 +38,36 @@ export class ExportEstimateEffects {
   exportEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.ExportEstimate),
-      withLatestFrom(this.stateService.closeoutState$, this.stateService.allDrawings$, this.stateService.pricedItems$),
-      switchMap(([action, closeutState, allDrawings, pricedItems]) => {
+      withLatestFrom(this.stateService.allDrawings$, this.stateService.closeoutState$),
+      switchMap(([action, allDrawings, closeutState]) => {
         return this.estimateExportService
-          .exportEstimate(action.resource, closeutState, action.selectedEstimate, allDrawings, pricedItems)
+          .exportEstimate(action.resource, closeutState, action.selectedEstimate, allDrawings, action.pricedItems)
           .pipe(
             map((data) => {
               this.estimateExportService.downloadEstimateReport(data, action.resource.type);
               return EstimateActions.ExportEstimateSuccess();
+            }),
+            catchError((error) => {
+              this.toastService.error(this.translocoService.translate('estimateExport.estimateExportError' + error));
+              return of(EstimateActions.ExportEstimateError({ error: error }));
+            })
+          );
+      })
+    )
+  );
+
+  getSummaryInfo$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.GetSummaryInfo),
+      withLatestFrom(this.stateService.allDrawings$),
+      switchMap(([action, allDrawings]) => {
+          return this.stateService.getSummaryWithDrawings(allDrawings, action.selectedEstimate).pipe(
+            map((takeoffSummary) => {
+              return EstimateActions.ExportEstimate({
+                resource: action.resource,
+                selectedEstimate: action.selectedEstimate,
+                pricedItems: takeoffSummary.pricedItems
+              });
             }),
             catchError((error) => {
               this.toastService.error(this.translocoService.translate('estimateExport.estimateExportError' + error));
