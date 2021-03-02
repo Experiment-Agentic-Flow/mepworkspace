@@ -37,12 +37,4 @@ export class SitesComponent implements OnInit {
   editSelectedSite(event) {
     this.router.navigate(['sites/details'], { queryParams: { id: event.data.id } });
   }
-
-  onSelectedSitesChange(event) {
-
-  }
-
-  onCreateNewSite(event) {
-
-  }
 }

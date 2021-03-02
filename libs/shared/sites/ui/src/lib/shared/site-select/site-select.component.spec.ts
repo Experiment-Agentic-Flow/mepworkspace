@@ -1,6 +1,8 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Site } from '@hcworkspace/shared/sites/data-access';
+import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
@@ -69,7 +71,7 @@ describe('SiteSelectComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, ReactiveFormsModule],
+      imports: [NgSelectModule, NgOptionHighlightModule, TranslocoTestingModule, ReactiveFormsModule, FormsModule],
       declarations: [SiteSelectComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -460,4 +462,19 @@ describe('SiteSelectComponent', () => {
 
     expect([sites[0].id, sites[1].id, sites[2].id]).toEqual(['2', '3', '1']);
   }));
+
+  it('onContactSelectorFooterOut should set isMouseOnContactSelectorFooter on false when the mouse is moved off the footer', () => {
+    component.isMouseOnSiteSelectorFooter = true;
+    const result = component.onSiteSelectorFooterOut();
+    expect(result).toEqual(false);
+  });
+
+  it('onContactSelectorFooterHover should set isMouseOnContactSelectorFooter on true when the mouse is on the footer', () => {
+    const result = component.onSiteSelectorFooterHover();
+    expect(result).toEqual(true);
+  });
+
+  it('should after creating component the isMouseOnSiteSelectorFooter variable to be false', () => {
+    expect(component.isMouseOnSiteSelectorFooter).toBe(false);
+  });
 });
