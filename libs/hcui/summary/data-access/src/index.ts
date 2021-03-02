@@ -16,3 +16,5 @@ export * from './lib/models/price-update-status.enum';
 export * from './lib/config/summary.config';
 export * from './lib/services/estimate-line-item-summary.service';
 export * from './lib/models/summary-notification-model';
+export * from './lib/services/summary.service';
+export * from './lib/models/estimate-line-item-price-update.model';

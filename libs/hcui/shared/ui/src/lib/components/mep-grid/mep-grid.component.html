@@ -3,6 +3,7 @@
   id="mepGrid"
   [mepGridOptions]="gridOptions"
   [dataSource]="gridOptions?.dataSource"
+  (onSelectionChanged)="onSelectionChanged($event)"
 >
   <dxo-load-panel indicatorSrc="assets/images/blueSpinner.gif" text=""></dxo-load-panel>
   <mep-common-header-cell-templates [currencySymbol]="gridOptions.currencySymbol"></mep-common-header-cell-templates>
