@@ -30,7 +30,7 @@ describe('AnnotationEffects', () => {
     saveAnnotationGroup(group) {}
   };
 
-  const annotationsFacade = {
+  let annotationsFacade = {
     currentAnnotation$: of(<AnnotationGroup> { })
   };
 
@@ -164,76 +164,6 @@ describe('AnnotationEffects', () => {
       expect(effects.cancelTakeoff$).toBeObservable(
         hot('-a-|', { a: new AddTakeoffCanvasCommand(mockCancelRunCommand) })
       );
-    });
-  });
-
-  describe('saveAnnotationGroup$', () => {
-    it('should call saveAnnotationGroup and dispatch saveAnnotationGroupSuccess() action when service result is valid', () => {
-      const annotationGroup: AnnotationGroup = {
-        id: 'id',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: 'line-item-id',
-        measureType: 'count',
-        annotations:[ {
-          id: 'id',
-            linePattern: 'pattern',
-            stroke: '',
-            type:"triangle",
-            version:'1',
-            left: '240.67',
-            top: '115.68',
-            width:20,
-            height:20,
-            fill:"#A51D25"
-          }
-        ]
-      };
-
-      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroup() });
-
-      annotationsService = TestBed.inject(AnnotationsService);
-
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(annotationGroup));
-
-      effects = TestBed.inject(AnnotationsEffects);
-
-      expect(effects.saveAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupSuccess(annotationGroup)}));
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call saveAnnotationGroup() method and dispatch annotationsError when the service errors', () => {
-      const annotationGroup: AnnotationGroup = {
-        id: 'id',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: 'line-item-id',
-        measureType: 'count',
-        annotations:[ {
-          id: 'id',
-            linePattern: 'pattern',
-            stroke: '',
-            type:"triangle",
-            version:'1',
-            left: '240.67',
-            top: '115.68',
-            width:20,
-            height:20,
-            fill:"#A51D25"
-          }
-        ]
-      };
-
-      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroup() });
-      annotationsService = TestBed.inject(AnnotationsService);
-
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(throwError("Save annotations error"));
-      effects = TestBed.inject(AnnotationsEffects);
-
-      expect(effects.saveAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.annotationsError() }));
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 

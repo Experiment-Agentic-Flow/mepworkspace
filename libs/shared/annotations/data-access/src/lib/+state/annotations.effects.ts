@@ -81,19 +81,6 @@ export class AnnotationsEffects {
     })
   ));
 
-  saveAnnotationGroup$ = createEffect(() => this.actions$.pipe(
-    ofType(AnnotationActions.saveAnnotationGroup),
-    withLatestFrom(this.annotationsFacade.currentAnnotation$),
-      switchMap(([action , annotationGroup]) =>
-      this.annotationsService.saveAnnotationGroup(annotationGroup).pipe(
-        map(_ => AnnotationActions.saveAnnotationGroupSuccess(annotationGroup)),
-        catchError(_ => {
-          return of(AnnotationActions.annotationsError());
-        })
-      )
-    )
-  ));
-
   endRun$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.saveAnnotationGroupSuccess.type),
     concatMap(() => {
