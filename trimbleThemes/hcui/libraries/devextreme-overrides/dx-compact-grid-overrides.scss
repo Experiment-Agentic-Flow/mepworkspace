@@ -45,6 +45,10 @@
             line-height: $tb_compact_row_height;
             font-size: $tb_compact_row_font-size;
             font-weight: $tb_compact_row_font_weight;
+
+            &.cell-value-manually-changed {
+              font-weight: bold;
+            }
           }
 
           &.read-only-cell {
