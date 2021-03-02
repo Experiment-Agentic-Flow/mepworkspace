@@ -36,7 +36,7 @@ describe('createGridOptions', () => {
     expect(options.visible).toEqual(true);
     expect(options.onContentReady).toEqual(undefined);
     expect(options.stateStoring).toEqual(defaultStateStoreOptions)
-    expect(options.extensionMethods).toEqual(defaultMEPExtensionMethods);
+    expect(options.extensionMethods).toEqual(undefined);
     expect(options.onContentReady).toBeUndefined();
     expect(options.onEditorPreparing).toBeUndefined();
     expect(options.grouping).toEqual(defaultGroupingOptions);
@@ -93,7 +93,6 @@ describe('createGridOptions', () => {
     expect(options.visible).toEqual(false);
     expect(options.onContentReady).toEqual(onContentReady);
     expect(options.stateStoring).toEqual(defaultStateStoreOptions)
-    expect(options.extensionMethods).toEqual(defaultMEPExtensionMethods);
     expect(options.onEditorPreparing).toEqual(onEditorPreparing);
     expect(options.wordWrapEnabled).toEqual(true);
     expect(options.columnResizingMode).toEqual('widget');

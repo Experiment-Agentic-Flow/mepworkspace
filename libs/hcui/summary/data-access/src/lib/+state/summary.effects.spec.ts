@@ -20,6 +20,7 @@ import {
   RequestVendorQuoteError,
   LoadSummaryNotification,
   SummaryNotificationLoaded,
+  SummaryNotificationError,
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
@@ -95,7 +96,10 @@ describe('SummaryEffects', () => {
     const estimateLineItemSummaryService: EstimateLineItemSummaryService = <any>{
       getNotifications() {
         return of();
-      }
+      },
+      getEstimateLineItemsForPriceUpdate() {
+        return of([]);
+      },
     };
     const mepAuthenticateFacadeStub = {
       isAuthenticated$: of(true),
@@ -117,6 +121,7 @@ describe('SummaryEffects', () => {
     };
     const estimatesFacade = {
       selectedEstimate$: EMPTY,
+      selectedEstimateId$: EMPTY
     };
     const drawingsFacade = {
       allDrawings$: EMPTY,
@@ -136,7 +141,7 @@ describe('SummaryEffects', () => {
         { provide: LogsFacade, useValue: { saveLog: () => {} } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-        { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryService }
+        { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryService },
       ],
     });
   });
@@ -428,16 +433,9 @@ describe('SummaryEffects', () => {
     it('should dispatch a SummaryNotificationLoaded action when summary notifications was successfully retrieved', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = of([]);
-
-      const pricedItem: PricedItem = <any>{
-        id: 'id',
-      };
-
       const summaryNotification: SummaryNotification = {
         missingLaborCount: 0,
-        missingNetPriceCount: 0
+        missingNetPriceCount: 0,
       };
       const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
@@ -453,6 +451,26 @@ describe('SummaryEffects', () => {
 
       // Assert
       expect(emits).toEqual([new SummaryNotificationLoaded(<any>summaryNotification)]);
+    });
+
+    it('should catch error while get summary missing price/labor notifications', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
+      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estLineItemSummaryService, 'getNotifications')
+        .withArgs('estimate-id')
+        .and.returnValue(throwError('error'));
+
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.loadSummaryNotifications$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new LoadSummaryNotification());
+
+      // Assert
+      expect(emits).toEqual([new SummaryNotificationError('error')]);
     });
   });
 });
