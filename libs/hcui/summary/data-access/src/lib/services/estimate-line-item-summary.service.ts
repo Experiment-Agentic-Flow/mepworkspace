@@ -7,6 +7,7 @@ import DataSource from 'devextreme/data/data_source';
 import { Observable, of } from 'rxjs';
 import { catchError, mapTo } from 'rxjs/operators';
 import { SummaryDataAccessConfig } from '../config/summary.config';
+import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { QuoteGetModel } from '../models/quote-get.model';
 import { SummaryNotification } from '../models/summary-notification-model';
@@ -69,6 +70,24 @@ export class EstimateLineItemSummaryService {
     );
   }
 
+  getEstimateLineItemsForPriceUpdate(
+    estimateId: string,
+    catalogs: string[]
+  ): Observable<EstimateLineItemPriceUpdate[]> {
+    return this.httpClient.get<EstimateLineItemPriceUpdate[]>(
+      `${
+        this.summaryConfig.estimateLineItemURI
+      }/estimatelineitem/records/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(
+        catalogs
+      )}`,
+      { headers: { 'No-Toast-On-Error': 'true' } }
+    );
+  }
+
+  setGroupKeys(groupKeys: string[]) {
+    this.groupKeys = groupKeys;
+  }
+
   private onBeforeSend(method: any, options: any, accessToken: string): any {
     options.headers = {
       Authorization: accessToken,
@@ -79,10 +98,6 @@ export class EstimateLineItemSummaryService {
     }
 
     return options;
-  }
-
-  setGroupKeys(groupKeys: string[]) {
-    this.groupKeys = groupKeys;
   }
 
   private onErrorHandler(error: Error) {
