@@ -45,7 +45,7 @@ import { OrchestrationFacade } from '../orchestration.facade';
 import * as OrchestrationActions from '../orchestration.actions';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
-// The login+customer selection process is build in a synchronous way so each action waits for another action to be completely executed before continuing the process
+// The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
 // The action that marks the completion of this process is the action OrchestrationActions.loginAndCustomerSetupDone. This action should always do the redirection to the estimates page!
 
 // --> Mechanism for actions dispatched when a feature flag is set <-- :
