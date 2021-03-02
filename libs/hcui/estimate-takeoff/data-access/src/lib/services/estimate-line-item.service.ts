@@ -63,7 +63,7 @@ export class EstimateLineItemService {
       store.load = loadFunction;
     }
 
-    datasource = new DataSource(<DataSourceOptions>{
+    datasource = new DataSource({
       store: store,
       filter: this.buildFilter(requestOptions.filterOptions),
       reshapeOnPush: true,
