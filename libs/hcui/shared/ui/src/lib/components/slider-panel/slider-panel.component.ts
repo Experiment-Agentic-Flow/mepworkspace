@@ -62,7 +62,10 @@ export class SliderPanelComponent implements OnInit {
   @Output() public open = new EventEmitter<boolean>();
   @Output() public close = new EventEmitter<boolean>();
 
+  footerWidth: string;
+
   ngOnInit() {
+    this.footerWidth = this.panelWidth;
   }
 
   get slideDirectionClassCss() {

@@ -225,7 +225,21 @@
       "noDataText1": "Il n'y a pas d'articles à afficher. Accédez à",
       "noDataTextNavigateLink": "Saisie",
       "noDataText2": "pour ajouter des articles.",
-      "totals": "Totaux"
+      "totals": "Totaux",
+      "options": {
+        "reset": "Réinitialiser",
+        "contains": "Contient",
+        "notContains": "Ne contient pas",
+        "startsWith": "Commence par",
+        "endsWith": "Finit par",
+        "equals": "Est égal à",
+        "notEquals": "N'est pas égal à",
+        "lessThan": "Inférieur à",
+        "greaterThan": "Supérieur à",
+        "lessThanOrEqual": "Inférieur ou égal à",
+        "greaterThanOrEqual": "Supérieur ou égal à",
+        "between": "Entre"
+      }      
     },
     "grouping": {
       "itemsGrouping": "Groupement d'articles",
@@ -624,6 +638,8 @@
       "takeoffItem": "Ajouter un article",
       "takeoffAssembly": "Bibliothèque d'assemblages",
       "assemblyDescription": "Description de l'assemblage",
+      "assemblyDetails": "Détails de l'assemblage",
+      "assemblyItemDescription": "Description de l'article",
       "commit": "Valider",
       "cancel": "Annuler",
       "itemDescription": "Description de l'article",
@@ -642,6 +658,9 @@
     }
   },
   "takeoff": {
+    "countBased": "Coût",
+    "lengthBased": "Longueur",
+    "itemIs": "L'article est basé sur",
     "addTakeoffButton": "Ajouter",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer la liste de dessins",
@@ -896,6 +915,10 @@
     "editContact": "Modifier le contact",
     "firstName": "Prénom",
     "lastName": "Nom de Famille",
+    "firstNamePlaceholder":"Entrer le prénom",
+    "lastNamePlaceholder":"Entrer le nom",
+    "emailPlaceholder":"Entrer l'e-mail",
+    "companyPlaceholder":"Entrer la raison sociale",
     "create": "Créer",
     "save": "Enregistrer",
     "cancel": "Annuler",
@@ -1387,7 +1410,9 @@
     "dateRequired": "Date requise",
     "creationDate":"Date de création",
     "purchaseOrdersPanel": {
-      "panelTitle": "Créer un bon de commande",
+      "panelTitleCreate": "Créer un bon de commande",
+      "panelTitleEdit": "Modifier le bon de commande",
+      "saveButton": "Enregistrer",
       "cancelButton": "Annuler",
       "createButton": "Créer",
       "deleteButton": "Supprimer",
@@ -1401,7 +1426,8 @@
       "statuses": {
         "draft": "En traitement",
         "confirmed": "Confirmé"
-      }
+      },
+      "creationDate":"Date de création"
     },
     "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
     "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande"

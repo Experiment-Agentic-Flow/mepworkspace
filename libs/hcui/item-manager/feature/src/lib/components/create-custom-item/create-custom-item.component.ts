@@ -46,11 +46,13 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   @Input() canEdit: boolean;
+  @Input() isSliderOpen: boolean;
 
   @Output() createCustomItem = new EventEmitter();
   @Output() editCustomItem = new EventEmitter();
   @Output() updateCreateItemFormState = new EventEmitter();
   @Output() cancelEditClicked = new EventEmitter();
+  @Output() onClosePanel = new EventEmitter();
 
   inEditMode = false;
   createCustomItemViewModel: CustomItemFormModel;
@@ -134,6 +136,10 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     }
   }
 
+  closePanel() {
+    this.onClosePanel.emit();
+  }
+
   ngOnInit() {  }
 
   public ngOnDestroy(): void {
@@ -163,9 +169,8 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onOpen() {
-    const { txtItemDescription } = this.itemCatalogDescription;
-    if (txtItemDescription) {
-      txtItemDescription.nativeElement.focus();
+    if (this.itemCatalogDescription && this.itemCatalogDescription.txtItemDescription) {
+      this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
     }
   }
 

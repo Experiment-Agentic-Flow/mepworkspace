@@ -4,6 +4,7 @@ import { ItemMeasureType } from './item-measure-type.enum';
 export interface ContentItem {
     catalog: Catalog;
     catalogNumber: string;
+    children?: ContentItem[];
     itemDescription: string;
     itemId: string;
     itemType?: string;
@@ -15,4 +16,5 @@ export interface ContentItem {
     priceLaborUnitMeasure: string;
     size: string;
     unitPrice: number;
+    quantity?: number
 }

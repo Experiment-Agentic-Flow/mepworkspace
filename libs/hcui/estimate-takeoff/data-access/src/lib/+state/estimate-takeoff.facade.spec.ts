@@ -79,7 +79,33 @@ describe('EstimateTakeoffFacade', () => {
     subject.setSelectedEstimateLineItem(estimateItem);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.setSelectedEstimateLineItem({ item: estimateItem })
+      EstimateTakeoffActions.setSelectedEstimateLineItem({ item: estimateItem, children: undefined })
+    );
+  });
+
+  it('setSelectedEstimateLineItem() should dispatch a setSelectedEstimateLineItem() action to set estimateLineItem and children in state', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const estimateItem: EstimateLineItem = <any>{};
+    subject.setSelectedEstimateLineItem(estimateItem, [estimateItem, estimateItem]);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.setSelectedEstimateLineItem({ item: estimateItem, children: [estimateItem, estimateItem] })
+    );
+  });
+
+  it('setSelectedEstimateLineItemMeasureType() should dispatch a setSelectedEstimateLineItemMeasureType() action to set the measureType in state so that it can be displayed in the slider', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const mockMeasureType = 'length';
+    subject.setSelectedEstimateLineItemMeasureType(mockMeasureType);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+        EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType({ measureType: mockMeasureType })
     );
   });
 
@@ -91,19 +117,6 @@ describe('EstimateTakeoffFacade', () => {
     subject.resetSelectedEstimateLineItem();
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.resetSelectedEstimateLineItem());
-  });
-
-  it('fetchLuckinsItemPrice() should dispatch a fetchLuckinsItemPrice() action to update the prince of the selected luckins item retrieved from search', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(EstimateTakeoffFacade);
-
-    const estimateItem: EstimateLineItem = <any>{};
-    subject.fetchLuckinsItemPrice(estimateItem);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.fetchLuckinsItemPrice({ item: estimateItem })
-    );
   });
 
   it('createEstimateLineItem() should dispatch a createEstimateLineItem() action to create the EstimateLineItem', () => {

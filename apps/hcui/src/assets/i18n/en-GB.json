@@ -225,7 +225,21 @@
       "noDataText1": "There are no items to display. Go to",
       "noDataTextNavigateLink": "Takeoff",
       "noDataText2": "to add items.",
-      "totals": "Totals"
+      "totals": "Totals",
+      "options": {
+        "reset": "Reset",
+        "contains": "Contains",
+        "notContains": "Does not contain",
+        "startsWith": "Starts with",
+        "endsWith": "Ends with",
+        "equals": "Equals",
+        "notEquals": "Does not equal",
+        "lessThan": "Less than",
+        "greaterThan": "Greater than",
+        "lessThanOrEqual": "Less than or equal to",
+        "greaterThanOrEqual": "Greater than or equal to",
+        "between": "Between"
+      }
     },
     "grouping": {
       "itemsGrouping": "Items Grouping",
@@ -623,6 +637,8 @@
       "takeoffItem": "Takeoff Item",
       "takeoffAssembly": "Takeoff Assembly",
       "assemblyDescription": "Assembly Description",
+      "assemblyDetails": "Assembly details",
+      "assemblyItemDescription": "Item Description",
       "commit": "Commit",
       "cancel": "Cancel",
       "itemDescription": "Item Description",
@@ -641,6 +657,9 @@
     }
   },
   "takeoff": {
+    "countBased": "Count Based",
+    "lengthBased": "Length Based",
+    "itemIs": "Item Is",
     "addTakeoffButton": "Takeoff",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
@@ -895,6 +914,10 @@
     "editContact": "Edit Contact",
     "firstName": "First Name",
     "lastName": "Last Name",
+    "firstNamePlaceholder":"Enter first name",
+    "lastNamePlaceholder":"Enter last name",
+    "emailPlaceholder":"Enter email",
+    "companyPlaceholder":"Enter company",
     "create": "Create",
     "save": "Save",
     "cancel": "Cancel",
@@ -1386,7 +1409,9 @@
     "dateRequired": "Date Required",
     "creationDate":"Creation Date",
     "purchaseOrdersPanel": {
-      "panelTitle": "Create Purchase Order",
+      "panelTitleCreate": "Create Purchase Order",
+      "panelTitleEdit": "Edit Purchase Order",
+      "saveButton": "Save",
       "cancelButton": "Cancel",
       "createButton": "Create",
       "deleteButton": "Delete",
@@ -1400,7 +1425,8 @@
       "statuses": {
         "draft": "Draft",
         "confirmed": "Confirmed"
-      }
+      },
+      "creationDate":"Creation Date"
     },
     "failedSavePurchaseOrder": "Failed to save purchase order",
     "failedLoadPurchaseOrders": "Failed to load purchase orders"

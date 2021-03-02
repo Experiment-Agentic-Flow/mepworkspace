@@ -3,7 +3,6 @@ import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE} from '@hcworkspace/da
 import { AddTakeoffCanvasCommand } from '@hcworkspace/hcui/takeoff/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from '@nrwl/angular/testing';
 import {  TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
@@ -13,13 +12,15 @@ import { AnnotationsEffects } from './annotations.effects';
 import { LogsFacade } from '@hcworkspace/logger';
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
+import { AnnotationGroup } from '../models/annotation-group.model';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
   let effects: AnnotationsEffects;
 
   let annotationsService: AnnotationsService = <any>{
-    getAnnotationsTemplate() {}
+    getAnnotationsTemplate() {},
+    saveAnnotationGroup(group) {}
   };
 
   const logsFacade: LogsFacade = <any>{
@@ -142,4 +143,76 @@ describe('AnnotationEffects', () => {
       );
     });
   });
+
+  describe('saveAnnotationGroup$', () => {
+    it('should call saveAnnotationGroup and dispatch saveAnnotationGroupSuccess() action when service result is valid', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'line-item-id',
+        measureType: 'count',
+        annotations:[ {
+          id: 'id',
+            linePattern: 'pattern',
+            stroke: '',
+            type:"triangle",
+            version:'1',
+            left: '240.67',
+            top: '115.68',
+            width:20,
+            height:20,
+            fill:"#A51D25"
+          }
+        ]
+      };
+
+      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroup(annotationGroup) });
+
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(annotationGroup));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.saveAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupSuccess(annotationGroup)}));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call saveAnnotationGroup() method and dispatch annotationsError when the service errors', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'line-item-id',
+        measureType: 'count',
+        annotations:[ {
+          id: 'id',
+            linePattern: 'pattern',
+            stroke: '',
+            type:"triangle",
+            version:'1',
+            left: '240.67',
+            top: '115.68',
+            width:20,
+            height:20,
+            fill:"#A51D25"
+          }
+        ]
+      };
+
+      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroup(annotationGroup) });
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(throwError("Save annotations error"));
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.saveAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.annotationsError() }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+
 });

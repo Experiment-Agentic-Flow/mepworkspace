@@ -26,7 +26,16 @@ module.exports = function(config) {
           subdir: 'html'
         }
       },
-      dir: join(__dirname, '../../../../testreports/shared-contacts-feature/coverage')
+      dir: join(__dirname, '../../../../testreports/shared-contacts-feature/coverage'),
+      thresholds: {
+        emitWarning: true,
+        global: {
+          functions: 84,
+          statements: 94,
+          branches: 100,
+          lines: 94
+        }
+      }
     },
     reporters: ['progress', 'junit', 'kjhtml', 'verbose']
   });

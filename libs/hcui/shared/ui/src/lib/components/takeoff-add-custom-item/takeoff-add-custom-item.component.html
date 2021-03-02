@@ -2,7 +2,7 @@
   id="customItemSidePanel"
   direction="right"
   [canTrapFocus]="true"
-  [panelWidth]="385"
+  [panelWidth]="panelWidth"
   [isOpen]="true"
   [showCloseBtn]="false"
   [isFooterHidden]="false"
@@ -25,7 +25,8 @@
           [showCancelButton]="false"
           (quantityEdited)="onQuantityEdited($event)"
           (quantitySubmitted)="onFormSubmit()"
-        ></mep-item-quantity>
+          (measureTypeChanged)="onMeasureTypeChanged($event)"
+          ></mep-item-quantity>
       </div>
       <div class="wbs-form" *ngIf="featureWbs">
         <mep-work-breakdown-selection #workBreakdownSelection [form]="itemForm" [items]="wbsNodes$ | async">
