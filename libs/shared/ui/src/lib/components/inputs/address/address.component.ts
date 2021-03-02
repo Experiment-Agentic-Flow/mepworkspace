@@ -1,5 +1,5 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import { FormGroup, FormBuilder } from '@angular/forms';
+import { Component, Input } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-address-inputs',
@@ -8,41 +8,31 @@ import { FormGroup, FormBuilder } from '@angular/forms';
 })
 export class AddressComponent {
   @Input() form: FormGroup;
-  @Input() isFormSubmitted: boolean;
 
-  constructor(private formBuilder: FormBuilder) {
-    this.form = this.formBuilder.group({
-      addressLine1: [],
-      addressLine2: [],
-      city: [],
-      country: [],
-      postalCode: [],
-      stateProvince: [],
-    });
-  }
+  constructor() {}
 
   public get addressLine1() {
-    return this.form.get('addressLine1') || null;
+    return this.form.get('addressLine1') || '';
   }
 
   public get addressLine2() {
-    return this.form.get('addressLine2') || null;
+    return this.form.get('addressLine2') || '';
   }
 
   public get city() {
-    return this.form.get('city') || null;
+    return this.form.get('city') || '';
   }
 
   public get stateProvince() {
-    return this.form.get('stateProvince') || null;
+    return this.form.get('stateProvince') || '';
   }
 
   public get postalCode() {
-    return this.form.get('postalCode') || null;
+    return this.form.get('postalCode') || '';
   }
 
   public get country() {
-    return this.form.get('country') || null;
+    return this.form.get('country') || '';
   }
 
   onSelectedCountryChanged(event) {
