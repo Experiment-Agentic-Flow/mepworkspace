@@ -11,6 +11,7 @@ export class AnnotationsFacade {
 
   annotationsTemplate$ = this.store.select(annotationsQuery.getAnnotationsTemplate);
   currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentLineItemQuantity);
+  flattenedAnnotations$ = this.store.select(annotationsQuery.getFlattenedAnnotations);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 

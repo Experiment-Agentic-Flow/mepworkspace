@@ -209,6 +209,11 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.activeAnnotations = _.cloneDeep(data);
     });
 
+    this.stateService.drawingAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
+      //figure out where to put this
+      //this.activeAnnotations = _.cloneDeep(data);
+    });
+
     this.stateService.selectedEstimateId$
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
@@ -378,6 +383,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.stateService.loadAll(selectedDrawing.id);
 
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
+        this.stateService.loadAnnotationsForDrawing(this.activeDrawing.id);
         this.stateService.loadAllScales();
       }
     });
