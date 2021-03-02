@@ -12,6 +12,7 @@ export const environment: IEnvironment = {
   productId: "93f253ca-db35-432e-829b-1f3edb86c2cd",
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   topazDB: "pocbd",
+  honeycombProductSKU: "",
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
