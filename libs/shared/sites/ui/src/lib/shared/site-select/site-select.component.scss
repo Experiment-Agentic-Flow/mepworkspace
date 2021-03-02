@@ -73,12 +73,16 @@
   }
 }
 
-:host ::ng-deep .ng-select.ng-select-option-marked-white{
+:host ::ng-deep .ng-select.ng-select-single.ng-select-option-marked-white{
   .ng-option{
     &.ng-option-marked{
         background-color: $col_white;
     }
   }
+}
+
+:host ::ng-deep .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-marked:not(.ng-option-selected) {
+  font-weight: normal;
 }
 
 :host ::ng-deep ng-select.ng-invalid.ng-touched .ng-select-container {

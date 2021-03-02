@@ -76,11 +76,4 @@ export class PurchaseOrdersPanelComponent implements OnInit {
     this.currentStatus = event;
     this.purchaseOrderForm.get('status').setValue(this.currentStatus.type);
   }
-
-  onSelectedSitesChange(event) {
-
-  }
-  onCreateNewSite(event) {
-
-  }
 }
