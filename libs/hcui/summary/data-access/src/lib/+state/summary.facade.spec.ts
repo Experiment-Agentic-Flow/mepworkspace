@@ -16,7 +16,7 @@ import {
   RequestVendorQuote,
   LoadContacts,
   LoadSummaryNotification,
-  UpdatedPriceEstimateLineItems,
+  PriceUpdateEstimateLineItemsLoaded,
   CheckingPriceUpdateForEstimateLineItems,
 } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
@@ -274,13 +274,13 @@ describe('SummaryFacade', () => {
     });
   });
 
-  describe('updatedPriceEstimateLineItems', () => {
+  describe('PriceUpdateEstimateLineItemsLoaded', () => {
     it('should dispatch an action on updated price estimate line items', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
 
       const subject = new SummaryFacade(<any>storeStub);
 
-      subject.updatedPriceEstimateLineItems([
+      subject.priceUpdateEstimateLineItemsLoaded([
         {
           itemId: '1',
           catalog: 'luckins',
@@ -292,7 +292,7 @@ describe('SummaryFacade', () => {
       ]);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        new UpdatedPriceEstimateLineItems([
+        new PriceUpdateEstimateLineItemsLoaded([
           {
             itemId: '1',
             catalog: 'luckins',

@@ -16,7 +16,7 @@ import {
   SaveAndRefreshPage,
   LoadContacts,
   LoadSummaryNotification,
-  UpdatedPriceEstimateLineItems,
+  PriceUpdateEstimateLineItemsLoaded,
   CheckingPriceUpdateForEstimateLineItems,
 } from './summary.actions';
 import { MantaEmailRequestModel } from '../models/send-quote.model';
@@ -37,8 +37,8 @@ export class SummaryFacade {
   totalLaborHours$ = this.store.select(summaryQuery.gettotalLaborHours);
   summaryNotifications$ = this.store.select(summaryQuery.getSummaryNotifications);
   summaryNotificationLoaded$ = this.store.select(summaryQuery.getSummaryNotificationLoaded);
-  priceUpdatedEstimateLineItems$ = this.store.select(summaryQuery.getPriceUpdatedEstimateLineItems);
-  priceUpdatedEstimateLineItemsLoaded$ = this.store.select(summaryQuery.getPriceUpdatedEstimateLineItemsLoaded);
+  priceUpdateEstimateLineItems$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItems);
+  priceUpdateEstimateLineItemsLoaded$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsLoaded);
 
   constructor(private store: Store<SummaryPartialState>) {}
 
@@ -98,7 +98,7 @@ export class SummaryFacade {
     this.store.dispatch(new CheckingPriceUpdateForEstimateLineItems());
   }
 
-  updatedPriceEstimateLineItems(lineItems: EstimateLineItemPriceUpdate[]) {
-    this.store.dispatch(new UpdatedPriceEstimateLineItems(lineItems));
+  priceUpdateEstimateLineItemsLoaded(lineItems: EstimateLineItemPriceUpdate[]) {
+    this.store.dispatch(new PriceUpdateEstimateLineItemsLoaded(lineItems));
   }
 }

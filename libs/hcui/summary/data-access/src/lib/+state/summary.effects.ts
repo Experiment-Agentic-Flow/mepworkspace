@@ -44,8 +44,7 @@ export class SummaryEffects {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private lineItemSummaryService: EstimateLineItemSummaryService,
-    private actions$: Actions<SummaryAction>
+    private lineItemSummaryService: EstimateLineItemSummaryService
   ) {}
 
   @Effect()

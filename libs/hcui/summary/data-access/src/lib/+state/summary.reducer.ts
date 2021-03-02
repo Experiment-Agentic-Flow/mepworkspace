@@ -36,8 +36,8 @@ export interface SummaryState {
   priceUpdateStatus: PriceUpdateStatus;
   summaryNotificationLoaded: boolean;
   summaryNotification: SummaryNotification;
-  priceUpdatedEstimateLineItems: EstimateLineItemPriceUpdate[];
-  priceUpdatedEstimateLineItemsLoaded: boolean;
+  priceUpdateEstimateLineItems: EstimateLineItemPriceUpdate[];
+  priceUpdateEstimateLineItemsLoaded: boolean;
 }
 
 export interface SummaryPartialState {
@@ -51,8 +51,8 @@ export const initialState: SummaryState = {
   priceUpdateStatus: PriceUpdateStatus.Undefined,
   summaryNotificationLoaded: false,
   summaryNotification: null,
-  priceUpdatedEstimateLineItems: [],
-  priceUpdatedEstimateLineItemsLoaded: false,
+  priceUpdateEstimateLineItems: [],
+  priceUpdateEstimateLineItemsLoaded: false,
 };
 
 export function summaryReducer(
@@ -275,16 +275,17 @@ export function summaryReducer(
     case SummaryActionTypes.CheckingPriceUpdateForEstimateLineItems: {
       state = {
         ...state,
-        priceUpdatedEstimateLineItemsLoaded: false,
+        priceUpdateEstimateLineItemsLoaded: false,
+        priceUpdateEstimateLineItems: []
       };
       break;
     }
 
-    case SummaryActionTypes.UpdatedPriceEstimateLineItems: {
+    case SummaryActionTypes.PriceUpdateEstimateLineItemsLoaded: {
       state = {
         ...state,
-        priceUpdatedEstimateLineItems: [...action.payload],
-        priceUpdatedEstimateLineItemsLoaded: true,
+        priceUpdateEstimateLineItems: [...action.payload],
+        priceUpdateEstimateLineItemsLoaded: true,
       };
       break;
     }
@@ -295,7 +296,6 @@ export function summaryReducer(
           ...state,
           priceUpdateStatus: PriceUpdateStatus.Undefined,
           summaryNotificationLoaded: false,
-          priceUpdatedEstimateLineItemsLoaded: false,
         };
       }
     }

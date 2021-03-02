@@ -11,9 +11,9 @@ import { combineLatest } from 'rxjs';
 export class NotificationService {
   constructor(private summaryFacade: SummaryFacade, private transloco: TranslocoService) {}
 
-  priceUpdateNotification$ = this.summaryFacade.priceUpdatedEstimateLineItemsLoaded$.pipe(
+  priceUpdateNotification$ = this.summaryFacade.priceUpdateEstimateLineItemsLoaded$.pipe(
     filter((isLoaded) => !!isLoaded),
-    withLatestFrom(this.summaryFacade.priceUpdatedEstimateLineItems$),
+    withLatestFrom(this.summaryFacade.priceUpdateEstimateLineItems$),
     map(([_, priceUpdatedEstimateLineItems]) => {
       if (priceUpdatedEstimateLineItems.length > 0) {
         return [

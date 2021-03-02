@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Catalog, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
-import { catchError, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, switchMap } from 'rxjs/operators';
 import { LuckinsItemPriceUpdate, LuckinsPriceUpdateService } from '@hcworkspace/luckinsmodule';
 import { of } from 'rxjs';
 
@@ -51,14 +50,14 @@ export class PriceUpdateService {
                   priceLaborUnitDisplayValue: priceUpdatedItem.priceQuantity.toString(),
                 }
             );
-            this.summaryFacade.updatedPriceEstimateLineItems(updatedPriceEstimateLineItems);
+            this.summaryFacade.priceUpdateEstimateLineItemsLoaded(updatedPriceEstimateLineItems);
           },
           (_) => {
-            this.summaryFacade.updatedPriceEstimateLineItems([]);
+            this.summaryFacade.priceUpdateEstimateLineItemsLoaded([]);
           }
         );
     } else {
-      this.summaryFacade.updatedPriceEstimateLineItems([]);
+      this.summaryFacade.priceUpdateEstimateLineItemsLoaded([]);
     }
   }
 }

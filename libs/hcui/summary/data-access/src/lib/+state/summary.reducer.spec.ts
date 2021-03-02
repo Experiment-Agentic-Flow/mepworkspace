@@ -16,7 +16,7 @@ import {
   LoadSummaryNotification,
   SummaryNotificationLoaded,
   SummaryNotificationError,
-  UpdatedPriceEstimateLineItems,
+  PriceUpdateEstimateLineItemsLoaded,
   CheckingPriceUpdateForEstimateLineItems,
 } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
@@ -515,33 +515,50 @@ describe('Summary Reducer', () => {
   });
 
   describe('CheckingPriceUpdateForEstimateLineItems', () => {
-    it('should set "priceUpdatedEstimateLineItemsLoaded" status as false when checking price update for estimate line items', () => {
+    it('should set "priceUpdateEstimateLineItemsLoaded" status as false when checking price update for estimate line items', () => {
       const previousState = <any>{
-        priceUpdatedEstimateLineItemsLoaded: true,
+        priceUpdateEstimateLineItemsLoaded: true,
       };
       const action = new CheckingPriceUpdateForEstimateLineItems();
       const result = summaryReducer(previousState, action);
 
-      expect(result.priceUpdatedEstimateLineItemsLoaded).toBeFalsy();
+      expect(result.priceUpdateEstimateLineItemsLoaded).toBeFalsy();
+    });
+
+    it('should clear the existing price update estimate line items', () => {
+      const previousState = <any>{
+        priceUpdateEstimateLineItems: [{
+          itemId: '1',
+          catalog: 'luckins',
+          unitPrice: 10,
+          labor: 20,
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: '1'
+        }],
+      };
+      const action = new CheckingPriceUpdateForEstimateLineItems();
+      const result = summaryReducer(previousState, action);
+
+      expect(result.priceUpdateEstimateLineItems).toEqual([]);
     });
   });
 
-  describe('UpdatedPriceEstimateLineItems', () => {
-    it('should set "priceUpdatedEstimateLineItemsLoaded" status as true after getting updated price estimate line items', () => {
+  describe('PriceUpdateEstimateLineItemsLoaded', () => {
+    it('should set "priceUpdateEstimateLineItemsLoaded" status as true after getting updated price estimate line items', () => {
       const previousState = <any>{
-        priceUpdatedEstimateLineItemsLoaded: false,
+        priceUpdateEstimateLineItemsLoaded: false,
       };
-      const action = new UpdatedPriceEstimateLineItems([]);
+      const action = new PriceUpdateEstimateLineItemsLoaded([]);
       const result = summaryReducer(previousState, action);
 
-      expect(result.priceUpdatedEstimateLineItemsLoaded).toBeTruthy();
+      expect(result.priceUpdateEstimateLineItemsLoaded).toBeTruthy();
     });
 
     it('should load updated price estimate line items', () => {
       const previousState = <any>{
-        priceUpdatedEstimateLineItems: [],
+        priceUpdateEstimateLineItems: [],
       };
-      const action = new UpdatedPriceEstimateLineItems([
+      const action = new PriceUpdateEstimateLineItemsLoaded([
         {
           itemId: '1',
           catalog: 'luckins',
@@ -553,7 +570,7 @@ describe('Summary Reducer', () => {
       ]);
       const result = summaryReducer(previousState, action);
 
-      expect(result.priceUpdatedEstimateLineItems).toEqual([
+      expect(result.priceUpdateEstimateLineItems).toEqual([
         {
           itemId: '1',
           catalog: 'luckins',
