@@ -298,7 +298,7 @@ describe('EstimateLineItemService', () => {
     });
   });
 
-  it('loadItems should set loadParams when requestOptions is defined', () => {
+  it('loadItems should set DataSource when requestOptions is defined', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
