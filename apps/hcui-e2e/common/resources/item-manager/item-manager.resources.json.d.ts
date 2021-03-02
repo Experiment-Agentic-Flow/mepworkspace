@@ -6,6 +6,7 @@ interface Resource {
   Folder: string;
   FolderEdited: string;
   ItemList: string;
+  ItemListEdited: string;
   ListLower: string;
   ModalLabel: string;
   ModalSubmitButton: string;
