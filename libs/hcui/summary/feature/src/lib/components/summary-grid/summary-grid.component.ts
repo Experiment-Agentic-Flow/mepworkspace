@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { createExtensionMethods, createSelectionOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -28,6 +28,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   groupByColumns$;
   @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
   @Output() recordsCountChanged: EventEmitter<any> = new EventEmitter();
+  @Output() selectedItems: EventEmitter<any> = new EventEmitter();
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   constructor(
@@ -48,12 +49,36 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.gridOptions.editing.mode = 'cell';
       this.gridOptions.scrolling.showScrollbar = 'onHover';
       this.gridOptions.sorting.mode = 'multiple';
-      this.gridOptions.selection.mode = 'multiple';
+      this.gridOptions.extensionMethods = createExtensionMethods();
+      this.gridOptions.selection = createSelectionOptions({
+        mode: 'multiple',
+        showCheckBoxesMode: 'always',
+        allowSelectAll: true
+      });
       this.gridOptions.onContentReady = (event) => {
         this.addNoDataText(event);
         this.recordsCountChanged.emit(event.component.totalCount());
       };
+
+      this.gridOptions.filterRow = {
+        visible: true,
+        resetOperationText: this.translocoService.translate('newSummary.grid.options.reset'),
+        operationDescriptions: {
+          between: this.translocoService.translate('newSummary.grid.options.between'),
+          contains: this.translocoService.translate('newSummary.grid.options.contains'),
+          endsWith: this.translocoService.translate('newSummary.grid.options.endsWith'),
+          equal: this.translocoService.translate('newSummary.grid.options.equals'),
+          greaterThan: this.translocoService.translate('newSummary.grid.options.greaterThan'),
+          greaterThanOrEqual: this.translocoService.translate('newSummary.grid.options.greaterThanOrEqual'),
+          lessThan: this.translocoService.translate('newSummary.grid.options.lessThan'),
+          lessThanOrEqual: this.translocoService.translate('newSummary.grid.options.lessThanOrEqual'),
+          notContains: this.translocoService.translate('newSummary.grid.options.notContains'),
+          notEqual: this.translocoService.translate('newSummary.grid.options.notEquals'),
+          startsWith: this.translocoService.translate('newSummary.grid.options.startsWith')
+        }
+      };
       this.gridOptions.onEditorPreparing = this.onEditorPreparing;
+      this.gridOptions.onSelectionChanged = (event) => { this.selectedItems.emit(event.selectedRowsData); };
       this.gridOptions.summary = {
         totalsLabelText: this.translocoService.translate('newSummary.grid.totals'),
         groupItems: [
@@ -144,7 +169,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private onEditorPreparing(e) {
-    if (e.dataField === 'discountMultiplier' && e.row.data.unitPrice === 0) {
+    if (e.dataField === 'discountMultiplier' && e.row?.data.unitPrice === 0) {
       e.component.cancelEditData();
     }
   }
@@ -178,5 +203,5 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
       minimumFractionDigits,
       maximumFractionDigits,
-  });
+    });
 }

@@ -4,6 +4,9 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 
 import { ItemQuantityComponent } from './item-quantity.component';
+import { By } from '@angular/platform-browser';
+import { MeasureTypeComponent } from '../measure-type/measure-type.component';
+import { MockComponent } from 'ng-mocks';
 
 describe('ItemQuantityComponent', () => {
   let component: ItemQuantityComponent;
@@ -15,7 +18,10 @@ describe('ItemQuantityComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ItemQuantityComponent],
+      declarations: [
+        ItemQuantityComponent,
+        MockComponent(MeasureTypeComponent),
+      ],
       providers: [DecimalPipe, FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }]
     }).compileComponents();
   }));
@@ -28,6 +34,38 @@ describe('ItemQuantityComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit measureTypeChanged when onMeasureTypeChanged is called', () => {
+    const measureSpy = spyOn(component.measureTypeChanged, 'emit');
+
+    component.onMeasureTypeChanged('test');
+
+    expect(measureSpy).toHaveBeenCalledWith('test');
+  });
+
+  it('should set quantityNumericRepresentation upon setting value', () => {
+    component.quantityNumericRepresentation = 0;
+
+    component.value = 1;
+
+    expect(component.quantityNumericRepresentation).toBe(1.0);
+  });
+
+  it('should set quantityNumericRepresentation upon setting value even if quantity is falsy', () => {
+    component.quantityNumericRepresentation = 0;
+
+    component.quantityForm = new FormBuilder().group({});
+    component.value = 1;
+
+    expect(component.quantity).toBeFalsy();
+    expect(component.quantityNumericRepresentation).toBe(1);
+  });
+
+  it('should set undefined for quantity if quantityForm is falsy', () => {
+    component.quantityForm = null;
+
+    expect(component.quantity).toBeUndefined();
   });
 
   it('should emit an event when the form is submitted', () => {
@@ -128,6 +166,17 @@ describe('ItemQuantityComponent', () => {
     expect(component.quantity.value).toEqual('1.0');
   });
 
+  it('should not set the value of a quantity with errors', () => {
+    component.quantity.setErrors({test: true})
+    const setSpy = spyOn(component.quantity, 'setValue');
+    const resetSpy = spyOn(component, 'clearQuantityInput');
+
+    component.formatQuantity();
+
+    expect(component.quantity.errors).toBeTruthy();
+    expect(setSpy).not.toHaveBeenCalled();
+  });
+
   it('should reset the numeric representation if the value if not a number', () => {
     component.quantity.setValue('abc');
 
@@ -157,5 +206,29 @@ describe('ItemQuantityComponent', () => {
     component.formatQuantity();
 
     expect(clearQuantityInputSpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('MeasureTypeComponent', () => {
+    const testCases = [
+      { a: false, b: false, expected: false },
+      { a: false, b: true, expected: true },
+      { a: true, b: false, expected: true },
+      { a: true, b: true, expected: true },
+    ];
+
+    testCases.forEach((testData) => {
+      it(`should be ${testData.expected == true? 'disabled' : 'enabled'} if isMeasureTypeDisabled is ${testData.a.toString()} and forceReadonly is ${testData.b.toString()}`, () => {
+        component.isMeasureTypeDisabled = testData.a;
+        component.forceReadonly = testData.b;
+
+        fixture.detectChanges();
+
+        const measureTypeComponent = fixture.debugElement
+        .query(By.directive(MeasureTypeComponent))
+        .injector.get(MeasureTypeComponent);        
+
+        expect(measureTypeComponent.isDisabled).toBe(testData.expected);
+      });
+    })
   });
 });

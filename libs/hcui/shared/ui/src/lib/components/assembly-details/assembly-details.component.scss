@@ -1,0 +1,28 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host #assembleDetailsSection ::ng-deep {
+  height: 100%;
+
+  .assembly-section {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    height: 40px;
+    background-color: $col_gray_half;
+
+    h3.section-title {
+      margin: 8px 8px;
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 14px;
+      align-items: center;
+      color: $col_gray_8;
+    }
+  }
+  .assembly-details-container {
+    height: 100%;
+    margin: 16px;
+  }
+}

@@ -37,7 +37,8 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         annotations:[],
         drawingId: action.payload.drawingId,
         estimateId: action.payload.estimateId,
-        estimateLineItemId: null
+        estimateLineItemId: action.payload.estimateLineItemId,
+        measureType: action.payload.measureType
       }
       state = {...state, currentAnnotation: newAnnotationGroup };
       break;

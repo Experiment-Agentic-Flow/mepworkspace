@@ -36,6 +36,10 @@ describe('TakeoffAddItemComponent', () => {
 
   const translocoPipeStub = <any>{ transform() {} };
 
+  const mockItemQuantityComponent = {
+    clearQuantityInput() {}
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -55,6 +59,7 @@ describe('TakeoffAddItemComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffAddItemComponent);
     component = fixture.componentInstance;
+    component.itemQuantity = mockItemQuantityComponent;
     fixture.detectChanges();
   });
 
@@ -63,6 +68,14 @@ describe('TakeoffAddItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('should emit measureTypeChanged when onMeasureTypeChanged is called', () => {
+    const measureSpy = spyOn(component.measureTypeChanged, 'emit');
+
+    component.onMeasureTypeChanged('test');
+
+    expect(measureSpy).toHaveBeenCalledWith('test');
   });
 
   it("should update the price and labor when it's emited", () => {
@@ -192,5 +205,22 @@ describe('TakeoffAddItemComponent', () => {
     component.ngOnDestroy();
 
     expect(component.alive).toEqual(false);
+  });
+
+  it('should call clearQuantityInput() when estimateLineItem changes and quantity is null', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.itemQuantity = mockItemQuantityComponent;
+
+    const itemQuantitySpy = spyOn(component.itemQuantity, 'clearQuantityInput');
+
+    component.estimateLineItem = {
+      ...estimateLineItem,
+      quantity: null
+    };
+
+    component.ngOnChanges();
+
+    expect(itemQuantitySpy).toHaveBeenCalledTimes(1);
   });
 });
