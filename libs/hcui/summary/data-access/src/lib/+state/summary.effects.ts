@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect } from '@ngrx/effects';
+import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { SummaryPartialState } from './summary.reducer';
 import {
@@ -18,6 +18,7 @@ import {
   SummaryNotificationLoaded,
   SummaryNotificationError,
   LoadSummaryNotification,
+  SummaryAction,
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, take, mergeMap, concatMap, switchMap } from 'rxjs/operators';
@@ -134,7 +135,6 @@ export class SummaryEffects {
     },
   });
 
-  
   @Effect()
   loadSummaryNotifications$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummaryNotification, {
     run: (action: LoadSummaryNotification, state: any) => {

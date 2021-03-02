@@ -1,32 +1,40 @@
 import { async, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MepEstimateFooterComponent, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { ContentViewType, MepEstimateFooterComponent, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { SendQuoteComponent } from '../components/send-quote/send-quote.component';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryHeaderComponent } from '../components/summary-header/summary-header.component';
 import { SummaryToolbarComponent } from '../components/summary-toolbar/summary-toolbar.component';
+import { PriceUpdateService } from '../services/price-update.service';
 import { SummaryNewComponent } from './summary-new.component';
 
 describe('SummaryNewComponent', () => {
   beforeEach(
     waitForAsync(() => {
-      const summaryFacade = {
+      const summaryFacadeStub = {
         loadSummaryNotifications() {},
+        loadEstimateLineItemsForPriceUpdate() {},
+        updatedPriceEstimateLineItems() {},
       };
       const stateServiceStub = <any>{
         sessionToken$: of({ name: 'test', email: 'test@test.test' }),
+        contentViewType$: EMPTY,
+        selectedEstimateId$: EMPTY,
       };
-      const summaryLineItemService = {
+      const summaryLineItemServiceStub = {
         createAndSendQuote: () => of()
       };
-
+      const priceUpdateServiceStub = {
+        checkForPriceUpdate() {},
+      };
       TestBed.configureTestingModule({
         declarations: [
           SummaryNewComponent,
@@ -39,9 +47,10 @@ describe('SummaryNewComponent', () => {
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: SummaryFacade, useFactory: () => summaryFacade },
+          { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
           { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: EstimateLineItemSummaryService, useFactory: () => summaryLineItemService },
+          { provide: EstimateLineItemSummaryService, useFactory: () => summaryLineItemServiceStub },
+          { provide: PriceUpdateService, useFactory: () => priceUpdateServiceStub },
         ],
       }).compileComponents();
     })
@@ -148,7 +157,7 @@ describe('SummaryNewComponent', () => {
 
       const component = fixture.componentInstance;
 
-      component.onDownloadBom(<any>{});
+      component.onDownloadBom();
       expect(mepGrid.downloadBom).toHaveBeenCalled();
     });
 
@@ -426,6 +435,34 @@ describe('SummaryNewComponent', () => {
             estimateLineItemIds: ['selected-id-1', 'selected-id-2', 'selected-id-3', 'selected-id-4'],
           })
         );
+      });
+    });
+
+    describe('price update notifications', () => {
+      it('should check price update for UK Luckins Estimate Line Items', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.contentViewType$ = of(ContentViewType.UK);
+        stateService.selectedEstimateId$ = of('EstimateId-1');
+        const priceUpdateService = TestBed.inject(PriceUpdateService);
+        spyOn(priceUpdateService, 'checkForPriceUpdate');
+  
+        const fixture = TestBed.createComponent(SummaryNewComponent);
+        fixture.detectChanges();
+  
+        expect(priceUpdateService.checkForPriceUpdate).toHaveBeenCalledWith('EstimateId-1', [Catalog.Luckins]);
+      });
+  
+      it('should load luckins igh catalog estimate line items for price update', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.contentViewType$ = of(ContentViewType.Swiss);
+        stateService.selectedEstimateId$ = of('EstimateId-1');
+        const priceUpdateService = TestBed.inject(PriceUpdateService);
+        spyOn(priceUpdateService, 'checkForPriceUpdate');
+  
+        const fixture = TestBed.createComponent(SummaryNewComponent);
+        fixture.detectChanges();
+  
+        expect(priceUpdateService.checkForPriceUpdate).toHaveBeenCalledWith('EstimateId-1', [Catalog.LuckinsIGH]);
       });
     });
   });

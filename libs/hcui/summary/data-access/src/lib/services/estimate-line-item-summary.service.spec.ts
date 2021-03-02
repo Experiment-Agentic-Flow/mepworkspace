@@ -2,13 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { SummaryDataAccessConfig } from '../config/summary.config';
 import { EstimateLineItemSummaryService } from './estimate-line-item-summary.service';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
-
 import * as $ from 'jquery';
 import { LogsFacade } from '@hcworkspace/logger';
 import CustomStore from 'devextreme/data/custom_store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
+import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 
 describe('Estimate Line Item Summary Service', () => {
   const getStore = (options: AspNetData.Options) => {
@@ -84,7 +84,9 @@ describe('Estimate Line Item Summary Service', () => {
 
       estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
 
-      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual('http://estimate-line-item/estimatelineitem/records/summary/1');
+      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual(
+        'http://estimate-line-item/estimatelineitem/records/summary/1'
+      );
     });
 
     it('should be configured to update the summary estimate line items', () => {
@@ -97,7 +99,9 @@ describe('Estimate Line Item Summary Service', () => {
 
       estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
 
-      expect(createStoreSpy.calls.first().args[0].updateUrl).toEqual('http://estimate-line-item/estimatelineitem/records');
+      expect(createStoreSpy.calls.first().args[0].updateUrl).toEqual(
+        'http://estimate-line-item/estimatelineitem/records'
+      );
     });
   });
 
@@ -125,7 +129,8 @@ describe('Estimate Line Item Summary Service', () => {
       let data: SummaryNotification;
       subject.getNotifications(estimateId).subscribe((notifications) => (data = notifications));
 
-      const expectedUrl = config.estimateLineItemURI + '/estimatelineitem/records/summary/notifications?estimateID=' + estimateId;
+      const expectedUrl =
+        config.estimateLineItemURI + '/estimatelineitem/records/summary/notifications?estimateID=' + estimateId;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');
@@ -275,5 +280,55 @@ describe('Estimate Line Item Summary Service', () => {
     createStoreSpy.calls.first().args[0].errorHandler(<any>{ message: 'error' });
 
     expect(logsFacade.saveLog).toHaveBeenCalledWith('There was an issue with the request: error', 'error')
+  });
+
+  describe('getEstimateLineItemsForPriceUpdate', () => {
+    it('should get the estimate line items for price update', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.estimateLineItemURI = 'http://estimate-line-item/summary.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(EstimateLineItemSummaryService);
+      const estimateId = 'estimate-fakeid';
+      const catalogs = ['luckins', 'luckinsIGH'];
+
+      let data: EstimateLineItemPriceUpdate[];
+      subject
+        .getEstimateLineItemsForPriceUpdate(estimateId, catalogs)
+        .subscribe((estimateLineItems) => (data = estimateLineItems));
+
+      const expectedUrl = `${
+        config.estimateLineItemURI
+      }/estimatelineitem/records/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(
+        catalogs
+      )}`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+
+      const resultToReturn: EstimateLineItemPriceUpdate[] = [
+        {
+          itemId: '1',
+          catalog: 'luckins',
+          labor: 10,
+          unitPrice: 20,
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: '1',
+        },
+        {
+          itemId: '2',
+          catalog: 'luckinsIGH',
+          labor: 20,
+          unitPrice: 30,
+          priceLaborUnit: 2,
+          priceLaborUnitDisplayValue: '2',
+        },
+      ];
+
+      testRequest.flush(resultToReturn);
+      expect(data).toEqual(resultToReturn);
+    });
   });
 });
