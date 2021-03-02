@@ -887,16 +887,6 @@ describe('GraphicalTakeoffComponent', () => {
         expect(clearSpy).toHaveBeenCalledWith(activeCommandId);
       });
 
-      it('should set activeRun to null if called with cancelRunCallBack', () => {
-        const event = { name: CANVAS_CALLBACK.cancelRunCallBack };
-        component.activeRun = {};
-
-        component.onNotifyUser(event);
-        fixture.detectChanges();
-
-        expect(component.activeRun).toBeNull();
-      });
-
       it('should set activeRun to null if called with endRunCallBack', () => {
         const event = { name: CANVAS_CALLBACK.endRunCallBack };
         component.activeRun = {};
