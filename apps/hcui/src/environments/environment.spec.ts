@@ -6,7 +6,7 @@ import { environment as prodEu } from './environment.prod-eu';
 describe('environment', () => {
 
   it('should get annotationsURI', () => {
-    const expectedUri = 'https://dev-services.trimbleplatform.ninja/annotationservice';
+    const expectedUri = 'https://dev-services.trimbleplatform.ninja/annotations';
     expect(environment.annotationsURI).toEqual(expectedUri);
   });
 
