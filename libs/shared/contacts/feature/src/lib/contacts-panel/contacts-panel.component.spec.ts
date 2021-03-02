@@ -38,6 +38,9 @@ describe('ContactsPanelComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should create not null contact form', () => {
     expect(component.contactForm).not.toBeNull();
   });
 

@@ -1,8 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
-import { ContactsFacade, Contact } from '@hcworkspace/shared/contacts/data-access';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { Contact } from '@hcworkspace/shared/contacts/data-access';
 
 @Component({
   selector: 'mep-contacts-panel',
