@@ -33,33 +33,33 @@ describe('ContactDetailsComponent', () => {
     },
     get isBusy$() {
       return of();
-    },
+    }
   };
 
   const activatedRouteWithQueryParamsMock = <any>{
     snapshot: {
       queryParams: {
-        id: '3',
-      },
-    },
+        id: '3'
+      }
+    }
   };
 
   const activateRouteWithNoQueryParamsMock = <any>{
     snapshot: {
-      queryParams: {},
-    },
+      queryParams: {}
+    }
   };
 
   const customPopupTrueDialogResultSub = <any>{
     show() {
       return Promise.resolve(true);
-    },
+    }
   };
 
   const customPopupFalseDialogResultSub = <any>{
     show() {
       return Promise.resolve(false);
-    },
+    }
   };
 
   let component: ContactDetailsComponent;
@@ -72,8 +72,8 @@ describe('ContactDetailsComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ContactsFacade, useFactory: () => contactsFacadeStub },
-        { provide: ActivatedRoute, useValue: activatedRouteWithQueryParamsMock },
-      ],
+        { provide: ActivatedRoute, useValue: activatedRouteWithQueryParamsMock }
+      ]
     }).compileComponents();
   }));
 
@@ -101,13 +101,7 @@ describe('ContactDetailsComponent', () => {
         firstName: '',
         lastName: 'Mark',
         email: 'abc',
-        company: '',
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-        country: '',
+        company: ''
       };
       component.contactForm.patchValue(contact);
       fixture.detectChanges();
@@ -130,13 +124,7 @@ describe('ContactDetailsComponent', () => {
         firstName: 'Hugo',
         lastName: '',
         email: 'hugomark@gmail.com',
-        company: '',
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-        country: '',
+        company: ''
       };
       component.contactForm.patchValue(contact);
       fixture.detectChanges();
@@ -151,7 +139,7 @@ describe('ContactDetailsComponent', () => {
       .cases([''], ['__test__'])
       .it(
         'should be able to call to click create button which calls saveContact on submit if the required fields are filled in',
-        (id) => {
+        id => {
           spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
           spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
           fixture = TestBed.createComponent(ContactDetailsComponent);
@@ -162,13 +150,7 @@ describe('ContactDetailsComponent', () => {
             firstName: '',
             lastName: 'Mark',
             email: '',
-            company: '',
-            addressLine1: '',
-            addressLine2: '',
-            city: '',
-            stateProvince: '',
-            postalCode: '',
-            country: '',
+            company: ''
           };
           component.contactForm.patchValue(contact);
           fixture.detectChanges();
@@ -182,8 +164,8 @@ describe('ContactDetailsComponent', () => {
         }
       );
 
-    ['', ' ', null, undefined].forEach((lastName) =>
-      ['', '__test__'].forEach((id) =>
+    ['', ' ', null, undefined].forEach(lastName =>
+      ['', '__test__'].forEach(id =>
         it('should be able to click create button but do not submit a contact when required fields are not filled in', () => {
           spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
           spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
@@ -195,13 +177,7 @@ describe('ContactDetailsComponent', () => {
             firstName: 'Kevin',
             lastName: lastName,
             email: 'kevin.mark@gmail.com',
-            company: 'Bitdefender',
-            addressLine1: '',
-            addressLine2: '',
-            city: '',
-            stateProvince: '',
-            postalCode: '',
-            country: '',
+            company: 'Bitdefender'
           };
           component.contactForm.patchValue(contact);
           fixture.detectChanges();
@@ -216,8 +192,8 @@ describe('ContactDetailsComponent', () => {
       )
     );
 
-    ['', ' ', null, undefined].forEach((lastName) =>
-      ['', '__test__'].forEach((id) =>
+    ['', ' ', null, undefined].forEach(lastName =>
+      ['', '__test__'].forEach(id =>
         it('should appear info about last name required when the create button is pressed and required fields are not filled in', fakeAsync(() => {
           spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
           spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
@@ -229,13 +205,7 @@ describe('ContactDetailsComponent', () => {
             firstName: 'Kevin',
             lastName: lastName,
             email: 'kevin.mark@gmail.com',
-            company: 'Bitdefender',
-            addressLine1: '',
-            addressLine2: '',
-            city: '',
-            stateProvince: '',
-            postalCode: '',
-            country: '',
+            company: 'Bitdefender'
           };
           component.contactForm.patchValue(contact);
           fixture.detectChanges();
@@ -264,13 +234,7 @@ describe('ContactDetailsComponent', () => {
         firstName: 'Kevin',
         lastName: 'Hugo',
         email: 'kevinmark',
-        company: 'Bitdefender',
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-        country: '',
+        company: 'Bitdefender'
       };
       component.contactForm.patchValue(contact);
       fixture.detectChanges();
@@ -288,45 +252,9 @@ describe('ContactDetailsComponent', () => {
 
     it('should assing the contact id to the form with the one from the route snapshot when there is an associated contact loaded', () => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
@@ -339,45 +267,9 @@ describe('ContactDetailsComponent', () => {
 
     it('should assing an empty contact id to the form when there is no associated contact loaded', () => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '5',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '5', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
 
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
@@ -394,45 +286,9 @@ describe('ContactDetailsComponent', () => {
       TestBed.overrideProvider(ActivatedRoute, { useValue: activateRouteWithNoQueryParamsMock });
 
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '5',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '5', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
 
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
@@ -447,45 +303,9 @@ describe('ContactDetailsComponent', () => {
 
     it('should fill the form with the values from the loaded contact which has the same id as the one from query params', () => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
@@ -493,41 +313,13 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.contactForm.value.id).toEqual(contacts[2].id);
-      expect(component.contactForm.value.firstName).toEqual(contacts[2].firstName);
-      expect(component.contactForm.value.lastName).toEqual(contacts[2].lastName);
-      expect(component.contactForm.value.email).toEqual(contacts[2].email);
-      expect(component.contactForm.value.company).toEqual(contacts[2].company);
+      expect(component.contactForm.value).toEqual(contacts[2]);
     });
 
     it('should fill the form with empty values when the id from query params is not associated with any loaded contacts', () => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
@@ -535,59 +327,16 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const emptyContact = {
-        id: '',
-        firstName: '',
-        lastName: '',
-        email: '',
-        company: '',
-      };
-
+      const emptyContact: Contact = { id: '', firstName: '', lastName: '', email: '', company: '' };
       expect(component.contactForm.value).toEqual(emptyContact);
     });
 
     it('should fill the form with empty values when there is no id into query params', () => {
       TestBed.overrideProvider(ActivatedRoute, { useValue: activateRouteWithNoQueryParamsMock });
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
@@ -595,64 +344,22 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const emptyContact = {
-        id: '',
-        firstName: '',
-        lastName: '',
-        email: '',
-        company: '',
-      };
+      const emptyContact: Contact = { id: '', firstName: '', lastName: '', email: '', company: '' };
       expect(component.contactForm.value).toEqual(emptyContact);
     });
 
     it('should assing "create" translations to submitButton when on route snapshot there is no id query parameter present', () => {
       TestBed.overrideProvider(ActivatedRoute, { useValue: activateRouteWithNoQueryParamsMock });
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
       const translation: TranslocoService = TestBed.inject(TranslocoService);
       const buttonTextExpected = 'create';
-      spyOn(translation, 'translate').and.callFake(function (translateParam, params, language) {
+      spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
         if (translateParam === 'contacts.create') {
           return buttonTextExpected as any;
         }
@@ -669,51 +376,15 @@ describe('ContactDetailsComponent', () => {
     it('should assing "create" translations to submitButton when on route snapshot there is an id query parameter which is not associated with any loaded contact', () => {
       TestBed.overrideProvider(ActivatedRoute, { useValue: activateRouteWithNoQueryParamsMock });
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '5',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '5', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
       const translation: TranslocoService = TestBed.inject(TranslocoService);
       const buttonTextExpected = 'create';
-      spyOn(translation, 'translate').and.callFake(function (translateParam, params, language) {
+      spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
         if (translateParam === 'contacts.create') {
           return buttonTextExpected as any;
         }
@@ -729,51 +400,15 @@ describe('ContactDetailsComponent', () => {
 
     it('should assing "save" translations to submitButton when on route query parameters contains an id on snapshot which is associated with a loaded contact', () => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
       const translation: TranslocoService = TestBed.inject(TranslocoService);
       const buttonTextExpected = 'save';
-      spyOn(translation, 'translate').and.callFake(function (translateParam, params, language) {
+      spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
         if (translateParam === 'contacts.save') {
           return buttonTextExpected as any;
         }
@@ -790,51 +425,15 @@ describe('ContactDetailsComponent', () => {
     it('should assign "create new contact" translations to page title when on route query parameters there is no id on snapshot', () => {
       TestBed.overrideProvider(ActivatedRoute, { useValue: activateRouteWithNoQueryParamsMock });
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
       const translation: TranslocoService = TestBed.inject(TranslocoService);
       const pageTitleTextExpected = 'createNewContact';
-      spyOn(translation, 'translate').and.callFake(function (translateParam, params, language) {
+      spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
         if (translateParam === 'contacts.createNewContact') {
           return pageTitleTextExpected as any;
         }
@@ -850,51 +449,15 @@ describe('ContactDetailsComponent', () => {
 
     it('should assign "create new contact" translations to page title when on route query parameters there is an id which is not associated with any loaded contact', () => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '4',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '4', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
       const translation: TranslocoService = TestBed.inject(TranslocoService);
       const pageTitleTextExpected = 'createNewContact';
-      spyOn(translation, 'translate').and.callFake(function (translateParam, params, language) {
+      spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
         if (translateParam === 'contacts.createNewContact') {
           return pageTitleTextExpected as any;
         }
@@ -910,51 +473,15 @@ describe('ContactDetailsComponent', () => {
 
     it('should assing "edit contact" translations to page title when route query parameters contains an id on snapshot which is associated with a loaded contact', () => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
       const translation: TranslocoService = TestBed.inject(TranslocoService);
       const pageTextExpected = 'edit contact';
-      spyOn(translation, 'translate').and.callFake(function (translateParam, params, language) {
+      spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
         if (translateParam === 'contacts.editContact') {
           return pageTextExpected as any;
         }
@@ -971,45 +498,9 @@ describe('ContactDetailsComponent', () => {
     it('should not have a delete anchor when on route query parameters there is no id on snapshot', () => {
       TestBed.overrideProvider(ActivatedRoute, { useValue: activateRouteWithNoQueryParamsMock });
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
@@ -1023,45 +514,9 @@ describe('ContactDetailsComponent', () => {
 
     it('should not have a delete anchor when on route query parameters there is an id which is not associated with any loaded contact', () => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '4',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '4', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
@@ -1075,45 +530,9 @@ describe('ContactDetailsComponent', () => {
 
     it('should have a visible delete anchor when route query parameters contains an id on snapshot which is associated with a loaded contact', () => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
@@ -1173,13 +592,7 @@ describe('ContactDetailsComponent', () => {
       fixture = TestBed.createComponent(ContactDetailsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      const contactFormValue = {
-        id: '',
-        firstName: '__Test__',
-        lastName: '',
-        email: '',
-        company: '',
-      };
+      const contactFormValue: Contact = { id: '', firstName: '__Test__', lastName: '', email: '', company: '' };
       component.contactForm.patchValue(contactFormValue);
       fixture.detectChanges();
       spyOn(dialog, 'custom').and.callFake(() => customPopupFalseDialogResultSub);
@@ -1188,7 +601,7 @@ describe('ContactDetailsComponent', () => {
       tick();
 
       expect(component.contactForm.value).toEqual(contactFormValue);
-      result.then((value) => expect(value).toBeFalsy());
+      result.then(value => expect(value).toBeFalsy());
     }));
 
     it('should return a promise of bool which contains true if there are changes on the form and discard changes is accepted', fakeAsync(() => {
@@ -1198,7 +611,7 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.contactForm.patchValue({
-        firstName: '__Test__',
+        firstName: '__Test__'
       });
       fixture.detectChanges();
       spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
@@ -1206,52 +619,16 @@ describe('ContactDetailsComponent', () => {
       const result = component.canDeactivate() as Promise<boolean>;
       tick();
 
-      result.then((value) => expect(value).toBeTruthy());
+      result.then(value => expect(value).toBeTruthy());
     }));
   });
 
   describe('onDelete', () => {
     it('should remain on the same page when the cancel button from the delete pop-up is pressed', fakeAsync(() => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
@@ -1269,45 +646,9 @@ describe('ContactDetailsComponent', () => {
 
     it('should have the same form values when the cancel button from the delete pop-up is pressed', fakeAsync(() => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
@@ -1319,54 +660,15 @@ describe('ContactDetailsComponent', () => {
       component.deleteContact();
       tick();
 
-      expect(component.contactForm.value.id).toEqual(contacts[2].id);
-      expect(component.contactForm.value.firstName).toEqual(contacts[2].firstName);
-      expect(component.contactForm.value.lastName).toEqual(contacts[2].lastName);
-      expect(component.contactForm.value.email).toEqual(contacts[2].email);
-      expect(component.contactForm.value.company).toEqual(contacts[2].company);
+      const expectedContact: Contact = component.contactForm.value;
+      expect(expectedContact).toEqual(contacts[2]);
     }));
 
     it('should call deleteContact on confirming delete action', fakeAsync(() => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
@@ -1384,45 +686,9 @@ describe('ContactDetailsComponent', () => {
 
     it('should set component as safe to be deactivated on confirming delete action', fakeAsync(() => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
@@ -1442,45 +708,9 @@ describe('ContactDetailsComponent', () => {
   describe('onSubmit', () => {
     it('should call saveContact', () => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
@@ -1496,45 +726,9 @@ describe('ContactDetailsComponent', () => {
 
     it('should set component as safe to be deactivated', () => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
@@ -1542,7 +736,7 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.contactForm.patchValue({
-        firstName: '__Test__',
+        firstName: '__Test__'
       });
       fixture.detectChanges();
 
@@ -1553,45 +747,9 @@ describe('ContactDetailsComponent', () => {
 
     it('should emit an event which indicates contact details changed when fill the form', fakeAsync(() => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
@@ -1604,13 +762,7 @@ describe('ContactDetailsComponent', () => {
         firstName: '',
         lastName: 'Mark',
         email: '',
-        company: '',
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-        country: '',
+        company: ''
       };
 
       component.contactForm.patchValue(contact);
@@ -1622,58 +774,16 @@ describe('ContactDetailsComponent', () => {
 
     it('should emit an event which indicates contact created on the fly', () => {
       const contacts: Contact[] = [
-        {
-          id: '1',
-          firstName: 'Alin',
-          lastName: 'Mihai',
-          email: 'alin.mihai@yahoo.com',
-          company: 'dev-rot',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '2',
-          firstName: 'Vlad',
-          lastName: 'Alex',
-          email: 'vlad.alex@yahoo.com',
-          company: 'dev-x2s',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        {
-          id: '3',
-          firstName: 'Ana',
-          lastName: 'Roman',
-          email: 'ana.roman@yahoo.com',
-          company: 'dev-alt',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
       const contact: Contact = {
         id: '',
         firstName: '',
         lastName: 'Mark',
         email: '',
-        company: '',
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-        country: '',
+        company: ''
       };
       const isBusySubject = new BehaviorSubject<boolean>(true);
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));

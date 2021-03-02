@@ -9,7 +9,7 @@ import { differenceBy } from 'lodash';
 @Component({
   selector: 'mep-contact-select',
   templateUrl: './contact-select.component.html',
-  styleUrls: ['./contact-select.component.scss'],
+  styleUrls: ['./contact-select.component.scss']
 })
 export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit {
   alive = true;
@@ -24,12 +24,12 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
-    this.sortedContacts$ = this.contacts$.pipe(map((data) => data.sort((a, b) => this.compareContacts(a, b))));
+    this.sortedContacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
     this.contactSelectForm = this.formBuilder.group({
       selectedContactsFormControl: new FormControl(null, [
         this.chipsValidator.bind(this),
-        this.customRequiredValidator.bind(this),
-      ]),
+        this.customRequiredValidator.bind(this)
+      ])
     });
   }
 
@@ -38,14 +38,14 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
       .pipe(
         takeWhile(() => this.alive),
         pairwise(), // Retrieves consecutive emitted lists in order to detect the new contact created on the fly
-        map((pair) => {
+        map(pair => {
           const difference = differenceBy(pair[1], pair[0], 'id');
           const createdContactOnTheFly = difference.length === 1 ? difference[0] : null;
           return createdContactOnTheFly;
         }),
-        filter((createdContactOnTheFly) => createdContactOnTheFly)
+        filter(createdContactOnTheFly => createdContactOnTheFly)
       )
-      .subscribe((createdContactOnTheFly) => {
+      .subscribe(createdContactOnTheFly => {
         const contactsFromControl = (this.contactSelectForm.get('selectedContactsFormControl').value ||
           []) as Contact[];
         const selectedContacts = [...contactsFromControl, createdContactOnTheFly];
@@ -153,13 +153,7 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
       email: customEmail,
       firstName: '',
       lastName: '',
-      company: '',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
+      company: ''
     };
     return contactWithCustomEmail;
   };
@@ -177,7 +171,7 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
 
   chipsValidator(control: AbstractControl) {
     const contactsFromSelectedChips = ((control && control.value) || []) as Contact[];
-    const hasInvalidChips = contactsFromSelectedChips.some((contact) => !this.hasValidEmail(contact));
+    const hasInvalidChips = contactsFromSelectedChips.some(contact => !this.hasValidEmail(contact));
 
     return hasInvalidChips ? { invalidChips: true } : null;
   }
