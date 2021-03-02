@@ -7,11 +7,12 @@ import { Directive, forwardRef, Input, ElementRef, Component, Inject } from '@an
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { StateService } from '../../application-services/state.service';
-import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { MockDirective } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
+import { By } from '@angular/platform-browser';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -61,6 +62,8 @@ describe('SendQuoteComponent', () => {
     get contacts$() {
       return of([]);
     },
+    selectedEstimate$: of({}),
+    selectedCustomer$: of({}),
     isFeatureContacts$: of(false)
   };
 
@@ -91,17 +94,14 @@ describe('SendQuoteComponent', () => {
   beforeEach(() => {
     const sendQuoteModel = {
       subject: 'Vendor Quote',
-      //estimatorName: "",
       fromName: '',
       fromAddress: '',
-      //numItems: 69,
       vendors: [
         {
           vendorName: '',
           vendorEmail: ''
         }
       ],
-      //documentType: "excel",
       textContent: '',
       htmlContent: '',
       estimateName: '',
@@ -140,6 +140,17 @@ describe('SendQuoteComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should put the quote name into edit mode on load when no quote name has been provided', () => {
+    fixture = TestBed.createComponent(SendQuoteComponent);
+    component = fixture.componentInstance;
+    component.sendQuoteModel = <any>{};
+    spyOn(component, 'startEditSubject')
+
+    fixture.detectChanges();
+
+    expect(component.startEditSubject).toHaveBeenCalled();
   });
 
   it('cancelSendQuote should emit to close the send quote panel', () => {

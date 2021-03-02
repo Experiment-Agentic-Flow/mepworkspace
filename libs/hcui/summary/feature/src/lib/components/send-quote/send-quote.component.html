@@ -1,7 +1,6 @@
 <form id="send-quote-content" #submitQuoteForm="ngForm" name="submitQuoteForm" (keydown.enter)="$event.preventDefault()"
   [ngClass]="{ 'not-shown' : !showSendQuotePanel, 'submitted' : submitQuoteForm.submitted }" (submit)="submitForm(submitQuoteForm)">
- <!-- pencil edit with a default value makes no sense for uniue values on the
-subject, enforcing unuiqueness w/directive-->
+  <!--pencil edit with a default value makes no sense for uniue values on the subject, enforcing uniqueness w/directive-->
   <div #sendQuoteTitle class="send-quote-header" *transloco="let t; read:'summary.sendQuote'">
     <div class="send-quote-title" [hidden]="editingSubject">
       {{sendQuoteModel.subject}}
@@ -9,19 +8,20 @@ subject, enforcing unuiqueness w/directive-->
     </div>
 
     <div [hidden]="!editingSubject" class="send-quote-title-edit-holder">
-      <input id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title" (focusin)="startEditSubject()"
-        (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()" type="text" #sendquotetitleedit="ngModel" [uniqueQuoteName]="sendquotetitleedit" />
-      <div class="t-input-error-message" *ngIf="(sendquotetitleedit.invalid)">
-        <div *ngIf="sendquotetitleedit.errors.required">
+      <input id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title"
+        [placeholder]="t('quoteName')"
+        (focusin)="startEditSubject()" (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()"
+        type="text" #sendQuoteTitleEdit="ngModel" [uniqueQuoteName]="sendQuoteTitleEdit" />
+      <div class="t-input-error-message" *ngIf="(sendQuoteTitleEdit.invalid)">
+        <div *ngIf="sendQuoteTitleEdit.errors.required && (!sendQuoteTitleEdit.pristine || submitQuoteForm.submitted)">
           {{t('quoteNameRequired')}}
         </div>
-        <div *ngIf="!sendquotetitleedit.errors.required && sendquotetitleedit.errors.uniqueName">
+        <div *ngIf="!sendQuoteTitleEdit.errors.required && sendQuoteTitleEdit.errors.nonUniqueName">
           {{t('quoteNameExists')}}
-
         </div>
       </div>
     </div>
-</div>
+  </div>
   <div class="send-quote-scrollable" *transloco="let t; read:'summary.sendQuote'">
     <div class="estimator-info">
       <div class="field-label">{{t('estimatorName')}}</div>
@@ -104,7 +104,6 @@ subject, enforcing unuiqueness w/directive-->
         {{t('tooManyAttachments', { maximum: maxNumAttachments })}}
       </div>
     </div>
-
   </div>
 
   <div class="send-quote-buttons" *transloco="let t; read:'summary.sendQuote'">
