@@ -56,6 +56,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         showCheckBoxesMode: 'always',
         allowSelectAll: true
       });
+      
       this.gridOptions.onContentReady = (event) => {
         this.addNoDataText(event);
         this.recordsCountChanged.emit(event.component.totalCount());
