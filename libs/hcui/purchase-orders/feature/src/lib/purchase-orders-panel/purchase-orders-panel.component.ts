@@ -13,7 +13,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   private _selectedPurchaseOrder: PurchaseOrder;
 
   @Input('isPanelOpen') public isPanelOpen = false;
-  @Input() sites$: Observable<Site[]>;
+  @Input() sites: Site[];
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
   @Output() public savePurchaseOrder = new EventEmitter<PurchaseOrder>();
 

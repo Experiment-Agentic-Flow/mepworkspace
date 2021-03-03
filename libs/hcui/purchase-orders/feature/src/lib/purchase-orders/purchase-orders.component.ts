@@ -45,8 +45,8 @@ export class PurchaseOrdersComponent implements OnInit {
     this.localizationLanguage = this.translocoService.getActiveLang();
     this.isBusy$ = this.purchaseOrdersFacade.busySpinnerStatus$;
     this.translateStatus = this.translateStatus.bind(this);
-    this.stateService.isFeatureSites$.pipe(take(1)).subscribe(isFeatureSites$ => {
-      if (isFeatureSites$) {
+    this.stateService.isFeatureSites$.pipe(take(1)).subscribe(isFeatureSites => {
+      if (isFeatureSites) {
         this.purchaseOrdersFacade.loadSites();
       }
     });
