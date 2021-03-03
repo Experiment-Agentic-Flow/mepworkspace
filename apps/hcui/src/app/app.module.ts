@@ -145,6 +145,9 @@ import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-a
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
+import * as fromOrchestration from './+state/orchestration.reducer';
+import { OrchestrationFacade } from './+state/orchestration.facade';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -202,7 +205,8 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
     {
       provide: WbsStateServiceInterface,
       useExisting: WbsStateApiService
-    }
+    },
+    OrchestrationFacade
   ],
   imports: [
     UtilsCommonModule,
@@ -244,7 +248,7 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
         strictActionSerializability: false
       }
     }),
-    EffectsModule.forRoot([OrchestrationEffects]),
+    EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects]),
     GainsightModule.forRoot(gainsightConfig),
     HcuiMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
@@ -273,7 +277,8 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
     HcuiContractsFeatureModule,
     HcuiContractsDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig)
+    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer)
   ],
   bootstrap: [AppComponent]
 })
