@@ -12,11 +12,9 @@ export interface IEnvironment {
     readonly productId: string;
     readonly aptrinsicKey: string;
     readonly topazDB: string;
-    readonly honeycombProductSKU: string;
     readonly productSKUs: Array<Product>;
     readonly trialproductSKUs: Array<Product>;
     readonly regionLocales: LocalesRecord;
-
     readonly ampURI: string;
     readonly annotationsURI: string;
     readonly applicationSettingsURI: string;
@@ -73,7 +71,6 @@ export class IEnvironmentTest implements IEnvironment {
     productId = null;
     aptrinsicKey = null;
     topazDB = null;
-    honeycombProductSKU = null;
     productSKUs = null;
     trialproductSKUs = null;
     regionLocales = null;
