@@ -505,8 +505,10 @@ describe('GraphicalTakeoffComponent', () => {
     it('should call loadAnnotationsForDrawing on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
       const loadSpy = spyOn(stateService, "loadAnnotationsForDrawing");
-      stateService.canvasMetrics$ = of('Estimate123');
+      stateService.canvasMetrics$ = of('test');
+
       component.ngOnInit();
+
       fixture.detectChanges();
       expect(loadSpy).toHaveBeenCalled();
     });
@@ -514,7 +516,9 @@ describe('GraphicalTakeoffComponent', () => {
     it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
       stateService.drawingAnnotations$ = of([{key: "value"}]);
+
       component.ngOnInit();
+
       fixture.detectChanges();
       expect(component.activeAnnotations[0].key).toBe("value");
     });

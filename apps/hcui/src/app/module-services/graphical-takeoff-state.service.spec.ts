@@ -29,10 +29,16 @@ describe('GraphicalTakeoffStateService', () => {
       },
     };
 
+    const annotationsStub = {
+      get flattenedAnnotations$() {
+        return EMPTY
+      }
+    };
+
     TestBed.configureTestingModule({
       providers: [
         GraphicalTakeoffStateService,
-        { provide: AnnotationsFacade, useValue: {} },
+        { provide: AnnotationsFacade, useFactory: () => annotationsStub },
         { provide: ContentProviderFactory, useValue: {} },
         { provide: ContentViewTypeService, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
@@ -109,6 +115,30 @@ describe('GraphicalTakeoffStateService', () => {
     const subject = TestBed.inject(GraphicalTakeoffStateService);
 
     subject.loadAll('test');
+
+    expect(facadeSpy).toHaveBeenCalled();
+  });
+
+  it('should call loadAnnotationsForDrawing on the annotationsFacade when loadAnnotationsForDrawing is called', () => {
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    annotationsFacadeStub.loadAnnotationsForDrawing = () => {};
+
+    const facadeSpy = spyOn(annotationsFacadeStub, 'loadAnnotationsForDrawing');
+    const subject = TestBed.inject(GraphicalTakeoffStateService);
+
+    subject.loadAnnotationsForDrawing('drawingId');
+
+    expect(facadeSpy).toHaveBeenCalled();
+  });
+
+  it('should call deleteTakeoff on the takeoffFacade when deleteTakeoff is called', () => {
+    const takeoffFacadeStub = TestBed.inject(TakeoffFacade) as TakeoffFacade;
+    takeoffFacadeStub.deleteTakeoff = () => {};
+
+    const facadeSpy = spyOn(takeoffFacadeStub, 'deleteTakeoff');
+    const subject = TestBed.inject(GraphicalTakeoffStateService);
+
+    subject.deleteTakeoff('drawingId', 'deleteId');
 
     expect(facadeSpy).toHaveBeenCalled();
   });
@@ -222,5 +252,19 @@ describe('GraphicalTakeoffStateService', () => {
     service.selectedAssemblyItems$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expectedAssemblyItems);
+  });
+
+  it('should set drawingAnnotations$ with the flattenedAnnotations$ from AnnotationsFacade', () => {
+    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    const expectedAnnotations = [
+      {},
+    ];
+    spyOnProperty(annotationsFacade, 'flattenedAnnotations$').and.returnValue(of(expectedAnnotations));
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    service.drawingAnnotations$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expectedAnnotations);
   });
 });
