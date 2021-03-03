@@ -27,7 +27,7 @@ apps/hcui-e2e/                 @@QAGroup
 apps/hcui/                                                        @@EstimationGroup
 apps/hcui/src/app/+state/                                         @@Quantum
 libs/adminpicklist/                                               @@EstimationGroup
-libs/application-settings/                                        @@Quantum
+libs/application-settings/                                        @@Quantum @@Phoenix
 libs/canvas/                                                      @@EstimationGroup
 libs/content-data/                                                @@EstimationGroup
 libs/data-models/                                                 @@EstimationGroup
