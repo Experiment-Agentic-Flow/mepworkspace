@@ -124,7 +124,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
   public setScale(scale, activeDrawing): void {
     if (scale && activeDrawing) {
-      this.drawingsFacade.editDrawingScale(activeDrawing?.id, scale, activeDrawing?.scaleId);
+      this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
   }
 
