@@ -27,7 +27,6 @@
           headerCellTemplate="priceHeader"
           editCellTemplate="priceEditTemplate"
           [cssClass]="editable ? 'editable-cell' : ''"
-          [setCellValue]="setPriceCellValue"
         >
           <dxi-validation-rule
             type="range"
@@ -101,7 +100,7 @@
             #tbPrice
             id="tbPrice"
             value="{{ data.data.price }}"
-            (onValueChanged)="onPriceLaborChanged(data, this.tbPrice.value)"
+            (onValueChanged)="onPriceChanged(this.tbPrice.value)"
             valueChangeEvent="change"
             format="#,##0.##"
             dataType="number"
@@ -134,7 +133,6 @@
           headerCellTemplate="laborHeader"
           editCellTemplate="laborEditTemplate"
           [cssClass]="editable ? 'editable-cell' : ''"
-          [setCellValue]="setLaborCellValue"
         >
           <dxi-validation-rule
             type="range"
@@ -178,7 +176,7 @@
             #tbLabor
             id="tbLabor"
             value="{{ data.data.labor }}"
-            (onValueChanged)="onPriceLaborChanged(data, this.tbLabor.value)"
+            (onValueChanged)="onLaborChanged(this.tbLabor.value)"
             format="#,##0.###"
             dataType="number"
           >
