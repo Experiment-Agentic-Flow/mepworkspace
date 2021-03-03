@@ -10,7 +10,7 @@ export class HttpService {
   }
 
   postForm<T>(url: string, body: any = '', options: CoreOptions = {}): Promise<T> {
-    if (body !== '') { options.formData = {values : body }  };
+    if (body !== '') { options.formData = body   };
     return this.request('POST', url, false, options);
   }
 

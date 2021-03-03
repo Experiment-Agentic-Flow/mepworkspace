@@ -48,7 +48,7 @@ export class SeedDataHelper {
       takeoffItems[i].estimateId = estimate.id;
       takeoffItems[i].id = Guid.create().toString();
       
-       await this.httpService.postForm(`${this.estimateLineItemUrl}`, JSON.stringify(takeoffItems[i]));
+       await this.httpService.postForm(`${this.estimateLineItemUrl}`, {values: JSON.stringify(takeoffItems[i])});
    }
     await Promise.all(resultsArray);
   }
