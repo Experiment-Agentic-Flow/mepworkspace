@@ -38,9 +38,4 @@ export class AnnotationsFacade {
   resetCurrentTakeoff() {
     this.store.dispatch(AnnotationActions.resetCurrentTakeoff());
   }
-
-  saveAnnotationGroup() {
-    this.store.dispatch(AnnotationActions.saveAnnotationGroup());
-  }
-
 }

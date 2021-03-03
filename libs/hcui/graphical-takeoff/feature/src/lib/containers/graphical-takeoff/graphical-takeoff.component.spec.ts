@@ -230,6 +230,7 @@ describe('GraphicalTakeoffComponent', () => {
         userId$: of(),
         contentProviders$: of([{}]),
         contentViewType$: of(),
+        currentAnnotation$: of(),
         currencySymbol$: of(),
         activeCommand$: of(),
         runValid$: of(),
@@ -1383,6 +1384,74 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
       expect(stateService.createAnnotationGroup).toHaveBeenCalledWith(testPayload);
     }));
+
+    it('clearing the quantity field should reset the current annotation when the form is not submitted or cancelled', fakeAsync(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService,'resetCurrentTakeoff');
+      spyOn(stateService, 'createAnnotationGroup');
+
+      component.activeDrawing = { id: 'test-drawing-id'};
+      component.selectedEstimateId = 'test-estimate-id';
+      component.estimateLineItem = <EstimateLineItem>{
+        measureType: 'count',
+        id: 'estimate-line-item-id'
+      };
+      component.formCancelled = false;
+      component.formSubmitted = false;
+      component.handleEstimateLineItemQuantityCleared();
+
+      fixture.detectChanges();
+
+      const testPayload = {
+        drawingId: 'test-drawing-id',
+        estimateId: 'test-estimate-id',
+        measureType:'count',
+        estimateLineItemId: 'estimate-line-item-id'
+      };
+
+      flush();
+
+      expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
+      expect(stateService.createAnnotationGroup).toHaveBeenCalledWith(testPayload);
+    }));
+
+    it('handleEstimateLineItemQuantityCleared should not reset the current annotation when the form is submitted ', fakeAsync(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService,'resetCurrentTakeoff');
+      spyOn(stateService, 'createAnnotationGroup');
+
+      component.activeDrawing = { id: 'test-drawing-id'};
+      component.selectedEstimateId = 'test-estimate-id';
+      component.estimateLineItem = <EstimateLineItem>{
+        measureType: 'count',
+        id: 'estimate-line-item-id'
+      };
+      component.formSubmitted = true;
+      component.handleEstimateLineItemQuantityCleared();
+
+      fixture.detectChanges();
+
+      const testPayload = {
+        drawingId: 'test-drawing-id',
+        estimateId: 'test-estimate-id',
+        measureType:'count',
+        estimateLineItemId: 'estimate-line-item-id'
+      };
+
+      flush();
+
+      expect(stateService.resetCurrentTakeoff).not.toHaveBeenCalled();
+    }));
+
+
 
     it('selectedEstimateLineItem$ emit should open the add slider and close search panel', () => {
       const stateService = TestBed.inject(StateService);

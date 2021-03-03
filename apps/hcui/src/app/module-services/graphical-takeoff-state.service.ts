@@ -14,7 +14,7 @@ import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { map, retry, switchMap, take, takeWhile} from 'rxjs/operators';
+import { map, retry, switchMap, take, takeWhile } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 
@@ -34,6 +34,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   contentProviders$: Observable<ContentProvider[]>;
   contentViewType$: Observable<ContentViewType>;
   convertingDrawings$: Observable<Drawing[]>;
+  currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   currencySymbol$: Observable<string>;
   drawingsConvertURI = this.config.drawingsConvertURI;
