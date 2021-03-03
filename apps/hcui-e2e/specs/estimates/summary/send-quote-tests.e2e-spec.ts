@@ -34,7 +34,7 @@ describe('Full screen takeoff and send quote tests', () => {
         }
     })
 
-    describe('Swiss Company - sent quote request', () => {
+    describe('Swiss(French) Company - sent quote request', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateSwissFrench, 'SendQuoteTests', 'SendQuotesId');
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.SwissCompany);
@@ -117,7 +117,7 @@ describe('Full screen takeoff and send quote tests', () => {
         })
     })
 
-    describe('US Electrical Company - Full screen takeoff and send quote tests', () => {
+    describe('US Electrical Company - sent quote request', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'SendQuoteTests', 'SendQuotesId');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
