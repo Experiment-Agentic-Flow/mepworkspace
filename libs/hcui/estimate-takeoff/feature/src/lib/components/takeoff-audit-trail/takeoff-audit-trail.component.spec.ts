@@ -57,11 +57,13 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component.alive).toBeFalsy();
   });
 
-  it('should call loadItems on ngOnInit()', () => {
+  it('should call loadItems on ngOnInit() with specified filterOptions', () => {
     const stateService: StateService = TestBed.inject(StateService);
 
-    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimateId'));
-    spyOnProperty(stateService, 'accessToken$').and.returnValue(of('accessToken'));
+    const estimateId = '12231-544324';
+    const accessToken = '0000545452';
+    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(estimateId));
+    spyOnProperty(stateService, 'accessToken$').and.returnValue(of(accessToken));
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const loadItemsSpy = spyOn(estimateLineItemService, 'loadItems');
@@ -69,6 +71,13 @@ describe('TakeoffAuditTrailComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     fixture.detectChanges();
 
-    expect(loadItemsSpy).toHaveBeenCalled();
+    expect(loadItemsSpy).toHaveBeenCalledTimes(1);
+
+    const expectedRequestOptions = {
+      filterOptions: {
+        estimateId: estimateId,
+      },
+    };
+    expect(loadItemsSpy).toHaveBeenCalledWith(component.auditTrail, accessToken, expectedRequestOptions);
   });
 });
