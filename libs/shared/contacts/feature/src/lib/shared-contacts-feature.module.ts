@@ -2,7 +2,11 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { ContactsComponent } from './contacts/contacts.component';
-import { ContactsFacade, ContactsResolverService, SharedContactsDataAccessModule } from '@hcworkspace/shared/contacts/data-access';
+import {
+  ContactsFacade,
+  ContactsResolverService,
+  SharedContactsDataAccessModule,
+} from '@hcworkspace/shared/contacts/data-access';
 import { TranslocoModule } from '@ngneat/transloco';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DxDataGridModule, DxPopupModule } from 'devextreme-angular';
@@ -15,6 +19,7 @@ import { ContactPopupComponent } from './contact-popup/contact-popup.component';
 import { ContactsPanelComponent } from './contacts-panel/contacts-panel.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 export const newContactPopupRoute: Route = {
   path: 'contact',
@@ -53,10 +58,11 @@ export const contactsFeatureRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     UtilsCommonModule,
-    FeatureToggleModule
+    FeatureToggleModule,
+    SharedUiModule,
   ],
   declarations: [ContactsComponent, ContactDetailsComponent, ContactPopupComponent, ContactsPanelComponent],
   providers: [ContactsFacade, ContactsResolverService],
-  exports: [ContactPopupComponent]
+  exports: [ContactPopupComponent],
 })
 export class SharedContactsFeatureModule {}

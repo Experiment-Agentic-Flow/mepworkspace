@@ -1023,6 +1023,22 @@
       "deleteItemListErrorMessage": "Error with item deletion"
     }
   },
+  "address": {
+    "address": "Address",
+    "addressLine1": "Adress Line 1",
+    "addressLine2": "Adress Line 2",
+    "city": "City",
+    "stateProvince": "State / Province / Region",
+    "postalCode": "ZIP / Postal Code",
+    "country": "Country",
+    "addressLine1Placeholder":"Enter address line 1",
+    "addressLine2Placeholder":"Enter address line 2",
+    "cityPlaceholder":"Enter city",
+    "stateProvincePlaceholder":"Enter state / province / region",
+    "postalCodePlaceholder":"Enter ZIP / postal code",
+    "countryPlaceholder":"Enter country",
+    "noCountriesFound":"No country found"
+  },
   "sites": {
     "title": "Sites",
     "createNew": "Create New",
