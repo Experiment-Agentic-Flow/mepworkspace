@@ -8,6 +8,7 @@ export class QuotesHelper {
 
         await new SummaryPage().grid.selectRows(rowIndex);
         await new SummaryPage().clickSendForQuoteButton();
+        await browser.sleep(1500);
         await quotesSliderPage.enterQuoteName(quoteName);
         await browser.sleep(1000);
         await quotesSliderPage.enterContact(contact);
