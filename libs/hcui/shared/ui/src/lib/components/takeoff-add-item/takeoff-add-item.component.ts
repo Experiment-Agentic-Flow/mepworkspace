@@ -10,7 +10,7 @@ import { ContentViewType } from '../../models/content-view-type';
 })
 export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('itemQuantity', { static: false }) itemQuantity;
-  
+
   @Input() estimateLineItem: EstimateLineItem;
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
@@ -37,10 +37,6 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   ngOnChanges() {
     if (this.estimateLineItem) {
       this.updateLaborAndPrice();
-      //when quantity on model is null, reset the displayed value of quantity input
-      if(!this.estimateLineItem.quantity){
-        this.itemQuantity?.clearQuantityInput();
-      }
     }
   }
 

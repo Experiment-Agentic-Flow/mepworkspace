@@ -7,7 +7,7 @@
     [selectedDrawing]="activeDrawing$ | async"
     [uploadHeaders]="headers$ | async"
     [uploadUrl]="uploadUrl"
-    [isDisabled]="!!activeRun"
+    [isDisabled]="isActiveTakeoff"
     (fileUploadComplete)="onDrawingUploadComplete($event)"
     (fileUploadError)="onDrawingUploadFailed($event)"
     (drawingSearchChanged)="onDrawingSearchChanged($event)"
@@ -151,7 +151,7 @@
 </hcworkspace-graphical-panel-bottom>
 
 <mep-takeoff-add-item
-  [forceQuantityReadonly]="estimateLineItem?.quantity > 0 || false"
+  [forceQuantityReadonly]="isActiveTakeoff"
   [estimateLineItem]="estimateLineItem"
   [assemblyItems]="assemblyItems$ | async"
   [viewType]="viewType$ | async"

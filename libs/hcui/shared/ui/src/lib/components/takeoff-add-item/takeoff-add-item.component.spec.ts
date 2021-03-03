@@ -207,20 +207,4 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.alive).toEqual(false);
   });
 
-  it('should call clearQuantityInput() when estimateLineItem changes and quantity is null', () => {
-    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-    const component = fixture.componentInstance;
-    component.itemQuantity = mockItemQuantityComponent;
-
-    const itemQuantitySpy = spyOn(component.itemQuantity, 'clearQuantityInput');
-
-    component.estimateLineItem = {
-      ...estimateLineItem,
-      quantity: null
-    };
-
-    component.ngOnChanges();
-
-    expect(itemQuantitySpy).toHaveBeenCalledTimes(1);
-  });
 });
