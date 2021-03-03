@@ -16,7 +16,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
-import { map, take, takeWhile} from 'rxjs/operators';
+import { distinctUntilChanged, map, take, takeWhile} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
@@ -205,14 +205,14 @@ export class GraphicalTakeoffComponent implements OnInit {
 
     // Maybe move this later? In old takeoff.component.ts this is in it's own little wrapper function
     // This is required (!!) by the canvas library in order to load the drawing
-    this.stateService.canvasMetrics$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
-      this.activeAnnotations = _.cloneDeep(data);
-      this.stateService.loadAnnotationsForDrawing(this.activeDrawing.id);
-    });
-
-    this.stateService.drawingAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
-      this.activeAnnotations = _.cloneDeep(data);
-    });
+    combineLatest([
+      this.stateService.canvasMetrics$,
+      this.stateService.drawingAnnotations$
+    ])
+      .pipe(distinctUntilChanged())
+      .subscribe(([canvasMetrics, drawingAnnotations]) => {
+        this.activeAnnotations = {canvasMetrics, ...drawingAnnotations};
+      });
 
     this.stateService.selectedEstimateId$
       .pipe(takeWhile(() => this.alive))
@@ -378,6 +378,8 @@ export class GraphicalTakeoffComponent implements OnInit {
   private streamSelectedDrawing() {
     this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe((selectedDrawing) => {
       if (selectedDrawing) {
+        this.stateService.loadAnnotationsForDrawing(selectedDrawing.id);
+
         // These two lines are required (!!) by the canvas library in order to correctly load the drawing
         this.stateService.unloadTakeoff();
         this.stateService.loadAll(selectedDrawing.id);
@@ -427,6 +429,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   };
 
   onselectedDrawingChanged = (selectedDrawing) => {
+    this.activeAnnotations = null;
     this.stateService.selectDrawing(selectedDrawing.id);
   };
 
