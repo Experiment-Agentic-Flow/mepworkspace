@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Site } from '@hcworkspace/shared/sites/data-access';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
@@ -83,7 +83,7 @@ describe('SiteSelectComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SiteSelectComponent);
     component = fixture.componentInstance;
-    component.sites$ = of(sites);
+    component.sites = sites;
     fixture.detectChanges();
   });
 
@@ -454,14 +454,13 @@ describe('SiteSelectComponent', () => {
     expect(component.siteSelectForm.value).toEqual({ selectedSitesFormControl: null });
   });
 
-  it('should sort the input sites', fakeAsync(() => {
-    let sites: Site[] = [];
-
-    component.sortedSites$.subscribe((data) => (sites = data));
-    tick();
-
-    expect([sites[0].id, sites[1].id, sites[2].id]).toEqual(['2', '3', '1']);
-  }));
+  it('should sort the input sites', () => {
+    expect([component.sortedSites[0].id, component.sortedSites[1].id, component.sortedSites[2].id]).toEqual([
+      '2',
+      '3',
+      '1',
+    ]);
+  });
 
   it('onContactSelectorFooterOut should set isMouseOnContactSelectorFooter on false when the mouse is moved off the footer', () => {
     component.isMouseOnSiteSelectorFooter = true;

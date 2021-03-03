@@ -1,8 +1,6 @@
 import { TranslocoService } from '@ngneat/transloco';
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { Site } from '@hcworkspace/shared/sites/data-access';
 
 @Component({
@@ -11,8 +9,11 @@ import { Site } from '@hcworkspace/shared/sites/data-access';
   styleUrls: ['./site-select.component.scss'],
 })
 export class SiteSelectComponent implements OnInit {
-  sortedSites$: Observable<Site[]>;
-  @Input() sites$: Observable<Site[]>;
+  @Input() set sites(value: Site[]) {
+    this.sortedSites = value.sort((a, b) => this.compareSites(a, b));
+  }
+
+  sortedSites: Site[];
   @Output() selectedSitesChange = new EventEmitter<Site[]>();
   @Output() createNewSite = new EventEmitter<any>();
   siteSelectForm: FormGroup;
@@ -22,7 +23,6 @@ export class SiteSelectComponent implements OnInit {
   constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
 
   ngOnInit() {
-    this.sortedSites$ = this.sites$.pipe(map((data) => data.sort((a, b) => this.compareSites(a, b))));
     this.siteSelectForm = this.formBuilder.group({
       selectedSitesFormControl: new FormControl(null),
     });
@@ -77,7 +77,7 @@ export class SiteSelectComponent implements OnInit {
   }
 
   getCountryTranslation(site: Site) {
-    let translatedCountryName: string = '';
+    let translatedCountryName = '';
     if (Object.keys(this.translocoService.translateObject('countries')).includes(site.country)) {
       translatedCountryName = this.translocoService.translate('countries.' + site.country);
     }

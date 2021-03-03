@@ -16,7 +16,7 @@ describe('PurchaseOrdersComponent', () => {
   class PurchaseOrdersPanelStub {
     @Input() isPanelOpen = false;
     @Input() selectedPurchaseOrder = null;
-    @Input() sites$;
+    @Input() sites;
   }
   @Directive({ selector: '[mepSpinner]' })
   class BusyStubDirective {
