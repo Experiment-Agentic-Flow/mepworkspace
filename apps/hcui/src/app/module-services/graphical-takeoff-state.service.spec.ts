@@ -1,3 +1,4 @@
+import { Currency } from '@hcworkspace/utils-common';
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CanvasCommand, Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
@@ -177,6 +178,17 @@ describe('GraphicalTakeoffStateService', () => {
     subject.canDeleteDrawing('test');
 
     expect(serviceSpy).toHaveBeenCalled();
+  });
+
+  it('should call getCurrencySymbol will estimatesFacade.currency$ and narrow', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+
+    const subject = TestBed.inject(GraphicalTakeoffStateService);
+
+    const result = [];
+    subject.currencySymbol$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual('$');
   });
 
   describe('SetScale', () => {

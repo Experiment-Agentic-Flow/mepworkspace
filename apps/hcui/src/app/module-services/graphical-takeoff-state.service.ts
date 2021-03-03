@@ -115,7 +115,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
       map((data) => {
-        return getCurrencySymbol(data?.toString(), 'narrow');
+        return getCurrencySymbol(data.toString(), 'narrow');
       })
     );
 
