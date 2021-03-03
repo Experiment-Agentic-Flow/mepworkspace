@@ -690,8 +690,7 @@
       "successDelete": "{{itemDescription}} erfolgreich von Stückliste gelöscht"
     },
     "insertItem": {
-      "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
-      "failedInsert": "Fehler beim Hinzufügen zur Stückliste"
+      "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
