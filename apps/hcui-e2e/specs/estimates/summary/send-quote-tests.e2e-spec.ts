@@ -12,11 +12,18 @@ import { CreateCustomItemHelper } from "../../../common/helpers/estimates/takeof
 import { EstimateTakeoffPage } from "../../../page-models/estimates/takeoff/estimate-takeoff.page";
 import { QuotesHelper } from "../../../common/helpers/estimates/summary/quotes.helper";
 import { CompanySettingsHelper } from "../../../common/helpers/company-settings/company-settings.helper";
+import { EmailHelper } from "../../../common/helpers/estimates/summary/email.helper";
+
+const notifier = require('mail-notifier');
 
 describe('Full screen takeoff and send quote tests', () => {
     let emailInfo;
+    let notifierClient;
 
     beforeAll(async () => {
+        const imap = await new EmailHelper().setUpImap("trimbleQA@gmail.com",'QASolihull123!');
+        notifierClient = notifier(imap);
+
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
             await new NavigationHelper().LogonToSite(
                 browser.params.login.username,
@@ -35,20 +42,32 @@ describe('Full screen takeoff and send quote tests', () => {
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItem1);
             await new EstimateTakeoffPage().clickNextSummaryButton();
-            await new QuotesHelper().sendQuoteRequestToForRows('trimbleQA@gmail.com', 1);
-            emailInfo = await new QuotesHelper().getEmailInfo("trimbleqa@gmail.com", "QASolihull123!");
+            await new QuotesHelper().sendQuoteRequestToForRows('TEST', 'trimbleQA@gmail.com', 1);
+            emailInfo = await new EmailHelper().getEmailInfo(notifierClient);
         })
 
         it('should have correct sender email address', async () => {
-            expect(emailInfo[0]).toEqual('qa.solihull@gmail.com');
+            expect(emailInfo[0]).toEqual(''+browser.params.login.username);
         })
 
         it('should have correct subject', async () => {
-            expect(emailInfo[1]).toEqual('Quote Request from qa.solihull qa.solihull');
+            expect(emailInfo[1]).toEqual('Quote Request from '+CompanySettingsResources.SwissCompany);
         })
 
         it('should have correct email body', async () => {
-            expect(emailInfo[2]).toEqual('"Hello,<br><br>I would like to request a quote for parts for an estimate I am working on. Please review the attached Excel document for the parts we would need for this job.<br><br>Please contact me if you have any questions,<br><br>Shubhada Bhalerao<br><br>shubhada_bhalerao@trimble.com<img src=\"https://u4202906.ct.sendgrid.net/wf/open?upn=IRAqOxtTCeychIEyXveaHNSsn-2B1nf92cdwnkxruHwxK4ySBIcLIxyFkKpRNe4ZSDKIYG3JWCBdUKZdyMQwc1sba-2FXbqk8JaVGq-2BCmA2jWGTPEXm3ebPwzT-2BicXea4tgF5rp0tQ-2BWLPZ0AyGJR5lhm4GiFVrE-2BGN6wI-2FkjL-2F4PSWoP-2FfVKLrtnUMC5neYqQ6tCzSpIo5FNV24-2FgB6SYv2hUvulDUTdqWkQinWLLhO2FA-3D\" alt=\"\" width=\"1\" height=\"1\" border=\"0\" style=\"height:1px !important;width:1px !important;border-width:0 !important;margin-top:0 !important;margin-bottom:0 !important;margin-right:0 !important;margin-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;padding-right:0 !important;padding-left:0 !important;\"/>"');
+            expect(emailInfo[2].includes('"Hello,I would like to request a quote for parts for an estimate I am working on. Please review the attached Excel document for the parts we would need for this job.Please contact me if you have any questions,"'));
+        })
+
+        it('default attachment should have correct columns', async () => {
+            const worksheet = await new EmailHelper().getWorksheetInDefaultAttachment(emailInfo[3]);
+            const columnsHeadings = await new EmailHelper().getColumnsInAttachedFile(worksheet)
+            expect(columnsHeadings).toEqual(['Item Type','Item Description', 'Size', 'Qty', 'Price', 'Total']);
+        })
+
+        it('default attachment should have correct column values', async () => {
+            const worksheet = await new EmailHelper().getWorksheetInDefaultAttachment(emailInfo[3]);
+            const columnValues = await new EmailHelper().getColumnValuesInAttachedFile(worksheet)
+            expect(columnValues).toEqual([null, SwissCustomItem1.ItemDescription, null, SwissCustomItem1.Quantity, null, null]);
         })
 
         afterAll(async () => {
@@ -59,25 +78,38 @@ describe('Full screen takeoff and send quote tests', () => {
     describe('UK Company - sent quote request', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'SendQuoteTests', 'SendQuotesId');
         beforeAll(async () => {
+            await new NavigationHelper().DirectlyTo(PagesResources.Customers);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem1);
             await new EstimateTakeoffPage().clickNextSummaryButton();
-            await new QuotesHelper().sendQuoteRequestToForRows('trimbleQA@gmail.com', 1);
-            emailInfo = await new QuotesHelper().getEmailInfo("trimbleqa@gmail.com", "QASolihull123!");
+            await new QuotesHelper().sendQuoteRequestToForRows('TEST','trimbleQA@gmail.com', 1);
+            emailInfo = await new EmailHelper().getEmailInfo(notifierClient);
         })
 
         it('should have correct sender email address', async () => {
-            expect(emailInfo[0]).toEqual('qa.solihull@gmail.com');
+            expect(emailInfo[0]).toEqual(''+browser.params.login.username);
         })
 
         it('should have correct subject', async () => {
-            expect(emailInfo[1]).toEqual('Quote Request from qa.solihull qa.solihull');
+            expect(emailInfo[1]).toEqual('Quote Request from '+CompanySettingsResources.UKCompany);
         })
 
         it('should have correct email body', async () => {
-            expect(emailInfo[2]).toEqual('"Hello,<br><br>I would like to request a quote for parts for an estimate I am working on. Please review the attached Excel document for the parts we would need for this job.<br><br>Please contact me if you have any questions,<br><br>Shubhada Bhalerao<br><br>shubhada_bhalerao@trimble.com<img src=\"https://u4202906.ct.sendgrid.net/wf/open?upn=IRAqOxtTCeychIEyXveaHNSsn-2B1nf92cdwnkxruHwxK4ySBIcLIxyFkKpRNe4ZSDKIYG3JWCBdUKZdyMQwc1sba-2FXbqk8JaVGq-2BCmA2jWGTPEXm3ebPwzT-2BicXea4tgF5rp0tQ-2BWLPZ0AyGJR5lhm4GiFVrE-2BGN6wI-2FkjL-2F4PSWoP-2FfVKLrtnUMC5neYqQ6tCzSpIo5FNV24-2FgB6SYv2hUvulDUTdqWkQinWLLhO2FA-3D\" alt=\"\" width=\"1\" height=\"1\" border=\"0\" style=\"height:1px !important;width:1px !important;border-width:0 !important;margin-top:0 !important;margin-bottom:0 !important;margin-right:0 !important;margin-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;padding-right:0 !important;padding-left:0 !important;\"/>"');
+            expect(emailInfo[2].includes('"Hello,I would like to request a quote for parts for an estimate I am working on. Please review the attached Excel document for the parts we would need for this job.Please contact me if you have any questions,"'));
+        })
+
+        it('default attachment should have correct columns', async () => {
+            const worksheet = await new EmailHelper().getWorksheetInDefaultAttachment(emailInfo[3]);
+            const columnsHeadings = await new EmailHelper().getColumnsInAttachedFile(worksheet)
+            expect(columnsHeadings).toEqual(['Item Type','Item Description', 'Size', 'Qty', 'Price', 'Total']);
+        })
+
+        it('default attachment should have correct column values', async () => {
+            const worksheet = await new EmailHelper().getWorksheetInDefaultAttachment(emailInfo[3]);
+            const columnValues = await new EmailHelper().getColumnValuesInAttachedFile(worksheet)
+            expect(columnValues).toEqual([UKCustomItem1.ItemType, UKCustomItem1.ItemDescription, UKCustomItem1.SizeOne+'x'+UKCustomItem1.SizeTwo+'x'+UKCustomItem1.SizeThree, UKCustomItem1.Quantity, null, null]);
         })
 
         afterAll(async () => {
@@ -88,26 +120,39 @@ describe('Full screen takeoff and send quote tests', () => {
     describe('US Electrical Company - Full screen takeoff and send quote tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'SendQuoteTests', 'SendQuotesId');
         beforeAll(async () => {
+            await new NavigationHelper().DirectlyTo(PagesResources.Customers);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItem1);
             await new EstimateTakeoffPage().clickNextSummaryButton();
-            await new QuotesHelper().sendQuoteRequestToForRows('trimbleQA@gmail.com', 1);
-            emailInfo = await new QuotesHelper().getEmailInfo("trimbleqa@gmail.com", "QASolihull123!");
+            await new QuotesHelper().sendQuoteRequestToForRows('TEST','trimbleQA@gmail.com', 1);
+            emailInfo = await new EmailHelper().getEmailInfo(notifierClient);
         })
 
         it('should have correct sender email address', async () => {
-            expect(emailInfo[0]).toEqual('qa.solihull@gmail.com');
+            expect(emailInfo[0]).toEqual(''+browser.params.login.username);
         })
 
         it('should have correct subject', async () => {
-            expect(emailInfo[1]).toEqual('Quote Request from qa.solihull qa.solihull');
+            expect(emailInfo[1]).toEqual('Quote Request from '+CompanySettingsResources.USCompany);
         })
 
         it('should have correct email body', async () => {
-            expect(emailInfo[2]).toEqual('"Hello,<br><br>I would like to request a quote for parts for an estimate I am working on. Please review the attached Excel document for the parts we would need for this job.<br><br>Please contact me if you have any questions,<br><br>Shubhada Bhalerao<br><br>shubhada_bhalerao@trimble.com<img src=\"https://u4202906.ct.sendgrid.net/wf/open?upn=IRAqOxtTCeychIEyXveaHNSsn-2B1nf92cdwnkxruHwxK4ySBIcLIxyFkKpRNe4ZSDKIYG3JWCBdUKZdyMQwc1sba-2FXbqk8JaVGq-2BCmA2jWGTPEXm3ebPwzT-2BicXea4tgF5rp0tQ-2BWLPZ0AyGJR5lhm4GiFVrE-2BGN6wI-2FkjL-2F4PSWoP-2FfVKLrtnUMC5neYqQ6tCzSpIo5FNV24-2FgB6SYv2hUvulDUTdqWkQinWLLhO2FA-3D\" alt=\"\" width=\"1\" height=\"1\" border=\"0\" style=\"height:1px !important;width:1px !important;border-width:0 !important;margin-top:0 !important;margin-bottom:0 !important;margin-right:0 !important;margin-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;padding-right:0 !important;padding-left:0 !important;\"/>"');
+            expect(emailInfo[2].includes('"Hello,I would like to request a quote for parts for an estimate I am working on. Please review the attached Excel document for the parts we would need for this job.Please contact me if you have any questions,"'));
+        })
+
+        it('default attachment should have correct columns', async () => {
+            const worksheet = await new EmailHelper().getWorksheetInDefaultAttachment(emailInfo[3]);
+            const columnsHeadings = await new EmailHelper().getColumnsInAttachedFile(worksheet)
+            expect(columnsHeadings).toEqual(['Item Type','Item Description', 'Size', 'Qty', 'Price', 'Total']);
+        })
+
+        it('default attachment should have correct column values', async () => {
+            const worksheet = await new EmailHelper().getWorksheetInDefaultAttachment(emailInfo[3]);
+            const columnValues = await new EmailHelper().getColumnValuesInAttachedFile(worksheet)
+            expect(columnValues).toEqual([USCustomItem1.ItemType, USCustomItem1.ItemDescription, USCustomItem1.SizeOne+'x'+USCustomItem1.SizeTwo+'x'+USCustomItem1.SizeThree, USCustomItem1.Quantity, null, null]);
         })
 
         afterAll(async () => {
