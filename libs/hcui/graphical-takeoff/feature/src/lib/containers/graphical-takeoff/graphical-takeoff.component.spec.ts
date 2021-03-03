@@ -515,12 +515,17 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.drawingAnnotations$ = of([{key: "value"}]);
 
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      stateService.canvasMetrics$ = of([{key0: "value0"}])
+      stateService.drawingAnnotations$ = of([{key1: "value1"}]);
       component.ngOnInit();
 
       fixture.detectChanges();
-      expect(component.activeAnnotations[0].key).toBe("value");
+      console.log(component.activeAnnotations);
+      expect(component.activeAnnotations[0].key1).toBe("value1");
     });
 
     it('should set the User Id on ngOnInit', () => {
