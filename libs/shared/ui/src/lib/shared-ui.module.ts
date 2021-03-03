@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { DxPopupModule, DxListModule, DxSelectBoxModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -10,6 +10,7 @@ import { SelectionGroupingComponent } from './components/selection/grouping/sele
 import { GroupItemSelectorComponent } from './components/selection/grouping/group-item-selector/group-item-selector.component';
 import { SpinnerDirective } from './components/notifications/spinner.directive';
 import { CountrySelectComponent } from './components/country-select/country-select.component';
+import { AddressComponent } from './components/inputs/address/address.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { ClearButtonDirective } from './components/directives/clear-button.directive';
 
@@ -17,6 +18,7 @@ import { ClearButtonDirective } from './components/directives/clear-button.direc
   imports: [
     CommonModule,
     FormsModule,
+    ReactiveFormsModule,
     DxPopupModule,
     DxListModule,
     DxSelectBoxModule,
@@ -30,6 +32,7 @@ import { ClearButtonDirective } from './components/directives/clear-button.direc
     SpinnerDirective,
     CountrySelectComponent,
     ClearButtonDirective,
+    AddressComponent,
   ],
   declarations: [
     NavigationBreadcrumbsComponent,
@@ -38,6 +41,7 @@ import { ClearButtonDirective } from './components/directives/clear-button.direc
     SpinnerDirective,
     CountrySelectComponent,
     ClearButtonDirective,
+    AddressComponent,
   ],
   entryComponents: [NavigationBreadcrumbsComponent, SelectionGroupingComponent],
 })
