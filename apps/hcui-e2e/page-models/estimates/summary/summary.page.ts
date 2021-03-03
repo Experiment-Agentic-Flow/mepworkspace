@@ -33,7 +33,7 @@ export class SummaryPage {
   }
 
   summaryGrid = browser.element(by.id('summaryGrid'));
-  sendForQuoteButton = browser.element(by.id("send-quote-button"));
+  sendForQuoteButton = browser.element(by.id("send-quote-button-action"));
 
   async clickSendForQuoteButton(): Promise<void> {
     await new EventHandler().Click(this.sendForQuoteButton);
