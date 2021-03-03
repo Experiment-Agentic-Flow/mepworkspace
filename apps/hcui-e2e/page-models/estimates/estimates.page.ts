@@ -1,4 +1,4 @@
-import { browser, by, element } from 'protractor/built';
+import { browser, by, element, ElementFinder } from 'protractor/built';
 import { EventHandler } from '../../common/handlers/event-handler';
 import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
 import { CreateEstimatePage } from './create-estimate.page';
@@ -22,7 +22,8 @@ export class EstimatesPage {
   EditButton = element(by.css('[data-test="estimate-edit"]'));
   ElipsisIcon = element.all(by.id('dropdownMenuLink'));
   FilterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
-  createEstimateTrimbleButton = element(by.id('main-content')).element(by.css('trimble-button[class="btn btn-primary"]'))
+  createEstimateTrimbleButton = element(by.id('main-content')).element(by.css('trimble-button[class="btn btn-primary"]'));
+  getEstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
 
   public async ClickCreateEstimateButton() {
     await this.EventHandler.Click(this.CreateEstimateButton);
@@ -80,5 +81,9 @@ export class EstimatesPage {
   async getButtonText(): Promise<string> {
     await new BrowserWaitHelper().BrowserWaitForElementToBeClickable(this.createEstimateTrimbleButton, 1500);
     return await this.createEstimateTrimbleButton.getText();
+  }
+
+  async clickOnEstimate(estimateName): Promise<void> {
+    await this.EventHandler.Click(this.getEstimateCardElement(estimateName));
   }
 } // end AllEstimatesPage

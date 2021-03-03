@@ -65,27 +65,17 @@ export class WbsEffects {
         return this.organizerService
           .createCustomerForest(`${this.WBS_CUSTOMER_KEY}_${action.customerId}`, firstTreeInForest)
           .pipe(
-            mergeMap((result) => {
+            map((result) => {
               if (result.response.ok) {
-                const actionsToReturn: any[] = [
-                  WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: result.data }),
-                ];
-                if (additionalTreesForForest != null && additionalTreesForForest.length > 0) {
-                  actionsToReturn.push(
-                    WbsActions.createAdditionalTreesForForest({
-                      forestId: result.data.forestId,
-                      referenceTreeIdList: additionalTreesForForest,
-                    })
-                  );
-                }
-                return actionsToReturn;
+                return WbsActions.createCustomerForestWbsSuccess({
+                  wbsTreeResponse: result.data,
+                  additionalTreesToCreate: additionalTreesForForest,
+                });
               } else {
-                return [
-                  WbsActions.wbsSetupError({
-                    message: `Create Customer Wbs Forest request failed. Status: ${result.response.status}`,
-                    error: result.response.statusText,
-                  }),
-                ];
+                return WbsActions.wbsSetupError({
+                  message: `Create Customer Wbs Forest request failed. Status: ${result.response.status}`,
+                  error: result.response.statusText,
+                });
               }
             })
           );
@@ -271,6 +261,23 @@ export class WbsEffects {
             of(WbsActions.wbsSetupError({ message: 'Create Additional Trees For Forest request failed!', error }))
           )
         );
+      })
+    )
+  );
+
+  checkAdditionalTreesForForest$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.checkAdditionalTreesForForest),
+      withLatestFrom(this.wbsFacade.customerForestId$, this.wbsFacade.additionalTreesToCreate$),
+      map(([_, customerForestId, additionalTreesToCreate]) => {
+        if (additionalTreesToCreate?.length > 0) {
+          return WbsActions.createAdditionalTreesForForest({
+            forestId: customerForestId,
+            referenceTreeIdList: additionalTreesToCreate,
+          });
+        }
+
+        return WbsActions.additionalTreesForForestChecked();
       })
     )
   );
