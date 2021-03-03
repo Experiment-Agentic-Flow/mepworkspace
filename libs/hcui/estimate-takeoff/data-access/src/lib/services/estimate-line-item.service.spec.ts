@@ -17,15 +17,15 @@ describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
   const estimateTakeoffFacadeStub = {};
 
-  const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
-    getLoadFunction() {},
-  };
+  beforeEach(() => {
+    const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
+      getLoadFunction() {},
+    };
+  
+    const logsFacadeStub: LogsFacade = <any>{
+      saveLog: () => {},
+    };
 
-  const logsFacadeStub: LogsFacade = <any>{
-    saveLog: () => {},
-  };
-
-  beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -36,7 +36,7 @@ describe('EstimateLineItemService', () => {
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
       ],
     })
-  );
+  });
 
   it('should be created', () => {
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
