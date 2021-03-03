@@ -83,10 +83,10 @@ describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.logi
         case 'CH':
             it('Test01 ensure that selected search item can be added to takeoff', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
-                await searchAndAddTakeoffItem('4503856', 1);
+                await searchAndAddTakeoffItem('18356', 1);
                 await ticksheetPage.enterQuantity(100);
-                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['4503856', 'Zertifizierte Inbetriebsetzung Wärmeerzeuger Pellet',
-                    '100.00', '1’260.00', '1.000', '1’260.00', '1', '0.000', '126’000.00', '0.000']);
+                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['18356', 'memonic 3 radio net - Komm.-einheit mit GPRS Modem für Ablesedaten der ista-radio-net-3-Endgeräte',
+                    '100.00', '350.00', '1.000', '350.00', '1', '0.000', '35’000.00', '0.000']);    
             })
 
             it('Test02 ensure that selected and items which are added to takeoff are available for selection in items drop down list', async () => {
@@ -96,11 +96,11 @@ describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.logi
                 await ticksheetPage.clickNextSummaryButton();
                 await navigateToTicksheetPage();
                 await ticksheetPage.clickStartTakeoffButton();
+                await browser.sleep(5000);
                 await ticksheetPage.clickItemSelectCell();
-                expect(await ticksheetPage.getAllItemsInDropDownList()).toEqual(jasmine.arrayContaining(
-                    ['ista Montageblock duo eco für optimale UP- Montage von Absperrventilen und Wasserzähler', 
-                    'Zertifizierte Inbetriebsetzung Wärmeerzeuger Pellet', 
-                    'Presskabelschuh DIN Flury PKCU 501, Cu verzinnt, 50mm2, Bohrung D. 17mm']));
+                expect(await ticksheetPage.getAllItemsInDropDownList()).toContain('Presskabelschuh DIN Flury PKCU 501, Cu verzinnt, 50mm2, Bohrung D. 17mm');
+                expect(await ticksheetPage.getAllItemsInDropDownList()).toContain('ista Montageblock duo eco für optimale UP- Montage von Absperrventilen und Wasserzähler');
+                expect(await ticksheetPage.getAllItemsInDropDownList()).toContain('memonic 3 radio net - Komm.-einheit mit GPRS Modem für Ablesedaten der ista-radio-net-3-Endgeräte');
             })
             break;
 
