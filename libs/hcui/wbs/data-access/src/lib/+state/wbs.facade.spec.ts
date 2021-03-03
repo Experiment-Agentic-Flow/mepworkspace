@@ -14,7 +14,8 @@ describe('WbsFacade', () => {
     wbsReferenceDataList: null,
     nodes: [<any>{ treeName: 'treeName' }],
     lastCreatedNode: <any>{ treeName: 'treeName' },
-    nodesLoaded: false
+    nodesLoaded: false,
+    additionalTreesToCreate: [],
   };
 
   let store: MockStore<WbsPartialState>;
@@ -151,6 +152,22 @@ describe('WbsFacade', () => {
     const subject = TestBed.inject(WbsFacade);
     const emits = [];
     subject.nodesLoaded$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expected);
+  });
+
+  it('additionalTreesToCreate$ should return the additional trees to create from state', () => {
+    const expected = ['testTree1'];
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getAdditionalTreesToCreate) {
+        return of(expected);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(WbsFacade);
+    const emits = [];
+    subject.additionalTreesToCreate$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expected);
   });
 });

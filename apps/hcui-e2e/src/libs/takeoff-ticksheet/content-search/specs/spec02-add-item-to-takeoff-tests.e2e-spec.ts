@@ -83,10 +83,10 @@ describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.logi
         case 'CH':
             it('Test01 ensure that selected search item can be added to takeoff', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
-                await searchAndAddTakeoffItem('prod', 1);
+                await searchAndAddTakeoffItem('18356', 1);
                 await ticksheetPage.enterQuantity(100);
-                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['11490', 'Ista 11490 doprimo 3 radio net ready - e',
-                    '100.00', '50.00', '1.000', '50.00', 'EACH', '0.000', '5’000.00', '0.000']);
+                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['18356', 'memonic 3 radio net - Komm.-einheit mit GPRS Modem für Ablesedaten der ista-radio-net-3-Endgeräte',
+                    '100.00', '350.00', '1.000', '350.00', '1', '0.000', '35’000.00', '0.000']);    
             })
 
             it('Test02 ensure that selected and items which are added to takeoff are available for selection in items drop down list', async () => {
@@ -96,9 +96,11 @@ describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.logi
                 await ticksheetPage.clickNextSummaryButton();
                 await navigateToTicksheetPage();
                 await ticksheetPage.clickStartTakeoffButton();
+                await browser.sleep(5000);
                 await ticksheetPage.clickItemSelectCell();
-                expect(await ticksheetPage.getAllItemsInDropDownList()).toEqual(jasmine.arrayContaining(
-                    ['Ista 39995 ista Montageblock duo eco fu', 'Ista 11490 doprimo 3 radio net ready - e', 'Arthur Flury 414.060.181 Presskabelschuh']));
+                expect(await ticksheetPage.getAllItemsInDropDownList()).toContain('Presskabelschuh DIN Flury PKCU 501, Cu verzinnt, 50mm2, Bohrung D. 17mm');
+                expect(await ticksheetPage.getAllItemsInDropDownList()).toContain('ista Montageblock duo eco für optimale UP- Montage von Absperrventilen und Wasserzähler');
+                expect(await ticksheetPage.getAllItemsInDropDownList()).toContain('memonic 3 radio net - Komm.-einheit mit GPRS Modem für Ablesedaten der ista-radio-net-3-Endgeräte');
             })
             break;
 
