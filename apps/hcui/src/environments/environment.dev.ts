@@ -12,7 +12,6 @@ export const environment: IEnvironment = {
   productId: "24f2b8c5-e2d9-4dee-812d-70e5afb9394a",
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   topazDB: "pocbd",
-  honeycombProductSKU: "HON-LCC-PROD-D",
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
@@ -25,7 +24,7 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
   ampURI: "https://ecom-stg.trimblepaas.com/account",
-  annotationsURI: "https://dev-services.trimbleplatform.ninja/annotationservice",
+  annotationsURI: "https://dev-services.trimbleplatform.ninja/annotations",
   applicationSettingsURI: "https://dev-services.trimbleplatform.ninja/applicationsettings",
   authenticationURI: "https://dev-services.trimbleplatform.ninja/authentications",
   authenticationURIv2: "https://dev-services.trimbleplatform.ninja/authentications/v2",

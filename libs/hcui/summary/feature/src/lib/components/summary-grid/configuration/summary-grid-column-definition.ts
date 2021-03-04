@@ -183,29 +183,4 @@ export class SummaryGridColumnDefinition {
       allowFiltering: true
     });
   }
-
-  // Hidden columns (required for grouping)
-  get drawing(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'drawingName',
-      caption: this.translocoService.translate('newSummary.grouping.drawing'),
-      visible: false,
-    });
-  }
-  get material(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'material',
-      caption: this.translocoService.translate('newSummary.grouping.material'),
-      visible: false,
-      allowGrouping: true,
-    });
-  }
-
-  get system(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'system',
-      caption: this.translocoService.translate('newSummary.grouping.system'),
-      visible: false,
-    });
-  }
 }
