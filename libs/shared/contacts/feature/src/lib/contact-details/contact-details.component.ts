@@ -1,6 +1,16 @@
 import { combineLatest, Observable } from 'rxjs';
 import { map, filter, tap } from 'rxjs/operators';
-import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, Input, Output, EventEmitter } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  Input,
+  Output,
+  EventEmitter,
+} from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -12,7 +22,7 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/ui';
 @Component({
   selector: 'mep-contact-details',
   templateUrl: './contact-details.component.html',
-  styleUrls: ['./contact-details.component.scss']
+  styleUrls: ['./contact-details.component.scss'],
 })
 export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy, CanComponentDeactivate {
   @Input() onTheFlyContactCreate: boolean;
@@ -62,8 +72,20 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
       .pipe(
         filter(([_, loaded]) => loaded),
         map(([allContacts, _]) => {
-          let contact: Contact = { id: '', firstName: '', lastName: '', email: '', company: '' };
-          const foundContact = allContacts.find(item => item.id === this.route.snapshot.queryParams.id);
+          let contact: Contact = {
+            id: '',
+            firstName: '',
+            lastName: '',
+            email: '',
+            company: '',
+            addressLine1: '',
+            addressLine2: '',
+            city: '',
+            stateProvince: '',
+            postalCode: '',
+            country: '',
+          };
+          const foundContact = allContacts.find((item) => item.id === this.route.snapshot.queryParams.id);
           if (foundContact) {
             contact = foundContact;
           }
@@ -73,32 +95,34 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
             firstName: contact.firstName,
             lastName: [contact.lastName, [this.whitespaceValidator]],
             email: [contact.email, [Validators.email]],
-            company: contact.company
+            company: contact.company,
           });
         }),
         takeWhile(() => this.alive)
       )
-      .subscribe(userForm => {
+      .subscribe((userForm) => {
         this.contactForm = userForm;
       });
 
     this.isBusy$ = this.contactsFacade.isBusy$;
 
-    if(this.onTheFlyContactCreate){
-      this.contactsFacade.isBusy$.pipe(
-        takeWhile(() => this.alive),
-        filter(isBusy => !isBusy && this.isSubmitted)
-      ).subscribe(() => {
-        this.onContactDetailsChanged.emit(false);
-        this.onTheFlyContactCreated.emit();
-      });
+    if (this.onTheFlyContactCreate) {
+      this.contactsFacade.isBusy$
+        .pipe(
+          takeWhile(() => this.alive),
+          filter((isBusy) => !isBusy && this.isSubmitted)
+        )
+        .subscribe(() => {
+          this.onContactDetailsChanged.emit(false);
+          this.onTheFlyContactCreated.emit();
+        });
     }
   }
 
   onCancel() {
-    if(this.onTheFlyContactCreate){
+    if (this.onTheFlyContactCreate) {
       this.onTheFlyContactCancelled.emit();
-    }else{
+    } else {
       this.router.navigate(['contacts']);
     }
   }
@@ -110,19 +134,19 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
       buttons: [
         {
           text: this.translocoService.translate('contacts.cancel'),
-          onClick: e => {
+          onClick: (e) => {
             return false;
-          }
+          },
         },
         {
           text: this.translocoService.translate('contacts.delete'),
           elementAttr: { class: 'modal-delete-button' },
-          onClick: e => {
+          onClick: (e) => {
             return true;
-          }
-        }
+          },
+        },
       ],
-      showTitle: true
+      showTitle: true,
     }).show();
 
     result.then((dialogResult: any) => {
@@ -143,19 +167,19 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
         buttons: [
           {
             text: this.translocoService.translate('contacts.cancel'),
-            onClick: e => {
+            onClick: (e) => {
               return false;
-            }
+            },
           },
           {
             text: this.translocoService.translate('contacts.discard'),
             elementAttr: { class: 'modal-blue-button' },
-            onClick: e => {
+            onClick: (e) => {
               return true;
-            }
-          }
+            },
+          },
         ],
-        showTitle: true
+        showTitle: true,
       }).show();
 
       return result.then((dialogResult: any) => {
@@ -175,7 +199,13 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
       firstName: this.contactForm.controls['firstName'].value.trim(),
       lastName: this.contactForm.controls['lastName'].value.trim(),
       email: this.contactForm.controls['email'].value.trim(),
-      company: this.contactForm.controls['company'].value.trim()
+      company: this.contactForm.controls['company'].value.trim(),
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     this.safeForDeactivate = true;
     this.isSubmitted = true;
