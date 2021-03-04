@@ -23,7 +23,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { HotkeysService } from 'angular2-hotkeys';
-import { GraphicalPanelBottomComponent } from '../../components/graphical-panel-bottom/graphical-panel-bottom.component';
+import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { DrawingRotationComponent, DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
@@ -356,7 +356,7 @@ describe('GraphicalTakeoffComponent', () => {
           MockDrawingTabComponent,
           MockTakeoffToolbarComponent,
           MockTakeoffAddItemComponent,
-          MockComponent(GraphicalPanelBottomComponent),
+          MockComponent(TakeoffBottomPanelComponent),
           MockSliderPanelComponent,
         ],
         providers: [
