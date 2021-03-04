@@ -54,17 +54,17 @@ describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.logi
                 await searchAndAddTakeoffItem(contentSearchTestData.ContentSearchData1.searchKey, 0);
                 await ticksheetPage.enterQuantity(contentSearchTestData.ContentSearchData1.quantity);
                 expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual([
-                contentSearchTestData.ContentSearchData1.searchKey,
-                contentSearchTestData.ContentSearchData1.itemName,
-                contentSearchTestData.ContentSearchData1.size,
-                contentSearchTestData.ContentSearchData1.validateQuantity,
-                contentSearchTestData.ContentSearchData1.price,
-                contentSearchTestData.ContentSearchData1.discountMultiplier,
-                contentSearchTestData.ContentSearchData1.netPrice,
-                contentSearchTestData.ContentSearchData1.pricePer,
-                contentSearchTestData.ContentSearchData1.labourHrs,
-                contentSearchTestData.ContentSearchData1.totalPrice,
-                contentSearchTestData.ContentSearchData1.totalLabourHrs]);
+                    contentSearchTestData.ContentSearchData1.searchKey,
+                    contentSearchTestData.ContentSearchData1.itemName,
+                    contentSearchTestData.ContentSearchData1.size,
+                    contentSearchTestData.ContentSearchData1.validateQuantity,
+                    contentSearchTestData.ContentSearchData1.price,
+                    contentSearchTestData.ContentSearchData1.discountMultiplier,
+                    contentSearchTestData.ContentSearchData1.netPrice,
+                    contentSearchTestData.ContentSearchData1.pricePer,
+                    contentSearchTestData.ContentSearchData1.labourHrs,
+                    contentSearchTestData.ContentSearchData1.totalPrice,
+                    contentSearchTestData.ContentSearchData1.totalLabourHrs]);
             })
 
             it('Test02 ensure that selected and items which are added to takeoff are available for selection in items drop down list', async () => {
