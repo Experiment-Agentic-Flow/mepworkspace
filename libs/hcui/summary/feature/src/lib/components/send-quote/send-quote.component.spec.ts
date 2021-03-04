@@ -63,8 +63,7 @@ describe('SendQuoteComponent', () => {
       return of([]);
     },
     selectedEstimate$: of({}),
-    selectedCustomer$: of({}),
-    isFeatureContacts$: of(false)
+    selectedCustomer$: of({}),    
   };
 
   beforeEach(async(() => {
@@ -383,32 +382,6 @@ describe('SendQuoteComponent', () => {
     });
   });
 
-  it('addVendor should add a new empty vendor to the list of vendors', () => {
-    expect(component.sendQuoteModel.vendors.length).toEqual(1);
-    component.addVendor();
-    expect(component.sendQuoteModel.vendors.length).toEqual(2);
-  });
-
-  it('deleteVendor should delete the correct index', () => {
-    expect(component.sendQuoteModel.vendors.length).toEqual(1);
-    component.addVendor();
-    component.addVendor();
-    expect(component.sendQuoteModel.vendors.length).toEqual(3);
-    component.sendQuoteModel.vendors[0].vendorName = 'first';
-    component.sendQuoteModel.vendors[1].vendorName = 'second';
-    component.sendQuoteModel.vendors[2].vendorName = 'third';
-
-    component.deleteVendor(1);
-
-    expect(component.sendQuoteModel.vendors.length).toEqual(2);
-    expect(component.sendQuoteModel.vendors[1].vendorName).toEqual('third');
-  });
-
-  it('deleteVendor should not error if given a bad index', () => {
-    expect(component.sendQuoteModel.vendors.length).toEqual(1);
-    component.deleteVendor(100);
-    component.deleteVendor(-2);
-  });
 
   it('startEditSubject should call translateTemplate', () => {
     const translocoService = TestBed.inject(TranslocoService);
@@ -708,9 +681,7 @@ describe('SendQuoteComponent', () => {
     expect(component.allFilesUnderLimit()).toBeTruthy();
   });
 
-  it('should load contacts if contacts feature flag is present', () => {
-    const summaryStateService = TestBed.inject(StateService);
-    summaryStateService.isFeatureContacts$ = of(true);
+  it('should load contacts', () => {  
     const summaryFacade = TestBed.inject(SummaryFacade);
     const summarySpy = spyOn<any>(summaryFacade, 'loadContacts');
 
@@ -718,15 +689,5 @@ describe('SendQuoteComponent', () => {
 
     expect(summarySpy).toHaveBeenCalledTimes(1);
   });
-
-  it('should not load contacts if contacts feature flag is not present', () => {
-    const summaryStateService = TestBed.inject(StateService);
-    summaryStateService.isFeatureContacts$ = of(false);
-    const summaryFacade = TestBed.inject(SummaryFacade);
-    const summarySpy = spyOn<any>(summaryFacade, 'loadContacts');
-
-    fixture.detectChanges();
-
-    expect(summarySpy).toHaveBeenCalledTimes(0);
-  });
+  
 });

@@ -26,7 +26,6 @@ describe('LicenseFacade', () => {
         'TruEst_TakeoffListMgmt',
         'TruEst_Application_Settings',
         'TruEst_IndustrySetting',
-        'TruEst_Contacts',
         'TruEst_CompanySetting',
         'TruEst_NewTakeoff',
         'TruEst_Dev_SetCountLength',
@@ -179,22 +178,7 @@ describe('LicenseFacade', () => {
 
       expect(emits).toEqual([true]);
     });
-
-    it('featureContacts$ should return whether the current user has the TruEst_Contacts feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>(<unknown>{ TruEst_Contacts: true }));
-        }
-      });
-      const facade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureContacts$.subscribe(data => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
+   
     it('featureAppSettings$ should return true when current user has the TruEst_Application_Settings feature flag', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake(selector => {

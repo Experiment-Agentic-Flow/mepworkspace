@@ -197,10 +197,6 @@
       "cancel": "Annuler",
       "sendQuote": "Envoyer l'offre",
       "noMessageError": "Veuillez saisir un message pour votre fournisseur",
-      "vendorCompanyRequired": "Le nom de la société du fournisseur est requis",
-      "vendorEmailRequired": "L'e-mail du fournisseur est requis",
-      "vendorEmailInvalid": "L'e-mail du fournisseur doit être une adresse e-mail valide",
-      "addAnotherVendor": "Ajouter un autre fournisseur",
       "selectedForQuote": "sélectionné(s) pour l'offre",
       "vendorQuote": "Offre du fournisseur",
       "multipleQuotes": "Plusieurs offres",
@@ -281,10 +277,6 @@
       "cancel": "Annuler",
       "sendQuote": "Envoyer l'offre",
       "noMessageError": "Veuillez saisir un message pour votre fournisseur",
-      "vendorCompanyRequired": "Le nom de la société du fournisseur est requis",
-      "vendorEmailRequired": "L'e-mail du fournisseur est requis",
-      "vendorEmailInvalid": "L'e-mail du fournisseur doit être une adresse e-mail valide",
-      "addAnotherVendor": "Ajouter un autre fournisseur",
       "selectedForQuote": "sélectionné(s) pour l'offre",
       "vendorQuote": "Offre du fournisseur",
       "multipleQuotes": "Plusieurs offres",
@@ -690,8 +682,7 @@
       "successDelete": "{{itemDescription}} a bien été supprimé du saisie"
     },
     "insertItem": {
-      "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
-      "failedInsert": "Erreur lors de l'ajout à la liste d'articles"
+      "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
@@ -1031,6 +1022,22 @@
       "cancelButton": "Annuler",
       "deleteItemListErrorMessage": "Error with item deletion"
     }
+  },
+  "address": {
+    "address": "Adresse",
+    "addressLine1": "Ligne d'adresse 1",
+    "addressLine2": "Ligne d'adresse 2",
+    "city": "Ville",
+    "stateProvince": "État / Province / Région",
+    "postalCode": "CP / Code postal",
+    "country": "Pays",
+    "addressLine1Placeholder":"Entrer une adresse ligne 1",
+    "addressLine2Placeholder":"Entrer une adresse ligne 2",
+    "cityPlaceholder":"Entrer une ville",
+    "stateProvincePlaceholder":"Entrer un état / canton / région",
+    "postalCodePlaceholder":"Entrer un CP / code postal",
+    "countryPlaceholder":"Entrer un pays",
+    "noCountriesFound":"Aucun pays trouvé"
   },
   "sites": {
     "title": "Sites",
