@@ -10,7 +10,7 @@ import { NameHandler } from "../../../../common/handlers/name-handler";
 import { CompanySettingsHelper } from "../../../../common/helpers/company-settings/company-settings.helper";
 import { Estimate } from "../../../../common/data-setup/estimates/estimate";
 import { DrawingsPage } from "../../../../page-models/estimates/estimate-setup/drawings.page";
-import { SearchPage } from '../../../../page-models/estimates/takeoff/search/search.page';
+import { SearchPage } from '../../../../page-models/estimates/takeoff/search.page';
 import { searchData } from "../../../../common/data-setup/estimates/takeoff/search.data";
 import { EventHandler } from '../../../../common/handlers/event-handler';
 import { SearchItemHelper } from "../../../../common/helpers/estimates/takeoff/search-item.helper";
@@ -24,6 +24,11 @@ import { EstimateTakeoffPage } from "../../../../page-models/estimates/takeoff/e
 import { AuditTrailPage } from "../../../../page-models/estimates/takeoff/audit-trail/audit-trail.page";
 import { FullscreenTakeoff } from "../../../../src/libs/fullscreen-takeoff/pages/fullscreen-takeoff.page";
 import { NavigationMenuPage } from "../../../../src/libs/takeoff-ticksheet/pages/navigation-menu.page";
+import { ItemManagerHelper } from "../../../../common/helpers/item-manager/item-manager.helper";
+import { ItemManagerPage } from "../../../../page-models/item-manager/item-manager.page";
+import { ModalHelper } from "../../../../common/helpers/item-manager/modal.helper";
+import * as CustomItemListsResources from '../../../../common/resources/estimates/estimate-setup/item-lists/custom-item-lists.resources.json';
+import { navigateToFullscreenTakeoffPage } from "../../../../src/libs/common/utils/navigation-helper.util";
 
 describe('Test - Search', () => {
   const _customerHelper = new CustomerHelper();
@@ -35,6 +40,9 @@ describe('Test - Search', () => {
   const estimateTakeoff = new EstimateTakeoffPage();
   const fullscreenTakeoff = new FullscreenTakeoff();
   const navigationMenuPage = new NavigationMenuPage();
+  const _headerPage = new HeaderPage();
+  const _itemManagerHelper = new ItemManagerHelper();
+  const _modalHelper = new ModalHelper();
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
@@ -117,27 +125,27 @@ describe('Test - Search', () => {
         expect(await new TakeoffItemSliderPage().commitTakeoffItemSlider()).toBeFalsy();
       });
 
-      // it('should check that commited item is the first item in the audit trail grid', async () => {
-      //   await new EstimateTakeoffPage().clickAuditTrailButton();
-      //   const cellValuesForRow = await new AuditTrailPage().grid.getAllCellValuesForRow(1);
-      //       expect(cellValuesForRow).toEqual([
-      //         UKSearchItem.CatalogNumber,
-      //         UKSearchItem.ItemDescription,
-      //         UKSearchItem.Size,
-      //         UKSearchItem.Quantity,
-      //         UKSearchItem.Price,
-      //         UKSearchItem.DiscountMultiplier,
-      //         UKSearchItem.NetPrice,
-      //         UKSearchItem.Labor,
-      //         UKSearchItem.PriceLaborUnit,
-      //         UKSearchItem.TotalPrice,
-      //         UKSearchItem.TotalLabor
-      //       ])
-      // });
+      it('should check that commited item is the first item in the audit trail grid', async () => {
+        await new EstimateTakeoffPage().clickAuditTrailButton();
+        await browser.sleep(10000);
+        const cellValuesForRow = await new AuditTrailPage().grid.getAllCellValuesForRow(1);
+            expect(cellValuesForRow).toEqual([
+              UKSearchItem.CatalogNumber,
+              UKSearchItem.ItemDescription,
+              UKSearchItem.Size,
+              UKSearchItem.Quantity,
+              UKSearchItem.Price,
+              UKSearchItem.DiscountMultiplier,
+              UKSearchItem.NetPrice,
+              UKSearchItem.Labor,
+              UKSearchItem.PriceLaborUnit,
+              UKSearchItem.TotalPrice,
+              UKSearchItem.TotalLabor
+            ]);
+      });
 
       it('should the keyword from search be retained when switching to another icon', async () => {
         await new EstimateTakeoffPage().clickTakeoffSearchButton();
-        await browser.sleep(2000);
 
         expect(await fullscreenTakeoff.getSearchInputText()).toContain(searchData.keywords.validKeyword);
       });
@@ -145,15 +153,59 @@ describe('Test - Search', () => {
       it('should the keyword not be retained when switching to another screen (outside of fullscren takeoff)', async () => {
         await new EstimateTakeoffPage().clickNextSummaryButton();
         await new NavigationMenuPage().clickTakeoffLink();
-        await browser.sleep(2000);
-        
+
         expect(await fullscreenTakeoff.getSearchInputText()).not.toContain(searchData.keywords.validKeyword);
+      });
+
+      it('should commit a custom item list to audit trail', async () => {
+        await _headerPage.ClickUserSettings();
+        await _headerPage.ClickItemManagerLink();
+        await _itemManagerHelper.DisplayAddNewItemListModal();
+        await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
+        await _itemManagerHelper.CreateCustomItem(
+          CompanySettingsResources.UK_Company,
+          CustomItemListsResources.ItemDescription,
+          CustomItemListsResources.Price,
+          CustomItemListsResources.Labor,
+          CustomItemListsResources.PriceLaborUnit,
+          CustomItemListsResources.SizeOne,
+          CustomItemListsResources.SizeTwo,
+          CustomItemListsResources.SizeThree,
+          CustomItemListsResources.Material,
+          CustomItemListsResources.ItemType,
+          CustomItemListsResources.Manufacturer,
+          CustomItemListsResources.LengthBased
+        );
+        await browser.sleep(2000);
+        await navigateToFullscreenTakeoffPage();
+        await new EstimateTakeoffPage().clickTakeoffSearchButton();
+
+        await _search.ClickContentSourcesDropdownArrow();
+        await browser.sleep(1000);
+        await _search.ClickItemLibraryContent();
+        await browser.sleep(1000);
+        // await _search.EnterValueInTypeHereToSearchTextbox(CustomItemListsResources.ItemDescription);
+        // await browser.sleep(5000);
+        // await _search.ClickSearchButton();
+        // await browser.sleep(5000);
+        // await _search.ClickFirstItemReturnedFromSearch();
+        await _searchItemHelper.searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, UKSearchItem.Quantity);
+        await new TakeoffItemSliderPage().commitTakeoffItemSlider();
+        await new EstimateTakeoffPage().clickAuditTrailButton();
+        // const cellValuesForRow = await new AuditTrailPage().grid.getAllCellValuesForRow(1);
+        //     expect(cellValuesForRow).toEqual([
+        //       CustomItemListsResources.ItemDescription,
+        //       CustomItemListsResources.Price,
+        //       CustomItemListsResources.Labor,
+        //       CustomItemListsResources.PriceLaborUnit,
+        //       CustomItemListsResources.SizeOne,
+        //     ]);
       });
     });
 
 
     afterAll(async () => {
       await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Mechanical);
-      await new EstimatesHelper().DeleteEstimate(_estimate.EstimateName);
+      //await new EstimatesHelper().DeleteEstimate(EstimateName.EstimateName);
     });
   });

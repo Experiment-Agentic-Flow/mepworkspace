@@ -1,13 +1,13 @@
 import { browser, by, element } from 'protractor/built';
-import { EventHandler } from '../../../../common/handlers/event-handler';
-import { searchText } from '../../../../src/libs/takeoff-ticksheet/content-search/utils/content-search.util';
-import { CommonGridsPage } from '../../../common/common-grids.page';
+import { EventHandler } from '../../../common/handlers/event-handler';
+import { searchText } from '../../../src/libs/takeoff-ticksheet/content-search/utils/content-search.util';
+import { CommonGridsPage } from '../../common/common-grids.page';
 import {
   SearchGridCommonColumns,
   SearchGridSwissColumns,
   SearchGridUKColumns,
   SearchGridUSElectricalColumns,
-} from './search-grid.columns';
+} from './search/search-grid.columns';
 
 export class SearchGrid extends CommonGridsPage {
   constructor(gridId: string, columns: {}) {

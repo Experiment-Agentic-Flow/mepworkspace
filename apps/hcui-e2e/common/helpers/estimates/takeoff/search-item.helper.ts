@@ -6,7 +6,7 @@ import { searchText } from "../../../../src/libs/takeoff-ticksheet/content-searc
 import { browser } from "protractor";
 import { CreateAndAddTakeoffItemPage } from "../../../../page-models/estimates/takeoff/create-add-takeoff-item.page";
 import { searchData } from "../../../data-setup/estimates/takeoff/search.data";
-import { SearchPage } from "../../../../page-models/estimates/takeoff/search/search.page";
+import { SearchPage } from "../../../../page-models/estimates/takeoff/search.page";
 
 
 export class SearchItemHelper {
