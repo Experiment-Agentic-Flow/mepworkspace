@@ -17,7 +17,6 @@ export class SiteSelectComponent implements OnInit {
   @Output() selectedSitesChange = new EventEmitter<Site[]>();
   @Output() createNewSite = new EventEmitter<any>();
   siteSelectForm: FormGroup;
-  showRequiredValidatorError = false;
   isMouseOnSiteSelectorFooter = false;
 
   constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
@@ -37,7 +36,6 @@ export class SiteSelectComponent implements OnInit {
   }
 
   clearSelectedSites() {
-    this.showRequiredValidatorError = false;
     this.siteSelectForm.get('selectedSitesFormControl').reset();
   }
 
