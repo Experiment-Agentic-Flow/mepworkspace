@@ -3,6 +3,7 @@ import { EventHandler } from "../../../common/handlers/event-handler";
 import { BrowserWaitHelper } from "../../../common/helpers/common/browser-wait.helper";
 import { CommonGridsPage } from "../../common/common-grids.page";
 import { SummaryPage } from "../summary/summary.page";
+import { AuditTrailPage } from "./audit-trail/audit-trail.page";
 import { TakeoffGridCommonColumns } from "./estimate-takeoff-grid.columns";
 
 export class TakeoffGrid extends CommonGridsPage {
@@ -19,6 +20,7 @@ export class EstimateTakeoffPage {
     takeoffCustomItemButton = element(by.id('estimateTakeoffCustomItem'));
     takeoffSearchButton = element(by.id('estimateTakeoffSearch'));
     nextSummaryButton = element(by.id('nextButton'));
+    auditTrailButton = element(by.id('estimateTakeoffAuditTrail'));
 
     async clickTakeoffCustomItemButton(): Promise<void> {
         await new EventHandler().Click(this.takeoffCustomItemButton);
@@ -26,6 +28,11 @@ export class EstimateTakeoffPage {
 
     async clickTakeoffSearchButton(): Promise<void> {
         await new EventHandler().Click(this.takeoffSearchButton);
+    }
+
+    async clickAuditTrailButton(): Promise<void> {
+        await new EventHandler().Click(this.auditTrailButton);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(new AuditTrailPage().grid.getAllDataRowsInGrid().first(),10000);
     }
 
     async clickNextSummaryButton(): Promise<void> {

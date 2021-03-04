@@ -1,50 +1,35 @@
 import { browser, by, element } from 'protractor/built';
-import { EventHandler } from '../../../common/handlers/event-handler';
-import { CommonGridsPage } from '../../common/common-grids.page';
+import { EventHandler } from '../../../../common/handlers/event-handler';
+import { searchText } from '../../../../src/libs/takeoff-ticksheet/content-search/utils/content-search.util';
+import { CommonGridsPage } from '../../../common/common-grids.page';
+import {
+  SearchGridCommonColumns,
+  SearchGridSwissColumns,
+  SearchGridUKColumns,
+  SearchGridUSElectricalColumns,
+} from './search-grid.columns';
 
-export enum UKGridColumns {
-  "Description" = "description",
-  "CatalogueNumber" = "catalogueNumber",
-  "Size" = "size",
-  "Finish" = "finish",
-  "Price" = "price",
-  "Per" = "per",
-}
-
-export enum SwissGridColumns {
-  "CatalogueNumber" = "catalogueNumber",
-  "Description" = "description",
-  "Finish" = "finish",
-  "Manufacturer" = "manufacturer",  
-  "Price(CHF)" = "price",
-  "Per" = "per",
-}
-
-export enum USGridColumns {
-}
-
-export class ContentSearchResultsGrid extends CommonGridsPage {
-  constructor(gridId: string, columns: {}, addButtonId: string, deleteButtonId: string) {
-    super(gridId, columns, addButtonId, deleteButtonId)
+export class SearchGrid extends CommonGridsPage {
+  constructor(gridId: string, columns: {}) {
+    super(gridId, columns)
   }
 }
 
 export class SearchPage {
+  get grid(): SearchGrid {
+    return new SearchGrid('contentSearchResultsGrid', SearchGridCommonColumns);
+  }
 
-  get grid(): ContentSearchResultsGrid {
-    let contentSearchResultsGrid;
-    switch(browser.params.login.region){
-      case 'CH':
-        contentSearchResultsGrid = new ContentSearchResultsGrid('contentSearchResultsGrid', SwissGridColumns, '', '');
-        break;
-      case 'UK':
-        contentSearchResultsGrid = new ContentSearchResultsGrid('contentSearchResultsGrid', UKGridColumns, '', '');
-        break;
-      case 'US':
-        contentSearchResultsGrid = new ContentSearchResultsGrid('contentSearchResultsGrid', USGridColumns, '', '');
-        break;
-    }
-    return contentSearchResultsGrid;
+  get gridSwiss(): SearchGrid {
+    return new SearchGrid('contentSearchResultsGrid', SearchGridSwissColumns);
+  }
+
+  get gridUK(): SearchGrid {
+    return new SearchGrid('contentSearchResultsGrid', SearchGridUKColumns);
+  }
+
+  get gridUSElectrical(): SearchGrid {
+    return new SearchGrid('contentSearchResultsGrid', SearchGridUSElectricalColumns);
   }
   
   constructor() {
@@ -70,7 +55,8 @@ export class SearchPage {
   NoResultText = element(by.css('span.dx-datagrid-nodata'));
   ClearButton = element(by.id('btnClear'));
   BeginYourSearch = element(by.id('beginYourSearch'));
-  CancelTakeoffItemForm = element(by.id('cancelQuantityForm'));
+  searchGrid = element(by.id('contentSearchResultsGrid'));
+
 
   public async ClickAllItemLibraryCategoryChildSubFoldersByName(categoryChildSubFoldersName) {
     await this.EventHandler.LoopThroughElements(
@@ -147,8 +133,6 @@ export class SearchPage {
     await this.EventHandler.IsElementPresent(this.BeginYourSearch);
   }
 
-  public async CancelTakeoffItem() {
-    await this.EventHandler.Click(this.CancelTakeoffItemForm);
-  }
+  
 
 } // end SearchPage
