@@ -16,16 +16,52 @@ describe('ContactSelectComponent', () => {
   let fixture: ComponentFixture<ContactSelectComponent>;
 
   const mockedContacts: Contact[] = [
-    { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
-    { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
-    { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
+    {
+      id: '1',
+      firstName: 'Alin',
+      lastName: 'Mihai',
+      email: 'alin.mihai@yahoo.com',
+      company: 'dev-rot',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    },
+    {
+      id: '2',
+      firstName: 'Vlad',
+      lastName: 'Alex',
+      email: 'vlad.alex@yahoo.com',
+      company: 'dev-x2s',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    },
+    {
+      id: '3',
+      firstName: 'Ana',
+      lastName: 'Roman',
+      email: 'ana.roman@yahoo.com',
+      company: 'dev-alt',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    },
   ];
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ContactSelectComponent],
       imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 
@@ -47,7 +83,7 @@ describe('ContactSelectComponent', () => {
 
     it('should sort the input contacts', fakeAsync(() => {
       let contacts: Contact[] = [];
-      component.contacts$.subscribe(data => (contacts = data));
+      component.contacts$.subscribe((data) => (contacts = data));
       tick();
       expect([contacts[0].id, contacts[1].id, contacts[2].id]).toEqual(['1', '3', '2']);
     }));
@@ -55,10 +91,10 @@ describe('ContactSelectComponent', () => {
     it('should have a chipsValidator on selectedContactsFormControl', fakeAsync(() => {
       const selectedContacts = [
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email@email', company: 'Trimble' },
-        { id: '', firstName: 'Michael', lastName: 'Ralphan', email: 'michael.ralphan@myco@net', company: 'MyCo' }
+        { id: '', firstName: 'Michael', lastName: 'Ralphan', email: 'michael.ralphan@myco@net', company: 'MyCo' },
       ];
       component.contactSelectForm.patchValue({
-        selectedContactsFormControl: selectedContacts
+        selectedContactsFormControl: selectedContacts,
       });
       tick();
 
@@ -72,7 +108,7 @@ describe('ContactSelectComponent', () => {
     .cases(
       [
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        'Mike Ralph (Trimble)'
+        'Mike Ralph (Trimble)',
       ],
       [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, '(Trimble)'],
@@ -92,37 +128,37 @@ describe('ContactSelectComponent', () => {
       [
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
         { firstName: 'Tom', lastName: 'Ralph', company: 'Trimble' },
-        -1
+        -1,
       ],
       [
         { firstName: 'Tom', lastName: 'Ralph', company: 'Trimble' },
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
-        1
+        1,
       ],
       [
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
         { firstName: 'Mike', lastName: 'Zen', company: 'Trimble' },
-        -1
+        -1,
       ],
       [
         { firstName: 'Mike', lastName: 'Zen', company: 'Trimble' },
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
-        1
+        1,
       ],
       [
         { firstName: 'Mike', lastName: 'Ralph', company: 'Google' },
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
-        -1
+        -1,
       ],
       [
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
         { firstName: 'Mike', lastName: 'Ralph', company: 'Google' },
-        1
+        1,
       ],
       [
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
-        0
+        0,
       ]
     )
     .it(
@@ -147,12 +183,12 @@ describe('ContactSelectComponent', () => {
       [
         'ike',
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        true
+        true,
       ],
       [
         'aln',
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        false
+        false,
       ]
     )
     .it('searchContactFn should match searched name within the existing contacts', (searchTerm, contact, isMatched) => {
@@ -164,7 +200,7 @@ describe('ContactSelectComponent', () => {
   it('onSelectionChanged should emit selected contacts', () => {
     const contacts = [
       { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-      { id: '', firstName: 'Andu', lastName: 'Man', email: 'andu.man@trimble.com', company: 'Trimble' }
+      { id: '', firstName: 'Andu', lastName: 'Man', email: 'andu.man@trimble.com', company: 'Trimble' },
     ];
     const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
 
@@ -177,17 +213,17 @@ describe('ContactSelectComponent', () => {
     .cases(
       [
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        'Mike Ralph (Trimble)'
+        'Mike Ralph (Trimble)',
       ],
       [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph'],
       [
         { id: '', firstName: '', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        'Ralph (Trimble)'
+        'Ralph (Trimble)',
       ],
       [{ id: '', firstName: '', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Ralph'],
       [
         { id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        'Mike (Trimble)'
+        'Mike (Trimble)',
       ],
       [{ id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'Mike'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Trimble'],
@@ -205,7 +241,13 @@ describe('ContactSelectComponent', () => {
       email: 'mike.ralph@trimble.com',
       firstName: '',
       lastName: '',
-      company: ''
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     const emailOnlyContact: Contact = component.addCustomEmailOnlyContactTag('mike.ralph@trimble.com');
     expect(emailOnlyContact).toEqual(expectedContact);
@@ -217,7 +259,7 @@ describe('ContactSelectComponent', () => {
         [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: '', company: 'Trimble' }],
         [{ id: ' ', firstName: '', lastName: '', email: ' ', company: '' }]
       )
-      .it('should return false on  or whitespace email assigned to the input contact', contact => {
+      .it('should return false on  or whitespace email assigned to the input contact', (contact) => {
         const result = component.hasValidEmail(contact);
         expect(result).toBe(false);
       });
@@ -229,7 +271,7 @@ describe('ContactSelectComponent', () => {
         [{ id: '', firstName: '', lastName: '', email: 'email.', company: '' }],
         [{ id: '', firstName: '', lastName: '', email: 'email@', company: '' }]
       )
-      .it('should return false on invalid email assigned to the input contact', contact => {
+      .it('should return false on invalid email assigned to the input contact', (contact) => {
         const result = component.hasValidEmail(contact);
         expect(result).toBe(false);
       });
@@ -239,7 +281,7 @@ describe('ContactSelectComponent', () => {
         [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email@email', company: 'Trimble' }],
         [{ id: '', firstName: '', lastName: '', email: 'email@email.email', company: '' }]
       )
-      .it('should return true on correct email assigned to the input contact', contact => {
+      .it('should return true on correct email assigned to the input contact', (contact) => {
         const result = component.hasValidEmail(contact);
         expect(result).toBe(true);
       });
@@ -249,14 +291,14 @@ describe('ContactSelectComponent', () => {
     it('should return invalidChips error on control containing a contact with invalidEmail as chip', () => {
       const selectedContacts = [
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email@email', company: 'Trimble' },
-        { id: '', firstName: 'Michael', lastName: 'Ralphan', email: 'michael.ralphan@myco@net', company: 'MyCo' }
+        { id: '', firstName: 'Michael', lastName: 'Ralphan', email: 'michael.ralphan@myco@net', company: 'MyCo' },
       ];
       const control = new FormControl(selectedContacts);
       const result = component.chipsValidator(control);
       expect(result).toEqual({ invalidChips: true });
     });
 
-    using.cases([null], [[]], ['']).it('should return null on control having no value', controlValue => {
+    using.cases([null], [[]], ['']).it('should return null on control having no value', (controlValue) => {
       const control = new FormControl(controlValue);
       const result = component.chipsValidator(control);
       expect(result).toEqual(null);
@@ -273,7 +315,7 @@ describe('ContactSelectComponent', () => {
       .cases([null], [[]], [''])
       .it(
         'should return required error on control having no value if showRequiredValidatorError is set on true',
-        controlValue => {
+        (controlValue) => {
           component.showRequiredValidatorError = true;
           const control = new FormControl(controlValue);
 
@@ -287,7 +329,7 @@ describe('ContactSelectComponent', () => {
       .cases([null], [[]], [''])
       .it(
         'should return null on control having no value if showRequiredValidatorError is set on false',
-        controlValue => {
+        (controlValue) => {
           component.showRequiredValidatorError = false;
           const control = new FormControl(controlValue);
 
@@ -335,7 +377,7 @@ describe('ContactSelectComponent', () => {
     it('should set showRequiredValidatorError flag on true if selectedContactsFormControl has invalidChips error', fakeAsync(() => {
       component.showRequiredValidatorError = false;
       component.contactSelectForm.patchValue({
-        selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }]
+        selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }],
       });
       tick();
 
@@ -346,7 +388,7 @@ describe('ContactSelectComponent', () => {
 
     it('should updateValueAndValidity of selectedContactsFormControl if this one has invalidChips error', fakeAsync(() => {
       component.contactSelectForm.patchValue({
-        selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }]
+        selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }],
       });
       tick();
 
@@ -361,7 +403,7 @@ describe('ContactSelectComponent', () => {
 
     it('should return false if selectedContactsFormControl has invalidChips error', fakeAsync(() => {
       component.contactSelectForm.patchValue({
-        selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }]
+        selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }],
       });
       tick();
 
@@ -370,9 +412,9 @@ describe('ContactSelectComponent', () => {
 
     using.cases([null], [[]]).it(
       'should set showRequiredValidatorError flag on true if this one has null or empty value',
-      fakeAsync(selectedContacts => {
+      fakeAsync((selectedContacts) => {
         component.contactSelectForm.patchValue({
-          selectedContactsFormControl: selectedContacts
+          selectedContactsFormControl: selectedContacts,
         });
         tick();
 
@@ -384,9 +426,9 @@ describe('ContactSelectComponent', () => {
 
     using.cases([null], [[]]).it(
       'should updateValueAndValidity of selectedContactsFormControl if this one has null or empty value',
-      fakeAsync(selectedContacts => {
+      fakeAsync((selectedContacts) => {
         component.contactSelectForm.patchValue({
-          selectedContactsFormControl: selectedContacts
+          selectedContactsFormControl: selectedContacts,
         });
         tick();
 
@@ -402,9 +444,9 @@ describe('ContactSelectComponent', () => {
 
     using.cases([null], [[]]).it(
       'should return false if selectedContactsFormControl has null or empty value',
-      fakeAsync(selectedContacts => {
+      fakeAsync((selectedContacts) => {
         component.contactSelectForm.patchValue({
-          selectedContactsFormControl: selectedContacts
+          selectedContactsFormControl: selectedContacts,
         });
         tick();
 
@@ -420,7 +462,7 @@ describe('ContactSelectComponent', () => {
 
     it('should return true if selectedContactsFormControl not a null or empty value and also has not invalidChips error', fakeAsync(() => {
       component.contactSelectForm.patchValue({
-        selectedContactsFormControl: mockedContacts
+        selectedContactsFormControl: mockedContacts,
       });
       tick();
 
@@ -429,10 +471,10 @@ describe('ContactSelectComponent', () => {
 
     using.cases([null], [[]]).it(
       'should appear info about required selected contact if the showRequiredValidatorError flag is true and the selectedContactsFormControl has a null or empty value assigned',
-      fakeAsync(selectedContacts => {
+      fakeAsync((selectedContacts) => {
         component.showRequiredValidatorError = true;
         component.contactSelectForm.patchValue({
-          selectedContactsFormControl: selectedContacts
+          selectedContactsFormControl: selectedContacts,
         });
         fixture.detectChanges();
         tick();
@@ -449,7 +491,13 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
-      company: 'Trimble'
+      company: 'Trimble',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     const updatedContacts = [...mockedContacts, contactCreatedOnTheFly];
     fixture = TestBed.createComponent(ContactSelectComponent);
@@ -469,7 +517,13 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
-      company: 'Trimble'
+      company: 'Trimble',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     const updatedContacts = [...mockedContacts, contactCreatedOnTheFly];
     fixture = TestBed.createComponent(ContactSelectComponent);
@@ -490,7 +544,7 @@ describe('ContactSelectComponent', () => {
     component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: mockedContacts });
     fixture.detectChanges();
     component.contactSelectForm.patchValue({
-      selectedContactsFormControl: [mockedContacts[0]]
+      selectedContactsFormControl: [mockedContacts[0]],
     });
     tick();
 
