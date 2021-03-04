@@ -38,7 +38,7 @@ export class EstimateLineItemService {
     const formData = new FormData();
     formData.append('values', JSON.stringify(estimateLineItem));
 
-    return this.httpClient.post(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`, formData);
+    return this.httpClient.post(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`, formData, this.headers);
   }
 
   loadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {
@@ -134,7 +134,8 @@ export class EstimateLineItemService {
   }
 
   private onErrorHandler(error: Error) {
-    this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
+    //showing error toaster is done on individual actions
+    //on error do not reset custom item form
     this.updateCustomItemSubmittedSource(false);
     this.updateCustomItemSpinnerSource(false);
   }
