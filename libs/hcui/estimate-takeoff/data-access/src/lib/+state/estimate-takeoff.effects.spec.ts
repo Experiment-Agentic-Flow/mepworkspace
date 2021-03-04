@@ -21,7 +21,7 @@ describe('EstimateTakeoffEffects', () => {
       createLuckinsItemWithPrice() {},
       createEstimateLineItem() {},
     };
-  
+
     const logsFacade: LogsFacade = <any>{
       saveLog() {},
     };
@@ -69,25 +69,25 @@ describe('EstimateTakeoffEffects', () => {
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
 
-    // it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem()', fakeAsync(() => {
-    //   actions$ = of(EstimateTakeoffActions.createEstimateLineItem({ item: <any>{} }));
-    //   estimateItemService = TestBed.inject(EstimateLineItemService);
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem()', fakeAsync(() => {
+      actions$ = of(EstimateTakeoffActions.createEstimateLineItem({ item: <any>{} }));
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
 
-    //   const errorMessage = { message: 'Server error' };
-    //   const serviceSpy = spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(
-    //     cold('#', {}, errorMessage)
-    //   );
+      const errorMessage = { message: 'Server error' };
+      const serviceSpy = spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(
+        cold('#', {}, errorMessage)
+      );
 
-    //   effect = TestBed.inject(EstimateTakeoffEffects);
+      effect = TestBed.inject(EstimateTakeoffEffects);
 
-    //   const emits = [];
-    //   effect.createEstimateLineItem$.subscribe((result) => {
-    //     emits.push(result);
-    //     expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-    //   });
-    //   tick();
+      const emits = [];
+      effect.createEstimateLineItem$.subscribe((result) => {
+        emits.push(result);
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      });
+      tick();
 
-    //   expect(serviceSpy).toHaveBeenCalledTimes(1);
-    // }));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
   });
 });
