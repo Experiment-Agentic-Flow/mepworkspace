@@ -4,7 +4,14 @@
 @@@QAGroup                ajitkartik_mohanraja@trimble.com hemalatha_rengaramanujam@trimble.com dave_johnson@trimble.com edmund_chua@trimble.com rich_olson@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com shubhada_bhalerao@trimble.com simona_purcaroiu@trimble.com loredana_iosub@trimble.com
 @@@Pulsar                 emanuela_fenechiu@trimble.com george_folea@trimble.com
 
-CODEOWNERS                     @@OwnersGroup
+@@@Bizet                  raluca_lapusneanu@trimble.com danut_iarca@trimble.com nicolae_tipeiu@trimble.com luminita_bobu@trimble.com mugurel_cinjauionut@trimble.com dragosmihai_stancioi@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
+@@@Beethoven              marian_stefan@trimble.com alin_popescu@trimble.com sabin_pruna@trimble.com ralucaioana_borcea@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
+@@@Phoenix                christopher_s_johnson@trimble.com kevin_hoffman@trimble.com mihir_kale@trimble.com neil_clayton@trimble.com william_peck@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
+@@@Willow                 edmund_covington@trimble.com mike_warden@trimble.com satbir_bains@trimble.com vasistan_shakkaravarthi@trimble.com vijayabaskar_e@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
+@@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com raluca_corb@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
+
+
+CODEOWNERS               @@OwnersGroup
 *               			   @@OwnersGroup
 
 apps/elementselector/		   @@DaVinci
@@ -17,27 +24,64 @@ libs/teklamep/				   @@DaVinci
 
 apps/hcui-e2e/                 @@QAGroup
 
-apps/hcui/                     @@EstimationGroup
-libs/hcui/                     @@EstimationGroup
-libs/shared/                   @@EstimationGroup
-libs/adminpicklist/            @@EstimationGroup
-libs/application-settings/     @@EstimationGroup
-libs/authenticate/             @@EstimationGroup
-libs/canvas/                   @@EstimationGroup
-libs/contacts/                 @@EstimationGroup
-libs/content-data/             @@EstimationGroup
-libs/data-models/              @@EstimationGroup
-libs/gainsight/                @@EstimationGroup
-libs/hcui-content-providers/   @@EstimationGroup
-libs/mepauthenticate/          @@EstimationGroup
-libs/mepfeature/               @@EstimationGroup
-libs/meplicense/               @@EstimationGroup
-libs/persist/                  @@EstimationGroup
-libs/schedule-items/           @@EstimationGroup
-libs/share/                    @@EstimationGroup
-libs/takeoff/                  @@EstimationGroup
-libs/ui-common/                @@EstimationGroup
-libs/utils-common/             @@EstimationGroup
+apps/hcui/                                                        @@EstimationGroup
+apps/hcui/src/app/+state/                                         @@Quantum
+libs/adminpicklist/                                               @@EstimationGroup
+libs/application-settings/                                        @@Quantum @@Phoenix
+libs/canvas/                                                      @@EstimationGroup
+libs/content-data/                                                @@EstimationGroup
+libs/data-models/                                                 @@EstimationGroup
+libs/gainsight/                                                   @@EstimationGroup
+libs/hcui/	                                                      @@EstimationGroup
+libs/hcui/closeout/	                                              @@EstimationGroup
+libs/hcui/content-providers/	                                    @@Willow
+libs/hcui/contracts/	                                            @@Quantum
+libs/hcui/drawings/	                                              @@EstimationGroup
+libs/hcui/estimate-export/	                                      @@Quantum
+libs/hcui/estimate-takeoff/	                                      @@Quantum @@Beethoven
+libs/hcui/estimates/	                                            @@EstimationGroup
+libs/hcui/graphical-takeoff/	                                    @@Phoenix
+libs/hcui/item-manager/	                                          @@Phoenix
+libs/hcui/mcaa/	                                                  @@EstimationGroup
+libs/hcui/mep-license/	                                          @@EstimationGroup
+libs/hcui/picklist/	                                              @@EstimationGroup
+libs/hcui/purchase-orders/	                                      @@Bizet
+libs/hcui/shared/ui/	                                            @@EstimationGroup
+libs/hcui/shared/ui/src/lib/components/assembly-details/	        @@Quantum
+libs/hcui/shared/ui/src/lib/components/item-catalog-description/	@@Quantum
+libs/hcui/shared/ui/src/lib/components/item-details/	            @@Quantum	@@Phoenix
+libs/hcui/shared/ui/src/lib/components/item-quantity/	            @@Quantum	@@Beethoven
+libs/hcui/shared/ui/src/lib/components/measure-type/	            @@Phoenix
+libs/hcui/shared/ui/src/lib/components/mep-grid/	                @@Willow
+libs/hcui/shared/ui/src/lib/components/pricing-labor/	            @@Beethoven
+libs/hcui/shared/ui/src/lib/components/slider-panel/	            @@Phoenix
+libs/hcui/shared/ui/src/lib/components/takeoff-add-custom-item/	  @@Quantum
+libs/hcui/shared/ui/src/lib/components/takeoff-add-item/	        @@Beethoven
+libs/hcui/shared/ui/src/lib/components/work-breakdown-selection/	@@Quantum
+libs/hcui/summary/	                                              @@Willow
+libs/hcui/takeoff/	                                              @@EstimationGroup
+libs/hcui/wbs/	                                                  @@Quantum
+libs/ipaddress/	                                                  @@Quantum
+libs/logger/	                                                    @@EstimationGroup
+libs/luckinsmodule/	                                              @@EstimationGroup
+libs/mepfeature/	                                                @@EstimationGroup
+libs/persist/                                                     @@EstimationGroup
+libs/schedule-items/                                              @@EstimationGroup
+libs/share/                                                       @@EstimationGroup
+libs/shared/	                                                    @@EstimationGroup
+libs/shared/annotations/	                                        @@Phoenix
+libs/shared/contacts/	                                            @@Bizet
+libs/shared/content-providers/                                    @@Willow
+libs/shared/content-search/	                                      @@Willow
+libs/shared/mep-authenticate/	                                    @@EstimationGroup
+libs/shared/sites/	                                              @@Bizet
+libs/shared/terms-of-service/	                                    @@Quantum
+libs/shared/ui/	                                                  @@EstimationGroup
+libs/shared/ui/src/lib/components/country-select/	                @@Bizet
+libs/shared/util/	                                                @@EstimationGroup
+libs/takeoff/	                                                    @@EstimationGroup
+libs/ui-common/	                                                  @@EstimationGroup
+libs/utils-common/	                                              @@EstimationGroup
 
 apps/hangers/			  	   @@Pulsar
 apps/hangers-e2e/		       @@Pulsar

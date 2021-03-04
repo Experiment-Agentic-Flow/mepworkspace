@@ -42,8 +42,8 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/authentications/v2";
     },
     get closeoutURI() {
-      return "https://dev-services.trimbleplatform.ninja/closeouts";
-      //return "http://localhost:49792/closeouts";
+      //return "https://dev-services.trimbleplatform.ninja/closeouts";
+      return "http://localhost:49798/closeouts";
     },
     get companySettingsURI() {
       return "https://dev-services.trimbleplatform.ninja/companysettings";
@@ -75,12 +75,12 @@ export const environment : IEnvironment = {
       //return "http://localhost:49791/drawings";
     },
     get estimateLineItemURI() {
-      return "https://dev-services.trimbleplatform.ninja/estimatelineitem";
-      //return  "http://localhost:50648/estimatelineitem";
+      //return "https://dev-services.trimbleplatform.ninja/estimatelineitem";
+      return  "http://localhost:50648/estimatelineitem";
     },
     get estimateURI() {
-      return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
-      //return "http://localhost:49791/estimates/estimate";
+      //return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
+      return "http://localhost:49791/estimates/estimate";
     },
     get featureFlagURI() {
       return "https://dev-services.trimbleplatform.ninja/featureflags";
@@ -145,16 +145,16 @@ export const environment : IEnvironment = {
       //return "http://localhost:47000/sites/site";
     },
     get summaryV2_URI() {
-      return "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary";
-      //return "http://localhost:49792/takeoffs/v2/summary";
+      //return "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary";
+      return "http://localhost:49792/takeoffs/v2/summary";
     },
     get systemURI() {
       return "https://dev-services.trimbleplatform.ninja/estimates/system";
       //return "http://localhost:49791/estimates/system";
     },
     get takeoffV2_URI() {
-      return "https://dev-services.trimbleplatform.ninja/takeoffs/V2";
-      //return  "http://localhost:49792/takeoffs/v2";
+      //return "https://dev-services.trimbleplatform.ninja/takeoffs/V2";
+      return  "http://localhost:49792/takeoffs/v2";
     },
     get termsURI() {
       return "https://dev-services.trimbleplatform.ninja/termsofservices";

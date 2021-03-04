@@ -30,9 +30,15 @@ export class CompanySettingsHelper {
 
   public async selectIndustry(industry: string): Promise<void> {
     await new HeaderPage().clickCompanySettingsMenu();
-    await this.CompanySettingsPage.ClickIndustrySelectInput();
-    await this.CompanySettingsPage.SelectValueFromIndustrySelectInput(industry);
-    await this.CompanySettingsPage.ClickSaveButton();
+    const selectedIndustry = await this.CompanySettingsPage.selectedIndustry.getText();
+    if (selectedIndustry !== industry) {
+      await this.CompanySettingsPage.ClickIndustrySelectInput();
+      await this.CompanySettingsPage.SelectValueFromIndustrySelectInput(industry);
+      await this.CompanySettingsPage.ClickSaveButton();
+    }
+    else{
+      await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    }
   }
 
   public async ResetAndSetCompanySettings(companySettings: CompanySettings) {
