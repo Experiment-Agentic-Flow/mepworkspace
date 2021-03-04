@@ -286,4 +286,18 @@ describe('PricingLaborComponent', () => {
     expect(component.laborDataSource[0].priceLaborUnitDisplayValue).toBeUndefined();
     expect(component.priceDataSource[0].priceLaborUnitDisplayValue).toBeUndefined();
   });
+  it('should set price to 0 if  the priceLaborQuantity.price is undefined', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: undefined},
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+    };
+
+    fixture.detectChanges();
+    expect(component.priceDataSource[0].price).toEqual(0);
+  });
 });

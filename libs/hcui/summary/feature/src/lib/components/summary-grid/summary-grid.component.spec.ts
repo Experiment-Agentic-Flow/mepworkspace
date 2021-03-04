@@ -76,6 +76,7 @@ describe('SummaryGridComponent', () => {
       },
       onContentReady: undefined,
       onEditorPreparing: undefined,
+      onSelectionChanged: undefined,
       columns: [
         {
           dataField: 'vendor',
@@ -156,6 +157,8 @@ describe('SummaryGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
+      expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
+      expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
     });
 
     it('should allow cell level editing', () => {
@@ -186,6 +189,14 @@ describe('SummaryGridComponent', () => {
 
       expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
     });
+
+    it('should defined extension methods for other grid activities', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.extensionMethods).toBeDefined();
+    })
   });
 
   describe('EmptyValueChange', () => {
@@ -518,6 +529,26 @@ describe('SummaryGridComponent', () => {
 
       expect(eventArg.fileName).toBeDefined();
     });
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should emit selectedItems on onSelectionChanged()', fakeAsync(() => {
+      const grid = document.createElement('div');
+      const onSelectionChangedEventArgs = {
+        selectedRowsData: []
+      };
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component.selectedItems, 'emit');
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onSelectionChanged(onSelectionChangedEventArgs);
+
+      expect(component.selectedItems.emit).toHaveBeenCalled();
+    }));
   });
 
   describe('Window Resize', () => {

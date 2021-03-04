@@ -28,6 +28,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() featureWbs: boolean;
   @Input() wbsNodes$: Observable<WbsNode[]>;
   @Input() selectedEstimateId: string;
+  @Input() panelWidth: string;
 
   itemForm: FormGroup;
   isFormSubmitted: boolean;
@@ -97,11 +98,12 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         this.itemForm.value.sizeThree
       );
 
+      const discountMultiplier = 1.0;
       const estimateLineItem: EstimateLineItem = {
         catalog: Catalog.Custom,
         catalogNumber: this.itemForm.value.catalogNumber,
         itemDescription: this.itemForm.value.description,
-        discountMultiplier: 1.0,
+        discountMultiplier: discountMultiplier,
         estimateId: this.selectedEstimateId,
         id: null,
         itemId: null,
@@ -110,7 +112,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         laborTotal: this.priceLaborQuantity.labor.totalLabor,
         manufacturer: this.itemForm.value.manufacturer,
         material: this.itemForm.value.material,
-        netPrice: 0,
+        netPrice: this.priceLaborQuantity.price.price * discountMultiplier,
         priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
         priceLaborUnitDisplayValue: this.priceLaborQuantity.priceLaborUnitDisplayValue,
         priceTotal: this.priceLaborQuantity.price.totalPrice,

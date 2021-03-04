@@ -12,7 +12,7 @@ import {
   MEPCanvas,
   TOOL_CATEGORY,
   TOOL_TYPE,
-  CANVAS_CALLBACK, TakeoffViewModel, AuditTrailRecord, CanvasObject, RunIncludes, EstimateLineItem
+  CANVAS_CALLBACK, TakeoffViewModel, AuditTrailRecord, CanvasObject, RunIncludes, EstimateLineItem, Catalog
 } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
@@ -61,6 +61,7 @@ describe('GraphicalTakeoffComponent', () => {
 
   @Component({ selector: 'mep-takeoff-add-item', template: '' })
   class MockTakeoffAddItemComponent {
+    @Input() forceQuantityReadonly: boolean;
     @Input() estimateLineItem;
     @Input() viewType;
     @Input() currencySymbol: string;
@@ -246,6 +247,7 @@ describe('GraphicalTakeoffComponent', () => {
         deleteDrawing() {},
         isAddTakeoffItemSliderOpened$: of(false),
         getSelectedEstimateLineItem$: of(),
+        selectedAssemblyItems$: of(),
         toggleAddTakeoffItemSlider: () => {},
         resetSelectedEstimateLineItem: () => {},
         selectedEstimateLineItem$: of(),
@@ -1449,5 +1451,24 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(createItemSpy).toHaveBeenCalledWith('1', 'estimate-1', contentProviders[0]);
     });
+  });
+
+  it('assemblyItems$ should get populated with selectedAssemblyItems$ from StateService ', () => {
+    const expectedAssemblyItems = [
+      <EstimateLineItem>{ id: '10101', catalog: Catalog.Assemblies, itemDescription: 'description' },
+    ];
+
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedAssemblyItems$ = of(expectedAssemblyItems);
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const itemsResult = [];
+    component.assemblyItems$.subscribe((assemblyItems) => itemsResult.push(assemblyItems));
+
+    expect(itemsResult[0]).toBeDefined();
+    expect(itemsResult[0]).toEqual(expectedAssemblyItems);
   });
 });
