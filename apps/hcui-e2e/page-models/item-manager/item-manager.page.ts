@@ -55,6 +55,10 @@ export class ItemManagerPage {
     await this.EventHandler.Click(this.DeleteButtonPopup);
   }
 
+  public async ClickEditNameButton() {
+    await this.EventHandler.Click(this.EditNameButton);
+  }
+
   public async ClickFirstFolderDisplayed() {
     await this.EventHandler.Click(this.FirstFolderDisplayed);
   }
@@ -141,6 +145,14 @@ export class ItemManagerPage {
       }
     }
   }
+
+  public async ReturnAllFolderNameDisplayedText(index) {
+    return await this.EventHandler.GetElementText(this.AllFoldersDisplayed, index);
+  };
+
+  public async ReturnAllItemListDisplayedText(index) {
+    return await this.EventHandler.GetElementText(this.AllItemListDisplayed, index);
+  };
 
   public async IsAddNewButtonDisplayed() {
     return await this.AddNewButton.isDisplayed().then(
