@@ -290,7 +290,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         }
         break;
       case CANVAS_CALLBACK.endRunCallBack:
-        this.activeRun = null;
+        this.onCommit();
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
@@ -301,6 +301,11 @@ export class GraphicalTakeoffComponent implements OnInit {
         }
         break;
     }
+  }
+
+  onInputRequired() {
+    //Occurs when you press 'Escape' to undo the last annotation in the current annotation group.
+    this.onCancelForm();
   }
 
   extractRawShape(objects) {

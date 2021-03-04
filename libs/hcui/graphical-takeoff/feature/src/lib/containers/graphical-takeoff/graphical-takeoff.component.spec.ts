@@ -888,14 +888,14 @@ describe('GraphicalTakeoffComponent', () => {
         expect(clearSpy).toHaveBeenCalledWith(activeCommandId);
       });
 
-      it('should set activeRun to null if called with endRunCallBack', () => {
+      it('should call onCommit() when called with endRunCallBack', () => {
         const event = { name: CANVAS_CALLBACK.endRunCallBack };
-        component.activeRun = {};
+        const commitSpy = spyOn(component, 'onCommit');
 
         component.onNotifyUser(event);
         fixture.detectChanges();
 
-        expect(component.activeRun).toBeNull();
+        expect(commitSpy).toHaveBeenCalled();
       });
 
       it('should set calculatedScale and NOT call clearActiveCommand with the commandId if called with presentCalibratedScaleCallBack and activeCommandId is null', () => {
@@ -1167,6 +1167,17 @@ describe('GraphicalTakeoffComponent', () => {
         });
       });
     });
+
+    describe('onInputRequired', () => {
+      it('should cancel the takeoff when onInputRequired is emitted from the canvas.', () => {
+        const cancelSpy = spyOn(component, 'onCancelForm');
+
+        component.onInputRequired();
+        fixture.detectChanges();
+
+        expect(cancelSpy).toHaveBeenCalled();
+      })
+    })
   });
 
   describe('test defaults overwritten', () => {
