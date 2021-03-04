@@ -143,7 +143,7 @@ describe('SiteSelectComponent', () => {
       ]
     )
     .it(
-      'should not translate country value if it is not a country code and should return an empty string',
+      'should not translate country value if it is not a country code but should return an empty string',
       (site: Site) => {
         const expectedTranslation = '';
 
@@ -303,13 +303,13 @@ describe('SiteSelectComponent', () => {
         'Zip',
       ]
     )
-    .it('should format city details without adding trailing white spaces', (site: Site, expectedString) => {
+    .it('getCityDetails should retrieve the formatted city details of a site', (site: Site, expectedString) => {
       const result = component.getCityDetails(site);
 
       expect(result).toEqual(expectedString);
     });
 
-  it('should emit an event which indicates on the fly creation of new site', () => {
+  it('onCreateNewSite should emit an event which indicates on the fly creation of a new site', () => {
     spyOn(component.createNewSite, 'emit');
 
     component.onCreateNewSite();
@@ -432,7 +432,7 @@ describe('SiteSelectComponent', () => {
       expect(result).toEqual(expectedValue);
     });
 
-  it('should clear selected sites', () => {
+  it('clearSelectedSites should clear the selected site', () => {
     const selectedSite: Site = {
       id: '1',
       name: 'ABC',
@@ -449,12 +449,11 @@ describe('SiteSelectComponent', () => {
 
     component.clearSelectedSites();
 
-    expect(component.showRequiredValidatorError).toEqual(false);
     expect(resetSpy).toHaveBeenCalled();
     expect(component.siteSelectForm.value).toEqual({ selectedSitesFormControl: null });
   });
 
-  it('should sort the input sites', () => {
+  it('sortedSites should be sorted when the sites input is being set', () => {
     expect([component.sortedSites[0].id, component.sortedSites[1].id, component.sortedSites[2].id]).toEqual([
       '2',
       '3',
@@ -473,7 +472,7 @@ describe('SiteSelectComponent', () => {
     expect(result).toEqual(true);
   });
 
-  it('should after creating component the isMouseOnSiteSelectorFooter variable to be false', () => {
+  it('should set the isMouseOnSiteSelectorFooter variable to false when creating the component ', () => {
     expect(component.isMouseOnSiteSelectorFooter).toBe(false);
   });
 });

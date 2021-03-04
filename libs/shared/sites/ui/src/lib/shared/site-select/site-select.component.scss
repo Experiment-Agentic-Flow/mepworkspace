@@ -1,7 +1,7 @@
 @import 'libs/ui-common/src/lib/styles/font.scss';
 @import 'libs/ui-common/src/lib/styles/colors.scss';
 
-:host ::ng-deep .ng-select {
+:host ::ng-deep .site-select.ng-select {
   width: 286px;
   & .ng-dropdown-panel {
     margin-top: 4px;
@@ -81,22 +81,17 @@
   }
 }
 
-:host ::ng-deep .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-marked:not(.ng-option-selected) {
+:host ::ng-deep .site-select.ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-marked:not(.ng-option-selected) {
   font-weight: normal;
 }
 
-:host ::ng-deep ng-select.ng-invalid.ng-touched .ng-select-container {
-  border-bottom-color: $col_red;
-  border-bottom-width: 2px;
-}
-
-:host ::ng-deep .ng-select-focused:not(.ng-select-opened) > .ng-select-container {
+:host ::ng-deep .site-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
   border: 1px solid $col_gray_1;
   border-radius: 0px;
   box-shadow: none;
 }
 
-:host ::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items .ng-option .highlighted {
+:host ::ng-deep .site-select .ng-dropdown-panel .ng-dropdown-panel-items .ng-option .highlighted {
   text-decoration: none;
 }
 
