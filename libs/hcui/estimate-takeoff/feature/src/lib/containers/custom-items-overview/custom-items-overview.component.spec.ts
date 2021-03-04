@@ -449,7 +449,7 @@ describe('CustomItemsOverviewComponent', () => {
     });
 
     toastServiceStub = TestBed.inject(ToastService);
-    const createToastSpy = spyOn(toastServiceStub, 'error');
+    const errorSpy = spyOn(toastServiceStub, 'error');
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -466,6 +466,6 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(prepareWbsNodeCreationSpy).not.toHaveBeenCalled();
     expect(itemDataSourceStoreSpy).toHaveBeenCalled();
-    expect(createToastSpy).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalledTimes(1);
   }));
 });
