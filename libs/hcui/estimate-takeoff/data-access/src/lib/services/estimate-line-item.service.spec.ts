@@ -22,18 +22,13 @@ describe('EstimateLineItemService', () => {
       getLoadFunction() {},
     };
 
-    const logsFacadeStub: LogsFacade = <any>{
-      saveLog: () => {},
-    };
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         EstimateLineItemService,
         { provide: EstimateTakeoffConfig, useFactory: () => config },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub }
       ],
     })
   });
