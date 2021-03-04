@@ -1724,7 +1724,8 @@
             "scripts": [],
             "assets": [],
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/elementselector"]
         }
       }
     },
@@ -2041,7 +2042,8 @@
             "scripts": [],
             "assets": [],
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/productselector"]
         }
       }
     },
