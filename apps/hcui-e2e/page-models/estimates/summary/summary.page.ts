@@ -1,5 +1,7 @@
 import { browser, by } from 'protractor';
+import { EventHandler } from '../../../common/handlers/event-handler';
 import { CommonGridsPage } from '../../common/common-grids.page';
+
 import {
   SummaryGridCommonColumns,
   SummaryGridSwissColumns,
@@ -31,4 +33,9 @@ export class SummaryPage {
   }
 
   summaryGrid = browser.element(by.id('summaryGrid'));
+  sendForQuoteButton = browser.element(by.id("send-quote-button-action"));
+
+  async clickSendForQuoteButton(): Promise<void> {
+    await new EventHandler().Click(this.sendForQuoteButton);
+  }
 }
