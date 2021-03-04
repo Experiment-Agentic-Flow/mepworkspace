@@ -151,7 +151,7 @@ export class EstimatesHelper {
     await new CreateEstimatePage().EnterValueInEstimateNameTextbox(estimate.estimateName);
     await new CreateEstimatePage().EnterValueInEstimateIdTextbox(estimate.estimateId);
     if (estimate.contentLanguage) { await new CreateEstimatePage().selectContentLanguage(estimate.contentLanguage) }
-    await new CreateEstimatePage().EnterValueInBidDateCombobox(estimate.bidDateTime);
+   // await new CreateEstimatePage().EnterValueInBidDateCombobox(estimate.bidDateTime);
     if (estimate.laborUnits) { await new CreateEstimatePage().selectLaborUnit(estimate.laborUnits) }
     if (estimate.measurementUnits) { await new CreateEstimatePage().SelectMeasurementUnitsRadioButton(estimate.measurementUnits) };
 
