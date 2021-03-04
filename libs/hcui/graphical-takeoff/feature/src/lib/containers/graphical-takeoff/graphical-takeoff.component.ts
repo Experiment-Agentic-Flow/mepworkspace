@@ -312,20 +312,6 @@ export class GraphicalTakeoffComponent implements OnInit {
     return rawShapes;
   }
 
-  countRun(currentRun: any) {
-    let count = 0;
-    let length = 0;
-    currentRun.forEach(element => {
-      if (element.counted) {
-        count++;
-        if (element.length) {
-          length += element.length;
-        }
-      }
-    });
-    return length > 0 ? length : count;
-  }
-
   clearActiveCommand(commandId) {
     this.activeCommandId = null;
     this.activeCommand = null;
