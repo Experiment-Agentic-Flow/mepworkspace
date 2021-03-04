@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
-import { GraphicalPanelBottomComponent } from './graphical-panel-bottom.component';
+import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
 import { UiCommonModule } from "@hcworkspace/ui-common";
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
@@ -13,8 +13,8 @@ class MockContentSearchComponent {
 }
 
 describe('GraphicalPanelBottomComponent', () => {
-  let component: GraphicalPanelBottomComponent;
-  let fixture: ComponentFixture<GraphicalPanelBottomComponent>;
+  let component: TakeoffBottomPanelComponent;
+  let fixture: ComponentFixture<TakeoffBottomPanelComponent>;
 
   @Component({ selector: 'mep-slider-panel', template: '' })
   class SliderPanelStub {
@@ -49,7 +49,7 @@ describe('GraphicalPanelBottomComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [UiCommonModule],
-      declarations: [ GraphicalPanelBottomComponent, MockContentSearchComponent, SliderPanelStub ],
+      declarations: [ TakeoffBottomPanelComponent, MockContentSearchComponent, SliderPanelStub ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
@@ -60,7 +60,7 @@ describe('GraphicalPanelBottomComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(GraphicalPanelBottomComponent);
+    fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -95,23 +95,23 @@ describe('GraphicalPanelBottomComponent', () => {
     const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
     const addSearchProviderSpy = spyOn(contentSearchService, 'addSearchProvider').and.callFake(() => { });
 
-    fixture = TestBed.createComponent(GraphicalPanelBottomComponent);
+    fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(addSearchProviderSpy.calls.allArgs()).toEqual([
-      <any>[{ providerKey: 'first' }], 
+      <any>[{ providerKey: 'first' }],
       <any>[{ providerKey: 'second' }]
     ]);
   });
   it('should add selected button text for takeoff in content search', () => {
     const translocoService = TestBed.inject(TranslocoService) as TranslocoService;
     translocoService.translateObject = () => <any>'add-takeoff-button';
- 
+
     const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
     contentSearchService.options.actions.addSearchItem = { text: '' };
 
-    const fixture = TestBed.createComponent(GraphicalPanelBottomComponent);
+    const fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
     const component = fixture.componentInstance;
     component.visible = true;
     fixture.detectChanges();
