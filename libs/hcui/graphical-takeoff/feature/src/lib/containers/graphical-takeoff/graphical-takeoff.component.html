@@ -120,9 +120,10 @@
     [isListExpanded]="false"
     [userSettings]="activeUserSettings"
     [canvasCommand]="activeCommand"
-    [runValid]="runValid$ | async"
+    [runValid]="true"
     [activeAnnotations]="activeAnnotations"
     (notificationEvent)="onNotifyUser($event)"
+    (inputRequiredEvent)="onInputRequired()"
   >
   </mep-canvas>
 
