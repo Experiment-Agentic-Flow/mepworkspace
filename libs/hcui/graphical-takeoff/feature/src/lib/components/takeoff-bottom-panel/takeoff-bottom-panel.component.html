@@ -6,14 +6,22 @@
   (close)="this.closePanel()"
 >
 
-  <ng-template #panelContent>
-    <div id="contentSearchContainer" *ngIf="activePanel === 'search'">
-      <mep-content-search data-test="new-content-search"></mep-content-search>
-    </div>
+<ng-template #panelContent>
+  <div id="contentSearchContainer" [class.hidden]="activePanel !== 'search'">
+    <mep-content-search data-test="new-content-search"></mep-content-search>
+  </div>
 
-    <div id="auditTrailContainer" *ngIf="activePanel === 'auditTrail'">
-      <hcworkspace-takeoff-audit-trail></hcworkspace-takeoff-audit-trail>
-    </div>
-  </ng-template>
+  <div id="customItemGridContainer" *ngIf="activePanel === 'addCustomItem'">
+    <mep-custom-item-grid
+      [dataSource]="customItemsDataSource"
+      (customItemSelectedEvent)="customItemSelected.emit($event)"
+      [deselectRow] = "deselectCustomItemRow">
+    </mep-custom-item-grid>
+  </div>
+
+  <div id="auditTrailContainer" *ngIf="activePanel === 'auditTrail'">
+    <hcworkspace-takeoff-audit-trail></hcworkspace-takeoff-audit-trail>
+  </div>
+</ng-template>
 
  </mep-slider-panel>

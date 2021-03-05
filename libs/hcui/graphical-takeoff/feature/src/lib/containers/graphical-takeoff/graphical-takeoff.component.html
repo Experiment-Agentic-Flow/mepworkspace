@@ -140,8 +140,9 @@
 <takeoff-bottom-panel
   [isPanelOpen]="isBottomPanelOpen"
   [activePanel]="activeBottomPanel"
-  [auditTrail]="auditTrail$"
   (close)="closeActiveBottomPanel()"
+  [customItemsDataSource]="customItemsDataSource"
+  [deselectCustomItemRow]="shouldDeselectCustomItemRow"
 >
 </takeoff-bottom-panel>
 
@@ -160,3 +161,20 @@
   (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
   (estimateLineItemSubmitted)="onCommit()"
 ></mep-takeoff-add-item>
+
+<mep-takeoff-add-custom-item
+  [isSliderOpen]="addCustomItemSliderOpen"
+  (formSubmitEvent)="onCustomItemFormSubmit($event)"
+  [isFormSubmitted$]="isCustomItemSubmitted$"
+  [isSpinnerVisible$]="isCustomItemSpinnerVisible$"
+  [isSwissRegion$]="isSwissRegion$"
+  [isEUContent$]="isEUContent$"
+  [estimateIndustry$]="estimateIndustry$"
+  [currencySymbol$]="currencySymbol$"
+  [wbsNodes$]="wbsNodes$"
+  [selectedEstimateId]="selectedEstimateId"
+  [featureWbs]="featureWbs"
+  [panelWidth]="382"
+  [panelHeight]="'calc(100% - 98px)'"
+  [panelTopPosition]="'48px'"
+></mep-takeoff-add-custom-item>
