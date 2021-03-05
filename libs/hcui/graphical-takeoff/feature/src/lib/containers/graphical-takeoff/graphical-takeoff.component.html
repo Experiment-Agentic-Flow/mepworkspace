@@ -52,6 +52,7 @@
   >
   </mep-calibrate-drawing-pane>
 </div>
+
 <div id="takeoffMasterContainer">
   <!-- Delete Dialog -->
   <div id="deleteDialogContainer" *transloco="let d; read: 'drawings'">
@@ -123,17 +124,10 @@
     [runValid]="true"
     [activeAnnotations]="activeAnnotations"
     (notificationEvent)="onNotifyUser($event)"
-    (inputRequiredEvent)="onInputRequired()"
   >
   </mep-canvas>
-
-  <!-- For reference, these are the inputs to canvas currently unused from old takeoff:
-  [canvasCommand]="activeCommand" [runValid]="runValid$ | async" [userSettings]="activeUserSettings" [appSettings]="appSettings"
-  [activeAnnotations]="activeAnnotations"  [rotationChange]="currentRotation"
-  (dataChangedEvent)="onDataChanged($event)" (inputRequiredEvent)="onInputRequired($event)"
-  (notificationEvent)="onNotifyUser($event)" [tempAnnotations]="(allTakeoffs$ | async)"
-  [isListExpanded]="collapseVisible" -->
 </div>
+
 <div id="takeoff-toolbar" [class.disabled]="!isScaleSet">
   <mep-takeoff-toolbar
     #takeofftoolbar

@@ -303,11 +303,6 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
-  onInputRequired() {
-    //Occurs when you press 'Escape' to undo the last annotation in the current annotation group.
-    this.onCancelForm();
-  }
-
   extractRawShape(objects) {
     const rawShapes: CanvasObject[] = [];
     for (const obj of objects) {
