@@ -19,8 +19,8 @@ export class AssembliesSearchService {
   }
 
   getAssemblyDetails(assemblyId: string): Observable<AssemblyDetails> {
-    var components = (<any>response).default.Items;
-    const selectedAssembly = components.find((a) => a.AssemblyId === assemblyId);
+    var assemblies = (<any>response).default.Items;
+    const selectedAssembly = assemblies.find((a) => a.AssemblyId === assemblyId);
 
     let assemblyDetails;
     if (selectedAssembly) {
