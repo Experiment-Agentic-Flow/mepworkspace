@@ -63,8 +63,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   }
 
   onEstimateLineItemSubmitted(estimateLineItem: EstimateLineItem) {
+    console.log(estimateLineItem);
     this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
-    //estimateLineItem.children
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
     this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
   }

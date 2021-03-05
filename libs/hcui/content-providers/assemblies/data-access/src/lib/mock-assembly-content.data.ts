@@ -2,6 +2,33 @@ import { AssemblyComponent } from '@hcworkspace/data-models/estimate-models';
 
 export const mockAssemblyContent = [
   {
+    id: "01020002-0200-0500-0001-000404060209",
+    assemblyName: "Steel Strut 4 x Beam Clamp + Bolt + Washer",
+    components: [
+      {
+        componentId: 'c562041d-7894-4996-bba7-8d31b3f23459'
+      },
+      {
+        componentId: '6c3d7c31-0fee-469f-9970-ebaa58693d5c'
+      },
+      {
+        componentId: 'be0f1c69-98cc-4bbd-9c6c-be7becb2a980'
+      },
+      {
+        componentId: 'd331bb09-977f-445e-ac33-0a056fbc8519'
+      },
+      {
+        componentId: '9b56748c-972f-4981-9330-5fc06ca478f0'
+      },
+      {
+        componentId: 'e695c3f5-f2a1-4767-a8ac-9ecdecf81711'
+      },
+      {
+        componentId: 'd331bb09-977f-445e-ac33-0a056fbc8519'
+      },
+    ]
+  },
+  {
     id: '1111',
     assemblyName: '30A 480V SERVICE',
     components: <AssemblyComponent[]>[
@@ -424,6 +451,9 @@ export const mockAssemblyContent = [
   {
     id: '42419',
     assemblyName: "2'x4' 4-LAMP DROP-IN T-BAR (#14/2C MC)",
+    components:[
+      
+    ]
   },
   {
     id: '42420',

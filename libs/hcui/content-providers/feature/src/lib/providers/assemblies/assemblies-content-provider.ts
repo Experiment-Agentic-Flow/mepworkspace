@@ -10,7 +10,7 @@ import {
   AssembliesSearchAdapter,
   AssembliesSearchService,
 } from '@hcworkspace/hcui/content-providers/assemblies/data-access';
-import { Catalog, ContentItem, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
@@ -46,14 +46,18 @@ export class AssembliesContentProvider implements ContentProvider {
   getContentDetails(itemId: string) {
     return this.assembliesSearchService.getAssemblyDetails(itemId).pipe(
       map((assemblyDetails: AssemblyDetails) => {
+        assemblyDetails.components?.forEach(item => {
+          item.catalog = Catalog.Assemblies;
+          item.priceLaborUnit = this.mapPriceLaborUnit(item.priceLaborUnit);
+        });
         const item: ContentItem = {
           itemId: itemId,
           itemDescription: assemblyDetails.assemblyName,
           catalogNumber: undefined,
-          children: assemblyDetails.items,
+          children: assemblyDetails.components,
           laborHours: undefined,
           manufacturerName: undefined,
-          measureType: undefined,
+          measureType: ItemMeasureType.Count,
           priceLaborUnit: undefined,
           priceLaborUnitMeasure: undefined,
           size: undefined,
@@ -63,6 +67,20 @@ export class AssembliesContentProvider implements ContentProvider {
         return item;
       })
     );
+  }
+
+  private mapPriceLaborUnit(uom: string) {
+    switch(uom)
+    {
+      case "E":
+        return 1;
+      case "C":
+        return 100;
+      case "M":
+        return 1000;
+      default:
+        return 1;
+    }
   }
 
   private getGridColumns(): GridColumn[] {

@@ -5,7 +5,7 @@ import { mockComponentDetails } from '../mock-assembly-items';
 import { AssembliesFilter } from '../models/assemblies-filter.model';
 import { AssembliesSearchResultViewModel } from '../models/assemblies-search-results-view.model';
 import { AssemblyDetails } from '../models/assembly-details.model';
-import { ContentItem } from '@hcworkspace/data-models/estimate-models';
+import * as response from './mock-assembly-response.json';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesSearchService {
@@ -19,24 +19,48 @@ export class AssembliesSearchService {
   }
 
   getAssemblyDetails(assemblyId: string): Observable<AssemblyDetails> {
-    const assemblyDetails = <AssemblyDetails>{
-      items: [],
-    };
+    var components = (<any>response).default.Items;
+    const selectedAssembly = components.find((a) => a.AssemblyId === assemblyId);
 
-    const selectedAssembly = mockAssemblyContent.find((assembly) => assembly.id === assemblyId);
-    assemblyDetails.id = selectedAssembly.id;
-    assemblyDetails.assemblyName = selectedAssembly.assemblyName;
-
-    //get through each component of the selectedAssembly in order to fetch each component details
-    selectedAssembly.components?.forEach((component) => {
-      const item: ContentItem = <any>{
-        id: component.componentId,
-        itemDescription: mockComponentDetails.find((item) => item.id === component.componentId)?.itemDescription,
-        total: 0,
-        quantity: component.quantity,
+    let assemblyDetails;
+    if (selectedAssembly) {
+      assemblyDetails = <AssemblyDetails>{
+        id: selectedAssembly.AssemblyId,
+        assemblyName: selectedAssembly.Name,
+        components: selectedAssembly.Components.map((c) => {
+          return {
+            itemId: c.ComponentId,
+            itemDescription: c.ProductName,
+            itemType: c.ProductType,
+            manufacturerName: c.ManufacturerName,
+            sizeString: c.ComponentName,
+            catalogNumber: c.CatalogNumber,
+            quantity: c.Quantity,
+            materialName: c.Material,
+            measureType: c.MeasureType,
+            unitPrice: c.Traser?.Column3Price || 0,
+            priceLaborUnit: c.Traser?.Uom.trim(),
+            priceLaborUnitMeasure: undefined,
+            laborHours: c.Accubid?.Labor || 0,
+          };
+        }),
       };
-      assemblyDetails.items.push(item);
-    });
+    } else {
+      const selectedAssembly = mockAssemblyContent.find((assembly) => assembly.id === assemblyId);
+      assemblyDetails.id = selectedAssembly.id;
+      assemblyDetails.assemblyName = selectedAssembly.assemblyName;
+
+      //get through each component of the selectedAssembly in order to fetch each component details
+      selectedAssembly.components?.forEach((component) => {
+        const item = <any>{
+          id: component.componentId,
+          itemDescription: mockComponentDetails.find((item) => item.id === component.componentId)?.itemDescription,
+          total: 0,
+          quantity: component.quantity,
+        };
+        assemblyDetails.items.push(item);
+      });
+    }
 
     return of(assemblyDetails);
   }

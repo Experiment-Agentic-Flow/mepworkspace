@@ -56,8 +56,8 @@
         ></mep-item-quantity>
       </div>
 
-      <div class="assembly-details" *ngIf="estimateLineItem.catalog === catalog.Assemblies">
-        <mep-assembly-details [assemblyItems]="assemblyItems"></mep-assembly-details>
+      <div class="assembly-details" *ngIf="estimateLineItem.children">
+        <mep-assembly-details [assemblyItems]="estimateLineItem.children"></mep-assembly-details>
       </div>
 
       <!-- *ngIf condition for assemblies removed in future. For now just need to show title and item description -->
