@@ -1473,6 +1473,10 @@
       },
       "creationDate":"Creation Date"
     },
+    "cancelButton": "Cancel",
+    "deleteButton": "Delete",
+    "deletePurchaseOrder": "Delete Purchase Order",
+    "warningDelete": "Are you sure you want to delete this purchase order?",
     "failedSavePurchaseOrder": "Failed to save purchase order",
     "failedLoadPurchaseOrders": "Failed to load purchase orders",
     "failedDeletePurchaseOrder": "Failed to delete the purchase order"

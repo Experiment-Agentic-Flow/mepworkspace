@@ -1474,6 +1474,10 @@
       },
       "creationDate":"Datum der Erstellung"
     },
+    "cancelButton": "Abbrechen",
+    "deleteButton": "Löschen",
+    "deletePurchaseOrder": "Bestellung löschen",
+    "warningDelete": "Soll diese Bestellung wirklich gelöscht werden?",
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
     "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden",
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
