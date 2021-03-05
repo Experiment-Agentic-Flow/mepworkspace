@@ -1,4 +1,3 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
