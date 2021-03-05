@@ -137,13 +137,13 @@
     (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
   ></mep-takeoff-toolbar>
 </div>
-<hcworkspace-graphical-panel-bottom
+<takeoff-bottom-panel
   [isPanelOpen]="isBottomPanelOpen"
   [activePanel]="activeBottomPanel"
   [auditTrail]="auditTrail$"
   (close)="closeActiveBottomPanel()"
 >
-</hcworkspace-graphical-panel-bottom>
+</takeoff-bottom-panel>
 
 <mep-takeoff-add-item
   [forceQuantityReadonly]="isActiveTakeoff"
