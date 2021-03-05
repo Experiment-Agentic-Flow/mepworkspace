@@ -19,11 +19,14 @@ export class GraphicalPanelBottomComponent implements OnInit {
     private translocoService: TranslocoService,
   ) { }
 
-  @Input('isPanelOpen') public isPanelOpen = true;
-  @Input('activePanel') public activePanel = "search";
-  @Input('auditTrail') public auditTrail;
+  @Input() isPanelOpen = true;
+  @Input() activePanel = "search";
+  @Input() auditTrail;
+  @Input() customItemsDataSource;
+  @Input() deselectCustomItemRow;
   
   @Output() public close = new EventEmitter<boolean>();
+  @Output() customItemSelected = new EventEmitter<boolean>();
 
   ngOnInit() {
     const options = this.contentSearchService.options;
