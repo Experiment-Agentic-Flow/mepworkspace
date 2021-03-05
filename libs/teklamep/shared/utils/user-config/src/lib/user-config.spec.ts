@@ -12,7 +12,7 @@ describe('UserConfig', () => {
   beforeEach(() => {
     userConfig = TestBed.configureTestingModule({
       providers: [UserConfig]
-    }).inject(UserConfig);
+    }).get(UserConfig);
   });
 
   afterEach(() => {
