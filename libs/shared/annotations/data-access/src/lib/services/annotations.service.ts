@@ -98,10 +98,7 @@ export class AnnotationsService {
   saveAnnotationGroup(annotationGroup: AnnotationGroup) {
     const formData = new FormData();
     formData.append('values', JSON.stringify(annotationGroup));
-    let reqHeaders = new HttpHeaders().set('Content-Type','application/json');
-
     return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations', annotationGroup);
-    //return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations', JSON.stringify(annotationGroup), {headers:reqHeaders});
   }
 
 }

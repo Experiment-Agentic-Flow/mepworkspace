@@ -175,6 +175,45 @@ describe('Item Library Provider Config', () => {
           unitPrice: 50
         });
       });
+
+      it('should set default values if the values are undefined or null for the mapped item', () => {
+        const searchService = TestBed.inject(ItemLibrarySearchService);
+
+        searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of({
+          description: 'item-description',
+          sizeString: 'size',
+          quantityIs: '0',
+          pricePer: undefined,
+          id: 'item-id',
+          manufacturer: 'manufacturer',
+          catalogNumber: 'catalog-number',
+          labor: undefined,
+          price: undefined,
+          itemType: 'item-type',
+          material: 'material'
+        }));
+
+        const subject = TestBed.inject(ItemLibraryContentProvider);
+
+        let item: ContentItem;
+        subject.getContentDetails('item-id').subscribe(content => item = content);
+
+        expect(item).toEqual({
+          catalog: Catalog.ItemLibrary,
+          catalogNumber: 'catalog-number',
+          itemDescription: 'item-description',
+          itemId: 'item-id',
+          itemType: 'item-type',
+          laborHours: 0,
+          manufacturerName: 'manufacturer',
+          materialName: 'material',
+          measureType: ItemMeasureType.Count,
+          priceLaborUnit: 1,
+          priceLaborUnitMeasure: '',
+          size: 'size',
+          unitPrice: 0
+        });
+      });
     })
   });
 });
