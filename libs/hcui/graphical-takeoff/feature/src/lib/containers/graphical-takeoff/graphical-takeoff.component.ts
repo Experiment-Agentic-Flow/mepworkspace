@@ -327,11 +327,6 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
-  //stub method as commit code not written yet
-  onCommit(){
-
-  }
-
   extractRawShape(objects) {
     const rawShapes: CanvasObject[] = [];
     for (const obj of objects) {
