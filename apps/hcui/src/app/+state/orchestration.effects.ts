@@ -4,6 +4,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, catchError } from 'rxjs/operators';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 
 import {
   EstimatesActionTypes,
@@ -205,6 +206,22 @@ export class OrchestrationEffects {
         })
       );
     })
+  );
+
+  handleEstimateLineItemCreationWithWbs$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.handleEstimateLineItemCreationWithWbs),
+      map((action) => {
+        if (action.node?.id != null) {
+          //the selected tag exists
+          return EstimateTakeoffActions.buildWbsMetadataForEstimateLineItemCreation({ item: action.item, node: action.node });
+        } else if (action.node?.nodeName != null) {
+          //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
+          return WbsActions.prepareNodeCreation({ nodeName: action.node.nodeName });
+        }
+        return EstimateTakeoffActions.createEstimateLineItem({ item: action.item });
+      })
+    )
   );
 
   navigateApiError(errorString: any) {

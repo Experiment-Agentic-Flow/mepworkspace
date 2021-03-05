@@ -100,7 +100,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     }
   }
 
-  onAddTakeoffItemSubmitted(estimateLineItem: EstimateLineItem) {
+  onAddTakeoffItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode} ) {
     const estimateTakeoffItem: EstimateLineItem = {
       id: null,
       catalog: null,
@@ -126,12 +126,28 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       wbsMetadata: null
     };
 
+    const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
+    const node: WbsNode = eventObject.node;
+
     Object.keys(estimateTakeoffItem).forEach((key) => (estimateTakeoffItem[key] = estimateLineItem[key]));
     //id and wbsMetadata must be reset for the newly created custom-item
     estimateTakeoffItem.wbsMetadata = {};
     estimateTakeoffItem.id = null;
 
-    this.estimateTakeoffFacade.createEstimateLineItem(estimateTakeoffItem);
+    if (this.featureWbs) {
+      this.estimateTakeoffFacade.handleEstimateLineItemCreationWithWbs(estimateTakeoffItem, node);
+      this.stateService.wbsLastCreatedNode$
+      .pipe(
+        filter((createdNode) => createdNode != null),
+        take(1)
+      )
+      .subscribe((createdNode) => {
+        this.estimateTakeoffFacade.buildWbsMetadataForEstimateLineItemCreation(estimateTakeoffItem, createdNode);
+      });
+    } else {
+      this.estimateTakeoffFacade.createEstimateLineItem(estimateTakeoffItem);
+    }
+
     this.isTakeoffItemSliderOpened = false;
     this.shouldDeselectRow.next(true);
   }
@@ -140,6 +156,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.isTakeoffItemSliderOpened = true;
     this.selectedCustomItem = rowEventObject;
     this.selectedCustomItem.quantity = null;
+    this.selectedCustomItem.wbsMetadata = null;
   }
 
   onCancelForm() {
