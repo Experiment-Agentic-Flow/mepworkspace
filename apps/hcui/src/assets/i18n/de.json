@@ -179,6 +179,7 @@
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
+      "quoteName": "Angebotsname",
       "quoteNameExists": "Ein Angebot mit diesem Namen ist bereits vorhanden",
       "estimatorName": "Name des Kalkulators",
       "estimatorNameRequired": "Name des Kalkulators ist erforderlich",
@@ -196,10 +197,6 @@
       "cancel": "Abbrechen",
       "sendQuote": "Angebot senden",
       "noMessageError": "Bitte geben Sie eine Nachricht für Ihren Lieferanten ein",
-      "vendorCompanyRequired": "Ein Lieferantenunternehmen ist erforderlich",
-      "vendorEmailRequired": "Das E-Mail des Lieferanten ist erforderlich",
-      "vendorEmailInvalid": "Der Lieferant muss eine gültige E-Mail-Adresse besitzen",
-      "addAnotherVendor": "Neuen Lieferanten hinzufügen",
       "selectedForQuote": "für Angebot ausgewählt",
       "vendorQuote": "Lieferantenangebot",
       "multipleQuotes": "Mehrere Angebote",
@@ -225,7 +222,21 @@
       "noDataText1": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
       "noDataTextNavigateLink": "Stückliste",
       "noDataText2": "und fügen Sie Artikel hinzu",
-      "totals": "Summe"
+      "totals": "Summe",
+      "options": {
+        "reset": "Zurücksetzen",
+        "contains": "Enthält",
+        "notContains": "Enthält nicht",
+        "startsWith": "Beginnt mit",
+        "endsWith": "Endet mit",
+        "equals": "Ist gleich",
+        "notEquals": "Ist nicht gleich",
+        "lessThan": "Kleiner als",
+        "greaterThan": "Grösser als",
+        "lessThanOrEqual": "Kleiner oder gleich",
+        "greaterThanOrEqual": "Grösser oder gleich",
+        "between": "Zwischen"
+      }
     },
     "grouping": {
       "itemsGrouping": "Artikel gruppieren",
@@ -247,6 +258,37 @@
       "missingLaborMessage": "Artikel ohne Arbeitsleistung",
       "missingPriceHeading": "Fehlender Preis",
       "missingPriceMessage": "Artikel ohne Preis"
+    },
+    "sendQuote": {
+      "quoteNameRequired": "Angebotsname ist erforderlich",
+      "quoteNameExists": "Ein Angebot mit diesem Namen ist bereits vorhanden",
+      "estimatorName": "Name des Kalkulators",
+      "estimatorNameRequired": "Name des Kalkulators ist erforderlich",
+      "estimatorEmail": "E-Mail des Kalkulators",
+      "estimatorEmailRequired": "E-Mail des Kalkulators ist erforderlich",
+      "estimatorEmailInvalid": "Der Kalkulator muss eine gültige E-Mail-Adresse besitzen",
+      "vendor": "Lieferant",
+      "company": "Unternehmen",
+      "email": "E-Mail",
+      "send": "Senden",
+      "row": "Zeilen",
+      "rows": "Zeilen",
+      "message": "Nachricht",
+      "cancel": "Abbrechen",
+      "sendQuote": "Angebot senden",
+      "noMessageError": "Bitte geben Sie eine Nachricht für Ihren Lieferanten ein",
+      "selectedForQuote": "für Angebot ausgewählt",
+      "vendorQuote": "Lieferantenangebot",
+      "multipleQuotes": "Mehrere Angebote",
+      "appearsInMultiQuotes": "Dieser Artikel wird in mehreren Angeboten aufgeführt",
+      "noVendor": "Kein Lieferant",
+      "noQuoteRequest": "Keine Angebotsanfrage",
+      "sendForQuote": "Als Angebot senden",
+      "additionalAttachments": "Zusätzliche Anhänge",
+      "singleFileTooLarge": "Datei zu gross: Die maximale Dateigrösse beträgt 10 MB. Diese Datei ist {{fileSizeMB}} MB gross",
+      "totalFilesTooLarge": "Die maximal zulässige Grösse für alle Anhänge beträgt 25 MB. Die aktuelle Gesamtgrösse beträgt {{totalFileSizeMB}} MB",
+      "tooManyAttachments": "Bitte laden Sie höchstens {{maximum}} Anhänge hoch",
+      "contacts": "Kontakte"
     }
   },
   "error": {
@@ -624,6 +666,8 @@
       "takeoffItem": "Artikel hinzufügen",
       "takeoffAssembly": " Start-Baugruppe",
       "assemblyDescription": "Beschreibung der Baugruppe",
+      "assemblyDetails": "Baugruppeninformationen",
+      "assemblyItemDescription": "Artikel Bezeichnung",
       "commit": "Übernehmen",
       "cancel": "Abbrechen",
       "itemDescription": "Artikel Bezeichnung",
@@ -636,6 +680,9 @@
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} erfolgreich von Stückliste gelöscht"
+    },
+    "insertItem": {
+      "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
@@ -923,9 +970,9 @@
     "emailIsInvalid": "E-Mail ist ungültig",
     "oneOrMoreContactsHasInvalidEmail": "Ein oder mehrere Kontakte haben eine ungültige E-Mail-Adresse",
     "pleaseAddContact": "Bitte fügen Sie zuerst einen Kontakt hinzu",
-    "sidePanelButton": "Kontakt Erstellen",
+    "sidePanelButton": "Kontakt erstellen",
     "contactsPanel": {
-      "panelTitle": "Kontakt Erstellen",
+      "panelTitle": "Kontakt erstellen",
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen"
     }
@@ -975,6 +1022,22 @@
       "cancelButton": "Abbrechen",
       "deleteItemListErrorMessage": "Error with item deletion"
     }
+  },
+  "address": {
+    "address": "Adresse",
+    "addressLine1": "Adresszeile 1",
+    "addressLine2": "Adresszeile 2",
+    "city": "Stadt",
+    "stateProvince": "Bundesland / Landkreis / Region",
+    "postalCode": "PLZ / Postleitzahl",
+    "country": "Land",
+    "addressLine1Placeholder":"Adresszeile 1 eingeben",
+    "addressLine2Placeholder":"Adresszeile 2 eingeben",
+    "cityPlaceholder":"Stadt eingeben",
+    "stateProvincePlaceholder":"Bundesland / Provinz / Region eingeben",
+    "postalCodePlaceholder":"Postleitzahl eingeben",
+    "countryPlaceholder":"Land eingeben",
+    "noCountriesFound":"Kein Land gefunden"
   },
   "sites": {
     "title": "Standorte",
@@ -1383,8 +1446,8 @@
   },
   "purchaseOrders": {
     "title": "Bestellungen",
-    "createPurchaseOrderButton": "Bestellung anlegen",
-    "noPurchaseOrders": "Es sind keine Bestellungen zur Anzeige vorhanden. Tippen Sie auf die Schaltfläche \"Bestellung anlegen\", um eine neue Bestellung anzulegen ",
+    "createPurchaseOrderButton": "Bestellung erstellen",
+    "noPurchaseOrders": "Es sind keine Bestellungen zur Anzeige vorhanden. Tippen Sie auf die Schaltfläche \"Bestellung erstellen\", um eine neue Bestellung anzulegen",
     "poNumber": "Bestellnummer",
     "status": "Status",
     "supplier": "Lieferant",
