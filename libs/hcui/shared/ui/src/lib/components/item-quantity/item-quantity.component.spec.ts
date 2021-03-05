@@ -232,8 +232,8 @@ describe('ItemQuantityComponent', () => {
     expect(clearQuantityInputSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should be set quantity  value when you trigger click on the quantity field from quantityNumericRepresentation', () => {
-    component.quantityNumericRepresentation =1111.23;
+  it('should convert the quantity to a numeric representation when the user clicks on the quantity input', () => {
+    component.quantityNumericRepresentation = 1111.23;
 
     component.onClickFormatQuantity();
 
