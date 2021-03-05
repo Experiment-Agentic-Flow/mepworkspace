@@ -216,8 +216,7 @@ describe('SettingsMenuComponent', () => {
     component = fixture.componentInstance;
 
     component.featureToggleData$ = <Observable<FeatureToggleData>>of({
-      TruEst_MCAA_Labor: true,
-      TruEst_Contacts: true,
+      TruEst_MCAA_Labor: true,      
       TruEst_Sites: true
     });
 

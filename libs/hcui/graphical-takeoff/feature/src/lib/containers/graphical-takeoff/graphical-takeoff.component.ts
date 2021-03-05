@@ -125,6 +125,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.stateService.selectedEstimateLineItem$;
+  assemblyItems$ = this.stateService.selectedAssemblyItems$;
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
 
   constructor(
@@ -278,6 +279,12 @@ export class GraphicalTakeoffComponent implements OnInit {
         if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
         }
+        break;
+      case CANVAS_CALLBACK.cancelRunCallBack:
+        this.activeRun = null;
+        break;
+      case CANVAS_CALLBACK.endRunCallBack:
+        this.activeRun = null;
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
@@ -611,7 +618,9 @@ export class GraphicalTakeoffComponent implements OnInit {
      setTimeout(() => {
        this.stateService.createAnnotationGroup({
          drawingId: this.activeDrawing.id,
-         estimateId: this.selectedEstimateId
+         estimateId: this.selectedEstimateId,
+         measureType: this.estimateLineItem.measureType,
+         estimateLineItemId: this.estimateLineItem.id
        });
      });
     }

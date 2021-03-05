@@ -2,6 +2,7 @@ export * from './lib/hcui-shared-ui.module';
 export * from './lib/components/mep-grid/mep-grid.component';
 export * from './lib/components/mep-grid/options/grid-options';
 export * from './lib/components/mep-grid/options/column-options';
+export * from './lib/components/mep-grid/options/selection-options';
 export * from './lib/models/content-view-type';
 export * from './lib/components/item-catalog-description/item-catalog-description.component';
 export * from './lib/components/item-quantity/item-quantity.component';

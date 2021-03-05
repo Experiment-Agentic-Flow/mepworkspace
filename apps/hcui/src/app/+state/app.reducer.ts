@@ -7,17 +7,18 @@ import {
   MepAuthenticateActionTypes,
   MEP_AUTHENTICATE_FEATURE_KEY,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { MCAA_FEATURE_KEY } from 'libs/hcui/mcaa/data-access/src/lib/+state/mcaa.reducer';
+import { MCAA_FEATURE_KEY } from '@hcworkspace/hcui/mcaa/data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
 import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/hcui/drawings/data-access';
 import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/data-models/estimate-models';
-import { IPADDRESS_FEATURE_KEY } from 'libs/ipaddress/src/lib/+state/ipaddress.reducer';
+import { IPADDRESS_FEATURE_KEY } from '@hcworkspace/ipaddress';
 import { ITEMMANAGER_FEATURE_KEY } from '@hcworkspace/hcui/item-manager/data-access';
-import { TERMS_FEATURE_KEY } from 'libs/shared/terms-of-service/data-access/src/lib/+state/terms-of-service.reducer';
-import { wbsFeatureKey } from 'libs/hcui/wbs/data-access/src/lib/+state/wbs.reducer';
+import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/terms-of-service/data-access';
+import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/mep-license/data-access';
-import {ANNOTATIONS_FEATURE_KEY} from '@hcworkspace/shared/annotations/data-access';
+import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/annotations/data-access';
+import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -53,8 +54,9 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       IPADDRESS_FEATURE_KEY,
       TERMS_FEATURE_KEY,
       ITEMMANAGER_FEATURE_KEY,
-      wbsFeatureKey,
-      ANNOTATIONS_FEATURE_KEY
+      WBS_FEATURE_KEY,
+      ANNOTATIONS_FEATURE_KEY,
+      ORCHESTRATION_FEATURE_KEY,
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

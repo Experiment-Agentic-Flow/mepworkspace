@@ -4,7 +4,9 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 
 import { ItemQuantityComponent } from './item-quantity.component';
-import { SimpleChanges } from '@angular/core';
+import { By } from '@angular/platform-browser';
+import { MeasureTypeComponent } from '../measure-type/measure-type.component';
+import { MockComponent } from 'ng-mocks';
 
 describe('ItemQuantityComponent', () => {
   let component: ItemQuantityComponent;
@@ -16,7 +18,10 @@ describe('ItemQuantityComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ItemQuantityComponent],
+      declarations: [
+        ItemQuantityComponent,
+        MockComponent(MeasureTypeComponent),
+      ],
       providers: [DecimalPipe, FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }]
     }).compileComponents();
   }));
@@ -37,24 +42,6 @@ describe('ItemQuantityComponent', () => {
     component.onMeasureTypeChanged('test');
 
     expect(measureSpy).toHaveBeenCalledWith('test');
-  });
-
-  it('should set isQuantityReadonly to true if changes.value.currentValue is greater than 0 on ngOnChanges', () => {
-    const changes = {value: {currentValue: 1}} as unknown as SimpleChanges;
-    component.isQuantityReadonly = false;
-
-    component.ngOnChanges(changes);
-
-    expect(component.isQuantityReadonly).toBe(true);
-  });
-
-  it('should leave isQuantityReadonly as false if changes.value.currentValue is not greater than 0 on ngOnChanges', () => {
-    const changes = {value: {currentValue: 0}} as unknown as SimpleChanges;
-    component.isQuantityReadonly = false;
-
-    component.ngOnChanges(changes);
-
-    expect(component.isQuantityReadonly).toBe(false);
   });
 
   it('should set quantityNumericRepresentation upon setting value', () => {
@@ -219,5 +206,29 @@ describe('ItemQuantityComponent', () => {
     component.formatQuantity();
 
     expect(clearQuantityInputSpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('MeasureTypeComponent', () => {
+    const testCases = [
+      { a: false, b: false, expected: false },
+      { a: false, b: true, expected: true },
+      { a: true, b: false, expected: true },
+      { a: true, b: true, expected: true },
+    ];
+
+    testCases.forEach((testData) => {
+      it(`should be ${testData.expected == true? 'disabled' : 'enabled'} if isMeasureTypeDisabled is ${testData.a.toString()} and forceReadonly is ${testData.b.toString()}`, () => {
+        component.isMeasureTypeDisabled = testData.a;
+        component.forceReadonly = testData.b;
+
+        fixture.detectChanges();
+
+        const measureTypeComponent = fixture.debugElement
+        .query(By.directive(MeasureTypeComponent))
+        .injector.get(MeasureTypeComponent);        
+
+        expect(measureTypeComponent.isDisabled).toBe(testData.expected);
+      });
+    })
   });
 });
