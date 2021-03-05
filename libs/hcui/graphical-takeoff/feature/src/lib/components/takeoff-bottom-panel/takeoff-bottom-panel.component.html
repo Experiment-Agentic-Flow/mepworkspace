@@ -11,7 +11,7 @@
     <mep-content-search data-test="new-content-search"></mep-content-search>
   </div>
 
-  <div id="customItemGridContainer" [class.hidden]="activePanel !== 'addCustomItem'">
+  <div id="customItemGridContainer" *ngIf="activePanel === 'addCustomItem'">
     <mep-custom-item-grid
       [dataSource]="customItemsDataSource"
       (customItemSelectedEvent)="customItemSelected.emit($event)"
@@ -19,10 +19,9 @@
     </mep-custom-item-grid>
   </div>
 
-  <div id="auditTrailContainer" [class.hidden]="activePanel !== 'auditTrail'">
+  <div id="auditTrailContainer" *ngIf="activePanel === 'auditTrail'">
     <hcworkspace-takeoff-audit-trail></hcworkspace-takeoff-audit-trail>
   </div>
-  
 </ng-template>
 
  </mep-slider-panel>
