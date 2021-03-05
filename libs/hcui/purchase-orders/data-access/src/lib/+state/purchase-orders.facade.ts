@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 import { Store } from '@ngrx/store';
 import { PurchaseOrder } from '../models/purchase-order';
-import { loadPurchaseOrders, savePurchaseOrder } from './purchase-orders.actions';
+import * as PurchaseOrdersAction from './purchase-orders.actions';
 import { PurchaseOrdersState } from './purchase-orders.reducer';
 import { purchaseOrdersQuery } from './purchase-orders.selectors';
 
@@ -15,10 +15,14 @@ export class PurchaseOrdersFacade {
   constructor(private store: Store<PurchaseOrdersState>) {}
 
   loadPurchaseOrders() {
-    this.store.dispatch(loadPurchaseOrders());
+    this.store.dispatch(PurchaseOrdersAction.loadPurchaseOrders());
   }
 
   savePurchaseOrder(purchaseOrder: PurchaseOrder) {
-    this.store.dispatch(savePurchaseOrder({ payload: purchaseOrder }));
+    this.store.dispatch(PurchaseOrdersAction.savePurchaseOrder({ payload: purchaseOrder }));
+  }
+
+  deletePurchaseOrder(purchaseOrderId: string) {
+    this.store.dispatch(PurchaseOrdersAction.deletePurchaseOrder({ payload: purchaseOrderId }));
   }
 }

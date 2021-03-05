@@ -1475,6 +1475,7 @@
       "creationDate":"Datum der Erstellung"
     },
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
-    "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden"
+    "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden",
+    "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
   }
 }

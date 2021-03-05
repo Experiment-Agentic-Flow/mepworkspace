@@ -14,6 +14,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   @Input('isPanelOpen') public isPanelOpen = false;
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
   @Output() public savePurchaseOrder = new EventEmitter<PurchaseOrder>();
+  @Output() public deletePurchaseOrder = new EventEmitter<string>();
 
   @Input('selectedPurchaseOrder') set selectedPurchaseOrder(value: PurchaseOrder) {
     this._selectedPurchaseOrder = value;
@@ -49,6 +50,11 @@ export class PurchaseOrdersPanelComponent implements OnInit {
     };
 
     this.savePurchaseOrder.emit(purchaseOrder);
+    this.closePanel();
+  }
+
+  onDelete() {
+    this.deletePurchaseOrder.emit(this._selectedPurchaseOrder.id);
     this.closePanel();
   }
 
