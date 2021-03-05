@@ -8,7 +8,9 @@ const getAnnotationsTemplate = createSelector(
   (state: AnnotationsState) => state.annotationsTemplate
 );
 
-export const getCurrentLineItemQuantity = createSelector(getAnnotationsState,(state) => {
+const getCurrentAnnotationGroup = createSelector(getAnnotationsState, (state: AnnotationsState) => state.currentAnnotation);
+
+const getCurrentLineItemQuantity = createSelector(getAnnotationsState,(state) => {
   const isLengthBased = state.currentAnnotation?.measureType === 'length';
   return isLengthBased
       ? state.currentAnnotation.annotations?.filter(x => x.length > 0 && x.type ==='line').reduce((totalLength, annotation) =>  totalLength + annotation.length, 0)
@@ -27,6 +29,7 @@ export const getFlattenedAnnotations = createSelector(getAnnotationsState, (stat
 
 export const annotationsQuery = {
   getAnnotationsTemplate,
+  getCurrentAnnotationGroup,
   getCurrentLineItemQuantity,
   getFlattenedAnnotations
 };

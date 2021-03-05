@@ -1,6 +1,7 @@
 import { saveAnnotationGroup } from './../+state/annotations.actions';
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import {AnnotationGroup} from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -68,6 +69,24 @@ describe('AnnotationsService', () => {
 
       const req = httpTestingController.expectOne(uri + '/annotations/drawing/null');
       expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('saveAnnotationGroup', () => {
+    it('should call the save annotation service endpoint', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      config.annotationsURI = 'http://annotations.service/annotationservice';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      const results = [];
+      subject.saveAnnotationGroup(<AnnotationGroup>{ }).subscribe(result => results.push(result));
+      const testRequest = httpTestingController.expectOne(`${config.annotationsURI}/annotations`);
+      testRequest.flush({});
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(`${config.annotationsURI}/annotations`);
     });
   });
 });

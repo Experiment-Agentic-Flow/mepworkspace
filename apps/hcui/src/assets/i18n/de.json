@@ -197,10 +197,6 @@
       "cancel": "Abbrechen",
       "sendQuote": "Angebot senden",
       "noMessageError": "Bitte geben Sie eine Nachricht für Ihren Lieferanten ein",
-      "vendorCompanyRequired": "Ein Lieferantenunternehmen ist erforderlich",
-      "vendorEmailRequired": "Das E-Mail des Lieferanten ist erforderlich",
-      "vendorEmailInvalid": "Der Lieferant muss eine gültige E-Mail-Adresse besitzen",
-      "addAnotherVendor": "Neuen Lieferanten hinzufügen",
       "selectedForQuote": "für Angebot ausgewählt",
       "vendorQuote": "Lieferantenangebot",
       "multipleQuotes": "Mehrere Angebote",
@@ -281,10 +277,6 @@
       "cancel": "Abbrechen",
       "sendQuote": "Angebot senden",
       "noMessageError": "Bitte geben Sie eine Nachricht für Ihren Lieferanten ein",
-      "vendorCompanyRequired": "Ein Lieferantenunternehmen ist erforderlich",
-      "vendorEmailRequired": "Das E-Mail des Lieferanten ist erforderlich",
-      "vendorEmailInvalid": "Der Lieferant muss eine gültige E-Mail-Adresse besitzen",
-      "addAnotherVendor": "Neuen Lieferanten hinzufügen",
       "selectedForQuote": "für Angebot ausgewählt",
       "vendorQuote": "Lieferantenangebot",
       "multipleQuotes": "Mehrere Angebote",
@@ -690,8 +682,7 @@
       "successDelete": "{{itemDescription}} erfolgreich von Stückliste gelöscht"
     },
     "insertItem": {
-      "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
-      "failedInsert": "Fehler beim Hinzufügen zur Stückliste"
+      "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"

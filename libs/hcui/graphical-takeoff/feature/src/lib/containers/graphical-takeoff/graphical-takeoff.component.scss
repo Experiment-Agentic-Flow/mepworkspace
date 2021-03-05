@@ -58,3 +58,8 @@
 ::ng-deep .canvas-calibrate {
   cursor: crosshair !important;
 }
+
+#takeoff-toolbar {
+  z-index: 1000;
+  position: relative;
+}
