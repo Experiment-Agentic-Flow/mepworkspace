@@ -4,9 +4,6 @@ import { FormBuilder } from '@angular/forms';
 
 import { ItemQuantityComponent } from './item-quantity.component';
 import {Component, EventEmitter, Input, Output } from '@angular/core';
-import { By } from '@angular/platform-browser';
-import { MeasureTypeComponent } from '../measure-type/measure-type.component';
-import { MockComponent } from 'ng-mocks';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Component({ selector: 'mep-measure-type', template: '' })
@@ -30,10 +27,7 @@ describe('ItemQuantityComponent', () => {
     };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [
-        ItemQuantityComponent,
-        MockComponent(MeasureTypeComponent),
-      ],
+      declarations: [ItemQuantityComponent, MockMeasureTypeComponent],
       providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TranslocoLocaleService, useFactory: () => translocoLocaleServiceStub }
       ]
@@ -244,29 +238,5 @@ describe('ItemQuantityComponent', () => {
     component.onClickFormatQuantity();
 
     expect(component.quantity.value).toEqual(component.quantityNumericRepresentation);
-  });
-
-  describe('MeasureTypeComponent', () => {
-    const testCases = [
-      { a: false, b: false, expected: false },
-      { a: false, b: true, expected: true },
-      { a: true, b: false, expected: true },
-      { a: true, b: true, expected: true },
-    ];
-
-    testCases.forEach((testData) => {
-      it(`should be ${testData.expected == true? 'disabled' : 'enabled'} if isMeasureTypeDisabled is ${testData.a.toString()} and forceReadonly is ${testData.b.toString()}`, () => {
-        component.isMeasureTypeDisabled = testData.a;
-        component.forceReadonly = testData.b;
-
-        fixture.detectChanges();
-
-        const measureTypeComponent = fixture.debugElement
-        .query(By.directive(MeasureTypeComponent))
-        .injector.get(MeasureTypeComponent);
-
-        expect(measureTypeComponent.isDisabled).toBe(testData.expected);
-      });
-    })
   });
 });
