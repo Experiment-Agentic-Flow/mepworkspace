@@ -5,10 +5,9 @@
 import { TestBed } from '@angular/core/testing';
 import { MsdsServiceMock } from './msds.service.mock';
 import { MsdsService } from './msds.service';
-import { Entity } from '../util/element-model';
 import { HttpClient } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 
 describe('MsdsService', () => {
   let service: MsdsService;
@@ -45,6 +44,6 @@ describe('MsdsService', () => {
   it('getComponents returns no values', () => {
     spyOn(client as any, 'get').and.returnValue(of(null));
 
-    service.getComponents(['id']).subscribe(result => expect(result.length).toEqual(0));
+    service.getComponents(['id']).subscribe(result => expect(result).toEqual(null));
   });
 });

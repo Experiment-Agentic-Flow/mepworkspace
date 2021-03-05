@@ -2,6 +2,7 @@
 // https://github.com/angular/protractor/blob/master/lib/config.ts
 
 const { SpecReporter } = require('jasmine-spec-reporter');
+
 exports.config = {
   allScriptsTimeout: 30000,
   SELENIUM_PROMISE_MANAGER: false,

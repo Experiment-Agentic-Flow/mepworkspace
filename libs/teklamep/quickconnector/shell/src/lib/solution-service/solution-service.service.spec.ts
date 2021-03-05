@@ -13,7 +13,7 @@ import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { SolutionServiceMocks } from './solution-service.service.mocks';
 import { SolutionService } from './solution-service.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 const storeMock = {
   pipe() {
@@ -31,6 +31,7 @@ describe('SolutionService', () => {
   let errorHandlerService: ErrorHandlerService;
   let httpClient: HttpClient;
   let httpClientMock: HttpTestingController;
+  let translocoService: TranslocoService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -53,6 +54,7 @@ describe('SolutionService', () => {
     errorHandlerService = TestBed.inject(ErrorHandlerService);
     httpClient = TestBed.inject(HttpClient);
     httpClientMock = TestBed.inject(HttpTestingController);
+    translocoService = TestBed.inject(TranslocoService);
   });
 
   afterEach(() => {
@@ -72,7 +74,7 @@ describe('SolutionService', () => {
     });
   });
 
-  it('getNoSolutionsResult', () => {
+  it('getSolutions - no result', () => {
     spyOn(httpClient, 'post').and.returnValue(
       of(SolutionServiceMocks.noSolutionsResult)
     );
@@ -89,9 +91,6 @@ describe('SolutionService', () => {
     expect(
       service.mapSolutions(SolutionServiceMocks.solutionsResult).length
     ).toEqual(4);
-    expect(
-      service.mapSolutions(SolutionServiceMocks.noSolutionsResult).length
-    ).toEqual(0);
   });
 
   it('mapSolutions - show error', () => {
@@ -105,5 +104,26 @@ describe('SolutionService', () => {
     expect((service as any).handlerService.showError).toHaveBeenCalledWith(
       errorUtil.noDataError
     );
+  });
+
+  it('getUniqueArticles - direct connection', () => {
+    spyOn((translocoService as any), 'translate').withArgs('directConnection').and.returnValue("Direct connection");
+
+    const uniqueArticles = service.getUniqueArticles(
+      SolutionServiceMocks.elementsDirectConnection
+      );
+
+      expect(uniqueArticles.length).toEqual(1);
+      expect(translocoService.translate).toHaveBeenCalledTimes(1);
+  });
+
+  it('getUniqueArticles', () => {
+    const uniqueArticles = service.getUniqueArticles(
+      SolutionServiceMocks.elementsWithArticles
+    );
+    
+    expect(uniqueArticles.length).toEqual(2);
+    expect(uniqueArticles[0].count).toEqual(1);
+    expect(uniqueArticles[1].count).toEqual(2);
   });
 });

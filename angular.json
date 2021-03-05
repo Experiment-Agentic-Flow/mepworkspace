@@ -2991,17 +2991,20 @@
         "e2e": {
           "builder": "@angular-devkit/build-angular:protractor",
           "options": {
-            "protractorConfig": "apps/quickconnector-e2e/protractor.conf.js",
+            "protractorConfig": "apps/quickconnector-e2e/protractor-local.conf.js",
             "devServerTarget": "quickconnector:serve"
           },
           "configurations": {
             "production": {
+              "protractorConfig": "apps/quickconnector-e2e/protractor-prod.conf.js",
               "devServerTarget": "quickconnector:serve:production"
             },
             "dev": {
+              "protractorConfig": "apps/quickconnector-e2e/protractor-dev.conf.js",
               "devServerTarget": "quickconnector:serve:dev"
             },
             "stg": {
+              "protractorConfig": "apps/quickconnector-e2e/protractor-stg.conf.js",
               "devServerTarget": "quickconnector:serve:stg"
             }
           }

@@ -98,7 +98,7 @@ export class SolutionService {
       const article = {
         count: 0,
         trimbleId: '',
-      descriptionToDisplay: this.translocoService.translate('directConnection')
+        descriptionToDisplay: this.translocoService.translate('directConnection')
      };
       uniqueArticles.push(article);
       return uniqueArticles;

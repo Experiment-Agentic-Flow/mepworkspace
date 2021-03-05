@@ -129,16 +129,31 @@ describe('QCEffects', () => {
     );
   });
 
-  it('loadDescriptions', () => {
+  it('loadDescriptions - with diameters', () => {
     actions$ = hot('-a', {
-      a: actions.loadDescriptions({ entities: StateMocks.entities })
+      a: actions.loadDescriptions({ entities: StateMocks.entitiesWithDiameters })
     });
 
     expect(qcEffects.loadDescriptions$).toBeObservable(
       hot('-a', {
         a: actions.loadDescriptionsSuccess({
           solutionsWithDescription:
-            StateMocks.solutionsWithArticleDataNewDescription
+            StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters
+        })
+      })
+    );
+  });
+
+  it('loadDescriptions - without diameters', () => {
+    actions$ = hot('-a', {
+      a: actions.loadDescriptions({ entities: StateMocks.entitiesWithoutDiameters })
+    });
+
+    expect(qcEffects.loadDescriptions$).toBeObservable(
+      hot('-a', {
+        a: actions.loadDescriptionsSuccess({
+          solutionsWithDescription:
+            StateMocks.solutionsWithArticleDataNewDescriptionWithoutDiameters
         })
       })
     );

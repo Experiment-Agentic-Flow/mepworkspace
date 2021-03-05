@@ -6,8 +6,9 @@ import { AppPage } from '../support/app.po';
 import { browser, logging, protractor } from 'protractor';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
-describe('Node solver App - errors tests', async () => {
+describe('Quick connector App - errors tests', async () => {
   let page: AppPage;
+  let accessToken: string;
   const unknownErrorMessage = 'An unknown error has occurred.';
   const noSolutionsErrorMessage = 'No solutions found.';
   const availableConnections = 'Available connections (0)';
@@ -16,11 +17,13 @@ describe('Node solver App - errors tests', async () => {
 
   beforeAll(async () => {
     page = new AppPage();
+    const requestResponse = await page.getAccessToken();
+    accessToken = requestResponse.body.access_token;
   });
 
-  describe('Node solver App - unknown errors', async () => {
+  describe('Quick connector App - unknown errors', async () => {
     beforeEach(async () => {
-      await page.navigateToWrongUrl();
+      await page.navigateTo(accessToken, undefined);
     });
 
     it('Test 01 - should display unknown error message', async () => {
@@ -45,9 +48,9 @@ describe('Node solver App - errors tests', async () => {
     });
   });
 
-  describe('Node solver App - no solutions', async () => {
+  describe('Quick connector App - no solutions', async () => {
     beforeEach(async () => {
-      await page.navigateToNoSolutionsUrl();
+      await page.navigateTo(accessToken, 'e2e-testing-no-solutions');
     });
 
     it('Test 01 - should display "No solutions found" error message', async () => {
@@ -70,18 +73,5 @@ describe('Node solver App - errors tests', async () => {
         availableConnections
       );
     });
-  });
-
-  afterEach(async () => {
-    // Assert that there are no errors emitted from the browser
-    const logs = await browser
-      .manage()
-      .logs()
-      .get(logging.Type.BROWSER);
-    expect(logs).not.toContain(
-      jasmine.objectContaining({
-        level: logging.Level.SEVERE
-      } as logging.Entry)
-    );
   });
 });

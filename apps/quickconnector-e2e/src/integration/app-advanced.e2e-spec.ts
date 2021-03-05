@@ -5,8 +5,9 @@
 import { AppPage } from '../support/app.po';
 import { browser, logging, protractor } from 'protractor';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
-describe('Node solver App - advanced tests', async () => {
+describe('Quick connector App - advanced tests', async () => {
   let page: AppPage;
+  let accessToken: string;
   const sleepTime = 1000;
 
   const browserWaitHelper = new BrowserWaitHelper();
@@ -18,10 +19,12 @@ describe('Node solver App - advanced tests', async () => {
 
   beforeAll(async () => {
     page = new AppPage();
+    const requestResponse = await page.getAccessToken();
+    accessToken = requestResponse.body.access_token;
   });
 
   beforeEach(async () => {
-    await page.navigateTo();
+    await page.navigateTo(accessToken, 'e2e-testing');
     await browser.waitForAngular();
     await browser.driver.sleep(sleepTime);
   });
@@ -71,20 +74,20 @@ describe('Node solver App - advanced tests', async () => {
     await secondElement.click();
     await browser.driver.sleep(sleepTime);
 
-    expect(page.getConnectButtonEnabledProperty()).toBe(true);
+    expect(await page.getConnectButtonDisabledProperty()).toBe('false');
   });
 
   it('Test 04 - should display details of selected connection after click on the element', async () => {
-    const thirdElementIndex = 2;
-    const thirdElement = page
+    const firstElementIndex = 0;
+    const firstElement = page
       .getElementFromGridContainer()
-      .get(thirdElementIndex);
+      .get(firstElementIndex);
     await browserWaitHelper.waitForElementToBeClickable(
-      thirdElement,
-      'Third element from grid is not clickable'
+      firstElement,
+      'First element from grid is not clickable'
     );
 
-    await thirdElement.click();
+    await firstElement.click();
     await browser.driver.sleep(sleepTime);
 
     const elementsFromDetailArea = await page.getPropertyValuesFromDetailArea(
@@ -92,7 +95,7 @@ describe('Node solver App - advanced tests', async () => {
     );
 
     const elementsFromGridContainer = await page.getPropertiesFromGridContainer(
-      thirdElementIndex
+      firstElementIndex
     );
     await browserWaitHelper.waitForElementToBeVisible(
       elementsFromGridContainer,
@@ -150,16 +153,16 @@ describe('Node solver App - advanced tests', async () => {
   });
 
   it('Test 06 - should display image in detail area', async () => {
-    const thirdElementIndex = 2;
-    const thirdElement = page
+    const firstElementIndex = 0;
+    const firstElement = page
       .getElementFromGridContainer()
-      .get(thirdElementIndex);
+      .get(firstElementIndex);
     await browserWaitHelper.waitForElementToBeClickable(
-      thirdElement,
-      'Third element from grid is not clickable'
+      firstElement,
+      'First element from grid is not clickable'
     );
 
-    await thirdElement.click();
+    await firstElement.click();
     await browserWaitHelper.waitForElementToBePresent(
       page.getImageFromDetailArea(),
       'Image from detail area is not present'

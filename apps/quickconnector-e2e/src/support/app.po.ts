@@ -5,20 +5,19 @@
 import { browser, by, element } from 'protractor';
 
 export class AppPage {
-  navigateTo() {
-    return browser.driver.get(
-      `${browser.baseUrl}?environment=e2e-testing`
-    ) as Promise<any>;
+  readonly stringEmpty = '';
+  request = require('superagent');
+
+  navigateTo(token: string, environment: string) {
+    let url = browser.baseUrl + '?';
+    url += environment ? `environment=${environment}&` : this.stringEmpty;
+    url += token ? `e2etoken=${token}`: this.stringEmpty;
+
+    return browser.driver.get(url) as Promise<any>;
   }
 
   navigateToWrongUrl() {
     return browser.driver.get(`${browser.baseUrl}?wrongURL`) as Promise<any>;
-  }
-
-  navigateToNoSolutionsUrl() {
-    return browser.driver.get(
-      `${browser.baseUrl}?environment=e2e-testing-no-solutions`
-    ) as Promise<any>;
   }
 
   getTitleText() {
@@ -67,20 +66,20 @@ export class AppPage {
     return element(by.className('cancel_button'));
   }
 
-  getConnectButtonText() {
+ getConnectButtonText() {
     return this.getConnectButton().getText();
   }
 
-  getCancelButtonText() {
+ getCancelButtonText() {
     return this.getCancelButton().getText();
   }
 
-  getConnectButtonEnabledProperty() {
-    return this.getConnectButton().isEnabled();
+  getConnectButtonDisabledProperty() {
+    return this.getConnectButton().getAttribute('ng-reflect-disabled');
   }
 
-  getCancelButtonEnabledProperty() {
-    return this.getCancelButton().isEnabled();
+ getCancelButtonDisabledProperty() {
+    return this.getCancelButton().getAttribute('ng-reflect-disabled');
   }
 
   getConnectionDetailContainer() {
@@ -97,7 +96,7 @@ export class AppPage {
   }
 
   getErrorMessage() {
-    return element(by.className('text-message'));
+    return element(by.className('text-message')).element(by.className('span-message'));
   }
 
   getNoDataToDisplayLabel() {
@@ -106,5 +105,15 @@ export class AppPage {
 
   getImageFromDetailArea() {
     return element(by.className('solution-details')).element(by.tagName('img'));
+  }
+
+  async getAccessToken() {
+    return await this.request
+      .post(
+        `${browser.params.credentials.url}token?grant_type=password&username=${browser.params.credentials.username}&password=${browser.params.credentials.password}&scope=openid`
+      )
+      .send('')
+      .set('Authorization', browser.params.credentials.authorizationToken)
+      .set('Content-Type', 'application/x-www-form-urlencoded');
   }
 }
