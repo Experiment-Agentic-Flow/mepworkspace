@@ -13,6 +13,7 @@
         [showBorders]="true"
         [hoverStateEnabled]="true"
         [height]="'100%'"
+        [width]="showPriceLaborUnitColumn ? 'auto' : '260'"
         [noDataText]="t('noData')"
         [dataSource]="priceDataSource"
         [allowColumnResizing]="true"
@@ -23,7 +24,6 @@
         <dxo-editing mode="cell" [allowUpdating]="true"> </dxo-editing>
         <dxi-column
           dataField="price"
-          width="33%"
           cellTemplate="precisionTwoCellBold"
           [allowEditing]="editable"
           headerCellTemplate="priceHeader"
@@ -38,12 +38,11 @@
           ></dxi-validation-rule>
         </dxi-column>
         <dxi-column
-          width="33%"
           [allowEditing]="editable"
           dataField="priceLaborUnit"
           editCellTemplate="priceLaborUnitEditTemplate"
           [caption]="t('priceLaborUnit')"
-          [visible]="editable"
+          [visible]="editable && showPriceLaborUnitColumn"
           [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
         >
           <dxi-validation-rule
@@ -54,16 +53,14 @@
         </dxi-column>
 
         <dxi-column
-          width="33%"
           [allowEditing]="editable"
           dataField="priceLaborUnitDisplayValue"
           cssClass="read-only-cell"
           [caption]="t('priceLaborUnit')"
-          [visible]="!editable"
+          [visible]="!editable && showPriceLaborUnitColumn"
         >
         </dxi-column>
         <dxi-column
-          width="33%"
           dataField="totalPrice"
           cellTemplate="precisionTwoCellBold"
           cssClass="read-only-cell"
@@ -123,6 +120,7 @@
         [showBorders]="true"
         [hoverStateEnabled]="true"
         [height]="'100%'"
+        [width]="showPriceLaborUnitColumn ? 'auto' : '260'"
         [noDataText]="t('noData')"
         [dataSource]="laborDataSource"
         [allowColumnResizing]="true"
@@ -133,7 +131,6 @@
         <dxo-sorting mode="none"></dxo-sorting>
         <dxo-editing mode="cell" [allowUpdating]="true"> </dxo-editing>
         <dxi-column
-          width="33%"
           dataField="labor"
           cellTemplate="precisionThreeCellBold"
           [allowEditing]="editable"
@@ -148,12 +145,11 @@
           ></dxi-validation-rule>
         </dxi-column>
         <dxi-column
-          width="33%"
           [allowEditing]="editable"
           dataField="priceLaborUnit"
           editCellTemplate="priceLaborUnitEditTemplate"
           [caption]="t('priceLaborUnit')"
-          [visible]="editable"
+          [visible]="editable && showPriceLaborUnitColumn"
           [cssClass]="'editable-cell'"
         >
           <dxi-validation-rule
@@ -162,17 +158,15 @@
             message="{{ t('priceLaborValidationRangeMessage') }}"
           ></dxi-validation-rule>
         </dxi-column>
-        <dxi-column
-          width="33%"
+        <dxi-column   
           [allowEditing]="editable"
           dataField="priceLaborUnitDisplayValue"
           cssClass="read-only-cell"
           [caption]="t('priceLaborUnit')"
-          [visible]="!editable"
+          [visible]="!editable && showPriceLaborUnitColumn"
         >
         </dxi-column>
-        <dxi-column
-          width="33%"
+        <dxi-column  
           dataField="totalLabor"
           cellTemplate="precisionThreeCellBold"
           cssClass="read-only-cell"
@@ -220,6 +214,5 @@
       </dx-data-grid>
     </div>
   </div>
-
   <hr />
 </div>
