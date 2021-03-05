@@ -13,6 +13,6 @@ export class AppComponent {
   title = 'quickconnector';
   @HostListener('contextmenu', ['$event'])
     onRightClick(event) {
-    //event.preventDefault();
+    event.preventDefault();
   }
 }
