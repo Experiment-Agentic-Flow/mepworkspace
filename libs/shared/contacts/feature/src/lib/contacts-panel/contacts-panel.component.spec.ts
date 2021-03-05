@@ -18,6 +18,8 @@ describe('ContactsPanelComponent', () => {
     @Input() isHeaderHidden = false;
     @Input() showCloseBtn = true;
     @Input() panelWidth = 320;
+    @Input() panelTopPosition = 48;
+    @Input() panelHeight = 'calc(100% - 48px)';
   }
 
   beforeEach(async () => {
@@ -38,11 +40,27 @@ describe('ContactsPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should create not null contact form', () => {
+    expect(component.contactForm).not.toBeNull();
+  });
+
   it('should emit an event which indicates closing of the contacts side panel', () => {
     spyOn(component.closeContactsPanel, 'emit');
 
     component.closePanel();
 
     expect(component.closeContactsPanel.emit).toHaveBeenCalledWith('close');
+  });
+
+  describe('onSubmit', () => {
+    it('should close the slider when the form is submitted', () => {
+      component.initForm();
+      spyOn(component.closeContactsPanel, 'emit');
+      fixture.detectChanges();
+
+      component.onSubmit();
+
+      expect(component.closeContactsPanel.emit).toHaveBeenCalledWith('close');
+    });
   });
 });

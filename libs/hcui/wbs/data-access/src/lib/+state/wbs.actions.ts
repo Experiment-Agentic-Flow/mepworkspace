@@ -5,7 +5,7 @@ import { WbsNode } from '../models/wbs-node';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
 
 export const checkForCustomerWbsForest = createAction(
-  '[Wbs] Check for Customer Wbs Forest',
+  '[Wbs] Check For Customer Wbs Forest',
   props<{ referenceTreeIdList: string[] }>()
 );
 
@@ -16,7 +16,7 @@ export const createCustomerWbsForest = createAction(
 
 export const createCustomerForestWbsSuccess = createAction(
   '[Wbs] Create Customer Wbs Forest Success',
-  props<{ wbsTreeResponse: WbsTreeResponse }>()
+  props<{ wbsTreeResponse: WbsTreeResponse; additionalTreesToCreate: string[] }>()
 );
 
 export const wbsSetupError = createAction(
@@ -66,6 +66,10 @@ export const checkExistingCustomerTrees = createAction(
 
 export const setCustomerTrees = createAction('[Wbs] Set Customer Trees', props<{ customerTrees: TreeResponse[] }>());
 
+export const checkAdditionalTreesForForest = createAction('[Wbs] Check Additional Trees For Forest');
+
+export const additionalTreesForForestChecked = createAction('[Wbs] Additional Trees For Forest Checked');
+
 const wbsActions = union({
   checkForCustomerWbsForest,
   createCustomerWbsForest,
@@ -84,7 +88,9 @@ const wbsActions = union({
   createAdditionalTreesForForestSuccess,
   createTree,
   checkExistingCustomerTrees,
-  setCustomerTrees
+  setCustomerTrees,
+  checkAdditionalTreesForForest,
+  additionalTreesForForestChecked,
 });
 
 export type WbsActionsUnion = typeof wbsActions;

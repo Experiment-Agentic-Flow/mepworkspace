@@ -21,6 +21,7 @@ export class ItemQuantityComponent implements OnInit {
   @Input() submitButtonText: string;
   @Input() cancelButtonText: string;
   @Input() forceReadonly = false;
+  @Input() isMeasureTypeDisabled = false;
   @Input() showCancelButton = true;
   @Input() alwaysShowClearButton = false;
   @Input() measureType = null;
@@ -71,10 +72,12 @@ export class ItemQuantityComponent implements OnInit {
     this.clearQuantityInput();
   }
 
-  clearQuantityInput() {
+  clearQuantityInput(emitClearEvent = true) {
     this.quantityForm.reset();
     this.quantityEdited.emit(0);
-    this.quantityCleared.emit();
+    if (emitClearEvent) {
+      this.quantityCleared.emit();
+    }
   }
 
   onlyNumbers(event) {
