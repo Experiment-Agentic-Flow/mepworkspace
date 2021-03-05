@@ -149,36 +149,11 @@ describe('GraphicalTakeoffComponent', () => {
 
       const stateServiceStub = <any>{
         accessToken$: of(),
+        activeCommand$: of(),
         activeDrawingScale$: of(),
-        auditTrail$: of([]),
-        allTakeoffs$: of([]),
-        runActive$: of(),
         allScales$: of([]),
         allTakeoff$: of(),
-        selectedDrawing$: of({
-          id: 'mockDrawingId1',
-          name: 'MockSVGDrawing',
-          scale: {
-            id: 'scale1',
-            name: "1' = 10 feet",
-            screenLength: 1.0,
-            scaleType: 'Engineering',
-            screenUoM: {
-              id: '5786b056abcf3357ba547080',
-              name: 'Inches',
-              abbreviation: 'In',
-              isMetric: false,
-            },
-            drawingLength: 10.0,
-            drawingUoM: {
-              id: '57868145abcf3357ba547073',
-              name: 'Feet',
-              abbreviation: 'ft',
-              isMetric: false,
-            },
-            order: 200,
-          },
-        }),
+        allTakeoffs$: of([]),
         allDrawings$: of([
           {
             id: 'mockDrawingId1',
@@ -205,6 +180,10 @@ describe('GraphicalTakeoffComponent', () => {
             isDigitalDrawing: true,
           },
         ]),
+        auditTrail$: of([]),
+        canvasMetrics$: of(),
+        contentProviders$: of([{}]),
+        contentViewType$: of(),
         convertingDrawings$: of([
           {
             id: 'conversionDrawingAbc123',
@@ -213,49 +192,71 @@ describe('GraphicalTakeoffComponent', () => {
             isDigitalDrawing: true,
           },
         ]),
-        canvasMetrics$: of(),
-        selectDrawingScale(scaleId: string) {},
-        addCanvasCommand(command: CanvasCommand) {},
-        canDeleteDrawing() {},
-        selectedEstimateId$: of(),
-        selectDrawing(drawing: any) {},
-        setScale(scale, drawing) {},
-        loadAll(selectedDrawingId: any) {},
-        unloadTakeoff() {},
-        convertDrawing() {},
-        clearSession() {},
-        editDrawingScale() {},
-        saveCalibratedDrawingScale() {},
-        loadAllScales() {},
-        userId$: of(),
-        contentProviders$: of([{}]),
-        contentViewType$: of(),
         currentAnnotation$: of(),
         currencySymbol$: of(),
-        activeCommand$: of(),
-        runValid$: of(),
-        saveTakeoff(takeoffModel: TakeoffViewModel, counts: any){},
-        commitTakeoff() { return of()},
-        clearCanvasCommand(id: string) {},
-        updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){},
-        updateNewRunQuantity(quantity: number, isUkLicense: boolean){},
-        endNewRun(autoRun: boolean, includes?: RunIncludes){},
-        cancelCurrentTakeoff(){},
-        deleteTakeoff(drawingId: string, deleteId: any){},
-        createAnnotationGroup(payload: any){},
-        updateCurrentAnnotationGroup(shapes: CanvasObject[]){},
         currentLineItemQuantity$: of(),
-        resetCurrentTakeoff(){},
+        getSelectedEstimateLineItem$: of(),
+        isAddTakeoffItemSliderOpened$: of(false),
+        runActive$: of(),
+        runValid$: of(),
+        selectedAssemblyItems$: of(),
+        selectedDrawing$: of({
+          id: 'mockDrawingId1',
+          name: 'MockSVGDrawing',
+          scale: {
+            id: 'scale1',
+            name: "1' = 10 feet",
+            screenLength: 1.0,
+            scaleType: 'Engineering',
+            screenUoM: {
+              id: '5786b056abcf3357ba547080',
+              name: 'Inches',
+              abbreviation: 'In',
+              isMetric: false,
+            },
+            drawingLength: 10.0,
+            drawingUoM: {
+              id: '57868145abcf3357ba547073',
+              name: 'Feet',
+              abbreviation: 'ft',
+              isMetric: false,
+            },
+            order: 200,
+          },
+        }),
+        selectedEstimateId$: of(),
+        selectedEstimateLineItem$: of(),
+        userId$: of(),
+
+        addCanvasCommand(command: CanvasCommand) {},
+        cancelCurrentTakeoff(){},
+        canDeleteDrawing() {},
+        clearCanvasCommand(id: string) {},
+        clearSession() {},
+        convertDrawing() {},
+        commitTakeoff() { return of()},
+        createAnnotationGroup(payload: any){},
         createEstimateLineItem: () => {},
         deleteDrawing() {},
-        isAddTakeoffItemSliderOpened$: of(false),
-        getSelectedEstimateLineItem$: of(),
-        selectedAssemblyItems$: of(),
-        toggleAddTakeoffItemSlider: () => {},
+        deleteTakeoff(drawingId: string, deleteId: any){},
+        editDrawingScale() {},
+        endNewRun(autoRun: boolean, includes?: RunIncludes){},
+        getDefaultUserSettings(userId: any){ return { keybindings:{} }},
+        loadAll(selectedDrawingId: any) {},
+        loadAllScales() {},
+        resetCurrentTakeoff(){},
         resetSelectedEstimateLineItem: () => {},
-        selectedEstimateLineItem$: of(),
+        saveCalibratedDrawingScale() {},
+        saveTakeoff(takeoffModel: TakeoffViewModel, counts: any){},
+        selectDrawing(drawing: any) {},
+        selectDrawingScale(scaleId: string) {},
+        setScale(scale, drawing) {},
+        toggleAddTakeoffItemSlider: () => {},
+        unloadTakeoff() {},
+        updateCurrentAnnotationGroup(shapes: CanvasObject[]){},
+        updateNewRunQuantity(quantity: number, isUkLicense: boolean){},
+        updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){},
         updateSelectedEstimateLineItemMeasureType(){},
-        getDefaultUserSettings(userId: any){ return { keybindings:{} }}
       };
       const mockEstimateTakeoffConfig = {};
 
@@ -1167,17 +1168,6 @@ describe('GraphicalTakeoffComponent', () => {
         });
       });
     });
-
-    describe('onInputRequired', () => {
-      it('should cancel the takeoff when onInputRequired is emitted from the canvas.', () => {
-        const cancelSpy = spyOn(component, 'onCancelForm');
-
-        component.onInputRequired();
-        fixture.detectChanges();
-
-        expect(cancelSpy).toHaveBeenCalled();
-      })
-    })
   });
 
   describe('test defaults overwritten', () => {
