@@ -3,10 +3,19 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 
 import { ItemQuantityComponent } from './item-quantity.component';
+import {Component, EventEmitter, Input, Output } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { MeasureTypeComponent } from '../measure-type/measure-type.component';
 import { MockComponent } from 'ng-mocks';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
+
+@Component({ selector: 'mep-measure-type', template: '' })
+class MockMeasureTypeComponent {
+  @Input() selectedMeasureType: any;
+  @Input() title: any;
+  @Input() isDisabled: any;
+  @Output() measureTypeChanged: EventEmitter<any> = new EventEmitter<any>();
+}
 
 describe('ItemQuantityComponent', () => {
   let component: ItemQuantityComponent;
@@ -134,6 +143,15 @@ describe('ItemQuantityComponent', () => {
     component.clearQuantityInput();
 
     expect(quantityClearedSpy).toHaveBeenCalled();
+  });
+
+  it('should not emit a quantity cleared event when the input field is cleared with emitClearEvent = false', () => {
+    component.quantity.setValue('');
+    const quantityClearedSpy = spyOn(component.quantityCleared, 'emit');
+
+    component.clearQuantityInput(false);
+
+    expect(quantityClearedSpy).not.toHaveBeenCalled();
   });
 
 
