@@ -2,34 +2,70 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { BrowserModule } from '@angular/platform-browser';
+import { RouterModule } from '@angular/router';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
 import { AppComponent } from './app.component';
+import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
+import { TeklamepQuickconnectorShellModule } from '@hcworkspace/teklamep/quickconnector/shell';
+import { environment } from '../environments/environment';
 
 describe('AppComponent', () => {
-  beforeEach(waitForAsync(() => {
+  let app: AppComponent;
+  let fixture: ComponentFixture<AppComponent>;
+
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [AppComponent]
+      imports:[
+        BrowserModule,
+        RouterModule.forRoot([]),
+        EffectsModule.forRoot([]),
+        StoreModule.forRoot(
+          {},
+          {
+            runtimeChecks: {
+              strictStateImmutability: false,
+              strictActionImmutability: false,
+              strictStateSerializability: false,
+              strictActionSerializability: false
+            }
+          }),
+        TeklamepSharedErrorModule,
+        TeklamepQuickconnectorShellModule
+      ],
+      declarations: [AppComponent],
+      providers: [
+        { provide: 'msdsApiUrl', useValue: environment.msdsApiUrl },
+        { provide: 'nsApiUrl', useValue: environment.nsApiUrl }
+      ]
     }).compileComponents();
-  }));
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AppComponent);
+    app = fixture.debugElement.componentInstance;
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
 
   it('should create the app', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
   });
 
-//   it(`should have as title 'nodesolver'`, () => {
-//     const fixture = T estBed.createComponent(AppComponent);
-//     const app = fixture.debugElement.componentInstance;
-//     expect(app.title).toEqual('nodesolver');
-//   });
+  it(`should have as title 'quickconnector'`, () => {
+    expect(app.title).toEqual('quickconnector');
+  });
 
-//   it('should render title', () => {
-//     const fixture = TestBed.createComponent(AppComponent);
-//     fixture.detectChanges();
-//     const compiled = fixture.debugElement.nativeElement;
-//     expect(compiled.querySelector('h1').textContent).toContain(
-//       'Welcome to nodesolver!'
-//     );
-//   });
+  it('test right click event', () => {
+    const event = { preventDefault: () => {} };
+    const spy = spyOn(event, 'preventDefault');
+
+    app.onRightClick(event);
+
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
 });

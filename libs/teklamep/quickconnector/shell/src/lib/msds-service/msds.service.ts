@@ -18,6 +18,11 @@ export class MsdsService {
 
   getComponents(ids: string[]): Observable<Entity[]> {
     let params = new HttpParams();
+
+    if (ids.length < 1){
+      return;
+    }
+
     ids.forEach(id => {
       params = params.append('ids', id);
     });

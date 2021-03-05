@@ -6,8 +6,9 @@ import { AppPage } from '../support/app.po';
 import { browser, logging, protractor } from 'protractor';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
-describe('Node solver App - basic tests', async () => {
+describe('Quick connector App - basic tests', async () => {
   let page: AppPage;
+  let accessToken: string;
   const sleepTime = 1000;
   const browserWaitHelper = new BrowserWaitHelper();
   const fontStyle = 'font-style';
@@ -22,10 +23,12 @@ describe('Node solver App - basic tests', async () => {
 
   beforeAll(async () => {
     page = new AppPage();
+    const requestResponse = await page.getAccessToken();
+    accessToken = requestResponse.body.access_token;
   });
 
   beforeEach(async () => {
-    await page.navigateTo();
+    await page.navigateTo(accessToken, 'e2e-testing');
     await browser.waitForAngular();
     await browser.driver.sleep(sleepTime);
   });
@@ -98,11 +101,11 @@ describe('Node solver App - basic tests', async () => {
   });
 
   it('Test 09 - should the Connect button be disabled', async () => {
-    expect(page.getConnectButtonEnabledProperty()).toBe(false);
+    expect(await page.getConnectButtonDisabledProperty()).toBe('true');
   });
 
   it('Test 10 - should the Cancel button be enabled', async () => {
-    expect(page.getCancelButtonEnabledProperty()).toBe(true);
+    expect(await page.getCancelButtonDisabledProperty()).toBe('false');
   });
 
   afterEach(async () => {

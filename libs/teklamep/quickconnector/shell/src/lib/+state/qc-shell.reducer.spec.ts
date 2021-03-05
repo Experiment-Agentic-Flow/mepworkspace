@@ -8,7 +8,7 @@ import * as QCShellReducer from './qc-shell.reducer';
 import * as QCActions from './qc-shell.actions';
 import { StateMocks } from './state.mocks';
 
-describe('NSShell reducer', () => {
+describe('QCShell reducer', () => {
   describe('Solutions reducer', () => {
     using
       .cases(
@@ -51,7 +51,7 @@ describe('NSShell reducer', () => {
         [
           // loadDescriptions
           QCActions.loadDescriptions({
-            entities: StateMocks.entities
+            entities: StateMocks.entitiesWithDiameters
           }),
           {
             solutions: [],
@@ -64,10 +64,10 @@ describe('NSShell reducer', () => {
         [
           // loadDescriptionsSuccess
           QCActions.loadDescriptionsSuccess({
-            solutionsWithDescription: StateMocks.solutionsWithArticleDataNewDescription
+            solutionsWithDescription: StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters
           }),
           {
-            solutions: StateMocks.solutionsWithArticleDataNewDescription,
+            solutions: StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters,
             selectedSolution:
               QCShellReducer.initialSolutionsState.selectedSolution,
             showSolutionsLoadingScreen:
@@ -87,12 +87,12 @@ describe('NSShell reducer', () => {
           }
         ]
       )
-      .it('actions', (selectSolutionAction, expectedSolutions) => {
+      .it('actions', (action, expectedState) => {
         const result = QCShellReducer.reducerSolutions(
           QCShellReducer.initialSolutionsState,
-          selectSolutionAction
+          action
         );
-        expect(result).toEqual(expectedSolutions);
+        expect(result).toEqual(expectedState);
       });
   });
 
