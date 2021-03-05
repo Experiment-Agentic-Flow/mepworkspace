@@ -15,6 +15,7 @@ export class PricingLaborComponent implements OnInit {
   @Input() currencySymbol: string;
   @Input() editable = false;
   @Input() priceLaborQuantity: PriceLaborQuantity;
+  @Input() showPriceLaborUnitColumn: boolean;
 
   @Output() priceLaborQuantityEvent = new EventEmitter<PriceLaborQuantity>();
 
@@ -23,7 +24,7 @@ export class PricingLaborComponent implements OnInit {
 
   priceDataSource: PriceDataSource[];
   laborDataSource: LaborDataSource[];
-  constructor() {}
+  constructor() { }
 
   ngOnInit() {
     this.updateDatasources();

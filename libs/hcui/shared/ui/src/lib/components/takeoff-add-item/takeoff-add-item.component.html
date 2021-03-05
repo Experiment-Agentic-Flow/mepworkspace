@@ -60,10 +60,10 @@
         <mep-assembly-details [assemblyItems]="estimateLineItem.children"></mep-assembly-details>
       </div>
 
-      <!-- *ngIf condition for assemblies removed in future. For now just need to show title and item description -->
-      <mep-pricing-labor *ngIf="!(estimateLineItem?.isAssembly)"
+      <mep-pricing-labor
         [(priceLaborQuantity)]="priceLaborQuantity"
         [currencySymbol]="currencySymbol"
+        [showPriceLaborUnitColumn]="estimateLineItem.catalog !== catalog.Assemblies"
       ></mep-pricing-labor>
     </ng-container>
   </ng-template>
