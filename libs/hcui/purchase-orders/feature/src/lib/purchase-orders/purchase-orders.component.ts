@@ -1,3 +1,4 @@
+import { custom } from 'devextreme/ui/dialog';
 import { Component, OnInit } from '@angular/core';
 import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -70,7 +71,37 @@ export class PurchaseOrdersComponent implements OnInit {
     this.isPurchaseOrdersPanelOpen = true;
   }
 
-  onDeletePurchaseOrder(purchaseOrderId: string) {
+  onDDeletePurchaseOrder(purchaseOrderId: string) {
     this.purchaseOrdersFacade.deletePurchaseOrder(purchaseOrderId);
+  }
+
+  onDeletePurchaseOrder(purchaseOrderId: string) {
+    const result = custom({
+      title: this.translocoService.translate('purchaseOrders.deletePurchaseOrder'),
+      messageHtml: this.translocoService.translate('purchaseOrders.warningDelete'),
+      buttons: [
+        {
+          text: this.translocoService.translate('purchaseOrders.cancelButton'),
+          onClick: (e) => {
+            return false;
+          },
+        },
+        {
+          text: this.translocoService.translate('purchaseOrders.deleteButton'),
+          elementAttr: { class: 'modal-delete-button' },
+          onClick: (e) => {
+            return true;
+          },
+        },
+      ],
+      showTitle: true,
+    }).show();
+
+    result.then((dialogResult: any) => {
+      if (dialogResult) {
+        // this.safeForDeactivate = true;
+        this.purchaseOrdersFacade.deletePurchaseOrder(purchaseOrderId);
+      }
+    });
   }
 }
