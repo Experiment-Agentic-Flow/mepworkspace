@@ -1,36 +1,147 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+
+import { concatMap, map, take } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryHeaderComponent } from '../components/summary-header/summary-header.component';
+import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { EstimateLineItemSummaryService, MantaEmailRequestModel, QuoteCreateRequestModel, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { combineLatest } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
+import { PriceUpdateService } from '../services/price-update.service';
 
 @Component({
   selector: 'mep-summary-new',
   templateUrl: './summary-new.component.html',
-  styleUrls: ['./summary-new.component.scss']
+  styleUrls: ['./summary-new.component.scss'],
 })
-export class SummaryNewComponent implements OnInit {
+export class SummaryNewComponent implements OnInit, OnDestroy {
   @ViewChild(SummaryGridComponent, { static: true }) summaryGrid: SummaryGridComponent;
   @ViewChild(SummaryHeaderComponent, { static: true }) header: SummaryHeaderComponent;
-  constructor(private summaryFacade: SummaryFacade) { }
+
+  
+  selectedItemIds: string[][] = [];
+  public isQuotePanelVisible = false;
+  public newQuoteModel: MantaEmailRequestModel;
+  private isAlive = true;
+  
+  constructor(
+    private summaryFacade: SummaryFacade,
+    private stateService: StateService,
+    private lineItemSummaryService: EstimateLineItemSummaryService,
+    private priceUpdateService: PriceUpdateService
+  ) {}
 
   ngOnInit() {
     this.summaryFacade.loadSummaryNotifications();
+
+    combineLatest([this.stateService.contentViewType$, this.stateService.selectedEstimateId$])
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(([contentViewType, selectedEstimateId]) => {
+        let catalogs = [];
+
+        switch (contentViewType) {
+          case ContentViewType.UK:
+            catalogs = [Catalog.Luckins];
+            break;
+          case ContentViewType.Swiss:
+            catalogs = [Catalog.LuckinsIGH];
+            break;
+        }
+
+        this.priceUpdateService.checkForPriceUpdate(selectedEstimateId, catalogs);
+      });
   }
 
-  onEmptyValueChange(property: keyof EstimateLineItem, ) {
-    switch(property) {
+  onEmptyValueChange(property: keyof EstimateLineItem) {
+    switch (property) {
       case 'netPrice':
       case 'labor':
         this.summaryFacade.loadSummaryNotifications();
     }
   }
 
-  onDownloadBom(e) {
+  onDownloadBom() {
     this.summaryGrid.downloadBom();
   }
 
   onRecordsCountChanged(e) {
-    this.header.disableDownloadBomButton = (e === null ||  e === 0);
+    this.header.disableDownloadBomButton = e === null || e === 0;
+  }
+
+  onHeaderSendQuoteClicked = (e) => {
+    if (!this.isQuotePanelVisible) {
+      this.initializeNewQuoteModel();
+      this.isQuotePanelVisible = true;
+    }
+  }
+
+  onSelectionChanges(selectedRows: any) {
+    this.selectedItemIds = selectedRows.map((row) => row.id);
+  }
+
+  onQuotePanelSendQuoteClicked(sendQuoteModel) {
+    this.createAndSendQuoteRequest(sendQuoteModel);
+  }
+
+  onQuotePanelCloseClicked() {
+    this.isQuotePanelVisible = false;
+  }
+
+  private createAndSendQuoteRequest(sendQuoteModel) {
+    // Flatten the selected item Ids into a single array
+    const itemIds: string[] = [];
+    this.selectedItemIds.forEach((ids) => ids.forEach((id) => itemIds.push(id)));
+
+    combineLatest([this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
+      .pipe(
+        take(1),
+        map(([customer, estimate]) => {
+          const createQuoteModel: QuoteCreateRequestModel = {
+            attachments: sendQuoteModel.attachments,
+            customerName: customer.accountName,
+            dueDate: estimate.dueDate,
+            estimateId: estimate.id,
+            estimateLineItemIds: itemIds,
+            estimateName: estimate.name,
+            estimateNumber: estimate.estimateid,
+            fromAddress: sendQuoteModel.fromAddress,
+            fromName: sendQuoteModel.fromName,
+            htmlContent: sendQuoteModel.htmlContent,
+            quoteName: sendQuoteModel.subject,
+            suppliers: sendQuoteModel.vendors.map(vendor => ({supplierName: vendor.vendorName, supplierEmail: vendor.vendorEmail})),
+          };
+          return createQuoteModel;
+        }),
+        concatMap((quoteCreateRequest) => this.lineItemSummaryService.createAndSendQuote(quoteCreateRequest))
+      )
+      .subscribe();
+
+      this.isQuotePanelVisible = false;
+  }
+
+  private initializeNewQuoteModel() {
+    this.stateService.sessionToken$
+      .pipe(
+        take(1),
+        map((user) => {
+          return <MantaEmailRequestModel>{
+            subject: '',
+            fromName: user.name,
+            fromAddress: user.email,
+            vendors: [{ vendorName: '', vendorEmail: '' }],
+            htmlContent: null,
+            attachments: [],
+          };
+        })
+      )
+      .subscribe((quoteModel) => {
+        this.newQuoteModel = quoteModel;
+      });
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
   }
 }

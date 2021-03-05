@@ -17,14 +17,18 @@ describe('Contacts effects', () => {
   let actions$: Observable<any>;
   let effects: ContactsEffects;
   let contactsService: jasmine.SpyObj<ContactsService>;
-  
+
   const toastServiceStub = <any>{
-    error(message: string) {}
+    error(message: string) {},
   };
 
   const contactsFacadeStub = <any>{
-    get contacts$() { return of([]) },
-    get loadedContactsStatus$() { return of(false) }
+    get contacts$() {
+      return of([]);
+    },
+    get loadedContactsStatus$() {
+      return of(false);
+    },
   };
 
   beforeEach(() => {
@@ -39,11 +43,11 @@ describe('Contacts effects', () => {
           useValue: {
             getContacts: jasmine.createSpy(),
             saveContact: jasmine.createSpy(),
-            deleteContact: jasmine.createSpy()
-          }
+            deleteContact: jasmine.createSpy(),
+          },
         },
-        { provide: ContactsFacade, useFactory: () => contactsFacadeStub}
-      ]
+        { provide: ContactsFacade, useFactory: () => contactsFacadeStub },
+      ],
     });
   });
 
@@ -52,8 +56,32 @@ describe('Contacts effects', () => {
       effects = TestBed.inject(ContactsEffects);
       contactsService = TestBed.inject(ContactsService) as jasmine.SpyObj<ContactsService>;
       const dummyContacts: Contact[] = [
-        { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null },
-        { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" }
+        {
+          id: '2000',
+          firstName: 'Errata',
+          lastName: 'Impex',
+          email: 'errataImpex@ei.ro',
+          company: null,
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
+        {
+          id: '5000',
+          firstName: 'Dummy',
+          lastName: 'Dummy',
+          email: 'dummy.dummy@dummy.dummy',
+          company: 'CovrigiSRL',
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
       ];
 
       const action = ContactsActions.loadContacts();
@@ -69,16 +97,40 @@ describe('Contacts effects', () => {
 
     it('should dispatch an action which contains a list of contacts as payload when the store has contacts loaded', () => {
       const dummyContacts: Contact[] = [
-        { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null },
-        { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" }
+        {
+          id: '2000',
+          firstName: 'Errata',
+          lastName: 'Impex',
+          email: 'errataImpex@ei.ro',
+          company: null,
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
+        {
+          id: '5000',
+          firstName: 'Dummy',
+          lastName: 'Dummy',
+          email: 'dummy.dummy@dummy.dummy',
+          company: 'CovrigiSRL',
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
       ];
 
       const action = ContactsActions.loadContacts();
       const outcome = ContactsActions.loadContactsSuccess({ payload: dummyContacts });
 
       const contactsFacade = TestBed.inject(ContactsFacade);
-      spyOnProperty(contactsFacade,'contacts$').and.returnValue(hot('-a', { a: dummyContacts }));
-      spyOnProperty(contactsFacade,'loadedContactsStatus$').and.returnValue(hot('-a', { a: true }));
+      spyOnProperty(contactsFacade, 'contacts$').and.returnValue(hot('-a', { a: dummyContacts }));
+      spyOnProperty(contactsFacade, 'loadedContactsStatus$').and.returnValue(hot('-a', { a: true }));
 
       effects = TestBed.inject(ContactsEffects);
       contactsService = TestBed.inject(ContactsService) as jasmine.SpyObj<ContactsService>;
@@ -122,7 +174,13 @@ describe('Contacts effects', () => {
         firstName: 'Tim',
         lastName: 'Kevin',
         company: 'Accenture',
-        email: 'tim.kevin@yahoo.com'
+        email: 'tim.kevin@yahoo.com',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
       };
       const action = ContactsActions.saveContact({ payload: contact });
       const outcome = ContactsActions.saveContactSuccess({ payload: contact });
@@ -144,7 +202,13 @@ describe('Contacts effects', () => {
         firstName: 'Tim',
         lastName: 'Kevin',
         company: 'Accenture',
-        email: 'tim.kevin@yahoo.com'
+        email: 'tim.kevin@yahoo.com',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
       };
       const action = ContactsActions.saveContact({ payload: contact });
       const outcome = ContactsActions.saveContactFailure();
@@ -170,7 +234,7 @@ describe('Contacts effects', () => {
     it('should dispatch a delete contact success action when service returns a no content response', () => {
       effects = TestBed.inject(ContactsEffects);
       contactsService = TestBed.inject(ContactsService) as jasmine.SpyObj<ContactsService>;
-      const contactId = "id";
+      const contactId = 'id';
       const action = ContactsActions.deleteContact({ payload: contactId });
       const outcome = ContactsActions.deleteContactSuccess({ payload: contactId });
 
@@ -218,12 +282,17 @@ describe('Contacts effects', () => {
         firstName: 'Tim',
         lastName: 'Kevin',
         company: 'Accenture',
-        email: 'tim.kevin@yahoo.com'
+        email: 'tim.kevin@yahoo.com',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
       };
       const action = ContactsActions.saveContactSuccess({ payload: contact });
 
       actions$ = hot('-a', { a: action });
-
 
       expect(effects.operationSuccess$).toBeObservable(actions$);
       expect(router.navigate).toHaveBeenCalledWith(['/contacts']);
@@ -232,14 +301,20 @@ describe('Contacts effects', () => {
     it('should not redirect to contacts overview after SaveContactSuccess dispatched when creating contact on the fly', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
-  
+
       effects = TestBed.inject(ContactsEffects);
       const contact: Contact = {
         id: 'a4f9g',
         firstName: 'Tim',
         lastName: 'Kevin',
         company: 'Accenture',
-        email: 'tim.kevin@yahoo.com'
+        email: 'tim.kevin@yahoo.com',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
       };
       const action = ContactsActions.saveContactSuccess({ payload: contact });
 

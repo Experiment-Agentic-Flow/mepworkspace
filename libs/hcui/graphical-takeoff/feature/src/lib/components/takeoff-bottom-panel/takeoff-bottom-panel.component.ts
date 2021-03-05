@@ -5,11 +5,11 @@ import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'hcworkspace-graphical-panel-bottom',
-  templateUrl: './graphical-panel-bottom.component.html',
-  styleUrls: ['./graphical-panel-bottom.component.scss']
+  selector: 'takeoff-bottom-panel',
+  templateUrl: './takeoff-bottom-panel.component.html',
+  styleUrls: ['./takeoff-bottom-panel.component.scss']
 })
-export class GraphicalPanelBottomComponent implements OnInit {
+export class TakeoffBottomPanelComponent implements OnInit {
 
   alive: boolean = true;
   visible: boolean;
@@ -22,7 +22,7 @@ export class GraphicalPanelBottomComponent implements OnInit {
   @Input('isPanelOpen') public isPanelOpen = true;
   @Input('activePanel') public activePanel = "search";
   @Input('auditTrail') public auditTrail;
-  
+
   @Output() public close = new EventEmitter<boolean>();
 
   ngOnInit() {

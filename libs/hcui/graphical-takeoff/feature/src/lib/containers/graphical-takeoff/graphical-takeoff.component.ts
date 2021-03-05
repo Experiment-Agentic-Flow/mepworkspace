@@ -16,7 +16,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
-import { map, take, takeWhile} from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
@@ -54,12 +54,18 @@ export class GraphicalTakeoffComponent implements OnInit {
   drawingToDelete = null;
   drawings$: Observable<any>;
   drawingsAndConversions$: Observable<any>;
-  drawingSearchText:  BehaviorSubject<string> = new BehaviorSubject("");
+  drawingSearchText: BehaviorSubject<string> = new BehaviorSubject("");
   drawingSearchText$ = this.drawingSearchText.asObservable();
   editActiveScale = false;
   estimateLineItem: EstimateLineItem;
   formCancelled = false;
+  formSubmitted = false;
   isBottomPanelOpen = false;
+  isActiveTakeoff: boolean;
+  isActiveTakeoff$: Observable<boolean> = this.stateService.currentAnnotation$.pipe(
+    takeWhile(_ => this.alive),
+    map(annotationGroup => annotationGroup?.annotations?.length > 0 || false)
+  );
   isCalibrateCanvasClicked = false;
   isCalibratePaneVisible = false;
   isCalibrationSet = false;
@@ -239,6 +245,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.estimateLineItem = selectedItem;
         this.stateService.toggleAddTakeoffItemSlider(true);
         this.formCancelled = false;
+        this.formSubmitted = false;
         this.closeActiveBottomPanel();
         //Dispatch an action to create a new Annotation object
         this.stateService.createAnnotationGroup({
@@ -247,14 +254,16 @@ export class GraphicalTakeoffComponent implements OnInit {
           measureType: selectedItem.measureType,
           estimateLineItemId: selectedItem.id
         });
-        }
-      });
+      }
+    });
 
     this.currentLineItemQuantity$.pipe(takeWhile(() => this.alive)).subscribe(quantity => {
-      if (this.estimateLineItem){
+      if (this.estimateLineItem) {
         this.estimateLineItem.quantity = quantity <= 0 ? undefined : quantity;
       }
     });
+
+    this.isActiveTakeoff$.subscribe(isActive => this.isActiveTakeoff = isActive);
   }
 
   //canvas - drawing related
@@ -285,16 +294,12 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.clearActiveCommand(this.activeCommandId);
         }
         break;
-      case CANVAS_CALLBACK.cancelRunCallBack:
-        this.activeRun = null;
-        break;
       case CANVAS_CALLBACK.endRunCallBack:
-        this.activeRun = null;
+        this.onCommit();
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
           this.activeRun = event.data.currentRun;
-          const count = this.countRun(event.data.currentRun);
           const rawShapes = this.extractRawShape(this.activeRun);
           //Dispatch an action to update the current 'Annotation' object
           this.stateService.updateCurrentAnnotationGroup(rawShapes)
@@ -334,20 +339,6 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
     //for every click rawShapes returns all the shapes in the group
     return rawShapes;
-  }
-
-  countRun(currentRun: any) {
-    let count = 0;
-    let length = 0;
-    currentRun.forEach(element => {
-      if (element.counted) {
-        count++;
-        if (element.length) {
-          length += element.length;
-        }
-      }
-    });
-    return length > 0 ? length : count;
   }
 
   clearActiveCommand(commandId) {
@@ -641,17 +632,38 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.drawingSearchText.next(searchText);
   }
 
-  public handleEstimateLineItemQuantityCleared(){
-    this.stateService.resetCurrentTakeoff();
-    if (!this.formCancelled) {
-     setTimeout(() => {
-       this.stateService.createAnnotationGroup({
-         drawingId: this.activeDrawing.id,
-         estimateId: this.selectedEstimateId,
-         measureType: this.estimateLineItem.measureType,
-         estimateLineItemId: this.estimateLineItem.id
-       });
-     });
+  public handleEstimateLineItemQuantityCleared() {
+    if (!this.formSubmitted) {
+      this.stateService.resetCurrentTakeoff();
     }
+    if (!this.formCancelled && !this.formSubmitted) {
+      /* setTimeout helps to reset the form properly.
+       A Reset is essentially a Cancel run followed by a Start Run and so it should happen only when the user has clicked on the quantity clear button
+       But as it stands today, the quantityCleared event is triggered within the item-quantity when the form is submitted or canceled and so we need a mechanism to distinguish between
+       the form cancelled, form submitted and the quantity cleared.
+      */
+      setTimeout(() => {
+        this.stateService.createAnnotationGroup({
+          drawingId: this.activeDrawing.id,
+          estimateId: this.selectedEstimateId,
+          measureType: this.estimateLineItem.measureType,
+          estimateLineItemId: this.estimateLineItem.id
+        });
+      });
+    }
+  }
+
+  onCommit() {
+    this.formSubmitted = true;
+    this.stateService.commitTakeoff().pipe(take(1))
+      .subscribe(
+        _ => {
+          this.stateService.resetSelectedEstimateLineItem();
+          this.stateService.cancelCurrentTakeoff();
+          this.stateService.toggleAddTakeoffItemSlider(false);
+          this.formCancelled = true;
+          this.isBottomPanelOpen = true;
+        },
+      );
   }
 }

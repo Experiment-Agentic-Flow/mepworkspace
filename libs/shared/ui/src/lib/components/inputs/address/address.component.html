@@ -1,0 +1,61 @@
+<div id="address" *transloco="let t; read: 'address'">
+  <div class="address-form-group">
+    <h4 class="address-form-group-name">{{ t('address') }}</h4>
+    <div class="form-group" [formGroup]="form">
+      <label class="theme-input-label">{{ t('addressLine1') }}</label>
+      <input
+        class="theme-input"
+        name="addressLine1"
+        formControlName="addressLine1"
+        [placeholder]="t('addressLine1Placeholder')"
+        clearButton
+      />
+    </div>
+
+    <div class="form-group" [formGroup]="form">
+      <label class="theme-input-label">{{ t('addressLine2') }}</label>
+      <input
+        class="theme-input"
+        name="addressLine2"
+        formControlName="addressLine2"
+        [placeholder]="t('addressLine2Placeholder')"
+        clearButton
+      />
+    </div>
+
+    <div class="form-group" [formGroup]="form">
+      <label class="theme-input-label">{{ t('city') }}</label>
+      <input class="theme-input" name="city" formControlName="city" [placeholder]="t('cityPlaceholder')" clearButton />
+    </div>
+
+    <div class="form-group" [formGroup]="form">
+      <label class="theme-input-label">{{ t('stateProvince') }}</label>
+      <input
+        class="theme-input"
+        name="stateProvince"
+        formControlName="stateProvince"
+        [placeholder]="t('stateProvincePlaceholder')"
+        clearButton
+      />
+    </div>
+
+    <div class="form-group" [formGroup]="form">
+      <label class="theme-input-label">{{ t('postalCode') }}</label>
+      <input
+        class="theme-input"
+        name="postalCode"
+        formControlName="postalCode"
+        [placeholder]="t('postalCodePlaceholder')"
+        clearButton
+      />
+    </div>
+
+    <div class="form-group" [formGroup]="form">
+      <label class="theme-input-label">{{ t('country') }}</label>
+      <mep-country-select
+        [currentCountry]="country"
+        (selectedCountryChange)="onSelectedCountryChanged($event)"
+      ></mep-country-select>
+    </div>
+  </div>
+</div>

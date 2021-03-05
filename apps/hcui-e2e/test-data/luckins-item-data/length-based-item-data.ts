@@ -83,21 +83,17 @@ export const lengthBasedItemData =
     "size": "3x0.6mmx1.2m",
     "manufacturerName":"Cablecraft Limited",
     "quanValidate":"1.20",
-    "priceValidate": "0.97",
+    "priceValidate": "1.02",
     "discountMultiplier":"1.000",
-    "netPrice":"0.97",
-    //"priceLabourUnit":"1",
+    "netPrice":"1.02",
     "priceLabourUnit":"1.2",
     "labourHrs":"0.000",
-    //"totalPrice":"1.10",            // (quantity * netPrice * discountMultiplier) in take-off grid
-    "totalPrice":"0.97",
+    "totalPrice":"1.02", // (quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.000",
     "totQuantity":"1.20",
-    //"totPrice":"1.10",
-    "totPrice":"0.97",
+    "totPrice":"1.02",
     "totLabour":"0.000",
-    //"footerMaterial": "£57.91",
-    "footerMaterial": "£57.78",
+    "footerMaterial": "£57.83",
     "footerLabour": "0.000"
   },
   "combinedSearch": {
