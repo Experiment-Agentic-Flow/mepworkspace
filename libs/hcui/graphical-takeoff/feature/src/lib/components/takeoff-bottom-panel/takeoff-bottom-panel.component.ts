@@ -18,20 +18,19 @@ export class TakeoffBottomPanelComponent implements OnInit {
     private stateService: StateService,
     private translocoService: TranslocoService,
   ) { }
-
-  @Input() isPanelOpen = true;
   @Input() activePanel = "search";
-  @Input() auditTrail;
   @Input() customItemsDataSource;
   @Input() deselectCustomItemRow;
-  
+  @Input() isPanelOpen = true;
+
   @Output() public close = new EventEmitter<boolean>();
   @Output() customItemSelected = new EventEmitter<boolean>();
 
   ngOnInit() {
     const options = this.contentSearchService.options;
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
-     // Load search configuration for the content providers (this is necessary to render the search bar)
+
+    // Load search configuration for the content providers (this is necessary to render the search bar)
     this.stateService.contentProviders$.pipe(takeWhile(() => this.alive)).subscribe(providers => {
       providers.forEach(provider => this.contentSearchService.addSearchProvider(provider.contentSearchConfig));
     });
