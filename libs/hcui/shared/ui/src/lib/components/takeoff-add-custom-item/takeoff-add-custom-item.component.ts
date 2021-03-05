@@ -121,6 +121,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         unitPrice: this.priceLaborQuantity.price.price,
         quantity: this.priceLaborQuantity.quantity,
         wbsMetadata: {},
+        isAssembly: false
       };
 
       const selectedNode: WbsNode = this.itemForm.value.workBreakdown
