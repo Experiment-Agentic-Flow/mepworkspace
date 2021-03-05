@@ -25,6 +25,8 @@
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isTakeoffItemSliderOpened"
   [panelTopPosition]="'95px'"
+  [wbsNodes$]="wbsNodes$"
+  [featureWbs]="featureWbs"
   (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
   (formCanceled)="onCancelForm()"
 ></mep-takeoff-add-item>

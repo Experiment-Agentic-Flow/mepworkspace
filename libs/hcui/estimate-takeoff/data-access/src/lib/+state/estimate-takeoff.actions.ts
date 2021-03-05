@@ -1,5 +1,6 @@
 import { createAction, props, union } from '@ngrx/store';
 import { ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
@@ -38,6 +39,20 @@ export const createEstimateLineItemSuccess = createAction(
   props<{ item: EstimateLineItem }>()
 );
 
+export const handleEstimateLineItemCreationWithWbs = createAction(
+  '[EstimateTakeoff] Handle EstimateLineItem Creation With Wbs',
+  props<{ item: EstimateLineItem, node: WbsNode }>()
+);
+
+export const buildWbsMetadataForEstimateLineItemCreation = createAction(
+  '[EstimateTakeoff] Build Wbs Metadata For EstimateLineItem Creation',
+  props<{ item: EstimateLineItem, node: WbsNode }>()
+);
+export const buildWbsMetadataForEstimateLineItemCreationSuccess = createAction(
+  '[EstimateTakeoff] Build Wbs Metadata Success',
+  props<{ item: EstimateLineItem }>()
+);
+
 export const resetSelectedEstimateLineItem = createAction('[EstimateTakeoff] Reset Selected EstimateLineItem');
 
 const estimateTakeoffActions = union({
@@ -50,6 +65,9 @@ const estimateTakeoffActions = union({
   fetchLuckinsItemPrice,
   createEstimateLineItem,
   createEstimateLineItemSuccess,
+  handleEstimateLineItemCreationWithWbs,
+  buildWbsMetadataForEstimateLineItemCreation,
+  buildWbsMetadataForEstimateLineItemCreationSuccess
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

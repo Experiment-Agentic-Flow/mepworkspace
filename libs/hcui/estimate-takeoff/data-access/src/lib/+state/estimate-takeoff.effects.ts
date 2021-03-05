@@ -16,9 +16,8 @@ export class EstimateTakeoffEffects {
     private estimateItemService: EstimateLineItemService,
     private logsFacade: LogsFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {}
-
 
   createEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
@@ -28,7 +27,9 @@ export class EstimateTakeoffEffects {
           take(1),
           map((item: EstimateLineItem) => {
             const itemDescription = item.itemDescription;
-            this.toastService.success(this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription }));
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
+            );
             return EstimateTakeoffActions.createEstimateLineItemSuccess({ item });
           }),
           catchError(async (error) => {
@@ -37,6 +38,33 @@ export class EstimateTakeoffEffects {
           })
         )
       )
+    )
+  );
+
+  buildWbsMetadataForEstimateLineItemCreation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.buildWbsMetadataForEstimateLineItemCreation),
+      map((action) => {
+        //wbsMetadataBuilder
+        const TREE_KEY: string = 'mepwbsbase';
+        const estimateLineItem = action.item;
+
+        estimateLineItem[`${TREE_KEY}${action.node.treeId}`] = action.node.nodeName;
+        estimateLineItem.wbsMetadata[`${TREE_KEY}${action.node.treeId}`] = {
+          nodeId: action.node.id,
+          forestId: action.node.forestId,
+        };
+        return EstimateTakeoffActions.buildWbsMetadataForEstimateLineItemCreationSuccess({ item: estimateLineItem });
+      })
+    )
+  );
+
+  buildWbsMetadataForEstimateLineItemCreationSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.buildWbsMetadataForEstimateLineItemCreationSuccess),
+      map((action) => {
+        return EstimateTakeoffActions.createEstimateLineItem({ item: action.item });
+      })
     )
   );
 }

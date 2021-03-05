@@ -2,6 +2,9 @@ import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-mod
 import { Component, OnInit, OnDestroy, Input, OnChanges, Output, EventEmitter, ViewChild } from '@angular/core';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { ContentViewType } from '../../models/content-view-type';
+import { Observable } from 'rxjs';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-takeoff-add-item',
@@ -18,6 +21,8 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isSliderOpened: boolean;
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() assemblyItems: EstimateLineItem[];
+  @Input() featureWbs: boolean;
+  @Input() wbsNodes$: Observable<WbsNode[]>;
 
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
@@ -30,9 +35,17 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   alive = true;
   priceLaborQuantity: PriceLaborQuantity;
 
-  constructor() {}
+  itemForm: FormGroup;
 
-  ngOnInit() {}
+  constructor(private formBuilder: FormBuilder) {}
+
+  ngOnInit() {
+    this.itemForm = this.formBuilder.group({});
+
+    if (this.featureWbs) {
+      this.itemForm.addControl('workBreakdown', new FormControl(null));
+    }
+  }
 
   ngOnChanges() {
     if (this.estimateLineItem) {
@@ -49,11 +62,16 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
     this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
   }
 
-  onQuantitySubmitted(quantity: number) {
+  onTakeoffItemSubmitted(quantity: number) {
     this.estimateLineItem.quantity = quantity;
     this.updateEstimateLineItemPriceLabor();
+    this.estimateLineItem.wbsMetadata;
 
-    this.estimateLineItemSubmitted.emit(this.estimateLineItem);
+    const selectedNode: WbsNode = this.itemForm.value.workBreakdown
+        ? this.itemForm.value.workBreakdown
+        : { id: null, treeId: null, nodeName: null, forestId: null };
+
+    this.estimateLineItemSubmitted.emit({estimateItem: this.estimateLineItem, node: selectedNode});
   }
 
   onQuantityCleared() {

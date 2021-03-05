@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -34,5 +35,13 @@ export class EstimateTakeoffFacade {
 
   createEstimateLineItem(item: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.createEstimateLineItem({ item }));
+  }
+
+  handleEstimateLineItemCreationWithWbs(item: EstimateLineItem, node: WbsNode) {
+    this.store.dispatch(EstimateTakeoffActions.handleEstimateLineItemCreationWithWbs({ item: item, node: node }));
+  }
+
+  buildWbsMetadataForEstimateLineItemCreation(item: EstimateLineItem, node: WbsNode) {
+    this.store.dispatch(EstimateTakeoffActions.buildWbsMetadataForEstimateLineItemCreation({ item: item, node: node }));
   }
 }
