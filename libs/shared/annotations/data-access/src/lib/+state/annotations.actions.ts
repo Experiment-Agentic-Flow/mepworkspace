@@ -34,13 +34,18 @@ export const resetCurrentTakeoff = createAction(
 )
 
 export const saveAnnotationGroup = createAction(
-  '[Annotations] Save Annotations',
+  '[Annotations] Save Annotations'
+)
+
+//we might not need this
+export const saveAnnotationGroupSuccess = createAction(
+  '[Annotations] Save Annotations Group Success',
   (payload: AnnotationGroup) => ({payload})
 )
 
-export const saveAnnotationGroupSuccess = createAction(
-  '[Annotations] Save Annotations Success',
-  (payload: AnnotationGroup) => ({payload})
+export const saveAnnotationSuccess = createAction(
+    '[Annotations] Save Annotations Success',
+    (payload: AnnotationGroup) => ({payload})
 )
 
 export const annotationsError = createAction(
@@ -70,6 +75,7 @@ const allAnnotationActions = union({
   cancelTakeoff,
   resetCurrentTakeoff,
   saveAnnotationGroup,
+  saveAnnotationSuccess,
   saveAnnotationGroupSuccess,
   annotationsError,
   loadDrawingAnnotations,

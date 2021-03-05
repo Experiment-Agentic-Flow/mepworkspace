@@ -1,5 +1,11 @@
 import { ToolsService} from '@hcworkspace/canvas';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE} from '@hcworkspace/data-models/estimate-models';
+import {
+  CanvasCommand,
+  CanvasCommandRequest,
+  COMMAND,
+  TOOL_CATEGORY,
+  TOOL_TYPE
+} from '@hcworkspace/data-models/estimate-models';
 import { AddTakeoffCanvasCommand } from '@hcworkspace/hcui/takeoff/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -13,6 +19,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationGroup } from '../models/annotation-group.model';
+import { AnnotationsFacade } from './annotations.facade';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -22,6 +29,10 @@ describe('AnnotationEffects', () => {
     getAnnotationsTemplate() {},
     saveAnnotationGroup(group) {},
     loadAnnotationsForDrawing(drawingId) {}
+  };
+
+  let annotationsFacade = {
+    currentAnnotation$: of(<AnnotationGroup> { })
   };
 
   const logsFacade: LogsFacade = <any>{
@@ -52,12 +63,24 @@ describe('AnnotationEffects', () => {
     enabled: true
   }
 
+  const mockEndRunCommand = <CanvasCommand> {
+    id: 'id', // single use commands need a guid so we can remove them easily after execution
+    type: TOOL_TYPE.simple,
+    command: COMMAND.endRun,
+    commandArgs: 'args',
+    category: TOOL_CATEGORY.singleUseCommand,
+    name: 'name',
+    cssIcon: 'icon',
+    enabled: true
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         AnnotationsEffects,
         { provide: AnnotationsService, useFactory: () => annotationsService },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: ToolsService, useValue: mockToolsService },
         provideMockActions(() => actions$),
@@ -215,75 +238,14 @@ describe('AnnotationEffects', () => {
     });
   });
 
-  describe('saveAnnotationGroup$', () => {
-    it('should call saveAnnotationGroup and dispatch saveAnnotationGroupSuccess() action when service result is valid', () => {
-      const annotationGroup: AnnotationGroup = {
-        id: 'id',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: 'line-item-id',
-        measureType: 'count',
-        annotations:[ {
-          id: 'id',
-            linePattern: 'pattern',
-            stroke: '',
-            type:"triangle",
-            version:'1',
-            left: '240.67',
-            top: '115.68',
-            width:20,
-            height:20,
-            fill:"#A51D25"
-          }
-        ]
-      };
-
-      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroup(annotationGroup) });
-
-      annotationsService = TestBed.inject(AnnotationsService);
-
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(annotationGroup));
-
-      effects = TestBed.inject(AnnotationsEffects);
-
-      expect(effects.saveAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupSuccess(annotationGroup)}));
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call saveAnnotationGroup() method and dispatch annotationsError when the service errors', () => {
-      const annotationGroup: AnnotationGroup = {
-        id: 'id',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: 'line-item-id',
-        measureType: 'count',
-        annotations:[ {
-          id: 'id',
-            linePattern: 'pattern',
-            stroke: '',
-            type:"triangle",
-            version:'1',
-            left: '240.67',
-            top: '115.68',
-            width:20,
-            height:20,
-            fill:"#A51D25"
-          }
-        ]
-      };
-
-      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroup(annotationGroup) });
-      annotationsService = TestBed.inject(AnnotationsService);
-
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(throwError("Save annotations error"));
-      effects = TestBed.inject(AnnotationsEffects);
-
-      expect(effects.saveAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.annotationsError() }));
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
+  describe('endRun$', () => {
+    it('should dispatch end run command upon save annotation success', () => {
+      mockToolsService.buildCommand.and.returnValue(of(mockEndRunCommand));
+      actions$ = hot('-a-|', { a: AnnotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup>{}) });
+      expect(effects.endRun$).toBeObservable(
+          hot('-a-|', { a: new AddTakeoffCanvasCommand(mockEndRunCommand) })
+      );
+    })
+  })
 
 });

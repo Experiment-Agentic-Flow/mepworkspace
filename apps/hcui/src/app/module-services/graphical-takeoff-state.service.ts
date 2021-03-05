@@ -2,19 +2,19 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
-import { Observable } from 'rxjs';
+import { concat, forkJoin, Observable} from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
   AuditTrailRecord, CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION,
   PhysicalDrawing, RunIncludes, TakeoffViewModel,
 } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { map, takeWhile } from 'rxjs/operators';
+import { map, retry, switchMap, take, takeWhile } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 
@@ -34,11 +34,13 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   contentProviders$: Observable<ContentProvider[]>;
   contentViewType$: Observable<ContentViewType>;
   convertingDrawings$: Observable<Drawing[]>;
+  currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   drawingAnnotations$ = this.annotationsFacade.flattenedAnnotations$;
   currencySymbol$: Observable<string>;
   drawingsConvertURI = this.config.drawingsConvertURI;
   isAddTakeoffItemSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
+  isBusy$: Observable<boolean>;
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   runActive$:  Observable<boolean>;
   runValid$ = this.takeoffFacade.runValid$;
@@ -55,6 +57,29 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   clearCanvasCommand = (id: string) => this.takeoffFacade.clearCanvasCommand(id)
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
+
+  commitTakeoff() : Observable<any> {
+    const saveEstimateLineItem$ =  this.estimateTakeoffFacade.getSelectedEstimateLineItem$.pipe(
+     take(1),
+     switchMap(item => this.estimateLineItemService.createEstimateLineItem(item).pipe(
+       take(1),
+       retry(3),
+       map(estimateItem => estimateItem)
+     ))
+   );
+
+    const saveAnnotation$ =   this.annotationsFacade.currentAnnotation$.pipe(
+      take(1),
+      switchMap( item => this.annotationsService.saveAnnotationGroup(item).pipe(
+        take(1),
+        retry(3),
+        map(_ => this.annotationsFacade.persistAnnotation(item))
+      ))
+    );
+
+    return forkJoin([concat(saveEstimateLineItem$, saveAnnotation$)]);
+  };
+
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
   createEstimateLineItem = (itemId: string, estimateId: string, contentProvider: ContentProvider) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
       itemId,
@@ -83,6 +108,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
+    private annotationsService: AnnotationsService,
     private config: DrawingsDataAccessConfig,
     private contentProviderFactory: ContentProviderFactory,
     private contentViewTypeService: ContentViewTypeService,

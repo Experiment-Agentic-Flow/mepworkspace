@@ -1,11 +1,15 @@
-
-import { on, createReducer, Action } from '@ngrx/store';
 import { AnnotationGroup } from '../models/annotation-group.model';
 import {
-  AnnotationActionsUnion, cancelTakeoff,
+  AnnotationActionsUnion, annotationsError,
+  cancelTakeoff,
   createAnnotationGroup,
-  loadAnnotationsTemplateSuccess, resetCurrentTakeoff,
-  updateCurrentAnnotationGroup, loadDrawingAnnotationsSuccess
+  loadAnnotationsTemplateSuccess,
+  resetCurrentTakeoff,
+  saveAnnotationGroup,
+  saveAnnotationGroupSuccess,
+  saveAnnotationSuccess,
+  updateCurrentAnnotationGroup,
+  loadDrawingAnnotationsSuccess
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -14,13 +18,12 @@ export interface AnnotationsState {
   annotationGroups: AnnotationGroup[];
   annotationsTemplateLoaded: boolean;
   annotationsTemplate: any;
-  currentAnnotation: AnnotationGroup
+  currentAnnotation: AnnotationGroup;
 }
 
 export const initialState: AnnotationsState = {
   annotationGroups: [],
   annotationsTemplate: null,
-
   annotationsTemplateLoaded: false,
   currentAnnotation: null
 };
@@ -68,6 +71,12 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {...state, currentAnnotation: null};
       break;
     }
+
+    case saveAnnotationGroupSuccess.type:{
+      state = {...state, annotationGroups:[ ...state.annotationGroups, action.payload] , currentAnnotation: null };
+      break;
+    }
+
   }
   return state;
 }

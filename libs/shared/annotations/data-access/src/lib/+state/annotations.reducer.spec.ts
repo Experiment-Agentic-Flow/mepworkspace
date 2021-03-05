@@ -156,4 +156,22 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
+  describe('saveAnnotationGroupSuccess', () => {
+    it('should set the saved annotation in annotationGroups', () => {
+      const mockNewAnnotationGroup: AnnotationGroup = {
+        id: '111',
+        annotations:[],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: '999',
+        measureType: 'count'
+      }
+
+      const action = annotationsActions.saveAnnotationGroupSuccess(mockNewAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toEqual(1);
+      expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
+    })
+  })
 });

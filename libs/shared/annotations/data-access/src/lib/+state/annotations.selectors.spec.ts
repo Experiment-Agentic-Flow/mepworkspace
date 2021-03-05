@@ -87,5 +87,24 @@ describe('Annotations Selectors', () => {
       expect(result.objects.length).toEqual(2);
     });
 
+    it('should return the current annotation', () => {
+      const mockCurrentAnnotation = <AnnotationGroup> {
+        measureType: 'length',
+        annotations: [
+          <Annotation>{ type: 'line', length: 25 },
+          <Annotation> { type: 'line', length: 75 }
+        ]
+      };
+
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          currentAnnotation: mockCurrentAnnotation
+        }
+      };
+
+      const result = annotationsQuery.getCurrentAnnotationGroup(storeState);
+      expect(result).toEqual(mockCurrentAnnotation)
+    });
   });
 });
