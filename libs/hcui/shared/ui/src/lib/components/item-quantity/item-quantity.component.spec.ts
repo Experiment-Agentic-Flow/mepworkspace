@@ -1,5 +1,4 @@
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DecimalPipe } from '@angular/common';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 
@@ -7,6 +6,7 @@ import { ItemQuantityComponent } from './item-quantity.component';
 import { By } from '@angular/platform-browser';
 import { MeasureTypeComponent } from '../measure-type/measure-type.component';
 import { MockComponent } from 'ng-mocks';
+import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 describe('ItemQuantityComponent', () => {
   let component: ItemQuantityComponent;
@@ -16,14 +16,26 @@ describe('ItemQuantityComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(async(() => {
+    const translocoLocaleServiceStub = {
+      localizeNumber() {},
+    };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
         ItemQuantityComponent,
         MockComponent(MeasureTypeComponent),
       ],
-      providers: [DecimalPipe, FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }]
+      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: TranslocoLocaleService, useFactory: () => translocoLocaleServiceStub }
+      ]
     }).compileComponents();
+
+    const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+    spyOn(translocoLocaleService, 'localizeNumber').and.callFake(
+      (value: any, type: NumberTypes, locale?: string, options?: Intl.NumberFormatOptions) => {
+        return `${value}.${'0'.padEnd(options.minimumFractionDigits, '0')}`;
+      }
+    );
   }));
 
   beforeEach(() => {
@@ -158,12 +170,12 @@ describe('ItemQuantityComponent', () => {
   });
 
   it('should format a valid quantity', () => {
-    component.quantity.setValue('1.0');
+    component.quantity.setValue('1');
 
     component.formatQuantity();
 
     expect(component.quantityNumericRepresentation).toEqual(1);
-    expect(component.quantity.value).toEqual('1.0');
+    expect(component.quantity.value).toEqual('1.00');
   });
 
   it('should not set the value of a quantity with errors', () => {
@@ -208,6 +220,14 @@ describe('ItemQuantityComponent', () => {
     expect(clearQuantityInputSpy).toHaveBeenCalledTimes(1);
   });
 
+  it('should be set quantity  value when you trigger click on the quantity field from quantityNumericRepresentation', () => {
+    component.quantityNumericRepresentation =1111.23;
+
+    component.onClickFormatQuantity();
+
+    expect(component.quantity.value).toEqual(component.quantityNumericRepresentation);
+  });
+
   describe('MeasureTypeComponent', () => {
     const testCases = [
       { a: false, b: false, expected: false },
@@ -225,7 +245,7 @@ describe('ItemQuantityComponent', () => {
 
         const measureTypeComponent = fixture.debugElement
         .query(By.directive(MeasureTypeComponent))
-        .injector.get(MeasureTypeComponent);        
+        .injector.get(MeasureTypeComponent);
 
         expect(measureTypeComponent.isDisabled).toBe(testData.expected);
       });
