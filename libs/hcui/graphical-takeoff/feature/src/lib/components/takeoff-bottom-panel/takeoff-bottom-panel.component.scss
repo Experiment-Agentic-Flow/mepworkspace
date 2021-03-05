@@ -17,3 +17,7 @@
 #auditTrailContainer {
     height: 112%;
 }
+
+::ng-deep .takeoff-audit-trail-container{
+    height:100% !important;
+}
