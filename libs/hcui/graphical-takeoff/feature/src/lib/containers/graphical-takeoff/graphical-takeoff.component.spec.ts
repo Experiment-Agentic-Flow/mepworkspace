@@ -43,6 +43,7 @@ describe('GraphicalTakeoffComponent', () => {
     @Input() uploadHeaders: any;
     @Input() uploadUrl: any;
     @Input() drawingsAndConversions: [];
+    @Input() isDisabled;
     @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
     @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   }
@@ -67,7 +68,7 @@ describe('GraphicalTakeoffComponent', () => {
     @Input() currencySymbol: string;
     @Input() isSliderOpened: boolean;
     @Input() alwaysShowClearButtonOnQuantity: boolean;
-
+    @Input() assemblyItems;
     @Input('panelHeight') public panelHeight: string = null;
     @Input('panelTopPosition') public panelTopPosition: string = null;
 
@@ -148,36 +149,11 @@ describe('GraphicalTakeoffComponent', () => {
 
       const stateServiceStub = <any>{
         accessToken$: of(),
+        activeCommand$: of(),
         activeDrawingScale$: of(),
-        auditTrail$: of([]),
-        allTakeoffs$: of([]),
-        runActive$: of(),
         allScales$: of([]),
         allTakeoff$: of(),
-        selectedDrawing$: of({
-          id: 'mockDrawingId1',
-          name: 'MockSVGDrawing',
-          scale: {
-            id: 'scale1',
-            name: "1' = 10 feet",
-            screenLength: 1.0,
-            scaleType: 'Engineering',
-            screenUoM: {
-              id: '5786b056abcf3357ba547080',
-              name: 'Inches',
-              abbreviation: 'In',
-              isMetric: false,
-            },
-            drawingLength: 10.0,
-            drawingUoM: {
-              id: '57868145abcf3357ba547073',
-              name: 'Feet',
-              abbreviation: 'ft',
-              isMetric: false,
-            },
-            order: 200,
-          },
-        }),
+        allTakeoffs$: of([]),
         allDrawings$: of([
           {
             id: 'mockDrawingId1',
@@ -204,6 +180,10 @@ describe('GraphicalTakeoffComponent', () => {
             isDigitalDrawing: true,
           },
         ]),
+        auditTrail$: of([]),
+        canvasMetrics$: of(),
+        contentProviders$: of([{}]),
+        contentViewType$: of(),
         convertingDrawings$: of([
           {
             id: 'conversionDrawingAbc123',
@@ -212,47 +192,71 @@ describe('GraphicalTakeoffComponent', () => {
             isDigitalDrawing: true,
           },
         ]),
-        canvasMetrics$: of(),
-        selectDrawingScale(scaleId: string) {},
-        addCanvasCommand(command: CanvasCommand) {},
-        canDeleteDrawing() {},
-        selectedEstimateId$: of(),
-        selectDrawing(drawing: any) {},
-        setScale(scale, drawing) {},
-        loadAll(selectedDrawingId: any) {},
-        unloadTakeoff() {},
-        convertDrawing() {},
-        clearSession() {},
-        editDrawingScale() {},
-        saveCalibratedDrawingScale() {},
-        loadAllScales() {},
-        userId$: of(),
-        contentProviders$: of([{}]),
-        contentViewType$: of(),
+        currentAnnotation$: of(),
         currencySymbol$: of(),
-        activeCommand$: of(),
-        runValid$: of(),
-        saveTakeoff(takeoffModel: TakeoffViewModel, counts: any){},
-        clearCanvasCommand(id: string) {},
-        updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){},
-        updateNewRunQuantity(quantity: number, isUkLicense: boolean){},
-        endNewRun(autoRun: boolean, includes?: RunIncludes){},
-        cancelCurrentTakeoff(){},
-        deleteTakeoff(drawingId: string, deleteId: any){},
-        createAnnotationGroup(payload: any){},
-        updateCurrentAnnotationGroup(shapes: CanvasObject[]){},
         currentLineItemQuantity$: of(),
-        resetCurrentTakeoff(){},
+        getSelectedEstimateLineItem$: of(),
+        isAddTakeoffItemSliderOpened$: of(false),
+        runActive$: of(),
+        runValid$: of(),
+        selectedAssemblyItems$: of(),
+        selectedDrawing$: of({
+          id: 'mockDrawingId1',
+          name: 'MockSVGDrawing',
+          scale: {
+            id: 'scale1',
+            name: "1' = 10 feet",
+            screenLength: 1.0,
+            scaleType: 'Engineering',
+            screenUoM: {
+              id: '5786b056abcf3357ba547080',
+              name: 'Inches',
+              abbreviation: 'In',
+              isMetric: false,
+            },
+            drawingLength: 10.0,
+            drawingUoM: {
+              id: '57868145abcf3357ba547073',
+              name: 'Feet',
+              abbreviation: 'ft',
+              isMetric: false,
+            },
+            order: 200,
+          },
+        }),
+        selectedEstimateId$: of(),
+        selectedEstimateLineItem$: of(),
+        userId$: of(),
+
+        addCanvasCommand(command: CanvasCommand) {},
+        cancelCurrentTakeoff(){},
+        canDeleteDrawing() {},
+        clearCanvasCommand(id: string) {},
+        clearSession() {},
+        convertDrawing() {},
+        commitTakeoff() { return of()},
+        createAnnotationGroup(payload: any){},
         createEstimateLineItem: () => {},
         deleteDrawing() {},
-        isAddTakeoffItemSliderOpened$: of(false),
-        getSelectedEstimateLineItem$: of(),
-        selectedAssemblyItems$: of(),
-        toggleAddTakeoffItemSlider: () => {},
+        deleteTakeoff(drawingId: string, deleteId: any){},
+        editDrawingScale() {},
+        endNewRun(autoRun: boolean, includes?: RunIncludes){},
+        getDefaultUserSettings(userId: any){ return { keybindings:{} }},
+        loadAll(selectedDrawingId: any) {},
+        loadAllScales() {},
+        resetCurrentTakeoff(){},
         resetSelectedEstimateLineItem: () => {},
-        selectedEstimateLineItem$: of(),
+        saveCalibratedDrawingScale() {},
+        saveTakeoff(takeoffModel: TakeoffViewModel, counts: any){},
+        selectDrawing(drawing: any) {},
+        selectDrawingScale(scaleId: string) {},
+        setScale(scale, drawing) {},
+        toggleAddTakeoffItemSlider: () => {},
+        unloadTakeoff() {},
+        updateCurrentAnnotationGroup(shapes: CanvasObject[]){},
+        updateNewRunQuantity(quantity: number, isUkLicense: boolean){},
+        updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){},
         updateSelectedEstimateLineItemMeasureType(){},
-        getDefaultUserSettings(userId: any){ return { keybindings:{} }}
       };
       const mockEstimateTakeoffConfig = {};
 
@@ -885,24 +889,14 @@ describe('GraphicalTakeoffComponent', () => {
         expect(clearSpy).toHaveBeenCalledWith(activeCommandId);
       });
 
-      it('should set activeRun to null if called with cancelRunCallBack', () => {
-        const event = { name: CANVAS_CALLBACK.cancelRunCallBack };
-        component.activeRun = {};
-
-        component.onNotifyUser(event);
-        fixture.detectChanges();
-
-        expect(component.activeRun).toBeNull();
-      });
-
-      it('should set activeRun to null if called with endRunCallBack', () => {
+      it('should call onCommit() when called with endRunCallBack', () => {
         const event = { name: CANVAS_CALLBACK.endRunCallBack };
-        component.activeRun = {};
+        const commitSpy = spyOn(component, 'onCommit');
 
         component.onNotifyUser(event);
         fixture.detectChanges();
 
-        expect(component.activeRun).toBeNull();
+        expect(commitSpy).toHaveBeenCalled();
       });
 
       it('should set calculatedScale and NOT call clearActiveCommand with the commandId if called with presentCalibratedScaleCallBack and activeCommandId is null', () => {
@@ -1392,6 +1386,74 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.createAnnotationGroup).toHaveBeenCalledWith(testPayload);
     }));
 
+    it('clearing the quantity field should reset the current annotation when the form is not submitted or cancelled', fakeAsync(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService,'resetCurrentTakeoff');
+      spyOn(stateService, 'createAnnotationGroup');
+
+      component.activeDrawing = { id: 'test-drawing-id'};
+      component.selectedEstimateId = 'test-estimate-id';
+      component.estimateLineItem = <EstimateLineItem>{
+        measureType: 'count',
+        id: 'estimate-line-item-id'
+      };
+      component.formCancelled = false;
+      component.formSubmitted = false;
+      component.handleEstimateLineItemQuantityCleared();
+
+      fixture.detectChanges();
+
+      const testPayload = {
+        drawingId: 'test-drawing-id',
+        estimateId: 'test-estimate-id',
+        measureType:'count',
+        estimateLineItemId: 'estimate-line-item-id'
+      };
+
+      flush();
+
+      expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
+      expect(stateService.createAnnotationGroup).toHaveBeenCalledWith(testPayload);
+    }));
+
+    it('handleEstimateLineItemQuantityCleared should not reset the current annotation when the form is submitted ', fakeAsync(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService,'resetCurrentTakeoff');
+      spyOn(stateService, 'createAnnotationGroup');
+
+      component.activeDrawing = { id: 'test-drawing-id'};
+      component.selectedEstimateId = 'test-estimate-id';
+      component.estimateLineItem = <EstimateLineItem>{
+        measureType: 'count',
+        id: 'estimate-line-item-id'
+      };
+      component.formSubmitted = true;
+      component.handleEstimateLineItemQuantityCleared();
+
+      fixture.detectChanges();
+
+      const testPayload = {
+        drawingId: 'test-drawing-id',
+        estimateId: 'test-estimate-id',
+        measureType:'count',
+        estimateLineItemId: 'estimate-line-item-id'
+      };
+
+      flush();
+
+      expect(stateService.resetCurrentTakeoff).not.toHaveBeenCalled();
+    }));
+
+
+
     it('selectedEstimateLineItem$ emit should open the add slider and close search panel', () => {
       const stateService = TestBed.inject(StateService);
 
@@ -1451,6 +1513,32 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(createItemSpy).toHaveBeenCalledWith('1', 'estimate-1', contentProviders[0]);
     });
+
+    it('should close the slider and open the bottom panel on commit takeoff', fakeAsync(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const stateService: StateService = TestBed.inject(StateService);
+
+      spyOn(stateService, 'resetSelectedEstimateLineItem');
+      spyOn(stateService, 'cancelCurrentTakeoff');
+      spyOn(stateService, 'toggleAddTakeoffItemSlider');
+      spyOn(stateService, 'commitTakeoff').and.returnValue(of({ }));
+
+      component.onCommit();
+
+      fixture.detectChanges();
+
+      flush();
+
+      expect(stateService.resetSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
+
+      expect(component.formCancelled).toBe(true);
+      expect(component.isBottomPanelOpen).toBe(true)
+    }))
   });
 
   it('assemblyItems$ should get populated with selectedAssemblyItems$ from StateService ', () => {

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroup} from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationsFacade } from './annotations.facade';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
@@ -57,4 +58,12 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.loadAnnotationsTemplate());
     });
   });
+
+  it('should dispatch saveAnnotationsSuccess on persistAnnotation', () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = spyOn(storeStub, 'dispatch');
+    const subject = TestBed.inject(AnnotationsFacade);
+    subject.persistAnnotation(<AnnotationGroup> {});
+    expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup> {}));
+  })
 });
