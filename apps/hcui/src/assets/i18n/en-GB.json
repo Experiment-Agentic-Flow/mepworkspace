@@ -1474,6 +1474,7 @@
       "creationDate":"Creation Date"
     },
     "failedSavePurchaseOrder": "Failed to save purchase order",
-    "failedLoadPurchaseOrders": "Failed to load purchase orders"
+    "failedLoadPurchaseOrders": "Failed to load purchase orders",
+    "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   }
 }

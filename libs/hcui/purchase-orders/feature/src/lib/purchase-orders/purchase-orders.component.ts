@@ -69,4 +69,8 @@ export class PurchaseOrdersComponent implements OnInit {
     this.selectedPurchaseOrder = tableData.data;
     this.isPurchaseOrdersPanelOpen = true;
   }
+
+  onDeletePurchaseOrder(purchaseOrderId: string) {
+    this.purchaseOrdersFacade.deletePurchaseOrder(purchaseOrderId);
+  }
 }

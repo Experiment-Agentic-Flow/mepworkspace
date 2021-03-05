@@ -1475,6 +1475,7 @@
       "creationDate":"Date de création"
     },
     "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
-    "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande"
+    "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande",
+    "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
   }
 }
