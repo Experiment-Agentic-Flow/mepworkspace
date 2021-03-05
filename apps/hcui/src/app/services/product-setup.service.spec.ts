@@ -7,14 +7,14 @@ describe('ProductSetupService', () => {
   let service: ProductSetupService;
 
   const titleServiceStub: Title = <any>{
-    setTitle() { }
+    setTitle() {},
   };
 
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      { provide: Title, useFactory: () => titleServiceStub }
-    ]
-  }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [{ provide: Title, useFactory: () => titleServiceStub }],
+    })
+  );
 
   beforeEach(() => {
     service = TestBed.inject(ProductSetupService);
@@ -118,7 +118,7 @@ describe('ProductSetupService', () => {
     dummyElement.href = 'assets/favicons/trimbleFavicon.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
-    service.setFaviconByProduct(['trimble'],'truest');
+    service.setFaviconByProduct(['trimble'], 'truest');
 
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
@@ -133,7 +133,7 @@ describe('ProductSetupService', () => {
     dummyElement.href = 'assets/favicons/truestFavicon.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
-    service.setFaviconByProduct(['trimble'],'truest');
+    service.setFaviconByProduct(['trimble'], 'truest');
 
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
@@ -147,10 +147,10 @@ describe('ProductSetupService', () => {
     expect(logo).toEqual('../assets/images/blueMidBkg_logoOnly.svg');
   });
 
-  it('should return TruEst logo with title when product is TRUEST and isMenuHidden is true', () => {
+  it('should return Estimation logo with title when product is TRUEST and isMenuHidden is true', () => {
     const logo = service.getHeaderIcon('TRUEST', true);
 
-    expect(logo).toEqual('../assets/images/blueMidBkg_hrz.svg');
+    expect(logo).toEqual('./assets/images/Estimation-MEP-logo.svg');
   });
 
   it('should return trimmet logo when product is TRIMMET and isMenuHidden is false', () => {
