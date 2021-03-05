@@ -1,5 +1,5 @@
 export const mockComponentDetails = [
-  {
+   {
     id: '1',
     itemDescription: 'Safety 1',
   },

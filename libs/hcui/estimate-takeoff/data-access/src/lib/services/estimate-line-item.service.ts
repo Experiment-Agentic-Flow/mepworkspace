@@ -1,6 +1,6 @@
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
-import { EstimateLineItem, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, ContentProvider, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import DataSource, { DataSourceOptions } from 'devextreme/data/data_source';
@@ -11,6 +11,7 @@ import { FilterOptions } from '../models/filter-options';
 import { HttpClient } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -82,39 +83,50 @@ export class EstimateLineItemService {
   }
 
   createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider) {
-    contentProvider.getContentDetails(itemId).subscribe((contentItem) => {
-      const estimateLineItem: EstimateLineItem = {
-        id: Guid.create().toString(),
-        itemId: contentItem.itemId,
-        itemDescription: contentItem.itemDescription,
-        catalog: contentItem.catalog,
-        discountMultiplier: 1,
-        estimateId: estimateId,
-        itemType: contentItem.itemType,
-        labor: contentItem.laborHours,
-        laborTotal: 0,
-        manufacturer: contentItem.manufacturerName,
-        unitPrice: contentItem.unitPrice,
-        catalogNumber: contentItem.catalogNumber,
-        material: contentItem.materialName,
-        measureType: contentItem.measureType,
-        netPrice: 0,
-        priceLaborUnit: contentItem.priceLaborUnit,
-        priceLaborUnitDisplayValue: `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`,
-        sizeString: contentItem.size,
-        sizes: [],
-        priceTotal: 0,
-        quantity: 0,
-        wbsMetadata: undefined,
-      };
-
-      estimateLineItem.children = contentItem.children?.map(item => {
-        const estimateLineItem: EstimateLineItem = <EstimateLineItem>{};
-        Object.assign(estimateLineItem, item);
-        return estimateLineItem;
+    contentProvider
+      .getContentDetails(itemId)
+      .pipe(
+        map((contentItem) => {
+          const estimateLineItem = this.mapToEstimateLine(estimateId, contentItem);
+          estimateLineItem.children = contentItem.children?.map((component) =>
+            this.mapToEstimateLine(estimateId, component)
+          );
+          return estimateLineItem;
+        })
+      )
+      .subscribe((estimateLineItem) => {
+        this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem)
       });
-      this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem);
-    });
+  }
+
+  private mapToEstimateLine(estimateId, contentItem: ContentItem) {
+    console.dir(contentItem);
+    const estimateLineItem: EstimateLineItem = {
+      id: Guid.create().toString(),
+      itemId: contentItem.itemId,
+      itemDescription: contentItem.itemDescription,
+      catalog: contentItem.catalog,
+      discountMultiplier: 1,
+      estimateId: estimateId,
+      itemType: contentItem.itemType,
+      labor: contentItem.laborHours,
+      manufacturer: contentItem.manufacturerName,
+      catalogNumber: contentItem.catalogNumber,
+      material: contentItem.materialName,
+      measureType: contentItem.measureType,
+      priceLaborUnit: contentItem.priceLaborUnit,
+      priceLaborUnitDisplayValue: `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`,
+      quantity: contentItem.quantity ?? 0,
+      sizeString: contentItem.size,
+      sizes: [],
+      unitPrice: contentItem.unitPrice,
+      wbsMetadata: undefined,
+      laborTotal: 0, // Calculated
+      netPrice: 0, // Calculated
+      priceTotal: 0, // calculated
+    };
+
+    return estimateLineItem;
   }
 
   //  Method added in order to get the value of datasource dynamic property and store it in another property, `mepWbsTags`.

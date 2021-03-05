@@ -91,12 +91,12 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private updateEstimateLineItemPriceLabor() {
-    this.estimateLineItem.labor = this.priceLaborQuantity.labor.labor;
-    this.estimateLineItem.unitPrice = this.priceLaborQuantity.price.price;
-    this.estimateLineItem.priceTotal = this.priceLaborQuantity.price.totalPrice;
-    this.estimateLineItem.laborTotal = this.priceLaborQuantity.labor.totalLabor;
-    this.estimateLineItem.priceLaborUnit = this.priceLaborQuantity.priceLaborUnit;
-    this.estimateLineItem.priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
+    // this.estimateLineItem.labor = this.priceLaborQuantity.labor.labor;
+    // this.estimateLineItem.unitPrice = this.priceLaborQuantity.price.price;
+    // this.estimateLineItem.priceTotal = this.priceLaborQuantity.price.totalPrice;
+    // this.estimateLineItem.laborTotal = this.priceLaborQuantity.labor.totalLabor;
+    // this.estimateLineItem.priceLaborUnit = this.priceLaborQuantity.priceLaborUnit;
+    // this.estimateLineItem.priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
   }
 
   get catalog(): typeof Catalog {
