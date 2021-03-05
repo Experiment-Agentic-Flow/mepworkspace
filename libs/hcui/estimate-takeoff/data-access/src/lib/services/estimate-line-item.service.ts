@@ -100,7 +100,6 @@ export class EstimateLineItemService {
   }
 
   private mapToEstimateLine(estimateId, contentItem: ContentItem) {
-    console.dir(contentItem);
     const estimateLineItem: EstimateLineItem = {
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
@@ -121,9 +120,11 @@ export class EstimateLineItemService {
       sizes: [],
       unitPrice: contentItem.unitPrice,
       wbsMetadata: undefined,
-      laborTotal: 0, // Calculated
-      netPrice: 0, // Calculated
-      priceTotal: 0, // calculated
+      isAssembly: contentItem.children?.length > 0,
+      // Calculated server side
+      laborTotal: 0, 
+      netPrice: 0,
+      priceTotal: 0, 
     };
 
     return estimateLineItem;

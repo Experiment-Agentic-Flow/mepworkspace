@@ -2,8 +2,8 @@ import { AssemblyComponent } from '@hcworkspace/data-models/estimate-models';
 
 export const mockAssemblyContent = [
   {
-    id: "01020002-0200-0500-0001-000404060209",
-    assemblyName: "Steel Strut 4 x Beam Clamp + Bolt + Washer",
+    id: '01020002-0200-0500-0001-000404060209',
+    assemblyName: 'Steel Strut 4 x Beam Clamp + Bolt + Washer',
     components: [
       {
         componentId: 'c562041d-7894-4996-bba7-8d31b3f23459'

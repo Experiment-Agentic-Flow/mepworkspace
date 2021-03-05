@@ -46,10 +46,12 @@ export class AssembliesContentProvider implements ContentProvider {
   getContentDetails(itemId: string) {
     return this.assembliesSearchService.getAssemblyDetails(itemId).pipe(
       map((assemblyDetails: AssemblyDetails) => {
-        assemblyDetails.components?.forEach(item => {
+        // Assembly Children
+        assemblyDetails.components?.forEach((item) => {
           item.catalog = Catalog.Assemblies;
           item.priceLaborUnit = this.mapPriceLaborUnit(item.priceLaborUnit);
         });
+        // Assembly Header
         const item: ContentItem = {
           itemId: itemId,
           itemDescription: assemblyDetails.assemblyName,
@@ -70,13 +72,12 @@ export class AssembliesContentProvider implements ContentProvider {
   }
 
   private mapPriceLaborUnit(uom: string) {
-    switch(uom)
-    {
-      case "E":
+    switch (uom) {
+      case 'E':
         return 1;
-      case "C":
+      case 'C':
         return 100;
-      case "M":
+      case 'M':
         return 1000;
       default:
         return 1;
