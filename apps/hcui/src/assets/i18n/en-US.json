@@ -615,6 +615,10 @@
     "drawingScale": {
       "noScaleSet": "No Scale Set"
     },
+    "contextMenu": {
+      "commit": "Commit",
+      "cancel": "Cancel"
+    },
     "upload": "Upload",
     "uploadYourDrawingsModalTitle": "Upload your drawings"
   },
