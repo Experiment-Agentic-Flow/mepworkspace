@@ -13,7 +13,6 @@ export abstract class StateService {
   abstract allTakeoff$: any;
   abstract allTakeoffs$: Observable<TakeoffViewModel[]>;
   abstract auditTrail$ : Observable<AuditTrailRecord[]>;
-  abstract canvasCommands$:  Observable<CanvasCommand[]>;
   abstract canvasMetrics$: any;
   abstract contentProviders$: Observable<ContentProvider[]>
   abstract contentViewType$: Observable<ContentViewType>;
@@ -42,24 +41,17 @@ export abstract class StateService {
   abstract createAnnotationGroup(payload: any);
   abstract createEstimateLineItem(itemId: string, estimateId: string, contentProvider: ContentProvider);
   abstract deleteDrawing(drawingId: string);
-  abstract deleteTakeoff(drawingId: string, deleteId: any);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
-  abstract endNewRun(autoRun: boolean, includes?: RunIncludes);
   abstract getDefaultUserSettings(userId: string);
-  abstract loadAll(selectedDrawingId: any): any;
   abstract loadAllScales();
   abstract loadAnnotationsForDrawing(drawingId: string);
   abstract resetCurrentTakeoff();
   abstract resetSelectedEstimateLineItem();
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
-  abstract saveTakeoff(takeoffModel: TakeoffViewModel, counts: any);
   abstract selectDrawing(drawing: any): any;
   abstract selectDrawingScale(scaleId: string);
   abstract setScale(scale, activeDrawing): void;
   abstract toggleAddTakeoffItemSlider(value: boolean);
-  abstract unloadTakeoff();
   abstract updateCurrentAnnotationGroup(shapes: CanvasObject[]);
-  abstract updateNewRunQuantity(quantity: number, isUkLicense: boolean);
-  abstract updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean);
   abstract updateSelectedEstimateLineItemMeasureType(measureType: string);
 }
