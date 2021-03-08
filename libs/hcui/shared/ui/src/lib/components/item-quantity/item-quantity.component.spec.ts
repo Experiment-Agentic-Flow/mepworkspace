@@ -4,9 +4,15 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 
 import { ItemQuantityComponent } from './item-quantity.component';
-import { By } from '@angular/platform-browser';
-import { MeasureTypeComponent } from '../measure-type/measure-type.component';
-import { MockComponent } from 'ng-mocks';
+import {Component, EventEmitter, Input, Output } from '@angular/core';
+
+@Component({ selector: 'mep-measure-type', template: '' })
+class MockMeasureTypeComponent {
+  @Input() selectedMeasureType: any;
+  @Input() title: any;
+  @Input() isDisabled: any;
+  @Output() measureTypeChanged: EventEmitter<any> = new EventEmitter<any>();
+}
 
 describe('ItemQuantityComponent', () => {
   let component: ItemQuantityComponent;
@@ -18,10 +24,7 @@ describe('ItemQuantityComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [
-        ItemQuantityComponent,
-        MockComponent(MeasureTypeComponent),
-      ],
+      declarations: [ItemQuantityComponent, MockMeasureTypeComponent],
       providers: [DecimalPipe, FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }]
     }).compileComponents();
   }));
@@ -124,6 +127,15 @@ describe('ItemQuantityComponent', () => {
     expect(quantityClearedSpy).toHaveBeenCalled();
   });
 
+  it('should not emit a quantity cleared event when the input field is cleared with emitClearEvent = false', () => {
+    component.quantity.setValue('');
+    const quantityClearedSpy = spyOn(component.quantityCleared, 'emit');
+
+    component.clearQuantityInput(false);
+
+    expect(quantityClearedSpy).not.toHaveBeenCalled();
+  });
+
 
   it('should emit a form canceled event', () => {
     const cancelFormSpy = spyOn(component.cancelFormEvent, 'emit');
@@ -206,29 +218,5 @@ describe('ItemQuantityComponent', () => {
     component.formatQuantity();
 
     expect(clearQuantityInputSpy).toHaveBeenCalledTimes(1);
-  });
-
-  describe('MeasureTypeComponent', () => {
-    const testCases = [
-      { a: false, b: false, expected: false },
-      { a: false, b: true, expected: true },
-      { a: true, b: false, expected: true },
-      { a: true, b: true, expected: true },
-    ];
-
-    testCases.forEach((testData) => {
-      it(`should be ${testData.expected == true? 'disabled' : 'enabled'} if isMeasureTypeDisabled is ${testData.a.toString()} and forceReadonly is ${testData.b.toString()}`, () => {
-        component.isMeasureTypeDisabled = testData.a;
-        component.forceReadonly = testData.b;
-
-        fixture.detectChanges();
-
-        const measureTypeComponent = fixture.debugElement
-        .query(By.directive(MeasureTypeComponent))
-        .injector.get(MeasureTypeComponent);        
-
-        expect(measureTypeComponent.isDisabled).toBe(testData.expected);
-      });
-    })
   });
 });
