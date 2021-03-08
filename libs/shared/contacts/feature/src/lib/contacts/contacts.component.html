@@ -15,7 +15,8 @@
     </button>
     <div>
       <mep-contacts-panel
-      [isPanelOpen]="isContactsPanelOpen"
+      [isPanelOpen$]="isPanelOpen$"
+      [isSpinnerVisible$]="isSaveContactSpinnerVisible$"
       (closeContactsPanel)="closeContactsPanel()"
       (saveContact)="onSaveContact($event)"
       >
