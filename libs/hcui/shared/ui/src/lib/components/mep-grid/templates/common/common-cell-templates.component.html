@@ -17,6 +17,17 @@
   {{ cell.text }}
 </div>
 
+<div
+  *dxTemplate="let cell of 'precisionOneCell'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+  [ngClass]="{
+    'cell-value-manually-changed': isCellManuallyChanged(cell)
+  }"
+>
+  {{ cell.text | translocoDecimal: { minimumFractionDigits: 1, maximumFractionDigits: 1 } }}
+</div>
+
 <!-- Currency -->
 <div
   *dxTemplate="let cell of 'precisionTwoCell'"

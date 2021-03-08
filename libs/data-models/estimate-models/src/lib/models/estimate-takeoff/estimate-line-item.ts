@@ -28,3 +28,8 @@ export interface EstimateLineItem {
   quantity: number;
   wbsMetadata: Record<string, WbsMetadata>;
 }
+
+export interface AssemblyLineItem extends EstimateLineItem {
+  total: number;
+}
+
