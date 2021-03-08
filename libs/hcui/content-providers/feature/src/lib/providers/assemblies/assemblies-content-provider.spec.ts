@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import {
   AssembliesSearchAdapter,
   AssembliesSearchService,
@@ -88,8 +88,8 @@ describe('AssembliesContentProvider', () => {
       const assemblyDetails: AssemblyDetails = {
         id: '42336',
         assemblyName: '100A 480V SERVICE',
-        items: [
-          <ContentItem>{
+        components: [
+          <any>{
             itemDescription: 'Test1',
             itemId: '99',
           },
@@ -106,7 +106,6 @@ describe('AssembliesContentProvider', () => {
           itemId: assemblyDetails.id,
           catalog: Catalog.Assemblies,
           itemDescription: assemblyDetails.assemblyName,
-          children: assemblyDetails.items,
         })
       );
     });

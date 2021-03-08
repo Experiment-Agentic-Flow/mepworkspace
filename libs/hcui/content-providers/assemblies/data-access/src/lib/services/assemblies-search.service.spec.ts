@@ -29,25 +29,41 @@ describe('AssembliesSearchService', () => {
     const subject = TestBed.inject(AssembliesSearchService);
     const emits = [];
 
-    const assemblyId = '5555';
+    const assemblyId = '01020002-0200-0500-0001-000404060209';
     subject.getAssemblyDetails(assemblyId).subscribe((assemblyDetails) => emits.push(assemblyDetails));
 
     //expected Data which is in the mockData files. When service will be called, return data should be mocked also
     const expectedAssemblyDetails: AssemblyDetails = {
       id: assemblyId,
-      assemblyName: '400A 480V SERVICE',
-      items: [
+      assemblyName: 'Steel Strut 4 x Beam Clamp + Bolt + Washer',
+      components: [
         <any>{
-          id: '8',
-          itemDescription: 'Fire test 8',
-          total: 0,
-          quantity: 5,
+          componentId: "c562041d-7894-4996-bba7-8d31b3f23459",
+          quantity: 4,
         },
         <any>{
-          id: '4',
-          itemDescription: 'Safety Control 4',
-          total: 0,
-          quantity: 9,
+          componentId: '6c3d7c31-0fee-469f-9970-ebaa58693d5c',
+          quantity: 4,
+        },
+        <any>{
+          componentId: 'be0f1c69-98cc-4bbd-9c6c-be7becb2a980',
+          quantity: 4,
+        },
+        <any>{
+          componentId: 'd331bb09-977f-445e-ac33-0a056fbc8519',
+          quantity: 4,
+        },
+        <any>{
+          componentId: '9b56748c-972f-4981-9330-5fc06ca478f0',
+          quantity: 4,
+        },
+        <any>{
+          componentId: 'e695c3f5-f2a1-4767-a8ac-9ecdecf81711',
+          quantity: 4,
+        },
+        <any>{
+          componentId: 'd331bb09-977f-445e-ac33-0a056fbc8519',
+          quantity: 4,
         },
       ],
     };
@@ -56,7 +72,7 @@ describe('AssembliesSearchService', () => {
     expect(result).toBeDefined();
     expect(result.id).toEqual(expectedAssemblyDetails.id);
     expect(result.assemblyName).toEqual(expectedAssemblyDetails.assemblyName);
-    expect(result.items).toBeDefined();
-    expect(result.items).toEqual(expectedAssemblyDetails.items);
+    expect(result.components).toBeDefined();
+    expect(result.components.length).toEqual(7);
   });
 });

@@ -19,11 +19,11 @@ describe('EstimateLineItemService', () => {
 
   beforeEach(() => {
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
-      getLoadFunction() {},
+      getLoadFunction() { },
     };
-  
+
     const logsFacadeStub: LogsFacade = <any>{
-      saveLog: () => {},
+      saveLog: () => { },
     };
 
     TestBed.configureTestingModule({
@@ -58,14 +58,13 @@ describe('EstimateLineItemService', () => {
       itemType: 'itemType',
       catalogNumber: 'catalogNumber',
       measureType: ItemMeasureType.Count,
-    };
-    const children = [
-      <ContentItem>{
-        itemId: 'child1',
-        itemDescription: 'childDesc',
-      },
-    ];
-    assemblyItem.children = children;
+      children: [
+        <ContentItem>{
+          itemId: 'child1',
+          itemDescription: 'childDesc',
+        },
+      ]
+    }
 
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
     estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
@@ -83,34 +82,16 @@ describe('EstimateLineItemService', () => {
     subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
 
     const mappedEstimateItem: EstimateLineItem = <EstimateLineItem>{};
-    Object.assign(mappedEstimateItem, children[0]);
+    Object.assign(mappedEstimateItem);
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+      jasmine.objectContaining(
       {
         id: '1',
         itemId: 'itemId',
         itemDescription: 'itemDescription',
         catalog: 'Assemblies',
-        discountMultiplier: 1,
-        estimateId: '1',
-        itemType: 'itemType',
-        labor: 10,
-        laborTotal: 0,
-        manufacturer: 'manufacturerName',
-        unitPrice: 100,
-        catalogNumber: 'catalogNumber',
-        material: 'material',
-        measureType: 'count',
-        netPrice: 0,
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1 M',
-        sizeString: 'size',
-        sizes: [],
-        priceTotal: 0,
-        quantity: 0,
-        wbsMetadata: undefined,
-      },
-      [mappedEstimateItem]
+      })
     );
   });
 
@@ -373,6 +354,7 @@ describe('EstimateLineItemService', () => {
       unitPrice: 123.89,
       quantity: 0,
       wbsMetadata: {},
+      isAssembly: false
     };
 
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);

@@ -1,7 +1,7 @@
-import { ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyComponent } from "./assembly-component.model";
 
 export interface AssemblyDetails {
   id: string;
   assemblyName: string;
-  components: any[]; // Make component model
+  components: AssemblyComponent[];
 }
