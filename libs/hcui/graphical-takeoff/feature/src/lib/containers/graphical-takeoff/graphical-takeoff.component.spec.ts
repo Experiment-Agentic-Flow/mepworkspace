@@ -19,11 +19,11 @@ import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, Observable, of, Subject } from 'rxjs';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { HotkeysService } from 'angular2-hotkeys';
-import { GraphicalPanelBottomComponent } from '../../components/graphical-panel-bottom/graphical-panel-bottom.component';
+import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { DrawingRotationComponent, DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
@@ -75,6 +75,26 @@ describe('GraphicalTakeoffComponent', () => {
     @Output() estimateLineItemSubmitted = new EventEmitter();
     @Output() formCanceled = new EventEmitter();
     @Output() estimateLineItemQuantityCleared = new EventEmitter();
+  }
+
+  @Component({ selector: 'mep-takeoff-add-custom-item', template: '' })
+  class MockTakeoffAddCustomItemComponent {
+    @Output() formSubmitEvent = new EventEmitter();
+    @Output() measureTypeChanged = new EventEmitter();
+
+    @Input() isFormSubmitted$: Observable<boolean>;
+    @Input() isSpinnerVisible$: Observable<boolean>;
+    @Input() isSwissRegion$: Observable<boolean>;
+    @Input() isEUContent$: Observable<boolean>;
+    @Input() estimateIndustry$: Observable<any>;
+    @Input() currencySymbol$: Observable<string>;
+    @Input() featureWbs: boolean;
+    @Input() wbsNodes$: Observable<any[]>;
+    @Input() selectedEstimateId: string;
+    @Input() panelWidth: string;
+    @Input() isSliderOpen: boolean = true;
+    @Input() panelHeight: string = null;
+    @Input() panelTopPosition: string = null;
   }
 
   @Component({ selector: 'mep-slider-panel', template: '' })
@@ -360,8 +380,9 @@ describe('GraphicalTakeoffComponent', () => {
           MockDrawingTabComponent,
           MockTakeoffToolbarComponent,
           MockTakeoffAddItemComponent,
-          MockComponent(GraphicalPanelBottomComponent),
+          MockComponent(TakeoffBottomPanelComponent),
           MockSliderPanelComponent,
+          MockTakeoffAddCustomItemComponent
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -412,28 +433,38 @@ describe('GraphicalTakeoffComponent', () => {
       expect(streamActiveScaleSpy).toHaveBeenCalled();
     });
 
-    it('should set activeBottomPanel to search on onTakeOffToolbarSearch call', () => {
+    it('should set activeBottomPanel to search on onTakeOffToolbarSearch call and set addCustomItemSliderOpen to false', () => {
       component.activeBottomPanel = null;
+      component.addCustomItemSliderOpen = true;
 
       component.onTakeOffToolbarSearch();
 
       expect(component.activeBottomPanel).toBe('search');
+      expect(component.addCustomItemSliderOpen).toBe(false);
     });
 
-    it('should set activeBottomPanel to addCustomItem on onTakeOffToolbarAddCustomItem call', () => {
+    it('should set activeBottomPanel to addCustomItem on onTakeOffToolbarAddCustomItem call and set addCustomItemSliderOpen to true and call toggleAddTakeoffItemSlider setting the value to false', () => {
       component.activeBottomPanel = null;
+      component.addCustomItemSliderOpen = false;
+      const stateService = TestBed.inject(StateService);
+
+      spyOn(stateService, 'toggleAddTakeoffItemSlider');
 
       component.onTakeOffToolbarAddCustomItem();
 
       expect(component.activeBottomPanel).toBe('addCustomItem');
+      expect(component.addCustomItemSliderOpen).toBe(true);
+      expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
     });
 
-    it('should set activeBottomPanel to auditTrail on onTakeOffToolbarAuditTrail call', () => {
+    it('should set activeBottomPanel to auditTrail on onTakeOffToolbarAuditTrail call and set addCustomItemSliderOpen to false', () => {
       component.activeBottomPanel = null;
+      component.addCustomItemSliderOpen = true;
 
       component.onTakeOffToolbarAuditTrail();
 
       expect(component.activeBottomPanel).toBe('auditTrail');
+      expect(component.addCustomItemSliderOpen).toBe(false);
     });
 
     it('should set isBottomPanelOpen to true on setActiveBottomPanel call', () => {
