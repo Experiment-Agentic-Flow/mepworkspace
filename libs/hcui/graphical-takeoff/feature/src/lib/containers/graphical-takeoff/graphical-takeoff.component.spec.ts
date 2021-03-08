@@ -635,6 +635,16 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.isScaleSet).toEqual(true);
       });
 
+      it('should set isScaleSet to false if active scale is falsy', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.activeDrawingScale$ = of(null);
+
+        component.isScaleSet = true;
+        component.streamActiveScale();
+
+        expect(component.isScaleSet).toEqual(false);
+      });
+
       it('should call setScale passing the active scale associated with the drawing from state when the activeScale on the component is falsy ', () => {
         const stateService = TestBed.inject(StateService);
         stateService.activeDrawingScale$ = of({ id: '123' });
@@ -1360,6 +1370,17 @@ describe('GraphicalTakeoffComponent', () => {
       component.onselectedDrawingChanged({ id: 'selectedDrawingId_1234' });
 
       expect(stateService.selectDrawing).toHaveBeenCalledWith('selectedDrawingId_1234');
+    });
+
+    it('should hide the takeoff item slider', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'toggleAddTakeoffItemSlider');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.onselectedDrawingChanged({ id: 'selectedDrawingId_1234' });
+
+      expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
     });
   });
 
