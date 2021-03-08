@@ -2,12 +2,12 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { filter } from 'node_modules/rxjs/operators';
 import { concat, forkJoin, Observable} from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
-  AuditTrailRecord, CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION,
-  PhysicalDrawing, RunIncludes, TakeoffViewModel,
+  AuditTrailRecord, CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION, TakeoffViewModel,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingsStateService } from './drawings-state.service';
@@ -29,7 +29,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   allTakeoff$: any;
   allTakeoffs$: Observable<TakeoffViewModel[]>;
   auditTrail$ : Observable<AuditTrailRecord[]>;
-  canvasCommands$ = this.takeoffFacade.canvasCommands$;
   canvasMetrics$: any;
   contentProviders$: Observable<ContentProvider[]>;
   contentViewType$: Observable<ContentViewType>;
@@ -41,14 +40,12 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   drawingsConvertURI = this.config.drawingsConvertURI;
   isAddTakeoffItemSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   isBusy$: Observable<boolean>;
-  physicalDrawings$: Observable<PhysicalDrawing[]>;
   runActive$:  Observable<boolean>;
   runValid$ = this.takeoffFacade.runValid$;
   selectedDrawing$: any;
   selectedEstimateId$: Observable<string>;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
   selectedAssemblyItems$ = this.estimateTakeoffFacade.selectedAssemblyItems$;
-  selectedPhysicalDrawingId$: Observable<string>;
   userId$: Observable<string>;
 
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
@@ -87,23 +84,16 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
       contentProvider,
   );
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
-  deleteTakeoff = (drawingId: string, deleteId: any) => this.takeoffFacade.deleteTakeoff(drawingId, deleteId);
   editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
-  endNewRun = (autoRun: boolean, includes?: RunIncludes) => this.takeoffFacade.endNewRun(autoRun, includes);
-  loadAll = (drawingId: string) => this.takeoffFacade.loadAll(drawingId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
   resetSelectedEstimateLineItem = () => this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
   saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
-  saveTakeoff = (takeoffModel: TakeoffViewModel, counts: any) => this.takeoffFacade.saveTakeoff(takeoffModel, counts);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
-  unloadTakeoff = () => this.takeoffFacade.unloadTakeoff();
   updateCurrentAnnotationGroup = (shapes: CanvasObject[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
-  updateRun = (options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean) => this.takeoffFacade.updateRun(options, canvasMetrics, isUkLicense);
-  updateNewRunQuantity = (quantity: number, isUkLicense: boolean) => this.takeoffFacade.updateNewRunQuantity(quantity, isUkLicense);
   updateSelectedEstimateLineItemMeasureType = (measureType: string) => this.estimateTakeoffFacade.setSelectedEstimateLineItemMeasureType(measureType);
 
   constructor(
@@ -140,6 +130,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
+      filter(data => !!data),
       map((data) => {
         return getCurrencySymbol(data.toString(), 'narrow');
       })
