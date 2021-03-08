@@ -397,6 +397,44 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component).toBeTruthy();
     });
 
+    describe("isActiveTakeoff$", () =>{
+      it('should set isActiveTakeoff true if currentAnnotation group has annotations', () => {
+        const stateService = TestBed.inject(StateService);
+        component.isActiveTakeoff = false;
+        stateService.currentAnnotation$ = of(<any>{
+          annotations: [
+            {
+              id: "test"
+            }
+          ]
+        });
+
+        fixture.detectChanges();
+
+        component.isActiveTakeoff$.subscribe(() => {
+          expect(component.isActiveTakeoff).toBe(true);
+        })
+      
+
+      });
+
+      it('should set to false if currentAnnotation group has no annotations', () => {
+        const stateService = TestBed.inject(StateService);
+        component.isActiveTakeoff = false;
+        stateService.currentAnnotation$ = of(<any>{
+          annotations: [ ]
+        });
+
+        fixture.detectChanges();
+
+        component.isActiveTakeoff$.subscribe(() => {
+          expect(component.isActiveTakeoff).toBe(false);
+        })
+      });
+    });
+
+    
+
     it('should set measureType and call updateSelectedEstimateLineItemMeasureType on the state Service when onMeasureTypeChanged is called', () => {
       const stateService = TestBed.inject(StateService);
       component.measureType = null;
@@ -556,6 +594,16 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(component.estimateLineItem.quantity).toEqual(3);
+    });
+
+    it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item to undefined if quantity is 0 or less', () =>{
+      component.estimateLineItem = <EstimateLineItem> { quantity: 0 };
+      component.currentLineItemQuantity$ = of(0);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.estimateLineItem.quantity).toEqual(undefined);
     });
 
     it('should call convertDrawing on drawingUploadComplete', () => {
