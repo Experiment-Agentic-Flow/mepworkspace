@@ -8,7 +8,8 @@ import {
   saveAnnotationGroup,
   saveAnnotationGroupSuccess,
   saveAnnotationSuccess,
-  updateCurrentAnnotationGroup
+  updateCurrentAnnotationGroup,
+  loadDrawingAnnotationsSuccess
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -54,6 +55,13 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         ...state,
         annotationsTemplate: action.payload,
         annotationsTemplateLoaded: true
+      };
+      break;
+    }
+    case loadDrawingAnnotationsSuccess.type: {
+      state = {
+        ...state,
+        annotationGroups: action.payload
       };
       break;
     }
