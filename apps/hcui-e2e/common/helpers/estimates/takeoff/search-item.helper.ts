@@ -15,10 +15,10 @@ export class SearchItemHelper {
 
     async searchAndAddTakeoffItem(searchKey: string, selectRowNumber: number, quantity : string) : Promise<void> {
         await searchText(searchKey, true);
-        await browser.sleep(2000);
+        await browser.sleep(5000);
         await this.search.grid.selectRow(selectRowNumber);
         await this.contentSearchPage.clickTakeoffItemButton();
-        await browser.sleep(2000);
+        await browser.sleep(5000);
         await new CreateAndAddTakeoffItemPage().enterQuantity(quantity);
     }
 

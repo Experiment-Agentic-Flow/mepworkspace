@@ -118,7 +118,7 @@ export class CommonGridsPage {
     }
 
     async getAllCellValuesForRow(rowNumber: number): Promise<string[]> {
-        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.getAllDataRowsInGrid().get(rowNumber), 10000);
+        //await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.getAllDataRowsInGrid().get(rowNumber), 10000);
         const allCellValues = [];
         const keys = Object.keys(this.columns);
         for (let i = 0; i <= keys.length - 1; i++) {

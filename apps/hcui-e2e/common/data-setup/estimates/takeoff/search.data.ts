@@ -1,4 +1,4 @@
-export const UKSearchItem = {
+export const SearchItem = {
     CatalogNumber: '06630201000',
     ItemDescription: 'SES 06630201000 Parallel Connector Blue',
     Size: '4.5x25.5mm',
@@ -12,7 +12,6 @@ export const UKSearchItem = {
     TotalLabor: '0.000',
     PriceTabPricePerLaborUnit: '100 EACH',
     LaborTabPricePerLaborUnit: '100 EACH'
-    
   };
 
 export const searchData = {
