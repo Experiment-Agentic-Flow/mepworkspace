@@ -29,6 +29,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() wbsNodes$: Observable<WbsNode[]>;
   @Input() selectedEstimateId: string;
   @Input() panelWidth: string;
+  @Input() isSliderOpen: boolean = true;
+  @Input() panelHeight: string = null;
+  @Input() panelTopPosition: string = null;
+
 
   itemForm: FormGroup;
   isFormSubmitted: boolean;

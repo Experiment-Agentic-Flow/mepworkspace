@@ -37,9 +37,9 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   ngOnChanges() {
     if (this.estimateLineItem) {
       this.updateLaborAndPrice();
-      // When quantity on model is null, reset the displayed value of quantity input
+      //when quantity on model is null, reset the displayed value of quantity input
       if (!this.estimateLineItem.quantity) {
-        this.itemQuantity?.clearQuantityInput();
+        this.itemQuantity?.clearQuantityInput(false);
       }
     }
   }
