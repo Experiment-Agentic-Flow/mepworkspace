@@ -13,6 +13,7 @@ import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
@@ -31,6 +32,25 @@ export class GraphicalTakeoffComponent implements OnInit {
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
+
+  //All needed to for the custom item panel.
+  //Still need to initialise in later story
+  //////////////
+  private customItemSubmittedSource = new BehaviorSubject(false);
+  private customItemSpinnerSource = new BehaviorSubject(false);
+
+  isCustomItemSubmitted$: Observable<boolean>;
+  isCustomItemSpinnerVisible$: Observable<boolean>;
+  isSwissRegion$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
+  estimateIndustry$;  
+  wbsNodes$; 
+  featureWbs;
+  /////////
+
+  //Needed for Custom item grid, need to initialise in later story
+  customItemsDataSource: DataSource;
+  ///////
 
   activeAnnotations = null;
   activeBottomPanel: string;
@@ -118,6 +138,8 @@ export class GraphicalTakeoffComponent implements OnInit {
   takeoffItems;
   tools: Array<CanvasCommand>;
   userId = null;
+  addCustomItemSliderOpen = false;
+  shouldDeselectCustomItemRow = new BehaviorSubject(false);
 
 
   get headers$(): Observable<{ Authorization: string }> {
@@ -145,6 +167,9 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.tools = this.toolsService.getCanvasTools('pro', false);
     this.activeDrawing$ = this.stateService.selectedDrawing$;
     this.activeCommand$ = this.stateService.activeCommand$;
+
+    this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
+    this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
   }
 
   ngOnInit() {
@@ -545,14 +570,18 @@ export class GraphicalTakeoffComponent implements OnInit {
   //Takeoff toolbar related
   onTakeOffToolbarSearch() {
     this.setActiveBottomPanel('search');
+    this.addCustomItemSliderOpen = false;
   }
 
   onTakeOffToolbarAddCustomItem() {
     this.setActiveBottomPanel('addCustomItem');
+    this.addCustomItemSliderOpen = true;
+    this.stateService.toggleAddTakeoffItemSlider(false);
   }
 
   onTakeOffToolbarAuditTrail() {
     this.setActiveBottomPanel('auditTrail');
+    this.addCustomItemSliderOpen = false;
   }
 
   setActiveBottomPanel(panel: string) {
