@@ -1,7 +1,7 @@
 import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { Observable } from "rxjs";
-import { AuditTrailRecord, CanvasCommand, ContentProvider, TakeoffViewModel, CanvasObject, RunIncludes, EstimateLineItem, } from "@hcworkspace/data-models/estimate-models";
+import { AuditTrailRecord, CanvasCommand, ContentProvider, TakeoffViewModel, CanvasObject, RunIncludes, EstimateLineItem } from "@hcworkspace/data-models/estimate-models";
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 export abstract class StateService {
@@ -18,6 +18,7 @@ export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>
   abstract contentViewType$: Observable<ContentViewType>;
   abstract convertingDrawings$: Observable<Drawing[]>;
+  abstract drawingAnnotations$: Observable<any>
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract currentLineItemQuantity$: Observable<number>;
   abstract currencySymbol$: Observable<string>;
@@ -47,6 +48,7 @@ export abstract class StateService {
   abstract getDefaultUserSettings(userId: string);
   abstract loadAll(selectedDrawingId: any): any;
   abstract loadAllScales();
+  abstract loadAnnotationsForDrawing(drawingId: string);
   abstract resetCurrentTakeoff();
   abstract resetSelectedEstimateLineItem();
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
