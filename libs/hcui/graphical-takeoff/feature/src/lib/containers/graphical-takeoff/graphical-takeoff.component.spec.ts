@@ -418,44 +418,6 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    describe("isActiveTakeoff$", () =>{
-      it('should set isActiveTakeoff true if currentAnnotation group has annotations', () => {
-        const stateService = TestBed.inject(StateService);
-        component.isActiveTakeoff = false;
-        stateService.currentAnnotation$ = of(<any>{
-          annotations: [
-            {
-              id: "test"
-            }
-          ]
-        });
-
-        fixture.detectChanges();
-
-        component.isActiveTakeoff$.subscribe(() => {
-          expect(component.isActiveTakeoff).toBe(true);
-        })
-      
-
-      });
-
-      it('should set to false if currentAnnotation group has no annotations', () => {
-        const stateService = TestBed.inject(StateService);
-        component.isActiveTakeoff = false;
-        stateService.currentAnnotation$ = of(<any>{
-          annotations: [ ]
-        });
-
-        fixture.detectChanges();
-
-        component.isActiveTakeoff$.subscribe(() => {
-          expect(component.isActiveTakeoff).toBe(false);
-        })
-      });
-    });
-
-    
-
     it('should set measureType and call updateSelectedEstimateLineItemMeasureType on the state Service when onMeasureTypeChanged is called', () => {
       const stateService = TestBed.inject(StateService);
       component.measureType = null;
@@ -1466,6 +1428,40 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(stateService.selectDrawing).toHaveBeenCalledWith('selectedDrawingId_1234');
     });
+  });
+
+  describe("isActiveTakeoff$", () => {
+    it('should set isActiveTakeoff to true if currentAnnotation group has annotations', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.currentAnnotation$ = of(<any>{
+        annotations: [{ id: "test" }]
+      });
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isActiveTakeoff = false;
+
+      fixture.detectChanges();
+      flush();
+
+      expect(component.isActiveTakeoff).toBe(true);
+    }));
+
+    it('should set isActiveTakeoff to false if currentAnnotation group has no annotations', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.currentAnnotation$ = of(<any>{
+        annotations: []
+      });
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isActiveTakeoff = true;
+
+      fixture.detectChanges();
+      flush();
+
+      expect(component.isActiveTakeoff).toBe(false);
+    }));
   });
 
   describe('estimateLineItem form', () => {
