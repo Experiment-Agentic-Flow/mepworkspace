@@ -16,9 +16,10 @@ import {
 } from './../models/estimate-export-sheet.model';
 import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
-import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
+import { PricedItem, SummaryDataAccessConfig } from '@hcworkspace/hcui/summary/data-access';
 import { PricedItemViewModel } from '@hcworkspace/hcui/summary/feature';
 import { SummaryCalculationsService } from '@hcworkspace/utils-common';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 type fileSaverType = { saveAs: Function };
 
@@ -28,14 +29,19 @@ export class EstimateExportService {
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
-    private summaryCalculationsService: SummaryCalculationsService
+    private summaryCalculationsService: SummaryCalculationsService,
+    private summaryConfig: SummaryDataAccessConfig
   ) {}
 
   fileSaver: fileSaverType = { saveAs };
   selectedDrawings: any[];
-
+  private rollUpKeys = ['itemId', 'sizeString'];
   getExcelTemplate(): Observable<Blob> {
     return this.httpClient.get('/assets/excel_templates/EstimateExportTemplate.xlsx', { responseType: 'blob' });
+  }
+
+  getSummary(estimateId){
+    return this.httpClient.get<any>(this.summaryConfig.estimateLineItemURI + '/estimatelineitem/records/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`);
   }
 
   exportEstimate(
@@ -43,7 +49,8 @@ export class EstimateExportService {
     closeoutState: CloseoutState,
     estimate: Estimate,
     allDrawings: Drawing[],
-    pricedItems: PricedItem[]
+    pricedItems?: PricedItem[],
+    estimateLineItems?: EstimateLineItem[]
   ): Observable<ArrayBuffer> {
     const workbook: Workbook = new Workbook();
     const arrayBuffer = new Response(resource).arrayBuffer();
@@ -58,7 +65,7 @@ export class EstimateExportService {
           this.exportDrawings(drawingsWorksheet, allDrawings);
           drawingsWorksheet.name = this.translocoService.translate('estimateExport.drawings.drawingsSheet');
           const bomWorksheet: Worksheet = workbook.getWorksheet('BOM');
-          this.exportBom(bomWorksheet, pricedItems,estimate);
+          this.exportBom(bomWorksheet, pricedItems, estimate, estimateLineItems);
           bomWorksheet.name = this.translocoService.translate('estimateExport.bom.bomSheet');
 
           return workbook.xlsx.writeBuffer();
@@ -144,8 +151,15 @@ export class EstimateExportService {
     worksheet.getColumn('B').width = dateColumnWidth;
   }
 
-  exportBom(worksheet: Worksheet, pricedItems: PricedItem[], estimate: Estimate) {
-    const bomData = this.getBomData(this.itemRollUp(pricedItems),estimate);
+  exportBom(worksheet: Worksheet, pricedItems: PricedItem[], estimate: Estimate, estimateLineItems: EstimateLineItem[]) {
+    let bomList: Bom[];
+    if (estimate.version === 2) {
+      bomList = this.getBomListSummaryV2(estimateLineItems);
+    }
+    else {
+      bomList = this.getBomListSummaryV1(this.itemRollUp(pricedItems));
+    }
+    const bomData = this.getBomData(bomList, estimate);
 
     const columnsToDelete = [];
     let columnWidth = 10;
@@ -476,33 +490,7 @@ export class EstimateExportService {
     return data;
   }
 
-  getBomData(pricedItemList: PricedItemViewModel[], estimate: Estimate) {
-    let bomList: Bom[];
-    bomList = pricedItemList.map((pricedItem) => {
-        const bom: Bom = {
-        itemType: pricedItem.itemType,
-        catalogNumber: pricedItem.catalogueNumber,
-        itemDescription: pricedItem.itemDescription,
-        size: pricedItem.size,
-        manufacturer: pricedItem.manufacturer,
-        supplier: pricedItem.vendor,
-        quantity: pricedItem.quantity,
-        price: pricedItem.price,
-        discountMultiplier: pricedItem.discountMultiplier,
-        netPrice: pricedItem.netPrice,
-        pricePerUnit: pricedItem.pricePerUnit,
-        labor: pricedItem.laborHours,
-        totalPrice: this.summaryCalculationsService.calculateTotalPrice(pricedItem.quantity, pricedItem.netPrice, pricedItem.pricePerUnit),
-        totalLabor: this.summaryCalculationsService.calculateTotalLaborHours(
-          pricedItem.laborHours,
-          pricedItem.laborFactor,
-          pricedItem.quantity,
-          pricedItem.pricePerUnit
-        ),
-      };
-      return bom;
-    });
-
+  getBomData(bomList: Bom[], estimate: Estimate) {
     const data: BomSheetTemplate = {
       itemType: {
         values: bomList.map((bomElement) => bomElement.itemType),
@@ -581,6 +569,59 @@ export class EstimateExportService {
     });
     return Object.values(modelMap);
   };
+
+  private getBomListSummaryV1(pricedItemList: PricedItemViewModel[]): Bom[]{
+    let bomList: Bom[];
+    bomList = pricedItemList.map((pricedItem) => {
+        const bom: Bom = {
+        itemType: pricedItem.itemType,
+        catalogNumber: pricedItem.catalogueNumber,
+        itemDescription: pricedItem.itemDescription,
+        size: pricedItem.size,
+        manufacturer: pricedItem.manufacturer,
+        supplier: pricedItem.vendor,
+        quantity: pricedItem.quantity,
+        price: pricedItem.price,
+        discountMultiplier: pricedItem.discountMultiplier,
+        netPrice: pricedItem.netPrice,
+        pricePerUnit: pricedItem.pricePerUnit,
+        labor: pricedItem.laborHours,
+        totalPrice: this.summaryCalculationsService.calculateTotalPrice(pricedItem.quantity, pricedItem.netPrice, pricedItem.pricePerUnit),
+        totalLabor: this.summaryCalculationsService.calculateTotalLaborHours(
+          pricedItem.laborHours,
+          pricedItem.laborFactor,
+          pricedItem.quantity,
+          pricedItem.pricePerUnit
+        ),
+      };
+      return bom;
+    });
+    return bomList;
+  }
+
+  private getBomListSummaryV2(estimateLineItems: EstimateLineItem[]): Bom[]{
+    let bomList: Bom[];
+    bomList = estimateLineItems.map((estimateLineItem) => {
+        const bom: Bom = {
+        itemType: estimateLineItem.itemType,
+        catalogNumber: estimateLineItem.catalogNumber,
+        itemDescription: estimateLineItem.itemDescription,
+        size: estimateLineItem.sizeString,
+        manufacturer: estimateLineItem.manufacturer,
+        supplier: null,
+        quantity: estimateLineItem.quantity,
+        price: estimateLineItem.unitPrice,
+        discountMultiplier: estimateLineItem.discountMultiplier,
+        netPrice: estimateLineItem.netPrice,
+        pricePerUnit: estimateLineItem.priceLaborUnitDisplayValue,
+        labor: estimateLineItem.labor,
+        totalPrice: estimateLineItem.priceTotal,
+        totalLabor: estimateLineItem.laborTotal
+      };
+      return bom;
+    });
+    return bomList;
+  }
 
   downloadEstimateReport(data: ArrayBuffer, type: string) {
     const blob = new Blob([data], { type: type });
