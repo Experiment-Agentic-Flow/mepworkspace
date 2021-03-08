@@ -909,7 +909,7 @@
     "discard": "Verwerfen",
     "discardChanges": "Änderungen verwerfen",
     "discardChangesWarningMessage": "Wollen Sie die Änderungen wirklich verwerfen?",
-    "noContact": "Es sind keine Kontakte zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Neu Erstellen\" einen Kontakt an.",
+    "noContact": "Es sind keine Kontakte zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Auftrag erstellen\" einen Kontakt an.",
     "backToContacts": "Zurück zu den Kontakte",
     "delete": "Löschen",
     "deleteContact": "Kontakt Löschen",

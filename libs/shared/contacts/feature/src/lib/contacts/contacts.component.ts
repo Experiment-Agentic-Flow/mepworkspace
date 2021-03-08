@@ -2,20 +2,26 @@ import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Router } from '@angular/router';
+import 'rxjs/add/observable/of';
 
 @Component({
   selector: 'mep-contacts',
   templateUrl: './contacts.component.html',
-  styleUrls: ['./contacts.component.scss']
+  styleUrls: ['./contacts.component.scss'],
 })
 export class ContactsComponent implements OnInit {
   contacts$: Observable<Contact[]>;
+  isSaveContactSpinnerVisible$: Observable<boolean>;
+  isPanelOpen$: Observable<boolean>;
+
   isContactsPanelOpen: boolean;
 
   constructor(private contactsFacade: ContactsFacade, private router: Router) {}
 
   ngOnInit() {
     this.contacts$ = this.contactsFacade.contacts$;
+    this.isSaveContactSpinnerVisible$ = this.contactsFacade.isBusy$;
+    this.isPanelOpen$ = this.contactsFacade.isPanelOpen$;
   }
 
   calculateName(contact: Contact) {
@@ -31,14 +37,14 @@ export class ContactsComponent implements OnInit {
   }
 
   openContactsPanel() {
-    this.isContactsPanelOpen = true;
+    this.contactsFacade.openPanel();
   }
 
   closeContactsPanel() {
-    this.isContactsPanelOpen = false;
+    this.contactsFacade.closePanel();
   }
 
-  onSaveContact(contact:Contact){
+  onSaveContact(contact: Contact) {
     this.contactsFacade.saveContact(contact);
   }
 }

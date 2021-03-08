@@ -12,7 +12,10 @@ export enum ContactsActionTypes {
 
   DeleteContact = '[Contacts] Delete Contact',
   DeleteContactSuccess = '[Contacts] Delete Contact Success',
-  DeleteContactFailure = '[Contacts] Delete Contacts Failure'
+  DeleteContactFailure = '[Contacts] Delete Contacts Failure',
+
+  OpenPanel = '[Contacts] Open Panel',
+  ClosePanel = '[Contacts] Close Panel',
 }
 
 export const loadContacts = createAction(
@@ -54,4 +57,12 @@ export const deleteContactSuccess = createAction(
 
 export const deleteContactFailure = createAction(
   ContactsActionTypes.DeleteContactFailure
+);
+
+export const openPanel = createAction(
+  ContactsActionTypes.OpenPanel
+);
+
+export const closePanel = createAction(
+  ContactsActionTypes.ClosePanel
 );
