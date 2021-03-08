@@ -272,4 +272,26 @@ class CdkTrapFocusStubDirective {
     expect(assemblyDetailsComponent).not.toBeNull();
     expect(assemblyDetailsComponent.assemblyItems).toEqual(<any>[{ id: '1' }]);
   });
+
+  it ('should update the assembly item totals when the quantity is updated' , () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.assemblyItems = [ <any>{ quantity: 1, total: 0} ];
+    component.priceLaborQuantity = { price: { price: 1 }, labor: { labor: 1 }, quantity: 1, priceLaborUnit: 1, priceLaborUnitDisplayValue: '1' };    
+    component.onQuantityEdited(5);
+
+    fixture.detectChanges();
+    expect(component.assemblyItems[0].total).toBe(5);
+  });
+
+  it ('should update the assembly item totals when the quantity is updated' , () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.assemblyItems = [ <any>{ quantity: 1, total: 0} ];
+    component.priceLaborQuantity = { price: { price: 1 }, labor: { labor: 1 }, quantity: 1, priceLaborUnit: 1, priceLaborUnitDisplayValue: '1' };    
+    component.onQuantityEdited(5);
+
+    fixture.detectChanges();
+    expect(component.assemblyItems[0].total).toBe(5);
+  });
 });

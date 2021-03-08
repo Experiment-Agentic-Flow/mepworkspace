@@ -31,8 +31,9 @@ export class AssemblyItemsGridDefinition {
     alignment: 'right',
     allowResizing: false,
     caption: this.translocoService.translate('total'),
-    cssClass: 'read-only-cell',
+    cssClass: 'read-only-cell',    
     dataField: 'total',
+    cellTemplate: 'precisionOneCell',
     width: '20%',
   });
 }

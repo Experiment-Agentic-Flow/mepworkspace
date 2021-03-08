@@ -62,5 +62,11 @@ describe('AssemblyItemsGridDefinition', () => {
 
       expect(assemblyGridDefinition.quantity.cellTemplate).toEqual('precisionTwoCell');
     });
+
+    it('should check the cellTemplate definition for total column', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
+
+      expect(assemblyGridDefinition.total.cellTemplate).toEqual('precisionOneCell');
+    });
   });
 });

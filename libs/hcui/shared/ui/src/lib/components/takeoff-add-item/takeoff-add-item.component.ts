@@ -1,4 +1,4 @@
-import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyLineItem, Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Component, OnInit, OnDestroy, Input, OnChanges, Output, EventEmitter, ViewChild } from '@angular/core';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { ContentViewType } from '../../models/content-view-type';
@@ -11,13 +11,19 @@ import { ContentViewType } from '../../models/content-view-type';
 export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('itemQuantity', { static: false }) itemQuantity;
 
-  @Input() estimateLineItem: EstimateLineItem;
+  _estimateLineItem: EstimateLineItem;
+  @Input() set estimateLineItem(estimateLineitem: EstimateLineItem) {
+    this._estimateLineItem = estimateLineitem;
+    this.assemblyItems = estimateLineitem?.children as AssemblyLineItem[];
+  }
+  get estimateLineItem() {
+    return this._estimateLineItem;
+  }
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
   @Input() forceQuantityReadonly: boolean;
   @Input() isSliderOpened: boolean;
   @Input() alwaysShowClearButtonOnQuantity = false;
-
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
 
@@ -28,10 +34,11 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
 
   alive = true;
   priceLaborQuantity: PriceLaborQuantity;
+  assemblyItems: AssemblyLineItem[];
 
   constructor() { }
 
-  ngOnInit() { }
+  ngOnInit() {   }
 
   ngOnChanges() {
     if (this.estimateLineItem) {
@@ -46,6 +53,14 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   onQuantityEdited(quantity: number) {
     const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
     this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
+    this.assemblyItems?.forEach(ai => {
+      if (quantity !== undefined) {
+        ai.total = ai.quantity * quantity;
+      }
+      else {
+        ai.total = 0;
+      }
+    });
   }
 
   onQuantitySubmitted(quantity: number) {

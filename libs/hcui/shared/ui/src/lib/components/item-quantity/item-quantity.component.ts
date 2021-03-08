@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild} from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
@@ -16,6 +16,9 @@ export class ItemQuantityComponent implements OnInit {
   @Input() set value(value:number) {
     this.quantityNumericRepresentation = value;
     this.quantity?.setValue(this.localizeNumber(this.quantityNumericRepresentation, 2, 2));
+    if (this.quantity?.value){
+      this.emitCurrentQuantity();
+    }    
   }
 
   @Input() submitButtonText: string;

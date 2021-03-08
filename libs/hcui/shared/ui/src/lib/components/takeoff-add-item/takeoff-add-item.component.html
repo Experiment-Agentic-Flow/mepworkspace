@@ -57,7 +57,7 @@
       </div>
 
       <div class="assembly-details" *ngIf="estimateLineItem.isAssembly">
-        <mep-assembly-details [assemblyItems]="estimateLineItem.children"></mep-assembly-details>
+        <mep-assembly-details [assemblyItems]="assemblyItems"></mep-assembly-details>
       </div>
 
       <!-- *ngIf condition for assemblies removed in future. For now just need to show title and item description -->
