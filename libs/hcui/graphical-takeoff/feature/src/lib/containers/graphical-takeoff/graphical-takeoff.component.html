@@ -137,13 +137,14 @@
     (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
   ></mep-takeoff-toolbar>
 </div>
-<hcworkspace-graphical-panel-bottom
+<takeoff-bottom-panel
   [isPanelOpen]="isBottomPanelOpen"
   [activePanel]="activeBottomPanel"
-  [auditTrail]="auditTrail$"
   (close)="closeActiveBottomPanel()"
+  [customItemsDataSource]="customItemsDataSource"
+  [deselectCustomItemRow]="shouldDeselectCustomItemRow"
 >
-</hcworkspace-graphical-panel-bottom>
+</takeoff-bottom-panel>
 
 <mep-takeoff-add-item
   [forceQuantityReadonly]="isActiveTakeoff"
@@ -160,3 +161,22 @@
   (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
   (estimateLineItemSubmitted)="onCommit()"
 ></mep-takeoff-add-item>
+
+<mep-takeoff-add-custom-item
+  [isSliderOpen]="addCustomItemSliderOpen"
+  [isFormSubmitted$]="isCustomItemSubmitted$"
+  [isSpinnerVisible$]="isCustomItemSpinnerVisible$"
+  [isSwissRegion$]="isSwissRegion$"
+  [isEUContent$]="isEUContent$"
+  [estimateIndustry$]="estimateIndustry$"
+  [currencySymbol$]="currencySymbol$"
+  [wbsNodes$]="wbsNodes$"
+  [selectedEstimateId]="selectedEstimateId"
+  [featureWbs]="featureWbs"
+  [panelWidth]="382"
+  [panelHeight]="'calc(100% - 98px)'"
+  [panelTopPosition]="'48px'"
+></mep-takeoff-add-custom-item>
+
+
+<!-- to add to mep-takeoff-add-custom-item element later (formSubmitEvent)="onCustomItemFormSubmit($event)" -->
