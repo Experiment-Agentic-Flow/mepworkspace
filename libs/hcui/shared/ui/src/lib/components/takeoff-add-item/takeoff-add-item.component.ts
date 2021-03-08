@@ -10,7 +10,7 @@ import { ContentViewType } from '../../models/content-view-type';
 })
 export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('itemQuantity', { static: false }) itemQuantity;
-  
+
   @Input() estimateLineItem: EstimateLineItem;
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
@@ -30,15 +30,15 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   alive = true;
   priceLaborQuantity: PriceLaborQuantity;
 
-  constructor() {}
+  constructor() { }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   ngOnChanges() {
     if (this.estimateLineItem) {
       this.updateLaborAndPrice();
-      //when quantity on model is null, reset the displayed value of quantity input
-      if(!this.estimateLineItem.quantity){
+      // When quantity on model is null, reset the displayed value of quantity input
+      if (!this.estimateLineItem.quantity) {
         this.itemQuantity?.clearQuantityInput();
       }
     }
@@ -91,12 +91,12 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private updateEstimateLineItemPriceLabor() {
-    // this.estimateLineItem.labor = this.priceLaborQuantity.labor.labor;
-    // this.estimateLineItem.unitPrice = this.priceLaborQuantity.price.price;
-    // this.estimateLineItem.priceTotal = this.priceLaborQuantity.price.totalPrice;
-    // this.estimateLineItem.laborTotal = this.priceLaborQuantity.labor.totalLabor;
-    // this.estimateLineItem.priceLaborUnit = this.priceLaborQuantity.priceLaborUnit;
-    // this.estimateLineItem.priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
+    this.estimateLineItem.labor = this.priceLaborQuantity.labor.labor;
+    this.estimateLineItem.unitPrice = this.priceLaborQuantity.price.price;
+    this.estimateLineItem.priceTotal = this.priceLaborQuantity.price.totalPrice;
+    this.estimateLineItem.laborTotal = this.priceLaborQuantity.labor.totalLabor;
+    this.estimateLineItem.priceLaborUnit = this.priceLaborQuantity.priceLaborUnit;
+    this.estimateLineItem.priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
   }
 
   get catalog(): typeof Catalog {

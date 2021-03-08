@@ -1,9 +1,9 @@
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { EstimateLineItem, ContentProvider, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
-import DataSource, { DataSourceOptions } from 'devextreme/data/data_source';
+import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -38,7 +38,6 @@ export class EstimateLineItemService {
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
     const formData = new FormData();
     formData.append('values', JSON.stringify(estimateLineItem));
-
     return this.httpClient.post(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`, formData);
   }
 
@@ -122,9 +121,9 @@ export class EstimateLineItemService {
       wbsMetadata: undefined,
       isAssembly: contentItem.children?.length > 0,
       // Calculated server side
-      laborTotal: 0, 
+      laborTotal: 0,
       netPrice: 0,
-      priceTotal: 0, 
+      priceTotal: 0,
     };
 
     return estimateLineItem;

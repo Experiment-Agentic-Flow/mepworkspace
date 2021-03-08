@@ -26,5 +26,5 @@ export interface EstimateLineItem {
   quantity: number;
   wbsMetadata: Record<string, WbsMetadata>;
   isAssembly: boolean;
-  children?: EstimateLineItem[]
+  children?: EstimateLineItem[];
 }

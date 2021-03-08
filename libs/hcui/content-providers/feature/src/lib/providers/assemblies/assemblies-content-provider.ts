@@ -9,6 +9,7 @@ import {
   AssemblyDetails,
   AssembliesSearchAdapter,
   AssembliesSearchService,
+  AssemblyComponent,
 } from '@hcworkspace/hcui/content-providers/assemblies/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
@@ -46,22 +47,17 @@ export class AssembliesContentProvider implements ContentProvider {
   getContentDetails(itemId: string) {
     return this.assembliesSearchService.getAssemblyDetails(itemId).pipe(
       map((assemblyDetails: AssemblyDetails) => {
-        // Assembly Children
-        assemblyDetails.components?.forEach((item) => {
-          item.catalog = Catalog.Assemblies;
-          item.priceLaborUnit = this.mapPriceLaborUnit(item.priceLaborUnit);
-        });
-        // Assembly Header
         const item: ContentItem = {
           itemId: itemId,
           itemDescription: assemblyDetails.assemblyName,
           catalogNumber: undefined,
-          children: assemblyDetails.components,
+          isAssembly: true,
+          children: this.convertAssemblyComponentToContent(assemblyDetails.components),
           laborHours: undefined,
           manufacturerName: undefined,
           measureType: ItemMeasureType.Count,
-          priceLaborUnit: undefined,
-          priceLaborUnitMeasure: undefined,
+          priceLaborUnit: 1,
+          priceLaborUnitMeasure: '',
           size: undefined,
           unitPrice: undefined,
           catalog: Catalog.Assemblies,
@@ -69,6 +65,26 @@ export class AssembliesContentProvider implements ContentProvider {
         return item;
       })
     );
+  }
+
+  private convertAssemblyComponentToContent(assemblyComponentChildren: AssemblyComponent[]): ContentItem[] {
+    return assemblyComponentChildren.map(child => <ContentItem>{
+      itemId: child.componentId,
+      itemDescription: child.productName,
+      itemType: child.productType,
+      manufacturerName: child.manufacturerName,
+      size: child.componentName,
+      catalogNumber: child.catalogNumber,
+      quantity: child.quantity,
+      materialName: child.material,
+      measureType: child.measureType,
+      unitPrice: child.traser?.column3price || 0,
+      priceLaborUnit: this.mapPriceLaborUnit(child.traser?.uom.trim()),
+      priceLaborUnitMeasure: undefined,
+      laborHours: child.accubid?.labor || 0,
+      isAssembly: false,
+      catalog: Catalog.Assemblies,
+    });
   }
 
   private mapPriceLaborUnit(uom: string) {
