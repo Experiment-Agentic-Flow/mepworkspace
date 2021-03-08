@@ -1,13 +1,11 @@
 import { AnnotationGroup } from '../models/annotation-group.model';
 import {
-  AnnotationActionsUnion, annotationsError,
+  AnnotationActionsUnion,
   cancelTakeoff,
   createAnnotationGroup,
   loadAnnotationsTemplateSuccess,
   resetCurrentTakeoff,
-  saveAnnotationGroup,
   saveAnnotationGroupSuccess,
-  saveAnnotationSuccess,
   updateCurrentAnnotationGroup,
   loadDrawingAnnotationsSuccess
 } from './annotations.actions';
