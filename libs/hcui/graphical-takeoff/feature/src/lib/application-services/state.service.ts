@@ -9,12 +9,8 @@ export abstract class StateService {
   abstract activeDrawingScale$: Observable<Scale>;
   abstract activeCommand$: Observable<CanvasCommand>;
   abstract allDrawings$: Observable<Drawing[]>;
-  abstract allScales$: Observable<Scale[]>
-  abstract allTakeoff$: any;
-  abstract allTakeoffs$: Observable<TakeoffViewModel[]>;
-  abstract auditTrail$ : Observable<AuditTrailRecord[]>;
-  abstract canvasMetrics$: any;
-  abstract contentProviders$: Observable<ContentProvider[]>
+  abstract allScales$: Observable<Scale[]>;
+  abstract contentProviders$: Observable<ContentProvider[]>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract convertingDrawings$: Observable<Drawing[]>;
   abstract drawingAnnotations$: Observable<any>
@@ -23,8 +19,6 @@ export abstract class StateService {
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
   abstract isAddTakeoffItemSliderOpened$ : Observable<boolean>;
-  abstract runActive$: Observable<boolean>;
-  abstract runValid$: Observable<boolean>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedEstimateLineItem$:  Observable<EstimateLineItem>;// = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;

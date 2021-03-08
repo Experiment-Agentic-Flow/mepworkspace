@@ -26,10 +26,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   alive = true;
   allDrawings$: Observable<Drawing[]>;
   allScales$: Observable<Scale[]>
-  allTakeoff$: any;
-  allTakeoffs$: Observable<TakeoffViewModel[]>;
-  auditTrail$ : Observable<AuditTrailRecord[]>;
-  canvasMetrics$: any;
   contentProviders$: Observable<ContentProvider[]>;
   contentViewType$: Observable<ContentViewType>;
   convertingDrawings$: Observable<Drawing[]>;
@@ -40,8 +36,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   drawingsConvertURI = this.config.drawingsConvertURI;
   isAddTakeoffItemSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   isBusy$: Observable<boolean>;
-  runActive$:  Observable<boolean>;
-  runValid$ = this.takeoffFacade.runValid$;
   selectedDrawing$: any;
   selectedEstimateId$: Observable<string>;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
@@ -117,11 +111,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.selectedDrawing$ =this.drawingsFacade.selectedDrawing$
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.convertingDrawings$ = this.drawingsFacade.convertingDrawings$;
-
-    this.auditTrail$ = this.takeoffFacade.auditTrail$;
-    this.allTakeoffs$ = this.takeoffFacade.allTakeoff$;
-    this.runActive$ = this.takeoffFacade.runActive$
-    this.canvasMetrics$ = this.takeoffFacade.canvasMetrics$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticationFacade.token$;
     this.userId$ = this.mepAuthenticationFacade.userId$;

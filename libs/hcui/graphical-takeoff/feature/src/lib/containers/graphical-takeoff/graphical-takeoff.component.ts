@@ -63,7 +63,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   activeUserSettings = null;
   alive = true;
   appSettings = null;
-  auditTrail$ = this.stateService.auditTrail$;
   calculatedScale = null;
   contextInfo = null;
   contextPosition = {
@@ -114,8 +113,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   loading = false;
   notificationMessage = null;
   pendingCommands;
-  runActive$ = this.stateService.runActive$;
-  runValid$ = this.stateService.runValid$;
   scales$: Observable<Scale[]>;
   selectedEstimateId = null;
   selectedObject = null;
