@@ -39,16 +39,16 @@ export const createEstimateLineItemSuccess = createAction(
   props<{ item: EstimateLineItem }>()
 );
 
-export const handleEstimateLineItemCreationWithWbs = createAction(
+export const handleEstimateItemCreationWithWbs = createAction(
   '[EstimateTakeoff] Handle EstimateLineItem Creation With Wbs',
   props<{ item: EstimateLineItem, node: WbsNode }>()
 );
 
-export const buildWbsMetadataForEstimateLineItemCreation = createAction(
+export const buildWbsMetadataForEstimateItemCreation = createAction(
   '[EstimateTakeoff] Build Wbs Metadata For EstimateLineItem Creation',
   props<{ item: EstimateLineItem, node: WbsNode }>()
 );
-export const buildWbsMetadataForEstimateLineItemCreationSuccess = createAction(
+export const buildWbsMetadataForEstimateItemCreationSuccess = createAction(
   '[EstimateTakeoff] Build Wbs Metadata Success',
   props<{ item: EstimateLineItem }>()
 );
@@ -65,9 +65,9 @@ const estimateTakeoffActions = union({
   fetchLuckinsItemPrice,
   createEstimateLineItem,
   createEstimateLineItemSuccess,
-  handleEstimateLineItemCreationWithWbs,
-  buildWbsMetadataForEstimateLineItemCreation,
-  buildWbsMetadataForEstimateLineItemCreationSuccess
+  handleEstimateItemCreationWithWbs,
+  buildWbsMetadataForEstimateItemCreation,
+  buildWbsMetadataForEstimateItemCreationSuccess
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

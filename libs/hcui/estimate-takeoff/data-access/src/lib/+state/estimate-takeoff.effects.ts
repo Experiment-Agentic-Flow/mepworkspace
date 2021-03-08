@@ -8,6 +8,7 @@ import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { WbsMetadataBuilder } from '../services/wbsMetadataBuilder.service';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -16,7 +17,8 @@ export class EstimateTakeoffEffects {
     private estimateItemService: EstimateLineItemService,
     private logsFacade: LogsFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private wbsMetadataBuilder: WbsMetadataBuilder
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -43,25 +45,18 @@ export class EstimateTakeoffEffects {
 
   buildWbsMetadataForEstimateLineItemCreation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.buildWbsMetadataForEstimateLineItemCreation),
+      ofType(EstimateTakeoffActions.buildWbsMetadataForEstimateItemCreation),
       map((action) => {
-        //wbsMetadataBuilder
-        const TREE_KEY: string = 'mepwbsbase';
         const estimateLineItem = action.item;
-
-        estimateLineItem[`${TREE_KEY}${action.node.treeId}`] = action.node.nodeName;
-        estimateLineItem.wbsMetadata[`${TREE_KEY}${action.node.treeId}`] = {
-          nodeId: action.node.id,
-          forestId: action.node.forestId,
-        };
-        return EstimateTakeoffActions.buildWbsMetadataForEstimateLineItemCreationSuccess({ item: estimateLineItem });
+        this.wbsMetadataBuilder.buildWbsMetadata(estimateLineItem, action.node)
+        return EstimateTakeoffActions.buildWbsMetadataForEstimateItemCreationSuccess({ item: estimateLineItem });
       })
     )
   );
 
   buildWbsMetadataForEstimateLineItemCreationSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.buildWbsMetadataForEstimateLineItemCreationSuccess),
+      ofType(EstimateTakeoffActions.buildWbsMetadataForEstimateItemCreationSuccess),
       map((action) => {
         return EstimateTakeoffActions.createEstimateLineItem({ item: action.item });
       })

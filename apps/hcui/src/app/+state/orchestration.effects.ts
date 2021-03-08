@@ -208,13 +208,14 @@ export class OrchestrationEffects {
     })
   );
 
+  //add new clear actions on WbsActions
   handleEstimateLineItemCreationWithWbs$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.handleEstimateLineItemCreationWithWbs),
+      ofType(EstimateTakeoffActions.handleEstimateItemCreationWithWbs),
       map((action) => {
         if (action.node?.id != null) {
           //the selected tag exists
-          return EstimateTakeoffActions.buildWbsMetadataForEstimateLineItemCreation({ item: action.item, node: action.node });
+          return EstimateTakeoffActions.buildWbsMetadataForEstimateItemCreation({ item: action.item, node: action.node });
         } else if (action.node?.nodeName != null) {
           //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
           return WbsActions.prepareNodeCreation({ nodeName: action.node.nodeName });
