@@ -2,7 +2,7 @@ import { BehaviorSubject } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { RequestOptions, EstimateLineItemService, FilterOptions, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { RequestOptions, EstimateLineItemService, FilterOptions, EstimateTakeoffFacade, WbsMetadataBuilder } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest, from } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
@@ -36,7 +36,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isTakeoffItemSliderOpened = false;
   shouldDeselectRow = new BehaviorSubject(false);
   constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService, private estimateTakeoffFacade: EstimateTakeoffFacade, private toastService: ToastService,
-    private translocoService: TranslocoService) {}
+    private translocoService: TranslocoService, private wbsMetadataBuilder: WbsMetadataBuilder) {}
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -80,7 +80,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         this.addEstimateLineItem(estimateLineItem);
       } else if (node.id != null) {
         //the selected tag exists
-        this.buildWbsMetadata(estimateLineItem, node);
+        this.wbsMetadataBuilder.buildWbsMetadata(estimateLineItem, node);
         this.addEstimateLineItem(estimateLineItem);
       } else {
         //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
@@ -91,7 +91,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
             take(1)
           )
           .subscribe((createdNode) => {
-            this.buildWbsMetadata(estimateLineItem, createdNode);
+            this.wbsMetadataBuilder.buildWbsMetadata(estimateLineItem, createdNode);
             this.addEstimateLineItem(estimateLineItem);
           });
       }
@@ -135,14 +135,14 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     estimateTakeoffItem.id = null;
 
     if (this.featureWbs) {
-      this.estimateTakeoffFacade.handleEstimateLineItemCreationWithWbs(estimateTakeoffItem, node);
+      this.estimateTakeoffFacade.handleEstimateItemCreationWithWbs(estimateTakeoffItem, node);
       this.stateService.wbsLastCreatedNode$
       .pipe(
         filter((createdNode) => createdNode != null),
         take(1)
       )
       .subscribe((createdNode) => {
-        this.estimateTakeoffFacade.buildWbsMetadataForEstimateLineItemCreation(estimateTakeoffItem, createdNode);
+        this.estimateTakeoffFacade.buildWbsMetadataForEstimateItemCreation(estimateTakeoffItem, createdNode);
       });
     } else {
       this.estimateTakeoffFacade.createEstimateLineItem(estimateTakeoffItem);
@@ -179,14 +179,5 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         this.toastService.success(this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription }));
       }
     });
-  }
-
-  private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
-    const TREE_KEY: string = 'mepwbsbase';
-    estimateLineItem[`${TREE_KEY}${node.treeId}`] = node.nodeName;
-    estimateLineItem.wbsMetadata[`${TREE_KEY}${node.treeId}`] = {
-      nodeId: node.id,
-      forestId: node.forestId,
-    };
   }
 }

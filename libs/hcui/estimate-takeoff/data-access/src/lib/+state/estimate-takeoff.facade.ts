@@ -37,11 +37,11 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.createEstimateLineItem({ item }));
   }
 
-  handleEstimateLineItemCreationWithWbs(item: EstimateLineItem, node: WbsNode) {
-    this.store.dispatch(EstimateTakeoffActions.handleEstimateLineItemCreationWithWbs({ item: item, node: node }));
+  handleEstimateItemCreationWithWbs(item: EstimateLineItem, node: WbsNode) {
+    this.store.dispatch(EstimateTakeoffActions.handleEstimateItemCreationWithWbs({ item: item, node: node }));
   }
 
-  buildWbsMetadataForEstimateLineItemCreation(item: EstimateLineItem, node: WbsNode) {
-    this.store.dispatch(EstimateTakeoffActions.buildWbsMetadataForEstimateLineItemCreation({ item: item, node: node }));
+  buildWbsMetadataForEstimateItemCreation(item: EstimateLineItem, node: WbsNode) {
+    this.store.dispatch(EstimateTakeoffActions.buildWbsMetadataForEstimateItemCreation({ item: item, node: node }));
   }
 }
