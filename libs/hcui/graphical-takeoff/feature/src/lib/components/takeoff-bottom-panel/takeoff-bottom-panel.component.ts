@@ -5,11 +5,11 @@ import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'hcworkspace-graphical-panel-bottom',
-  templateUrl: './graphical-panel-bottom.component.html',
-  styleUrls: ['./graphical-panel-bottom.component.scss']
+  selector: 'takeoff-bottom-panel',
+  templateUrl: './takeoff-bottom-panel.component.html',
+  styleUrls: ['./takeoff-bottom-panel.component.scss']
 })
-export class GraphicalPanelBottomComponent implements OnInit {
+export class TakeoffBottomPanelComponent implements OnInit {
 
   alive: boolean = true;
   visible: boolean;
@@ -18,17 +18,19 @@ export class GraphicalPanelBottomComponent implements OnInit {
     private stateService: StateService,
     private translocoService: TranslocoService,
   ) { }
+  @Input() activePanel = "search";
+  @Input() customItemsDataSource;
+  @Input() deselectCustomItemRow;
+  @Input() isPanelOpen = true;
 
-  @Input('isPanelOpen') public isPanelOpen = true;
-  @Input('activePanel') public activePanel = "search";
-  @Input('auditTrail') public auditTrail;
-  
   @Output() public close = new EventEmitter<boolean>();
+  @Output() customItemSelected = new EventEmitter<boolean>();
 
   ngOnInit() {
     const options = this.contentSearchService.options;
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
-     // Load search configuration for the content providers (this is necessary to render the search bar)
+
+    // Load search configuration for the content providers (this is necessary to render the search bar)
     this.stateService.contentProviders$.pipe(takeWhile(() => this.alive)).subscribe(providers => {
       providers.forEach(provider => this.contentSearchService.addSearchProvider(provider.contentSearchConfig));
     });

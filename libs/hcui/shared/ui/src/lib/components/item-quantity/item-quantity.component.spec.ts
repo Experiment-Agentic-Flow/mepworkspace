@@ -1,10 +1,18 @@
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DecimalPipe } from '@angular/common';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 
 import { ItemQuantityComponent } from './item-quantity.component';
-import { SimpleChanges } from '@angular/core';
+import {Component, EventEmitter, Input, Output } from '@angular/core';
+import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
+
+@Component({ selector: 'mep-measure-type', template: '' })
+class MockMeasureTypeComponent {
+  @Input() selectedMeasureType: any;
+  @Input() title: any;
+  @Input() isDisabled: any;
+  @Output() measureTypeChanged: EventEmitter<any> = new EventEmitter<any>();
+}
 
 describe('ItemQuantityComponent', () => {
   let component: ItemQuantityComponent;
@@ -14,11 +22,23 @@ describe('ItemQuantityComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(async(() => {
+    const translocoLocaleServiceStub = {
+      localizeNumber() {},
+    };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ItemQuantityComponent],
-      providers: [DecimalPipe, FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }]
+      declarations: [ItemQuantityComponent, MockMeasureTypeComponent],
+      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: TranslocoLocaleService, useFactory: () => translocoLocaleServiceStub }
+      ]
     }).compileComponents();
+
+    const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+    spyOn(translocoLocaleService, 'localizeNumber').and.callFake(
+      (value: any, type: NumberTypes, locale?: string, options?: Intl.NumberFormatOptions) => {
+        return `${value}.${'0'.padEnd(options.minimumFractionDigits, '0')}`;
+      }
+    );
   }));
 
   beforeEach(() => {
@@ -119,6 +139,15 @@ describe('ItemQuantityComponent', () => {
     expect(quantityClearedSpy).toHaveBeenCalled();
   });
 
+  it('should not emit a quantity cleared event when the input field is cleared with emitClearEvent = false', () => {
+    component.quantity.setValue('');
+    const quantityClearedSpy = spyOn(component.quantityCleared, 'emit');
+
+    component.clearQuantityInput(false);
+
+    expect(quantityClearedSpy).not.toHaveBeenCalled();
+  });
+
 
   it('should emit a form canceled event', () => {
     const cancelFormSpy = spyOn(component.cancelFormEvent, 'emit');
@@ -153,12 +182,12 @@ describe('ItemQuantityComponent', () => {
   });
 
   it('should format a valid quantity', () => {
-    component.quantity.setValue('1.0');
+    component.quantity.setValue('1');
 
     component.formatQuantity();
 
     expect(component.quantityNumericRepresentation).toEqual(1);
-    expect(component.quantity.value).toEqual('1.0');
+    expect(component.quantity.value).toEqual('1.00');
   });
 
   it('should not set the value of a quantity with errors', () => {
@@ -201,5 +230,13 @@ describe('ItemQuantityComponent', () => {
     component.formatQuantity();
 
     expect(clearQuantityInputSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should convert the quantity to a numeric representation when the user clicks on the quantity input', () => {
+    component.quantityNumericRepresentation = 1111.23;
+
+    component.onClickFormatQuantity();
+
+    expect(component.quantity.value).toEqual(component.quantityNumericRepresentation);
   });
 });
