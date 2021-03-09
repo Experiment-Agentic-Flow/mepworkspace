@@ -138,6 +138,7 @@
       "manufacturer": "Manufacturer",
       "vendor": "Supplier",
       "supplier": "Supplier",
+      "quoteRequest": "Quote Request",
       "quantity": "Quantity",
       "price": "Price",
       "discount": "Discount",

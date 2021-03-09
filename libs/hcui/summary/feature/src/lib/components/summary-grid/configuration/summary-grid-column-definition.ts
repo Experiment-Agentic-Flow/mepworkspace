@@ -69,6 +69,15 @@ export class SummaryGridColumnDefinition {
     });
   }
 
+  get quoteRequest(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'quoteRequest',
+      caption: this.translocoService.translate('summary.grid.quoteRequest'),
+      allowGrouping: true,
+      allowFiltering: true,
+    });
+  }
+
   get quantity(): MEPColumnOptions {
     return createColumnOptions({
       alignment: 'right',
