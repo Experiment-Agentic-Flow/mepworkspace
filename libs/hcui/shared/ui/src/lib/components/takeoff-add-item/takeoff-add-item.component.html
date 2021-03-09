@@ -11,17 +11,17 @@
   *transloco="let t; read: 'estimateTakeoff.addItem'"
 >
   <ng-template #headerTitleTemplate>
-    <h2 class="title">{{ t(estimateLineItem?.isAssembly ? 'takeoffAssembly' : 'takeoffItem') }}</h2>
+    <h2 class="title" id="headerTitle">{{ t(estimateLineItem?.isAssembly ? 'takeoffAssembly' : 'takeoffItem') }}</h2>
   </ng-template>
 
   <ng-template #panelContent>
     <ng-container *ngIf="estimateLineItem">
       <div class="row item-details">
         <div class="col-md-6">
-          <div class="item-description-title">
+          <div class="item-description-title" id="itemDescriptionLabel">
             {{ t(estimateLineItem?.isAssembly ? 'assemblyDescription' : 'itemDescription') }}
           </div>
-          <div class="item-description">{{ estimateLineItem.itemDescription }}</div>
+          <div class="item-description" id="itemDescription">{{ estimateLineItem.itemDescription }}</div>
         </div>
 
         <!-- *ngIf condition for assemblies removed in future. For now just need to show title and item description -->
