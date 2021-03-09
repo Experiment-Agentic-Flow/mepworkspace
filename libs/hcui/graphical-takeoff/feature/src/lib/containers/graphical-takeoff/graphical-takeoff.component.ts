@@ -65,13 +65,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   appSettings = null;
   calculatedScale = null;
   contextInfo = null;
-  contextPosition = {
-    position: 'absolute',
-    top: '100px',
-    left: '100px',
-    height: 'inherit',
-    overflow: 'visible'
-  };
   currentRotation = 0;
   defaultTakeoffToolbarActiveItem = '';
   displayContext = false;
@@ -134,6 +127,18 @@ export class GraphicalTakeoffComponent implements OnInit {
   takeoffItems;
   tools: Array<CanvasCommand>;
   userId = null;
+  takeoffCanvasContextMenuCommands = [
+    {
+      id: "commitRunMenuItem",
+      text:  this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
+      command: COMMAND.endRun
+    },
+    {
+      id: "cancelRunMenuItem",
+      text: this.translocoService.translate('graphicalTakeoff.contextMenu.cancel'),
+      command: COMMAND.cancelRun
+    }
+  ];
   addCustomItemSliderOpen = false;
   shouldDeselectCustomItemRow = new BehaviorSubject(false);
 
@@ -320,6 +325,25 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
+  onShowing(event){
+    event.cancel = !this.activeRun;
+  }
+
+  onItemClick(event) {
+    this.processCommandRequest(event.itemData.command);
+  }
+
+  processCommandRequest(command: string) {
+    switch (command) {
+      case COMMAND.endRun:
+        this.onCommit();
+        break;
+      case COMMAND.cancelRun:
+        this.onCancelForm();
+        break;
+    }
+  }
+
   extractRawShape(objects) {
     const rawShapes: CanvasObject[] = [];
     for (const obj of objects) {
@@ -360,6 +384,7 @@ export class GraphicalTakeoffComponent implements OnInit {
             isMetric: false
           }
         };
+        this.isScaleSet = false;
         this.setScale(defaultScale);
       }
       else if ((this.activeScale?.id !== activeScale.id)) {
@@ -428,6 +453,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   onselectedDrawingChanged = (selectedDrawing) => {
     this.activeAnnotations = null;
+    this.stateService.toggleAddTakeoffItemSlider(false);
     this.stateService.selectDrawing(selectedDrawing.id);
   };
 

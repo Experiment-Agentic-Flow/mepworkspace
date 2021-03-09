@@ -26,7 +26,8 @@ describe('EstimateTakeoffEffects', () => {
       saveLog() {},
     };
     let toastServiceStub: ToastService = <any>{
-      success(): any {}
+      success(): any {},
+      error(message: string) { }
     };
 
     TestBed.configureTestingModule({
@@ -78,11 +79,15 @@ describe('EstimateTakeoffEffects', () => {
         cold('#', {}, errorMessage)
       );
 
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
       effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
       effect.createEstimateLineItem$.subscribe((result) => {
         emits.push(result);
+        expect(createToastSpy).toHaveBeenCalledTimes(1);
         expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
       tick();
