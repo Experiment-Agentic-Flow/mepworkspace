@@ -65,11 +65,8 @@
 }
 
 .form-group {
-  margin: 8px 16px 0px 16px;
-
-  & .t-input-label {
-    margin-bottom: 4px;
-  }
+  position: relative;
+  margin: 8px 16px 0px 16px; 
 }
 
 .purchase-order-internal-notes-group {
@@ -82,21 +79,12 @@
   outline: none;
   resize: none;
   overflow: auto;
-  padding: 4px 8px 4px 8px;
-  border: 1px solid $col_gray_1;
-
-  &::placeholder {
-    font-style: italic;
-    font-size: 14px;
-    font-weight: 400;
-    color: $col_gray_5;
-  }
-
-  &:focus {
-    border-bottom: 2px solid $col_trimble_blue;
-  }
 }
 
 #creation-date {
   font-size: $font-size-14;
+}
+
+.theme-input {
+  padding-right: 24px;
 }
