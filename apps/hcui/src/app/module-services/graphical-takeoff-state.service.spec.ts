@@ -32,12 +32,10 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const annotationsFacade = {
-      persistAnnotation(item){
-      },
       currentAnnotation$: of(),
-      get flattenedAnnotations$() {
-          return EMPTY
-      }
+      get flattenedAnnotations$() { return EMPTY;},
+      persistAnnotation(item){},
+      updateAnnotationsOnScaleChange(scale, drawingId){}
     };
 
     const annotationsService = {
@@ -283,4 +281,15 @@ describe('GraphicalTakeoffStateService', () => {
     expect(annotationsFacade.persistAnnotation).toHaveBeenCalled();
 
   }));
+
+  it('should call updateAnnotationsOnScaleChange on the Annotations Facade when updateAnnotationsOnScaleChange() is called', () => {
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+
+    spyOn(annotationsFacadeStub, 'updateAnnotationsOnScaleChange');
+    const subject = TestBed.inject(GraphicalTakeoffStateService);
+
+    subject.updateAnnotationsOnScaleChange(<any>{}, 'drawing-id');
+
+    expect(annotationsFacadeStub.updateAnnotationsOnScaleChange).toHaveBeenCalled();
+  });
 });

@@ -44,4 +44,7 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.loadDrawingAnnotations(drawingId));
   }
 
+  updateAnnotationsOnScaleChange(selectedScale: any, drawingId: string) {
+    this.store.dispatch(AnnotationActions.updateAnnotationsOnScaleChange({ selectedScale, drawingId }))
+  }
 }

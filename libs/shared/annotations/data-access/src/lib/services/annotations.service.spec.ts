@@ -89,4 +89,27 @@ describe('AnnotationsService', () => {
       expect(testRequest.request.url).toEqual(`${config.annotationsURI}/annotations`);
     });
   });
+
+  describe('updateAnnotationsOnScaleChange', () => {
+    it('should call the updateAnnotationsOnScaleChange service endpoint', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      config.annotationsURI = 'http://annotations.service/annotations';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      const results = [];
+      const selectedScale = { id: 'test-scale'};
+
+      subject.updateAnnotationsOnScaleChange(selectedScale, 'drawing-id').subscribe(result => results.push(result));
+      const testRequest = httpTestingController.expectOne(`${config.annotationsURI}/annotations/change-scale/drawing-id`);
+      testRequest.flush({});
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(`${config.annotationsURI}/annotations/change-scale/drawing-id`);
+      expect(testRequest.request.body).toEqual({selectedScale: selectedScale});
+    });
+  });
+
+
 });
