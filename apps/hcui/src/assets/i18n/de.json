@@ -179,6 +179,7 @@
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
+      "quoteName": "Angebotsname",
       "quoteNameExists": "Ein Angebot mit diesem Namen ist bereits vorhanden",
       "estimatorName": "Name des Kalkulators",
       "estimatorNameRequired": "Name des Kalkulators ist erforderlich",
@@ -196,10 +197,6 @@
       "cancel": "Abbrechen",
       "sendQuote": "Angebot senden",
       "noMessageError": "Bitte geben Sie eine Nachricht für Ihren Lieferanten ein",
-      "vendorCompanyRequired": "Ein Lieferantenunternehmen ist erforderlich",
-      "vendorEmailRequired": "Das E-Mail des Lieferanten ist erforderlich",
-      "vendorEmailInvalid": "Der Lieferant muss eine gültige E-Mail-Adresse besitzen",
-      "addAnotherVendor": "Neuen Lieferanten hinzufügen",
       "selectedForQuote": "für Angebot ausgewählt",
       "vendorQuote": "Lieferantenangebot",
       "multipleQuotes": "Mehrere Angebote",
@@ -239,7 +236,7 @@
         "lessThanOrEqual": "Kleiner oder gleich",
         "greaterThanOrEqual": "Grösser oder gleich",
         "between": "Zwischen"
-      }      
+      }
     },
     "grouping": {
       "itemsGrouping": "Artikel gruppieren",
@@ -261,6 +258,37 @@
       "missingLaborMessage": "Artikel ohne Arbeitsleistung",
       "missingPriceHeading": "Fehlender Preis",
       "missingPriceMessage": "Artikel ohne Preis"
+    },
+    "sendQuote": {
+      "quoteNameRequired": "Angebotsname ist erforderlich",
+      "quoteNameExists": "Ein Angebot mit diesem Namen ist bereits vorhanden",
+      "estimatorName": "Name des Kalkulators",
+      "estimatorNameRequired": "Name des Kalkulators ist erforderlich",
+      "estimatorEmail": "E-Mail des Kalkulators",
+      "estimatorEmailRequired": "E-Mail des Kalkulators ist erforderlich",
+      "estimatorEmailInvalid": "Der Kalkulator muss eine gültige E-Mail-Adresse besitzen",
+      "vendor": "Lieferant",
+      "company": "Unternehmen",
+      "email": "E-Mail",
+      "send": "Senden",
+      "row": "Zeilen",
+      "rows": "Zeilen",
+      "message": "Nachricht",
+      "cancel": "Abbrechen",
+      "sendQuote": "Angebot senden",
+      "noMessageError": "Bitte geben Sie eine Nachricht für Ihren Lieferanten ein",
+      "selectedForQuote": "für Angebot ausgewählt",
+      "vendorQuote": "Lieferantenangebot",
+      "multipleQuotes": "Mehrere Angebote",
+      "appearsInMultiQuotes": "Dieser Artikel wird in mehreren Angeboten aufgeführt",
+      "noVendor": "Kein Lieferant",
+      "noQuoteRequest": "Keine Angebotsanfrage",
+      "sendForQuote": "Als Angebot senden",
+      "additionalAttachments": "Zusätzliche Anhänge",
+      "singleFileTooLarge": "Datei zu gross: Die maximale Dateigrösse beträgt 10 MB. Diese Datei ist {{fileSizeMB}} MB gross",
+      "totalFilesTooLarge": "Die maximal zulässige Grösse für alle Anhänge beträgt 25 MB. Die aktuelle Gesamtgrösse beträgt {{totalFileSizeMB}} MB",
+      "tooManyAttachments": "Bitte laden Sie höchstens {{maximum}} Anhänge hoch",
+      "contacts": "Kontakte"
     }
   },
   "error": {
@@ -587,6 +615,10 @@
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt"
     },
+    "contextMenu": {
+      "commit": "Verpflichten",
+      "cancel": "Abbrechen"
+    },
     "upload": "Hochladen",
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
   },
@@ -652,6 +684,10 @@
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} erfolgreich von Stückliste gelöscht"
+    },
+    "insertItem": {
+      "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
+      "failedInsert": "Fehler beim Hinzufügen zur Stückliste"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
@@ -991,6 +1027,22 @@
       "cancelButton": "Abbrechen",
       "deleteItemListErrorMessage": "Error with item deletion"
     }
+  },
+  "address": {
+    "address": "Adresse",
+    "addressLine1": "Adresszeile 1",
+    "addressLine2": "Adresszeile 2",
+    "city": "Stadt",
+    "stateProvince": "Bundesland / Landkreis / Region",
+    "postalCode": "PLZ / Postleitzahl",
+    "country": "Land",
+    "addressLine1Placeholder":"Adresszeile 1 eingeben",
+    "addressLine2Placeholder":"Adresszeile 2 eingeben",
+    "cityPlaceholder":"Stadt eingeben",
+    "stateProvincePlaceholder":"Bundesland / Provinz / Region eingeben",
+    "postalCodePlaceholder":"Postleitzahl eingeben",
+    "countryPlaceholder":"Land eingeben",
+    "noCountriesFound":"Kein Land gefunden"
   },
   "sites": {
     "title": "Standorte",

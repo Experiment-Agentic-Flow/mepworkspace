@@ -7,11 +7,12 @@ import { Directive, forwardRef, Input, ElementRef, Component, Inject } from '@an
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { StateService } from '../../application-services/state.service';
-import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { MockDirective } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
+import { By } from '@angular/platform-browser';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -61,7 +62,8 @@ describe('SendQuoteComponent', () => {
     get contacts$() {
       return of([]);
     },
-    isFeatureContacts$: of(false)
+    selectedEstimate$: of({}),
+    selectedCustomer$: of({}),    
   };
 
   beforeEach(async(() => {
@@ -91,17 +93,14 @@ describe('SendQuoteComponent', () => {
   beforeEach(() => {
     const sendQuoteModel = {
       subject: 'Vendor Quote',
-      //estimatorName: "",
       fromName: '',
       fromAddress: '',
-      //numItems: 69,
       vendors: [
         {
           vendorName: '',
           vendorEmail: ''
         }
       ],
-      //documentType: "excel",
       textContent: '',
       htmlContent: '',
       estimateName: '',
@@ -140,6 +139,17 @@ describe('SendQuoteComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should put the quote name into edit mode on load when no quote name has been provided', () => {
+    fixture = TestBed.createComponent(SendQuoteComponent);
+    component = fixture.componentInstance;
+    component.sendQuoteModel = <any>{};
+    spyOn(component, 'startEditSubject')
+
+    fixture.detectChanges();
+
+    expect(component.startEditSubject).toHaveBeenCalled();
   });
 
   it('cancelSendQuote should emit to close the send quote panel', () => {
@@ -372,32 +382,6 @@ describe('SendQuoteComponent', () => {
     });
   });
 
-  it('addVendor should add a new empty vendor to the list of vendors', () => {
-    expect(component.sendQuoteModel.vendors.length).toEqual(1);
-    component.addVendor();
-    expect(component.sendQuoteModel.vendors.length).toEqual(2);
-  });
-
-  it('deleteVendor should delete the correct index', () => {
-    expect(component.sendQuoteModel.vendors.length).toEqual(1);
-    component.addVendor();
-    component.addVendor();
-    expect(component.sendQuoteModel.vendors.length).toEqual(3);
-    component.sendQuoteModel.vendors[0].vendorName = 'first';
-    component.sendQuoteModel.vendors[1].vendorName = 'second';
-    component.sendQuoteModel.vendors[2].vendorName = 'third';
-
-    component.deleteVendor(1);
-
-    expect(component.sendQuoteModel.vendors.length).toEqual(2);
-    expect(component.sendQuoteModel.vendors[1].vendorName).toEqual('third');
-  });
-
-  it('deleteVendor should not error if given a bad index', () => {
-    expect(component.sendQuoteModel.vendors.length).toEqual(1);
-    component.deleteVendor(100);
-    component.deleteVendor(-2);
-  });
 
   it('startEditSubject should call translateTemplate', () => {
     const translocoService = TestBed.inject(TranslocoService);
@@ -697,9 +681,7 @@ describe('SendQuoteComponent', () => {
     expect(component.allFilesUnderLimit()).toBeTruthy();
   });
 
-  it('should load contacts if contacts feature flag is present', () => {
-    const summaryStateService = TestBed.inject(StateService);
-    summaryStateService.isFeatureContacts$ = of(true);
+  it('should load contacts', () => {  
     const summaryFacade = TestBed.inject(SummaryFacade);
     const summarySpy = spyOn<any>(summaryFacade, 'loadContacts');
 
@@ -707,15 +689,5 @@ describe('SendQuoteComponent', () => {
 
     expect(summarySpy).toHaveBeenCalledTimes(1);
   });
-
-  it('should not load contacts if contacts feature flag is not present', () => {
-    const summaryStateService = TestBed.inject(StateService);
-    summaryStateService.isFeatureContacts$ = of(false);
-    const summaryFacade = TestBed.inject(SummaryFacade);
-    const summarySpy = spyOn<any>(summaryFacade, 'loadContacts');
-
-    fixture.detectChanges();
-
-    expect(summarySpy).toHaveBeenCalledTimes(0);
-  });
+  
 });

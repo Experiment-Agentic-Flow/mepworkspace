@@ -19,6 +19,7 @@
     "description": "Artikel Bezeichnung",
     "size": "Abmessung",
     "material": "Material",
+    "manufacturer": "Hersteller",
     "price": "Preis (£)",
     "pricePer": "Preis / Arbeitseinheit"
   },

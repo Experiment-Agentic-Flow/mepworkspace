@@ -1,5 +1,6 @@
 import { by, ElementFinder, browser, ElementArrayFinder, protractor } from "protractor";
 import * as webdriver from 'selenium-webdriver';
+import { EventHandler } from "../../common/handlers/event-handler";
 import { BrowserWaitHelper } from "../../common/helpers/common/browser-wait.helper";
 import { BrowserWait } from "../../common/resources/errors/errors.resources.json";
 
@@ -18,6 +19,7 @@ export class CommonGridsPage {
         this.deleteButtonId = deleteButtonId;
     }
 
+    eventHandler = new EventHandler();
     //element finders
     private getGridCell(rowNumber: number, column: string): ElementFinder {
         const rowIndex = rowNumber - 1;
@@ -43,6 +45,12 @@ export class CommonGridsPage {
         return this.getRequiredRow(rowNumber).element(by.id('' + this.deleteButtonId));
     }
 
+    private getFirstGroupHeaderRow(): ElementFinder {
+        return this.grid.all(by.className("dx-row dx-column-lines dx-group-row")).first();
+    }
+
+    private getAllSelectRowCheckboxes(): ElementArrayFinder { return this.grid.all(by.css('div[class^="dx-select-checkbox"]')) }
+
     //grid cell functions
     private async isGridCellInputBoxDisplayed(rowNumber: number, column): Promise<boolean> {
         return await this.getGridCellInputBox(rowNumber, column).isDisplayed().then(() => {
@@ -53,7 +61,7 @@ export class CommonGridsPage {
     }
 
     async clickGridCell(rowNumber: number, column): Promise<void> {
-        await this.getGridCell(rowNumber, column).click();
+        await this.eventHandler.Click(this.getGridCell(rowNumber, column));
     }
 
     async enterNewValueInGridCell(rowNumber: number, column, value: string , keyToAccept: string): Promise<void> {
@@ -62,15 +70,15 @@ export class CommonGridsPage {
         if (gridInputBoxDisplayed === false) {
             await this.clickGridCell(rowNumber, column);
         }
-        await this.getGridCellInputBox(rowNumber, column).sendKeys(value.replace(',','')+keyToAccept);
+        await this.eventHandler.sendKeys(value.replace(',','')+keyToAccept, this.getGridCellInputBox(rowNumber, column));
     }
 
     async tabToNextCell(rowNumber: number, column): Promise<void> {
-        await this.getGridCellInputBox(rowNumber, column).sendKeys(protractor.Key.TAB);
+        await this.eventHandler.sendKeys(protractor.Key.TAB,this.getGridCellInputBox(rowNumber, column));
     }
 
     async acceptNewGridValueUsingEnterKey(rowNumber: number, column): Promise<void> {
-        await this.getGridCellInputBox(rowNumber, column).sendKeys(protractor.Key.ENTER);
+        await this.eventHandler.sendKeys(protractor.Key.ENTER,this.getGridCellInputBox(rowNumber, column));
     }
     
     async enterNewVaueInMultipleGridCells(rowNumber: number, columns: string[], values: string[]): Promise<void> {
@@ -83,13 +91,13 @@ export class CommonGridsPage {
         }
     }
 
-    //adding, deleteing row
+    //adding, deleteing, selecting row
     async selectRow(rowNumber: number): Promise<void> {
-        await this.getRequiredRow(rowNumber).click();
+        await this.eventHandler.Click(this.getRequiredRow(rowNumber));
     }
 
     async addNewRow(values: string[], readOnlyColumns: string[]): Promise<void> {
-        await this.addButton.click();
+        await this.eventHandler.Click(this.addButton);
         const keys = Object.keys(this.columns);
 
         for (let i = 0, colNumber = 0; i <= values.length - 1; i++, colNumber++) { 
@@ -105,12 +113,24 @@ export class CommonGridsPage {
     }
 
     async deleteRow(rowNumber: number): Promise<void> {
-        await this.getDeleteButton(rowNumber).click();
+        await this.eventHandler.Click(this.getDeleteButton(rowNumber));
+    }
+
+    async selectRows(...rowIndexes): Promise<void> {
+        for (let i = 1; i <= rowIndexes.length; i++) {
+            const allCheckboxes = await this.getAllSelectRowCheckboxes();
+            await browser.executeScript('arguments[0].scrollIntoView()', allCheckboxes[rowIndexes[i-1]]);
+            await this.eventHandler.Click(allCheckboxes[rowIndexes[i-1]]);
+        }
     }
 
     //validation functions
     async getNumberOfAllDataRows(): Promise<number> {
         return this.getAllDataRowsInGrid().count();
+    }
+
+    async getNumberOfAllGroupHeaderRows(): Promise<number> {
+        return await this.grid.all(by.className("dx-row dx-column-lines dx-group-row")).count();
     }
 
     async getValueInGridCell(rowNumber: number, column: string): Promise<string> {

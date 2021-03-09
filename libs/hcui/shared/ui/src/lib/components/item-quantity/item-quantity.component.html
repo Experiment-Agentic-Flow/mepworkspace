@@ -10,7 +10,7 @@
       <mep-measure-type
         [selectedMeasureType]="measureType"
         [title]="t('takeoff.itemIs')"
-        [isDisabled]="forceReadonly"
+        [isDisabled]="forceReadonly || isMeasureTypeDisabled"
         (measureTypeChanged)="onMeasureTypeChanged($event)">
       </mep-measure-type>
     </div>
@@ -26,6 +26,7 @@
         [class.quantity-active]="alwaysShowClearButton"
         [class.invalid]="quantity.errors && (quantity.dirty || quantity.touched)"
         (keypress)="onlyNumbers($event)"
+        (click)="onClickFormatQuantity()"
         (keyup)="emitCurrentQuantity($event)"
         (change)="formatQuantity()"
         formControlName="quantity"
