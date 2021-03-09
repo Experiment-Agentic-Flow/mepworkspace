@@ -1,6 +1,5 @@
 import { browser, by, element } from 'protractor/built';
 import { EventHandler } from '../../../common/handlers/event-handler';
-import { searchText } from '../../../src/libs/takeoff-ticksheet/content-search/utils/content-search.util';
 import { CommonGridsPage } from '../../common/common-grids.page';
 import {
   SearchGridCommonColumns,
@@ -52,9 +51,9 @@ export class SearchPage {
   SearchButton = element(by.id('btnSearch'));
   TakeoffItemButton = element(by.id('add-search-item'));
   TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
-  NoResultText = element(by.css('span.dx-datagrid-nodata'));
-  ClearButton = element(by.id('btnClear'));
-  BeginYourSearch = element(by.id('beginYourSearch'));
+  noResultText = element(by.css('span.dx-datagrid-nodata'));
+  clearButton = element(by.id('btnClear'));
+  beginYourSearch = element(by.id('beginYourSearch'));
   searchGrid = element(by.id('contentSearchResultsGrid'));
 
 
@@ -117,22 +116,19 @@ export class SearchPage {
     return await this.EventHandler.LoopThroughElements(this.AllInactiveBreadcrumbs, inactiveBreadcrumbName, 'getText');
   }
 
-  public async ReturnNoResultsText() {
-    return await this.EventHandler.GetElementText(this.NoResultText);
+  public async returnNoResultsText() {
+    return await this.EventHandler.GetElementText(this.noResultText);
   }
 
-  public async ClickClearButton() {
-    await this.EventHandler.Click(this.ClearButton);
+  public async clickClearButton() {
+    await this.EventHandler.Click(this.clearButton);
   }
 
-  public async ClickOnSearch() {
+  public async clickOnSearch() {
     await this.EventHandler.Click(this.TypeHereToSearchTextbox);
   }
 
-  public async  HasPageLoaded() {
-    await this.EventHandler.IsElementPresent(this.BeginYourSearch);
+  public async hasPageLoaded() {
+    await this.EventHandler.IsElementPresent(this.beginYourSearch);
   }
-
-  
-
 } // end SearchPage
