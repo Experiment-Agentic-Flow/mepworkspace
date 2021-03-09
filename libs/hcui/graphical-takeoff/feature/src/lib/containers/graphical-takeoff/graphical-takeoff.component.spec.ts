@@ -271,6 +271,7 @@ describe('GraphicalTakeoffComponent', () => {
         resetSelectedEstimateLineItem: () => {},
         saveCalibratedDrawingScale() {},
         saveTakeoff(takeoffModel: TakeoffViewModel, counts: any){},
+        updateAnnotationsOnScaleChange(scale, drawingId){},
         selectDrawing(drawing: any) {},
         setScale(scale, drawing) {},
         toggleAddTakeoffItemSlider: () => {},
@@ -893,6 +894,82 @@ describe('GraphicalTakeoffComponent', () => {
         component.activeDrawing = <any>{ id: 'drawing1' };
         component.onScaleChanged(<any>{ id: 'test-scale' });
         expect(setScaleSpy).toHaveBeenCalled();
+      });
+
+      it('onScaleChanged() calls updateAnnotationsOnScaleChange() on the state service when there are active annotations', () => {
+        const stateService = TestBed.inject(StateService);
+        const updateAnnotationsOnScaleChangeSpy = spyOn(stateService, 'updateAnnotationsOnScaleChange');
+        const mockActiveAnnotations = {objects: [  {
+            "id": "ba9490ce-7db0-4231-8973-473920afaab1",
+            "angle": 0,
+            "backgroundColor": "",
+            "baseStrokeDashArray": null,
+            "clipTo": null,
+            "connectionIds": [
+              {
+                "attach": "start",
+                "lineId": "4e7ff8cc-17e2-436b-a740-a1092ee5ae4f",
+                "mirrorObjId": null
+              }
+            ],
+            "counted": true,
+            "detailScale": null,
+            "detailScaleMultiplier": null,
+            "drawingId": "12f2910f-8e63-4853-a9c7-d70350e55adb",
+            "elevation": 0,
+            "endAngle": 6.283185307179586,
+            "fill": "rgb(0,0,0)",
+            "fillRule": "nonzero",
+            "flipX": false,
+            "flipY": false,
+            "globalCompositeOperation": "source-over",
+            "groupId": "f23b174c-b247-cb83-52ce-b258ccb2347c",
+            "groupType": "connectedLine",
+            "height": 2,
+            "hidden": false,
+            "isIsometric": false,
+            "isoLength": 0,
+            "left": -245.54,
+            "length": 0,
+            "linePattern": {},
+            "locked": false,
+            "opacity": 1,
+            "ordinal": 1,
+            "originX": "center",
+            "originY": "center",
+            "paintFirst": "fill",
+            "radius": 1,
+            "rawLength": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "shadow": null,
+            "skewX": 0,
+            "skewY": 0,
+            "startAngle": 0,
+            "stroke": null,
+            "strokeDashArray": null,
+            "strokeDashOffset": 0,
+            "strokeLineCap": "butt",
+            "strokeLineJoin": "miter",
+            "strokeMiterLimit": 4,
+            "strokeWidth": 3,
+            "supportHover": false,
+            "takeoffId": "63d46361-d95c-4539-bb88-376fbed18d8c",
+            "top": 87.89,
+            "transformMatrix": null,
+            "type": "circle",
+            "version": 1,
+            "visible": true,
+            "width": 2,
+            "workspaceId": ""
+          }]};
+        const mockDrawingId = '1234';
+        const mockScale = <any>{ id: 'test-scale' };
+
+        component.activeAnnotations = mockActiveAnnotations;
+        component.activeDrawing = <any>{ id: mockDrawingId };
+        component.onScaleChanged(mockScale);
+        expect(updateAnnotationsOnScaleChangeSpy).toHaveBeenCalledWith(mockScale, mockDrawingId);
       });
 
       it('onToolSelected calls setActiveCommand', () => {

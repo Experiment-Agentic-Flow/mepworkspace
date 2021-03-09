@@ -423,6 +423,9 @@ export class GraphicalTakeoffComponent implements OnInit {
   //canvas toolbar related
   onScaleChanged = (selectedScale) => {
     this.stateService.setScale(selectedScale, this.activeDrawing);
+    if (this.activeAnnotations) {
+      this.stateService.updateAnnotationsOnScaleChange(selectedScale, this.activeDrawing.id);
+    }
     this.isScaleSet = true;
   };
 
