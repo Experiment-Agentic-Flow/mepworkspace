@@ -23,40 +23,9 @@
   }
 }
 
-:host #priceLaborPanel ::ng-deep .dx-datagrid {
-  .dx-datagrid-content {
-    tr.dx-data-row td {
-      height: 32px;
-      background-color: $col_gray_light;
-      div.dx-template-wrapper {
-        background: $col_gray_light;
-        height: 32px;
-        line-height: 32px;
-        &.editable-cell {
-          background-color: $col_white;
-        }
-      }
-      &.editable-cell {
-        background-color: $col_white;
-      }
-    }
-    tr.dx-data-row.dx-state-hover td {
-      background-color: $col_yellow_pale_darkened;
-      div.dx-template-wrapper {
-        background: $col_yellow_pale_darkened;
-      }
-    }
-  }
-}
-
-:host #priceLaborPanel ::ng-deep tr.dx-row.dx-header-row td {
-  height: 24px;
-
-  & div.dx-datagrid-text-content {
-    height: 24px;
-    display: inline-flex;
-    justify-content: flex-end;
-  }
+:host #priceLaborPanel ::ng-deep .dx-header-right-align {
+  text-align: right;
+  width: 100%;
 }
 
 :host #priceLaborPanel ::ng-deep .dx-invalid-message > .dx-overlay-content {
