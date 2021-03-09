@@ -138,6 +138,7 @@
       "manufacturer": "Fabricant",
       "vendor": "Fournisseur",
       "supplier": "Fournisseur",
+      "quoteRequest": "Demande d'offre",
       "quantity": "Quantité",
       "price": "Prix",
       "discount": "Rabais",
