@@ -1,29 +1,37 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-::ng-deep #createPurchaseOrderPanel #sidePanel .title {
-  font-size: 18px;
-  color: $col_gray_8;
-  padding: 8px;
-  margin: 4px 0px 0px 0px;
-}
-
 :host ::ng-deep #createPurchaseOrderPanel {
+  #sidePanel .title{
+    font-size: 18px;
+    color: $col_gray_8;
+    padding: 8px;
+    margin: 4px 0px 0px 0px;
+  }
+
   .side-panel-right.open {
     height: calc(100% - 95px);
     margin-top: 48px;
   }
-}
 
-:host ::ng-deep .header {
-  background-color: $col_trimble_gray_light;
-  height: 44px;
-  width: 320px;
-}
+  .header {
+    background-color: $col_trimble_gray_light;
+    height: 44px;
+    width: 320px;
+  }
 
-:host ::ng-deep #closePanel {
-  background-color: $col_trimble_gray_light;
-  padding: 8px;
-  margin: 4px 0px 0px 0px;
+  #closePanel {
+    background-color: $col_trimble_gray_light;
+    padding: 8px;
+    margin: 4px 0px 0px 0px;
+  }
+
+  .ng-select.ng-select-opened.ng-select-bottom > .ng-select-container {
+    border-bottom: 2px solid $col_trimble_blue;
+  }
+
+  .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected {
+    color: $col_trimble_blue;
+  }
 }
 
 .panel-footer {
@@ -56,17 +64,9 @@
   }
 }
 
-:host ::ng-deep .ng-select.ng-select-opened.ng-select-bottom > .ng-select-container {
-  border-bottom: 2px solid $col_trimble_blue;
-}
-
-:host ::ng-deep .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected {
-  color: $col_trimble_blue;
-}
-
 .form-group {
   position: relative;
-  margin: 8px 16px 0px 16px; 
+  margin: 8px 16px 0px 16px;
 }
 
 .purchase-order-internal-notes-group {
