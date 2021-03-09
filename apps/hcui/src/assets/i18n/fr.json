@@ -615,6 +615,10 @@
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie"
     },
+    "contextMenu": {
+      "commit": "Valider",
+      "cancel": "Annuler"
+    },
     "upload": "Télécharger",
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
   },
@@ -682,7 +686,8 @@
       "successDelete": "{{itemDescription}} a bien été supprimé du saisie"
     },
     "insertItem": {
-      "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles"
+      "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
+      "failedInsert": "Erreur lors de l'ajout à la liste d'articles"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
