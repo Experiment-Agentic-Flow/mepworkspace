@@ -37,6 +37,7 @@ describe('TakeoffSearchComponent', () => {
     unitPrice: 1,
     quantity: 0,
     wbsMetadata: null,
+    isAssembly: false,
   };
 
   const contentSearchServiceStub = {
