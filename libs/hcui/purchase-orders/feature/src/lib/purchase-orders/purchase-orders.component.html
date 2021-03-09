@@ -86,7 +86,8 @@
     </dx-data-grid>
     <div>
       <mep-purchase-orders-panel
-        [isPanelOpen]="isPurchaseOrdersPanelOpen"
+        [isPanelOpen$]="isPanelOpen$"
+        [isSpinnerVisible$]="isBusy$"
         [selectedPurchaseOrder]="selectedPurchaseOrder"
         (closePurchaseOrdersPanel)="closePurchaseOrdersPanel()"
         (savePurchaseOrder)="onSavePurchaseOrder($event)"

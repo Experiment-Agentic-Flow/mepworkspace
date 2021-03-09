@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { PurchaseOrder } from '../models/purchase-order';
-import { PurchaseOrdersActionTypes } from './purchase-orders.actions';
+import { PurchaseOrdersActionTypes, deletePurchaseOrderSuccess } from './purchase-orders.actions';
 import { purchaseOrdersReducer, PurchaseOrdersState } from './purchase-orders.reducer';
 
 describe('PurchaseOrders Reducer', () => {
@@ -11,7 +11,67 @@ describe('PurchaseOrders Reducer', () => {
       purchaseOrders: [],
       hasLoadedPurchaseOrders: undefined,
       isBusy: false,
+      isPanelOpen: false,
     };
+  });
+
+  it('DeletePurchaseOrderSuccess - should update the purchase orders list when then purchase order has been successfuly deleted', () => {
+    const purchaseOrderToBeDeleted: PurchaseOrder = {
+      id: '111',
+      poNumber: '1234',
+      status: 'draft',
+      supplier: 'Supplier',
+      description: 'Description of the Purchase Order',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+    };
+    const purchaseOrderToPersist: PurchaseOrder = {
+      id: '222',
+      poNumber: '3234',
+      status: 'confirmed',
+      supplier: 'Supplier',
+      description: 'Description',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+    };
+    const initialPurchaseOrders: PurchaseOrder[] = [purchaseOrderToBeDeleted, purchaseOrderToPersist];
+    const purchaseOrdersAfterDelete = [purchaseOrderToPersist];
+    initialState.isBusy = true;
+    initialState.isPanelOpen = true;
+    initialState.purchaseOrders = initialPurchaseOrders;
+
+    const newState = purchaseOrdersReducer(
+      initialState,
+      deletePurchaseOrderSuccess({ payload: purchaseOrderToBeDeleted.id })
+    );
+
+    expect(newState).toEqual({
+      ...initialState,
+      purchaseOrders: purchaseOrdersAfterDelete,
+      isBusy: false,
+      isPanelOpen: false,
+    });
+  });
+
+  it('DeletePurchaseOrder - should update status to panel open', () => {
+    const deletePurchaseOrderAction = createAction(PurchaseOrdersActionTypes.DeletePurchaseOrder);
+    initialState.isPanelOpen = false;
+
+    const newState = purchaseOrdersReducer(initialState, deletePurchaseOrderAction);
+    debugger;
+    expect(newState).toEqual({ ...initialState, isBusy: true, isPanelOpen: true });
+  });
+
+  it('DeletePurchaseOrderFailure - should put the busy status on false', () => {
+    initialState.isBusy = true;
+    initialState.isPanelOpen = true;
+    const deletePurchaseOrderAction = createAction(PurchaseOrdersActionTypes.DeletePurchaseOrderFailure);
+
+    const newState = purchaseOrdersReducer(initialState, deletePurchaseOrderAction);
+
+    expect(newState).toEqual({ ...initialState, isBusy: false });
   });
 
   it('LoadPurchaseOrdersSuccess should load successfully the purchase orders', () => {
@@ -58,12 +118,30 @@ describe('PurchaseOrders Reducer', () => {
     expect(newState).toEqual({ ...initialState, purchaseOrders: [], hasLoadedPurchaseOrders: false });
   });
 
-  it('SavePurchaseOrder - should update status to busy', () => {
+  it('closePanel - should update status to isPanelOpen', () => {
+    const closePanelPurchaseOrderAction = createAction(PurchaseOrdersActionTypes.ClosePanel);
+    initialState.isPanelOpen = true;
+
+    const newState = purchaseOrdersReducer(initialState, closePanelPurchaseOrderAction);
+
+    expect(newState).toEqual({ ...initialState, isBusy: false, isPanelOpen: false });
+  });
+
+  it('openPanel - should update status to isPanelOpen', () => {
+    const openPanelPurchaseOrderAction = createAction(PurchaseOrdersActionTypes.OpenPanel);
+
+    const newState = purchaseOrdersReducer(initialState, openPanelPurchaseOrderAction);
+
+    expect(newState).toEqual({ ...initialState, isBusy: false, isPanelOpen: true });
+  });
+
+  it('SavePurchaseOrder - should update status to isPanelOpen', () => {
     const savePurchaseOrderAction = createAction(PurchaseOrdersActionTypes.SavePurchaseOrder);
+    initialState.isPanelOpen = false;
 
     const newState = purchaseOrdersReducer(initialState, savePurchaseOrderAction);
 
-    expect(newState).toEqual({ ...initialState, isBusy: true });
+    expect(newState).toEqual({ ...initialState, isBusy: true, isPanelOpen: true });
   });
 
   it('SavePurchaseOrderSuccess - should update the list of purchase orders when a new purchase order is created', () => {
@@ -78,6 +156,7 @@ describe('PurchaseOrders Reducer', () => {
       internalNotes: 'Notes',
     };
     initialState.isBusy = true;
+    initialState.isPanelOpen = true;
     const updatedPurchaseOrdersList = [...initialState.purchaseOrders, newPurchaseOrder];
     const savePurchaseOrderSuccessAction = createAction(
       PurchaseOrdersActionTypes.SavePurchaseOrderSuccess,
@@ -86,7 +165,12 @@ describe('PurchaseOrders Reducer', () => {
 
     const newState = purchaseOrdersReducer(initialState, savePurchaseOrderSuccessAction({ payload: newPurchaseOrder }));
 
-    expect(newState).toEqual({ ...initialState, purchaseOrders: updatedPurchaseOrdersList, isBusy: false });
+    expect(newState).toEqual({
+      ...initialState,
+      purchaseOrders: updatedPurchaseOrdersList,
+      isBusy: false,
+      isPanelOpen: false,
+    });
   });
 
   it('SavePurchaseOrderSuccess - should update the list of purchase orders when an existent purchase order is updated', () => {
@@ -113,6 +197,7 @@ describe('PurchaseOrders Reducer', () => {
     initialState.purchaseOrders.push(purchaseOrder);
     initialState.purchaseOrders.push(purchaseOrderNotUpdated);
     initialState.isBusy = true;
+    initialState.isPanelOpen = true;
     const savePurchaseOrderSuccessAction = createAction(
       PurchaseOrdersActionTypes.SavePurchaseOrderSuccess,
       props<{ payload: PurchaseOrder }>()
@@ -124,7 +209,12 @@ describe('PurchaseOrders Reducer', () => {
 
     const newState = purchaseOrdersReducer(initialState, savePurchaseOrderSuccessAction({ payload: purchaseOrder }));
 
-    expect(newState).toEqual({ ...initialState, purchaseOrders: updatedPurchaseOrdersList, isBusy: false });
+    expect(newState).toEqual({
+      ...initialState,
+      purchaseOrders: updatedPurchaseOrdersList,
+      isBusy: false,
+      isPanelOpen: false,
+    });
   });
 
   it('SavePurchaseOrderFailure - should not update the list of purchase orders and put the busy status on false', () => {
@@ -139,12 +229,13 @@ describe('PurchaseOrders Reducer', () => {
       internalNotes: 'Notes',
     };
     initialState.isBusy = true;
+    initialState.isPanelOpen = true;
     const updatedPurchaseOrdersList = [...initialState.purchaseOrders, newPurchaseOrder];
     const savePurchaseOrderFailureAction = createAction(PurchaseOrdersActionTypes.SavePurchaseOrderFailure);
 
     const newState = purchaseOrdersReducer(initialState, savePurchaseOrderFailureAction);
 
-    expect(newState).toEqual({ ...initialState, isBusy: false });
+    expect(newState).toEqual({ ...initialState, isBusy: false, isPanelOpen: true });
     expect(newState).not.toEqual({ ...initialState, purchaseOrders: updatedPurchaseOrdersList });
   });
 });

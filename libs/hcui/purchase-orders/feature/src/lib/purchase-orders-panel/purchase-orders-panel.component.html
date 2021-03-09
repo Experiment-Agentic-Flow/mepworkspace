@@ -3,7 +3,7 @@
   [panelWidth]="320"
   direction="right"
   [canTrapFocus]="true"
-  [isOpen]="isPanelOpen"
+  [isOpen]="isPanelOpen$ | async"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
@@ -15,7 +15,14 @@
   </ng-template>
   <ng-template #panelContent *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
     <div class="panel-content">
-      <form [formGroup]="purchaseOrderForm" id="poForm" (ngSubmit)="onSubmit()">
+      <form
+        [mepSpinner]="isSpinnerVisible$ | async"
+        mepSpinnerSize="medium"
+        mepSpinnerPosition="center"
+        [formGroup]="purchaseOrderForm"
+        id="poForm"
+        (ngSubmit)="onSubmit()"
+      >
         <div class="form-group">
           <label class="t-input-label t-input-required-asterisk">{{ t('purchaseOrderNumber') }}</label>
           <input
