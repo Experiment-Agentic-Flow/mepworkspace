@@ -106,4 +106,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.gridTotalCount = event.component.totalCount();
     this.componentBusy.emit(false);
   }
+
+  deselectRow() {
+    const keys = this.dataGrid.instance.getSelectedRowKeys();
+    this.dataGrid.instance.deselectRows(keys);
+  }
 }

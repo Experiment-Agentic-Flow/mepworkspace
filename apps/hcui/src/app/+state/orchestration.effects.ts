@@ -176,6 +176,7 @@ export class OrchestrationEffects {
       return !url.startsWith('/estimate-takeoff') && activated === true;
     }),
     map(() => {
+      debugger;
       return ContentSearchActions.cancelSearch();
     })
   );
@@ -204,6 +205,30 @@ export class OrchestrationEffects {
           return of(new LoadFinalPricingError(error, action.payload));
         })
       );
+    })
+  );
+
+  @Effect()
+  resetSelectedEstimate$ = this.actions$.pipe(
+    ofType(ROUTER_NAVIGATED),
+    map((r: RouterNavigationAction) => ({
+      url: r.payload.routerState.url,
+    })),
+    filter(({ url }) => {
+      debugger;
+      return url.startsWith('/estimate-takeoff/search');
+    }),
+    switchMap(() => [
+      EstimateTakeoffActions.resetSelectedEstimateLineItem(),
+      EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
+    ])
+  );
+
+  @Effect()
+  clearSearchResultsKeys$ = this.actions$.pipe(
+    ofType(EstimateTakeoffActions.createEstimateLineItemSuccess),
+    map(() => {
+      return ContentSearchActions.clearSearchResultsKeys();
     })
   );
 
