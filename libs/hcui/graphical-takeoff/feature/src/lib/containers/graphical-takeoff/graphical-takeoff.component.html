@@ -116,6 +116,7 @@
 
   <!-- Canvas -->
   <mep-canvas
+    id="canvas"
     [activeDrawing]="activeDrawing$ | async"
     [appSettings]="appSettings"
     [isListExpanded]="false"
@@ -126,6 +127,21 @@
     (notificationEvent)="onNotifyUser($event)"
   >
   </mep-canvas>
+
+  <dx-context-menu 
+    [elementAttr]="{ id: 'context-menu' }"    
+    [dataSource]="takeoffCanvasContextMenuCommands" 
+    [width]="128" 
+    target="#canvas" 
+    (onItemClick)="onItemClick($event)"
+    (onShowing)="onShowing($event)">
+    <div *dxTemplate="let e of 'item'">
+      <div class="menu-item">
+        <span id="{{e.id}}">{{e.text}}</span>                   
+      </div>
+    </div>
+  </dx-context-menu>
+
 </div>
 
 <div id="takeoff-toolbar" [class.disabled]="!isScaleSet">
