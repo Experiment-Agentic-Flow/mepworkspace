@@ -47,6 +47,9 @@ import { SummaryNotificationsComponent } from './components/summary-notification
 import { NotificationService } from './services/notification.service';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SummaryHeaderComponent } from './components/summary-header/summary-header.component';
+import { BrowserModule } from '@angular/platform-browser';
+import { SummaryPricingUpdateCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template/summary-pricing-update-cell-template.component';
+import { SummaryMissingPriceLaborCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template/summary-missing-pricelabor-cell-template.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -67,6 +70,7 @@ export const summaryRoutes: Route[] = [
     UtilsCommonModule,
     UiCommonModule,
     CommonModule,
+    BrowserModule,
     ShareModule,
     RouterModule,
     DxDataGridModule,
@@ -105,6 +109,8 @@ export const summaryRoutes: Route[] = [
     SummaryHeaderComponent,
     SummaryDiscountMultiplierCellTemplateComponent,
     SummaryPricePerUnitCellTemplateComponent,
+    SummaryPricingUpdateCellTemplateComponent,
+    SummaryMissingPriceLaborCellTemplateComponent,
   ],
   exports: [
     SummaryComponent,
@@ -113,6 +119,8 @@ export const summaryRoutes: Route[] = [
     ApplyDiscountComponent,
     SummaryDiscountMultiplierCellTemplateComponent,
     SummaryPricePerUnitCellTemplateComponent,
+    SummaryPricingUpdateCellTemplateComponent,
+    SummaryMissingPriceLaborCellTemplateComponent,
   ],
   providers: [SummaryResolverService, PricedItemsOrderService, NotificationService],
 })
