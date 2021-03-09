@@ -153,15 +153,23 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   private addEstimateLineItem(estimateItem: EstimateLineItem) {
     const newItemRequest$ = from(this.itemsDataSource.store().insert(estimateItem));
-    newItemRequest$.pipe(take(1)).subscribe((result: EstimateLineItem) => {
-      if (result && result.id) {
-        this.itemsDataSource.reload();
-        this.estimateItemService.updateCustomItemSubmittedSource(true);
-        this.estimateItemService.updateCustomItemSpinnerSource(false);
-        const itemDescription = result.itemDescription;
-        this.toastService.success(this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription }));
+
+    newItemRequest$.pipe(take(1)).subscribe(
+      (result: EstimateLineItem) => {
+        if (result && result.id) {
+          this.itemsDataSource.reload();
+          this.estimateItemService.updateCustomItemSubmittedSource(true);
+          this.estimateItemService.updateCustomItemSpinnerSource(false);
+          const itemDescription = result.itemDescription;
+          this.toastService.success(
+            this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
+          );
+        }
+      },
+      (_error) => {
+        this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
       }
-    });
+    );
   }
 
   private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
