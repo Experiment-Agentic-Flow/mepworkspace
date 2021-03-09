@@ -32,12 +32,13 @@ describe('TakeoffAddItemComponent', () => {
     unitPrice: 1,
     quantity: 0,
     wbsMetadata: null,
+    isAssembly: false,
   };
 
-  const translocoPipeStub = <any>{ transform() {} };
+  const translocoPipeStub = <any>{ transform() { } };
 
   const mockItemQuantityComponent = {
-    clearQuantityInput() {}
+    clearQuantityInput() { }
   };
 
   beforeEach(() => {
@@ -185,7 +186,7 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.contentViewType.UK).toEqual(ContentViewType.UK);
   });
 
-  it('should emit estimateLineItemQuantityCleared event when quantity is cleared', () =>{
+  it('should emit estimateLineItemQuantityCleared event when quantity is cleared', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
