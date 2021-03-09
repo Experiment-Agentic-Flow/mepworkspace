@@ -49,13 +49,12 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
 
     this.loadCustomCellTemplates(this.gridOptions.columns);
-
     this.applySummaryTotalsStyles();
+    this.applyReadOnlyColumnStyles();
   }
 
   ngAfterViewInit() {
     this.dxGrid.instance.on('contentReady', this.onContentReady);
-    this.applyReadOnlyColumnStyles();
   }
 
   /**
@@ -88,7 +87,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     });
   }
 
-  applyColumnGroupings() {
+  private applyColumnGroupings() {
     if (this.dxGrid) {
       this.dxGrid.instance.clearGrouping();
       for (let i = 0; i < this._groupByColumns.length; i++) {
@@ -97,10 +96,23 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
       if (this.gridOptions.editing.allowUpdating) {
         this.isGroupingApplied = this._groupByColumns.length > 0;
+
+        //Disable editing after grouping applied
         this.dxGrid.editing.allowUpdating = !this.isGroupingApplied;
         this.customCellTemplateComponents.forEach((component) => {
           component.instance.isGroupingApplied = this.isGroupingApplied;
         });
+
+        //Add readonly styles after grouping applied. 
+        this.dxGrid.columns
+          .filter((column: dxDataGridColumn) => column.allowEditing)
+          .forEach((column: dxDataGridColumn) => {
+            this.dxGrid.instance.columnOption(
+              column.dataField,
+              'cssClass',
+              this.addOrRemoveReadOnlyCSS(this.dxGrid.editing.allowUpdating as boolean, column.cssClass)
+            );
+          });
       }
 
       this.applyReadOnlyColumnStyles();
@@ -137,13 +149,21 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   private applyReadOnlyColumnStyles() {
-    this.dxGrid.columns?.forEach((column: dxDataGridColumn, index: number) => {
-      const classNameList = (column.cssClass || '').split(' ').filter((className) => className !== 'read-only-cell');
-      if (!this.dxGrid.editing.allowUpdating || !column.allowEditing) {
-        classNameList.push('read-only-cell');
-      }
-
-      this.dxGrid.instance.columnOption(index, 'cssClass', classNameList.filter((className) => !!className).join(' '));
+    this.gridOptions.columns.forEach((column: dxDataGridColumn) => {
+      column.cssClass = this.addOrRemoveReadOnlyCSS(
+        (this.gridOptions.editing?.allowUpdating && column.allowEditing),
+        column.cssClass
+      );
     });
+  }
+
+  private addOrRemoveReadOnlyCSS(canEdit: boolean, className: string) {
+    const classNameList = (className || '').split(' ').filter((c) => c !== 'read-only-cell');
+
+    if (!canEdit) {
+      classNameList.push('read-only-cell');
+    }
+
+    return classNameList.filter((className) => !!className).join(' ');
   }
 }

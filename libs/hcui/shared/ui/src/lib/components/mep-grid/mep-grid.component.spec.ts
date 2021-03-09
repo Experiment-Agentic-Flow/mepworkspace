@@ -17,6 +17,7 @@ import {
   MEPExtensionMethods,
 } from './extensions/extension-methods';
 import { using } from 'jasmine-test-cases';
+import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -303,6 +304,7 @@ describe('MEPGridComponent', () => {
       fixture.detectChanges();
 
       component.dxGrid.editing = { allowUpdating: true };
+      component.dxGrid.columns = [];
 
       component.groupByColumns = ['material', 'vendor'];
       fixture.detectChanges();
@@ -314,6 +316,93 @@ describe('MEPGridComponent', () => {
       expect(component.dxGrid.editing.allowUpdating).toBeFalsy();
       expect(component.isGroupingApplied).toBeTruthy();
       expect(templateElement.isGroupingApplied).toBeTruthy();
+    });
+
+    it('should disable editing/updating grid while grouping applied', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+
+      component.gridOptions = <any>{
+        columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
+        editing: { allowUpdating: true },
+      };
+      fixture.detectChanges();
+
+      component.dxGrid.editing = { allowUpdating: true };
+      component.dxGrid.columns = [];
+
+      component.groupByColumns = ['material', 'vendor'];
+      fixture.detectChanges();
+
+      const templateElement = fixture.debugElement
+        .query(By.directive(MockCellTemplateComponent))
+        .injector.get(MockCellTemplateComponent);
+
+      expect(component.dxGrid.editing.allowUpdating).toBeFalsy();
+      expect(component.isGroupingApplied).toBeTruthy();
+      expect(templateElement.isGroupingApplied).toBeTruthy();
+    });
+
+    it('should add readonly styles for editing column when grouping applied', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+
+      component.gridOptions = <any>{
+        columns: [{}],
+        editing: { allowUpdating: true },
+      };
+      fixture.detectChanges();
+
+      component.dxGrid.editing = { allowUpdating: true };
+      component.dxGrid.columns = [
+        {
+          dataField: 'material',
+          allowEditing: false,
+        },
+        {
+          dataField: 'vendor',
+          allowEditing: true,
+        },
+      ];
+      spyOn(component.dxGrid.instance, 'columnOption');
+
+      component.groupByColumns = ['material', 'vendor'];
+      fixture.detectChanges();
+
+      expect(component.dxGrid.editing.allowUpdating).toBeFalsy();
+      expect(component.isGroupingApplied).toBeTruthy();
+      expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('vendor', 'cssClass', 'read-only-cell');
+    });
+
+    it('should remove readonly styles for editing column when no grouping applied', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+
+      component.gridOptions = <any>{
+        columns: [{}],
+        editing: { allowUpdating: true },
+      };
+      fixture.detectChanges();
+
+      component.dxGrid.editing = { allowUpdating: false };
+      component.dxGrid.columns = [
+        {
+          dataField: 'material',
+          allowEditing: false,
+        },
+        {
+          dataField: 'vendor',
+          allowEditing: true,
+          cssClass: 'read-only-cell',
+        },
+      ];
+      spyOn(component.dxGrid.instance, 'columnOption');
+
+      component.groupByColumns = [];
+      fixture.detectChanges();
+
+      expect(component.dxGrid.editing.allowUpdating).toBeTruthy();
+      expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('vendor', 'cssClass', '');
     });
   });
 
@@ -397,10 +486,7 @@ describe('MEPGridComponent', () => {
   describe('summary read only cell', () => {
     it('should apply read only class for disable column editing', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ columns: [] };
-      fixture.detectChanges();
-
-      fixture.componentInstance.dxGrid = <any>{
+      fixture.componentInstance.gridOptions = <any>{
         editing: {
           allowUpdating: true,
         },
@@ -417,39 +503,18 @@ describe('MEPGridComponent', () => {
             cssClass: 'editing-class',
           },
         ],
-        instance: {
-          columnOption: jasmine.createSpy('columnOption'),
-          on() {},
-        },
       };
-      fixture.componentInstance.ngAfterViewInit();
+      fixture.detectChanges();
 
-      expect(fixture.componentInstance.dxGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(fixture.componentInstance.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        0,
-        'cssClass',
-        'custom-class read-only-cell'
-      );
-      expect(fixture.componentInstance.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        1,
-        'cssClass',
-        'read-only-cell'
-      );
-      expect(fixture.componentInstance.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        2,
-        'cssClass',
-        'editing-class'
-      );
+      const columns = fixture.componentInstance.gridOptions.columns;
+      expect(columns[0].cssClass).toEqual('custom-class read-only-cell');
+      expect(columns[1].cssClass).toEqual('read-only-cell');
+      expect(columns[2].cssClass).toEqual('editing-class');
     });
 
     it('should apply read only class for all column when grid allow updating false', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
-        columns: [],
-      };
-      fixture.detectChanges();
-
-      fixture.componentInstance.dxGrid = <any>{
         editing: {
           allowUpdating: false,
         },
@@ -466,29 +531,13 @@ describe('MEPGridComponent', () => {
             cssClass: 'editing-class',
           },
         ],
-        instance: {
-          columnOption: jasmine.createSpy('columnOption'),
-          on() {},
-        },
       };
-      fixture.componentInstance.ngAfterViewInit();
+      fixture.detectChanges();
 
-      expect(fixture.componentInstance.dxGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(fixture.componentInstance.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        0,
-        'cssClass',
-        'custom-class read-only-cell'
-      );
-      expect(fixture.componentInstance.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        1,
-        'cssClass',
-        'read-only-cell'
-      );
-      expect(fixture.componentInstance.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        2,
-        'cssClass',
-        'editing-class read-only-cell'
-      );
+      const columns = fixture.componentInstance.gridOptions.columns;
+      expect(columns[0].cssClass).toEqual('custom-class read-only-cell');
+      expect(columns[1].cssClass).toEqual('read-only-cell');
+      expect(columns[2].cssClass).toEqual('editing-class read-only-cell');
     });
   });
 });
