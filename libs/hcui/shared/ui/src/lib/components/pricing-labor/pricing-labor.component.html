@@ -100,7 +100,7 @@
             #tbPrice
             id="tbPrice"
             value="{{ data.data.price }}"
-            (onValueChanged)="onPriceLaborChanged(data, this.tbPrice.value)"
+            (onValueChanged)="onPriceChanged(this.tbPrice.value)"
             valueChangeEvent="change"
             format="#,##0.##"
             dataType="number"
@@ -176,7 +176,7 @@
             #tbLabor
             id="tbLabor"
             value="{{ data.data.labor }}"
-            (onValueChanged)="onPriceLaborChanged(data, this.tbLabor.value)"
+            (onValueChanged)="onLaborChanged(this.tbLabor.value)"
             format="#,##0.###"
             dataType="number"
           >
