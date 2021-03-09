@@ -1,7 +1,12 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { createExtensionMethods, createSelectionOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
+import {
+  createExtensionMethods,
+  createSelectionOptions,
+  MEPGridComponent,
+  MEPGridOptions,
+} from '@hcworkspace/hcui/shared/ui';
+import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, tap } from 'rxjs/operators';
@@ -26,6 +31,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   gridOptions: MEPGridOptions;
   gridDataConfig: { store: CustomStore; dataSource: DataSource };
   groupByColumns$;
+  private priceUpdateItems: string[] = [];
   @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
   @Output() recordsCountChanged: EventEmitter<any> = new EventEmitter();
   @Output() selectedItems: EventEmitter<any> = new EventEmitter();
@@ -39,7 +45,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private summaryGridColumnDefinition: SummaryGridColumnDefinition,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
     private groupingService: GroupPickerService,
-    private translocoLocaleService: TranslocoLocaleService
+    private translocoLocaleService: TranslocoLocaleService,
+    private summaryFacade: SummaryFacade
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -53,7 +60,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
         showCheckBoxesMode: 'always',
-        allowSelectAll: true
+        allowSelectAll: true,
       });
       this.gridOptions.onContentReady = (event) => {
         this.addNoDataText(event);
@@ -74,11 +81,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           lessThanOrEqual: this.translocoService.translate('newSummary.grid.options.lessThanOrEqual'),
           notContains: this.translocoService.translate('newSummary.grid.options.notContains'),
           notEqual: this.translocoService.translate('newSummary.grid.options.notEquals'),
-          startsWith: this.translocoService.translate('newSummary.grid.options.startsWith')
-        }
+          startsWith: this.translocoService.translate('newSummary.grid.options.startsWith'),
+        },
       };
       this.gridOptions.onEditorPreparing = this.onEditorPreparing;
-      this.gridOptions.onSelectionChanged = (event) => { this.selectedItems.emit(event.selectedRowsData); };
+      this.gridOptions.onSelectionChanged = (event) => {
+        this.selectedItems.emit(event.selectedRowsData);
+      };
       this.gridOptions.summary = {
         totalsLabelText: this.translocoService.translate('newSummary.grid.totals'),
         groupItems: [
@@ -112,6 +121,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           },
         ],
       };
+      this.gridOptions.extensionMethods = createExtensionMethods({
+        showPricingUpdateNotification: (cell: { data: any }) => this.showPricingUpdateNotification(cell),
+      });
 
       this.groupingService.addGroups(
         this.gridOptions.columns
@@ -119,6 +131,12 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           .map((columnWithGrouping) => ({ id: columnWithGrouping.dataField, name: columnWithGrouping.caption }))
       );
     });
+
+    this.summaryFacade.priceUpdateEstimateLineItems$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((priceUpdateItems) => {
+        this.priceUpdateItems = (priceUpdateItems || []).map((item) => item.itemId);
+      });
 
     this.groupByColumns$ = this.groupingService.selectedGroupIds$.pipe(
       tap((selectedGroupIds) => {
@@ -197,6 +215,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
       setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
     }
+  }
+
+  private showPricingUpdateNotification(cell: { data: any }): boolean {
+    return this.priceUpdateItems.indexOf(cell.data.itemId) > -1;
   }
 
   private localizeNumber = (value: any, minimumFractionDigits: number, maximumFractionDigits) =>

@@ -25,13 +25,7 @@ describe('SummaryGridComponent', () => {
   };
 
   const summaryFacadeStub = {
-    pricedItems$: of([]),
-    vendors$: of(undefined),
-    updatePricedItemDiscountMultiplier() {},
-    updatePricedItemNetPrice() {},
-    updatePricedItemLaborHours() {},
-    updatePricedItemVendor() {},
-    saveSummary() {},
+    priceUpdateEstimateLineItems$: EMPTY,
   };
 
   const estimateLineItemSummaryServiceStub = {
@@ -69,7 +63,7 @@ describe('SummaryGridComponent', () => {
         showScrollbar: undefined,
       },
       selection: {
-        mode: 'none'
+        mode: 'none',
       },
       sorting: {
         mode: 'none',
@@ -83,9 +77,7 @@ describe('SummaryGridComponent', () => {
           lookup: undefined,
         },
       ],
-      summary: {
-
-      },
+      summary: {},
       dataSource: {},
     },
   };
@@ -98,7 +90,7 @@ describe('SummaryGridComponent', () => {
 
   const groupingServiceStub = {
     addGroups() {},
-    selectedGroupIds$: of([])
+    selectedGroupIds$: of([]),
   };
 
   beforeEach(
@@ -196,7 +188,7 @@ describe('SummaryGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.gridOptions.extensionMethods).toBeDefined();
-    })
+    });
   });
 
   describe('EmptyValueChange', () => {
@@ -270,14 +262,15 @@ describe('SummaryGridComponent', () => {
         const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
-  
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
         expect(mepGrid.gridOptions.summary.groupItems[0]).toEqual(
           jasmine.objectContaining({
             column: columnDefinition.priceTotal.dataField,
             summaryType: 'sum',
             showInGroupFooter: false,
-            alignByColumn: true
+            alignByColumn: true,
           })
         );
         expect(mepGrid.gridOptions.summary.groupItems[1]).toEqual(
@@ -285,7 +278,7 @@ describe('SummaryGridComponent', () => {
             column: columnDefinition.laborTotal.dataField,
             summaryType: 'sum',
             showInGroupFooter: false,
-            alignByColumn: true
+            alignByColumn: true,
           })
         );
       });
@@ -293,20 +286,22 @@ describe('SummaryGridComponent', () => {
       it('should customize text for priceTotal', () => {
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
-  
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
         const result = mepGrid.gridOptions.summary.groupItems[0].customizeText({ value: 2 });
-  
+
         expect(result).toEqual('2.00');
       });
 
       it('should customize text for laborTotal', () => {
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
-  
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
         const result = mepGrid.gridOptions.summary.groupItems[1].customizeText({ value: 2 });
-  
+
         expect(result).toEqual('2.000');
       });
     });
@@ -316,8 +311,9 @@ describe('SummaryGridComponent', () => {
         const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
-  
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
         expect(mepGrid.gridOptions.summary.totalItems[0]).toEqual(
           jasmine.objectContaining({
             column: columnDefinition.priceTotal.dataField,
@@ -335,21 +331,23 @@ describe('SummaryGridComponent', () => {
       it('should customize text for priceTotal', () => {
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
-  
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
         mepGrid.gridOptions.currencySymbol = '€';
         const result = mepGrid.gridOptions.summary.totalItems[0].customizeText({ value: 2 });
-  
+
         expect(result).toEqual('€2.00');
       });
-  
+
       it('should customize text for laborTotal', () => {
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
-  
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
         const result = mepGrid.gridOptions.summary.totalItems[1].customizeText({ value: 2 });
-  
+
         expect(result).toEqual('2.000');
       });
     });
@@ -367,7 +365,7 @@ describe('SummaryGridComponent', () => {
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
       grid.append(noDataSpan);
-      const contentReadyEventArgs = <any> {
+      const contentReadyEventArgs = <any>{
         component: {
           element() {
             return grid;
@@ -429,7 +427,7 @@ describe('SummaryGridComponent', () => {
 
     it('should not show the no data text when grid have items', () => {
       const grid = document.createElement('div');
-      const contentReadyEventArgs =<any> {
+      const contentReadyEventArgs = <any>{
         component: {
           element() {
             return grid;
@@ -451,7 +449,7 @@ describe('SummaryGridComponent', () => {
 
     it('should emit recordsCountChanged on OnContentReady()', fakeAsync(() => {
       const grid = document.createElement('div');
-      const contentReadyEventArgs =<any> {
+      const contentReadyEventArgs = <any>{
         component: {
           element() {
             return grid;
@@ -535,7 +533,7 @@ describe('SummaryGridComponent', () => {
     it('should emit selectedItems on onSelectionChanged()', fakeAsync(() => {
       const grid = document.createElement('div');
       const onSelectionChangedEventArgs = {
-        selectedRowsData: []
+        selectedRowsData: [],
       };
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -619,6 +617,22 @@ describe('SummaryGridComponent', () => {
 
       expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
     });
+
+    it('should not cancel discount multiplier edit when row is not initialized', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'discountMultiplier',
+        component: { cancelEditData() {} },
+      };
+      spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+    });
   });
 
   describe('group picker', () => {
@@ -678,6 +692,32 @@ describe('SummaryGridComponent', () => {
 
       // Assert
       expect(estimateLineItemSummaryService.setGroupKeys).toHaveBeenCalledWith(['columnA']);
+    });
+  });
+
+  describe('showPricingUpdateNotification', () => {
+    it('should show the price update notification if item(s) have updated price', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.priceUpdateEstimateLineItems$ = of(<any>[{ itemId: '1' }, { itemId: '2' }]);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showPricingUpdateNotification({ data: { itemId: '1' } });
+
+      expect(result).toBeTruthy();
+    });
+
+    it('should not show the price update notification if no item(s) have updated price', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.priceUpdateEstimateLineItems$ = of(undefined);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showPricingUpdateNotification({ data: { itemId: '1' } });
+
+      expect(result).toBeFalsy();
     });
   });
 });

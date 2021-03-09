@@ -1,5 +1,7 @@
-import {Directive, Input} from '@angular/core';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { Directive, Input } from '@angular/core';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { BusyDirective } from '@hcworkspace/utils-common';
+import { MockDirective } from 'ng-mocks';
 import { SliderPanelComponent } from './slider-panel.component';
 
 @Directive({ selector: '[cdkTrapFocus]' })
@@ -11,11 +13,10 @@ describe('SliderPanelComponent', () => {
   let component: SliderPanelComponent;
   let fixture: ComponentFixture<SliderPanelComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ SliderPanelComponent, CdkTrapFocusStubDirective ],
-    })
-    .compileComponents();
+      declarations: [SliderPanelComponent, CdkTrapFocusStubDirective, MockDirective(BusyDirective)],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

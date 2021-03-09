@@ -4,6 +4,7 @@ import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockPipe } from 'ng-mocks';
+import { SliderPanelComponent } from '../slider-panel/slider-panel.component';
 import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 
 describe('TakeoffAddItemComponent', () => {
@@ -47,6 +48,7 @@ describe('TakeoffAddItemComponent', () => {
         TakeoffAddItemComponent,
         MockComponent(ItemQuantityComponent),
         MockComponent(PricingLaborComponent),
+        MockComponent(SliderPanelComponent),
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
       ],
       providers: [

@@ -1,13 +1,17 @@
-import { Component, Input } from "@angular/core";
-import dxDataGrid, { dxDataGridColumn } from "devextreme/ui/data_grid";
-import { MEPExtensionMethods } from "../../extensions/extension-methods";
+import { Component } from '@angular/core';
+import dxDataGrid, { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import { MEPExtensionMethods } from '../../extensions/extension-methods';
 
-@Component({template: ''})
+@Component({ template: '' })
 export abstract class BaseCellTemplateComponent {
   abstract extensionMethods: MEPExtensionMethods;
   abstract isGroupingApplied: boolean;
 
-  isCellManuallyChanged(cell: { data?: any, component?: dxDataGrid, column?: dxDataGridColumn }) {
-    return (!this.isGroupingApplied && this.extensionMethods?.isCellManuallyChanged && this.extensionMethods.isCellManuallyChanged(cell));
+  isCellManuallyChanged(cell: { data?: any; component?: dxDataGrid; column?: dxDataGridColumn }) {
+    return (
+      !this.isGroupingApplied &&
+      this.extensionMethods?.isCellManuallyChanged &&
+      this.extensionMethods.isCellManuallyChanged(cell)
+    );
   }
 }
