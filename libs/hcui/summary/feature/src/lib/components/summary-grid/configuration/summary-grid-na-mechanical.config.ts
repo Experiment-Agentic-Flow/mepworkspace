@@ -36,6 +36,7 @@ export class SummaryGridNaMechanicalConfig {
       this.columnDefinitions.sizeString,
       this.columnDefinitions.manufacturer,
       this.columnDefinitions.supplier,
+      this.columnDefinitions.quoteRequest,
       this.columnDefinitions.quantity,
       this.columnDefinitions.unitPrice,
       this.columnDefinitions.discountMultiplier,

@@ -138,6 +138,7 @@
       "manufacturer": "Hersteller",
       "vendor": "Lieferant",
       "supplier": "Lieferant",
+      "quoteRequest": "Angebotsanfrage",
       "quantity": "Menge",
       "price": "Preis",
       "discount": "Rabatt",
