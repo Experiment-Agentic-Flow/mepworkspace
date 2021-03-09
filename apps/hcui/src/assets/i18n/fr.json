@@ -1462,7 +1462,7 @@
       "createButton": "Créer",
       "deleteButton": "Supprimer",
       "purchaseOrderNumber": "Numéro de bon de commande",
-      "purchaseOrderNumberPlaceholder": "Entrer le numéro du bon de commande",
+      "purchaseOrderNumberPlaceholder": "Entrer le numéro",
       "purchaseOrderDescription": "Description",
       "purchaseOrderDescriptionPlaceholder": "Entrer une description",
       "purchaseOrderStatus": "Statut",
