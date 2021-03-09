@@ -98,6 +98,7 @@ export class EstimateLineItemService {
   }
 
   private mapToEstimateLine(estimateId, contentItem: ContentItem) {
+    const priceLaborUnit = contentItem.priceLaborUnit === undefined ? '' : contentItem.priceLaborUnit.toString() + ' ';
     const estimateLineItem: EstimateLineItem = {
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
@@ -112,7 +113,7 @@ export class EstimateLineItemService {
       material: contentItem.materialName,
       measureType: contentItem.measureType,
       priceLaborUnit: contentItem.priceLaborUnit,
-      priceLaborUnitDisplayValue: `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`,
+      priceLaborUnitDisplayValue: `${priceLaborUnit}${contentItem.priceLaborUnitMeasure}`,
       quantity: contentItem.quantity ?? 0,
       sizeString: contentItem.size,
       sizes: [],
