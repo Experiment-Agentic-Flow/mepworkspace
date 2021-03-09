@@ -23,7 +23,7 @@ import {
   CreateBreakdownPayloadModel, CreateBreakdownPayloadModelSaved, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel, UpdateDrawingsBreakdownsModel,
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LaborLoadError,
   CreateFinalPricingPayloadModelSaveError, CreateEquipmentPayloadModelSaveError, LaborStartedError, EquipmentLoadError, GeneralExpenseLoadError,
-  CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError, LoadTotalLaborV2, LoadTotalLaborV1
+  CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError
 } from './closeout.actions';
 import {
   FinalPricingPayloadModel, RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel,
@@ -31,17 +31,10 @@ import {
 } from '../models';
 import { LaborSection } from './closeout.reducer';
 import { CloseoutFacade } from './closeout.facade';
-import { CloseoutBasedLineItemService } from '../services/closeout-based-line-item.service';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
   let effects: CloseoutEffects;
-  let closeoutBasedLineItemServiceStub :CloseoutBasedLineItemService;
-  closeoutBasedLineItemServiceStub= <any>{
-    getTotalLabor() {
-      return of();
-    }
-  };
 
   let closeoutServiceStub: CloseoutService;
   closeoutServiceStub = <any>{
@@ -163,7 +156,6 @@ describe('CloseoutEffects', () => {
         CloseoutEffects,
         DataPersistence,
         { provide: CloseoutService, useValue: closeoutServiceStub },
-        { provide: CloseoutBasedLineItemService, useFactory: () => closeoutBasedLineItemServiceStub },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         provideMockStore({ initialState }),
         provideMockActions(() => actions)],
@@ -317,47 +309,22 @@ describe('CloseoutEffects', () => {
       expect(effects.updateLaborFinalPricing$).toBeObservable(hot('-a-|', { a: new CreateFinalPricingPayloadModelSaveError('error') }));
     });
 
-    it('should load total labor V1', () => {
+    it('should load total labor', () => {
       const response: AllLaborPayloadModel = <any>{};
       const closeoutService = TestBed.inject(CloseoutService);
       spyOn(closeoutService, 'getTotalLabor').and.returnValue(of(response));
 
-      actions = hot('-a-|', { a: new LoadTotalLaborV1("estimateId") });
-      expect(effects.loadTotalLaborV1$).toBeObservable(hot('-a-|', { a: new TotalLaborLoaded(response) }));
+      actions = hot('-a-|', { a: new LoadTotalLabor() });
+      expect(effects.loadTotalLabor$).toBeObservable(hot('-a-|', { a: new TotalLaborLoaded(response) }));
     });
 
-    it('should handle load total labor V1 error', () => {
+    it('should handle load total labor error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getTotalLabor = () => throwError('error');
 
-      actions = hot('-a-|', { a: new LoadTotalLaborV1("estimateId") });
+      actions = hot('-a-|', { a: new LoadTotalLabor() });
 
-      expect(effects.loadTotalLaborV1$).toBeObservable(hot('-a-|', { a: new LaborLoadError('error') }));
-    });
-
-    it('should load total labor V2', () => {
-      const response: AllLaborPayloadModel = <any>{};
-      const closeoutService = TestBed.inject(CloseoutService);
-      spyOn(closeoutService, 'getTotalLabor').and.returnValue(of(response));
-
-      const response2: AllLaborPayloadModel = <any>{};
-      const closeoutBasedLineItemService = TestBed.inject(CloseoutBasedLineItemService);
-      spyOn(closeoutBasedLineItemService, 'getTotalLabor').and.returnValue(of(response2));
-
-      actions = hot('-a-|', { a: new LoadTotalLaborV2('estimateId') });
-      expect(effects.loadTotalLaborV2$).toBeObservable(hot('-a-|', { a: new TotalLaborLoaded(response) }));
-    });
-
-    it('should handle load total labor V2 error', () => {
-      const closeoutService = TestBed.inject(CloseoutService);
-      closeoutService.getTotalLabor = () => throwError('error');
-
-      const closeoutBasedLineItemService = TestBed.inject(CloseoutBasedLineItemService);
-      closeoutBasedLineItemService.getTotalLabor = () => throwError('error');
-
-      actions = hot('-a-|', { a: new LoadTotalLaborV2('estimateId') });
-
-      expect(effects.loadTotalLaborV2$).toBeObservable(hot('-a-|', { a: new LaborLoadError('error') }));
+      expect(effects.loadTotalLabor$).toBeObservable(hot('-a-|', { a: new LaborLoadError('error') }));
     });
 
     it('should save labor', () => {

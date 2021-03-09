@@ -2,7 +2,7 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Workbook, Worksheet, Row, Column } from 'exceljs';
+import { Workbook, Worksheet, Row } from 'exceljs';
 import { getCurrencySymbol } from '@angular/common';
 import { from, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
@@ -18,7 +18,7 @@ import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/close
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { PricedItemViewModel } from '@hcworkspace/hcui/summary/feature';
-import { SummaryCalculationsService, Currency } from '@hcworkspace/utils-common';
+import { SummaryCalculationsService } from '@hcworkspace/utils-common';
 
 type fileSaverType = { saveAs: Function };
 
@@ -262,7 +262,7 @@ export class EstimateExportService {
 
   getFinalPricingData(closeoutState: CloseoutState, estimate: Estimate) {
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
-    const totalLabourHours = closeoutState.labor.totalHours;
+    const totalLabourHours = closeoutState.labor.totalHours + closeoutState.breakdown.totalLaborHours - closeoutState.breakdown.unfactoredLaborHours;
     const language = this.translocoService.getActiveLang();
     const data: FinalPricingSheetTemplate = {
       estimateExport: {
@@ -363,7 +363,7 @@ export class EstimateExportService {
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       laborPricing_tax: {
-        cellValue: finalPricingState.materialPricing.tax,
+        cellValue: finalPricingState.laborPricing.tax,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.tax') + ' (%):',
         removableRowForRegion: ['UK'],
       },
@@ -439,7 +439,7 @@ export class EstimateExportService {
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       subContractors_subtotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.subContractorsPricing.total, 'decimal', undefined, {minimumFractionDigits: 2}),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.subContractorsPricing.subtotal, 'decimal', undefined, {minimumFractionDigits: 2}),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
