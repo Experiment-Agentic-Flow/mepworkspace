@@ -9,7 +9,6 @@ import { Catalog, ContentItem, EstimateLineItem, ItemMeasureType } from '@hcwork
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
-import { LogsFacade } from '@hcworkspace/logger';
 import DataSource from 'devextreme/data/data_source';
 import { RequestOptions } from '../models/request-options';
 
@@ -22,18 +21,13 @@ describe('EstimateLineItemService', () => {
       getLoadFunction() { },
     };
 
-    const logsFacadeStub: LogsFacade = <any>{
-      saveLog: () => { },
-    };
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         EstimateLineItemService,
         { provide: EstimateTakeoffConfig, useFactory: () => config },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub }
       ],
     })
   });
@@ -213,9 +207,6 @@ describe('EstimateLineItemService', () => {
       return deferred.promise();
     });
 
-    const logsFacade = TestBed.inject(LogsFacade);
-    const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
-
     const requestOptions: RequestOptions = {
       filterOptions: <FilterOptions>{
         catalog: 'Luckins',
@@ -238,7 +229,6 @@ describe('EstimateLineItemService', () => {
           expect(value).toBeDefined();
         });
     } catch (error) {
-      expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
       expect(spinnerSpy).toHaveBeenCalledWith(false);
       expect(submittedSpy).toHaveBeenCalledWith(false);
     } finally {

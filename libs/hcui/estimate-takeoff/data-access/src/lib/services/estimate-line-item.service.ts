@@ -6,7 +6,6 @@ import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
-import { LogsFacade } from '@hcworkspace/logger';
 import { FilterOptions } from '../models/filter-options';
 import { HttpClient } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
@@ -28,7 +27,6 @@ export class EstimateLineItemService {
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
     private auditTrailLoadService: AuditTrailLoadService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private logsFacade: LogsFacade,
     private httpClient: HttpClient
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
@@ -38,7 +36,8 @@ export class EstimateLineItemService {
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
     const formData = new FormData();
     formData.append('values', JSON.stringify(estimateLineItem));
-    return this.httpClient.post(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`, formData);
+
+    return this.httpClient.post(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`, formData, this.headers);
   }
 
   loadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {
@@ -145,7 +144,8 @@ export class EstimateLineItemService {
   }
 
   private onErrorHandler(error: Error) {
-    this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
+    //showing error toaster is done on individual actions
+    //on error do not reset custom item form
     this.updateCustomItemSubmittedSource(false);
     this.updateCustomItemSpinnerSource(false);
   }

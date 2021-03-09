@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { CustomItemsOverviewComponent } from './custom-items-overview.component';
 import { StateService } from '../../application-services/state.service';
@@ -46,7 +46,8 @@ describe('CustomItemsOverviewComponent', () => {
   };
 
   let toastServiceStub: ToastService = <any>{
-    success(): any { }
+    success(): any { },
+    error(message: string) { }
   };
 
   beforeEach(() => {
@@ -432,4 +433,41 @@ describe('CustomItemsOverviewComponent', () => {
     expect(loadItemsSpy).toHaveBeenCalledTimes(1);
     expect(loadItemsSpy).toHaveBeenCalledWith(dataSource, accessToken, expectedRequestOptions);
   });
+
+  it('addEstimateLineItem() should call toastService.error when  the insert is failed', fakeAsync(async () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('test');
+    stateService.accessToken$ = of('accesToken');
+    const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
+    stateService.featureWBS$ = of(false);
+
+    const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
+    const eventOject = { estimateItem: estimateItem, node: <any>{} };
+
+    const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    spyOn(estimateLineItemService, 'loadItems').and.returnValue(<DataSource>{
+      store() { },
+      reload() { },
+    });
+
+    toastServiceStub = TestBed.inject(ToastService);
+    const errorSpy = spyOn(toastServiceStub, 'error');
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const itemDataSourceStoreSpy = spyOn(component.itemsDataSource, 'store').and.returnValue(<any>{
+      insert() {
+        return Promise.reject(new Error('Promise should not be resolved'));
+      },
+    });
+
+    component.onCustomItemFormSubmit(eventOject);
+    flush();
+
+    expect(prepareWbsNodeCreationSpy).not.toHaveBeenCalled();
+    expect(itemDataSourceStoreSpy).toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+  }));
 });
