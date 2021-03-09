@@ -49,6 +49,7 @@ describe('CustomItemGridComponent', () => {
       editing: {},
       scrolling: {},
       dataSource: <any>{},
+      paging: {}
     };
 
     const customItemGridConfigFactorySpy = spyOn(customItemGridConfigFactory, 'getGridOptions').and.returnValue(
@@ -69,6 +70,11 @@ describe('CustomItemGridComponent', () => {
       },
       scrolling: {
         showScrollbar: 'onHover',
+        rowRenderingMode: 'virtual',
+        mode: 'virtual',
+      },
+      paging: {
+        pageSize: 100,
       },
       remoteOperations: true,
       dataSource: <any>{},
@@ -111,8 +117,23 @@ describe('CustomItemGridComponent', () => {
     expect(component.customItemSelectedEvent.emit).toHaveBeenCalledWith(estimateLineItem);
   });
 
- 
+
   it('should not emit when eventObject is not defined', () => {
+    const stateservice = TestBed.inject(StateService);
+    stateservice.contentViewType$ = of(ContentViewType.UK);
+    const customItemGridConfigFactory: CustomItemGridConfigFactory = TestBed.inject(CustomItemGridConfigFactory);
+
+    const gridOptions = <any>{
+      editing: {},
+      scrolling: {},
+      dataSource: <any>{},
+      paging: {}
+    };
+
+    spyOn(customItemGridConfigFactory, 'getGridOptions').and.returnValue(
+      gridOptions
+    );
+
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
     component.gridOptions = <any>{};

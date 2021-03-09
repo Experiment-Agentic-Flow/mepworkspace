@@ -13,12 +13,7 @@ import {
   EstimateFinalPricingLoaded,
   LoadFinalPricingError,
 } from '@hcworkspace/hcui/estimates/data-access';
-import {
-  CloseoutActionTypes,
-  CloseoutService,
-  LoadTotalLaborV1,
-  LoadTotalLaborV2,
-} from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
   TakeoffActionTypes,
@@ -137,19 +132,6 @@ export class OrchestrationEffects {
       // Select first in list that's not "No drawing" otherwise choose "No Drawing"
       const selection = drawings[0].order === 1000000 && drawings.length > 1 ? 1 : 0;
       return new SelectDrawing(drawings[selection].id);
-    })
-  );
-
-  @Effect()
-  loadTotalLabor$ = this.actions$.pipe(
-    ofType(CloseoutActionTypes.LoadTotalLabor),
-    withLatestFrom(this.estimatesFacade.selectedEstimate$),
-    map(([action, selectedEstimate]) => {
-      if (selectedEstimate.version === 2) {
-        return new LoadTotalLaborV2(selectedEstimate.id);
-      }
-
-      return new LoadTotalLaborV1(selectedEstimate.id);
     })
   );
 
