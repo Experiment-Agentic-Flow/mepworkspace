@@ -17,13 +17,7 @@ import {
   LoadFinalPricingError,
   Estimate,
 } from '@hcworkspace/hcui/estimates/data-access';
-import {
-  ApiErrorCloseout,
-  CloseoutService,
-  LoadTotalLabor,
-  LoadTotalLaborV1,
-  LoadTotalLaborV2,
-} from '@hcworkspace/hcui/closeout/data-access';
+import { ApiErrorCloseout, CloseoutService, LoadTotalLabor } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/takeoff/data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
@@ -487,74 +481,6 @@ describe('Orchestration effects', () => {
         hot('a', { a: new EstimateFinalPricingLoaded(true, estimateId) })
       );
       expect(setFinalPricingCheckInProgressSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('loadTotalLabor$', () => {
-    it('should dispatch LoadTotalLaborV2 on CloseoutActionTypes.LoadTotalLabor when estimate version is 2', () => {
-      const estimate = <Estimate>{
-        name: 'estimateName',
-        id: 'estimateId',
-        region: 'UK',
-        industry: 'Electrical',
-        version: 2,
-      };
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(estimate);
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: new LoadTotalLabor() });
-      expect(subject.loadTotalLabor$).toBeObservable(hot('a', { a: new LoadTotalLaborV2(estimate.id) }));
-    });
-
-    it('should dispatch LoadTotalLaborV1 on CloseoutActionTypes.LoadTotalLabor when estimate version is not 2', () => {
-      const estimate = <Estimate>{
-        name: 'estimateName',
-        id: 'estimateId',
-        region: 'UK',
-        industry: 'Electrical',
-        version: 1,
-      };
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(estimate);
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: new LoadTotalLabor() });
-      expect(subject.loadTotalLabor$).toBeObservable(hot('a', { a: new LoadTotalLaborV1(estimate.id) }));
-    });
-  });
-
-  describe('loadTotalLabor$', () => {
-    it('should dispatch LoadTotalLaborV2 on CloseoutActionTypes.LoadTotalLabor when estimate version is 2', () => {
-      const estimate = <Estimate>{
-        name: 'estimateName',
-        id: 'estimateId',
-        region: 'UK',
-        industry: 'Electrical',
-        version: 2,
-      };
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(estimate);
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: new LoadTotalLabor() });
-      expect(subject.loadTotalLabor$).toBeObservable(hot('a', { a: new LoadTotalLaborV2(estimate.id) }));
-    });
-
-    it('should dispatch LoadTotalLaborV1 on CloseoutActionTypes.LoadTotalLabor when estimate version is not 2', () => {
-      const estimate = <Estimate>{
-        name: 'estimateName',
-        id: 'estimateId',
-        region: 'UK',
-        industry: 'Electrical',
-        version: 1,
-      };
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(estimate);
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: new LoadTotalLabor() });
-      expect(subject.loadTotalLabor$).toBeObservable(hot('a', { a: new LoadTotalLaborV1(estimate.id) }));
     });
   });
 });
