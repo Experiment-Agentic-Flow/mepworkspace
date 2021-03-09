@@ -4,7 +4,7 @@ import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import { LoggerConfig, LogsFacade, LoggerService } from '@hcworkspace/logger';
-import { DxPopupModule } from 'devextreme-angular';
+import { DxTemplateTestDoubleDirective, DxContextMenuDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import {
   CanvasCommand,
   COMMAND,
@@ -26,15 +26,17 @@ import { HotkeysService } from 'angular2-hotkeys';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { DrawingRotationComponent, DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent } from 'ng-mocks';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { By } from '@angular/platform-browser';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
 
+  
   @Component({ selector: 'mep-drawing-tab', template: '' })
   class MockDrawingTabComponent {
     @Input() drawings: any[];
@@ -368,7 +370,6 @@ describe('GraphicalTakeoffComponent', () => {
           TranslocoTestingModule,
           CanvasModule,
           HttpClientTestingModule,
-          DxPopupModule,
           UiCommonModule,
           NgSelectModule,
           FormsModule,
@@ -382,6 +383,8 @@ describe('GraphicalTakeoffComponent', () => {
           MockTakeoffAddItemComponent,
           MockComponent(TakeoffBottomPanelComponent),
           MockSliderPanelComponent,
+          DxTemplateTestDoubleDirective,
+          DxContextMenuDoubleComponent,
           MockTakeoffAddCustomItemComponent
         ],
         providers: [
@@ -584,6 +587,16 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(component.estimateLineItem.quantity).toEqual(3);
+    });
+
+    it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item to undefined if quantity is 0 or less', () =>{
+      component.estimateLineItem = <EstimateLineItem> { quantity: 0 };
+      component.currentLineItemQuantity$ = of(0);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.estimateLineItem.quantity).toEqual(undefined);
     });
 
     it('should call convertDrawing on drawingUploadComplete', () => {
@@ -983,6 +996,60 @@ describe('GraphicalTakeoffComponent', () => {
       })
     });
 
+    describe('onShowing event', () => {
+      it('should set the cancel property to the opposite of the showMenu input', () => {
+        component.activeRun = false;      
+        const eventMock = {
+          cancel: false
+        }
+        const dxContextMenuComponent: DxContextMenuDoubleComponent = fixture.debugElement.query(By.directive(DxContextMenuDoubleComponent)).componentInstance;
+  
+        dxContextMenuComponent.onShowing.emit(eventMock);  
+        fixture.detectChanges();
+         
+        expect(eventMock.cancel).toBe(true);       
+        
+      });
+    });
+
+    describe('onItemClick event', () => {
+      it('should call processCommandRequest passing in the canvascommandrequest', () => {        
+        const eventMock = <any>{
+          itemData: { 
+            command: COMMAND.cancelRun       
+          }
+        };
+
+        const processCommandRequestSpy = spyOn(component, 'processCommandRequest');
+        const dxContextMenuComponent: DxContextMenuDoubleComponent = fixture.debugElement.query(By.directive(DxContextMenuDoubleComponent)).componentInstance;
+  
+        dxContextMenuComponent.onItemClick.emit(eventMock);  
+        fixture.detectChanges();
+
+        expect(processCommandRequestSpy).toHaveBeenCalledWith(eventMock.itemData.command);
+      });
+    });
+
+    describe('processCommandRequest', () => {
+      it('should call onCancelForm when Command is cancelRun', () => {        
+        
+        const onCancelFormSpy = spyOn(component, 'onCancelForm');
+       
+        component.processCommandRequest(COMMAND.cancelRun);
+
+        expect(onCancelFormSpy).toHaveBeenCalledWith();
+      });
+
+      it('should call onCommit when Command is endRun', () => {        
+        
+        const onCommitSpy = spyOn(component, 'onCommit');
+       
+        component.processCommandRequest(COMMAND.endRun);
+
+        expect(onCommitSpy).toHaveBeenCalledWith();
+      });
+    });
+
     describe('clearActiveCommand', () => {
       it('should set activeCommandId and activeCommand to null', () => {
         component.activeCommandId = 'test';
@@ -1361,6 +1428,40 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(stateService.selectDrawing).toHaveBeenCalledWith('selectedDrawingId_1234');
     });
+  });
+
+  describe("isActiveTakeoff$", () => {
+    it('should set isActiveTakeoff to true if currentAnnotation group has annotations', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.currentAnnotation$ = of(<any>{
+        annotations: [{ id: "test" }]
+      });
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isActiveTakeoff = false;
+
+      fixture.detectChanges();
+      flush();
+
+      expect(component.isActiveTakeoff).toBe(true);
+    }));
+
+    it('should set isActiveTakeoff to false if currentAnnotation group has no annotations', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.currentAnnotation$ = of(<any>{
+        annotations: []
+      });
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isActiveTakeoff = true;
+
+      fixture.detectChanges();
+      flush();
+
+      expect(component.isActiveTakeoff).toBe(false);
+    }));
   });
 
   describe('estimateLineItem form', () => {

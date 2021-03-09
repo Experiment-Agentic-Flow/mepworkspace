@@ -62,5 +62,15 @@ describe('ContactsPanelComponent', () => {
 
       expect(component.closeContactsPanel.emit).toHaveBeenCalledWith('close');
     });
+
+    it('should not submit contact when the form is invalid', () => {
+      component.initForm();
+      spyOn(component.closeContactsPanel, 'emit');
+      spyOnProperty(component.contactForm,'invalid').and.returnValue(true);
+
+      component.onSubmit();
+
+      expect(component.closeContactsPanel.emit).not.toHaveBeenCalled();
+    });
   });
 });
