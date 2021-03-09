@@ -3,6 +3,7 @@ import { PurchaseOrdersConfig } from '../config/purchase-orders.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { PurchaseOrdersService } from './purchase-orders.service';
 import { PurchaseOrder } from '../models/purchase-order';
+import { HttpResponse } from '@angular/common/http';
 
 describe('PurchaseOrdersService', () => {
   const config: PurchaseOrdersConfig = <any>{};
@@ -175,6 +176,65 @@ describe('PurchaseOrdersService', () => {
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+  });
+
+  describe('DeletePurchaseOrder()', () => {
+    it('should return NoContent on received No Content server response', () => {
+      const purchaseOrdersService: PurchaseOrdersService = TestBed.inject(PurchaseOrdersService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let receivedResponse;
+      purchaseOrdersService.deletePurchaseOrder('id').subscribe((data) => (receivedResponse = data));
+
+      const deleteUri = uri + '/id';
+      const purchaseOrderDeleteRequest = httpTestingController.expectOne(deleteUri);
+      const message = 'No Content';
+      const code = 204;
+      purchaseOrderDeleteRequest.flush(new HttpResponse({ status: code, statusText: message }));
+
+      expect(purchaseOrderDeleteRequest.request.method).toEqual('DELETE');
+      expect(purchaseOrderDeleteRequest.request.url).toEqual(deleteUri);
+      expect(receivedResponse.status).toBe(code);
+      expect(receivedResponse.statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+
+    it('should return Not Found error on not received Not Found server response', () => {
+      const purchaseOrdersService: PurchaseOrdersService = TestBed.inject(PurchaseOrdersService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const errors = [];
+      purchaseOrdersService.deletePurchaseOrder('id').subscribe({
+        error: (result) => {
+          errors.push(result);
+        },
+      });
+
+      const deleteUri = uri + '/id';
+      const purchaseOrderDeleteRequest = httpTestingController.expectOne(deleteUri);
+      const message = 'No Found';
+      const code = 404;
+      purchaseOrderDeleteRequest.flush(null, { status: code, statusText: message });
+
+      expect(purchaseOrderDeleteRequest.request.method).toEqual('DELETE');
+      expect(purchaseOrderDeleteRequest.request.url).toEqual(deleteUri);
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toBe(code);
+      expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+
+    it('should be a DELETE call to purchase orders delete uri with "No-Toast-On-Error" in headers', () => {
+      const purchaseOrdersService: PurchaseOrdersService = TestBed.inject(PurchaseOrdersService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      purchaseOrdersService.deletePurchaseOrder('id').subscribe();
+      const deleteUri = uri + '/id';
+      const req = httpTestingController.expectOne(deleteUri);
+      expect(req.request.method).toEqual('DELETE');
+      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
       httpTestingController.verify();
     });
   });

@@ -60,5 +60,13 @@ describe('PurchaseOrders Selectors', () => {
 
       expect(result).toEqual(true);
     });
+
+    it('getStatusPanel() should return the current status for the panel if is open or not', () => {
+      storeState.purchaseOrders.isPanelOpen = true;
+
+      const result = purchaseOrdersQuery.getStatusPanel(storeState);
+
+      expect(result).toEqual(true);
+    });
   });
 });

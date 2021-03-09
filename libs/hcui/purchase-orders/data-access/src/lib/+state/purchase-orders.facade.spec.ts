@@ -6,13 +6,20 @@ import { PurchaseOrdersState } from './purchase-orders.reducer';
 import { PurchaseOrder } from '../models/purchase-order';
 import { purchaseOrdersQuery } from './purchase-orders.selectors';
 import { EMPTY, of } from 'rxjs';
-import { loadPurchaseOrders, savePurchaseOrder } from './purchase-orders.actions';
+import {
+  loadPurchaseOrders,
+  savePurchaseOrder,
+  deletePurchaseOrder,
+  openPanel,
+  closePanel,
+} from './purchase-orders.actions';
 
 describe('PurchaseOrdersFacade', () => {
   const initialState: PurchaseOrdersState = {
     purchaseOrders: [],
     hasLoadedPurchaseOrders: false,
     isBusy: false,
+    isPanelOpen: false,
   };
   let store: MockStore<PurchaseOrdersState>;
 
@@ -128,5 +135,51 @@ describe('PurchaseOrdersFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(savePurchaseOrder({ payload: purchaseOrder }));
+  });
+
+  it('deletePurchaseOrder() shoud dispatch a delete purchase order action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new PurchaseOrdersFacade(store);
+    const purchaseOrderId = 'id';
+
+    facade.deletePurchaseOrder(purchaseOrderId);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(deletePurchaseOrder({ payload: purchaseOrderId }));
+  });
+
+  it('isPanelOpen$ should return true if purchase orders panel are open', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === purchaseOrdersQuery.getStatusPanel) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+    const facade = new PurchaseOrdersFacade(store);
+    let expectedPanelOpenStatus = false;
+
+    facade.isPanelOpen$.subscribe((receivedPanelOpenStatus) => (expectedPanelOpenStatus = receivedPanelOpenStatus));
+
+    expect(expectedPanelOpenStatus).toEqual(true);
+  });
+
+  it('openPanel() should dispatch a OpenPanel action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new PurchaseOrdersFacade(store);
+
+    facade.openPanel();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(openPanel());
+  });
+
+  it('closePanel() should dispatch a OpenPanel action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new PurchaseOrdersFacade(store);
+
+    facade.closePanel();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(closePanel());
   });
 });

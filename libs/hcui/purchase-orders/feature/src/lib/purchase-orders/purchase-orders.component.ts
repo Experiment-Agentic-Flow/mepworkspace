@@ -4,6 +4,7 @@ import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { parse, toDate, isValid } from 'date-fns';
+import 'rxjs/add/observable/of';
 
 type dateFnsType = { isValid: Function; parse: Function; toDate: Function };
 @Component({
@@ -15,7 +16,8 @@ export class PurchaseOrdersComponent implements OnInit {
   purchaseOrders$: Observable<PurchaseOrder[]>;
   localizationLanguage = 'en-US';
   dateFns: dateFnsType = { isValid, parse, toDate };
-  isPurchaseOrdersPanelOpen: boolean;
+  isSavePurchaseOrderSpinnerVisible$: Observable<boolean>;
+  isPanelOpen$: Observable<boolean>;
   isBusy$: Observable<boolean>;
   selectedPurchaseOrder: PurchaseOrder;
 
@@ -38,6 +40,7 @@ export class PurchaseOrdersComponent implements OnInit {
     this.localizationLanguage = this.translocoService.getActiveLang();
     this.isBusy$ = this.purchaseOrdersFacade.busySpinnerStatus$;
     this.translateStatus = this.translateStatus.bind(this);
+    this.isPanelOpen$ = this.purchaseOrdersFacade.isPanelOpen$;
   }
 
   translateStatus(status) {
@@ -55,11 +58,11 @@ export class PurchaseOrdersComponent implements OnInit {
       creationDate: null,
       internalNotes: '',
     };
-    this.isPurchaseOrdersPanelOpen = true;
+    this.purchaseOrdersFacade.openPanel();
   }
 
   closePurchaseOrdersPanel() {
-    this.isPurchaseOrdersPanelOpen = false;
+    this.purchaseOrdersFacade.closePanel();
   }
 
   onSavePurchaseOrder(purchaseOrder: PurchaseOrder) {
@@ -68,11 +71,7 @@ export class PurchaseOrdersComponent implements OnInit {
 
   openPurchaseOrdersPanelForEdit(tableData) {
     this.selectedPurchaseOrder = tableData.data;
-    this.isPurchaseOrdersPanelOpen = true;
-  }
-
-  onDDeletePurchaseOrder(purchaseOrderId: string) {
-    this.purchaseOrdersFacade.deletePurchaseOrder(purchaseOrderId);
+    this.purchaseOrdersFacade.openPanel();
   }
 
   onDeletePurchaseOrder(purchaseOrderId: string) {
@@ -99,7 +98,6 @@ export class PurchaseOrdersComponent implements OnInit {
 
     result.then((dialogResult: any) => {
       if (dialogResult) {
-        // this.safeForDeactivate = true;
         this.purchaseOrdersFacade.deletePurchaseOrder(purchaseOrderId);
       }
     });

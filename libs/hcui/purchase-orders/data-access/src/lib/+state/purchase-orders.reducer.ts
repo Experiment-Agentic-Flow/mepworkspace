@@ -8,6 +8,8 @@ import {
   deletePurchaseOrder,
   deletePurchaseOrderFailure,
   deletePurchaseOrderSuccess,
+  openPanel,
+  closePanel,
 } from './purchase-orders.actions';
 import { PurchaseOrder } from '../models/purchase-order';
 
@@ -17,32 +19,27 @@ export interface PurchaseOrdersState {
   purchaseOrders: PurchaseOrder[];
   hasLoadedPurchaseOrders: boolean;
   isBusy: boolean; // used for the busy spinner
+  isPanelOpen: boolean;
 }
 
 export const initialPurchaseOrdersState: PurchaseOrdersState = {
   purchaseOrders: [],
   hasLoadedPurchaseOrders: false,
   isBusy: false,
+  isPanelOpen: false,
 };
 
 export const reducer = createReducer(
   initialPurchaseOrdersState,
-  on(loadPurchaseOrdersSuccess, (state, action) => ({
-    ...state,
-    purchaseOrders: action.payload,
-    hasLoadedPurchaseOrders: true,
-  })),
-  on(loadPurchaseOrdersFailure, (state, action) => ({
-    ...state,
-    hasLoadedPurchaseOrders: false,
-  })),
   on(deletePurchaseOrder, (state) => ({
     ...state,
     isBusy: true,
+    isPanelOpen: true,
   })),
   on(deletePurchaseOrderFailure, (state) => ({
     ...state,
     isBusy: false,
+    isPanelOpen: true,
   })),
   on(deletePurchaseOrderSuccess, (state, action) => {
     let updatedPurchaseOrders: PurchaseOrder[];
@@ -54,12 +51,24 @@ export const reducer = createReducer(
         ...state,
         purchaseOrders: updatedPurchaseOrders,
         isBusy: false,
+        isPanelOpen: false,
       };
     }
   }),
+  on(loadPurchaseOrdersSuccess, (state, action) => ({
+    ...state,
+    purchaseOrders: action.payload,
+    hasLoadedPurchaseOrders: true,
+  })),
+  on(loadPurchaseOrdersFailure, (state, action) => ({
+    ...state,
+    hasLoadedPurchaseOrders: false,
+  })),
+
   on(savePurchaseOrder, (state) => ({
     ...state,
     isBusy: true,
+    isPanelOpen: true,
   })),
   on(savePurchaseOrderSuccess, (state, action) => {
     let updatedPurchaseOrders: PurchaseOrder[];
@@ -74,11 +83,21 @@ export const reducer = createReducer(
       ...state,
       purchaseOrders: updatedPurchaseOrders,
       isBusy: false,
+      isPanelOpen: false,
     };
   }),
   on(savePurchaseOrderFailure, (state) => ({
     ...state,
     isBusy: false,
+    isPanelOpen: true,
+  })),
+  on(openPanel, (state) => ({
+    ...state,
+    isPanelOpen: true,
+  })),
+  on(closePanel, (state) => ({
+    ...state,
+    isPanelOpen: false,
   }))
 );
 

@@ -11,6 +11,7 @@ export class PurchaseOrdersFacade {
   purchaseOrders$ = this.store.select(purchaseOrdersQuery.getPurchaseOrders);
   loadedPurchaseOrdersStatus$ = this.store.select(purchaseOrdersQuery.getLoadedPurchaseOrdersStatus);
   busySpinnerStatus$ = this.store.select(purchaseOrdersQuery.getBusySpinnerStatus);
+  isPanelOpen$ = this.store.select(purchaseOrdersQuery.getStatusPanel);
 
   constructor(private store: Store<PurchaseOrdersState>) {}
 
@@ -24,5 +25,13 @@ export class PurchaseOrdersFacade {
 
   deletePurchaseOrder(purchaseOrderId: string) {
     this.store.dispatch(PurchaseOrdersAction.deletePurchaseOrder({ payload: purchaseOrderId }));
+  }
+
+  openPanel() {
+    this.store.dispatch(PurchaseOrdersAction.openPanel());
+  }
+
+  closePanel() {
+    this.store.dispatch(PurchaseOrdersAction.closePanel());
   }
 }
