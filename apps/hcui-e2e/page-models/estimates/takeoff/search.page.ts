@@ -48,6 +48,7 @@ export class SearchPage {
   FirstItemReturnedFromSearch = element.all(by.css('[data-test-row="0"]')).get(0);
   ItemDescription = element(by.css('[data-test-field="description"]'));
   ItemLibraryContent = element.all(by.css('[class="ng-option-label"]')).get(1);
+  ItemLibraryContentThird = element.all(by.css('[class="ng-option-label"]')).get(2);
   SearchButton = element(by.id('btnSearch'));
   TakeoffItemButton = element(by.id('add-search-item'));
   TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
@@ -78,6 +79,10 @@ export class SearchPage {
 
   public async ClickItemLibraryContent() {
     await this.EventHandler.Click(this.ItemLibraryContent);
+  }
+
+  public async ClickItemLibraryContentThrid() {
+    await this.EventHandler.Click(this.ItemLibraryContentThird);
   }
 
   public async ClickSearchButton() {

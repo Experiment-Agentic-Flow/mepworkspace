@@ -74,6 +74,9 @@ describe('Full screen takeoff, Search', () => {
         expect(await new TakeoffItemSliderPage().cancelTakeoffItemSlider()).toBeFalsy();
     });
 
+    //These tests are commented because for Price and Labor tables the selector data-test-field
+    //is missing from Price/Labor unit cells, it is created a task to add that selector and update the tests
+
     // it('should check cells values from Price table', async () => {
     //     await _search.ClickClearButton();
     //     await _searchItemHelper.searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItem.Quantity);
@@ -229,6 +232,9 @@ describe('Full screen takeoff, Search', () => {
         expect(await new TakeoffItemSliderPage().cancelTakeoffItemSlider()).toBeFalsy();
     });
 
+    //These tests are commented because for Price and Labor tables the selector data-test-field
+    //is missing from Price/Labor unit cells, it is created a task to add that selector and update the tests
+
     // it('should check cells values from Price table', async () => {
     //     await _search.ClickClearButton();
     //     await _searchItemHelper.searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItem.Quantity);
@@ -348,6 +354,7 @@ describe('Full screen takeoff, Search', () => {
         beforeAll(async () => {
           await new NavigationHelper().DirectlyTo(PagesResources.Customers);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.US_Company);
+            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(estimateName);
             await new DrawingsPage().ClickNextBeginTakeoffButton();
         });
@@ -382,6 +389,9 @@ describe('Full screen takeoff, Search', () => {
           expect(await new TakeoffItemSliderPage().cancelTakeoffItemSlider()).toBeFalsy();
       });
   
+    //These tests are commented because for Price and Labor tables the selector data-test-field
+    //is missing from Price/Labor unit cells, it is created a task to add that selector and update the tests
+
       // it('should check cells values from Price table', async () => {
       //     await _search.ClickClearButton();
       //     await _searchItemHelper.searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItem.Quantity);
@@ -471,7 +481,7 @@ describe('Full screen takeoff, Search', () => {
   
           await new SearchPage().ClickContentSourcesDropdownArrow();
           await browser.sleep(1000);
-          await new SearchPage().ClickItemLibraryContent();
+          await new SearchPage().ClickItemLibraryContentThrid();
           await browser.sleep(1000);
           await new SearchItemHelper().searchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItem.Quantity);
           await new TakeoffItemSliderPage().commitTakeoffItemSlider();
