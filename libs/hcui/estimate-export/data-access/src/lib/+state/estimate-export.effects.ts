@@ -61,7 +61,7 @@ export class ExportEstimateEffects {
     )
   );
 
-  getSummaryInfo$ = createEffect(() =>
+  getSummaryInfoV1$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.GetSummaryInfoV1),
       withLatestFrom(this.stateService.allDrawings$),
@@ -83,7 +83,7 @@ export class ExportEstimateEffects {
     )
   );
 
-  getSummaryInfo2$ = createEffect(() =>
+  getSummaryInfoV2$ = createEffect(() =>
   this.actions$.pipe(
     ofType(EstimateActions.GetSummaryInfoV2),
     switchMap((action) => {

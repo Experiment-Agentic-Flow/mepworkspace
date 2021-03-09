@@ -40,7 +40,7 @@ export class EstimateExportService {
     return this.httpClient.get('/assets/excel_templates/EstimateExportTemplate.xlsx', { responseType: 'blob' });
   }
 
-  getSummary(estimateId){
+  getSummary(estimateId: string){
     return this.httpClient.get<any>(this.summaryConfig.estimateLineItemURI + '/estimatelineitem/records/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`);
   }
 
