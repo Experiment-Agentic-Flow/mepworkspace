@@ -69,7 +69,7 @@ describe('FinallaborcalculatorComponent', () => {
     expect(component.laborChanged.emit).toHaveBeenCalled();
   });
 
-  it('should emit a new the current laborPricingModel onDataChanged', () => {
+  it('should emit the current laborPricingModel onDataChanged', () => {
     const expectedLaborPricingModel: LaborPricingModel = {
       subtotal: 1,
       tax: 0.01,
