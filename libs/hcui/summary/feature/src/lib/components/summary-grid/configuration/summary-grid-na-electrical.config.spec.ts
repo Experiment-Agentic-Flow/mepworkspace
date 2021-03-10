@@ -47,7 +47,7 @@ describe('SummaryGridNaElectricalConfig', () => {
       'sizeString',
       'manufacturer',
       'supplier',
-      'quoteRequest',
+      'quotes',
       'quantity',
       'unitPrice',
       'discountMultiplier',
