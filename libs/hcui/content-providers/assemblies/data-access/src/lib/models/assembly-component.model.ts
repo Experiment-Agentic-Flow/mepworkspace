@@ -5,7 +5,7 @@ export interface AssemblyComponent {
   }
   quantity: number;
   traser?: {
-    column3price: number;
+    column3Price: number;
     currency: string;
     uom: string;
   }

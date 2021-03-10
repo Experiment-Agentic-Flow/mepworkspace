@@ -89,6 +89,65 @@ describe('EstimateLineItemService', () => {
     );
   });
 
+  it('should create an estimate line item with an empty priceLaborUnit display value when the priceLaborUnit is not specified', () => {
+    const assemblyItem = <ContentItem>{
+      itemId: 'assembly-id',
+      priceLaborUnit: 0
+    }
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+
+    const contentProvider = <any>{
+      providerKey: 'assemblies',
+      getContentDetails() {
+        return of(assemblyItem);
+      },
+    };
+
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
+
+    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+      jasmine.objectContaining(
+      {
+        priceLaborUnitDisplayValue: ''
+      })
+    );
+  });
+
+  it('should create an estimate line item as an assembly when the content contains children', () => {
+    const assemblyItem = <ContentItem>{
+      itemId: 'assembly-id',
+      children: [
+        <ContentItem>{
+          itemId: 'component-id',
+          itemDescription: 'component-description',
+        },
+      ]
+    }
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+
+    const contentProvider = <any>{
+      providerKey: 'assemblies',
+      getContentDetails() {
+        return of(assemblyItem);
+      },
+    };
+
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
+
+    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+      jasmine.objectContaining(
+      {
+        isAssembly: true
+      })
+    );
+  });
+
   it('loadItems should check the value of the data source', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
