@@ -1084,7 +1084,7 @@
     "deleteSite": "Delete Site",
     "warningDelete": "Are you sure you want to delete this site?",
     "noSitesFound": "No sites found",
-    "typeToFilterOrEnter": "Type to filter or create a new site"
+    "typeToFilterOrEnter": "Type to filter"
   },
   "country-select":{
     "countryPlaceholder":"Enter country",

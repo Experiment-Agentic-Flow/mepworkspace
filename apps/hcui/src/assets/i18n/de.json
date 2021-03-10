@@ -1085,7 +1085,7 @@
     "deleteSite": "Baustelle löschen",
     "warningDelete": "Soll diese Baustelle wirklich gelöscht werden?",
     "noSitesFound": "Keine Standorte gefunden",
-    "typeToFilterOrEnter": "Filterbegriff eingeben oder neuen Standort erstellen"
+    "typeToFilterOrEnter": "Filterbegriff eingeben"
   },
   "country-select":{
     "countryPlaceholder":"Land eingeben",
