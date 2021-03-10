@@ -49,7 +49,7 @@ describe('SummaryGridUkConfig', () => {
       'sizeString',
       'manufacturer',
       'supplier',
-      'quoteRequest',
+      'quotes',
       'quantity',
       'unitPrice',
       'discountMultiplier',

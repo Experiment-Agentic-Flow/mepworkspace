@@ -69,9 +69,9 @@ export class SummaryGridColumnDefinition {
     });
   }
 
-  get quoteRequest(): MEPColumnOptions {
+  get quotes(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'quoteRequest',
+      dataField: 'quotes',
       caption: this.translocoService.translate('summary.grid.quoteRequest'),
       allowGrouping: true,
       allowFiltering: true,
