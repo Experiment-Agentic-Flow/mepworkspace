@@ -214,6 +214,9 @@ describe('GraphicalTakeoffComponent', () => {
             isDigitalDrawing: true,
           },
         ]),
+        drawingAnnotations$: of(),
+        selectDrawingScale(scaleId: string) {},
+        loadAnnotationsForDrawing(drawingId: string) {},
         currentAnnotation$: of(),
         currencySymbol$: of(),
         currentLineItemQuantity$: of(),
@@ -271,7 +274,6 @@ describe('GraphicalTakeoffComponent', () => {
         saveCalibratedDrawingScale() {},
         saveTakeoff(takeoffModel: TakeoffViewModel, counts: any){},
         selectDrawing(drawing: any) {},
-        selectDrawingScale(scaleId: string) {},
         setScale(scale, drawing) {},
         toggleAddTakeoffItemSlider: () => {},
         unloadTakeoff() {},
@@ -538,6 +540,30 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.selectedEstimateId).toEqual('Estimate123');
     });
 
+    it('should call loadAnnotationsForDrawing on ngOnInit', () => {
+      const stateService = TestBed.inject(StateService);
+      const loadSpy = spyOn(stateService, "loadAnnotationsForDrawing");
+
+      component.ngOnInit();
+
+      fixture.detectChanges();
+      expect(loadSpy).toHaveBeenCalled();
+    });
+
+    it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
+      const stateService = TestBed.inject(StateService);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      stateService.drawingAnnotations$ = of([{key1: "value1"}]);
+      component.ngOnInit();
+
+      fixture.detectChanges();
+      console.log(component.activeAnnotations);
+      expect(component.activeAnnotations[0].key1).toBe("value1");
+    });
+
     it('should set the User Id on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
       stateService.userId$ = of('booya');
@@ -646,6 +672,16 @@ describe('GraphicalTakeoffComponent', () => {
         component.streamActiveScale();
 
         expect(component.isScaleSet).toEqual(true);
+      });
+
+      it('should set isScaleSet to false if active scale is falsy', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.activeDrawingScale$ = of(null);
+
+        component.isScaleSet = true;
+        component.streamActiveScale();
+
+        expect(component.isScaleSet).toEqual(false);
       });
 
       it('should call setScale passing the active scale associated with the drawing from state when the activeScale on the component is falsy ', () => {
@@ -1271,9 +1307,6 @@ describe('GraphicalTakeoffComponent', () => {
   describe('test defaults overwritten', () => {
     it('should call stateService, set activeDrawing, and load all scales, when drawingsFacade emits new selectedDrawing$', () => {
       const stateService = TestBed.inject(StateService);
-
-      spyOn(stateService, 'unloadTakeoff');
-      spyOn(stateService, 'loadAll');
       spyOn(stateService, 'loadAllScales');
 
       const newDrawing = <any>{
@@ -1288,8 +1321,6 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(stateService.unloadTakeoff).toHaveBeenCalled();
-      expect(stateService.loadAll).toHaveBeenCalledWith('mockDrawingId2');
       expect(stateService.loadAllScales).toHaveBeenCalled();
 
       expect(component.activeDrawing.id).toEqual('mockDrawingId2');
@@ -1427,6 +1458,17 @@ describe('GraphicalTakeoffComponent', () => {
       component.onselectedDrawingChanged({ id: 'selectedDrawingId_1234' });
 
       expect(stateService.selectDrawing).toHaveBeenCalledWith('selectedDrawingId_1234');
+    });
+
+    it('should hide the takeoff item slider', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'toggleAddTakeoffItemSlider');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.onselectedDrawingChanged({ id: 'selectedDrawingId_1234' });
+
+      expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
     });
   });
 
@@ -1671,24 +1713,5 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.formCancelled).toBe(true);
       expect(component.isBottomPanelOpen).toBe(true)
     }))
-  });
-
-  it('assemblyItems$ should get populated with selectedAssemblyItems$ from StateService ', () => {
-    const expectedAssemblyItems = [
-      <EstimateLineItem>{ id: '10101', catalog: Catalog.Assemblies, itemDescription: 'description' },
-    ];
-
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedAssemblyItems$ = of(expectedAssemblyItems);
-
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const itemsResult = [];
-    component.assemblyItems$.subscribe((assemblyItems) => itemsResult.push(assemblyItems));
-
-    expect(itemsResult[0]).toBeDefined();
-    expect(itemsResult[0]).toEqual(expectedAssemblyItems);
   });
 });

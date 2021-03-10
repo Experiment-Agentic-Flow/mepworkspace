@@ -60,6 +60,7 @@
               "node_modules/jquery/dist/jquery.min.js",
               "node_modules/lodash/lodash.min.js",
               "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
+              "node_modules/fabric/dist/fabric.min.js",
               "canvaslib/dist/mep.canvas.js",
               "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
             ],

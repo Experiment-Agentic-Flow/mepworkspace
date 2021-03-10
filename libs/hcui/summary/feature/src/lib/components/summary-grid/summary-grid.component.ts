@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import {
   amberCellNotificationOption,
   createExtensionMethods,
-  createMEPCellNotification,
   createSelectionOptions,
   greenCellNotificationOption,
   MEPGridComponent,
@@ -172,6 +171,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         );
 
         this.gridOptions.dataSource = dataConfig.dataSource;
+      });
+    this.summaryFacade.isPriceUpdateForEstimateLineItemsCompleted$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((isCompleted) => {
+        if (isCompleted && this.mepGrid.dxGrid?.instance) {
+                    this.mepGrid.dxGrid.instance.getDataSource().reload();
+        }
       });
   }
 

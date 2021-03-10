@@ -9,6 +9,7 @@ import * as AnnotationActions from './annotations.actions';
 import {map, catchError, concatMap, mergeMap, switchMap, withLatestFrom, retry} from 'rxjs/operators';
 import { of} from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
+import { AnnotationGroup } from '../models/annotation-group.model';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -93,6 +94,22 @@ export class AnnotationsEffects {
         map(data => {
           return new AddTakeoffCanvasCommand(data);
         }));
+    })
+  ));
+
+  loadAnnotationsForDrawing$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.loadDrawingAnnotations),
+    concatMap(action => {
+      return this.annotationsService.loadAnnotationsForDrawing(action.payload).pipe(
+        map((annotations: AnnotationGroup[]) => {
+          return AnnotationActions.loadDrawingAnnotationsSuccess(annotations);
+        }),
+        catchError(_ => {
+          return of(
+            AnnotationActions.loadDrawingAnnotationsError()
+          );
+        })
+      )
     })
   ));
 }

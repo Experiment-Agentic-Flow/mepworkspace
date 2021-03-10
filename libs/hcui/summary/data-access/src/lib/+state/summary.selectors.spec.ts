@@ -27,6 +27,8 @@ describe('Summary Selectors', () => {
         summaryNotification: <any>{ missingLaborCount: 0, missingNetPriceCount: 0 },
         priceUpdateEstimateLineItems: [],
         priceUpdateEstimateLineItemsLoaded: true,
+        priceUpdateEstimateLineItemsCompleted: false,
+        priceUpdateEstimateLineItemsInProgress: false
       },
     };
   });
@@ -125,6 +127,21 @@ describe('Summary Selectors', () => {
       const result = summaryQuery.getSummaryNotificationLoaded(storeState);
 
       expect(result).toBe(true);
+    });
+  });
+
+  describe('Pricing Update for Estimate Line Item Selectors', () => {
+    it('getPriceUpdateEstimateLineItemsInProgress should return false', () => {
+      const result = summaryQuery.getPriceUpdateEstimateLineItemsInProgress(storeState);
+
+      expect(result).toBeFalsy();
+    });
+
+    it('getPriceUpdateEstimateLineItemsInProgress should return true', () => {
+      storeState[SUMMARY_FEATURE_KEY].priceUpdateEstimateLineItemsInProgress= true;
+      const result = summaryQuery.getPriceUpdateEstimateLineItemsInProgress(storeState);
+
+      expect(result).toBeTruthy();
     });
   });
 
