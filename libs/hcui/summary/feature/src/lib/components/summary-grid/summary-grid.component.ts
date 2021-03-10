@@ -145,8 +145,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isCompleted) => {
         if (isCompleted && this.mepGrid.dxGrid?.instance) {
-          console.log("trying to refresh");
-          this.mepGrid.dxGrid.instance.getDataSource().reload();
+                    this.mepGrid.dxGrid.instance.getDataSource().reload();
         }
       });
   }
