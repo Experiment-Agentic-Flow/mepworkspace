@@ -27,7 +27,8 @@ describe('AnnotationEffects', () => {
 
   let annotationsService: AnnotationsService = <any>{
     getAnnotationsTemplate() {},
-    saveAnnotationGroup(group) {}
+    saveAnnotationGroup(group) {},
+    loadAnnotationsForDrawing(drawingId) {}
   };
 
   let annotationsFacade = {
@@ -137,6 +138,76 @@ describe('AnnotationEffects', () => {
     });
   });
 
+  describe('loadAnnotationsForDrawing$', () => {
+    it('should call loadAnnotationsForDrawing and dispatch loadDrawingAnnotationsSuccess() action when service result is valid', () => {
+      const annotationGroup: AnnotationGroup[] = [{
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'line-item-id',
+        measureType: 'count',
+        annotations:[ {
+          id: 'id',
+            linePattern: 'pattern',
+            stroke: '',
+            type:"triangle",
+            version:'1',
+            left: '240.67',
+            top: '115.68',
+            width:20,
+            height:20,
+            fill:"#A51D25"
+          }
+        ]
+      }];
+
+      actions$ = hot('a', { a: AnnotationsActions.loadDrawingAnnotations('drawingId') });
+
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      const serviceSpy = spyOn(annotationsService, 'loadAnnotationsForDrawing').and.returnValue(of(annotationGroup));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.loadAnnotationsForDrawing$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingAnnotationsSuccess(annotationGroup)}));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call loadAnnotationsForDrawing() method and dispatch loadDrawingAnnotationsError when the service errors', () => {
+      const annotationGroup: AnnotationGroup[] = [{
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'line-item-id',
+        measureType: 'count',
+        annotations:[ {
+          id: 'id',
+            linePattern: 'pattern',
+            stroke: '',
+            type:"triangle",
+            version:'1',
+            left: '240.67',
+            top: '115.68',
+            width:20,
+            height:20,
+            fill:"#A51D25"
+          }
+        ]
+      }];
+
+      actions$ = hot('a', { a: AnnotationsActions.loadDrawingAnnotations('drawingId') });
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      const serviceSpy = spyOn(annotationsService, 'loadAnnotationsForDrawing').and.returnValue(throwError("Load annotations error"));
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.loadAnnotationsForDrawing$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingAnnotationsError() }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('createAnnotationGroup$', () => {
     it('should start the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockStartRunCommand));
@@ -160,8 +231,8 @@ describe('AnnotationEffects', () => {
   describe('resetTakeoff$', () => {
     it('should reset the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
-      actions$ = hot('-a-|', { a: AnnotationsActions.cancelTakeoff() });
-      expect(effects.cancelTakeoff$).toBeObservable(
+      actions$ = hot('-a-|', { a: AnnotationsActions.resetCurrentTakeoff() });
+      expect(effects.resetCurrentTakeoff$).toBeObservable(
         hot('-a-|', { a: new AddTakeoffCanvasCommand(mockCancelRunCommand) })
       );
     });
