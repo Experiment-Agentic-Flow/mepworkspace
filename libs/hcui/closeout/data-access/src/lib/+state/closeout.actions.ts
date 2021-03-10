@@ -67,8 +67,6 @@ export enum CloseoutActionTypes {
   UpdateTotals = "[Closeout] UpdateTotals",
   FinalPricingTotalsUpdated = "[Closeout] FinalPricingTotalsUpdated",
   LoadTotalLabor = "[Closeout] LoadTotalLabor",
-  LoadTotalLaborV1 = "[Closeout] LoadTotalLaborV1",
-  LoadTotalLaborV2 = "[Closeout] LoadTotalLaborV2",
   TotalLaborLoaded = "[Closeout] TotalLaborLoaded"
 }
 
@@ -101,16 +99,6 @@ export class LoadLabor implements Action {
 
 export class LoadTotalLabor implements Action {
   readonly type = CloseoutActionTypes.LoadTotalLabor;
-}
-
-export class LoadTotalLaborV1 implements Action {
-  readonly type = CloseoutActionTypes.LoadTotalLaborV1;
-  constructor(public estimateId: string) { }
-}
-
-export class LoadTotalLaborV2 implements Action {
-  readonly type = CloseoutActionTypes.LoadTotalLaborV2;
-  constructor(public estimateId: string) { }
 }
 
 export class LaborLoaded implements Action {

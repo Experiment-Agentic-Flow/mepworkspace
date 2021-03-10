@@ -10,14 +10,13 @@ import { ContentViewType } from '../../models/content-view-type';
 })
 export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('itemQuantity', { static: false }) itemQuantity;
-  
+
   @Input() estimateLineItem: EstimateLineItem;
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
   @Input() forceQuantityReadonly: boolean;
   @Input() isSliderOpened: boolean;
   @Input() alwaysShowClearButtonOnQuantity = false;
-  @Input() assemblyItems: EstimateLineItem[];
 
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
@@ -30,16 +29,16 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   alive = true;
   priceLaborQuantity: PriceLaborQuantity;
 
-  constructor() {}
+  constructor() { }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   ngOnChanges() {
     if (this.estimateLineItem) {
       this.updateLaborAndPrice();
       //when quantity on model is null, reset the displayed value of quantity input
-      if(!this.estimateLineItem.quantity){
-        this.itemQuantity?.clearQuantityInput();
+      if (!this.estimateLineItem.quantity) {
+        this.itemQuantity?.clearQuantityInput(false);
       }
     }
   }

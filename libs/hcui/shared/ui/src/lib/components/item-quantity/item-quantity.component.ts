@@ -1,6 +1,6 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Component({
   selector: 'mep-item-quantity',
@@ -15,7 +15,7 @@ export class ItemQuantityComponent implements OnInit {
 
   @Input() set value(value:number) {
     this.quantityNumericRepresentation = value;
-    this.quantity?.setValue(this.decimalPipe.transform(this.quantityNumericRepresentation, '1.1-2'));
+    this.quantity?.setValue(this.localizeNumber(this.quantityNumericRepresentation, 2, 2));
   }
 
   @Input() submitButtonText: string;
@@ -32,7 +32,7 @@ export class ItemQuantityComponent implements OnInit {
   @Output() quantityCleared = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
 
-  constructor(private formBuilder: FormBuilder, private decimalPipe: DecimalPipe) {}
+  constructor(private formBuilder: FormBuilder, private translocoLocaleService: TranslocoLocaleService) {}
 
   ngOnInit() {
     this.quantityForm = this.formBuilder.group({
@@ -72,10 +72,13 @@ export class ItemQuantityComponent implements OnInit {
     this.clearQuantityInput();
   }
 
-  clearQuantityInput() {
+  clearQuantityInput(emitClearEvent = true) {
     this.quantityForm.reset();
     this.quantityEdited.emit(0);
-    this.quantityCleared.emit();
+    if (emitClearEvent) {
+      this.quantityCleared.emit();
+    }
+    this.quantityNumericRepresentation = undefined;
   }
 
   onlyNumbers(event) {
@@ -85,16 +88,20 @@ export class ItemQuantityComponent implements OnInit {
     }
   }
 
+  onClickFormatQuantity(){
+    this.quantity.setValue(this.quantityNumericRepresentation);
+  }
+
   formatQuantity() {
     this.quantityNumericRepresentation = this.convertFormattedRepresentationToNumber(this.quantity.value);
 
-    if (isNaN(this.quantityNumericRepresentation)) {
-      this.quantityNumericRepresentation = undefined;
+    if (isNaN( this.quantityNumericRepresentation)) {
+      this.quantityNumericRepresentation= undefined;
     }
 
-    if (!this.quantity.errors) {
-      //TODO: find how to localize this for other regions, using any other locale apart from en-US doesn't seem to work
-      this.quantity.setValue(this.decimalPipe.transform(this.quantityNumericRepresentation, '1.1-2'));
+    if (!this.quantity.errors && this.quantityNumericRepresentation !== undefined) {
+      const quantityFormated = this.localizeNumber(this.quantityNumericRepresentation, 2, 2);
+      this.quantity.setValue(quantityFormated);
     }
 
     //when field is reset
@@ -103,10 +110,16 @@ export class ItemQuantityComponent implements OnInit {
     }
   }
 
-  // this will eventually need to work for different locales, right now it's working only for en-US
-  private convertFormattedRepresentationToNumber(formattedQuantity: string): number {
-    const priceString: string = (formattedQuantity || '').replace(/,/g, '');
+  private localizeNumber = (value: any, minimumFractionDigits: number, maximumFractionDigits) =>
+    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    });
 
+
+  private convertFormattedRepresentationToNumber(formattedQuantity: string): number {
+    let priceString: string = (formattedQuantity || '').replace(/,/g, '');
+    priceString = (priceString).replace(/'/g, '');
     return Number.parseFloat(priceString);
   }
 

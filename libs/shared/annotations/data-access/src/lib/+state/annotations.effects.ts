@@ -2,9 +2,11 @@ import { Injectable } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
 import { CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { AddTakeoffCanvasCommand } from '@hcworkspace/hcui/takeoff/data-access';
+import {tap} from 'node_modules/rxjs/operators';
+import { AnnotationsFacade } from './annotations.facade';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
-import { map, catchError, concatMap, mergeMap, switchMap, take} from 'rxjs/operators';
+import {map, catchError, concatMap, mergeMap, switchMap, withLatestFrom, retry} from 'rxjs/operators';
 import { of} from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationGroup } from '../models/annotation-group.model';
@@ -15,7 +17,7 @@ export class AnnotationsEffects {
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private annotationsService: AnnotationsService,
     private toolsService: ToolsService,
-
+    private annotationsFacade: AnnotationsFacade
   ) {}
 
    createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
@@ -49,7 +51,6 @@ export class AnnotationsEffects {
    })
   ));
 
-
   resetCurrentTakeoff$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.resetCurrentTakeoff),
     concatMap(() => {
@@ -81,17 +82,34 @@ export class AnnotationsEffects {
     })
   ));
 
-  saveAnnotationGroup$ = createEffect(() => this.actions$.pipe(
-    ofType(AnnotationActions.saveAnnotationGroup),
-    switchMap((action) =>
-      this.annotationsService.saveAnnotationGroup(action.payload).pipe(
-        map((group: AnnotationGroup) => {
-          return AnnotationActions.saveAnnotationGroupSuccess(group);
+  endRun$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.saveAnnotationGroupSuccess.type),
+    concatMap(() => {
+      const commandRequest: CanvasCommandRequest = {
+        command: COMMAND.endRun,
+        commandArgs: null,
+        message: null
+      };
+      return this.toolsService.buildCommand(commandRequest).pipe(
+        map(data => {
+          return new AddTakeoffCanvasCommand(data);
+        }));
+    })
+  ));
+
+  loadAnnotationsForDrawing$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.loadDrawingAnnotations),
+    concatMap(action => {
+      return this.annotationsService.loadAnnotationsForDrawing(action.payload).pipe(
+        map((annotations: AnnotationGroup[]) => {
+          return AnnotationActions.loadDrawingAnnotationsSuccess(annotations);
         }),
         catchError(_ => {
-          return of(AnnotationActions.annotationsError());
+          return of(
+            AnnotationActions.loadDrawingAnnotationsError()
+          );
         })
       )
-    )
+    })
   ));
 }
