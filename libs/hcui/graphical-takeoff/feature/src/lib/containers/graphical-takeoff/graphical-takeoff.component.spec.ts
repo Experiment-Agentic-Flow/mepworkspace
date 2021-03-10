@@ -1672,23 +1672,4 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isBottomPanelOpen).toBe(true)
     }))
   });
-
-  it('assemblyItems$ should get populated with selectedAssemblyItems$ from StateService ', () => {
-    const expectedAssemblyItems = [
-      <EstimateLineItem>{ id: '10101', catalog: Catalog.Assemblies, itemDescription: 'description' },
-    ];
-
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedAssemblyItems$ = of(expectedAssemblyItems);
-
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const itemsResult = [];
-    component.assemblyItems$.subscribe((assemblyItems) => itemsResult.push(assemblyItems));
-
-    expect(itemsResult[0]).toBeDefined();
-    expect(itemsResult[0]).toEqual(expectedAssemblyItems);
-  });
 });

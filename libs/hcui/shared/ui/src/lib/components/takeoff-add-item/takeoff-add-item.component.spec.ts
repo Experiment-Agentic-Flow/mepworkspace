@@ -1,9 +1,14 @@
+import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
+import { BusyDirective } from '@hcworkspace/utils-common';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockPipe } from 'ng-mocks';
+import { MockComponent, MockDirective, MockPipe } from 'ng-mocks';
+import { AssemblyDetailsComponent } from '../assembly-details/assembly-details.component';
+import { SliderPanelComponent } from '../slider-panel/slider-panel.component';
 import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 
 describe('TakeoffAddItemComponent', () => {
@@ -35,19 +40,28 @@ describe('TakeoffAddItemComponent', () => {
     isAssembly: false,
   };
 
-  const translocoPipeStub = <any>{ transform() { } };
+  const translocoPipeStub = <any>{ transform() {} };
 
   const mockItemQuantityComponent = {
-    clearQuantityInput() { }
+    clearQuantityInput() {},
   };
+
+  @Directive({ selector: '[cdkTrapFocus]' })
+class CdkTrapFocusStubDirective {
+  @Input() cdkTrapFocus;
+}
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
         TakeoffAddItemComponent,
+        SliderPanelComponent,
+        CdkTrapFocusStubDirective,
+        MockDirective(BusyDirective),
         MockComponent(ItemQuantityComponent),
         MockComponent(PricingLaborComponent),
+        MockComponent(AssemblyDetailsComponent),
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
       ],
       providers: [
@@ -195,7 +209,6 @@ describe('TakeoffAddItemComponent', () => {
     component.onQuantityCleared();
     fixture.detectChanges();
     expect(component.estimateLineItemQuantityCleared.emit).toHaveBeenCalled();
-
   });
 
   it('should set alive to false when component is destroyed', () => {
@@ -217,11 +230,46 @@ describe('TakeoffAddItemComponent', () => {
 
     component.estimateLineItem = {
       ...estimateLineItem,
-      quantity: null
+      quantity: null,
     };
 
     component.ngOnChanges();
 
     expect(itemQuantitySpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not show assembly details if estimate line item is not assembly item', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.estimateLineItem = {
+      ...estimateLineItem,
+    };
+    component.isSliderOpened = true;
+    fixture.detectChanges();
+
+    const assemblyDetailsComponent = fixture.debugElement.query(By.directive(AssemblyDetailsComponent));
+    expect(assemblyDetailsComponent).toBeNull();
+  });
+
+  it('should show assembly details if estimate line item is assembly item', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.estimateLineItem = {
+      ...estimateLineItem,
+      isAssembly: true,
+      children: <any>[
+        {
+          id: '1',
+        },
+      ],
+    };
+    component.isSliderOpened = true;
+    fixture.detectChanges();
+
+    const assemblyDetailsComponent = fixture.debugElement
+      .query(By.directive(AssemblyDetailsComponent))
+      .injector.get(AssemblyDetailsComponent);
+    expect(assemblyDetailsComponent).not.toBeNull();
+    expect(assemblyDetailsComponent.assemblyItems).toEqual(<any>[{ id: '1' }]);
   });
 });

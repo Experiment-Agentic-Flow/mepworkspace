@@ -25,9 +25,6 @@ describe('GraphicalTakeoffStateService', () => {
     }
 
     const estimateTakeoffFacadeStub = {
-      get selectedAssemblyItems$() {
-        return EMPTY;
-      },
       getSelectedEstimateLineItem$: of()
     };
 
@@ -227,20 +224,6 @@ describe('GraphicalTakeoffStateService', () => {
 
       expect(subject.alive).toBeFalsy();
     });
-  });
-
-  it('should set selectedAssemblyItems$ with the selectedAssemblyItems$ from EstimateTakeoffFacade', () => {
-    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const expectedAssemblyItems = [
-      <EstimateLineItem>{ id: '12', catalog: Catalog.Assemblies, itemDescription: 'description' },
-    ];
-    spyOnProperty(estimateTakeoffFacade, 'selectedAssemblyItems$').and.returnValue(of(expectedAssemblyItems));
-
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-    const result = [];
-    service.selectedAssemblyItems$.subscribe((res) => result.push(res));
-
-    expect(result[0]).toEqual(expectedAssemblyItems);
   });
 
   it('should call estimate-line-item service and annotations service to when committing a line item', fakeAsync(() => {

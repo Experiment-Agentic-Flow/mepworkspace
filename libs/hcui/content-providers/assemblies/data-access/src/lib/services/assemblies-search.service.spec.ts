@@ -73,6 +73,6 @@ describe('AssembliesSearchService', () => {
     expect(result.id).toEqual(expectedAssemblyDetails.id);
     expect(result.assemblyName).toEqual(expectedAssemblyDetails.assemblyName);
     expect(result.components).toBeDefined();
-    expect(result.components.length).toEqual(7);
+    expect(result.components.length).toEqual(expectedAssemblyDetails.components.length);
   });
 });
