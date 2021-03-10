@@ -1482,7 +1482,12 @@
             "assets": [
               "apps/elementselector/src/favicon.ico",
               "apps/elementselector/src/assets",
-              "apps/elementselector/src/index"
+              "apps/elementselector/src/index",
+              {
+                "glob": "*",
+                "input": "translations",
+                "output": "assets/translations"
+              }
             ],
             "styles": [
               "node_modules/devextreme/dist/css/dx.common.css",
@@ -1786,6 +1791,11 @@
               "apps/productselector/src/favicon.ico",
               "apps/productselector/src/assets",
               "apps/productselector/src/index",
+              {
+                "glob": "*",
+                "input": "translations",
+                "output": "assets/translations"
+              },
               {
                 "glob": "**/*",
                 "input": "webgl-viewer/images/",
@@ -2467,7 +2477,12 @@
             "assets": [
               "apps/systemmanager/src/favicon.ico",
               "apps/systemmanager/src/assets",
-              "apps/systemmanager/src/index"
+              "apps/systemmanager/src/index",
+              {
+                "glob": "*",
+                "input": "translations",
+                "output": "assets/translations"
+              }
             ],
             "styles": [
               "apps/systemmanager/src/styles.scss",
