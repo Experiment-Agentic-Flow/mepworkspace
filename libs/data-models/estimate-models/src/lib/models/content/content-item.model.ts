@@ -5,7 +5,6 @@ export interface ContentItem {
   catalog: Catalog;
   catalogNumber: string;
   children?: ContentItem[];
-  isAssembly?: boolean;
   itemDescription: string;
   itemId: string;
   itemType?: string;

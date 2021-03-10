@@ -113,7 +113,7 @@ export class EstimateLineItemService {
       material: contentItem.materialName,
       measureType: contentItem.measureType,
       priceLaborUnit: contentItem.priceLaborUnit,
-      priceLaborUnitDisplayValue: `${priceLaborUnit}${contentItem.priceLaborUnitMeasure}`,
+      priceLaborUnitDisplayValue: !!contentItem.priceLaborUnit ? `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}` : '',
       quantity: contentItem.quantity ?? 0,
       sizeString: contentItem.size,
       sizes: [],

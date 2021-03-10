@@ -4,7 +4,8 @@ import { mockAssemblyContent } from '../mock-assembly-content.data';
 import { AssembliesFilter } from '../models/assemblies-filter.model';
 import { AssembliesSearchResultViewModel } from '../models/assemblies-search-results-view.model';
 import { AssemblyDetails } from '../models/assembly-details.model';
-import * as response from './mock-assembly-response.json';
+import * as response from '../mock-assembly-response.json';
+import * as _ from 'lodash';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesSearchService {
@@ -19,7 +20,7 @@ export class AssembliesSearchService {
 
   getAssemblyDetails(assemblyId: string): Observable<AssemblyDetails> {
     const assemblies = (<any>response).default.items;
-    const selectedAssembly = assemblies.find((a) => a.assemblyId === assemblyId);
+    const selectedAssembly = _.cloneDeep(assemblies.find((a) => a.assemblyId === assemblyId));
 
     const assemblyDetails = <AssemblyDetails>{
       id: selectedAssembly.assemblyId,

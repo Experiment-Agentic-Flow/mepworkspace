@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   AssembliesSearchAdapter,
   AssembliesSearchService,
@@ -82,7 +82,7 @@ describe('AssembliesContentProvider', () => {
   });
 
   describe('getContentDetails', () => {
-    it('should return details of selected assembly', () => {
+    it('should map the details of the selected assembly', () => {
       const subject = TestBed.inject(AssembliesContentProvider);
       const assembliesSearchService = TestBed.inject(AssembliesSearchService);
       const assemblyDetails: AssemblyDetails = {
@@ -106,8 +106,132 @@ describe('AssembliesContentProvider', () => {
           itemId: assemblyDetails.id,
           catalog: Catalog.Assemblies,
           itemDescription: assemblyDetails.assemblyName,
+          measureType: ItemMeasureType.Count,
         })
       );
+    });
+
+    it('should map the details of the selected assembly child components', () => {
+      const subject = TestBed.inject(AssembliesContentProvider);
+      const assembliesSearchService = TestBed.inject(AssembliesSearchService);
+      const assemblyDetails: AssemblyDetails = {
+        id: '42336',
+        assemblyName: '100A 480V SERVICE',
+        components: [
+          {
+            componentId: 'component-id',
+            componentGroup: undefined,
+            productClass: 'component-type',
+            productName: 'component-name',
+            productLine: undefined,
+            productType: 'undefined',
+            manufacturerName: 'component-manufacturer',
+            componentName: 'component-size',
+            catalogNumber: 'component-catalog-number',
+            quantity: 12,
+            material: 'component-material',
+            measureType: 'count',
+            traser: undefined,
+            accubid: undefined,
+          },
+        ],
+      };
+
+      spyOn(assembliesSearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+
+      const emits: ContentItem[] = [];
+      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+      expect(emits[0].children).toEqual(
+        jasmine.arrayContaining([
+          jasmine.objectContaining({
+            catalog: Catalog.Assemblies,
+            catalogNumber: 'component-catalog-number',
+            itemId: 'component-id',
+            itemType: 'component-type',
+            manufacturerName: 'component-manufacturer',
+            size: 'component-size',
+            itemDescription: 'component-name',
+            measureType: ItemMeasureType.Count,
+            materialName: 'component-material',
+            priceLaborUnitMeasure: '',
+            quantity: 12,
+          }),
+        ])
+      );
+    });
+
+    describe('Assembly components price and labor information mapping', () => {
+      [
+        { component: { traser: { uom: 'E' } }, expected: { priceLaborUnit: 1 } },
+        { component: { traser: { uom: 'C' } }, expected: { priceLaborUnit: 100 } },
+        { component: { traser: { uom: 'M' } }, expected: { priceLaborUnit: 1000 } },
+      ]
+      .forEach((testCase: any) => {
+        it(`should map the price uom symbol ${testCase.component.traser.uom} to priceLaborUnit ${ testCase.expected.priceLaborUnit } for the selected assembly child component`, () => {
+          const subject = TestBed.inject(AssembliesContentProvider);
+          const assembliesSearchService = TestBed.inject(AssembliesSearchService);
+          const assemblyDetails: AssemblyDetails = {
+            id: '42336',
+            assemblyName: '100A 480V SERVICE',
+            components: [testCase.component],
+          };
+  
+          spyOn(assembliesSearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+  
+          const emits: ContentItem[] = [];
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+  
+          expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
+        });
+      });
+  
+      [
+        { component: { traser: undefined, accubid: undefined   }, expected: { priceLaborUnit: 1 } },
+        { component: { traser: undefined, accubid: { uom: 'C' }  }, expected: { priceLaborUnit: 100 } },
+        { component: { traser: { uom: 'C' }, accubid: undefined  }, expected: { priceLaborUnit: 100 } },
+      ]
+      .forEach((testCase: any) => {
+        it(`should map the priceLaborUnit for the selected assembly child component`, () => {
+          const subject = TestBed.inject(AssembliesContentProvider);
+          const assembliesSearchService = TestBed.inject(AssembliesSearchService);
+          const assemblyDetails: AssemblyDetails = {
+            id: '42336',
+            assemblyName: '100A 480V SERVICE',
+            components: [testCase.component],
+          };
+  
+          spyOn(assembliesSearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+  
+          const emits: ContentItem[] = [];
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+  
+          expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
+        });
+      });
+  
+      [
+        { component: { traser: { column3Price: 50, uom: 'C' }, accubid: { labor: 3.2, uom: 'E' }  }, expected: { priceLaborUnit: 100, laborHours: 320 } },
+        { component: { traser: { column3Price: 5, uom: 'C' }, accubid: { labor: 14, uom: 'M' }  }, expected: { priceLaborUnit: 1000, unitPrice: 50  } },
+      ]
+      .forEach((testCase: any) => {
+        fit(`should maintain a single priceLaborUnit value the selected assembly child component when the price 7 labor uom values differ`, () => {
+          const subject = TestBed.inject(AssembliesContentProvider);
+          const assembliesSearchService = TestBed.inject(AssembliesSearchService);
+          const assemblyDetails: AssemblyDetails = {
+            id: '42336',
+            assemblyName: '100A 480V SERVICE',
+            components: [testCase.component],
+          };
+  
+          spyOn(assembliesSearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+  
+          const emits: ContentItem[] = [];
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+  
+          expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
+        });
+      });
     });
   });
 });
