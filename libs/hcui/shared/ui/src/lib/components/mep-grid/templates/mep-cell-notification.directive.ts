@@ -6,7 +6,6 @@ import { createMEPCellNotification } from '../options/mep-cell-notification-opti
   exportAs: 'mepCellNotification',
 })
 export class MEPCellNotificationDirective implements OnChanges {
-  @Input() showNotification = true;
   @Input() notificationOption = createMEPCellNotification();
 
   private hostElement: HTMLElement;
@@ -32,7 +31,6 @@ export class MEPCellNotificationDirective implements OnChanges {
       const cellText = this.renderer.createElement('div') as HTMLDivElement;
       cellText.className = 'col text-truncate';
       cellText.innerHTML = this.hostElement.innerText;
-      cellText.title = this.hostElement.innerText;
       row.append(cellText);
 
       if (this.notificationOption?.visible) {

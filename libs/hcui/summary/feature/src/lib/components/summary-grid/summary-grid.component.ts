@@ -23,7 +23,6 @@ import { GroupPickerService } from '../../services/grouping.service';
 import { formatDate } from '@angular/common';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
-import { DxDataGridComponent } from 'devextreme-angular';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 
 @Component({
@@ -132,6 +131,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
             case this.summaryGridColumnDefinition.unitPrice.dataField:
               return this.showPricingUpdateCellNotification(cell);
             case this.summaryGridColumnDefinition.labor.dataField:
+            case this.summaryGridColumnDefinition.netPrice.dataField:
               return this.showMissingValueCellNotification(cell);
           }
         },
@@ -147,7 +147,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.summaryFacade.priceUpdateEstimateLineItems$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((priceUpdateItems) => {
-        this.priceUpdateItems = (priceUpdateItems || []).map((item) => item.itemId);
+        if (priceUpdateItems?.length > 0) {
+          this.priceUpdateItems = priceUpdateItems.map((item) => item.itemId);
+          this.mepGrid.dxGrid?.instance.repaint();
+        }
       });
 
     this.groupByColumns$ = this.groupingService.selectedGroupIds$.pipe(
@@ -245,5 +248,5 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
       minimumFractionDigits,
       maximumFractionDigits,
-  });
+    });
 }

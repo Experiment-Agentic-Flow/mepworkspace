@@ -3,8 +3,6 @@ import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/sum
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
-import { SummaryPricingUpdateCellTemplateComponent } from '../templates/summary-notification-cell-template/summary-pricing-update-cell-template.component';
-import { SummaryMissingPriceLaborCellTemplateComponent } from '../templates/summary-notification-cell-template/summary-missing-pricelabor-cell-template.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('SummaryGridColumnDefinition', () => {
@@ -104,11 +102,7 @@ describe('SummaryGridColumnDefinition', () => {
         expected: {
           dataField: 'unitPrice',
           alignment: 'right',
-          customCellTemplate: {
-            templateName: 'summaryPricingUpdateCellTemplate',
-            component: SummaryPricingUpdateCellTemplateComponent,
-          },
-          headerCellTemplate: 'defaultHeaderCell',
+          cellTemplate: 'precisionTwoCell',
           allowSorting: true,
           allowFiltering: true,
           minWidth: 100,
@@ -142,10 +136,7 @@ describe('SummaryGridColumnDefinition', () => {
         expected: {
           dataField: 'netPrice',
           alignment: 'right',
-          customCellTemplate: {
-            templateName: 'summaryMissingPriceLaborCellTemplate',
-            component: SummaryMissingPriceLaborCellTemplateComponent,
-          },
+          cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowEditing: true,
@@ -166,10 +157,7 @@ describe('SummaryGridColumnDefinition', () => {
         expected: {
           dataField: 'labor',
           alignment: 'right',
-          customCellTemplate: {
-            templateName: 'summaryMissingPriceLaborCellTemplate',
-            component: SummaryMissingPriceLaborCellTemplateComponent,
-          },
+          cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowEditing: true,
@@ -234,26 +222,6 @@ describe('SummaryGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
-    });
-  });
-
-  describe('Column customize text', () => {
-    it('should only have 2 decimal places for netPrice column cell value', () => {
-      const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
-
-      expect(columnDefinitions.netPrice.customizeText({ value: 1.123 })).toEqual('1.12');
-    });
-
-    it('should only have 2 decimal places for unitPrice column cell value', () => {
-      const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
-
-      expect(columnDefinitions.unitPrice.customizeText({ value: 1.354 })).toEqual('1.35');
-    });
-
-    it('should only have 3 decimal places for labor column cell value', () => {
-      const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
-
-      expect(columnDefinitions.labor.customizeText({ value: 1 })).toEqual('1.000');
     });
   });
 });

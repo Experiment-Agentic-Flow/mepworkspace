@@ -52,6 +52,15 @@ describe('SummaryGridComponent', () => {
     priceTotal: {
       dataField: 'priceTotal',
     },
+    unitPrice: {
+      dataField: 'unitPrice',
+    },
+    labor: {
+      dataField: 'labor',
+    },
+    netPrice: {
+      dataField: 'netPrice',
+    },
   };
 
   const gridConfig = {
@@ -695,29 +704,96 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  describe('showPricingUpdateNotification', () => {
-    it('should show the price update notification if item(s) have updated price', () => {
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.priceUpdateEstimateLineItems$ = of(<any>[{ itemId: '1' }, { itemId: '2' }]);
+  describe('showMissingValueCellNotification', () => {
+    it('should show missing value notification if labor value is zero', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showPricingUpdateNotification({ data: { itemId: '1' } });
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { [`${columnDefinition.labor.dataField}`]: 0 },
+        column: { dataField: columnDefinition.labor.dataField },
+      });
 
-      expect(result).toBeTruthy();
+      expect(result.visible).toEqual(true);
+    });
+
+    it('should set notification option visible as false if net price greater than zero', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { [`${columnDefinition.netPrice.dataField}`]: 1 },
+        column: { dataField: columnDefinition.netPrice.dataField },
+      });
+
+      expect(result.visible).toEqual(false);
+    });
+  });
+
+  describe('showPricingUpdateNotification', () => {
+    it('should show the price update notification if item(s) have updated price', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const configFactory = TestBed.inject(SummaryGridConfigFactory);
+      configFactory.getGridOptions = () => {
+        return {
+          ...createGridOptions({
+            columns: [
+              <any>{ dataField: 'columnA', caption: 'column-a', allowGrouping: true },
+              <any>{ dataField: 'columnB', allowGrouping: false },
+            ],
+          }),
+        };
+      };
+      const behaviorSubject = new BehaviorSubject(undefined);
+      summaryFacade.priceUpdateEstimateLineItems$ = behaviorSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      fixture.componentInstance.mepGrid.dxGrid = <any>{
+        instance: { repaint: jasmine.createSpy('repaint') },
+      };
+      behaviorSubject.next(<any>[{ itemId: '1' }, { itemId: '2' }]);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { itemId: '1' },
+        column: { dataField: columnDefinition.unitPrice.dataField },
+      });
+
+      expect(result.visible).toEqual(true);
+      expect(fixture.componentInstance.mepGrid.dxGrid.instance.repaint).toHaveBeenCalled();
     });
 
     it('should not show the price update notification if no item(s) have updated price', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
       const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.priceUpdateEstimateLineItems$ = of(undefined);
+      const configFactory = TestBed.inject(SummaryGridConfigFactory);
+      configFactory.getGridOptions = () => {
+        return {
+          ...createGridOptions({
+            columns: [
+              <any>{ dataField: 'columnA', caption: 'column-a', allowGrouping: true },
+              <any>{ dataField: 'columnB', allowGrouping: false },
+            ],
+          }),
+        };
+      };
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showPricingUpdateNotification({ data: { itemId: '1' } });
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { itemId: '1' },
+        column: { dataField: columnDefinition.unitPrice.dataField },
+      });
 
-      expect(result).toBeFalsy();
+      expect(result.visible).toEqual(false);
     });
   });
 });

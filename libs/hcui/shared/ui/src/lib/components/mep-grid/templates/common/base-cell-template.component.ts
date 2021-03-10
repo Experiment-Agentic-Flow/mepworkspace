@@ -15,5 +15,7 @@ export abstract class BaseCellTemplateComponent {
     );
   }
 
-  
+  showCellNotification(cell: { data?: any; component?: dxDataGrid; column?: dxDataGridColumn }) {
+    return this.extensionMethods?.showCellNotification ? this.extensionMethods.showCellNotification(cell) : undefined;
+  }
 }

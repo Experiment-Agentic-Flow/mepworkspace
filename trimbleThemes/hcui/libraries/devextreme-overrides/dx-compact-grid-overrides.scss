@@ -58,22 +58,22 @@
               margin-right: -$tb_compact_row_padding_left_right;
             }
 
-            .missing-notification {
+            .amber-notification {
               margin-top: -$tb_compact_row_padding_top_bottom;
               margin-bottom: -$tb_compact_row_padding_top_bottom;
               margin-left: -$tb_compact_row_padding_left_right;
               margin-right: -$tb_compact_row_padding_left_right;
               padding: $tb_compact_row_padding_top_bottom $tb_compact_row_padding_left_right;
-              background-color: $tb_compact_cell_missing_notification_backgroud_color;
+              background-color: $tb_compact_cell_amber_notification_backgroud_color;
             }
 
-            .pricing-update-notification {
+            .green-notification {
               margin: -$tb_compact_row_padding_top_bottom;
               margin-bottom: -$tb_compact_row_padding_top_bottom;
               margin-left: -$tb_compact_row_padding_left_right;
               margin-right: -$tb_compact_row_padding_left_right;
               padding: $tb_compact_row_padding_top_bottom $tb_compact_row_padding_left_right;
-              background-color: $tb_compact_cell_pricing_update_notification_backgroud_color;
+              background-color: $tb_compact_cell_green_notification_backgroud_color;
             }
           }
 
@@ -83,12 +83,12 @@
             > div.dx-template-wrapper {
               background-color: $tb_compact_row_read_only_background_color;
 
-              .missing-notification {
-                background-color: $tb_compact_cell_read_only_missing_notification_backgroud_color;
+              .amber-notification {
+                background-color: $tb_compact_cell_read_only_amber_notification_backgroud_color;
               }
   
-              .pricing-update-notification {
-                background-color: $tb_compact_cell_read_only_pricing_update_notification_backgroud_color;
+              .green-notification {
+                background-color: $tb_compact_cell_read_only_green_notification_backgroud_color;
               }
             }
           }
@@ -109,11 +109,11 @@
                 background-color: $tb_compact_hover_row_background_color;
               }
               
-              .missing-notification {
+              .amber-notification {
                 background-color: $tb_compact_hover_row_background_color;
               }
   
-              .pricing-update-notification {
+              .green-notification {
                 background-color: $tb_compact_hover_row_background_color;
               }
             }
@@ -124,11 +124,11 @@
               > div.dx-template-wrapper {
                 background-color: $tb_compact_hover_row_background_color;
 
-                .missing-notification {
+                .amber-notification {
                   background-color: $tb_compact_hover_row_background_color;
                 }
     
-                .pricing-update-notification {
+                .green-notification {
                   background-color: $tb_compact_hover_row_background_color;
                 }
               }
@@ -153,11 +153,11 @@
             div.dx-template-wrapper {
               background-color: $tb_compact_selected_row_background_color;
 
-              .missing-notification {
+              .amber-notification {
                 background-color: $tb_compact_selected_row_background_color;
               }
   
-              .pricing-update-notification {
+              .green-notification {
                 background-color: $tb_compact_selected_row_background_color;
               }
             }
