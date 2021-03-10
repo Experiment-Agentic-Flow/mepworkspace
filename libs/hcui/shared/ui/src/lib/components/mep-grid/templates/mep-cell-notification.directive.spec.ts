@@ -6,12 +6,9 @@ import { createMEPCellNotification } from '../options/mep-cell-notification-opti
 import { MEPCellNotificationDirective } from './mep-cell-notification.directive';
 
 @Component({
-  template: `
-    <div mepCellNotification [showNotification]="showNotification" [notificationOption]="notificationOption">0.000</div>
-  `,
+  template: ` <div mepCellNotification [notificationOption]="notificationOption">0.000</div> `,
 })
 class WrapperComponent {
-  showNotification = true;
   notificationOption = createMEPCellNotification();
 }
 describe('MEPCellNotificationDirective', () => {
@@ -32,16 +29,13 @@ describe('MEPCellNotificationDirective', () => {
   });
 
   describe('showNoticationElement', () => {
-    it('should not show icon if showNotification is false', () => {
+    it('should not show icon if notification option visible is false', () => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.showNotification = false;
       component.notificationOption = createMEPCellNotification({
         iconMode: 'image',
-        iconImageUrl: './assets/images/warning-notification.svg',
-        iconPosition: 'left',
       });
       fixture.detectChanges();
 
@@ -50,23 +44,20 @@ describe('MEPCellNotificationDirective', () => {
       expect(notificationIcon).toBeNull();
     });
 
-    it('should not set the notification class if showNotification is false', () => {
+    it('should not set the notification class if notification option visible is false', () => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.showNotification = false;
       component.notificationOption = createMEPCellNotification({
         iconMode: 'image',
-        iconImageUrl: './assets/images/warning-notification.svg',
-        iconPosition: 'left',
-        notificationCssClass: 'missing-notification',
+        notificationCssClass: 'amber-notification',
       });
       fixture.detectChanges();
 
       const notificationRow = fixture.debugElement.query(By.css('.row')).nativeElement as HTMLDivElement;
 
-      expect(notificationRow.classList).not.toContain('missing-notification');
+      expect(notificationRow.classList).not.toContain('amber-notification');
     });
 
     it('should not show icon if noticationOption is undefined', () => {
@@ -74,32 +65,30 @@ describe('MEPCellNotificationDirective', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.showNotification = true;
       component.notificationOption = undefined;
       fixture.detectChanges();
 
-      const notificationIcon = fixture.debugElement.query(By.css('img'));
+      const notificationIcon = fixture.debugElement.query(By.css('.row'));
 
-      expect(notificationIcon).toBeNull();
+      expect(notificationIcon.children.length).toEqual(1);
     });
 
-    it('should show icon if showNotification is true', () => {
+    it('should show icon if notication option visible is true', () => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.showNotification = true;
       component.notificationOption = createMEPCellNotification({
         iconMode: 'image',
-        iconImageUrl: './assets/images/warning-notification.svg',
-        iconPosition: 'left',
+        iconImageUrl: 'icon.svg',
+        visible: true,
       });
       fixture.detectChanges();
 
       const notificationIcon = fixture.debugElement.query(By.css('img')).nativeElement as HTMLImageElement;
 
       expect(notificationIcon).not.toBeNull();
-      expect(notificationIcon.src).toContain('/assets/images/warning-notification.svg');
+      expect(notificationIcon.src).toContain('icon.svg');
     });
 
     it('should set the notification class if showNotification is true', () => {
@@ -107,18 +96,17 @@ describe('MEPCellNotificationDirective', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.showNotification = true;
       component.notificationOption = createMEPCellNotification({
         iconMode: 'image',
-        iconImageUrl: './assets/images/warning-notification.svg',
-        iconPosition: 'left',
-        notificationCssClass: 'missing-notification',
+        iconImageUrl: 'icon.svg',
+        notificationCssClass: 'notification',
+        visible: true,
       });
       fixture.detectChanges();
 
       const notificationRow = fixture.debugElement.query(By.css('.row')).nativeElement as HTMLDivElement;
 
-      expect(notificationRow.classList).toContain('missing-notification');
+      expect(notificationRow.classList).toContain('notification');
     });
 
     it('should show icon right of parent if iconPosition is right', () => {
@@ -126,11 +114,11 @@ describe('MEPCellNotificationDirective', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.showNotification = true;
       component.notificationOption = createMEPCellNotification({
         iconMode: 'image',
-        iconImageUrl: './assets/images/warning-notification.svg',
+        iconImageUrl: 'icon.svg',
         iconPosition: 'right',
+        visible: true,
       });
       fixture.detectChanges();
 
@@ -144,11 +132,11 @@ describe('MEPCellNotificationDirective', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.showNotification = true;
       component.notificationOption = createMEPCellNotification({
         iconMode: 'image',
-        iconImageUrl: './assets/images/warning-notification.svg',
+        iconImageUrl: 'icon.svg',
         iconPosition: 'left',
+        visible: true,
       });
       fixture.detectChanges();
 
@@ -157,22 +145,22 @@ describe('MEPCellNotificationDirective', () => {
       expect(notificationIcon).not.toBeNull();
     });
 
-    it("should assign host element's inner text as notification row title", () => {
+    it('should show icon with default cell notification option', () => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.showNotification = true;
       component.notificationOption = createMEPCellNotification({
-        iconMode: 'image',
-        iconImageUrl: './assets/images/warning-notification.svg',
-        iconPosition: 'left',
+        visible: true,
       });
       fixture.detectChanges();
 
-      const notificationRow = fixture.debugElement.query(By.css('.row')).query(By.css('.col'))
-        .nativeElement as HTMLDivElement;
-      expect(notificationRow.title).toEqual('0.000');
+      const notificationRow = fixture.debugElement.query(By.css('.row'));
+      const notificationIcon = (notificationRow.nativeElement as HTMLDivElement).children[0].querySelector('i');
+
+      expect((notificationRow.nativeElement as HTMLDivElement).classList).toContain('amber-notification')
+      expect(notificationIcon).not.toBeNull();
+      expect(notificationIcon.className).toContain('ticons ticons-priority_high');
     });
   });
 });

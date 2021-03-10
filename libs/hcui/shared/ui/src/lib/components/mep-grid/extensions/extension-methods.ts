@@ -9,9 +9,6 @@ export interface MEPExtensionMethods {
 export const defaultCellManuallyChanged = (cell: { data?: any; column?: dxDataGridColumn }): boolean =>
   cell.data[cell.column.dataField + 'ManuallyChanged'];
 
-// export const defaultMissingNotification = (cell: { data: any; column?: dxDataGridColumn }): boolean =>
-//   !(cell.data[cell.column.dataField] > 0);
-
 export const defaultMEPExtensionMethods: MEPExtensionMethods = {
   isCellManuallyChanged: defaultCellManuallyChanged,
   showCellNotification: undefined,

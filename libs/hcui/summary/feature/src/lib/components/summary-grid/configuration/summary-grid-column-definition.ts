@@ -3,9 +3,6 @@ import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/sum
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { SummaryPricingUpdateCellTemplateComponent } from '../templates/summary-notification-cell-template/summary-pricing-update-cell-template.component';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { SummaryMissingPriceLaborCellTemplateComponent } from '../templates/summary-notification-cell-template/summary-missing-pricelabor-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
@@ -13,7 +10,7 @@ import { SummaryMissingPriceLaborCellTemplateComponent } from '../templates/summ
 export class SummaryGridColumnDefinition {
   currencySymbol = '';
 
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(private translocoService: TranslocoService) {}
 
   get itemType(): MEPColumnOptions {
     return createColumnOptions({
@@ -86,16 +83,8 @@ export class SummaryGridColumnDefinition {
     return createColumnOptions({
       alignment: 'right',
       dataField: 'unitPrice',
+      cellTemplate: 'precisionTwoCell',
       caption: `${this.translocoService.translate('summary.grid.price')} (${this.currencySymbol})`,
-      // customCellTemplate: {
-      //   templateName: 'summaryPricingUpdateCellTemplate',
-      //   component: SummaryPricingUpdateCellTemplateComponent,
-      // },
-      customizeText: (cell: { value: number }) =>
-        this.translocoLocaleService.localizeNumber(cell.value, 'decimal', undefined, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        }),
       allowFiltering: true,
       minWidth: 100,
     });
@@ -126,16 +115,8 @@ export class SummaryGridColumnDefinition {
     return createColumnOptions({
       alignment: 'right',
       dataField: 'netPrice',
+      cellTemplate: 'precisionTwoCell',
       caption: `${this.translocoService.translate('summary.grid.netPrice')} (${this.currencySymbol})`,
-      customCellTemplate: {
-        templateName: 'summaryMissingPriceLaborCellTemplate',
-        component: SummaryMissingPriceLaborCellTemplateComponent,
-      },
-      customizeText: (cell: { value: number }) =>
-        this.translocoLocaleService.localizeNumber(cell.value, 'decimal', undefined, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        }),
       allowEditing: true,
       editorOptions: { format: '#0.00', step: 0 },
       validationRules: [
@@ -156,16 +137,7 @@ export class SummaryGridColumnDefinition {
       caption: `${this.translocoService.translate('summary.grid.labor')} (${this.translocoService.translate(
         'summary.grid.hrs'
       )})`,
-      // customCellTemplate: {
-      //   templateName: 'summaryMissingPriceLaborCellTemplate',
-      //   component: SummaryMissingPriceLaborCellTemplateComponent,
-      // },
-      ex
-      customizeText: (cell: { value: number }) =>
-        this.translocoLocaleService.localizeNumber(cell.value, 'decimal', undefined, {
-          minimumFractionDigits: 3,
-          maximumFractionDigits: 3,
-        }),
+      cellTemplate: 'precisionThreeCell',
       allowEditing: true,
       editorOptions: { format: '#0.000', step: 0 },
       validationRules: [
