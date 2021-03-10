@@ -49,6 +49,12 @@
             &.cell-value-manually-changed {
               font-weight: bold;
             }
+
+            &.read-only-cell {
+              background-color: $tb_compact_row_read_only_background_color;
+              margin-left: -$tb_compact_header_padding_left_right;
+              margin-right: -$tb_compact_header_padding_left_right;
+            }
           }
 
           &.read-only-cell {
@@ -70,6 +76,12 @@
 
             > div.dx-template-wrapper {
               background-color: $tb_compact_hover_row_background_color;
+
+              &.read-only-cell {
+                background-color: $tb_compact_hover_row_background_color;
+                margin-left: -$tb_compact_header_padding_left_right;
+                margin-right: -$tb_compact_header_padding_left_right;
+              }
             }
 
             &.read-only-cell {

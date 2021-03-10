@@ -55,6 +55,22 @@ describe('EstimateTakeoff Reducer', () => {
       expect(result).toBeDefined();
       expect(result.currentAnnotation).toEqual(mockNewAnnotationGroup);
     });
+
+    it('should create a new annotation group in the state with a new id if none is provided', () => {
+      const mockNewAnnotationGroup: AnnotationGroup = {
+        id: null,
+        annotations:[],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: '999',
+        measureType: 'count'
+      }
+
+      const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.currentAnnotation.id).not.toBeNull();
+    });
   });
 
   describe('updateCurrentAnnotationGroup', () => {
@@ -122,4 +138,40 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
+  describe('loadDrawingAnnotationsSuccess', () => {
+    it('should set annotationGroups in state if loadDrawingAnnotationsSuccess action is executed', () => {
+      const mockNewAnnotationGroup: AnnotationGroup[] = [{
+        id: '111',
+        annotations:[],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: '999',
+        measureType: 'count'
+      }]
+
+      const action = annotationsActions.loadDrawingAnnotationsSuccess(mockNewAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups).toEqual(mockNewAnnotationGroup);
+    });
+  });
+
+  describe('saveAnnotationGroupSuccess', () => {
+    it('should set the saved annotation in annotationGroups', () => {
+      const mockNewAnnotationGroup: AnnotationGroup = {
+        id: '111',
+        annotations:[],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: '999',
+        measureType: 'count'
+      }
+
+      const action = annotationsActions.saveAnnotationGroupSuccess(mockNewAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toEqual(1);
+      expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
+    })
+  })
 });
