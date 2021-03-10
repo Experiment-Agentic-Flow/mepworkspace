@@ -67,7 +67,7 @@ describe('FinalmaterialcalculatorComponent', () => {
     expect(component.materialChanged.emit).toHaveBeenCalled();
   });
 
-  it('should emit a new the current materialPricingModel onDataChanged', () => {
+  it('should emit the current materialPricingModel onDataChanged', () => {
     const expectedMaterialPricingModel: MaterialPricingModel = {
       subtotal: 1,
       tax: 0.01,
