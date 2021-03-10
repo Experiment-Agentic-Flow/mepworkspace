@@ -105,4 +105,8 @@ export class AnnotationsService {
     return this.httpClient.get(this.annotationsConfig.annotationsURI + '/annotations/drawing/' + drawingId);
   }
 
+  deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
+    return this.httpClient.delete(`this.annotationsConfig.annotationsURI + /annotations/line-item/${estimateLineItemId}`);
+  }
+
 }
