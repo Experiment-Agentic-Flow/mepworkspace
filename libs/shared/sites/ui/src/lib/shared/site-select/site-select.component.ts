@@ -28,11 +28,11 @@ export class SiteSelectComponent implements OnInit {
   }
 
   onSiteSelectorFooterOut() {
-    return (this.isMouseOnSiteSelectorFooter = false);
+    this.isMouseOnSiteSelectorFooter = false;
   }
 
   onSiteSelectorFooterHover() {
-    return (this.isMouseOnSiteSelectorFooter = true);
+    this.isMouseOnSiteSelectorFooter = true;
   }
 
   clearSelectedSites() {

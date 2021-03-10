@@ -92,59 +92,10 @@ describe('SiteSelectComponent', () => {
   });
 
   using
-    .cases(
-      [
-        {
-          id: 'Id',
-          name: 'Name',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: 'Region',
-          postalCode: 'Zip',
-          country: 'France',
-        },
-      ],
-      [
-        {
-          id: 'Id',
-          name: 'Name',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: 'Region',
-          postalCode: 'Zip',
-          country: '',
-        },
-      ],
-      [
-        {
-          id: 'Id',
-          name: 'Name',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: 'Region',
-          postalCode: 'Zip',
-          country: undefined,
-        },
-      ],
-      [
-        {
-          id: 'Id',
-          name: 'Name',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: 'Region',
-          postalCode: 'Zip',
-          country: null,
-        },
-      ]
-    )
+    .cases([{ country: 'France' }], [{ country: '' }], [{ country: undefined }], [{ country: null }])
     .it(
       'should not translate country value if it is not a country code but should return an empty string',
-      (site: Site) => {
+      (site) => {
         const expectedTranslation = '';
 
         const translocoService = TestBed.inject(TranslocoService);
@@ -180,28 +131,6 @@ describe('SiteSelectComponent', () => {
   });
 
   it('onSelectionChanged should emit selected sites', () => {
-    const sites = [
-      {
-        id: 'Id',
-        name: 'Name',
-        addressLine1: 'AddLine1',
-        addressLine2: 'AddLine2',
-        city: 'City',
-        stateProvince: 'Region',
-        postalCode: 'Zip',
-        country: 'FR',
-      },
-      {
-        id: 'Id',
-        name: 'Name',
-        addressLine1: 'AddLine1',
-        addressLine2: 'AddLine2',
-        city: 'City',
-        stateProvince: 'Region',
-        postalCode: 'Zip',
-        country: 'DE',
-      },
-    ];
     const spySitesChanged = spyOn(component.selectedSitesChange, 'emit');
 
     component.onSelectionChanged(sites);
@@ -211,99 +140,15 @@ describe('SiteSelectComponent', () => {
 
   using
     .cases(
-      [
-        {
-          id: 'Id',
-          name: 'Name',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: 'Region',
-          postalCode: 'Zip',
-          country: 'FR',
-        },
-        'City Region Zip',
-      ],
-      [
-        {
-          id: 'Id',
-          name: 'Name',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: 'Region',
-          postalCode: '',
-          country: 'FR',
-        },
-        'City Region',
-      ],
-      [
-        {
-          id: 'Id',
-          name: 'Name',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: '',
-          postalCode: 'Zip',
-          country: 'FR',
-        },
-        'City Zip',
-      ],
-      [
-        {
-          id: 'Id',
-          name: 'Name',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: '',
-          stateProvince: 'Region',
-          postalCode: 'Zip',
-          country: 'FR',
-        },
-        'Region Zip',
-      ],
-      [
-        {
-          id: 'Id',
-          name: 'Name',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: '',
-          postalCode: '',
-          country: 'FR',
-        },
-        'City',
-      ],
-      [
-        {
-          id: 'Id',
-          name: 'Name',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: '',
-          stateProvince: 'Region',
-          postalCode: '',
-          country: 'FR',
-        },
-        'Region',
-      ],
-      [
-        {
-          id: 'Id',
-          name: 'Name',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: '',
-          stateProvince: '',
-          postalCode: 'Zip',
-          country: 'FR',
-        },
-        'Zip',
-      ]
+      [{ city: 'City', stateProvince: 'Region', postalCode: 'Zip' }, 'City Region Zip'],
+      [{ city: 'City', stateProvince: 'Region', postalCode: '' }, 'City Region'],
+      [{ city: 'City', stateProvince: '', postalCode: 'Zip' }, 'City Zip'],
+      [{ city: '', stateProvince: 'Region', postalCode: 'Zip' }, 'Region Zip'],
+      [{ city: 'City', stateProvince: '', postalCode: '' }, 'City'],
+      [{ city: '', stateProvince: 'Region', postalCode: '' }, 'Region'],
+      [{ city: '', stateProvince: '', postalCode: 'Zip' }, 'Zip']
     )
-    .it('getCityDetails should retrieve the formatted city details of a site', (site: Site, expectedString) => {
+    .it('getCityDetails should retrieve the formatted city details of a site', (site, expectedString) => {
       const result = component.getCityDetails(site);
 
       expect(result).toEqual(expectedString);
@@ -318,37 +163,8 @@ describe('SiteSelectComponent', () => {
   });
 
   using
-    .cases(
-      [
-        'tes',
-        {
-          id: 'Id',
-          name: 'TestName',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: 'Region',
-          postalCode: 'Zip',
-          country: 'FR',
-        },
-        true,
-      ],
-      [
-        'ras',
-        {
-          id: 'Id',
-          name: 'Name',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: 'Region',
-          postalCode: 'Zip',
-          country: 'FR',
-        },
-        false,
-      ]
-    )
-    .it('searchSiteFn should match searched name within the existing sites', (searchTerm, site: Site, isMatched) => {
+    .cases(['tes', { name: 'TestName' }, true], ['ras', { name: 'Name' }, false])
+    .it('searchSiteFn should match searched name within the existing sites', (searchTerm, site, isMatched) => {
       const result = component.searchSiteFn(searchTerm, site);
 
       expect(result).toEqual(isMatched);
@@ -356,77 +172,11 @@ describe('SiteSelectComponent', () => {
 
   using
     .cases(
-      [
-        {
-          id: 'Id',
-          name: 'Brasov',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: 'Region',
-          postalCode: 'Zip',
-          country: 'FR',
-        },
-        {
-          id: 'Id',
-          name: 'Ploiesti',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: 'Region',
-          postalCode: 'Zip',
-          country: 'FR',
-        },
-        -1,
-      ],
-      [
-        {
-          id: 'Id',
-          name: 'Ploiesti',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: 'Region',
-          postalCode: 'Zip',
-          country: 'FR',
-        },
-        {
-          id: 'Id',
-          name: 'Brasov',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: 'Region',
-          postalCode: 'Zip',
-          country: 'FR',
-        },
-        1,
-      ],
-      [
-        {
-          id: 'Id',
-          name: 'Brasov',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: 'Region',
-          postalCode: 'Zip',
-          country: 'FR',
-        },
-        {
-          id: 'Id',
-          name: 'Brasov',
-          addressLine1: 'AddLine1',
-          addressLine2: 'AddLine2',
-          city: 'City',
-          stateProvince: 'Region',
-          postalCode: 'Zip',
-          country: 'FR',
-        },
-        0,
-      ]
+      [{ name: 'Brasov' }, { name: 'Ploiesti' }, -1],
+      [{ name: 'Ploiesti' }, { name: 'Brasov' }, 1],
+      [{ name: 'Brasov' }, { name: 'Brasov' }, 0]
     )
-    .it('compareSites should compare two sites by name', (one: Site, two: Site, expectedValue) => {
+    .it('compareSites should compare two sites by name', (one, two, expectedValue) => {
       const result = component.compareSites(one, two);
 
       expect(result).toEqual(expectedValue);
@@ -463,13 +213,14 @@ describe('SiteSelectComponent', () => {
 
   it('onContactSelectorFooterOut should set isMouseOnContactSelectorFooter on false when the mouse is moved off the footer', () => {
     component.isMouseOnSiteSelectorFooter = true;
-    const result = component.onSiteSelectorFooterOut();
-    expect(result).toEqual(false);
+    component.onSiteSelectorFooterOut();
+    expect(component.isMouseOnSiteSelectorFooter).toEqual(false);
   });
 
   it('onContactSelectorFooterHover should set isMouseOnContactSelectorFooter on true when the mouse is on the footer', () => {
-    const result = component.onSiteSelectorFooterHover();
-    expect(result).toEqual(true);
+    component.isMouseOnSiteSelectorFooter = false;
+    component.onSiteSelectorFooterHover();
+    expect(component.isMouseOnSiteSelectorFooter).toEqual(true);
   });
 
   it('should set the isMouseOnSiteSelectorFooter variable to false when creating the component ', () => {
@@ -477,18 +228,6 @@ describe('SiteSelectComponent', () => {
   });
 
   it('onAdd should reset the siteSelectForm', () => {
-    const selectedSites: Site[] = [
-      {
-        id: '1',
-        name: 'ABC',
-        addressLine1: 'Addr1',
-        addressLine2: 'Addr2',
-        city: 'Buzau',
-        country: 'Romania',
-        postalCode: '123',
-        stateProvince: 'RO',
-      }
-    ];
     const addedSite: Site = {
       id: 'Id',
       name: 'Ploiesti',
@@ -498,8 +237,8 @@ describe('SiteSelectComponent', () => {
       stateProvince: 'Region',
       postalCode: 'Zip',
       country: 'FR',
-    }
-    component.siteSelectForm.get('selectedSitesFormControl').setValue(selectedSites);
+    };
+    component.siteSelectForm.get('selectedSitesFormControl').setValue(sites);
     const spyFormReset = spyOn(component.siteSelectForm, 'reset');
     fixture.detectChanges();
 
@@ -509,18 +248,6 @@ describe('SiteSelectComponent', () => {
   });
 
   it('onAdd should set the siteSelectForm to the newly added value', () => {
-    const selectedSites: Site[] = [
-      {
-        id: '1',
-        name: 'ABC',
-        addressLine1: 'Addr1',
-        addressLine2: 'Addr2',
-        city: 'Buzau',
-        country: 'Romania',
-        postalCode: '123',
-        stateProvince: 'RO',
-      }
-    ];
     const expectedSite: Site = {
       id: 'Id',
       name: 'Ploiesti',
@@ -530,13 +257,13 @@ describe('SiteSelectComponent', () => {
       stateProvince: 'Region',
       postalCode: 'Zip',
       country: 'FR',
-    }
-    component.siteSelectForm.get('selectedSitesFormControl').setValue(selectedSites);
+    };
+    component.siteSelectForm.get('selectedSitesFormControl').setValue(sites);
     const expectedFormLenght = 1;
     fixture.detectChanges();
 
     component.onAdd(expectedSite);
-    const result:Site[] = component.siteSelectForm.get('selectedSitesFormControl').value;
+    const result: Site[] = component.siteSelectForm.get('selectedSitesFormControl').value;
 
     expect(result.length).toEqual(expectedFormLenght);
     expect(result[0]).toEqual(expectedSite);
