@@ -15,7 +15,7 @@ describe('Wbs Selectors', () => {
       industry: DiscriminatorIndustry.Electrical,
       region: 'US',
       treeId: '1',
-      treeName: 'FirstTestTree'
+      treeName: 'FirstTestTree',
     },
     {
       forestId: 'testForest2',
@@ -23,14 +23,14 @@ describe('Wbs Selectors', () => {
       industry: DiscriminatorIndustry.Mechanical,
       region: 'US',
       treeId: '3',
-      treeName: 'Work Breakdown'
+      treeName: 'Work Breakdown',
     },
   ];
   const wbsNode: WbsNode = {
     id: 'nodeId123',
     treeId: 'treeId123',
     forestId: 'forestId123',
-    nodeName: 'name Level 1'
+    nodeName: 'name Level 1',
   };
 
   beforeEach(() => {
@@ -41,7 +41,8 @@ describe('Wbs Selectors', () => {
         lastCreatedNode: wbsNode,
         customerForest: 'customer_forest',
         customerTrees: [],
-        nodesLoaded: true
+        nodesLoaded: true,
+        additionalTreesToCreate: [],
       },
     };
   });
@@ -54,13 +55,13 @@ describe('Wbs Selectors', () => {
   it('getWbsByRegionIndustryName should return null when a tree is not found by provided region, industry and treeName', () => {
     const emptyRefDataState = {
       workBreakdownStructures: {
-        customerHasWbsForest: false
+        customerHasWbsForest: false,
       },
     };
     const result = wbsQuery.getWbsByRegionIndustryName(emptyRefDataState, {
       region: 'UK',
       industry: 'Electrical',
-      treeName: 'testTree'
+      treeName: 'testTree',
     });
     expect(result).toBeNull();
   });
@@ -70,7 +71,7 @@ describe('Wbs Selectors', () => {
     const result = wbsQuery.getWbsByRegionIndustryName(storeState, {
       region: 'US',
       industry: 'Mechanical',
-      treeName: treeName
+      treeName: treeName,
     });
 
     expect(result).toBeTruthy();
@@ -91,24 +92,26 @@ describe('Wbs Selectors', () => {
 
   it('getWbsByRegionName should return a WbsReferenceData list by provided region and treeName', () => {
     const treeName = 'Work Breakdown';
-    const expectedwbsReferenceDataList = [<any>{
-      forestId: 'testForest',
-      id: '1234',
-      industry: DiscriminatorIndustry.Electrical,
-      region: 'US',
-      treeId: '1',
-      treeName: treeName,
-    }];
+    const expectedwbsReferenceDataList = [
+      <any>{
+        forestId: 'testForest',
+        id: '1234',
+        industry: DiscriminatorIndustry.Electrical,
+        region: 'US',
+        treeId: '1',
+        treeName: treeName,
+      },
+    ];
 
     const storeState = {
       workBreakdownStructures: <any>{
-        wbsReferenceDataList: expectedwbsReferenceDataList
-      }
+        wbsReferenceDataList: expectedwbsReferenceDataList,
+      },
     };
 
     const result = wbsQuery.getWbsByRegionName(storeState, {
       region: 'US',
-      treeName: treeName
+      treeName: treeName,
     });
 
     expect(result).toBeTruthy();
@@ -137,5 +140,10 @@ describe('Wbs Selectors', () => {
   it('getNodesLoaded should return if the nodes are loaded', () => {
     const result = wbsQuery.getNodesLoaded(storeState);
     expect(result).toEqual(true);
+  });
+
+  it('getAdditionalTreesToCreate should return the additional trees to create', () => {
+    const result = wbsQuery.getAdditionalTreesToCreate(storeState);
+    expect(result).toEqual([]);
   });
 });

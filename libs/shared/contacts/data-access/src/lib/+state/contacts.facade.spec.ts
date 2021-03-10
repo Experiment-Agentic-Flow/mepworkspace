@@ -37,8 +37,32 @@ describe('ContactsFacade', () => {
 
   it('contacts$ should return the contacts loaded', () => {
     const dummyContacts: Contact[] = [
-      { id: '2000', firstName: 'Errata', lastName: 'Impex', email: 'errataImpex@ei.ro', company: null },
-      { id: '5000', firstName: 'Dummy', lastName: 'Dummy', email: 'dummy.dummy@dummy.dummy', company: 'CovrigiSRL' },
+      {
+        id: '2000',
+        firstName: 'Errata',
+        lastName: 'Impex',
+        email: 'errataImpex@ei.ro',
+        company: null,
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      },
+      {
+        id: '5000',
+        firstName: 'Dummy',
+        lastName: 'Dummy',
+        email: 'dummy.dummy@dummy.dummy',
+        company: 'CovrigiSRL',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      },
     ];
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === contactsQuery.getContacts) {
@@ -87,6 +111,12 @@ describe('ContactsFacade', () => {
       lastName: 'Lay',
       email: 'kon.lay@dcu.com',
       company: 'Amazon',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
 
     facade.saveContact(contact);

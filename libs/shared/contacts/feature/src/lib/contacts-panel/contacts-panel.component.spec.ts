@@ -19,6 +19,8 @@ describe('ContactsPanelComponent', () => {
     @Input() isHeaderHidden = false;
     @Input() showCloseBtn = true;
     @Input() panelWidth = 320;
+    @Input() panelTopPosition = 48;
+    @Input() panelHeight = 'calc(100% - 48px)';
   }
 
   beforeEach(async () => {
@@ -39,7 +41,7 @@ describe('ContactsPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should init form when component is created', () => {
+  it('should create not null contact form', () => {
     expect(component.contactForm).not.toBeNull();
   });
 
@@ -58,6 +60,12 @@ describe('ContactsPanelComponent', () => {
       lastName: 'Smith',
       email: 'invalid',
       company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     component.contactForm.patchValue(contact);
     fixture.detectChanges();
@@ -75,6 +83,12 @@ describe('ContactsPanelComponent', () => {
       lastName: '',
       email: '',
       company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     component.contactForm.patchValue(contact);
     fixture.detectChanges();
@@ -138,6 +152,12 @@ describe('ContactsPanelComponent', () => {
       lastName: null,
       email: null,
       company: null,
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     component.contactForm.patchValue(contact);
     fixture.detectChanges();
@@ -151,7 +171,7 @@ describe('ContactsPanelComponent', () => {
     expect(setSpyCompany).toHaveBeenCalledWith('');
 
   }));
-  
+
   it('should trim values form', fakeAsync(() => {
     const contact: Contact = {
       id: '',
@@ -159,6 +179,12 @@ describe('ContactsPanelComponent', () => {
       lastName: "Smith   ",
       email: "email@email.com    ",
       company: "Trimble    ",
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     const contactSaved: Contact = {
       id: '',
@@ -166,6 +192,12 @@ describe('ContactsPanelComponent', () => {
       lastName: "Smith",
       email: "email@email.com",
       company: "Trimble",
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     component.contactForm.patchValue(contact);
     spyOn(component.saveContact, 'emit').and.callThrough();

@@ -1,12 +1,12 @@
-import { contactsQuery } from "./contacts.selectors";
-import { Contact } from "../models/contact";
+import { contactsQuery } from './contacts.selectors';
+import { Contact } from '../models/contact';
 
-describe("Contacts Selectors", () => {
+describe('Contacts Selectors', () => {
   let storeState: any = null;
   beforeEach(() => {
     storeState = {
       contacts: {
-        contacts : [],
+        contacts: [],
         loadedContactsStatus: false,
         isBusy: false,
         isPanelOpen: false
@@ -15,10 +15,33 @@ describe("Contacts Selectors", () => {
   });
 
   it('getContacts() should return the current loaded contacts', () => {
-    const dummyContacts: Contact[] =
-    [
-      {"id": "2000", "firstName": "Errata", "lastName": "Impex", "email":"errataImpex@ei.ro", "company": null},
-      {"id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email":"dummy.dummy@dummy.dummy", "company": "CovrigiSRL"}
+    const dummyContacts: Contact[] = [
+      {
+        id: '2000',
+        firstName: 'Errata',
+        lastName: 'Impex',
+        email: 'errataImpex@ei.ro',
+        company: null,
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      },
+      {
+        id: '5000',
+        firstName: 'Dummy',
+        lastName: 'Dummy',
+        email: 'dummy.dummy@dummy.dummy',
+        company: 'CovrigiSRL',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      },
     ];
     storeState.contacts.contacts = dummyContacts;
     const result = contactsQuery.getContacts(storeState);

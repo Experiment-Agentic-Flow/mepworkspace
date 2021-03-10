@@ -3,7 +3,7 @@ import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take, concatMap } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, catchError } from 'rxjs/operators';
 
 import {
   EstimatesActionTypes,
@@ -12,9 +12,8 @@ import {
   LoadEstimateFinalPricing,
   EstimateFinalPricingLoaded,
   LoadFinalPricingError,
-  EditEstimate
 } from '@hcworkspace/hcui/estimates/data-access';
-import { CloseoutActionTypes, CloseoutService, LoadTotalLaborV1, LoadTotalLaborV2 } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
   TakeoffActionTypes,
@@ -24,36 +23,12 @@ import {
 import { of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
-import {
-  AppSettingsActionTypes,
-  LoadCompanySettings,
-  CompanySettingsLoaded,
-  ClearCompanySettings,
-  CompanySettingsSaved,
-  UpdateCompanySettingsLoading,
-  ApplicationSettingsFacade,
-  SaveCompanyWbsForest,
-} from '@hcworkspace/application-settings';
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui/summary/data-access';
-import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { CookieService } from 'ngx-cookie-service';
-import * as OrchestrationActions from './orchestration.actions';
-import * as annotationsActions from '@hcworkspace/shared/annotations/data-access';
-import { DrawingsActionTypes, DrawingsFacade, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import {
-  MepAuthenticateFacade,
-  MepCredentialService,
-  MepAuthenticateActionTypes,
-  GetSession,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
-import { getBrowserCultureLang } from '@ngneat/transloco';
-import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
-import { CheckoutLicense, ClearCustomerState, ClearLicenseState, CustomerActionTypes, CustomerClaimAdded, CustomerFacade, CustomerSelected, FeatureFlagsByGroupSuccess, LicenseActionTypes, LicenseFacade, LoadFeatureFlagsByGroup, NewCustomerSelection, RequestInitialFeatureFlags, RequestTrial } from '@hcworkspace/hcui/mep-license/data-access';
+import { DrawingsFacade, SelectDrawing } from '@hcworkspace/hcui/drawings/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -61,17 +36,11 @@ export class OrchestrationEffects {
     private actions$: Actions,
     private router: Router,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private mepCredentialService: MepCredentialService,
     private licenseFacade: LicenseFacade,
-    private customerFacade: CustomerFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private closeoutService: CloseoutService,
     private estimatesFacade: EstimatesFacade,
-    private mcaaFacade: McaaFacade,
-    private cookieService: CookieService,
-    private appSettingsFacade: ApplicationSettingsFacade,
-    private drawingFacade: DrawingsFacade,
-    private aptrinsicService: AptrinsicService
+    private drawingFacade: DrawingsFacade
   ) {}
 
   @Effect()
@@ -110,42 +79,6 @@ export class OrchestrationEffects {
   );
 
   @Effect({ dispatch: false })
-  loggedOut$ = this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
-    switchMapTo(this.mepAuthenticateFacade.isAuthenticated$),
-    filter((authenticated) => !authenticated),
-    tap(() => {
-      this.mcaaFacade.clearMcaaToken();
-      this.router.navigate(['externalRedirect', { externalUrl: this.mepCredentialService.logoutUrl }]);
-    })
-  );
-
-  @Effect({ dispatch: false })
-  userAccessError$ = this.actions$.pipe(
-    ofType(
-      LicenseActionTypes.LicenseLoadError,
-      CustomerActionTypes.CustomerLoadError,
-      CustomerActionTypes.CustomerSelectedError
-    ),
-    tap(() => this.router.navigate(['apiError']))
-  );
-
-  @Effect()
-  applicationSettingsError$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.FeatureFlagError, AppSettingsActionTypes.ApplicationSettingsError),
-    switchMap(() => of(new UpdateCompanySettingsLoading(false))),
-    tap(() => this.router.navigate(['apiError']))
-  );
-
-  @Effect({ dispatch: false })
-  createTrialError$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.TrialRequestError),
-    tap(() => {
-      this.router.navigate(['licenseExpired']);
-    })
-  );
-
-  @Effect({ dispatch: false })
   apiError$ = this.actions$.pipe(
     ofType(
       CloseoutActionTypes.ApiErrorCloseout,
@@ -165,55 +98,6 @@ export class OrchestrationEffects {
     map((action: ApplyPricingUpdateSuccess) => new LoadEstimate(action.payload))
   );
 
-  @Effect({ dispatch: false })
-  sameCustomerSelection$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.SameCustomerSelection),
-    tap(() => this.router.navigate(['estimates']))
-  );
-
-  @Effect()
-  customerSelection$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.NewCustomerSelection),
-    map((action: NewCustomerSelection) => new CustomerSelected(action.payload))
-  );
-
-  @Effect()
-  requestTrial$ = this.actions$.pipe(
-    ofType(CustomerActionTypes.NoCustomerAvailable),
-    map(() => new RequestTrial())
-  );
-
-  @Effect({ dispatch: false })
-  trialRequestSuccess$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.TrialRequestSuccess),
-    tap(() => this.router.navigate(['customers']))
-  );
-
-  @Effect()
-  getAcceptanceTermsStatus$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.CustomerClaimAdded),
-    map((action: CustomerClaimAdded) => TermsActions.getAcceptanceTermsStatus(action.payload))
-  );
-
-  @Effect()
-  checkoutLicense$ = this.actions$.pipe(
-    ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
-    withLatestFrom(this.customerFacade.sku$),
-    map(([_, sku]) => new CheckoutLicense(sku))
-  );
-
-  @Effect()
-  clearCompanySettings$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.LicenseCheckedOut),
-    map(() => new ClearCompanySettings())
-  );
-
-  @Effect()
-  checkSessionAcquired$ = this.actions$.pipe(
-    ofType(AppSettingsActionTypes.ClearCompanySettings),
-    map(() => new GetSession())
-  );
-
   @Effect()
   activateEstimateTakeoff$ = this.actions$.pipe(
     ofType(ROUTER_NAVIGATION),
@@ -226,16 +110,28 @@ export class OrchestrationEffects {
     map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: true }))
   );
 
+  // Select drawing on navigation to graphical-takeoff (avoid the error related to activeDrawing attribute on canvas not set)
   @Effect()
-  loadTotalLabor$ = this.actions$.pipe(
-    ofType(CloseoutActionTypes.LoadTotalLabor),
-    withLatestFrom(this.estimatesFacade.selectedEstimate$),
-    map(([action, selectedEstimate]) => {
-      if (selectedEstimate.version === 2) {
-        return new LoadTotalLaborV2(selectedEstimate.id);
+  selectDrawingGraphicalTakeoff$ = this.actions$.pipe(
+    ofType(ROUTER_NAVIGATED),
+    map((r: RouterNavigationAction) => ({
+      url: r.payload.routerState.url,
+    })),
+    withLatestFrom(this.drawingFacade.selectedDrawing$, this.drawingFacade.allDrawings$),
+    filter(([{ url }, selectedDrawing, allDrawings]) => {
+      return url.startsWith('/graphical-takeoff') && !selectedDrawing && allDrawings?.length > 0;
+    }),
+    map(([url, selectedDrawing, drawings]) => {
+      drawings = drawings.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
+      // Put "No Drawing" at top of list
+      const ndIndex = drawings.findIndex((drawing) => drawing.order === 1000000);
+      if (ndIndex > -1) {
+        drawings.unshift(drawings[ndIndex]);
+        drawings.splice(ndIndex + 1, 1);
       }
-
-      return new LoadTotalLaborV1(selectedEstimate.id);
+      // Select first in list that's not "No drawing" otherwise choose "No Drawing"
+      const selection = drawings[0].order === 1000000 && drawings.length > 1 ? 1 : 0;
+      return new SelectDrawing(drawings[selection].id);
     })
   );
 
@@ -266,131 +162,6 @@ export class OrchestrationEffects {
     })
   );
 
-  @Effect()
-  fetchFlags$ = this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.SessionAcquired),
-    map(() => new RequestInitialFeatureFlags())
-  );
-
-  @Effect()
-  loadSettings$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-    map(() => new LoadCompanySettings())
-  );
-
-  @Effect({ dispatch: false })
-  navigateEulaPage$ = this.actions$.pipe(
-    ofType(TermsActions.userNeedsToAcceptTerms),
-    tap(() => this.router.navigate(['eula']))
-  );
-
-  @Effect({ dispatch: false })
-  selectRegion$ = this.actions$.pipe(
-    ofType(AppSettingsActionTypes.SelectRegionForCompanySettings),
-    tap(() => this.router.navigate(['region']))
-  );
-
-  @Effect()
-  fetchFlagsByRegion$ = this.actions$.pipe(
-    ofType<CompanySettingsLoaded | CompanySettingsSaved>(
-      AppSettingsActionTypes.CompanySettingsLoaded,
-      AppSettingsActionTypes.CompanySettingsSaved
-    ),
-    mergeMap((action) => [
-      OrchestrationActions.sendGainsightInfo(),
-      new LoadFeatureFlagsByGroup(action.payload.region),
-      new UpdateCompanySettingsLoading(true),
-    ])
-  );
-
-  @Effect()
-  navigateToEstimates$ = this.actions$.pipe(
-    ofType(OrchestrationActions.navigateToEstimates),
-    switchMap(() => of(new UpdateCompanySettingsLoading(false))),
-    tap(() => this.router.navigate(['estimates']))
-  );
-
-  @Effect({ dispatch: false })
-  authenticateMCAAToken$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
-    switchMapTo(this.licenseFacade.featureMCAALabor$),
-    filter((flag) => flag === true),
-    take(1),
-    tap(() => {
-      const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
-
-      if (mcaaAuthDetailsAsCookieString) {
-        const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
-
-        if (mcaaAuthDetails && this.isCookieMcaaAuthCookie(mcaaAuthDetails)) {
-          //Existing Auth details will be undefined otherwise would be passing the same value twice
-          this.mcaaFacade.authenticateMcaaTokenWithExistingDetails(mcaaAuthDetails, undefined, true);
-        }
-      }
-    })
-  );
-
-  @Effect()
-  featureFlagsByGroupSuccess$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
-    map((action: FeatureFlagsByGroupSuccess) => {
-      if (action.payload.TruEst_NewGraphicalTakeoff) {
-        return annotationsActions.loadAnnotationsTemplate();
-      } else if (action.payload.TruEst_Dev_BaseWBS) {
-        return WbsActions.loadWbsReferenceData();
-      } else {
-        return OrchestrationActions.navigateToEstimates();
-      }
-    })
-  );
-
-  @Effect()
-  loadAnnotationsTemplateSuccess$ = this.actions$.pipe(
-    ofType(annotationsActions.loadAnnotationsTemplateSuccess),
-    withLatestFrom(this.licenseFacade.featureFlagData$),
-    map(([_, featureFlagData]) => {
-      if (featureFlagData.TruEst_Dev_BaseWBS) {
-        return WbsActions.loadWbsReferenceData();
-      } else {
-        return OrchestrationActions.navigateToEstimates();
-      }
-    })
-  );
-
-  @Effect()
-  loadAnnotationsTemplateError$ = this.actions$.pipe(
-    ofType(annotationsActions.loadAnnotationsTemplateError),
-    withLatestFrom(this.licenseFacade.featureFlagData$),
-    map(([_, featureFlagData]) => {
-      if (featureFlagData.TruEst_Dev_BaseWBS) {
-        return WbsActions.loadWbsReferenceData();
-      } else {
-        return OrchestrationActions.navigateToEstimates();
-      }
-    })
-  );
-
-  @Effect()
-  updateSettingsWithCustomerWbsForest$ = this.actions$.pipe(
-    ofType(WbsActions.createCustomerForestWbsSuccess),
-    withLatestFrom(this.appSettingsFacade.companySettings$),
-    mergeMap(([action, companySettings]) => {
-      companySettings.estimationSettings = {
-        wbsForestId: action.wbsTreeResponse.forestId,
-      };
-      return [
-        new SaveCompanyWbsForest(companySettings),
-        OrchestrationActions.navigateToEstimates(),
-      ];
-    })
-  );
-
-  @Effect()
-  setCustomerTrees$ = this.actions$.pipe(
-    ofType(WbsActions.createAdditionalTreesForForestSuccess, WbsActions.setCustomerTrees),
-    map(() => OrchestrationActions.navigateToEstimates())
-  );
-
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SummaryActionTypes.LoadContacts),
@@ -418,108 +189,8 @@ export class OrchestrationEffects {
     })
   );
 
-  @Effect()
-  setToken$ = this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.SetToken),
-    mergeMap(() => [new ClearCustomerState(), new ClearLicenseState()])
-  );
-
-  @Effect()
-  clearCustomerState$ = this.actions$.pipe(
-    ofType(CustomerActionTypes.ClearCustomerState),
-    map(() => OrchestrationActions.navigateToCustomers())
-  );
-
-  @Effect({ dispatch: false })
-  sendGainSightInfo$ = this.actions$.pipe(
-    ofType(OrchestrationActions.sendGainsightInfo),
-    withLatestFrom(
-      this.mepAuthenticateFacade.sessionToken$,
-      this.licenseFacade.license$,
-      this.customerFacade.customer$,
-      this.appSettingsFacade.companySettings$
-    ),
-    map(([_, sessionToken, license, customer, companySettings]) => {
-      const userFields = new GainsightUser();
-      userFields.id = sessionToken.uuid;
-      userFields.email = sessionToken.email;
-      userFields.lastName = sessionToken.name;
-      // don't have sign up date
-      // userFields.plan = license.productSku;
-      userFields.subscriptionId = license.productSku;
-      userFields.RegionNameCustom = companySettings.region;
-      userFields.IndustrySettingCustom = companySettings.industry;
-      userFields.BrowserLanguage = getBrowserCultureLang();
-
-      const accountFields = new GainsightAccount();
-      accountFields.id = customer.accountId;
-      accountFields.name = customer.accountName;
-      accountFields.Program = customer.sku;
-
-      this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
-    })
-  );
-
-  @Effect()
-  loginIsValid$ = this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.LoginIsValid),
-    map(() => OrchestrationActions.navigateToEstimates())
-  );
-
-  @Effect({ dispatch: false })
-  navigateToCustomers$ = this.actions$.pipe(
-    ofType(OrchestrationActions.navigateToCustomers),
-    tap(() => this.router.navigate(['customers']))
-  );
-
-  @Effect()
-  takeoffUpdateEstimateVersion$ = this.actions$.pipe(
-    ofType(ROUTER_NAVIGATION),
-    map((r: RouterNavigationAction) => ({
-      url: r.payload.routerState.url,
-    })),
-    filter(({ url }) => {
-      return url.startsWith('/takeoff') || url.startsWith('/ticksheet');
-    }),
-    map(() => new UpdateEstimateVersion())
-  );
-
-  @Effect()
-  updateEstimateVersion$ = this.actions$.pipe(
-    ofType(DrawingsActionTypes.UpdateEstimateVersion, EstimatesActionTypes.DuplicatedUpdateEstimateVersion),
-    concatMap((action) => of(action).pipe(
-      withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.estimatesFacade.selectedEstimate$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
-      filter(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
-        const hasDigitalDrawing = allDrawings.filter(d => d.isDigitalDrawing);
-        if( featureNewTakeoff === false){
-          return false;
-        }
-        if(hasDigitalDrawing.length !== 0 ){
-          return false;
-        }
-        if(selectedEstimate.version == 2){
-           return false;
-        }
-        if((selectedEstimate.region === 'US' || selectedEstimate.region === 'CA') && selectedEstimate.industry === DiscriminatorIndustry.Mechanical){
-          return false;
-        }
-        return true;
-      }),
-    )),
-    map(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
-      selectedEstimate.version = 2;
-      return new EditEstimate(selectedEstimate,featureScheduleItems );
-    })
-  );
-
-
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
-  }
-
-  private isCookieMcaaAuthCookie(cookie): cookie is McaaAuthDetails {
-    const mcaa = cookie as McaaAuthDetails;
-    return mcaa.mcaaTokenExpired != null && mcaa.mcaaLinkDate != null && mcaa.mcaaToken != null;
   }
 }
