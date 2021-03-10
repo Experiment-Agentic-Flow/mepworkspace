@@ -87,10 +87,10 @@ export class SummaryGridColumnDefinition {
       alignment: 'right',
       dataField: 'unitPrice',
       caption: `${this.translocoService.translate('summary.grid.price')} (${this.currencySymbol})`,
-      customCellTemplate: {
-        templateName: 'summaryPricingUpdateCellTemplate',
-        component: SummaryPricingUpdateCellTemplateComponent,
-      },
+      // customCellTemplate: {
+      //   templateName: 'summaryPricingUpdateCellTemplate',
+      //   component: SummaryPricingUpdateCellTemplateComponent,
+      // },
       customizeText: (cell: { value: number }) =>
         this.translocoLocaleService.localizeNumber(cell.value, 'decimal', undefined, {
           minimumFractionDigits: 2,
@@ -156,10 +156,11 @@ export class SummaryGridColumnDefinition {
       caption: `${this.translocoService.translate('summary.grid.labor')} (${this.translocoService.translate(
         'summary.grid.hrs'
       )})`,
-      customCellTemplate: {
-        templateName: 'summaryMissingPriceLaborCellTemplate',
-        component: SummaryMissingPriceLaborCellTemplateComponent,
-      },
+      // customCellTemplate: {
+      //   templateName: 'summaryMissingPriceLaborCellTemplate',
+      //   component: SummaryMissingPriceLaborCellTemplateComponent,
+      // },
+      ex
       customizeText: (cell: { value: number }) =>
         this.translocoLocaleService.localizeNumber(cell.value, 'decimal', undefined, {
           minimumFractionDigits: 3,
