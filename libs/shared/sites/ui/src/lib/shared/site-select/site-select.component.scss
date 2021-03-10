@@ -37,6 +37,10 @@
       &.ng-option-marked {
         background-color: $col_blue_pale_2;
       }
+
+      &.ng-option-selected {
+        background-color: $col_blue_pale_2;
+      }
     }
 
     & .ng-select-container {
@@ -45,11 +49,7 @@
       border-radius: 0px;
       box-shadow: none;
 
-      & .ng-value-container{
-
-        .ng-input {
-          position: fixed;
-        }
+      & .ng-value-container {
 
         & .ng-value{
           border-radius: 12px;
@@ -74,16 +74,19 @@
     }
   }
 
-  .ng-select.ng-select-single.ng-select-option-marked-white{
-    .ng-option{
-      &.ng-option-marked{
+  .ng-select.ng-select-option-marked-white {
+    .ng-option {
+      &.ng-option-marked {
+          background-color: $col_white;
+      }
+      &.ng-option-selected {
           background-color: $col_white;
       }
     }
   }
 
-  .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-marked:not(.ng-option-selected) {
-    font-weight: normal;
+  .ng-dropdown-panel .ng-dropdown-panel-items .ng-option .highlighted {
+    text-decoration: none;
   }
 
   .ng-select-focused:not(.ng-select-opened) > .ng-select-container {

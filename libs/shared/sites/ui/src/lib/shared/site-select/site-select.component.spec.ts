@@ -202,11 +202,11 @@ describe('SiteSelectComponent', () => {
         country: 'DE',
       },
     ];
-    const spyContactsChanged = spyOn(component.selectedSitesChange, 'emit');
+    const spySitesChanged = spyOn(component.selectedSitesChange, 'emit');
 
     component.onSelectionChanged(sites);
 
-    expect(spyContactsChanged).toHaveBeenCalledWith(sites);
+    expect(spySitesChanged).toHaveBeenCalledWith(sites);
   });
 
   using
@@ -474,5 +474,71 @@ describe('SiteSelectComponent', () => {
 
   it('should set the isMouseOnSiteSelectorFooter variable to false when creating the component ', () => {
     expect(component.isMouseOnSiteSelectorFooter).toBe(false);
+  });
+
+  it('onAdd should reset the siteSelectForm', () => {
+    const selectedSites: Site[] = [
+      {
+        id: '1',
+        name: 'ABC',
+        addressLine1: 'Addr1',
+        addressLine2: 'Addr2',
+        city: 'Buzau',
+        country: 'Romania',
+        postalCode: '123',
+        stateProvince: 'RO',
+      }
+    ];
+    const addedSite: Site = {
+      id: 'Id',
+      name: 'Ploiesti',
+      addressLine1: 'AddLine1',
+      addressLine2: 'AddLine2',
+      city: 'City',
+      stateProvince: 'Region',
+      postalCode: 'Zip',
+      country: 'FR',
+    }
+    component.siteSelectForm.get('selectedSitesFormControl').setValue(selectedSites);
+    const spyFormReset = spyOn(component.siteSelectForm, 'reset');
+    fixture.detectChanges();
+
+    component.onAdd(addedSite);
+
+    expect(spyFormReset).toHaveBeenCalledTimes(1);
+  });
+
+  it('onAdd should set the siteSelectForm to the newly added value', () => {
+    const selectedSites: Site[] = [
+      {
+        id: '1',
+        name: 'ABC',
+        addressLine1: 'Addr1',
+        addressLine2: 'Addr2',
+        city: 'Buzau',
+        country: 'Romania',
+        postalCode: '123',
+        stateProvince: 'RO',
+      }
+    ];
+    const expectedSite: Site = {
+      id: 'Id',
+      name: 'Ploiesti',
+      addressLine1: 'AddLine1',
+      addressLine2: 'AddLine2',
+      city: 'City',
+      stateProvince: 'Region',
+      postalCode: 'Zip',
+      country: 'FR',
+    }
+    component.siteSelectForm.get('selectedSitesFormControl').setValue(selectedSites);
+    const expectedFormLenght = 1;
+    fixture.detectChanges();
+
+    component.onAdd(expectedSite);
+    const result:Site[] = component.siteSelectForm.get('selectedSitesFormControl').value;
+
+    expect(result.length).toEqual(expectedFormLenght);
+    expect(result[0]).toEqual(expectedSite);
   });
 });

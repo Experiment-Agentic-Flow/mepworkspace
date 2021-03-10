@@ -81,4 +81,9 @@ export class SiteSelectComponent implements OnInit {
     }
     return translatedCountryName;
   }
+
+  onAdd(event: Site) {
+    this.siteSelectForm.reset();
+    this.siteSelectForm.get('selectedSitesFormControl').setValue([event]);
+  }
 }

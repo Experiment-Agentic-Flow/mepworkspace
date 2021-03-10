@@ -6,12 +6,13 @@
         [ngClass]="{ 'ng-select-option-marked-white': isMouseOnSiteSelectorFooter === true }"
         [items]="sortedSites"
         [searchFn]="searchSiteFn"
-        [hideSelected]="true"
         placeholder="{{ t('typeToFilterOrEnter') }}"
         notFoundText="{{ t('noSitesFound') }}"
         clearAllText=""
         (change)="onSelectionChanged($event)"
         formControlName="selectedSitesFormControl"
+        [multiple]="true"
+        (add)="onAdd($event)"
       >
         <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
           <div class="site-option text-truncate" [ngOptionHighlight]="search">
