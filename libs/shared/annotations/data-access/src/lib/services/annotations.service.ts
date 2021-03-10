@@ -101,4 +101,8 @@ export class AnnotationsService {
     return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations', annotationGroup);
   }
 
+  loadAnnotationsForDrawing(drawingId: string) {
+    return this.httpClient.get(this.annotationsConfig.annotationsURI + '/annotations/drawing/' + drawingId);
+  }
+
 }
