@@ -17,26 +17,21 @@ describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
   const estimateTakeoffFacadeStub = {};
 
-  const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
-    getLoadFunction() {},
-  };
+  beforeEach(() => {
+    const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
+      getLoadFunction() {},
+    };
 
-  const logsFacadeStub: LogsFacade = <any>{
-    saveLog: () => {},
-  };
-
-  beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         EstimateLineItemService,
         { provide: EstimateTakeoffConfig, useFactory: () => config },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub }
       ],
     })
-  );
+  });
 
   it('should be created', () => {
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -232,9 +227,6 @@ describe('EstimateLineItemService', () => {
       return deferred.promise();
     });
 
-    const logsFacade = TestBed.inject(LogsFacade);
-    const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
-
     const requestOptions: RequestOptions = {
       filterOptions: <FilterOptions>{
         catalog: 'Luckins',
@@ -257,7 +249,6 @@ describe('EstimateLineItemService', () => {
           expect(value).toBeDefined();
         });
     } catch (error) {
-      expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
       expect(spinnerSpy).toHaveBeenCalledWith(false);
       expect(submittedSpy).toHaveBeenCalledWith(false);
     } finally {

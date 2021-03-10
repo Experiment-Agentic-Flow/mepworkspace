@@ -197,10 +197,6 @@
       "cancel": "Abbrechen",
       "sendQuote": "Angebot senden",
       "noMessageError": "Bitte geben Sie eine Nachricht für Ihren Lieferanten ein",
-      "vendorCompanyRequired": "Ein Lieferantenunternehmen ist erforderlich",
-      "vendorEmailRequired": "Das E-Mail des Lieferanten ist erforderlich",
-      "vendorEmailInvalid": "Der Lieferant muss eine gültige E-Mail-Adresse besitzen",
-      "addAnotherVendor": "Neuen Lieferanten hinzufügen",
       "selectedForQuote": "für Angebot ausgewählt",
       "vendorQuote": "Lieferantenangebot",
       "multipleQuotes": "Mehrere Angebote",
@@ -281,10 +277,6 @@
       "cancel": "Abbrechen",
       "sendQuote": "Angebot senden",
       "noMessageError": "Bitte geben Sie eine Nachricht für Ihren Lieferanten ein",
-      "vendorCompanyRequired": "Ein Lieferantenunternehmen ist erforderlich",
-      "vendorEmailRequired": "Das E-Mail des Lieferanten ist erforderlich",
-      "vendorEmailInvalid": "Der Lieferant muss eine gültige E-Mail-Adresse besitzen",
-      "addAnotherVendor": "Neuen Lieferanten hinzufügen",
       "selectedForQuote": "für Angebot ausgewählt",
       "vendorQuote": "Lieferantenangebot",
       "multipleQuotes": "Mehrere Angebote",
@@ -623,6 +615,10 @@
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt"
     },
+    "contextMenu": {
+      "commit": "Verpflichten",
+      "cancel": "Abbrechen"
+    },
     "upload": "Hochladen",
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
   },
@@ -919,9 +915,9 @@
     "trialExpiredLn1": "Ihre 60 Tage-Testversion ist abgelaufen. Wenn Sie die Software kaufen wollen, sehen Sie sich bitte die Angebote in der Registerkarte an, die wir für Sie geöffnet haben.",
     "trialExpiredLn2": "Eventuell müssen Sie Ihren Popup-Blocker deaktivieren, damit die neue Registerkarte angezeigt werden kann.",
     "trialExpiredHeaderMessage": "Es würde uns sehr leid tun, wenn Sie uns verlassen würden!",
-    "trialExpiredTruEstMessage": "Ihre kostenlose Testversion ist abgelaufen, aber Sie können TruEst auch weiterhin nutzen! Klicken Sie auf die Schaltfläche unten und holen Sie sich Ihr Jahresabonnement für TruEst.",
+    "trialExpiredTruEstMessage": "Ihre kostenlose Testversion ist abgelaufen, aber Sie können Estimation MEP auch weiterhin nutzen! Klicken Sie auf die Schaltfläche unten und holen Sie sich Ihr Jahresabonnement.",
     "trialExpiredMetricsMessage": "Ihre kostenlose Testversion ist abgelaufen, aber Sie können Metrics MEP auch weiterhin nutzen! Klicken Sie auf die Schaltfläche unten und holen Sie sich Ihr Jahresabonnement für Metrics MEP.",
-    "subscribeTruEstMessage": "Bei TruEst anmelden",
+    "subscribeTruEstMessage": "Bei Estimation MEP anmelden",
     "subscribeMetricsMessage": "Bei Metrics MEP anmelden"
   },
   "customer": {
