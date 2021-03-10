@@ -5,20 +5,16 @@ import { EstimateLineItemService } from '../services/estimate-line-item.service'
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import { LogsFacade } from '@hcworkspace/logger';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { WbsMetadataBuilder } from '../services/wbsMetadataBuilder.service';
 
 @Injectable()
 export class EstimateTakeoffEffects {
   constructor(
     private actions$: Actions<EstimateTakeoffActions.EstimateTakeoffActionsUnion>,
     private estimateItemService: EstimateLineItemService,
-    private logsFacade: LogsFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private wbsMetadataBuilder: WbsMetadataBuilder
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -40,26 +36,6 @@ export class EstimateTakeoffEffects {
           })
         )
       )
-    )
-  );
-
-  buildWbsMetadataForEstimateLineItemCreation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.buildWbsMetadataForEstimateItemCreation),
-      map((action) => {
-        const estimateLineItem = action.item;
-        this.wbsMetadataBuilder.buildWbsMetadata(estimateLineItem, action.node)
-        return EstimateTakeoffActions.buildWbsMetadataForEstimateItemCreationSuccess({ item: estimateLineItem });
-      })
-    )
-  );
-
-  buildWbsMetadataForEstimateLineItemCreationSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.buildWbsMetadataForEstimateItemCreationSuccess),
-      map((action) => {
-        return EstimateTakeoffActions.createEstimateLineItem({ item: action.item });
-      })
     )
   );
 }

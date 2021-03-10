@@ -6,6 +6,8 @@
     [currencySymbol]="currencySymbol$ | async"
     [isSliderOpened]="isSliderOpened$ | async"
     [assemblyItems]="selectedAssemblyItems$ | async"
+    [wbsNodes$]="wbsNodes$"
+    [featureWbs]="featureWbs"
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
     (formCanceled)="onCancelForm()"
   ></mep-takeoff-add-item>
