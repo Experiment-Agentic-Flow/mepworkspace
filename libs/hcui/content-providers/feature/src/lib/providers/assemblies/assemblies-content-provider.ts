@@ -109,8 +109,8 @@ export class AssembliesContentProvider implements ContentProvider {
       }
     };
 
-    let priceUoMQuantity = mapPriceLaborUnit(component.traser?.uom.trim());
-    let laborUoMQuantity = mapPriceLaborUnit(component.accubid?.uom.trim());
+    const priceUoMQuantity = mapPriceLaborUnit(component.traser?.uom.trim());
+    const laborUoMQuantity = mapPriceLaborUnit(component.accubid?.uom.trim());
 
     if(!priceUoMQuantity && !laborUoMQuantity) { 
       return 1; // No price or labor information, default to 1.

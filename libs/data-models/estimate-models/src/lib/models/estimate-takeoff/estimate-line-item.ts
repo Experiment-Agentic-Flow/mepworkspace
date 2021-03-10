@@ -6,9 +6,11 @@ export interface EstimateLineItem {
   id: string;
   catalog: Catalog;
   catalogNumber?: string;
+  children?: EstimateLineItem[];
   itemDescription: string;
   discountMultiplier: number;
   estimateId: string;
+  isAssembly: boolean;
   itemId: string;
   itemType: string;
   labor: number;
@@ -25,6 +27,4 @@ export interface EstimateLineItem {
   unitPrice: number;
   quantity: number;
   wbsMetadata: Record<string, WbsMetadata>;
-  isAssembly: boolean;
-  children?: EstimateLineItem[];
 }
