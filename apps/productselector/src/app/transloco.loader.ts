@@ -15,7 +15,7 @@ export class HttpLoader implements TranslocoLoader {
   constructor(private readonly http: HttpClient) {}
 
   getTranslation(langPath: string) {
-    return this.http.get<Translation>(`./assets/i18n/${langPath}.json`);
+    return this.http.get<Translation>(`./assets/translations/${langPath}.json`);
   }
 }
 
