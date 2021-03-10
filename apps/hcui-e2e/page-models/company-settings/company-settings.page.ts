@@ -24,6 +24,7 @@ export class CompanySettingsPage {
   RegionSelectOptionUS = element(by.id('us'));
   SaveButton = element(by.id('company-settings-save'));
   Title = element(by.id('region-title'));
+  selectedIndustry = browser.element(by.id('industry-select-input')).element(by.css('span[class="ng-value-label"]'))
 
   public async ClickContinueButton() {
     await this.EventHandler.Click(this.ContinueButton);

@@ -7,10 +7,10 @@
 >
   <div class="row quantity-form-inputs">
     <div class="col-12 col-md-5">
-      <mep-measure-type 
+      <mep-measure-type
         [selectedMeasureType]="measureType"
         [title]="t('takeoff.itemIs')"
-        [isDisabled]="isQuantityReadonly"
+        [isDisabled]="forceReadonly || isMeasureTypeDisabled"
         (measureTypeChanged)="onMeasureTypeChanged($event)">
       </mep-measure-type>
     </div>
@@ -23,13 +23,15 @@
         #quantityInput
         id="quantityInput"
         class="t-input"
+        [class.quantity-active]="alwaysShowClearButton"
         [class.invalid]="quantity.errors && (quantity.dirty || quantity.touched)"
         (keypress)="onlyNumbers($event)"
+        (click)="onClickFormatQuantity()"
         (keyup)="emitCurrentQuantity($event)"
         (change)="formatQuantity()"
         formControlName="quantity"
         [placeholder]="t('itemQuantity.quantityPlaceholder')"
-        [readonly]="isQuantityReadonly"
+        [readonly]="forceReadonly"
         clearButton
         [alwaysShowClearButton]="alwaysShowClearButton"
       />

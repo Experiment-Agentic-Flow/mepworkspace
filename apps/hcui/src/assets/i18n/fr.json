@@ -179,6 +179,7 @@
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
+      "quoteName": "Le nom du devis",
       "quoteNameExists": "Une offre portant ce nom existe déjà",
       "estimatorName": "Nom du calculateur",
       "estimatorNameRequired": "Le nom du calculateur est requis",
@@ -196,10 +197,6 @@
       "cancel": "Annuler",
       "sendQuote": "Envoyer l'offre",
       "noMessageError": "Veuillez saisir un message pour votre fournisseur",
-      "vendorCompanyRequired": "Le nom de la société du fournisseur est requis",
-      "vendorEmailRequired": "L'e-mail du fournisseur est requis",
-      "vendorEmailInvalid": "L'e-mail du fournisseur doit être une adresse e-mail valide",
-      "addAnotherVendor": "Ajouter un autre fournisseur",
       "selectedForQuote": "sélectionné(s) pour l'offre",
       "vendorQuote": "Offre du fournisseur",
       "multipleQuotes": "Plusieurs offres",
@@ -225,7 +222,21 @@
       "noDataText1": "Il n'y a pas d'articles à afficher. Accédez à",
       "noDataTextNavigateLink": "Saisie",
       "noDataText2": "pour ajouter des articles.",
-      "totals": "Totaux"
+      "totals": "Totaux",
+      "options": {
+        "reset": "Réinitialiser",
+        "contains": "Contient",
+        "notContains": "Ne contient pas",
+        "startsWith": "Commence par",
+        "endsWith": "Finit par",
+        "equals": "Est égal à",
+        "notEquals": "N'est pas égal à",
+        "lessThan": "Inférieur à",
+        "greaterThan": "Supérieur à",
+        "lessThanOrEqual": "Inférieur ou égal à",
+        "greaterThanOrEqual": "Supérieur ou égal à",
+        "between": "Entre"
+      }
     },
     "grouping": {
       "itemsGrouping": "Groupement d'articles",
@@ -247,6 +258,37 @@
       "missingLaborMessage": "article(s) sans main d'œuvre",
       "missingPriceHeading": "Prix manquant",
       "missingPriceMessage": "article(s) sans prix"
+    },
+    "sendQuote": {
+      "quoteNameRequired": "Le nom du devis est requis",
+      "quoteNameExists": "Une offre portant ce nom existe déjà",
+      "estimatorName": "Nom du calculateur",
+      "estimatorNameRequired": "Le nom du calculateur est requis",
+      "estimatorEmail": "E-mail du calculateur",
+      "estimatorEmailRequired": "L'e-mail du calculateur est requis",
+      "estimatorEmailInvalid": "L'e-mail du calculateur doit être une adresse e-mail valide",
+      "vendor": "Fournisseur",
+      "company": "Entreprise",
+      "email": "E-mail",
+      "send": "Envoyer",
+      "row": "Ligne",
+      "rows": "Lignes",
+      "message": "Message",
+      "cancel": "Annuler",
+      "sendQuote": "Envoyer l'offre",
+      "noMessageError": "Veuillez saisir un message pour votre fournisseur",
+      "selectedForQuote": "sélectionné(s) pour l'offre",
+      "vendorQuote": "Offre du fournisseur",
+      "multipleQuotes": "Plusieurs offres",
+      "appearsInMultiQuotes": "Cette article apparait dans de nombreuses offres",
+      "noVendor": "Aucun fournisseur",
+      "noQuoteRequest": "Aucune demande d'offre",
+      "sendForQuote": "Envoyer pour une offre",
+      "additionalAttachments": "Pièces jointes supplémentaires",
+      "singleFileTooLarge": "Fichier trop volumineux: la taille maximum du fichier est de 10 MB. La taille de ce fichier est de {{fileSizeMB}} MB",
+      "totalFilesTooLarge": "La taille maximum des pièces jointes est de 25 MB. Le total actuel est de {{totalFileSizeMB}} MB",
+      "tooManyAttachments": "Veuillez télécharger {{maximum}} ou moins de pièces jointes",
+      "contacts": "Contacts"
     }
   },
   "error": {
@@ -573,6 +615,10 @@
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie"
     },
+    "contextMenu": {
+      "commit": "Valider",
+      "cancel": "Annuler"
+    },
     "upload": "Télécharger",
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
   },
@@ -624,6 +670,8 @@
       "takeoffItem": "Ajouter un article",
       "takeoffAssembly": "Bibliothèque d'assemblages",
       "assemblyDescription": "Description de l'assemblage",
+      "assemblyDetails": "Détails de l'assemblage",
+      "assemblyItemDescription": "Description de l'article",
       "commit": "Valider",
       "cancel": "Annuler",
       "itemDescription": "Description de l'article",
@@ -636,6 +684,10 @@
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} a bien été supprimé du saisie"
+    },
+    "insertItem": {
+      "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
+      "failedInsert": "Erreur lors de l'ajout à la liste d'articles"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
@@ -975,6 +1027,22 @@
       "cancelButton": "Annuler",
       "deleteItemListErrorMessage": "Error with item deletion"
     }
+  },
+  "address": {
+    "address": "Adresse",
+    "addressLine1": "Ligne d'adresse 1",
+    "addressLine2": "Ligne d'adresse 2",
+    "city": "Ville",
+    "stateProvince": "État / Province / Région",
+    "postalCode": "CP / Code postal",
+    "country": "Pays",
+    "addressLine1Placeholder":"Entrer une adresse ligne 1",
+    "addressLine2Placeholder":"Entrer une adresse ligne 2",
+    "cityPlaceholder":"Entrer une ville",
+    "stateProvincePlaceholder":"Entrer un état / canton / région",
+    "postalCodePlaceholder":"Entrer un CP / code postal",
+    "countryPlaceholder":"Entrer un pays",
+    "noCountriesFound":"Aucun pays trouvé"
   },
   "sites": {
     "title": "Sites",
@@ -1392,7 +1460,9 @@
     "dateRequired": "Date requise",
     "creationDate":"Date de création",
     "purchaseOrdersPanel": {
-      "panelTitle": "Créer un bon de commande",
+      "panelTitleCreate": "Créer un bon de commande",
+      "panelTitleEdit": "Modifier le bon de commande",
+      "saveButton": "Enregistrer",
       "cancelButton": "Annuler",
       "createButton": "Créer",
       "deleteButton": "Supprimer",
@@ -1406,7 +1476,8 @@
       "statuses": {
         "draft": "En traitement",
         "confirmed": "Confirmé"
-      }
+      },
+      "creationDate":"Date de création"
     },
     "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
     "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande"

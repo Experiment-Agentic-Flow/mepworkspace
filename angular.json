@@ -401,7 +401,8 @@
             "tsConfig": "libs/devextreme-test-doubles/tsconfig.spec.json",
             "karmaConfig": "libs/devextreme-test-doubles/karma.conf.js",
             "codeCoverageExclude": ["**/*.test-double.ts", "**/*.test-double.ts"]
-          }
+          },
+          "outputs": ["testreports/devextreme-test-doubles"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -961,7 +962,8 @@
             "main": "libs/teklamep/shared/utils/helpers/src/test.ts",
             "tsConfig": "libs/teklamep/shared/utils/helpers/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/utils/helpers/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-utils-helpers"]
         }
       },
       "schematics": {
@@ -992,7 +994,8 @@
             "main": "libs/teklamep/shared/utils/nameof/src/test.ts",
             "tsConfig": "libs/teklamep/shared/utils/nameof/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/utils/nameof/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-utils-nameof"]
         }
       },
       "schematics": {
@@ -1023,7 +1026,8 @@
             "main": "libs/teklamep/shared/utils/pipes/virtual-array/src/test.ts",
             "tsConfig": "libs/teklamep/shared/utils/pipes/virtual-array/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/utils/pipes/virtual-array/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-utils-pipes-virtual-array"]
         }
       },
       "schematics": {
@@ -1054,7 +1058,8 @@
             "main": "libs/teklamep/shared/utils/pipes/mark-text/src/test.ts",
             "tsConfig": "libs/teklamep/shared/utils/pipes/mark-text/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/utils/pipes/mark-text/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-utils-pipes-mark-text"]
         }
       },
       "schematics": {
@@ -1085,7 +1090,8 @@
             "main": "libs/teklamep/shared/user-info/src/test.ts",
             "tsConfig": "libs/teklamep/shared/user-info/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/user-info/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-user-info"]
         }
       },
       "schematics": {
@@ -1116,7 +1122,8 @@
             "main": "libs/teklamep/shared/gainsight/src/test.ts",
             "tsConfig": "libs/teklamep/shared/gainsight/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/gainsight/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-gainsight"]
         }
       },
       "schematics": {
@@ -1148,7 +1155,8 @@
             "tsConfig": "libs/teklamep/shared/loading-screen/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/loading-screen/karma.conf.js",
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-loading-screen"]
         }
       },
       "schematics": {
@@ -1179,7 +1187,8 @@
             "main": "libs/teklamep/elementselector/gainsight/src/test.ts",
             "tsConfig": "libs/teklamep/elementselector/gainsight/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/elementselector/gainsight/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-elementselector-gainsight"]
         }
       },
       "schematics": {
@@ -1211,7 +1220,8 @@
             "tsConfig": "libs/teklamep/shared/utils/user-config/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/utils/user-config/karma.conf.js",
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-utils-user-config"]
         }
       },
       "schematics": {
@@ -1243,7 +1253,8 @@
             "tsConfig": "libs/teklamep/shared/data-access-msds/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/data-access-msds/karma.conf.js",
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-data-access-msds"]
         }
       },
       "schematics": {
@@ -1275,7 +1286,8 @@
             "tsConfig": "libs/teklamep/elementselector/util/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/elementselector/util/karma.conf.js",
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/teklamep-elementselector-util"]
         }
       },
       "schematics": {
@@ -1307,7 +1319,8 @@
             "tsConfig": "libs/teklamep/shared/buttons/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/buttons/karma.conf.js",
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-buttons"]
         }
       },
       "schematics": {
@@ -1339,7 +1352,8 @@
             "tsConfig": "libs/teklamep/shared/utils/error-config/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/utils/error-config/karma.conf.js",
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-utils-error-config"]
         }
       },
       "schematics": {
@@ -1371,7 +1385,8 @@
             "tsConfig": "libs/teklamep/shared/error/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/error/karma.conf.js",
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-error"]
         }
       },
       "schematics": {
@@ -1403,7 +1418,8 @@
             "tsConfig": "libs/teklamep/elementselector/shell/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/elementselector/shell/karma.conf.js",
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/teklamep-elementselector-shell"]
         }
       },
       "schematics": {
@@ -1434,7 +1450,8 @@
             "main": "libs/teklamep/shared/state/src/test.ts",
             "tsConfig": "libs/teklamep/shared/state/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/state/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-state"]
         }
       },
       "schematics": {
@@ -1707,7 +1724,8 @@
             "scripts": [],
             "assets": [],
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/elementselector"]
         }
       }
     },
@@ -2024,7 +2042,8 @@
             "scripts": [],
             "assets": [],
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/productselector"]
         }
       }
     },
@@ -2084,7 +2103,8 @@
             "main": "libs/teklamep/productselector/gainsight/src/test.ts",
             "tsConfig": "libs/teklamep/productselector/gainsight/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/productselector/gainsight/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-productselector-gainsight"]
         }
       },
       "schematics": {
@@ -2116,7 +2136,8 @@
             "tsConfig": "libs/teklamep/productselector/shell/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/productselector/shell/karma.conf.js",
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/teklamep-productselector-shell"]
         }
       },
       "schematics": {
@@ -2148,7 +2169,8 @@
             "tsConfig": "libs/teklamep/productselector/util/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/productselector/util/karma.conf.js",
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/teklamep-productselector-util"]
         }
       },
       "schematics": {
@@ -2300,7 +2322,8 @@
             "main": "libs/teklamep/shared/devextreme-imports/src/test.ts",
             "tsConfig": "libs/teklamep/shared/devextreme-imports/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/devextreme-imports/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-devextreme-imports"]
         }
       },
       "schematics": {
@@ -2683,7 +2706,8 @@
             "scripts": [],
             "assets": [],
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/systemmanager"]
         }
       }
     },
@@ -2745,7 +2769,8 @@
             "tsConfig": "libs/teklamep/systemmanager/shell/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/systemmanager/shell/karma.conf.js",
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/teklamep-systemmanager-shell"]
         }
       },
       "schematics": {
@@ -2776,7 +2801,8 @@
             "main": "libs/teklamep/shared/button/src/test.ts",
             "tsConfig": "libs/teklamep/shared/button/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/button/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-button"]
         }
       },
       "schematics": {
@@ -2807,7 +2833,8 @@
             "main": "libs/teklamep/shared/single-option-list/src/test.ts",
             "tsConfig": "libs/teklamep/shared/single-option-list/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/single-option-list/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-single-option-list"]
         }
       },
       "schematics": {
@@ -3169,7 +3196,8 @@
             "main": "libs/teklamep/systemmanager/util/src/test.ts",
             "tsConfig": "libs/teklamep/systemmanager/util/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/systemmanager/util/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-systemmanager-util"]
         }
       },
       "schematics": {
@@ -3262,7 +3290,8 @@
             "main": "libs/teklamep/shared/warning-message-box/src/test.ts",
             "tsConfig": "libs/teklamep/shared/warning-message-box/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/warning-message-box/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-warning-message-box"]
         }
       },
       "schematics": {
@@ -4624,7 +4653,7 @@
                   "with": "apps/constructionxchange/src/environments/environment.prod.ts"
                 }
               ],
-              "index": "apps/constructionxchange/src/index/index.html",
+              "index": "apps/constructionxchange/src/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -4653,7 +4682,7 @@
                   "with": "apps/constructionxchange/src/environments/environment.prod.ts"
                 }
               ],
-              "index": "apps/constructionxchange/src/index/index.html",
+              "index": "apps/constructionxchange/src/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -4682,7 +4711,7 @@
                   "with": "apps/constructionxchange/src/environments/environment.prod.ts"
                 }
               ],
-              "index": "apps/constructionxchange/src/index/index.html",
+              "index": "apps/constructionxchange/src/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -4797,14 +4826,14 @@
             "protractorConfig": "apps/constructionxchange-e2e/protractor.conf.js",
             "devServerTarget": "constructionxchange:serve"
           },
-          "configuration": {
+          "configurations": {
             "dev": {
               "protractorConfig": "apps/constructionxchange-e2e/protractor-prod.conf.js",
-              "devServerTarget": "constructionxchange:build:production-e2e"
+              "devServerTarget": "constructionxchange:serve:production-e2e"
             },
             "stg": {
               "protractorConfig": "apps/constructionxchange-e2e/protractor-prod.conf.js",
-              "devServerTarget": "constructionxchange:build:production-e2e"
+              "devServerTarget": "constructionxchange:serve:production-e2e"
             },
             "production": {
               "protractorConfig": "apps/constructionxchange-e2e/protractor-prod.conf.js",

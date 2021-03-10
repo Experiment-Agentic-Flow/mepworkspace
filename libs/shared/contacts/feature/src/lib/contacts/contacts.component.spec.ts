@@ -24,9 +24,45 @@ describe('ContactsComponent', () => {
   }
 
   const contacts: Contact[] = [
-    { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
-    { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
-    { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+    {
+      id: '1',
+      firstName: 'Alin',
+      lastName: 'Mihai',
+      email: 'alin.mihai@yahoo.com',
+      company: 'dev-rot',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    },
+    {
+      id: '2',
+      firstName: 'Vlad',
+      lastName: 'Alex',
+      email: 'vlad.alex@yahoo.com',
+      company: 'dev-x2s',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    },
+    {
+      id: '3',
+      firstName: 'Ana',
+      lastName: 'Roman',
+      email: 'ana.roman@yahoo.com',
+      company: 'dev-alt',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    },
   ];
 
   contactsFacadeStub = <any>{
@@ -139,6 +175,12 @@ describe('ContactsComponent', () => {
       lastName: 'Smith',
       email: 'email@email.com',
       company: 'Trimble',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     spyOn(contactsFacadeStub, 'saveContact');
     component.onSaveContact(contact);
