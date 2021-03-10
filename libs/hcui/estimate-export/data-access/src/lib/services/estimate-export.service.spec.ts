@@ -19,9 +19,10 @@ import { Worksheet, Workbook } from 'exceljs';
 import { StateService } from '../aplication-services/state.service';
 import { of } from 'rxjs';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
-import { PricedItem, SummaryDataAccessConfig } from '@hcworkspace/hcui/summary/data-access';
+import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { BomSheetTemplate, DrawingsSheetTemplate } from '../models/estimate-export-sheet.model';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Bom } from '../models/bom.model';
 
 describe('EstimateExportService', () => {
   let estimateExportService: EstimateExportService;
@@ -39,7 +40,6 @@ describe('EstimateExportService', () => {
       providers: [
         EstimateExportService,
         { provide: StateService, useValue: estimateExportStateServiceStub },
-        { provide: SummaryDataAccessConfig, useValue: {} },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
@@ -55,24 +55,6 @@ describe('EstimateExportService', () => {
       const req = httpTestingController.expectOne('/assets/excel_templates/EstimateExportTemplate.xlsx');
       expect(req.request.method).toEqual('GET');
       expect(req.request.url).toEqual('/assets/excel_templates/EstimateExportTemplate.xlsx');
-    });
-  });
-
-  describe('getSummary()', () => {
-    it('should get a list of estimates line item grouped by itemId and sizeString', () => {
-      const estimateId = 'estimateId';
-      const rollUpKeys = ['itemId', 'sizeString']
-
-      const configStub: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      configStub.estimateLineItemURI = "http://estimate-line-item";
-
-      const estimateExportService = TestBed.inject(EstimateExportService);
-      estimateExportService.getSummary(estimateId).subscribe();
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const req = httpTestingController.expectOne('http://estimate-line-item/estimatelineitem/records/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...rollUpKeys])}`);
-      expect(req.request.method).toEqual('GET');
-      expect(req.request.url).toEqual('http://estimate-line-item/estimatelineitem/records/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...rollUpKeys])}`);
     });
   });
 
@@ -370,12 +352,8 @@ describe('EstimateExportService', () => {
       expect(bomData.size.values[0]).toEqual(expectedBomData.size);
     });
 
-    using.cases(
-      [1, 'getBomListSummaryV1'],
-      [2, 'getBomListSummaryV2']
-      )
-      .it('should update BOM worksheet with BOM information', (estimateVersion, getSummaryMethodName) => {
-      const estimate = <any>{ region: 'US', version: estimateVersion, id: '1' };
+    it('should update BOM worksheet with BOM information', () => {
+      const estimate = <any>{ region: 'US', id: '1' };
       const bomData: BomSheetTemplate = {
         itemType: {
           values: ['test', 'itemTypeTestValue'],
@@ -436,82 +414,48 @@ describe('EstimateExportService', () => {
           translatedHeader: 'Total Labor',
         },
       };
-      const workbook: Workbook = new Workbook();
-      const worksheet: Worksheet = workbook.addWorksheet('BOM');
-
-      const pricedItems: PricedItem[] = [
-        <any>{
+      const bomList: Bom[] = [
+        {
           itemType: 'testTestTesttestTestTesttestTestTest',
-          catalogueNumber: 'testTestTesttestTestTesttestTestTest',
+          catalogNumber: 'testTestTesttestTestTesttestTestTest',
           itemDescription: 'testTestTesttestTestTesttestTestTest',
           size: 'testTestTesttestTestTesttestTestTest',
           manufacturer: 'testTestTesttestTestTesttestTestTest',
-          vendor: 'testTestTesttestTestTesttestTestTest',
+          supplier: 'testTestTesttestTestTesttestTestTest',
           quantity: 1,
           price: 1,
           discountMultiplier: 1,
           netPrice: 1,
           pricePerUnit: 'testTestTesttestTestTesttestTestTest',
-          laborHours: 1,
+          labor: 1,
           totalPrice: 1,
           totalLabor: 1,
         },
-        <any>{
+        {
           itemType: 'test',
-          catalogueNumber: 'test',
+          catalogNumber: 'test',
           itemDescription: 'test',
           size: 'test',
           manufacturer: 'test',
-          vendor: 'test',
+          supplier: 'test',
           quantity: 1,
           price: 1,
           discountMultiplier: 1,
           netPrice: 1,
           pricePerUnit: 'test',
-          laborHours: 1,
+          labor: 1,
           totalPrice: 1,
           totalLabor: 1,
         },
       ];
 
-      const estimateLineItems: EstimateLineItem[] = [
-        <any>{
-          itemType: 'testTestTesttestTestTesttestTestTest',
-          catalogNumber: 'testTestTesttestTestTesttestTestTest',
-          itemDescription: 'testTestTesttestTestTesttestTestTest',
-          sizeString: 'testTestTesttestTestTesttestTestTest',
-          manufacturer: 'testTestTesttestTestTesttestTestTest',
-          quantity: 1,
-          unitPrice: 1,
-          discountMultiplier: 1,
-          netPrice: 1,
-          priceLaborUnitDisplayValue: 'testTestTesttestTestTesttestTestTest',
-          labor: 1,
-          priceTotal: 1,
-          laborTotal: 1
-        },
-        <any>{
-          itemType: 'test',
-          catalogNumber: 'test',
-          itemDescription: 'test',
-          sizeString: 'test',
-          manufacturer: 'test',
-          quantity: 1,
-          unitPrice: 1,
-          discountMultiplier: 1,
-          netPrice: 1,
-          priceLaborUnitDisplayValue: 'test',
-          labor: 1,
-          priceTotal: 1,
-          laborTotal: 1,
-        },
-      ];
+      const workbook: Workbook = new Workbook();
+      const worksheet: Worksheet = workbook.addWorksheet('BOM');
 
       const estimateExportService = TestBed.inject(EstimateExportService);
       spyOn(estimateExportService, 'getBomData').and.returnValue(bomData);
-      spyOn(estimateExportService, getSummaryMethodName).and.callThrough();
 
-      estimateExportService.exportBom(worksheet, pricedItems, estimate, estimateLineItems);
+      estimateExportService.exportBom(worksheet, bomList, estimate);
 
       expect(worksheet).toBeTruthy();
       expect(worksheet.getCell('A1').value).toEqual(bomData.itemType.translatedHeader);
@@ -563,6 +507,156 @@ describe('EstimateExportService', () => {
           ++i;
         }
       });
+    });
+
+    it('should get bom list for summary V1', () => {
+      const pricedItems: PricedItem[] = [
+        <any>{
+          itemType: 'testTestTesttestTestTesttestTestTest',
+          catalogueNumber: 'testTestTesttestTestTesttestTestTest',
+          itemDescription: 'testTestTesttestTestTesttestTestTest',
+          size: 'testTestTesttestTestTesttestTestTest',
+          manufacturer: 'testTestTesttestTestTesttestTestTest',
+          vendor: 'testTestTesttestTestTesttestTestTest',
+          quantity: 1,
+          price: 1,
+          discountMultiplier: 1,
+          netPrice: 1,
+          pricePerUnit: 'testTestTesttestTestTesttestTestTest',
+          laborHours: 1,
+          laborFactor: 1
+        },
+        {
+          itemType: 'test',
+          catalogueNumber: 'test',
+          itemDescription: 'test',
+          size: 'test',
+          manufacturer: 'test',
+          vendor: 'test',
+          quantity: 1,
+          price: 1,
+          discountMultiplier: 1,
+          netPrice: 1,
+          pricePerUnit: 'test',
+          laborHours: 1,
+          laborFactor: 1
+        },
+      ];
+
+      const bomList: Bom[] = [
+        {
+          itemType: 'testTestTesttestTestTesttestTestTest',
+          catalogNumber: 'testTestTesttestTestTesttestTestTest',
+          itemDescription: 'testTestTesttestTestTesttestTestTest',
+          size: 'testTestTesttestTestTesttestTestTest',
+          manufacturer: 'testTestTesttestTestTesttestTestTest',
+          supplier: 'testTestTesttestTestTesttestTestTest',
+          quantity: 1,
+          price: 1,
+          discountMultiplier: 1,
+          netPrice: 1,
+          pricePerUnit: 'testTestTesttestTestTesttestTestTest',
+          labor: 1,
+          totalLabor: 1,
+          totalPrice: 1
+        },
+        {
+          itemType: 'test',
+          catalogNumber: 'test',
+          itemDescription: 'test',
+          size: 'test',
+          manufacturer: 'test',
+          supplier: 'test',
+          quantity: 1,
+          price: 1,
+          discountMultiplier: 1,
+          netPrice: 1,
+          pricePerUnit: 'test',
+          labor: 1,
+          totalLabor: 1,
+          totalPrice: 1
+        },
+      ];
+
+      const estimateExportService = TestBed.inject(EstimateExportService);
+      const result = estimateExportService.getBomListSummaryV1(pricedItems);
+
+      expect(result).toEqual(bomList);
+    });
+
+    it('should get bom list for summary V2', () => {
+      const estimateLineItems: EstimateLineItem[] = [
+        <any>{
+          itemType: 'testTestTesttestTestTesttestTestTest',
+          catalogNumber: 'testTestTesttestTestTesttestTestTest',
+          itemDescription: 'testTestTesttestTestTesttestTestTest',
+          sizeString: 'testTestTesttestTestTesttestTestTest',
+          manufacturer: 'testTestTesttestTestTesttestTestTest',
+          quantity: 1,
+          unitPrice: 1,
+          discountMultiplier: 1,
+          netPrice: 1,
+          priceLaborUnitDisplayValue: 'testTestTesttestTestTesttestTestTest',
+          labor: 1,
+          priceTotal: 1,
+          laborTotal: 1
+        },
+        <any>{
+          itemType: 'test',
+          catalogNumber: 'test',
+          itemDescription: 'test',
+          sizeString: 'test',
+          manufacturer: 'test',
+          quantity: 1,
+          unitPrice: 1,
+          discountMultiplier: 1,
+          netPrice: 1,
+          priceLaborUnitDisplayValue: 'test',
+          labor: 1,
+          priceTotal: 1,
+          laborTotal: 1,
+        },
+      ];
+
+      const bomList: Bom[] = [
+        {
+          itemType: 'testTestTesttestTestTesttestTestTest',
+          catalogNumber: 'testTestTesttestTestTesttestTestTest',
+          itemDescription: 'testTestTesttestTestTesttestTestTest',
+          size: 'testTestTesttestTestTesttestTestTest',
+          manufacturer: 'testTestTesttestTestTesttestTestTest',
+          supplier: null,
+          quantity: 1,
+          price: 1,
+          discountMultiplier: 1,
+          netPrice: 1,
+          pricePerUnit: 'testTestTesttestTestTesttestTestTest',
+          labor: 1,
+          totalLabor: 1,
+          totalPrice: 1
+        },
+        {
+          itemType: 'test',
+          catalogNumber: 'test',
+          itemDescription: 'test',
+          size: 'test',
+          manufacturer: 'test',
+          supplier: null,
+          quantity: 1,
+          price: 1,
+          discountMultiplier: 1,
+          netPrice: 1,
+          pricePerUnit: 'test',
+          labor: 1,
+          totalLabor: 1,
+          totalPrice: 1
+        },
+      ];
+
+      const estimateExportService = TestBed.inject(EstimateExportService);
+      const result = estimateExportService.getBomListSummaryV2(estimateLineItems);
+
+      expect(result).toEqual(bomList);
     });
   });
 });

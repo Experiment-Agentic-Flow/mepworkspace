@@ -16,7 +16,7 @@ import {
 } from './../models/estimate-export-sheet.model';
 import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
-import { PricedItem, SummaryDataAccessConfig } from '@hcworkspace/hcui/summary/data-access';
+import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { PricedItemViewModel } from '@hcworkspace/hcui/summary/feature';
 import { SummaryCalculationsService } from '@hcworkspace/utils-common';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
@@ -29,19 +29,13 @@ export class EstimateExportService {
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
-    private summaryCalculationsService: SummaryCalculationsService,
-    private summaryConfig: SummaryDataAccessConfig
+    private summaryCalculationsService: SummaryCalculationsService
   ) {}
 
   fileSaver: fileSaverType = { saveAs };
   selectedDrawings: any[];
-  private rollUpKeys = ['itemId', 'sizeString'];
   getExcelTemplate(): Observable<Blob> {
     return this.httpClient.get('/assets/excel_templates/EstimateExportTemplate.xlsx', { responseType: 'blob' });
-  }
-
-  getSummary(estimateId: string){
-    return this.httpClient.get<any>(this.summaryConfig.estimateLineItemURI + '/estimatelineitem/records/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`);
   }
 
   exportEstimate(
@@ -49,8 +43,7 @@ export class EstimateExportService {
     closeoutState: CloseoutState,
     estimate: Estimate,
     allDrawings: Drawing[],
-    pricedItems?: PricedItem[],
-    estimateLineItems?: EstimateLineItem[]
+    bomList: Bom[]
   ): Observable<ArrayBuffer> {
     const workbook: Workbook = new Workbook();
     const arrayBuffer = new Response(resource).arrayBuffer();
@@ -65,7 +58,7 @@ export class EstimateExportService {
           this.exportDrawings(drawingsWorksheet, allDrawings);
           drawingsWorksheet.name = this.translocoService.translate('estimateExport.drawings.drawingsSheet');
           const bomWorksheet: Worksheet = workbook.getWorksheet('BOM');
-          this.exportBom(bomWorksheet, pricedItems, estimate, estimateLineItems);
+          this.exportBom(bomWorksheet, bomList, estimate);
           bomWorksheet.name = this.translocoService.translate('estimateExport.bom.bomSheet');
 
           return workbook.xlsx.writeBuffer();
@@ -151,14 +144,7 @@ export class EstimateExportService {
     worksheet.getColumn('B').width = dateColumnWidth;
   }
 
-  exportBom(worksheet: Worksheet, pricedItems: PricedItem[], estimate: Estimate, estimateLineItems: EstimateLineItem[]) {
-    let bomList: Bom[];
-    if (estimate.version === 2) {
-      bomList = this.getBomListSummaryV2(estimateLineItems);
-    }
-    else {
-      bomList = this.getBomListSummaryV1(this.itemRollUp(pricedItems));
-    }
+  exportBom(worksheet: Worksheet, bomList: Bom[], estimate: Estimate) {
     const bomData = this.getBomData(bomList, estimate);
 
     const columnsToDelete = [];
@@ -570,7 +556,8 @@ export class EstimateExportService {
     return Object.values(modelMap);
   };
 
-  private getBomListSummaryV1(pricedItemList: PricedItemViewModel[]): Bom[]{
+  getBomListSummaryV1(pricedItems: PricedItem[]): Bom[]{
+    const pricedItemList: PricedItemViewModel[] = this.itemRollUp(pricedItems);
     let bomList: Bom[];
     bomList = pricedItemList.map((pricedItem) => {
         const bom: Bom = {
@@ -599,7 +586,7 @@ export class EstimateExportService {
     return bomList;
   }
 
-  private getBomListSummaryV2(estimateLineItems: EstimateLineItem[]): Bom[]{
+  getBomListSummaryV2(estimateLineItems: EstimateLineItem[]): Bom[]{
     let bomList: Bom[];
     bomList = estimateLineItems.map((estimateLineItem) => {
         const bom: Bom = {

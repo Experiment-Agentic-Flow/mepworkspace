@@ -25,10 +25,15 @@ export class ExportEstimateEffects {
         return this.estimateExportService.getExcelTemplate().pipe(
           map((resource) => {
             if (action.selectedEstimate.version === 2) {
-              return EstimateActions.GetSummaryInfoV2({ resource: resource, selectedEstimate: action.selectedEstimate });
-            }
-            else {
-              return EstimateActions.GetSummaryInfoV1({ resource: resource, selectedEstimate: action.selectedEstimate });
+              return EstimateActions.GetSummaryInfoV2({
+                resource: resource,
+                selectedEstimate: action.selectedEstimate,
+              });
+            } else {
+              return EstimateActions.GetSummaryInfoV1({
+                resource: resource,
+                selectedEstimate: action.selectedEstimate,
+              });
             }
           }),
           catchError((error) => {
@@ -46,7 +51,7 @@ export class ExportEstimateEffects {
       withLatestFrom(this.stateService.allDrawings$, this.stateService.closeoutState$),
       switchMap(([action, allDrawings, closeutState]) => {
         return this.estimateExportService
-          .exportEstimate(action.resource, closeutState, action.selectedEstimate, allDrawings, action.pricedItems, action.estimateLineItems)
+          .exportEstimate(action.resource, closeutState, action.selectedEstimate, allDrawings, action.bomItems)
           .pipe(
             map((data) => {
               this.estimateExportService.downloadEstimateReport(data, action.resource.type);
@@ -66,33 +71,12 @@ export class ExportEstimateEffects {
       ofType(EstimateActions.GetSummaryInfoV1),
       withLatestFrom(this.stateService.allDrawings$),
       switchMap(([action, allDrawings]) => {
-          return this.stateService.getSummaryWithDrawings(allDrawings, action.selectedEstimate).pipe(
-            map((takeoffSummary) => {
-              return EstimateActions.ExportEstimate({
-                resource: action.resource,
-                selectedEstimate: action.selectedEstimate,
-                pricedItems: takeoffSummary.pricedItems
-              });
-            }),
-            catchError((error) => {
-              this.toastService.error(this.translocoService.translate('estimateExport.estimateExportError' + error));
-              return of(EstimateActions.ExportEstimateError({ error: error }));
-            })
-          );
-      })
-    )
-  );
-
-  getSummaryInfoV2$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(EstimateActions.GetSummaryInfoV2),
-    switchMap((action) => {
-        return this.estimateExportService.getSummary(action.selectedEstimate.id).pipe(
-          map((estimateLineItemList) => {
+        return this.stateService.getSummaryWithDrawings(allDrawings, action.selectedEstimate).pipe(
+          map((takeoffSummary) => {
             return EstimateActions.ExportEstimate({
               resource: action.resource,
               selectedEstimate: action.selectedEstimate,
-              estimateLineItems: estimateLineItemList.data
+              bomItems: this.estimateExportService.getBomListSummaryV1(takeoffSummary.pricedItems),
             });
           }),
           catchError((error) => {
@@ -100,7 +84,28 @@ export class ExportEstimateEffects {
             return of(EstimateActions.ExportEstimateError({ error: error }));
           })
         );
-    })
-  )
-);
+      })
+    )
+  );
+
+  getSummaryInfoV2$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.GetSummaryInfoV2),
+      switchMap((action) => {
+        return this.stateService.getSummary(action.selectedEstimate.id).pipe(
+          map((estimateLineItemList) => {
+            return EstimateActions.ExportEstimate({
+              resource: action.resource,
+              selectedEstimate: action.selectedEstimate,
+              bomItems: this.estimateExportService.getBomListSummaryV2(estimateLineItemList.data),
+            });
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('estimateExport.estimateExportError' + error));
+            return of(EstimateActions.ExportEstimateError({ error: error }));
+          })
+        );
+      })
+    )
+  );
 }
