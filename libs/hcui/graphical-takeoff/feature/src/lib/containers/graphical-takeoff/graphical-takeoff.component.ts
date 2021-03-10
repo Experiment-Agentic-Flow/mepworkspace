@@ -425,6 +425,46 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
+  deleteGraphicalTakeoffForEstimateLineItemId(estimateLineItemId){
+    if (estimateLineItemId) {
+      this.stateService.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId);
+    }
+     //const command = this.toolsService.buildDeleteTakeoffCommand(estimateLineItemId);
+     //this.stateService.addCanvasCommand(command);
+  }
+
+  onDataChanged(event: any) {
+    if (event && event.action !== null) {
+      if (this.activeCommandId) {
+        this.clearActiveCommand(this.activeCommandId);
+      }
+
+      switch (event.action) {
+        case 'save': //fires when an existing object is modified on canvas
+          const options = event.data.options;
+
+          //the existing functionality for the canvas deletes the count by 1 when delete is pressed.
+          //This AC has been changed in the new takeoff to delete all the takeoff for that line item.
+          //The change made to the canvas will pass a new property called originalCommand, 
+          //This is so the old takepff wont be affected.
+          if (options.originalCommand === "delete"){
+            const estimateLineItemId = event.data?.objects[0].takeoffId;
+            this.deleteGraphicalTakeoffForEstimateLineItemId(estimateLineItemId);
+            return;
+          }
+          break;
+        case 'delete':
+          if (event.data.hardDelete) {
+            const estimateLineItemId = event.data?.objects[0].takeoffId;
+            this.deleteGraphicalTakeoffForEstimateLineItemId(estimateLineItemId);
+          }
+          break;
+        default:
+          console.log('Invalid data action');
+      }
+    }
+  }
+
   onDeleteDialogHidden($event) {
     this.isDeleteDialogVisible = false;
   }

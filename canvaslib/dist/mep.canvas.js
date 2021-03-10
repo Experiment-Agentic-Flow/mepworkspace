@@ -1,40 +1,3 @@
-/* //TODO: trackable class is not used at the moment, consider removing
-class trackable {
-    constructor(arg = {}) {
-        this.changes = {};
-
-        for (var key in arg) {
-            this[key] = arg[key];
-        }
-
-        this.proxy = new Proxy(this, {
-            set(target, name, value) {
-                if (value !== target[name]) {
-                    target[name] = value;
-                    target.changes[name] = value;
-                }
-
-                // This is to ensure that assignment of dynamic properties succeeds in files 'using strict'
-                return true;
-            }
-        });
-
-        // Call this function to clear all tracked changes while keeping all properties and values intact.
-        this.clearChanges = function () {
-            for (var prop in this.changes) {
-                if (this.changes.hasOwnProperty(prop)) {
-                    delete this.changes[prop];
-                }
-            }
-        };
-
-        this.getChangeOrDefault = function (name, defaultContainer, containerPropName=name) {
-            return this.changes.hasOwnProperty(name) ? this.changes[name] : defaultContainer[containerPropName];
-        };
-    }
-};
-*/
-
 /* build: `node build.js modules=ALL exclude=gestures,accessors requirejs minifier=uglifyjs` */
 /*! Fabric.js Copyright 2008-2015, Printio (Juriy Zaytsev, Maxim Chernyak) */
 
@@ -29756,6 +29719,10 @@ fabric.util.object.extend(fabric.IText.prototype, /** @lends fabric.IText.protot
 })(typeof exports !== 'undefined' ? exports : this);
 
 
+/** Partially Deprecated
+ * This hotkey handler is used for isoMode and not currently enabled for Truest
+ * If we do not need this for new features we should remove it and use the external hotkey handler in the angular code
+ */
 var HotkeyHandler;
 
 (function() {
@@ -29855,7 +29822,21 @@ var HotkeyHandler;
 
 })();
 var MEPCanvas = (function(self) {
-  // Core Annotation Manager functions including "public" API
+ /** Core Annotation Manager functions including "public" API
+ *  DOES WAY TOO MUCH!!!
+ *  CORE API IS HERE and all the tool and mode bindings
+ * Angular interacts with this file directly to control the canvas
+ *  Over the years we've just dumped everything in here and it's in need of a major refactor
+ * 
+ * Call Init with a canvas html element reference to instantiate
+ * loads annotations 
+ * Sets background images
+ * cooks dinner
+ * walks the dog
+ * you could probably fly to the moon with the functions in here
+ * this file is scary
+ * 
+ */
 
   // toggles to turn event processing on or off
   self.processEvent = {
@@ -31519,8 +31500,10 @@ var MEPCanvas = (function(self) {
 })(MEPCanvas || {});
 
 var MEPCanvas = (function (self) {
-
-    // Default canvas config 
+    /** Global canvas constants
+     * Configure common values here
+     * Use to avoid magic strings and numbers in the canvas code.
+     */
  
     self.SCREEN_DPI = 96;
     self.DRAWING_DPI = 96;
@@ -31679,7 +31662,26 @@ var MEPCanvas = (function (self) {
 }(MEPCanvas || {}));
 
 var MEPCanvas = (function(self) {
-  //various calculation helpers
+  /** Numerical calculation functions
+   * Common canvas math goes in here
+   * magnitudeBetweenPoints
+   * lineCenterPoint
+   * circleOffsetPoint
+   * lineLength
+   * scaledLineLength
+   * lineAngle
+   * polygonArea
+   * polygonPerimeter
+   * rectangleDimensions
+   * rectanglePerimeterAndArea
+   * circleDimensions
+   * angleFromHorizontal
+   * roundDecimal
+   * scaleMultiplier
+   * originOffsetFlipY
+   * originOffsetCenterToTopLeft
+   * calculatePolarAngle
+   */
 
   self.calculate = {
     magnitudeBetweenPoints: function(x1, y1, x2, y2) {
@@ -32074,9 +32076,37 @@ var MEPCanvas = (function(self) {
 })(MEPCanvas || {});
 
 var MEPCanvas = (function(self) {
-  // object connector
-  // connect objects to each other
-  // primary use is connecting lines to circles
+  /** Connections enables the you to connect one or more objects together
+   * so that they move in tandem with each other
+   * option mirror property allows two objects to move in tandem but with their orientations mirrored
+   * To use:
+   * pass the object you want to connect things too and an array of connection objects to self.connections.connect
+   * object is a standard fabric object
+   * connection is an array of connection objects 
+   * [{ 
+   *  attach: "start" | "end" what part of the line are we connecting too
+   *  line: canvas line object, 
+   *  mirror: true | false, will mirror the object below in orientation 
+   *  mirrorObj: canvas object 
+   *  }
+   * ]
+   * 
+   * Example: 
+   * var connections = [{ attach: "end", line: myFirstLine }, { attach: "start", line: mySecondLine }];
+   *        self.connections.connect(myCircle, connections);
+   * 
+   * myCircle will now have the following methods updateConnections and removeConnection
+   * call those methods to update the location of any connections on myCircle or remove the connection by id
+   * 
+   * connecting an object creates a connectionIds array that is serialized 
+   * when saving the object self.bindConnectedObjects in canvas.manager.js uses these to reconnect objects on load
+   * 
+   * Functions:
+   * connect
+   * creates 2 new functions on the object
+   * updateConnections call to update the position of any connected objects
+   * removeConnection removes the connection by id
+   */
 
   self.connections = {
     connect: function(object, connection) {
@@ -32428,7 +32458,7 @@ var MEPCanvas = (function(self) {
         self.utils.selectObjectsByGroup(object.groupId);
         var updatedGroup = self.selectors.getObjectGroup(object.groupId);
         self.callback({ name: self.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: updatedGroup, isExternal: false } });
-        self.data.saveObjects(updatedGroup, { isNew: false, unCount: false, notify: true, context: null, recalcOrdinal: true });
+        self.data.saveObjects(updatedGroup, { isNew: false, unCount: false, notify: true, context: null, recalcOrdinal: true, originalCommand: "delete" });
       } else {
         self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: self.utils.isCanvasEmpty(), deletedAll: true, hardDelete: options.hardDelete } });
         self.callback({ name: self.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
@@ -32442,10 +32472,23 @@ var MEPCanvas = (function(self) {
 })(MEPCanvas || {});
 
 var MEPCanvas = (function(self) {
-  // object decorations builder
-  // build object with self.decorations.drawOBJECT
-  // pass options to specify special formatting or other considerations
-  // special type is determined by builder method called, might want to consolidate but figure we can use the drawOBJECT functions to specify different objects in the future
+  /** object decorations
+   * build object with self.decorations.draw<OBJECT>
+   * pass options to specify special formatting or other considerations
+   * special type is determined by builder method called, might want to consolidate but figure we can use the draw<OBJECT> functions to specify 
+   * different objects in the future
+   * self.decorations.
+   *                  getDefaultOptions
+   *                  drawText
+   *                  drawLengthText
+   *                  drawElevationText
+   *                  drawAdderText
+   *                  drawLink
+   *                  drawCrossPoint
+   *                  attach (creates methods updateDecorations, showDecorations and removeDecorations on a canvas object)
+   *                  updateDecorationText
+   *                  getDecorationBindingPoint
+  */
 
   self.decorations = {
     getDefaultOptions: function() {
@@ -32693,9 +32736,27 @@ var MEPCanvas = (function(self) {
 })(MEPCanvas || {});
 
 var MEPCanvas = (function(self) {
-  // annotation object filters
-  // select different objects on the canvas and display them to the user.
+  /** annotation object filters
+   * select different objects on the canvas and display them to the user hides all others
+   * 
+   * Example use case:
+   * 
+   * Only show takeoff runs self.filters.showGroupTypes(['connectedLine'])
+   * Only show takeoff counts self.filters.showGroupTypes(['pointGroup'])
+   * Display takeoff from system1 and system2 self.filters.showSystems(['system1id','system2id'])
+   * 
+   * self.filters.
+   *              hideAll
+   *              showAll
+   *              showGroupTypes
+   *              showSystems
+   *              filterByProperty
+  */
+ 
   self.filters = {
+     /**
+     * hides all objects
+     */
     hideAll: function() {
       var objects = self.canvas.getObjects();
       for (var obj in objects) {
@@ -32706,6 +32767,9 @@ var MEPCanvas = (function(self) {
       self.canvas.requestRenderAll();
     },
 
+    /**
+     * show all objects
+     */
     showAll: function() {
       var objects = self.canvas.getObjects();
       for (var obj in objects) {
@@ -32765,9 +32829,26 @@ var MEPCanvas = (function(self) {
 })(MEPCanvas || {});
 
 var MEPCanvas = (function(self) {
-  // builds an object and returns it for use on the canvas
-  // takes objects physical parameters (radius, points, width, height, etc...) and optional set of parameters
-  // has defaults if parameters are not supplied.
+  /** Build objects for rendering on canvas
+   * takes objects physical parameters (radius, points, width, height, etc...) and optional set of parameters
+   * has defaults if parameters are not supplied.
+   * 
+   * self.objects.
+   *            getDefaults
+   *            buildCircle
+   *            buildCircleForReview
+   *            buildAmorphousVertex
+   *            buildPolyVertex
+   *            buildRectangle
+   *            buildRectangleWorkspace
+   *            buildLine
+   *            buildTriangle
+   *            buildPolygon
+   *            buildStickyNote
+   *            buildPathGroup
+   *            buildHighlighterPath
+   *            buildPath
+   */
 
   self.objects = {
     getDefaults: function() {
@@ -33045,8 +33126,18 @@ var MEPCanvas = (function(self) {
 })(MEPCanvas || {});
 
 var MEPCanvas = (function (self) { 
-    // annotation object selectors
-    // utilities for locating different objects or groups of objects within the canvas objects collection
+    /** annotation object selectors
+     *  utilities for locating different objects or groups of objects within the canvas objects collection
+     * 
+     * self.selectors
+     *              getActiveObject
+     *              getObjectGroup
+     *              getObjectsByTakeoffId
+     *              getObjectGroupIdById
+     *              getAllCountedTakeoffByGroupTypes
+     *              getAnnotationById
+     */
+
     self.selectors = {
   
         /**
@@ -33152,7 +33243,41 @@ var MEPCanvas = (function (self) {
 }(MEPCanvas || {}));
 
 var MEPCanvas = (function(self) {
-  // common utility functions
+  /** Common Utility Functions  
+   * self.utils.
+   *            lockObjectsMovement
+   *            unlockObjectsMovement
+   *            toggleObjectsMovement
+   *            setObjectsSelectionBehavior
+   *            setObjectSelectionBehavior
+   *            selectObjectsByGroup
+   *            deselectObjectsByGroup
+   *            selectObjectsByTakeoff
+   *            getDetailScale
+   *            getObjectsWorkspace
+   *            resetActiveTool
+   *            setHoverCursor
+   *            setCursors
+   *            generateGuid
+   *            drawShadow
+   *            convertHexToRGBA
+   *            shadeColor
+   *            setObjectSpecialStyle
+   *            isObjectTakeoffType
+   *            getObjectGroupCounts
+   *            getCMUoM
+   *            getInUoM
+   *            getFtUoM
+   *            getMUoM
+   *            isDisconnectedGroupValid
+   *            canObjectBeDeleted
+   *            destroyObject
+   *            clearCanvasTextObjects
+   *            isCanvasEmpty
+   *            deleteLineConnections
+   *            connectLineByOrdinal
+   *            cloneObjects
+  */
   self.utils = {
     /**
      * Lock object movement
@@ -33872,7 +33997,15 @@ var MEPCanvas = (function(self) {
 })(MEPCanvas || {});
 
 var MEPCanvas = (function(self) {
-    //functions to handle mouse events
+    /** General mouse movement and click events
+     * This function is called inside the init method in canvas.manager.js 
+     * and adds listeners and handlers for the following mouse events.
+     * contextmenu (right click)
+     * mouse:down (left click)
+     * mouse:up (left click)
+     * mouse:over
+     * mouse:out
+     */
 
   self.bindCursorEvents = function() {
     
@@ -34050,6 +34183,7 @@ var MEPCanvas = (function(self) {
 var MEPCanvas = (function(self) {
   // key handler for canvas events
   // needs to be consolidated with angular key event handlers or rethought entirely
+  // Im not entirely sure this is even working.
   self.bindKeyboardEvents = function() {
     var lastDownTarget;
     var element = self.canvas.upperCanvasEl;
@@ -34116,7 +34250,18 @@ var MEPCanvas = (function(self) {
 })(MEPCanvas || {});
 
 var MEPCanvas = (function(self) {
-  //Object event functions, handlers for object moving, modified and added events
+  /** Special handlers for canvas object events
+   * Fabric fires these events internally and we tap into them to provide specific MEP features
+   * Extends the following events
+   *    object:moving
+   *    object:modified
+   *    key:down
+   *    object:added
+   *    selection:updated
+   *    selection:cleared
+   *    selection:created
+   */
+  
 
   self.bindObjectEvents = function() {
     self.canvas.on(self.EVENTS.newObjectAdded, onNewObjectAdded);
@@ -34345,9 +34490,12 @@ var MEPCanvas = (function(self) {
 })(MEPCanvas || {});
 
 var MEPCanvas = (function (self) {
+/** This mode draws crosshairs centered on the cursor that extend to the height and width of the canvas. 
+ * set self.mode.name = 'crosshair' to enable
+ * 
+ *  todo compare performance of this implementation with the CSS version from LCC
+*/
 
-    // draws crosshairs following the cursor around.
-    // todo compare performance of this implementation with the CSS version from LCC
     self.bindCrosshairMode = function () {
         var horizontalLine, verticalLine;
         var isCrosshair = function () {
@@ -34405,8 +34553,11 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 var MEPCanvas = (function(self) {
-  // Canvas pan/zoom handler (always active unless in active run)
-  // left click and drag moves canvas view port around mouse wheel zooms in or out
+  /** Canvas pan/zoom handler (always active unless in active run)
+ *  left click and drag moves canvas view port around 
+ *  mouse wheel zooms in or out
+ *  keyboard arrow keys pan 
+*/
 
   self.bindPanMode = function() {
     var mouseDown = false;
@@ -34527,8 +34678,11 @@ var MEPCanvas = (function(self) {
 })(MEPCanvas || {});
 
 var MEPCanvas = (function (self) {
-
-    // capture the search area coordinates
+/** Puts the canvas in pattern search capture mode
+ *  changes click and drag behavior to draw a dotted line rectangle around an area to search and 
+ *  mouse up sends the coordinates to the self.CALLBACK.patternSearchAreaCallBack callback
+ *  
+*/
     self.bindModePatternSearch = function() {
         var mouseState, rectangle, mouseStartCoord;
         var isPatternSearch = function() {
@@ -34938,6 +35092,7 @@ var MEPCanvas = (function (self) {
 
     /**
      * PolyVertex class
+     * creates a circle that acts as a vertex in a polygon, allows resizing the polygon by dragging the polyvertex
      * @class fabric.PolyVertex
      * @extends fabric.Circle
      */
@@ -34990,7 +35145,8 @@ var MEPCanvas = (function (self) {
     stateProperties.push('rx', 'ry', 'x', 'y', 'text');
 
     /**
-     * WorkSpace class
+     * StickyNote class
+     * Creates a rectangle with text
      * @class fabric.StickyNote
      * @extends fabric.Textbox
      */
@@ -35038,6 +35194,7 @@ var MEPCanvas = (function (self) {
 
     /**
      * WorkSpace class
+     * creates a rectangle that supports a label and optional scale
      * @class fabric.RectangleWorkspace
      * @extends fabric.Rect
      */
@@ -35077,8 +35234,14 @@ var MEPCanvas = (function (self) {
 
 })(typeof exports !== 'undefined' ? exports : this);
 var MEPCanvas = (function (self) {
+/** Arrow Tool
+ *  Simple tool to display a line with an arrow, line can be reposititoned by dragging the arrow vertex or the base circle
+ * 
+ *  canvas.manager.js init calls bindToolArrowLine
+ *  set self.tool.name = 'arrowLine' to activate
+ * configure styles by changing values of self.toolProperties in canvas.manager.js
+ */
 
-    // tool to build a line with an arrow on the end
     self.bindToolArrowLine = function() {
 
         var isArrowline = function() {
@@ -35180,8 +35343,15 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 var MEPCanvas = (function (self) {
+ /** Autocount coordinate capture Tool
+ *  To be DEPRECATED (see mode.patternSearch.js for new coordinate capture method)
+ *  tool that captures the coordinates of a section of the canvas for use with the ecognition pattern search api.
+ * 
+ * 
+ *  canvas.manager.js init calls bindToolAutoCount
+ *  set self.tool.name = 'autocount' to activate
+ */
 
-    // tool to capture the coordinates of a section of the canvas for use with the ecognition pattern search api.
     self.bindToolAutoCount = function() {
         var mouseState, rectangle, mouseStartCoord;
         var isAutoCount = function() {
@@ -35280,6 +35450,14 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 var MEPCanvas = (function(self) {
+ /** Brush Tool
+ *  Simple tool to allow free hand drawing (like a paint brush)
+ * 
+ *  canvas.manager.js init calls bindToolBrush
+ *  set self.tool.name = 'arrowLine' to activate
+ *  configure styles by changing values of self.toolProperties in canvas.manager.js
+ */
+  
   self.bindToolBrush = function() {
     const TYPE_BRUSH = 'brush';
 
@@ -35388,7 +35566,16 @@ var MEPCanvas = (function(self) {
 })(MEPCanvas || {});
 
 var MEPCanvas = (function (self) {
-
+ /** Scale calibration Tool
+ *  captures the distance in pixels between 2 points and calculates the ratio  for use by the scale setting feature
+ * 
+ *  canvas.manager.js init calls bindToolCalibrateScale
+ *  set self.calibratingScale = true to activate
+ * 
+ * Callbacks: 
+ *          self.CALLBACK.calibrationCompleteCallBack
+ *          self.CALLBACK.presentCalibratedScaleCallBack    
+ */
     self.bindToolCalibrateScale = function() {
 
         var line, circle, circle2;
@@ -35591,8 +35778,19 @@ var MEPCanvas = (function (self) {
 
 
 var MEPCanvas = (function (self) {
+ /** Circle Tool
+ *  Draws a simple circle with no connecting lines, circle area and Perimeter are calculated and displayed
+ * 
+ *  canvas.manager.js init calls bindToolCircle
+ *  set self.tool.name = 'circle' to activate
+ * 
+ * Note: circle is saved in events.object.js onNewObjectAdded  (confusing I know) TODO: make less confusing
+ * 
+ * Callbacks: 
+ *          self.CALLBACK.calibrationCompleteCallBack
+ *          self.CALLBACK.presentCalibratedScaleCallBack    
+ */
 
-    //tool to draw a simple circle with no connecting lines, circle area and Perimeter are calculated and displayed
     self.bindToolCircle = function() {
 
 
@@ -35693,8 +35891,22 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 var MEPCanvas = (function(self) {
-  // Tool to draw a 'run' a set of circles with lines connecting them
-  // TODO refactor, this tool has become a Frankensteinian monster of epic proportions
+ /** ConnectedLine Tool
+ *  Tool to draw a 'run' a set of circles with lines connecting them
+ *  TODO refactor, this tool has become a Frankensteinian monster of epic proportions
+ * 
+ *  canvas.manager.js init calls bindToolConnectedLine
+ *  set self.tool.name = 'connectedLine' to activate
+ * 
+ * 
+ * Callbacks: 
+ *          self.CALLBACK.getCurrentRunCallBack
+ *          self.CALLBACK.continueRunCallBack  
+ *          self.CALLBACK.endRunCallBack
+ *          self.CALLBACK.cancelRunCallBack
+ *          self.CALLBACK.displayVerticalInputCallback
+ */
+ 
   self.bindToolConnectedLine = function() {
     var isConnectedLine = function() {
       return self.tool && "connectedLine" === self.tool.name && self.keys.activeCode !== 32 && self.mode.name !== self.MODES.pan;
@@ -36434,8 +36646,17 @@ var MEPCanvas = (function(self) {
 })(MEPCanvas || {});
 
 var MEPCanvas = (function (self) {
-
-    // tool to draw a simple polygon, once polygon is created it can be dragged around but not resized.
+ /** ConnectedPolygon Tool
+ *  Tool to draw a simple polygon, once polygon is created it can be dragged around but not resized.
+ * 
+ *  canvas.manager.js init calls bindToolConnectedPolygon
+ *  set self.tool.name = 'connectedPolygon' to activate
+ *  if self.tool.selectMode = true, this tool will instead select a group of objects when end run is clicked or enter key hit
+ * 
+ * Callbacks: 
+ *          self.CALLBACK.objectsSelectedCallBack
+ *          self.CALLBACK.cancelRunCallBack
+ */
     self.bindToolConnectedPolygon = function () {
 
         var isConnectedPolygon = function () {
@@ -36735,6 +36956,14 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 var MEPCanvas = (function (self) {
+ /** DimensionLine Tool
+ *  Tool that measures between 2 points
+ * 
+ *  canvas.manager.js init calls bindToolDimensionLine
+ *  set self.tool.name = 'dimensionLine' to activate
+ *  it will use canvas scale for the measurement unless first point is placed inside a workspace with a different scale
+ * 
+ */
 
     self.bindToolDimensionLine = function() {
 
@@ -36898,7 +37127,17 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 var MEPCanvas = (function (self) {
-
+ /** Highlighter Tool
+ *  Freehand highlighting tool, remains active until enter is hit or right click end run
+ * 
+ *  canvas.manager.js init calls bindToolHighlighter
+ *  set self.tool.name = 'highlighter' to activate
+ *  it will use canvas scale for the measurement unless first point is placed inside a workspace with a different scale
+ * 
+ *  Callbacks:
+ *            self.CALLBACK.cancelRunCallBack
+ * 
+ */
     self.bindToolHighlighter = function () {
 
         var isHighlighter = function () {
@@ -37025,6 +37264,20 @@ var MEPCanvas = (function (self) {
 }(MEPCanvas || {}));
 
 var MEPCanvas = (function (self) {
+ /** LinkedView Tool
+ *  Creates a link between annotations on the same or different drawings
+ * 
+ *  canvas.manager.js init calls bindToolLinkedView
+ *  set self.tool.name = 'linkedView' to activate
+ *  This tool creates a hover status for the link point that is captured in the events.cursor.js handler
+ * 
+ *  Callbacks:
+ *            self.CALLBACK.getCurrentRunCallBack
+ *            self.CALLBACK.linkedViewInitialPointPlaced
+ *            self.CALLBACK.linkedViewSecondaryPointPlaced
+ *            self.CALLBACK.cancelRunCallBack
+ * 
+ */
 
     self.bindToolLinkedView = function () {
         var isLinkedView = function () {
@@ -37206,6 +37459,21 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 var MEPCanvas = (function(self) {
+ /** SVGPointGroup Tool
+ *  Creates a collection of points used to count items on the canvas
+ *  Supports an optional SVG file path that will use that to render the point, otherwise it will default to a circle
+ * 
+ *  canvas.manager.js init calls bindToolPointSVGGroup
+ *  set self.tool.name = 'pointGroup' to activate
+ * 
+ *  Primary use is for the Count takeoff workflow.  Each click creates a new circle the quantity of which is used to update the audit trail entry.
+ * 
+ *  Callbacks:
+ *            self.CALLBACK.getCurrentRunCallBack
+ *            self.CALLBACK.cancelRunCallBack
+ *            self.CALLBACK.endRunCallBack
+ * 
+ */
   self.bindToolPointSVGGroup = function() {
     var isPointGroup = function() {
       return self.tool && "pointGroup" === self.tool.name && self.keys.activeCode !== 32 && self.mode.name !== self.MODES.pan;
@@ -37407,7 +37675,15 @@ var MEPCanvas = (function(self) {
 })(MEPCanvas || {});
 
 var MEPCanvas = (function (self) {
-
+ /** Rectangle Tool
+ *  Draws a simple rectangle with no connecting lines, rectangle area and Perimeter are calculated and displayed
+ * 
+ *  canvas.manager.js init calls bindToolRectangle
+ *  set self.tool.name = 'rectangle' to activate
+ * 
+ * Note: rectangle is saved in events.object.js onNewObjectAdded  (confusing I know) TODO: make less confusing 
+ * 
+ */
     self.bindToolRectangle = function() {
         var mouseState, rectangle, mouseStartCoord;
 
@@ -37518,7 +37794,18 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 var MEPCanvas = (function (self) {
-
+ /** Rectangle Workspace Tool
+ *  Draws a simple transparent rectangle with optional label and scale 
+ * 
+ *  canvas.manager.js init calls bindToolRectangleWorkspace
+ *  set self.tool.name = 'rectangleWorkspace' to activate
+ * 
+ *  Rectangle workspace is not currently being used for truest but will be used for LC.
+ *  Its primary purpose is to create an area on the canvas that might have a different scale than the rest of the drawing
+ * 
+ * Note: rectangle workspace is saved in events.object.js onNewObjectAdded  (confusing I know) TODO: make less confusing 
+ * 
+ */
     self.bindToolRectangleWorkspace = function() {
         var mouseState, rectangle, mouseStartCoord;
         //var newObject = function (args) {
@@ -37620,7 +37907,15 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 var MEPCanvas = (function (self) {
-
+ /** Search Results Tool
+ *  Used to render the results of a pattern search
+ *  TODO verify this is even used
+ * 
+ *  canvas.manager.js init calls bindToolSearchResult
+ *  set self.tool.name = 'searchResults' to activate
+ * 
+ * 
+ */
     self.bindToolSearchResult = function () {
         var isSearchResult = function () {
             return self.tool && 'searchResults' === self.tool.name && self.mode.name !== self.MODES.pan;
@@ -37776,7 +38071,14 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 var MEPCanvas = (function (self) {
-
+ /** Sticky Note Tool
+ *  Tool that allows the user to enter some notes and change the font and color of said note
+ * 
+ *  canvas.manager.js init calls bindToolStickyNote
+ *  set self.tool.name = 'stickyNote' to activate
+ * 
+ * 
+ */
     self.bindToolStickyNote = function() {
         var mouseState, sticky, mouseStartCoord;
         //var newObject = function (args) {

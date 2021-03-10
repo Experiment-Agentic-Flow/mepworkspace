@@ -86,6 +86,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
       estimateId,
       contentProvider,
   );
+  deleteAnnotationGroupByEstimateLineItemId = (estimateLineItemId: string) => this.annotationsService.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId);
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   deleteTakeoff = (drawingId: string, deleteId: any) => this.takeoffFacade.deleteTakeoff(drawingId, deleteId);
   editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);

@@ -41,6 +41,7 @@ export abstract class StateService {
   abstract commitTakeoff(): Observable<any>;
   abstract createAnnotationGroup(payload: any);
   abstract createEstimateLineItem(itemId: string, estimateId: string, contentProvider: ContentProvider);
+  abstract deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string);
   abstract deleteDrawing(drawingId: string);
   abstract deleteTakeoff(drawingId: string, deleteId: any);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
