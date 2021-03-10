@@ -13,9 +13,6 @@ export class EstimateTakeoffFacade {
   activated$ = this.store.select(estimateTakeoffQuery.getEstimateTakeoffActivated);
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
   getSelectedEstimateLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedEstimateLineItem);
-  selectedAssemblyItems$ = this.getSelectedEstimateLineItem$.pipe(
-    map(selectedEstimateLineItem => selectedEstimateLineItem.children)
-  );
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) { }
 
