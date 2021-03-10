@@ -15,6 +15,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   constructor(private columnDefinitions: AssemblyItemsGridDefinition) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
+      keyExpr: 'itemId'
     });
 
     this.gridOptions.editing.mode = 'cell';

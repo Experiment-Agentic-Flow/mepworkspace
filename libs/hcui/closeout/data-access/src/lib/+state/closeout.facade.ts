@@ -102,8 +102,6 @@ export class CloseoutFacade {
     this.store.dispatch(new LoadLabor());
   }
 
-  // it raises LoadTotalLabor that is handled in orchestration effects in order to get the totals based on estimation version
-  // from estimateLineItem - v2 service or closeout service - v1
   loadTotalLabor() {
     this.store.dispatch(new LoadTotalLabor());
   }

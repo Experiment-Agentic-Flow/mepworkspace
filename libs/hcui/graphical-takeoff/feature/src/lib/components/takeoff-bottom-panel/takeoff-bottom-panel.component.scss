@@ -18,6 +18,14 @@
     height: 112%;
 }
 
+#customItemGridContainer{
+    margin-right: 356px;
+}
+
+.hidden {
+    display: none;
+}
+
 ::ng-deep .takeoff-audit-trail-container{
     height:100% !important;
 }
