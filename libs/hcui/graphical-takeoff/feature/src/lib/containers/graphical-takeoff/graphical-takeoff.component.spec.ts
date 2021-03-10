@@ -214,6 +214,9 @@ describe('GraphicalTakeoffComponent', () => {
             isDigitalDrawing: true,
           },
         ]),
+        drawingAnnotations$: of(),
+        selectDrawingScale(scaleId: string) {},
+        loadAnnotationsForDrawing(drawingId: string) {},
         currentAnnotation$: of(),
         currencySymbol$: of(),
         currentLineItemQuantity$: of(),
@@ -271,7 +274,6 @@ describe('GraphicalTakeoffComponent', () => {
         saveCalibratedDrawingScale() {},
         saveTakeoff(takeoffModel: TakeoffViewModel, counts: any){},
         selectDrawing(drawing: any) {},
-        selectDrawingScale(scaleId: string) {},
         setScale(scale, drawing) {},
         toggleAddTakeoffItemSlider: () => {},
         unloadTakeoff() {},
@@ -536,6 +538,30 @@ describe('GraphicalTakeoffComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
       expect(component.selectedEstimateId).toEqual('Estimate123');
+    });
+
+    it('should call loadAnnotationsForDrawing on ngOnInit', () => {
+      const stateService = TestBed.inject(StateService);
+      const loadSpy = spyOn(stateService, "loadAnnotationsForDrawing");
+
+      component.ngOnInit();
+
+      fixture.detectChanges();
+      expect(loadSpy).toHaveBeenCalled();
+    });
+
+    it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
+      const stateService = TestBed.inject(StateService);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      stateService.drawingAnnotations$ = of([{key1: "value1"}]);
+      component.ngOnInit();
+
+      fixture.detectChanges();
+      console.log(component.activeAnnotations);
+      expect(component.activeAnnotations[0].key1).toBe("value1");
     });
 
     it('should set the User Id on ngOnInit', () => {
@@ -1281,9 +1307,6 @@ describe('GraphicalTakeoffComponent', () => {
   describe('test defaults overwritten', () => {
     it('should call stateService, set activeDrawing, and load all scales, when drawingsFacade emits new selectedDrawing$', () => {
       const stateService = TestBed.inject(StateService);
-
-      spyOn(stateService, 'unloadTakeoff');
-      spyOn(stateService, 'loadAll');
       spyOn(stateService, 'loadAllScales');
 
       const newDrawing = <any>{
@@ -1298,8 +1321,6 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(stateService.unloadTakeoff).toHaveBeenCalled();
-      expect(stateService.loadAll).toHaveBeenCalledWith('mockDrawingId2');
       expect(stateService.loadAllScales).toHaveBeenCalled();
 
       expect(component.activeDrawing.id).toEqual('mockDrawingId2');

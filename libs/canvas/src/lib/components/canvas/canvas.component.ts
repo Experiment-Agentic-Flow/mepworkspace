@@ -82,6 +82,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
     this.MEPCanvas.init(this.options);
 
+    if(this.activeAnnotations){
+      this.processAnnotationsChange();
+    }
+
     this.MEPCanvas.changeMode({ name: 'Select' });
   }
 
