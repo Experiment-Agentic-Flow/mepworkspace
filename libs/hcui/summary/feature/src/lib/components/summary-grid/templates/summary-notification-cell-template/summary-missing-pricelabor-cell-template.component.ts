@@ -25,6 +25,7 @@ export class SummaryMissingPriceLaborCellTemplateComponent
   });
 
   showNotification(cell: { data?: any; column?: dxDataGridColumn }): boolean {
-    return this.extensionMethods?.showMissingNotification && this.extensionMethods.showMissingNotification(cell);
+    return false;
+    //return this.extensionMethods?.showMissingNotification && this.extensionMethods.showMissingNotification(cell);
   }
 }
