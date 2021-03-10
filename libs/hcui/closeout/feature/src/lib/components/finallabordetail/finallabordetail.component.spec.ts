@@ -43,20 +43,20 @@ describe('FinallabordetailComponent', () => {
     const facadeStub = TestBed.inject(CloseoutFacade);
     const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewBreakdownFactoring();
-    expect(setSpy).toHaveBeenCalled();
+    expect(setSpy).toHaveBeenCalledWith({ startTab: 'labor', subSection: 'BreakdownFactoring' });
   });
 
   it('should navigate correctly with onViewDirectLabor', () => {
     const facadeStub = TestBed.inject(CloseoutFacade);
     const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewDirectLabor();
-    expect(setSpy).toHaveBeenCalled();
+    expect(setSpy).toHaveBeenCalledWith({ startTab: 'labor', subSection: 'DirectLabor' });
   });
 
   it('should navigate correctly with onViewIndirectLabor', () => {
     const facadeStub = TestBed.inject(CloseoutFacade);
     const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewIndirectLabor();
-    expect(setSpy).toHaveBeenCalled();
+    expect(setSpy).toHaveBeenCalledWith({ startTab: 'labor', subSection: 'IndirectLabor' });
   });
 });

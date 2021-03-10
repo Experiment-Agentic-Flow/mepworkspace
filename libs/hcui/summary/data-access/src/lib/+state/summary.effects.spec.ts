@@ -21,6 +21,10 @@ import {
   LoadSummaryNotification,
   SummaryNotificationLoaded,
   SummaryNotificationError,
+  CheckingPriceUpdateForEstimateLineItems,
+  ApplyPricingUpdateforEstimateLineItems,
+  ApplyPricingUpdateforEstimateLineItemsSuccess,
+  ApplyPricingUpdateforEstimateLineItemsError,  
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
@@ -36,6 +40,8 @@ import { Drawing, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access'
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryNotification } from '../models/summary-notification-model';
+import { SummaryFacade } from './summary.facade';
+import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 
 describe('SummaryEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -100,18 +106,21 @@ describe('SummaryEffects', () => {
       getEstimateLineItemsForPriceUpdate() {
         return of([]);
       },
+      applyEstimateLineItemsForPriceUpdate() {
+        return of();
+      }
     };
     const mepAuthenticateFacadeStub = {
       isAuthenticated$: of(true),
     };
 
     const toastServiceStub = <any>{
-      error(message: string) {},
-      success() {},
+      error(message: string) { },
+      success() { },
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() {},
+      translate() { },
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -138,7 +147,7 @@ describe('SummaryEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: LogsFacade, useValue: { saveLog: () => {} } },
+        { provide: LogsFacade, useValue: { saveLog: () => { } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryService },
@@ -267,7 +276,7 @@ describe('SummaryEffects', () => {
       const summaryService: SummaryService = TestBed.inject(SummaryService);
       const subject: SummaryEffects = TestBed.inject(SummaryEffects);
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
@@ -311,7 +320,7 @@ describe('SummaryEffects', () => {
       const summaryService: SummaryService = TestBed.inject(SummaryService);
       const subject: SummaryEffects = TestBed.inject(SummaryEffects);
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
@@ -473,4 +482,70 @@ describe('SummaryEffects', () => {
       expect(emits).toEqual([new SummaryNotificationError('error')]);
     });
   });
+
+  describe('applyPricingUpdateforEstimateLineItems$', () => {
+    it('should dispatch a ApplyPricingUpdateforEstimateLineItemsSuccess action when updated was successfully', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimateId$ = of('estimate-id');
+
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const update: EstimateLineItemPriceUpdate[] = [{
+        itemId: '1',
+        catalog: 'luckins',
+        labor: 10,
+        unitPrice: 20,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+      }];
+      summaryFacade.priceUpdateEstimateLineItems$ = of(<any>update);
+
+      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate').and.returnValue(of(true));
+
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.applyPricingUpdateforEstimateLineItems$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new ApplyPricingUpdateforEstimateLineItems());
+
+      // Assert
+      expect(emits).toEqual([
+        new ApplyPricingUpdateforEstimateLineItemsSuccess('estimate-id')
+      ]);
+    });
+
+    it('should catch error while pricing update for estimate line items', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimateId$ = of('estimate-id');
+
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const update: EstimateLineItemPriceUpdate[] = [{
+        itemId: '1',
+        catalog: 'luckins',
+        labor: 10,
+        unitPrice: 20,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+      }];
+      summaryFacade.priceUpdateEstimateLineItems$ = of(<any>update);
+      
+      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate').and
+        .returnValue(throwError('error'));
+
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.applyPricingUpdateforEstimateLineItems$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new ApplyPricingUpdateforEstimateLineItems());
+
+      // Assert
+      expect(emits).toEqual([new ApplyPricingUpdateforEstimateLineItemsError('error')]);
+    });
+  });
+
 });
