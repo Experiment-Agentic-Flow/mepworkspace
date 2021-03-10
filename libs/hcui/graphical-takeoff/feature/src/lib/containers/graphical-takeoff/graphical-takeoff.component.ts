@@ -392,6 +392,7 @@ export class GraphicalTakeoffComponent implements OnInit {
             isMetric: false
           }
         };
+        this.isScaleSet = false;
         this.setScale(defaultScale);
       }
       else if ((this.activeScale?.id !== activeScale.id)) {
@@ -462,6 +463,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   };
 
   onselectedDrawingChanged = (selectedDrawing) => {
+    this.stateService.toggleAddTakeoffItemSlider(false);
     this.stateService.selectDrawing(selectedDrawing.id);
   };
 
