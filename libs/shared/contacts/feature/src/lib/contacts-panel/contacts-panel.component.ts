@@ -56,24 +56,12 @@ export class ContactsPanelComponent implements OnInit {
       company: this.contactForm.get('company').value
         ? this.contactForm.get('company').value.trim()
         : this.contactForm.get('company').setValue(''),
-      addressLine1: this.contactForm.get('addressLine1').value
-        ? this.contactForm.get('addressLine1').value.trim()
-        : this.contactForm.get('addressLine1').setValue(''),
-      addressLine2: this.contactForm.get('addressLine2').value
-        ? this.contactForm.get('addressLine2').value.trim()
-        : this.contactForm.get('addressLine2').setValue(''),
-      city: this.contactForm.get('city').value
-        ? this.contactForm.get('city').value.trim()
-        : this.contactForm.get('city').setValue(''),
-      stateProvince: this.contactForm.get('stateProvince').value
-        ? this.contactForm.get('stateProvince').value.trim()
-        : this.contactForm.get('stateProvince').setValue(''),
-      postalCode: this.contactForm.get('postalCode').value
-        ? this.contactForm.get('postalCode').value.trim()
-        : this.contactForm.get('postalCode').setValue(''),
-      country: this.contactForm.get('country').value
-        ? this.contactForm.get('country').value.trim()
-        : this.contactForm.get('country').setValue(''),
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     this.saveContact.emit(contact);
   }
