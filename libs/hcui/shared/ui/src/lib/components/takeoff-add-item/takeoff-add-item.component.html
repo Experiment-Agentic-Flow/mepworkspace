@@ -56,7 +56,7 @@
         ></mep-item-quantity>
       </div>
 
-      <div class="assembly-details" *ngIf="estimateLineItem.children">
+      <div class="assembly-details" *ngIf="estimateLineItem.isAssembly">
         <mep-assembly-details [assemblyItems]="estimateLineItem.children"></mep-assembly-details>
       </div>
 
