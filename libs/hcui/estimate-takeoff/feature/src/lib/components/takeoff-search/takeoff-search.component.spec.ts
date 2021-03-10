@@ -10,6 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { By } from '@angular/platform-browser';
 
 describe('TakeoffSearchComponent', () => {
   let component: TakeoffSearchComponent;
@@ -37,6 +38,7 @@ describe('TakeoffSearchComponent', () => {
     unitPrice: 1,
     quantity: 0,
     wbsMetadata: null,
+    isAssembly: false,
   };
 
   const contentSearchServiceStub = {
