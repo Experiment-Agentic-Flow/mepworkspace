@@ -1,10 +1,10 @@
 import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { using} from 'jasmine-test-cases';
+import { using } from 'jasmine-test-cases';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimatesTakeoffReducer, EstimateTakeoffState, initialState } from './estimate-takeoff.reducer';
 
 describe('EstimateTakeoff Reducer', () => {
-  beforeEach(() => {});
+  beforeEach(() => { });
 
   it('should set activated on true in state if setActivateTakeoff action is executed with activated = true', () => {
     const action = EstimateTakeoffActions.setActivateTakeoff({ activated: true });
@@ -69,13 +69,11 @@ describe('EstimateTakeoff Reducer', () => {
     const newState: EstimateTakeoffState = {
       ...initialState,
       selectedEstimateLineItem: item,
-      selectedEstimateLineItemChildren: [item],
     };
 
     const result: EstimateTakeoffState = estimatesTakeoffReducer(newState, action);
 
     expect(result).toBeDefined();
     expect(result.selectedEstimateLineItem).toBeUndefined();
-    expect(result.selectedEstimateLineItemChildren).toBeUndefined();
   });
 });

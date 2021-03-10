@@ -4,6 +4,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { EstimateExportService } from './estimate-export.service';
 import {
+  BreakdownPayloadModel,
   FinalPricingPayloadModel,
   GeneralExpensePricingModel,
   LaborPricingModel,
@@ -97,6 +98,10 @@ describe('EstimateExportService', () => {
             total: 2,
           },
         },
+        breakdown: <BreakdownPayloadModel>{
+          totalLaborHours: 10,
+          unfactoredLaborHours : 5
+        }
       };
       const estimate: Estimate = <any>{
         name: 'test',
@@ -122,7 +127,7 @@ describe('EstimateExportService', () => {
           cellValue: 'measurementTest',
         },
         totalLabourHours: <any>{
-          cellValue: 2,
+          cellValue: 7,
         },
         projectTotal: <any>{
           cellValue: '0.50',
