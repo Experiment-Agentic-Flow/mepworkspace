@@ -204,7 +204,7 @@
           *dxTemplate="let cell of 'precisionThreeCellBold'"
           [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField"
-          [ngClass]="editable && cell.column.dataField === 'labor' ? 'editable-cell read-only-cell' : 'read-only-cell'"
+          [ngClass]="editable && cell.column.dataField === 'labor' ? 'editable-cell' : ''"
         >
           {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
         </div>
