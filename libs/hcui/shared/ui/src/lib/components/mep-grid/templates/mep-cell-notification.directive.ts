@@ -35,7 +35,7 @@ export class MEPCellNotificationDirective implements OnChanges {
       cellText.title = this.hostElement.innerText;
       row.append(cellText);
 
-      if (this.showNotification && !!this.notificationOption) {
+      if (this.notificationOption?.visible) {
         row.classList.add(this.notificationOption.notificationCssClass);
         const noticationIcon = this.renderer.createElement('div') as HTMLDivElement;
         noticationIcon.className = 'col-auto';

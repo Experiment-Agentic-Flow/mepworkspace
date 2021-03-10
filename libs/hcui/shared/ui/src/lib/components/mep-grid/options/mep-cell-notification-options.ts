@@ -1,20 +1,36 @@
+import * as _ from 'lodash';
 export interface MEPCellNotificationOptions {
   iconMode: 'image' | 'cssClass';
   iconImageUrl?: string;
   iconCssClass?: string;
   iconPosition: 'left' | 'right';
   notificationCssClass: string;
+  visible: boolean
 }
 
 export const defaultMEPCellNotificationOptions: MEPCellNotificationOptions = {
     iconMode: 'cssClass',
-    iconCssClass: 'ticons ticons-warning',
+    iconCssClass: 'ticons ticons-priority_high',
     iconPosition: 'left',
-    notificationCssClass: 'missing-notification'
+    notificationCssClass: 'amber-notification',
+    visible: false
 };
 
 export const createMEPCellNotification = (options?: Partial<MEPCellNotificationOptions>): MEPCellNotificationOptions => {
-    return { ...defaultMEPCellNotificationOptions, ...options };
-  };
+    return  _.cloneDeep({ ...defaultMEPCellNotificationOptions, ...options });
+};
 
+export const amberCellNotificationOption = createMEPCellNotification({
+  iconMode: 'image',
+  iconImageUrl: './assets/images/priority-amber.svg',
+  notificationCssClass: 'amber-notification',
+  iconPosition: 'left',
+});
+
+export const greenCellNotificationOption = createMEPCellNotification({
+  iconMode: 'image',
+  iconImageUrl: './assets/images/priority-green.svg',
+  notificationCssClass: 'green-notification',
+  iconPosition: 'left',
+});
 

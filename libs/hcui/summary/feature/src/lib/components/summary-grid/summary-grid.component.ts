@@ -1,8 +1,11 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import {
+  amberCellNotificationOption,
   createExtensionMethods,
+  createMEPCellNotification,
   createSelectionOptions,
+  greenCellNotificationOption,
   MEPGridComponent,
   MEPGridOptions,
 } from '@hcworkspace/hcui/shared/ui';
@@ -20,6 +23,8 @@ import { GroupPickerService } from '../../services/grouping.service';
 import { formatDate } from '@angular/common';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -122,7 +127,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         ],
       };
       this.gridOptions.extensionMethods = createExtensionMethods({
-        showPricingUpdateNotification: (cell: { data: any }) => this.showPricingUpdateNotification(cell),
+        showCellNotification: (cell: { data?: any; column?: dxDataGridColumn }) => {
+          switch (cell.column.dataField) {
+            case this.summaryGridColumnDefinition.unitPrice.dataField:
+              return this.showPricingUpdateCellNotification(cell);
+            case this.summaryGridColumnDefinition.labor.dataField:
+              return this.showMissingValueCellNotification(cell);
+          }
+        },
       });
 
       this.groupingService.addGroups(
@@ -217,13 +229,21 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     }
   }
 
-  private showPricingUpdateNotification(cell: { data: any }): boolean {
-    return this.priceUpdateItems.indexOf(cell.data.itemId) > -1;
-  }
+  private showPricingUpdateCellNotification = (cell) => {
+    var notification = greenCellNotificationOption;
+    notification.visible = this.priceUpdateItems.indexOf(cell.data.itemId) > -1;
+    return notification;
+  };
+
+  private showMissingValueCellNotification = (cell) => {
+    var notification = amberCellNotificationOption;
+    notification.visible = !(cell.data[cell.column.dataField] > 0);
+    return notification;
+  };
 
   private localizeNumber = (value: any, minimumFractionDigits: number, maximumFractionDigits) =>
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
       minimumFractionDigits,
       maximumFractionDigits,
-    });
+  });
 }

@@ -14,4 +14,6 @@ export abstract class BaseCellTemplateComponent {
       this.extensionMethods.isCellManuallyChanged(cell)
     );
   }
+
+  
 }

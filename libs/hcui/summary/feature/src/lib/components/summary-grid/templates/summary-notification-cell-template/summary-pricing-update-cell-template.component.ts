@@ -25,9 +25,10 @@ export class SummaryPricingUpdateCellTemplateComponent
     notificationCssClass: 'pricing-update-notification',
   });
 
-  showNotification(cell: { data: any; column?: dxDataGridColumn }): boolean {
-    return (
-      this.extensionMethods?.showPricingUpdateNotification && this.extensionMethods.showPricingUpdateNotification(cell)
-    );
+  showNotification(cell: { data: any; column?: dxDataGridColumn }) {
+    return null;
+    // return (
+    //   this.extensionMethods?.showPricingUpdateNotification && this.extensionMethods.showPricingUpdateNotification(cell)
+    // );
   }
 }
