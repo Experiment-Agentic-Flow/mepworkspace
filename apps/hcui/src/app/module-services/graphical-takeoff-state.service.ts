@@ -17,6 +17,8 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { map, retry, switchMap, take, takeWhile } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
+import { WbsFacade, WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService implements OnDestroy {
@@ -49,6 +51,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   selectedAssemblyItems$ = this.estimateTakeoffFacade.selectedAssemblyItems$;
   selectedPhysicalDrawingId$: Observable<string>;
   userId$: Observable<string>;
+  featureWBS$: Observable<boolean>;
+  customerWbsNodes$: Observable<WbsNode[]>;
 
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
@@ -117,6 +121,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private takeoffFacade: TakeoffFacade,
+    private licenseFacade: LicenseFacade,
+    private wbsFacade: WbsFacade
   ) {
     super();
 
@@ -144,6 +150,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     );
 
     this.contentViewType$ = this.contentViewTypeService.viewType$;
+    this.featureWBS$ = this.licenseFacade.featureWBS$;
+    this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
   }
 
   public setScale(scale, activeDrawing): void {

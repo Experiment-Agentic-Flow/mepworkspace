@@ -1,10 +1,9 @@
-import {EstimateLineItem, ItemMeasureType} from '@hcworkspace/data-models/estimate-models';
+import {EstimateLineItem} from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
-import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -14,6 +13,8 @@ export class EstimateTakeoffFacade {
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
   getSelectedEstimateLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedEstimateLineItem);
   selectedAssemblyItems$ = this.store.select(estimateTakeoffQuery.getSelectedEstimateLineItemChildren);
+  isEstimateItemCreated$ = this.store.select(estimateTakeoffQuery.getIsEstimateItemCreated);
+  isEstimateItemError$ = this.store.select(estimateTakeoffQuery.getIsEstimateItemError);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
 
@@ -37,11 +38,4 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.createEstimateLineItem({ item }));
   }
 
-  handleEstimateItemCreationWithWbs(item: EstimateLineItem, node: WbsNode) {
-    this.store.dispatch(EstimateTakeoffActions.handleEstimateItemCreationWithWbs({ item: item, node: node }));
-  }
-
-  buildWbsMetadataForEstimateItemCreation(item: EstimateLineItem, node: WbsNode) {
-    this.store.dispatch(EstimateTakeoffActions.buildWbsMetadataForEstimateItemCreation({ item: item, node: node }));
-  }
 }

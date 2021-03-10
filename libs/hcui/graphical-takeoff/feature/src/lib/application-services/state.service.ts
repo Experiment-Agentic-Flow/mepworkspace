@@ -3,6 +3,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { Observable } from "rxjs";
 import { AuditTrailRecord, CanvasCommand, ContentProvider, TakeoffViewModel, CanvasObject, RunIncludes, EstimateLineItem, } from "@hcworkspace/data-models/estimate-models";
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 export abstract class StateService {
   abstract accessToken$: Observable<string>;
@@ -30,6 +31,9 @@ export abstract class StateService {
   abstract selectedEstimateLineItem$:  Observable<EstimateLineItem>;// = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
   abstract selectedAssemblyItems$:  Observable<EstimateLineItem[]>;
   abstract userId$: Observable<string>;
+
+  abstract featureWBS$: Observable<boolean>;
+  abstract customerWbsNodes$: Observable<WbsNode[]>;
 
   abstract addCanvasCommand(command: CanvasCommand);
   abstract cancelCurrentTakeoff();

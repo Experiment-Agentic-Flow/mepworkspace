@@ -1,9 +1,10 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemHelper, EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -21,13 +22,16 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
   selectedAssemblyItems$ = this.estimateTakeoffFacade.selectedAssemblyItems$;
+  featureWbs: boolean;
+  wbsNodes$: Observable<WbsNode[]>;
 
   constructor(
     private contentSearchService: ContentSearchService,
     private stateService: StateService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimateLineItemService: EstimateLineItemService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private estimateLineItemHelper: EstimateLineItemHelper,
   ) {}
 
   ngOnInit() {
@@ -60,10 +64,17 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
       }
     });
+
+    this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe((featureWBS) => {
+      this.featureWbs = featureWBS;
+      if (featureWBS) {
+        this.wbsNodes$ = this.stateService.customerWbsNodes$;
+      }
+    });
   }
 
-  onEstimateLineItemSubmitted(estimateLineItem: EstimateLineItem) {
-    this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
+  onEstimateLineItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    this.estimateLineItemHelper.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
     this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
   }

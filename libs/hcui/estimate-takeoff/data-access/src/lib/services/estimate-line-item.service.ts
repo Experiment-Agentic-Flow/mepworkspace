@@ -46,7 +46,6 @@ export class EstimateLineItemService {
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
       loadUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
-      insertUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
       updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       errorHandler: (error) => this.onErrorHandler(error),
     };

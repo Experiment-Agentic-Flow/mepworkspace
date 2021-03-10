@@ -289,6 +289,12 @@ export class GraphicalTakeoffComponent implements OnInit {
     });
 
     this.isActiveTakeoff$.subscribe(isActive => this.isActiveTakeoff = isActive);
+    this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe((featureWBS) => {
+      this.featureWbs = featureWBS;
+      if (featureWBS) {
+        this.wbsNodes$ = this.stateService.customerWbsNodes$;
+      }
+    });
   }
 
   //canvas - drawing related
