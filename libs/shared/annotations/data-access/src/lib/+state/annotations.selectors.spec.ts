@@ -1,6 +1,6 @@
 import { AnnotationGroup } from '../models/annotation-group.model';
 import {Annotation} from '../models/annotation.model';
-import { annotationsQuery } from './annotations.selectors';
+import { annotationsQuery, getFlattenedAnnotations } from './annotations.selectors';
 
 describe('Annotations Selectors', () => {
   let storeState;
@@ -44,6 +44,47 @@ describe('Annotations Selectors', () => {
       }
       const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
       expect(result).toEqual(100)
+    });
+
+    it('should return undefined if currentAnnotation is null', () => {
+      storeState = {
+         annotations: {
+           ...storeState.annotations,
+           currentAnnotation: null
+        }
+      }
+      const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+      expect(result).toBeUndefined();
+    });
+
+    it('should return undefined if measureType is length and annotations is null', () => {
+      storeState = {
+         annotations: {
+           ...storeState.annotations,
+           currentAnnotation: <AnnotationGroup> {
+             measureType: 'length',
+             annotations: null
+          }
+        }
+      }
+      const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+      expect(result).toBeUndefined();
+    });
+
+    it('should return an object with all annotations flattened into a single array', () => {
+      storeState = {
+         annotations: {
+           ...storeState.annotations,
+           annotationGroups: <AnnotationGroup[]> [{
+             annotations: [
+               <Annotation>{ type: 'line', length: 25 },
+               <Annotation> { type: 'line', length: 75 }
+             ]
+          }]
+        }
+      }
+      const result = annotationsQuery.getFlattenedAnnotations(storeState);
+      expect(result.objects.length).toEqual(2);
     });
 
     it('should return the current annotation', () => {
