@@ -12,6 +12,7 @@ export class AnnotationsFacade {
   annotationsTemplate$ = this.store.select(annotationsQuery.getAnnotationsTemplate);
   currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentLineItemQuantity);
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
+  flattenedAnnotations$ = this.store.select(annotationsQuery.getFlattenedAnnotations);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -38,4 +39,9 @@ export class AnnotationsFacade {
   resetCurrentTakeoff() {
     this.store.dispatch(AnnotationActions.resetCurrentTakeoff());
   }
+
+  loadAnnotationsForDrawing(drawingId: string) {
+    this.store.dispatch(AnnotationActions.loadDrawingAnnotations(drawingId));
+  }
+
 }
