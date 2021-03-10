@@ -197,10 +197,6 @@
       "cancel": "Cancel",
       "sendQuote": "Send Quote",
       "noMessageError": "Please enter a message for your supplier",
-      "vendorCompanyRequired": "Supplier company is required",
-      "vendorEmailRequired": "Supplier email is required",
-      "vendorEmailInvalid": "Supplier email must be a valid email address",
-      "addAnotherVendor": "Add another supplier",
       "selectedForQuote": "selected for quote",
       "vendorQuote": "Supplier Quote",
       "multipleQuotes": "Multiple Quotes",
@@ -281,10 +277,6 @@
       "cancel": "Cancel",
       "sendQuote": "Send Quote",
       "noMessageError": "Please enter a message for your supplier",
-      "vendorCompanyRequired": "Supplier company is required",
-      "vendorEmailRequired": "Supplier email is required",
-      "vendorEmailInvalid": "Supplier email must be a valid email address",
-      "addAnotherVendor": "Add another supplier",
       "selectedForQuote": "selected for quote",
       "vendorQuote": "Supplier Quote",
       "multipleQuotes": "Multiple Quotes",
@@ -623,6 +615,10 @@
     "drawingScale": {
       "noScaleSet": "No Scale Set"
     },
+    "contextMenu": {
+      "commit": "Commit",
+      "cancel": "Cancel"
+    },
     "upload": "Upload",
     "uploadYourDrawingsModalTitle": "Upload your drawings"
   },
@@ -919,9 +915,9 @@
     "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab.",
     "trialExpiredHeaderMessage": "We would hate to see you go!",
-    "trialExpiredTruEstMessage": "Your free trial has expired, but don't let your time with TruEst come to an end! Click the button below to get an annual subscription to TruEst.",
+    "trialExpiredTruEstMessage": "Your free trial has expired, but don't let your time with Estimation MEP come to an end! Click the button below to get an annual subscription.",
     "trialExpiredMetricsMessage": "Your free trial has expired, but don't let your time with Metrics MEP come to an end! Click the button below to get an annual subscription to Metrics MEP.",
-    "subscribeTruEstMessage": "Subscribe to TruEst",
+    "subscribeTruEstMessage": "Subscribe to Estimation MEP",
     "subscribeMetricsMessage": "Subscribe to Metrics MEP"
   },
   "customer": {
