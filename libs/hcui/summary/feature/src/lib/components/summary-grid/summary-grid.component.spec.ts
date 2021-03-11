@@ -10,7 +10,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { GroupPickerService } from '../../services/grouping.service';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
@@ -32,6 +32,7 @@ describe('SummaryGridComponent', () => {
     updatePricedItemLaborHours() {},
     updatePricedItemVendor() {},
     saveSummary() {},
+    isPriceUpdateForEstimateLineItemsCompleted$: of(false),
   };
 
   const estimateLineItemSummaryServiceStub = {
@@ -678,6 +679,31 @@ describe('SummaryGridComponent', () => {
 
       // Assert
       expect(estimateLineItemSummaryService.setGroupKeys).toHaveBeenCalledWith(['columnA']);
+    });
+  });
+
+  describe('pricing update', () => {
+    it('should reload datasource', () => {
+
+      const summaryFacade = TestBed.inject(SummaryFacade);        
+      summaryFacade.isPriceUpdateForEstimateLineItemsCompleted$ = of(false);
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;      
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          getDataSource() {
+            return <any>{
+              reload() { }
+            }
+          }                    
+        },
+      };      
+      
+      summaryFacade.isPriceUpdateForEstimateLineItemsCompleted$ = of(true);
+      expect(component.mepGrid.dxGrid?.instance).toBeTruthy();
     });
   });
 });

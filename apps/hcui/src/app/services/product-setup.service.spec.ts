@@ -24,7 +24,7 @@ describe('ProductSetupService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should set "TruEst" title and favicon when product is TRUEST on setFavicon', () => {
+  it('should set "Estimation MEP" title and favicon when product is TRUEST on setFavicon', () => {
     const className = 'appIcon';
     let dummyElement = document.createElement('link');
     dummyElement.className = className;
@@ -36,7 +36,7 @@ describe('ProductSetupService', () => {
 
     service.setFavicon('TRUEST');
 
-    expect(titleServiceSpy).toHaveBeenCalledWith('TruEst');
+    expect(titleServiceSpy).toHaveBeenCalledWith('Estimation MEP');
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
     const link: HTMLLinkElement = <any>document.getElementsByClassName(className)[0];
