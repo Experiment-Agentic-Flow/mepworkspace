@@ -32,7 +32,6 @@ import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 export class SummaryGridComponent implements OnDestroy, OnInit {
   isAlive = true;
   gridOptions: MEPGridOptions;
-  gridDataConfig: { store: CustomStore; dataSource: DataSource };
   groupByColumns$;
   private priceUpdateItems: string[] = [];
   @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
@@ -53,88 +52,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
-      this.gridOptions.remoteOperations = true;
-      this.gridOptions.onRowUpdating = this.rowUpdating;
-      this.gridOptions.onExporting = (event) => this.onGridExporting(event);
-      this.gridOptions.editing.mode = 'cell';
-      this.gridOptions.scrolling.showScrollbar = 'onHover';
-      this.gridOptions.sorting.mode = 'multiple';
-      this.gridOptions.extensionMethods = createExtensionMethods();
-      this.gridOptions.selection = createSelectionOptions({
-        mode: 'multiple',
-        showCheckBoxesMode: 'always',
-        allowSelectAll: true,
-      });
-      this.gridOptions.onContentReady = (event) => {
-        this.addNoDataText(event);
-        this.recordsCountChanged.emit(event.component.totalCount());
-      };
-
-      this.gridOptions.filterRow = {
-        visible: true,
-        resetOperationText: this.translocoService.translate('newSummary.grid.options.reset'),
-        operationDescriptions: {
-          between: this.translocoService.translate('newSummary.grid.options.between'),
-          contains: this.translocoService.translate('newSummary.grid.options.contains'),
-          endsWith: this.translocoService.translate('newSummary.grid.options.endsWith'),
-          equal: this.translocoService.translate('newSummary.grid.options.equals'),
-          greaterThan: this.translocoService.translate('newSummary.grid.options.greaterThan'),
-          greaterThanOrEqual: this.translocoService.translate('newSummary.grid.options.greaterThanOrEqual'),
-          lessThan: this.translocoService.translate('newSummary.grid.options.lessThan'),
-          lessThanOrEqual: this.translocoService.translate('newSummary.grid.options.lessThanOrEqual'),
-          notContains: this.translocoService.translate('newSummary.grid.options.notContains'),
-          notEqual: this.translocoService.translate('newSummary.grid.options.notEquals'),
-          startsWith: this.translocoService.translate('newSummary.grid.options.startsWith'),
-        },
-      };
-      this.gridOptions.onEditorPreparing = this.onEditorPreparing;
-      this.gridOptions.onSelectionChanged = (event) => {
-        this.selectedItems.emit(event.selectedRowsData);
-      };
-      this.gridOptions.summary = {
-        totalsLabelText: this.translocoService.translate('newSummary.grid.totals'),
-        groupItems: [
-          {
-            column: this.summaryGridColumnDefinition.priceTotal.dataField,
-            summaryType: 'sum',
-            showInGroupFooter: false,
-            alignByColumn: true,
-            showInColumn: this.summaryGridColumnDefinition.priceTotal.dataField,
-            customizeText: (e) => this.localizeNumber(e.value, 2, 2),
-          },
-          {
-            column: this.summaryGridColumnDefinition.laborTotal.dataField,
-            summaryType: 'sum',
-            showInGroupFooter: false,
-            alignByColumn: true,
-            showInColumn: this.summaryGridColumnDefinition.laborTotal.dataField,
-            customizeText: (e) => this.localizeNumber(e.value, 3, 3),
-          },
-        ],
-        totalItems: [
-          {
-            column: this.summaryGridColumnDefinition.priceTotal.dataField,
-            summaryType: 'sum',
-            customizeText: (e) => `${this.gridOptions.currencySymbol}${this.localizeNumber(e.value, 2, 2)}`,
-          },
-          {
-            column: this.summaryGridColumnDefinition.laborTotal.dataField,
-            summaryType: 'sum',
-            customizeText: (e) => `${this.localizeNumber(e.value, 3, 3)}`,
-          },
-        ],
-      };
-      this.gridOptions.extensionMethods = createExtensionMethods({
-        showCellNotification: (cell: { data?: any; column?: dxDataGridColumn }) => {
-          switch (cell.column.dataField) {
-            case this.summaryGridColumnDefinition.unitPrice.dataField:
-              return this.showPricingUpdateCellNotification(cell);
-            case this.summaryGridColumnDefinition.labor.dataField:
-            case this.summaryGridColumnDefinition.netPrice.dataField:
-              return this.showMissingValueCellNotification(cell);
-          }
-        },
-      });
+      this.setupGridOptions(this.gridOptions);
 
       this.groupingService.addGroups(
         this.gridOptions.columns
@@ -165,18 +83,18 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, sessionToken]) => {
-        const dataConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(
+        const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(
           selectedEstimateId,
           sessionToken.accessToken
         );
-
-        this.gridOptions.dataSource = dataConfig.dataSource;
+        this.gridOptions.dataSource = dataSourceConfig.dataSource;
       });
+
     this.summaryFacade.isPriceUpdateForEstimateLineItemsCompleted$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isCompleted) => {
         if (isCompleted && this.mepGrid.dxGrid?.instance) {
-                    this.mepGrid.dxGrid.instance.getDataSource().reload();
+          this.mepGrid.dxGrid.instance.getDataSource().reload();
         }
       });
   }
@@ -255,4 +173,88 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       minimumFractionDigits,
       maximumFractionDigits,
     });
+
+  private setupGridOptions(gridOptions) {
+    this.gridOptions.remoteOperations = true;
+    this.gridOptions.onRowUpdating = this.rowUpdating;
+    this.gridOptions.onExporting = (event) => this.onGridExporting(event);
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.sorting.mode = 'multiple';
+    this.gridOptions.selection = createSelectionOptions({
+      mode: 'multiple',
+      showCheckBoxesMode: 'always',
+      allowSelectAll: true,
+    });
+    this.gridOptions.onContentReady = (event) => {
+      this.addNoDataText(event);
+      this.recordsCountChanged.emit(event.component.totalCount());
+    };
+
+    this.gridOptions.filterRow = {
+      visible: true,
+      resetOperationText: this.translocoService.translate('newSummary.grid.options.reset'),
+      operationDescriptions: {
+        between: this.translocoService.translate('newSummary.grid.options.between'),
+        contains: this.translocoService.translate('newSummary.grid.options.contains'),
+        endsWith: this.translocoService.translate('newSummary.grid.options.endsWith'),
+        equal: this.translocoService.translate('newSummary.grid.options.equals'),
+        greaterThan: this.translocoService.translate('newSummary.grid.options.greaterThan'),
+        greaterThanOrEqual: this.translocoService.translate('newSummary.grid.options.greaterThanOrEqual'),
+        lessThan: this.translocoService.translate('newSummary.grid.options.lessThan'),
+        lessThanOrEqual: this.translocoService.translate('newSummary.grid.options.lessThanOrEqual'),
+        notContains: this.translocoService.translate('newSummary.grid.options.notContains'),
+        notEqual: this.translocoService.translate('newSummary.grid.options.notEquals'),
+        startsWith: this.translocoService.translate('newSummary.grid.options.startsWith'),
+      },
+    };
+    this.gridOptions.onEditorPreparing = this.onEditorPreparing;
+    this.gridOptions.onSelectionChanged = (event) => {
+      this.selectedItems.emit(event.selectedRowsData);
+    };
+    this.gridOptions.summary = {
+      totalsLabelText: this.translocoService.translate('newSummary.grid.totals'),
+      groupItems: [
+        {
+          column: this.summaryGridColumnDefinition.priceTotal.dataField,
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+          showInColumn: this.summaryGridColumnDefinition.priceTotal.dataField,
+          customizeText: (e) => this.localizeNumber(e.value, 2, 2),
+        },
+        {
+          column: this.summaryGridColumnDefinition.laborTotal.dataField,
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+          showInColumn: this.summaryGridColumnDefinition.laborTotal.dataField,
+          customizeText: (e) => this.localizeNumber(e.value, 3, 3),
+        },
+      ],
+      totalItems: [
+        {
+          column: this.summaryGridColumnDefinition.priceTotal.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => `${this.gridOptions.currencySymbol}${this.localizeNumber(e.value, 2, 2)}`,
+        },
+        {
+          column: this.summaryGridColumnDefinition.laborTotal.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => `${this.localizeNumber(e.value, 3, 3)}`,
+        },
+      ],
+    };
+    this.gridOptions.extensionMethods = createExtensionMethods({
+      showCellNotification: (cell: { data?: any; column?: dxDataGridColumn }) => {
+        switch (cell.column.dataField) {
+          case this.summaryGridColumnDefinition.unitPrice.dataField:
+            return this.showPricingUpdateCellNotification(cell);
+          case this.summaryGridColumnDefinition.labor.dataField:
+          case this.summaryGridColumnDefinition.netPrice.dataField:
+            return this.showMissingValueCellNotification(cell);
+        }
+      },
+    });
+  }
 }

@@ -87,6 +87,17 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
+        propertyName:'quotes',
+        expected:{
+          dataField: 'quotes',
+          alignment: 'left',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowGrouping: true,
+          allowFiltering: true,
+        },
+      },
+      {
         propertyName: 'quantity',
         expected: {
           dataField: 'quantity',
