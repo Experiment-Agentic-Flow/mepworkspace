@@ -10,7 +10,6 @@ import { EstimateLineItemSummaryService, MantaEmailRequestModel, QuoteCreateRequ
 import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceUpdateService } from '../services/price-update.service';
-
 @Component({
   selector: 'mep-summary-new',
   templateUrl: './summary-new.component.html',
@@ -25,7 +24,6 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
   private isAlive = true;
-  
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
@@ -116,7 +114,9 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
         }),
         concatMap((quoteCreateRequest) => this.lineItemSummaryService.createAndSendQuote(quoteCreateRequest))
       )
-      .subscribe();
+      .subscribe(() => {
+        this.lineItemSummaryService.reloadGridData();
+      });
 
       this.isQuotePanelVisible = false;
   }

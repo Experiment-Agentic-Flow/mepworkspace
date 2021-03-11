@@ -43,6 +43,7 @@ describe('SummaryGridSwissConfig', () => {
       'itemDescription',
       'manufacturer',
       'supplier',
+      'quotes',
       'quantity',
       'unitPrice',
       'discountMultiplier',

@@ -45,6 +45,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
       'sizeString',
       'manufacturer',
       'supplier',
+      'quotes',
       'quantity',
       'unitPrice',
       'discountMultiplier',

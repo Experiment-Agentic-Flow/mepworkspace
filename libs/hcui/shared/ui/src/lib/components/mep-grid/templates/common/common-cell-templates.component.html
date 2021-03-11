@@ -22,7 +22,7 @@
   *dxTemplate="let cell of 'precisionTwoCell'"
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
-  [title]="cell.text"
+  [title]="cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
   [ngClass]="{
     'cell-value-manually-changed': isCellManuallyChanged(cell)
   }"
@@ -35,7 +35,7 @@
   *dxTemplate="let cell of 'precisionThreeCell'"
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
-  [title]="cell.text"
+  [title]="cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }"
   [ngClass]="{
     'cell-value-manually-changed': isCellManuallyChanged(cell)
   }"

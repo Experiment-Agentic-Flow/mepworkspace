@@ -69,6 +69,15 @@ export class SummaryGridColumnDefinition {
     });
   }
 
+  get quotes(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'quotes',
+      caption: this.translocoService.translate('summary.grid.quoteRequest'),
+      allowGrouping: true,
+      allowFiltering: true,
+    });
+  }
+
   get quantity(): MEPColumnOptions {
     return createColumnOptions({
       alignment: 'right',
@@ -86,7 +95,7 @@ export class SummaryGridColumnDefinition {
       cellTemplate: 'precisionTwoCell',
       caption: `${this.translocoService.translate('summary.grid.price')} (${this.currencySymbol})`,
       allowFiltering: true,
-      minWidth: 100,
+      minWidth: 80,
     });
   }
 
@@ -127,6 +136,7 @@ export class SummaryGridColumnDefinition {
         }),
       ],
       allowFiltering: true,
+      minWidth: 80,
     });
   }
 
@@ -147,6 +157,7 @@ export class SummaryGridColumnDefinition {
         }),
       ],
       allowFiltering: true,
+      minWidth: 80,
     });
   }
 
