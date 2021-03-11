@@ -114,8 +114,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
             );
           });
       }
-
-      this.applyReadOnlyColumnStyles();
     }
   }
 
