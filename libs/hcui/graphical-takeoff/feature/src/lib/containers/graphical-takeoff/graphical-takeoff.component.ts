@@ -285,6 +285,8 @@ export class GraphicalTakeoffComponent implements OnInit {
     setTimeout(() => {
       this.stateService.cancelCurrentTakeoff();
     }, 1);
+
+    this.clearActiveCommand(this.activeCommandId);
   }
 
   //canvas - drawing related
