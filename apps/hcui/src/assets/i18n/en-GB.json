@@ -138,6 +138,7 @@
       "manufacturer": "Manufacturer",
       "vendor": "Supplier",
       "supplier": "Supplier",
+      "quoteRequest": "Quote Request",
       "quantity": "Quantity",
       "price": "Price",
       "discount": "Discount",
@@ -256,7 +257,8 @@
       "missingLaborHeading": "Missing Labour",
       "missingLaborMessage": "item(s) without labour",
       "missingPriceHeading": "Missing Price",
-      "missingPriceMessage": "item(s) without price"
+      "missingPriceMessage": "item(s) without price",
+      "updatePricingTitle": "Update Prices"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",

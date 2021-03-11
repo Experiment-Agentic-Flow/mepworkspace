@@ -5,7 +5,7 @@
   flex-direction: column;
   font-family: $primary-font;
   background: $col_white;
-  border-radius: 0 4px 4px 0px;
+  border-radius: 0 4px 4px 0;
   padding: 8px 10px 8px 10px;
 
   &.notification-stripe {
@@ -43,38 +43,6 @@
   margin-top: 4px;
 }
 
-#buttonDiv {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 8px;
-  margin-bottom: -8px;
-}
-
-#updateAllButton {
-  margin-left: 8px;
-}
-
-#viewMenuPopup {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-}
-
-.view-menu a {
-  display: inline-block;
-  width: 100%;
-  white-space: nowrap;
-  padding: 0 24px;
-  font-size: 12px;
-  height: 32px;
-  line-height: 32px;
-  vertical-align: middle;
-  color: #363545;
-  &:hover {
-    cursor: pointer;
-    background-color: #f3f3f7;
-    color: #363545;
-    text-decoration: none;
-  }
+.notification-footer {
+  padding-top: 6px;
 }

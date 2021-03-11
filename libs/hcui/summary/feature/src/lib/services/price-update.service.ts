@@ -16,7 +16,7 @@ export class PriceUpdateService {
     private summaryFacade: SummaryFacade,
     private luckinsPriceUpdateService: LuckinsPriceUpdateService,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService
-  ) {}
+  ) { }
 
   checkForPriceUpdate(estimateId: string, catalogs: string[]) {
     this.summaryFacade.checkingPriceUpdateForEstimateLineItems();
