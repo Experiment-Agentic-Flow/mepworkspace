@@ -61,7 +61,6 @@ class CdkTrapFocusStubDirective {
         MockDirective(BusyDirective),
         MockComponent(ItemQuantityComponent),
         MockComponent(PricingLaborComponent),
-        MockComponent(SliderPanelComponent),
         MockComponent(AssemblyDetailsComponent),
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
       ],
