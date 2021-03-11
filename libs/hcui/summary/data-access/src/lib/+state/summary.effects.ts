@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
-import { SummaryPartialState } from './summary.reducer';
+import { SummaryPartialState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import {
   SummaryActionTypes,
   LoadSummary,
@@ -19,9 +19,13 @@ import {
   SummaryNotificationError,
   LoadSummaryNotification,
   SummaryAction,
+  CheckingPriceUpdateForEstimateLineItems,
+  ApplyPricingUpdateforEstimateLineItems,
+  ApplyPricingUpdateforEstimateLineItemsSuccess,
+  ApplyPricingUpdateforEstimateLineItemsError,
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
-import { map, take, mergeMap, concatMap, switchMap } from 'rxjs/operators';
+import { map, take, mergeMap, concatMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { combineLatest, of } from 'rxjs';
 import { TakeoffSummaryModel } from '../models/takeoff-summary.model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -32,6 +36,7 @@ import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
+import { SummaryFacade } from './summary.facade';
 
 @Injectable()
 export class SummaryEffects {
@@ -44,7 +49,8 @@ export class SummaryEffects {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private lineItemSummaryService: EstimateLineItemSummaryService
+    private lineItemSummaryService: EstimateLineItemSummaryService,
+    private summaryFacade: SummaryFacade
   ) {}
 
   @Effect()
@@ -148,6 +154,23 @@ export class SummaryEffects {
     },
     onError: (action: LoadSummaryNotification, error) => {
       return new SummaryNotificationError(error);
+    },
+  });
+
+  @Effect()
+  applyPricingUpdateforEstimateLineItems$ = this.dataPersistence.fetch(SummaryActionTypes.ApplyPricingUpdateforEstimateLineItems, {
+    run: (action: ApplyPricingUpdateforEstimateLineItems, state: any) => {
+      return combineLatest([this.estimatesFacade.selectedEstimateId$, this.summaryFacade.priceUpdateEstimateLineItems$]).pipe(    
+        take(1),
+        switchMap(([estimateId,updates]) => {
+          return this.lineItemSummaryService
+            .applyEstimateLineItemsForPriceUpdate(estimateId, updates)
+            .pipe(map(() => new ApplyPricingUpdateforEstimateLineItemsSuccess(estimateId)));
+        })
+      );
+    },
+    onError: (action: ApplyPricingUpdateforEstimateLineItems, error) => {
+      return new ApplyPricingUpdateforEstimateLineItemsError(error);
     },
   });
 

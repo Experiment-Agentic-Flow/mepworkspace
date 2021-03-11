@@ -257,7 +257,8 @@
       "missingLaborHeading": "Main d'œuvre manquante",
       "missingLaborMessage": "article(s) sans main d'œuvre",
       "missingPriceHeading": "Prix manquant",
-      "missingPriceMessage": "article(s) sans prix"
+      "missingPriceMessage": "article(s) sans prix",
+      "updatePricingTitle": "Mettre à jour les prix"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",

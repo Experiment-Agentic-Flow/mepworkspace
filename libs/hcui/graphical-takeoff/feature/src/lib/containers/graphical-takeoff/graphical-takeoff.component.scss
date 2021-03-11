@@ -80,3 +80,7 @@
     }
   }
 }
+
+:host ::ng-deep takeoff-bottom-panel #add-search-item {
+  margin-right: 8px;
+}
