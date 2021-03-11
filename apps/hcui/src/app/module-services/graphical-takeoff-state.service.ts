@@ -3,7 +3,7 @@ import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcwor
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { filter } from 'node_modules/rxjs/operators';
-import { concat, forkJoin, Observable} from 'rxjs';
+import { BehaviorSubject, concat, forkJoin, Observable} from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
@@ -77,7 +77,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
       estimateId,
       contentProvider,
   );
-  deleteAnnotationGroupByEstimateLineItemId = (estimateLineItemId: string) => this.annotationsService.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId);
+  deleteAnnotationGroupByEstimateLineItemId = (estimateLineItemId: string) => this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId);
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
@@ -90,6 +90,10 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
   updateCurrentAnnotationGroup = (shapes: CanvasObject[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
   updateSelectedEstimateLineItemMeasureType = (measureType: string) => this.estimateTakeoffFacade.setSelectedEstimateLineItemMeasureType(measureType);
+
+
+  private reloadAuditTrail: BehaviorSubject<boolean> = new BehaviorSubject(null);
+  reloadAuditTrail$ = this.reloadAuditTrail.asObservable();
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -181,4 +185,9 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
     return snapAngles;
   }
+
+  reloadRequired(){
+    this.reloadAuditTrail.next(true);
+  }
+  
 }

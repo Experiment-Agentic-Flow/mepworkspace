@@ -18,6 +18,7 @@ export abstract class StateService {
   abstract regionIndustryReferenceTreeId$: Observable<string>;
   abstract customerForest$: Observable<string>;
   abstract nodesLoaded$: Observable<boolean>;
+  abstract reloadAuditTrail$: Observable<boolean>;
   abstract prepareWbsNodeCreation(nodeName: string);
   abstract loadNodes(forestId: string, treeId: string);
 }
