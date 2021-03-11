@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { CustomItemsOverviewComponent } from './custom-items-overview.component';
 import { StateService } from '../../application-services/state.service';
@@ -16,7 +16,7 @@ describe('CustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
     selectedEstimateId$: EMPTY,
     accessToken$: EMPTY,
-    prepareWbsNodeCreation() {},
+    prepareWbsNodeCreation() { },
     wbsLastCreatedNode$: EMPTY,
     featureWBS$: EMPTY,
     currencySymbol$: of(),
@@ -32,9 +32,9 @@ describe('CustomItemsOverviewComponent', () => {
   };
 
   const estimateLineItemServiceStub: EstimateLineItemService = <any>{
-    loadItems() {},
-    updateCustomItemSubmittedSource() {},
-    updateCustomItemSpinnerSource() {},
+    loadItems() { },
+    updateCustomItemSubmittedSource() { },
+    updateCustomItemSpinnerSource() { },
   };
 
   const config: EstimateTakeoffConfig = <any>{
@@ -42,11 +42,12 @@ describe('CustomItemsOverviewComponent', () => {
   };
 
   const estimateTakeoffFacadeStub = <any>{
-    createEstimateLineItem() {},
+    createEstimateLineItem() { },
   };
 
   let toastServiceStub: ToastService = <any>{
-    success(): any {}
+    success(): any { },
+    error(message: string) { }
   };
 
   beforeEach(() => {
@@ -96,7 +97,7 @@ describe('CustomItemsOverviewComponent', () => {
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
     component.itemsDataSource = <any>{
-      store() {},
+      store() { },
     };
     const insertDataSourceSpy = spyOn(component.itemsDataSource, 'store');
 
@@ -132,8 +133,8 @@ describe('CustomItemsOverviewComponent', () => {
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     spyOn(estimateLineItemService, 'loadItems').and.returnValue(<DataSource>{
-      store() {},
-      reload() {},
+      store() { },
+      reload() { },
     });
 
     const spinnerSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSpinnerSource');
@@ -177,8 +178,8 @@ describe('CustomItemsOverviewComponent', () => {
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     spyOn(estimateLineItemService, 'loadItems').and.returnValue(<DataSource>{
-      store() {},
-      reload() {},
+      store() { },
+      reload() { },
     });
     const spinnerSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSpinnerSource');
     const formSubmittedSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSubmittedSource');
@@ -225,8 +226,8 @@ describe('CustomItemsOverviewComponent', () => {
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     spyOn(estimateLineItemService, 'loadItems').and.returnValue(<DataSource>{
-      store() {},
-      reload() {},
+      store() { },
+      reload() { },
     });
     const spinnerSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSpinnerSource');
     const formSubmittedSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSubmittedSource');
@@ -269,8 +270,8 @@ describe('CustomItemsOverviewComponent', () => {
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     spyOn(estimateLineItemService, 'loadItems').and.returnValue(<any>{
-      store() {},
-      reload() {},
+      store() { },
+      reload() { },
     });
 
     const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -305,13 +306,13 @@ describe('CustomItemsOverviewComponent', () => {
 
   it('onAddTakeoffItemSubmitted should set isTakeoffItemSliderOpened on false and submit proper model when an item is submitted', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const createSpy = spyOn(estimateTakeoffFacade, 'createEstimateLineItem').and.callFake(() => {});
+    const createSpy = spyOn(estimateTakeoffFacade, 'createEstimateLineItem').and.callFake(() => { });
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const estimateLineItem = <any> {
+    const estimateLineItem = <any>{
       id: "testId",
       catalog: "Custom",
       catalogNumber: "1234",
@@ -330,14 +331,15 @@ describe('CustomItemsOverviewComponent', () => {
       priceLaborUnitDisplayValue: "1",
       priceTotal: 40,
       sizeString: "4x3x5",
-      sizes: ["4","3","5"],
+      sizes: ["4", "3", "5"],
       unitPrice: 10,
       quantity: 4,
-      wbsMetadata: {}
+      wbsMetadata: {},
+      isAssembly: false,
     };
     estimateLineItem.mepWbsTags = [];
 
-    const expectedEstimateLineItem = <EstimateLineItem> {
+    const expectedEstimateLineItem = <EstimateLineItem>{
       id: null,
       catalog: estimateLineItem.catalog,
       catalogNumber: estimateLineItem.catalogNumber,
@@ -359,7 +361,8 @@ describe('CustomItemsOverviewComponent', () => {
       sizes: estimateLineItem.sizes,
       unitPrice: estimateLineItem.unitPrice,
       quantity: estimateLineItem.quantity,
-      wbsMetadata: {}
+      wbsMetadata: {},
+      isAssembly: false,
     }
 
     component.onAddTakeoffItemSubmitted(estimateLineItem);
@@ -409,8 +412,8 @@ describe('CustomItemsOverviewComponent', () => {
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const dataSource = <DataSource>{
-      store() {},
-      reload() {},
+      store() { },
+      reload() { },
     };
     const loadItemsSpy = spyOn(estimateLineItemService, 'loadItems').and.returnValue(dataSource);
 
@@ -430,4 +433,41 @@ describe('CustomItemsOverviewComponent', () => {
     expect(loadItemsSpy).toHaveBeenCalledTimes(1);
     expect(loadItemsSpy).toHaveBeenCalledWith(dataSource, accessToken, expectedRequestOptions);
   });
+
+  it('addEstimateLineItem() should call toastService.error when  the insert is failed', fakeAsync(async () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('test');
+    stateService.accessToken$ = of('accesToken');
+    const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
+    stateService.featureWBS$ = of(false);
+
+    const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
+    const eventOject = { estimateItem: estimateItem, node: <any>{} };
+
+    const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    spyOn(estimateLineItemService, 'loadItems').and.returnValue(<DataSource>{
+      store() { },
+      reload() { },
+    });
+
+    toastServiceStub = TestBed.inject(ToastService);
+    const errorSpy = spyOn(toastServiceStub, 'error');
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const itemDataSourceStoreSpy = spyOn(component.itemsDataSource, 'store').and.returnValue(<any>{
+      insert() {
+        return Promise.reject(new Error('Promise should not be resolved'));
+      },
+    });
+
+    component.onCustomItemFormSubmit(eventOject);
+    flush();
+
+    expect(prepareWbsNodeCreationSpy).not.toHaveBeenCalled();
+    expect(itemDataSourceStoreSpy).toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+  }));
 });
