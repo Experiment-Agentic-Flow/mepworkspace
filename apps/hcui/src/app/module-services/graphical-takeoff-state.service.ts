@@ -71,6 +71,23 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     return forkJoin([concat(saveEstimateLineItem$, saveAnnotation$)]);
   };
 
+  deleteTakeoff(estimateLineItemId: string) : Observable<any> {
+
+    const deleteAnnotationGroup$ = this.annotationsFacade.flattenedAnnotations$.pipe(
+      take(1)
+    );
+    
+    const deleteEstimateLineItem$ =  this.estimateLineItemService.deleteEstimateLineItem(estimateLineItemId).pipe(
+       take(1),
+       retry(3),
+       map((complete) => complete)
+     );
+
+   this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId);
+
+    return forkJoin([concat(deleteEstimateLineItem$, deleteAnnotationGroup$)]);
+  };
+
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
   createEstimateLineItem = (itemId: string, estimateId: string, contentProvider: ContentProvider) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
       itemId,
@@ -92,8 +109,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   updateSelectedEstimateLineItemMeasureType = (measureType: string) => this.estimateTakeoffFacade.setSelectedEstimateLineItemMeasureType(measureType);
 
 
-  private reloadAuditTrail: BehaviorSubject<boolean> = new BehaviorSubject(null);
-  reloadAuditTrail$ = this.reloadAuditTrail.asObservable();
+  private reloadAuditTrailRequired: BehaviorSubject<boolean> = new BehaviorSubject(null);
+  reloadAuditTrailRequired$ = this.reloadAuditTrailRequired.asObservable();
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -186,8 +203,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     return snapAngles;
   }
 
-  reloadRequired(){
-    this.reloadAuditTrail.next(true);
+  reloadAuditTrail(){
+    this.reloadAuditTrailRequired.next(true);
   }
-  
+
 }
