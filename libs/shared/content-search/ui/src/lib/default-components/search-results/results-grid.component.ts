@@ -21,6 +21,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     return this._selectedItems;
   }
   @Input() set selectedItems(items: string[]) {
+    this._selectedItems = items;
     this.selectRows(items);
   }
 
