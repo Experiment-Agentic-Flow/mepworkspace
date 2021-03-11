@@ -4,7 +4,7 @@ import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import { LoggerConfig, LogsFacade, LoggerService } from '@hcworkspace/logger';
-import { DxPopupModule } from 'devextreme-angular';
+import { DxTemplateTestDoubleDirective, DxContextMenuDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import {
   CanvasCommand,
   COMMAND,
@@ -19,22 +19,24 @@ import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, Observable, of, Subject } from 'rxjs';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { HotkeysService } from 'angular2-hotkeys';
-import { GraphicalPanelBottomComponent } from '../../components/graphical-panel-bottom/graphical-panel-bottom.component';
+import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { DrawingRotationComponent, DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent } from 'ng-mocks';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { By } from '@angular/platform-browser';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
 
+  
   @Component({ selector: 'mep-drawing-tab', template: '' })
   class MockDrawingTabComponent {
     @Input() drawings: any[];
@@ -43,6 +45,7 @@ describe('GraphicalTakeoffComponent', () => {
     @Input() uploadHeaders: any;
     @Input() uploadUrl: any;
     @Input() drawingsAndConversions: [];
+    @Input() isDisabled;
     @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
     @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   }
@@ -67,13 +70,33 @@ describe('GraphicalTakeoffComponent', () => {
     @Input() currencySymbol: string;
     @Input() isSliderOpened: boolean;
     @Input() alwaysShowClearButtonOnQuantity: boolean;
-
+    @Input() assemblyItems;
     @Input('panelHeight') public panelHeight: string = null;
     @Input('panelTopPosition') public panelTopPosition: string = null;
 
     @Output() estimateLineItemSubmitted = new EventEmitter();
     @Output() formCanceled = new EventEmitter();
     @Output() estimateLineItemQuantityCleared = new EventEmitter();
+  }
+
+  @Component({ selector: 'mep-takeoff-add-custom-item', template: '' })
+  class MockTakeoffAddCustomItemComponent {
+    @Output() formSubmitEvent = new EventEmitter();
+    @Output() measureTypeChanged = new EventEmitter();
+
+    @Input() isFormSubmitted$: Observable<boolean>;
+    @Input() isSpinnerVisible$: Observable<boolean>;
+    @Input() isSwissRegion$: Observable<boolean>;
+    @Input() isEUContent$: Observable<boolean>;
+    @Input() estimateIndustry$: Observable<any>;
+    @Input() currencySymbol$: Observable<string>;
+    @Input() featureWbs: boolean;
+    @Input() wbsNodes$: Observable<any[]>;
+    @Input() selectedEstimateId: string;
+    @Input() panelWidth: string;
+    @Input() isSliderOpen: boolean = true;
+    @Input() panelHeight: string = null;
+    @Input() panelTopPosition: string = null;
   }
 
   @Component({ selector: 'mep-slider-panel', template: '' })
@@ -148,36 +171,11 @@ describe('GraphicalTakeoffComponent', () => {
 
       const stateServiceStub = <any>{
         accessToken$: of(),
+        activeCommand$: of(),
         activeDrawingScale$: of(),
-        auditTrail$: of([]),
-        allTakeoffs$: of([]),
-        runActive$: of(),
         allScales$: of([]),
         allTakeoff$: of(),
-        selectedDrawing$: of({
-          id: 'mockDrawingId1',
-          name: 'MockSVGDrawing',
-          scale: {
-            id: 'scale1',
-            name: "1' = 10 feet",
-            screenLength: 1.0,
-            scaleType: 'Engineering',
-            screenUoM: {
-              id: '5786b056abcf3357ba547080',
-              name: 'Inches',
-              abbreviation: 'In',
-              isMetric: false,
-            },
-            drawingLength: 10.0,
-            drawingUoM: {
-              id: '57868145abcf3357ba547073',
-              name: 'Feet',
-              abbreviation: 'ft',
-              isMetric: false,
-            },
-            order: 200,
-          },
-        }),
+        allTakeoffs$: of([]),
         allDrawings$: of([
           {
             id: 'mockDrawingId1',
@@ -204,6 +202,10 @@ describe('GraphicalTakeoffComponent', () => {
             isDigitalDrawing: true,
           },
         ]),
+        auditTrail$: of([]),
+        canvasMetrics$: of(),
+        contentProviders$: of([{}]),
+        contentViewType$: of(),
         convertingDrawings$: of([
           {
             id: 'conversionDrawingAbc123',
@@ -212,47 +214,73 @@ describe('GraphicalTakeoffComponent', () => {
             isDigitalDrawing: true,
           },
         ]),
-        canvasMetrics$: of(),
+        drawingAnnotations$: of(),
         selectDrawingScale(scaleId: string) {},
-        addCanvasCommand(command: CanvasCommand) {},
-        canDeleteDrawing() {},
-        selectedEstimateId$: of(),
-        selectDrawing(drawing: any) {},
-        setScale(scale, drawing) {},
-        loadAll(selectedDrawingId: any) {},
-        unloadTakeoff() {},
-        convertDrawing() {},
-        clearSession() {},
-        editDrawingScale() {},
-        saveCalibratedDrawingScale() {},
-        loadAllScales() {},
-        userId$: of(),
-        contentProviders$: of([{}]),
-        contentViewType$: of(),
+        loadAnnotationsForDrawing(drawingId: string) {},
+        currentAnnotation$: of(),
         currencySymbol$: of(),
-        activeCommand$: of(),
-        runValid$: of(),
-        saveTakeoff(takeoffModel: TakeoffViewModel, counts: any){},
-        clearCanvasCommand(id: string) {},
-        updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){},
-        updateNewRunQuantity(quantity: number, isUkLicense: boolean){},
-        endNewRun(autoRun: boolean, includes?: RunIncludes){},
-        cancelCurrentTakeoff(){},
-        deleteTakeoff(drawingId: string, deleteId: any){},
-        createAnnotationGroup(payload: any){},
-        updateCurrentAnnotationGroup(shapes: CanvasObject[]){},
         currentLineItemQuantity$: of(),
-        resetCurrentTakeoff(){},
+        getSelectedEstimateLineItem$: of(),
+        isAddTakeoffItemSliderOpened$: of(false),
+        runActive$: of(),
+        runValid$: of(),
+        selectedAssemblyItems$: of(),
+        selectedDrawing$: of({
+          id: 'mockDrawingId1',
+          name: 'MockSVGDrawing',
+          scale: {
+            id: 'scale1',
+            name: "1' = 10 feet",
+            screenLength: 1.0,
+            scaleType: 'Engineering',
+            screenUoM: {
+              id: '5786b056abcf3357ba547080',
+              name: 'Inches',
+              abbreviation: 'In',
+              isMetric: false,
+            },
+            drawingLength: 10.0,
+            drawingUoM: {
+              id: '57868145abcf3357ba547073',
+              name: 'Feet',
+              abbreviation: 'ft',
+              isMetric: false,
+            },
+            order: 200,
+          },
+        }),
+        selectedEstimateId$: of(),
+        selectedEstimateLineItem$: of(),
+        userId$: of(),
+
+        addCanvasCommand(command: CanvasCommand) {},
+        cancelCurrentTakeoff(){},
+        canDeleteDrawing() {},
+        clearCanvasCommand(id: string) {},
+        clearSession() {},
+        convertDrawing() {},
+        commitTakeoff() { return of()},
+        createAnnotationGroup(payload: any){},
         createEstimateLineItem: () => {},
         deleteDrawing() {},
-        isAddTakeoffItemSliderOpened$: of(false),
-        getSelectedEstimateLineItem$: of(),
-        selectedAssemblyItems$: of(),
-        toggleAddTakeoffItemSlider: () => {},
+        deleteTakeoff(drawingId: string, deleteId: any){},
+        editDrawingScale() {},
+        endNewRun(autoRun: boolean, includes?: RunIncludes){},
+        getDefaultUserSettings(userId: any){ return { keybindings:{} }},
+        loadAll(selectedDrawingId: any) {},
+        loadAllScales() {},
+        resetCurrentTakeoff(){},
         resetSelectedEstimateLineItem: () => {},
-        selectedEstimateLineItem$: of(),
+        saveCalibratedDrawingScale() {},
+        saveTakeoff(takeoffModel: TakeoffViewModel, counts: any){},
+        selectDrawing(drawing: any) {},
+        setScale(scale, drawing) {},
+        toggleAddTakeoffItemSlider: () => {},
+        unloadTakeoff() {},
+        updateCurrentAnnotationGroup(shapes: CanvasObject[]){},
+        updateNewRunQuantity(quantity: number, isUkLicense: boolean){},
+        updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){},
         updateSelectedEstimateLineItemMeasureType(){},
-        getDefaultUserSettings(userId: any){ return { keybindings:{} }}
       };
       const mockEstimateTakeoffConfig = {};
 
@@ -344,7 +372,6 @@ describe('GraphicalTakeoffComponent', () => {
           TranslocoTestingModule,
           CanvasModule,
           HttpClientTestingModule,
-          DxPopupModule,
           UiCommonModule,
           NgSelectModule,
           FormsModule,
@@ -356,8 +383,11 @@ describe('GraphicalTakeoffComponent', () => {
           MockDrawingTabComponent,
           MockTakeoffToolbarComponent,
           MockTakeoffAddItemComponent,
-          MockComponent(GraphicalPanelBottomComponent),
+          MockComponent(TakeoffBottomPanelComponent),
           MockSliderPanelComponent,
+          DxTemplateTestDoubleDirective,
+          DxContextMenuDoubleComponent,
+          MockTakeoffAddCustomItemComponent
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -408,28 +438,38 @@ describe('GraphicalTakeoffComponent', () => {
       expect(streamActiveScaleSpy).toHaveBeenCalled();
     });
 
-    it('should set activeBottomPanel to search on onTakeOffToolbarSearch call', () => {
+    it('should set activeBottomPanel to search on onTakeOffToolbarSearch call and set addCustomItemSliderOpen to false', () => {
       component.activeBottomPanel = null;
+      component.addCustomItemSliderOpen = true;
 
       component.onTakeOffToolbarSearch();
 
       expect(component.activeBottomPanel).toBe('search');
+      expect(component.addCustomItemSliderOpen).toBe(false);
     });
 
-    it('should set activeBottomPanel to addCustomItem on onTakeOffToolbarAddCustomItem call', () => {
+    it('should set activeBottomPanel to addCustomItem on onTakeOffToolbarAddCustomItem call and set addCustomItemSliderOpen to true and call toggleAddTakeoffItemSlider setting the value to false', () => {
       component.activeBottomPanel = null;
+      component.addCustomItemSliderOpen = false;
+      const stateService = TestBed.inject(StateService);
+
+      spyOn(stateService, 'toggleAddTakeoffItemSlider');
 
       component.onTakeOffToolbarAddCustomItem();
 
       expect(component.activeBottomPanel).toBe('addCustomItem');
+      expect(component.addCustomItemSliderOpen).toBe(true);
+      expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
     });
 
-    it('should set activeBottomPanel to auditTrail on onTakeOffToolbarAuditTrail call', () => {
+    it('should set activeBottomPanel to auditTrail on onTakeOffToolbarAuditTrail call and set addCustomItemSliderOpen to false', () => {
       component.activeBottomPanel = null;
+      component.addCustomItemSliderOpen = true;
 
       component.onTakeOffToolbarAuditTrail();
 
       expect(component.activeBottomPanel).toBe('auditTrail');
+      expect(component.addCustomItemSliderOpen).toBe(false);
     });
 
     it('should set isBottomPanelOpen to true on setActiveBottomPanel call', () => {
@@ -500,6 +540,30 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.selectedEstimateId).toEqual('Estimate123');
     });
 
+    it('should call loadAnnotationsForDrawing on ngOnInit', () => {
+      const stateService = TestBed.inject(StateService);
+      const loadSpy = spyOn(stateService, "loadAnnotationsForDrawing");
+
+      component.ngOnInit();
+
+      fixture.detectChanges();
+      expect(loadSpy).toHaveBeenCalled();
+    });
+
+    it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
+      const stateService = TestBed.inject(StateService);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      stateService.drawingAnnotations$ = of([{key1: "value1"}]);
+      component.ngOnInit();
+
+      fixture.detectChanges();
+      console.log(component.activeAnnotations);
+      expect(component.activeAnnotations[0].key1).toBe("value1");
+    });
+
     it('should set the User Id on ngOnInit', () => {
       const stateService = TestBed.inject(StateService);
       stateService.userId$ = of('booya');
@@ -551,6 +615,16 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.estimateLineItem.quantity).toEqual(3);
     });
 
+    it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item to undefined if quantity is 0 or less', () =>{
+      component.estimateLineItem = <EstimateLineItem> { quantity: 0 };
+      component.currentLineItemQuantity$ = of(0);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.estimateLineItem.quantity).toEqual(undefined);
+    });
+
     it('should call convertDrawing on drawingUploadComplete', () => {
       const stateService = TestBed.inject(StateService);
       const convertDrawingSpy = spyOn(stateService, 'convertDrawing').and.callThrough();
@@ -598,6 +672,16 @@ describe('GraphicalTakeoffComponent', () => {
         component.streamActiveScale();
 
         expect(component.isScaleSet).toEqual(true);
+      });
+
+      it('should set isScaleSet to false if active scale is falsy', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.activeDrawingScale$ = of(null);
+
+        component.isScaleSet = true;
+        component.streamActiveScale();
+
+        expect(component.isScaleSet).toEqual(false);
       });
 
       it('should call setScale passing the active scale associated with the drawing from state when the activeScale on the component is falsy ', () => {
@@ -885,24 +969,14 @@ describe('GraphicalTakeoffComponent', () => {
         expect(clearSpy).toHaveBeenCalledWith(activeCommandId);
       });
 
-      it('should set activeRun to null if called with cancelRunCallBack', () => {
-        const event = { name: CANVAS_CALLBACK.cancelRunCallBack };
-        component.activeRun = {};
-
-        component.onNotifyUser(event);
-        fixture.detectChanges();
-
-        expect(component.activeRun).toBeNull();
-      });
-
-      it('should set activeRun to null if called with endRunCallBack', () => {
+      it('should call onCommit() when called with endRunCallBack', () => {
         const event = { name: CANVAS_CALLBACK.endRunCallBack };
-        component.activeRun = {};
+        const commitSpy = spyOn(component, 'onCommit');
 
         component.onNotifyUser(event);
         fixture.detectChanges();
 
-        expect(component.activeRun).toBeNull();
+        expect(commitSpy).toHaveBeenCalled();
       });
 
       it('should set calculatedScale and NOT call clearActiveCommand with the commandId if called with presentCalibratedScaleCallBack and activeCommandId is null', () => {
@@ -956,6 +1030,60 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateCurrentAnnotationGroupSpy).toHaveBeenCalled();
 
       })
+    });
+
+    describe('onShowing event', () => {
+      it('should set the cancel property to the opposite of the showMenu input', () => {
+        component.isActiveTakeoff = false;
+        const eventMock = {
+          cancel: false
+        }
+        const dxContextMenuComponent: DxContextMenuDoubleComponent = fixture.debugElement.query(By.directive(DxContextMenuDoubleComponent)).componentInstance;
+  
+        dxContextMenuComponent.onShowing.emit(eventMock);  
+        fixture.detectChanges();
+         
+        expect(eventMock.cancel).toBe(true);       
+        
+      });
+    });
+
+    describe('onItemClick event', () => {
+      it('should call processCommandRequest passing in the canvascommandrequest', () => {        
+        const eventMock = <any>{
+          itemData: { 
+            command: COMMAND.cancelRun       
+          }
+        };
+
+        const processCommandRequestSpy = spyOn(component, 'processCommandRequest');
+        const dxContextMenuComponent: DxContextMenuDoubleComponent = fixture.debugElement.query(By.directive(DxContextMenuDoubleComponent)).componentInstance;
+  
+        dxContextMenuComponent.onItemClick.emit(eventMock);  
+        fixture.detectChanges();
+
+        expect(processCommandRequestSpy).toHaveBeenCalledWith(eventMock.itemData.command);
+      });
+    });
+
+    describe('processCommandRequest', () => {
+      it('should call onCancelForm when Command is cancelRun', () => {        
+        
+        const onCancelFormSpy = spyOn(component, 'onCancelForm');
+       
+        component.processCommandRequest(COMMAND.cancelRun);
+
+        expect(onCancelFormSpy).toHaveBeenCalledWith();
+      });
+
+      it('should call onCommit when Command is endRun', () => {        
+        
+        const onCommitSpy = spyOn(component, 'onCommit');
+       
+        component.processCommandRequest(COMMAND.endRun);
+
+        expect(onCommitSpy).toHaveBeenCalledWith();
+      });
     });
 
     describe('clearActiveCommand', () => {
@@ -1179,9 +1307,6 @@ describe('GraphicalTakeoffComponent', () => {
   describe('test defaults overwritten', () => {
     it('should call stateService, set activeDrawing, and load all scales, when drawingsFacade emits new selectedDrawing$', () => {
       const stateService = TestBed.inject(StateService);
-
-      spyOn(stateService, 'unloadTakeoff');
-      spyOn(stateService, 'loadAll');
       spyOn(stateService, 'loadAllScales');
 
       const newDrawing = <any>{
@@ -1196,8 +1321,6 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(stateService.unloadTakeoff).toHaveBeenCalled();
-      expect(stateService.loadAll).toHaveBeenCalledWith('mockDrawingId2');
       expect(stateService.loadAllScales).toHaveBeenCalled();
 
       expect(component.activeDrawing.id).toEqual('mockDrawingId2');
@@ -1336,6 +1459,51 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(stateService.selectDrawing).toHaveBeenCalledWith('selectedDrawingId_1234');
     });
+
+    it('should hide the takeoff item slider', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'toggleAddTakeoffItemSlider');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.onselectedDrawingChanged({ id: 'selectedDrawingId_1234' });
+
+      expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe("isActiveTakeoff$", () => {
+    it('should set isActiveTakeoff to true if currentAnnotation group has annotations', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.currentAnnotation$ = of(<any>{
+        annotations: [{ id: "test" }]
+      });
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isActiveTakeoff = false;
+
+      fixture.detectChanges();
+      flush();
+
+      expect(component.isActiveTakeoff).toBe(true);
+    }));
+
+    it('should set isActiveTakeoff to false if currentAnnotation group has no annotations', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.currentAnnotation$ = of(<any>{
+        annotations: []
+      });
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isActiveTakeoff = true;
+
+      fixture.detectChanges();
+      flush();
+
+      expect(component.isActiveTakeoff).toBe(false);
+    }));
   });
 
   describe('estimateLineItem form', () => {
@@ -1391,6 +1559,74 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
       expect(stateService.createAnnotationGroup).toHaveBeenCalledWith(testPayload);
     }));
+
+    it('clearing the quantity field should reset the current annotation when the form is not submitted or cancelled', fakeAsync(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService,'resetCurrentTakeoff');
+      spyOn(stateService, 'createAnnotationGroup');
+
+      component.activeDrawing = { id: 'test-drawing-id'};
+      component.selectedEstimateId = 'test-estimate-id';
+      component.estimateLineItem = <EstimateLineItem>{
+        measureType: 'count',
+        id: 'estimate-line-item-id'
+      };
+      component.formCancelled = false;
+      component.formSubmitted = false;
+      component.handleEstimateLineItemQuantityCleared();
+
+      fixture.detectChanges();
+
+      const testPayload = {
+        drawingId: 'test-drawing-id',
+        estimateId: 'test-estimate-id',
+        measureType:'count',
+        estimateLineItemId: 'estimate-line-item-id'
+      };
+
+      flush();
+
+      expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
+      expect(stateService.createAnnotationGroup).toHaveBeenCalledWith(testPayload);
+    }));
+
+    it('handleEstimateLineItemQuantityCleared should not reset the current annotation when the form is submitted ', fakeAsync(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService,'resetCurrentTakeoff');
+      spyOn(stateService, 'createAnnotationGroup');
+
+      component.activeDrawing = { id: 'test-drawing-id'};
+      component.selectedEstimateId = 'test-estimate-id';
+      component.estimateLineItem = <EstimateLineItem>{
+        measureType: 'count',
+        id: 'estimate-line-item-id'
+      };
+      component.formSubmitted = true;
+      component.handleEstimateLineItemQuantityCleared();
+
+      fixture.detectChanges();
+
+      const testPayload = {
+        drawingId: 'test-drawing-id',
+        estimateId: 'test-estimate-id',
+        measureType:'count',
+        estimateLineItemId: 'estimate-line-item-id'
+      };
+
+      flush();
+
+      expect(stateService.resetCurrentTakeoff).not.toHaveBeenCalled();
+    }));
+
+
 
     it('selectedEstimateLineItem$ emit should open the add slider and close search panel', () => {
       const stateService = TestBed.inject(StateService);
@@ -1451,24 +1687,31 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(createItemSpy).toHaveBeenCalledWith('1', 'estimate-1', contentProviders[0]);
     });
-  });
 
-  it('assemblyItems$ should get populated with selectedAssemblyItems$ from StateService ', () => {
-    const expectedAssemblyItems = [
-      <EstimateLineItem>{ id: '10101', catalog: Catalog.Assemblies, itemDescription: 'description' },
-    ];
+    it('should close the slider and open the bottom panel on commit takeoff', fakeAsync(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedAssemblyItems$ = of(expectedAssemblyItems);
+      const stateService: StateService = TestBed.inject(StateService);
 
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+      spyOn(stateService, 'resetSelectedEstimateLineItem');
+      spyOn(stateService, 'cancelCurrentTakeoff');
+      spyOn(stateService, 'toggleAddTakeoffItemSlider');
+      spyOn(stateService, 'commitTakeoff').and.returnValue(of({ }));
 
-    const itemsResult = [];
-    component.assemblyItems$.subscribe((assemblyItems) => itemsResult.push(assemblyItems));
+      component.onCommit();
 
-    expect(itemsResult[0]).toBeDefined();
-    expect(itemsResult[0]).toEqual(expectedAssemblyItems);
+      fixture.detectChanges();
+
+      flush();
+
+      expect(stateService.resetSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
+
+      expect(component.formCancelled).toBe(true);
+      expect(component.isBottomPanelOpen).toBe(true)
+    }))
   });
 });
