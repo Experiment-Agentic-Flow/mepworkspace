@@ -20,7 +20,6 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() forceQuantityReadonly: boolean;
   @Input() isSliderOpened: boolean;
   @Input() alwaysShowClearButtonOnQuantity = false;
-  @Input() assemblyItems: EstimateLineItem[];
   @Input() featureWbs: boolean;
   @Input() wbsNodes$: Observable<WbsNode[]>;
 
@@ -51,7 +50,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
     if (this.estimateLineItem) {
       this.updateLaborAndPrice();
       //when quantity on model is null, reset the displayed value of quantity input
-      if(!this.estimateLineItem.quantity){
+      if (!this.estimateLineItem.quantity) {
         this.itemQuantity?.clearQuantityInput(false);
       }
     }

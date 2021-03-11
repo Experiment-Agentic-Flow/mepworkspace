@@ -122,7 +122,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       sizes: null,
       unitPrice: null,
       quantity: null,
-      wbsMetadata: null
+      wbsMetadata: null,
+      isAssembly: false
     };
 
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem;

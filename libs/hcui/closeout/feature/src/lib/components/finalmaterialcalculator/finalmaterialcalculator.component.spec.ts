@@ -67,6 +67,25 @@ describe('FinalmaterialcalculatorComponent', () => {
     expect(component.materialChanged.emit).toHaveBeenCalled();
   });
 
+  it('should emit the current materialPricingModel onDataChanged', () => {
+    const expectedMaterialPricingModel: MaterialPricingModel = {
+      subtotal: 1,
+      tax: 0.01,
+      overhead: 0.2,
+      markup: 0.03,
+      total: 1,
+      pricedItemsTotalCost: 1,
+      quotedItemsTotalCost: 1,
+    };
+
+    spyOn(component.materialChanged, 'emit');
+
+    component._materialPricingModel = expectedMaterialPricingModel;
+    component.onDataChange({});
+
+    expect(component.materialChanged.emit).toHaveBeenCalledWith(expectedMaterialPricingModel);
+  });
+
   it('should select all input with focusInAction', () => {
     // Building out mock elements since the DevExtreme stuff is populated async
     const mockParentEl = document.createElement('div');

@@ -19,7 +19,7 @@ export class ProductSetupService {
 
   setFavicon(product: string) {
     if (product === this.truEst) {
-      this.titleService.setTitle('TruEst');
+      this.titleService.setTitle('Estimation MEP');
       this.setFaviconByProduct([this.trimbleProduct, this.trimmetProduct], this.truEstProduct);
     }
     if (product === this.trimmet) {

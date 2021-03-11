@@ -229,7 +229,31 @@ describe('CanvasComponent', () => {
       expect(component.options[opt]).toEqual("");
     })
   });
-  
+
+  it('ngOnInit() should call processAnnotationsChange() if activeAnnotations is truthy', ()=>{
+    const fixture1 = TestBed.createComponent(CanvasComponent);
+    const component1 = fixture1.componentInstance;
+
+    component1.activeAnnotations = true;
+    const processSpy = spyOn(component1, 'processAnnotationsChange');
+
+    component1.ngOnInit();
+
+    expect(processSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('ngOnInit() should not call processAnnotationsChange() if activeAnnotations is falsy', ()=>{
+    const fixture1 = TestBed.createComponent(CanvasComponent);
+    const component1 = fixture1.componentInstance;
+
+    component1.activeAnnotations = false;
+    const processSpy = spyOn(component1, 'processAnnotationsChange');
+
+    component1.ngOnInit();
+
+    expect(processSpy).not.toHaveBeenCalled();
+  });
+
   it('ngAfterViewInit() should establish the reference container for calculating canvas size', ()=>{
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;

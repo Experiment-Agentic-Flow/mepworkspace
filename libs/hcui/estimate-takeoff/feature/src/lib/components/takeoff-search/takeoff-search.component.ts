@@ -21,7 +21,6 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
-  selectedAssemblyItems$ = this.estimateTakeoffFacade.selectedAssemblyItems$;
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
 
