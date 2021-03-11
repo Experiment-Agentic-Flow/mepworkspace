@@ -45,7 +45,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
-
+    
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
 
@@ -91,4 +91,5 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   ngOnDestroy() {
     this.alive = false;
   }
+ 
 }

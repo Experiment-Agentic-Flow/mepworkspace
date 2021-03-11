@@ -19,7 +19,7 @@
     </mep-custom-item-grid>
   </div>
 
-  <div id="auditTrailContainer" *ngIf="activePanel === 'auditTrail'">
+  <div id="auditTrailContainer" [class.hidden]="activePanel !== 'auditTrail'">
     <hcworkspace-takeoff-audit-trail></hcworkspace-takeoff-audit-trail>
   </div>
 </ng-template>
