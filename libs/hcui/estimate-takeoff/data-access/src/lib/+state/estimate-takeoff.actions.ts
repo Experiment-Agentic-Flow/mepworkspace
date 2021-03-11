@@ -1,5 +1,5 @@
 import { createAction, props, union } from '@ngrx/store';
-import { ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
@@ -15,12 +15,12 @@ export const toggleAddTakeoffItemSlider = createAction(
 
 export const setSelectedEstimateLineItem = createAction(
   '[EstimateTakeoff] Set Selected EstimateLineItem',
-  props<{ item: EstimateLineItem, children?: EstimateLineItem[] }>()
+  props<{ item: EstimateLineItem }>()
 );
 
 export const setSelectedEstimateLineItemMeasureType = createAction(
-    '[EstimateTakeoff] Set Selected EstimateLineItem Measure Type',
-    props<{ measureType: string }>()
+  '[EstimateTakeoff] Set Selected EstimateLineItem Measure Type',
+  props<{ measureType: string }>()
 );
 
 export const fetchLuckinsItemPrice = createAction(

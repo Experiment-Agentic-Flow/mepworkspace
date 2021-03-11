@@ -15,9 +15,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import * as _ from 'lodash';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
@@ -43,8 +42,8 @@ export class GraphicalTakeoffComponent implements OnInit {
   isCustomItemSpinnerVisible$: Observable<boolean>;
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
-  estimateIndustry$;  
-  wbsNodes$; 
+  estimateIndustry$;
+  wbsNodes$;
   featureWbs;
   /////////
 
@@ -64,7 +63,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   activeUserSettings = null;
   alive = true;
   appSettings = null;
-  auditTrail$ = this.stateService.auditTrail$;
   calculatedScale = null;
   contextInfo = null;
   currentRotation = 0;
@@ -108,8 +106,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   loading = false;
   notificationMessage = null;
   pendingCommands;
-  runActive$ = this.stateService.runActive$;
-  runValid$ = this.stateService.runValid$;
   scales$: Observable<Scale[]>;
   selectedEstimateId = null;
   selectedObject = null;
@@ -158,7 +154,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.stateService.selectedEstimateLineItem$;
-  assemblyItems$ = this.stateService.selectedAssemblyItems$;
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
 
   constructor(
@@ -239,11 +234,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       })
     );
 
-    // Maybe move this later? In old takeoff.component.ts this is in it's own little wrapper function
-    // This is required (!!) by the canvas library in order to load the drawing
-    this.stateService.canvasMetrics$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
-      this.activeAnnotations = _.cloneDeep(data);
-    });
+    this.stateService.drawingAnnotations$.subscribe(da =>  this.activeAnnotations = {...da});
 
     this.stateService.selectedEstimateId$
       .pipe(takeWhile(() => this.alive))
@@ -295,6 +286,11 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
       }
     });
+
+    // used to clear out any lingering takeoffs if cancelation was interrupted (throws console error without timeout)
+    setTimeout(() => {
+      this.stateService.cancelCurrentTakeoff();
+    }, 1);
   }
 
   //canvas - drawing related
@@ -340,7 +336,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   onShowing(event){
-    event.cancel = !this.activeRun;
+    event.cancel = !this.isActiveTakeoff;
   }
 
   onItemClick(event) {
@@ -398,6 +394,7 @@ export class GraphicalTakeoffComponent implements OnInit {
             isMetric: false
           }
         };
+        this.isScaleSet = false;
         this.setScale(defaultScale);
       }
       else if ((this.activeScale?.id !== activeScale.id)) {
@@ -409,7 +406,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   streamActiveCanvasCommand() {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe(command => {
-      if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
+      if (command?.executeImmediately) {
         this.activeCommandId = command?.id;
         this.activeCommand = command;
       }
@@ -419,10 +416,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   private streamSelectedDrawing() {
     this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe((selectedDrawing) => {
       if (selectedDrawing) {
-        // These two lines are required (!!) by the canvas library in order to correctly load the drawing
-        this.stateService.unloadTakeoff();
-        this.stateService.loadAll(selectedDrawing.id);
-
+        this.stateService.loadAnnotationsForDrawing(selectedDrawing.id);
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
         this.stateService.loadAllScales();
       }
@@ -468,6 +462,8 @@ export class GraphicalTakeoffComponent implements OnInit {
   };
 
   onselectedDrawingChanged = (selectedDrawing) => {
+    this.activeAnnotations = null;
+    this.stateService.toggleAddTakeoffItemSlider(false);
     this.stateService.selectDrawing(selectedDrawing.id);
   };
 
