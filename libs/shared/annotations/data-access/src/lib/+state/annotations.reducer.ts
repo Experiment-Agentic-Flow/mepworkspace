@@ -18,13 +18,15 @@ export interface AnnotationsState {
   annotationsTemplateLoaded: boolean;
   annotationsTemplate: any;
   currentAnnotation: AnnotationGroup;
+  estimateLineItemToDelete: string;
 }
 
 export const initialState: AnnotationsState = {
   annotationGroups: [],
   annotationsTemplate: null,
   annotationsTemplateLoaded: false,
-  currentAnnotation: null
+  currentAnnotation: null,
+  estimateLineItemToDelete: null
 };
 
 export interface AnnotationsPartialState {
@@ -79,11 +81,11 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       const listWithDeletedGroupRemoved = state.annotationGroups.filter(item => item.estimateLineItemId !== action.payload);
       state = {
         ...state,
-        annotationGroups: [...listWithDeletedGroupRemoved]        
+        annotationGroups: [...listWithDeletedGroupRemoved],
+        estimateLineItemToDelete: action.payload        
       };
       break;
-    }
-
+    }    
   }
   return state;
 }
