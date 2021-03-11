@@ -10,6 +10,7 @@ export * from './lib/components/pricing-labor/pricing-labor.component';
 export * from './lib/models/price-labor-quantity';
 export * from './lib/validators/size-validator';
 export * from './lib/models/size-type';
+export * from './lib/models/notification-menu-item.model';
 export * from './lib/components/mep-estimate-footer/mep-estimate-footer.component';
 export * from './lib/components/messages/notification-box/notification-box.component';
 export * from './lib/components/mep-grid/templates/common/base-cell-template.component';

@@ -20,4 +20,47 @@
     {{ heading }}
   </div>
   <div class="notification-message">{{ message }}</div>
+
+  <div id="buttonDiv" *ngIf="showViewButton || showUpdateAllButton">
+    <div *ngIf="showViewButton">
+      <button
+        #notificationBox_viewButton
+        id="notificationBox_viewButton"
+        class="t-button secondary-color --small"
+        type="button"
+        (click)="showViewMenu = true">
+        {{viewButtonText}}
+      </button>
+      <dx-popup id="viewMenuPopup" class="view-menu-popup"
+        [width]="'auto'"
+        [height]="'auto'"
+        [showTitle]="false"
+        [dragEnabled]="false"
+        [shading]="false"
+        [closeOnOutsideClick]="true"
+        [showCloseButton]="false"
+        [(visible)]="showViewMenu"
+        (onContentReady)="onContentReady($event)"
+        (onHidden)="onDialogHidden($event)"
+      >
+        <dxo-position my="top left" at="left bottom" of="#{{controlName}}_viewButton"></dxo-position>
+        <div *dxTemplate="let data of 'content'">
+          <div class="view-menu" *ngFor="let menuItem of viewMenuItems; let i = index">
+            <a id="viewMenu-{{i}}" (click)="onViewMenuItemClick(i)">
+              <img src="{{menuItem.iconPath}}">{{menuItem.text}}
+            </a>
+          </div>
+        </div>
+      </dx-popup>
+    </div>
+
+    <button
+      *ngIf="showUpdateAllButton"
+      id="updateAllButton"
+      class="t-button --small"
+      type="button"
+      (click)="onUpdateAllClick()">
+      {{updateAllButtonText}}
+    </button>
+  </div>
 </div>

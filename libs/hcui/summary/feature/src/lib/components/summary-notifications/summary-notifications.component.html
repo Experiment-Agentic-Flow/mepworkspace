@@ -6,9 +6,13 @@
       <mep-notification-box
         [width]="'100%'"
         [height]="'100px'"
+        [controlName]="notification.controlName"
         [heading]="notification.heading"
         [message]="notification.message"
         [boxType]="notification.type"
+        [showViewButton]="notification.showViewButton"
+        [viewMenuItems]="notification.viewMenuItems"
+        [showUpdateAllButton]="notification.showUpdateAllButton"
       >
       </mep-notification-box>
       <div class="notifications-divider"></div>

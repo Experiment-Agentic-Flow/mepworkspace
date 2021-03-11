@@ -21,6 +21,7 @@ import {
 } from './summary.actions';
 import { MantaEmailRequestModel } from '../models/send-quote.model';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
+import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -37,7 +38,10 @@ export class SummaryFacade {
   totalLaborHours$ = this.store.select(summaryQuery.gettotalLaborHours);
   summaryNotifications$ = this.store.select(summaryQuery.getSummaryNotifications);
   summaryNotificationLoaded$ = this.store.select(summaryQuery.getSummaryNotificationLoaded);
-  priceUpdateEstimateLineItems$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItems);
+
+  // priceUpdateEstimateLineItems$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItems);
+  priceUpdateEstimateLineItems$ = of(['405395815', '398985015']); //!!!
+
   priceUpdateEstimateLineItemsLoaded$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsLoaded);
 
   constructor(private store: Store<SummaryPartialState>) {}
