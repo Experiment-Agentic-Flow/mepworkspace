@@ -8,7 +8,8 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcu
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
       [ngClass]="{
-        'cell-value-manually-changed': isCellManuallyChanged(cell)
+        'cell-value-manually-changed': isCellManuallyChanged(cell),
+        'read-only-cell': !(cell.data.unitPrice > 0)
       }"
     >
       <span *ngIf="cell.data.unitPrice > 0">

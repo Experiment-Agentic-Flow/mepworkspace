@@ -101,12 +101,26 @@ describe('Contacts Reducer', () => {
       postalCode: '',
       country: '',
     };
+    const contactNotUpdated: Contact = {
+      id: '6000',
+      firstName: 'John',
+      lastName: 'Doe',
+      email: 'john.doe@gmail.com',
+      company: 'Tremend',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
     const saveContactSuccessAction = createAction(
       ContactsActionTypes.SaveContactSuccess,
       props<{ payload: Contact }>()
     );
     initialState.contacts.push(contact);
-
+    initialState.contacts.push(contactNotUpdated);
+    
     contact.firstName = '__test__firstName';
     contact.company = '__test__company';
 

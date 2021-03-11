@@ -63,3 +63,24 @@
   z-index: 1000;
   position: relative;
 }
+
+:host ::ng-deep #takeoff-toolbar.disabled .takeoff-toolbar-container .trimble-icon-anchor {
+  border-color: #d3d3d3;
+  background-color: white;
+  opacity: 0.5;
+
+  & > i:before {
+    color: $col_gray_8;
+    border-color: none;
+  }
+
+  .svg-icon-toolbar ::ng-deep svg {
+    path {
+      fill: $col_gray_8;
+    }
+  }
+}
+
+:host ::ng-deep takeoff-bottom-panel #add-search-item {
+  margin-right: 8px;
+}

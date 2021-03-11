@@ -257,7 +257,8 @@
       "missingLaborHeading": "Main d'œuvre manquante",
       "missingLaborMessage": "article(s) sans main d'œuvre",
       "missingPriceHeading": "Prix manquant",
-      "missingPriceMessage": "article(s) sans prix"
+      "missingPriceMessage": "article(s) sans prix",
+      "updatePricingTitle": "Mettre à jour les prix"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -615,6 +616,10 @@
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie"
     },
+    "contextMenu": {
+      "commit": "Valider",
+      "cancel": "Annuler"
+    },
     "upload": "Télécharger",
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
   },
@@ -682,7 +687,8 @@
       "successDelete": "{{itemDescription}} a bien été supprimé du saisie"
     },
     "insertItem": {
-      "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles"
+      "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
+      "failedInsert": "Erreur lors de l'ajout à la liste d'articles"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
@@ -910,9 +916,9 @@
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
     "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet.",
     "trialExpiredHeaderMessage": "Nous détesterions vous voir partir!",
-    "trialExpiredTruEstMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez TruEst! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à TruEst.",
+    "trialExpiredTruEstMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Estimation MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel.",
     "trialExpiredMetricsMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Metrics MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à Metrics MEP.",
-    "subscribeTruEstMessage": "S'abonner à TruEst",
+    "subscribeTruEstMessage": "S'abonner à Estimation MEP",
     "subscribeMetricsMessage": "S'abonner à Metrics MEP"
   },
   "customer": {
@@ -1462,7 +1468,7 @@
       "createButton": "Créer",
       "deleteButton": "Supprimer",
       "purchaseOrderNumber": "Numéro de bon de commande",
-      "purchaseOrderNumberPlaceholder": "Entrer le numéro du bon de commande",
+      "purchaseOrderNumberPlaceholder": "Entrer le numéro",
       "purchaseOrderDescription": "Description",
       "purchaseOrderDescriptionPlaceholder": "Entrer une description",
       "purchaseOrderStatus": "Statut",

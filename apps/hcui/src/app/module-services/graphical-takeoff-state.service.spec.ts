@@ -1,4 +1,3 @@
-import { Currency } from '@hcworkspace/utils-common';
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CanvasCommand, Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
@@ -26,9 +25,6 @@ describe('GraphicalTakeoffStateService', () => {
     }
 
     const estimateTakeoffFacadeStub = {
-      get selectedAssemblyItems$() {
-        return EMPTY;
-      },
       getSelectedEstimateLineItem$: of()
     };
 
@@ -124,17 +120,6 @@ describe('GraphicalTakeoffStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  it('should call loadAll on the takeoffFacade when loadAll is called', () => {
-    const takeoffFacadeStub = TestBed.inject(TakeoffFacade) as TakeoffFacade;
-    takeoffFacadeStub.loadAll = () => {};
-
-    const facadeSpy = spyOn(takeoffFacadeStub, 'loadAll');
-    const subject = TestBed.inject(GraphicalTakeoffStateService);
-
-    subject.loadAll('test');
-
-    expect(facadeSpy).toHaveBeenCalled();
-  });
 
   it('should call loadAnnotationsForDrawing on the annotationsFacade when loadAnnotationsForDrawing is called', () => {
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
@@ -144,30 +129,6 @@ describe('GraphicalTakeoffStateService', () => {
     const subject = TestBed.inject(GraphicalTakeoffStateService);
 
     subject.loadAnnotationsForDrawing('drawingId');
-
-    expect(facadeSpy).toHaveBeenCalled();
-  });
-
-  it('should call deleteTakeoff on the takeoffFacade when deleteTakeoff is called', () => {
-    const takeoffFacadeStub = TestBed.inject(TakeoffFacade) as TakeoffFacade;
-    takeoffFacadeStub.deleteTakeoff = () => {};
-
-    const facadeSpy = spyOn(takeoffFacadeStub, 'deleteTakeoff');
-    const subject = TestBed.inject(GraphicalTakeoffStateService);
-
-    subject.deleteTakeoff('drawingId', 'deleteId');
-
-    expect(facadeSpy).toHaveBeenCalled();
-  });
-
-  it('should call unloadTakeoff on the takeoffFacade when unloadTakeoff is called', () => {
-    const takeoffFacadeStub = TestBed.inject(TakeoffFacade) as TakeoffFacade;
-    takeoffFacadeStub.unloadTakeoff = () => {};
-
-    const facadeSpy = spyOn(takeoffFacadeStub, 'unloadTakeoff');
-    const subject = TestBed.inject(GraphicalTakeoffStateService);
-
-    subject.unloadTakeoff();
 
     expect(facadeSpy).toHaveBeenCalled();
   });
@@ -266,34 +227,6 @@ describe('GraphicalTakeoffStateService', () => {
 
       expect(subject.alive).toBeFalsy();
     });
-  });
-
-  it('should set selectedAssemblyItems$ with the selectedAssemblyItems$ from EstimateTakeoffFacade', () => {
-    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const expectedAssemblyItems = [
-      <EstimateLineItem>{ id: '12', catalog: Catalog.Assemblies, itemDescription: 'description' },
-    ];
-    spyOnProperty(estimateTakeoffFacade, 'selectedAssemblyItems$').and.returnValue(of(expectedAssemblyItems));
-
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-    const result = [];
-    service.selectedAssemblyItems$.subscribe((res) => result.push(res));
-
-    expect(result[0]).toEqual(expectedAssemblyItems);
-  });
-
-  it('should set drawingAnnotations$ with the flattenedAnnotations$ from AnnotationsFacade', () => {
-    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
-    const expectedAnnotations = [
-      {},
-    ];
-    spyOnProperty(annotationsFacade, 'flattenedAnnotations$').and.returnValue(of(expectedAnnotations));
-
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-    const result = [];
-    service.drawingAnnotations$.subscribe((res) => result.push(res));
-
-    expect(result[0]).toEqual(expectedAnnotations);
   });
 
   it('should call estimate-line-item service and annotations service to when committing a line item', fakeAsync(() => {
