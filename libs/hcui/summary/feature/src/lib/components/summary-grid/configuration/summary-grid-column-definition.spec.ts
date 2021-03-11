@@ -116,7 +116,7 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           allowSorting: true,
           allowFiltering: true,
-          minWidth: 100,
+          minWidth: 80,
         },
       },
       {
