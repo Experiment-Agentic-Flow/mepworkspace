@@ -116,6 +116,7 @@
 
   <!-- Canvas -->
   <mep-canvas
+    id="canvas"
     [activeDrawing]="activeDrawing$ | async"
     [appSettings]="appSettings"
     [isListExpanded]="false"
@@ -126,6 +127,21 @@
     (notificationEvent)="onNotifyUser($event)"
   >
   </mep-canvas>
+
+  <dx-context-menu 
+    [elementAttr]="{ id: 'context-menu' }"    
+    [dataSource]="takeoffCanvasContextMenuCommands" 
+    [width]="128" 
+    target="#canvas" 
+    (onItemClick)="onItemClick($event)"
+    (onShowing)="onShowing($event)">
+    <div *dxTemplate="let e of 'item'">
+      <div class="menu-item">
+        <span id="{{e.id}}">{{e.text}}</span>                   
+      </div>
+    </div>
+  </dx-context-menu>
+
 </div>
 
 <div id="takeoff-toolbar" [class.disabled]="!isScaleSet">
@@ -138,7 +154,7 @@
   ></mep-takeoff-toolbar>
 </div>
 <takeoff-bottom-panel
-  [isPanelOpen]="isBottomPanelOpen"
+  [isPanelOpen]="isBottomPanelOpen && isScaleSet"
   [activePanel]="activeBottomPanel"
   (close)="closeActiveBottomPanel()"
   [customItemsDataSource]="customItemsDataSource"
@@ -149,7 +165,6 @@
 <mep-takeoff-add-item
   [forceQuantityReadonly]="isActiveTakeoff"
   [estimateLineItem]="estimateLineItem"
-  [assemblyItems]="assemblyItems$ | async"
   [viewType]="viewType$ | async"
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isSliderOpened$ | async"
@@ -163,7 +178,7 @@
 ></mep-takeoff-add-item>
 
 <mep-takeoff-add-custom-item
-  [isSliderOpen]="addCustomItemSliderOpen"
+  [isSliderOpen]="addCustomItemSliderOpen && isScaleSet"
   [isFormSubmitted$]="isCustomItemSubmitted$"
   [isSpinnerVisible$]="isCustomItemSpinnerVisible$"
   [isSwissRegion$]="isSwissRegion$"

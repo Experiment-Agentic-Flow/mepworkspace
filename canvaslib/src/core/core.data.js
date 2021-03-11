@@ -104,7 +104,7 @@ var MEPCanvas = (function(self) {
             self.utils.setObjectSpecialStyle(objectsToSave[obj]);
           }
           if (objectsToSave[obj].shadow) {
-            objectsToSave[obj].setShadow(null);
+            objectsToSave[obj].set('shadow', null);
             hasShadow = true;
           }
           if (objectsToSave[obj].groupId === undefined) {
@@ -136,7 +136,7 @@ var MEPCanvas = (function(self) {
           objects.push(object);
           //  objects.push(objectsToSave[obj]);
 
-          if (self.renderShadows && hasShadow) objectsToSave[obj].setShadow(self.utils.drawShadow(self.UNLINKED_SHADOW));
+          if (self.renderShadows && hasShadow) objectsToSave[obj].set('shadow', new fabric.Shadow(self.utils.drawShadow(self.UNLINKED_SHADOW)));
         }
       }
       // prevent null saves

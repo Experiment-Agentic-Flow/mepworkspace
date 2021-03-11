@@ -84,6 +84,18 @@ export class EstimateLineItemSummaryService {
     );
   }
 
+  applyEstimateLineItemsForPriceUpdate(
+    estimateId: string,
+    updates: EstimateLineItemPriceUpdate[]
+  ): Observable<boolean> {
+    return this.httpClient.post<boolean>(
+      `${
+        this.summaryConfig.estimateLineItemURI
+      }/estimatelineitem/records/priceupdate/${estimateId}`, updates,
+      { headers: { 'No-Toast-On-Error': 'true' } }
+    );
+  }
+
   setGroupKeys(groupKeys: string[]) {
     this.groupKeys = groupKeys;
   }
