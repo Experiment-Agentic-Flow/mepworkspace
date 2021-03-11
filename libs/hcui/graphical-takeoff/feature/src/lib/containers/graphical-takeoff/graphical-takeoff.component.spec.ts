@@ -1034,7 +1034,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     describe('onShowing event', () => {
       it('should set the cancel property to the opposite of the showMenu input', () => {
-        component.activeRun = false;      
+        component.isActiveTakeoff = false;
         const eventMock = {
           cancel: false
         }
