@@ -9,7 +9,6 @@ import { Catalog, ContentItem, EstimateLineItem, ItemMeasureType } from '@hcwork
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
-import { LogsFacade } from '@hcworkspace/logger';
 import DataSource from 'devextreme/data/data_source';
 import { RequestOptions } from '../models/request-options';
 
@@ -19,11 +18,7 @@ describe('EstimateLineItemService', () => {
 
   beforeEach(() => {
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
-      getLoadFunction() {},
-    };
-  
-    const logsFacadeStub: LogsFacade = <any>{
-      saveLog: () => {},
+      getLoadFunction() { },
     };
 
     TestBed.configureTestingModule({
@@ -32,8 +27,7 @@ describe('EstimateLineItemService', () => {
         EstimateLineItemService,
         { provide: EstimateTakeoffConfig, useFactory: () => config },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub }
       ],
     })
   });
@@ -58,14 +52,13 @@ describe('EstimateLineItemService', () => {
       itemType: 'itemType',
       catalogNumber: 'catalogNumber',
       measureType: ItemMeasureType.Count,
-    };
-    const children = [
-      <ContentItem>{
-        itemId: 'child1',
-        itemDescription: 'childDesc',
-      },
-    ];
-    assemblyItem.children = children;
+      children: [
+        <ContentItem>{
+          itemId: 'child1',
+          itemDescription: 'childDesc',
+        },
+      ]
+    }
 
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
     estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
@@ -83,34 +76,75 @@ describe('EstimateLineItemService', () => {
     subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
 
     const mappedEstimateItem: EstimateLineItem = <EstimateLineItem>{};
-    Object.assign(mappedEstimateItem, children[0]);
+    Object.assign(mappedEstimateItem);
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+      jasmine.objectContaining(
       {
         id: '1',
         itemId: 'itemId',
         itemDescription: 'itemDescription',
         catalog: 'Assemblies',
-        discountMultiplier: 1,
-        estimateId: '1',
-        itemType: 'itemType',
-        labor: 10,
-        laborTotal: 0,
-        manufacturer: 'manufacturerName',
-        unitPrice: 100,
-        catalogNumber: 'catalogNumber',
-        material: 'material',
-        measureType: 'count',
-        netPrice: 0,
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1 M',
-        sizeString: 'size',
-        sizes: [],
-        priceTotal: 0,
-        quantity: 0,
-        wbsMetadata: undefined,
+      })
+    );
+  });
+
+  it('should create an estimate line item with an empty priceLaborUnit display value when the priceLaborUnit is not specified', () => {
+    const assemblyItem = <ContentItem>{
+      itemId: 'assembly-id',
+      priceLaborUnit: 0
+    }
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+
+    const contentProvider = <any>{
+      providerKey: 'assemblies',
+      getContentDetails() {
+        return of(assemblyItem);
       },
-      [mappedEstimateItem]
+    };
+
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
+
+    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+      jasmine.objectContaining(
+      {
+        priceLaborUnitDisplayValue: ''
+      })
+    );
+  });
+
+  it('should create an estimate line item as an assembly when the content contains children', () => {
+    const assemblyItem = <ContentItem>{
+      itemId: 'assembly-id',
+      children: [
+        <ContentItem>{
+          itemId: 'component-id',
+          itemDescription: 'component-description',
+        },
+      ]
+    }
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+
+    const contentProvider = <any>{
+      providerKey: 'assemblies',
+      getContentDetails() {
+        return of(assemblyItem);
+      },
+    };
+
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
+
+    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+      jasmine.objectContaining(
+      {
+        isAssembly: true
+      })
     );
   });
 
@@ -232,9 +266,6 @@ describe('EstimateLineItemService', () => {
       return deferred.promise();
     });
 
-    const logsFacade = TestBed.inject(LogsFacade);
-    const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
-
     const requestOptions: RequestOptions = {
       filterOptions: <FilterOptions>{
         catalog: 'Luckins',
@@ -257,7 +288,6 @@ describe('EstimateLineItemService', () => {
           expect(value).toBeDefined();
         });
     } catch (error) {
-      expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
       expect(spinnerSpy).toHaveBeenCalledWith(false);
       expect(submittedSpy).toHaveBeenCalledWith(false);
     } finally {
@@ -373,6 +403,7 @@ describe('EstimateLineItemService', () => {
       unitPrice: 123.89,
       quantity: 0,
       wbsMetadata: {},
+      isAssembly: false
     };
 
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);

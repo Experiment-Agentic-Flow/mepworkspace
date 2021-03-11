@@ -18,6 +18,7 @@ import {
   LoadSummaryNotification,
   PriceUpdateEstimateLineItemsLoaded,
   CheckingPriceUpdateForEstimateLineItems,
+  ApplyPricingUpdateforEstimateLineItems,
 } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 
@@ -305,4 +306,15 @@ describe('SummaryFacade', () => {
       );
     });
   });
+
+  it('applyEstimateLineItemsPricingUpdate should dispatch a summary ApplyPricingUpdateforEstimateLineItems action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.applyEstimateLineItemsPricingUpdate();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new ApplyPricingUpdateforEstimateLineItems());
+  });
+
 });

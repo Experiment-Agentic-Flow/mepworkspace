@@ -1,5 +1,5 @@
 @import 'theme.scss';
-
+//@import 'trimbleThemes/hcui/theme.scss';
 .notifications-container {
   width: 280px;
 }
@@ -15,4 +15,11 @@
   margin: 0px 0px 0px 0px;
   border-bottom: 1px solid;
   border-color: $col_gray_2;
+}
+
+.pricing-update-actions {
+  float: right;
+  button {
+    margin: 0 4px;
+  }
 }
