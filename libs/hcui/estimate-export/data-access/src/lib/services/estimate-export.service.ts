@@ -595,7 +595,7 @@ export class EstimateExportService {
         itemDescription: estimateLineItem.itemDescription,
         size: estimateLineItem.sizeString,
         manufacturer: estimateLineItem.manufacturer,
-        supplier: null,
+        supplier: estimateLineItem.supplier,
         quantity: estimateLineItem.quantity,
         price: estimateLineItem.unitPrice,
         discountMultiplier: estimateLineItem.discountMultiplier,
