@@ -15,7 +15,7 @@ export class ContactsPanelComponent implements OnInit {
   @Output() public saveContact = new EventEmitter<Contact>();
 
   contactForm: FormGroup;
-  isIncompleteForm: boolean;
+  isOnFormSubmit: boolean;
 
   constructor(private formBuilder: FormBuilder) {}
 
@@ -23,23 +23,22 @@ export class ContactsPanelComponent implements OnInit {
     this.initForm();
   }
 
-  closePanel() {
-    this.isIncompleteForm = false;
+  onClosePanel() {
     this.closeContactsPanel.emit('close');
   }
 
   onOpenPanel() {
-    this.isIncompleteForm = false;
-    this.clearPanel();
+    this.reset();
   }
 
-  clearPanel() {
+  reset() {
+    this.isOnFormSubmit=false;
     this.contactForm.reset();
   }
 
   onSubmit(): void {
+    this.isOnFormSubmit= true;
     if (this.contactForm.invalid) {
-      this.isIncompleteForm = true;
       return;
     }
     const contact: Contact = {
