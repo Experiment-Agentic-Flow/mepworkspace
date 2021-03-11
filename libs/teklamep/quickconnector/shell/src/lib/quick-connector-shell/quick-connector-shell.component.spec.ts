@@ -13,7 +13,7 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import {
   SolutionsState,
   ErrorState
-} from '../+state/qc-shell.reducer';
+} from '../+state/quick-connector-shell.reducer';
 import { DxDataGridModule, DxLoadPanelModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
 import { HttpErrorResponse } from '@angular/common/http';
