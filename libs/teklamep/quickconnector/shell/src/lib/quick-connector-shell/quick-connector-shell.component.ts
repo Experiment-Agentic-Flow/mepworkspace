@@ -5,7 +5,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 
-import * as fromQCState from '../+state/qc-shell.reducer';
+import * as fromQCState from '../+state/quick-connector-shell.reducer';
 import { NodeSolution } from '../util/element-model';
 import { UserConfig } from '../user-config/user-config';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';

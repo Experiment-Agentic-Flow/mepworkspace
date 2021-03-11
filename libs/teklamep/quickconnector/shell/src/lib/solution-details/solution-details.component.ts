@@ -6,7 +6,7 @@ import { Component, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 
 import { NodeSolution } from '../util/element-model';
-import * as fromQCState from '../+state/qc-shell.reducer';
+import * as fromQCState from '../+state/quick-connector-shell.reducer';
 
 @Component({
   selector: 'hcworkspace-solution-details',

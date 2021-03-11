@@ -9,7 +9,7 @@ import {
     Action
   } from '@ngrx/store';
   
-  import * as QCActions from './qc-shell.actions';
+  import * as QCActions from './quick-connector-shell.actions';
   import { NodeSolution } from '../util/element-model';
   
   // ---------------------------------------------------------INTERFACES-------------------------------------------------------
