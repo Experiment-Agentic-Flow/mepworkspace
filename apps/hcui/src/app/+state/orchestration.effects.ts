@@ -3,7 +3,7 @@ import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, catchError } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, catchError, mergeMap } from 'rxjs/operators';
 
 import {
   EstimatesActionTypes,
@@ -158,7 +158,6 @@ export class OrchestrationEffects {
       return !url.startsWith('/estimate-takeoff') && activated === true;
     }),
     map(() => {
-      debugger;
       return ContentSearchActions.cancelSearch();
     })
   );
@@ -191,16 +190,15 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  resetSelectedEstimate$ = this.actions$.pipe(
+  hideTakeoffItemSlider$ = this.actions$.pipe(
     ofType(ROUTER_NAVIGATED),
     map((r: RouterNavigationAction) => ({
       url: r.payload.routerState.url,
     })),
     filter(({ url }) => {
-      debugger;
       return url.startsWith('/estimate-takeoff/search');
     }),
-    switchMap(() => [
+    mergeMap(() => [
       EstimateTakeoffActions.resetSelectedEstimateLineItem(),
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
     ])

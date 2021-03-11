@@ -12,7 +12,7 @@ export interface ISearchResultsPanelComponent {
   pageSize: number;
   paginationMode: 'client' | 'server';
   selectedItems: string[];
-  selectedItemsChanged: EventEmitter<string[]>
+  selectedItemsChanged: EventEmitter<string[]>;
   setSearchResults: (results: any[]) => void;
   setPagedSearchResults: (results, pageNumber, totalCount) => void;
   componentBusy: EventEmitter<boolean>;
