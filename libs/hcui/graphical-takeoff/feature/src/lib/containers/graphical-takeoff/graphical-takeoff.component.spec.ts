@@ -1034,7 +1034,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     describe('onShowing event', () => {
       it('should set the cancel property to the opposite of the showMenu input', () => {
-        component.activeRun = false;      
+        component.isActiveTakeoff = false;
         const eventMock = {
           cancel: false
         }
@@ -1713,24 +1713,5 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.formCancelled).toBe(true);
       expect(component.isBottomPanelOpen).toBe(true)
     }))
-  });
-
-  it('assemblyItems$ should get populated with selectedAssemblyItems$ from StateService ', () => {
-    const expectedAssemblyItems = [
-      <EstimateLineItem>{ id: '10101', catalog: Catalog.Assemblies, itemDescription: 'description' },
-    ];
-
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedAssemblyItems$ = of(expectedAssemblyItems);
-
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const itemsResult = [];
-    component.assemblyItems$.subscribe((assemblyItems) => itemsResult.push(assemblyItems));
-
-    expect(itemsResult[0]).toBeDefined();
-    expect(itemsResult[0]).toEqual(expectedAssemblyItems);
   });
 });

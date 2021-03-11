@@ -298,11 +298,10 @@ describe('Estimate Line Item Summary Service', () => {
         .getEstimateLineItemsForPriceUpdate(estimateId, catalogs)
         .subscribe((estimateLineItems) => (data = estimateLineItems));
 
-      const expectedUrl = `${
-        config.estimateLineItemURI
-      }/estimatelineitem/records/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(
-        catalogs
-      )}`;
+      const expectedUrl = `${config.estimateLineItemURI
+        }/estimatelineitem/records/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(
+          catalogs
+        )}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');
@@ -329,6 +328,25 @@ describe('Estimate Line Item Summary Service', () => {
 
       testRequest.flush(resultToReturn);
       expect(data).toEqual(resultToReturn);
+    });
+  });
+
+  describe('applyEstimateLineItemsForPriceUpdate', () => {
+    it('should call httpClient with correct URL', () => {
+      const updates: EstimateLineItemPriceUpdate[] = <any>[{}];
+      const estimateId='estimate-id';
+
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.estimateLineItemURI = 'http://estimate-line-item';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+
+      subject.applyEstimateLineItemsForPriceUpdate(estimateId, updates).subscribe();
+
+      const expectedUrl = config.estimateLineItemURI + '/estimatelineitem/records/priceupdate/' + estimateId;
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('POST');
     });
   });
 });
