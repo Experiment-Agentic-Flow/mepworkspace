@@ -32,6 +32,7 @@ import {
 } from '@hcworkspace/hcui/summary/data-access';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/hcui/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -481,6 +482,40 @@ describe('Orchestration effects', () => {
         hot('a', { a: new EstimateFinalPricingLoaded(true, estimateId) })
       );
       expect(setFinalPricingCheckInProgressSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('hideTakeoffItemSlider$', () => {
+    it('should dispatch resetSelectedEstimateLineItem and toggleAddTakeoffItemSlider when navigating to /estimate-takeoff/search', () => {
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const routerNavigatedAction = {
+        type: ROUTER_NAVIGATED,
+        payload: {
+          routerState: {
+            url: '/estimate-takeoff/search',
+          },
+        },
+      };
+      actions$ = hot('-a', { a: routerNavigatedAction });
+      expect(subject.hideTakeoffItemSlider$).toBeObservable(
+        hot('-(ab)', {
+          a: EstimateTakeoffActions.resetSelectedEstimateLineItem(),
+          b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
+        })
+      );
+    });
+  });
+
+  describe('clearSearchResultsKeys$', () => {
+    it('should dispatch clearSearchResultsKeys on createEstimateLineItemSuccess action', () => {
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const estimateLineItem: EstimateLineItem = <any>{};
+
+      actions$ = hot('a', { a: EstimateTakeoffActions.createEstimateLineItemSuccess({ item: estimateLineItem }) });
+
+      expect(subject.clearSearchResultsKeys$).toBeObservable(
+        hot('a', { a: ContentSearchActions.clearSearchResultsKeys() })
+      );
     });
   });
 });
