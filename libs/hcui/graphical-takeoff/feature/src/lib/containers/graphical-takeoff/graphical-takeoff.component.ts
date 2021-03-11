@@ -286,6 +286,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.stateService.cancelCurrentTakeoff();
     }, 1);
 
+    // Necessary to clear any cached commands on the canvas
     this.clearActiveCommand(this.activeCommandId);
   }
 
