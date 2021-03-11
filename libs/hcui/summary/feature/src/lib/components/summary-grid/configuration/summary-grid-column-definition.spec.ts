@@ -87,8 +87,8 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
-        propertyName:'quotes',
-        expected:{
+        propertyName: 'quotes',
+        expected: {
           dataField: 'quotes',
           alignment: 'left',
           cellTemplate: 'defaultCell',
@@ -116,7 +116,7 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           allowSorting: true,
           allowFiltering: true,
-          minWidth: 100,
+          minWidth: 80,
         },
       },
       {
@@ -161,6 +161,7 @@ describe('SummaryGridColumnDefinition', () => {
             },
           ],
           allowFiltering: true,
+          minWidth: 80,
         },
       },
       {
@@ -181,6 +182,7 @@ describe('SummaryGridColumnDefinition', () => {
             },
           ],
           allowFiltering: true,
+          minWidth: 80,
         },
       },
       {

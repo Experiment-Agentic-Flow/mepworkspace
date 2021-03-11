@@ -10,13 +10,11 @@ import {
 } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import DataSource from 'devextreme/data/data_source';
-import { takeWhile, tap } from 'rxjs/operators';
+import { filter, takeWhile, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
 import { combineLatest } from 'rxjs';
-import CustomStore from 'devextreme/data/custom_store';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { GroupPickerService } from '../../services/grouping.service';
 import { formatDate } from '@angular/common';
@@ -91,11 +89,12 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       });
 
     this.summaryFacade.isPriceUpdateForEstimateLineItemsCompleted$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((isCompleted) => {
-        if (isCompleted && this.mepGrid.dxGrid?.instance) {
-          this.mepGrid.dxGrid.instance.getDataSource().reload();
-        }
+      .pipe(
+        takeWhile(() => this.isAlive),
+        filter((isCompleted) => isCompleted)
+      )
+      .subscribe(() => {
+        this.mepGrid.dxGrid?.instance.getDataSource().reload();
       });
   }
 
