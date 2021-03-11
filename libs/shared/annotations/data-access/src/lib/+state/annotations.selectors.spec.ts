@@ -1,0 +1,50 @@
+import { AnnotationGroup } from '../models/annotation-group.model';
+import {Annotation} from '../models/annotation.model';
+import { annotationsQuery } from './annotations.selectors';
+
+describe('Annotations Selectors', () => {
+  let storeState;
+  beforeEach(() => {
+    storeState = { annotations: { annotationsTemplate: {test:"12345"} } };
+  });
+
+  describe('Annotation Selectors', () => {
+    it("getAnnotationsTemplate() should return the annotations template", () => {
+      const result = annotationsQuery.getAnnotationsTemplate(storeState);
+      expect(result).toEqual({test:"12345"} );
+    });
+
+    it('should return the quantity for the current count based item', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          currentAnnotation: <AnnotationGroup>{
+            measureType: 'count',
+            annotations: [ <Annotation> { type: 'circle' }, <Annotation> { type: 'circle' },
+            ]
+          }
+        }
+      }
+      const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+      expect(result).toEqual(2)
+    });
+
+    it('should return the quantity for the current length based item', () => {
+      storeState = {
+         annotations: {
+           ...storeState.annotations,
+           currentAnnotation: <AnnotationGroup> {
+             measureType: 'length',
+             annotations: [
+               <Annotation>{ type: 'line', length: 25 },
+               <Annotation> { type: 'line', length: 75 }
+             ]
+          }
+        }
+      }
+      const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+      expect(result).toEqual(100)
+    });
+
+  });
+});

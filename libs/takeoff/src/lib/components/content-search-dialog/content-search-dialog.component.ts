@@ -29,7 +29,7 @@ export class ContentSearchDialogComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     // Pre-load topaz product lines for use during searches
-    this.estimatesFacade.selectedEstimates$
+    this.estimatesFacade.selectedEstimate$
       .pipe(
         take(1),
         filter(estimate => {
@@ -48,15 +48,15 @@ export class ContentSearchDialogComponent implements OnInit, OnDestroy {
 
   dialogInitialized = () => {
     const options = this.contentSearchService.options;
-    options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.takeoffItem');
+    options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
     options.actions.createNewItem.isVisible = true;
 
     this.stateService.contentProviders$.pipe(take(1)).subscribe(providers => {
-      this.contentSearchService.addContentProviders(providers);
+      this.contentSearchService.addSearchProviders(providers.map(p => p.contentSearchConfig));
     });
 
-    this.contentSearchService.events.searchItemAdded$.subscribe(itemAdded => {
-      this.customItemService.createCustomItemFromCatalog(itemAdded.data.id, itemAdded.providerKey);
+    this.contentSearchService.events.searchItemAdded$.subscribe(addEventArgs => {
+      this.customItemService.createCustomItemFromCatalog(addEventArgs.data.id, addEventArgs.providerKey);
       this.closeDialog();
     });
     this.contentSearchService.events.createNewItem$.subscribe(() => {

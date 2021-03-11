@@ -4,11 +4,12 @@
       (searchClicked)="onTakeoffToolbarSearch()"
       (addCustomItemClicked)="onTakeoffToolbarCustomItem()"
       (auditTrailClicked)="onTakeoffToolbarAuditTrail()"
+      [defaultActiveItem]="'search'"
     ></mep-takeoff-toolbar>
   </div>
   <div class="col-12">
     <router-outlet></router-outlet>
-    <mep-estimate-footer [buttonText]="'estimateTakeoff.footer.nextSummary' | transloco" [buttonRouterLink]="'/summary'">
+    <mep-estimate-footer [nextButtonText]="'estimateTakeoff.footer.nextSummary' | transloco" [nextButtonRouterLink]="'/summary'">
     </mep-estimate-footer>
   </div>
 </div>

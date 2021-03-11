@@ -1,41 +1,42 @@
 <div id="drawing-tabs-container">
   <mep-drawing-tab
     *ngFor="let tab of tabs"
-    [allScales]="(scales$ | async)"
-    [drawings]="(drawings$ | async)"
-    [selectedDrawing]="(activeDrawing$ | async)"
+    [allScales]="scales$ | async"
+    [drawings]="drawings$ | async"
+    [drawingsAndConversions]="drawingsAndConversions$ | async"
+    [selectedDrawing]="activeDrawing$ | async"
     [uploadHeaders]="headers$ | async"
     [uploadUrl]="uploadUrl"
+    [isDisabled]="!!activeRun"
     (fileUploadComplete)="onDrawingUploadComplete($event)"
     (fileUploadError)="onDrawingUploadFailed($event)"
+    (drawingSearchChanged)="onDrawingSearchChanged($event)"
     (selectedDrawingChanged)="onselectedDrawingChanged($event)"
     (deleteDrawing)="onDeleteDrawing($event)"
   >
   </mep-drawing-tab>
-      
 </div>
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
-<mep-canvas-toolbar
-  #canvasToolbar
-  [tools]="tools"
-  [activeDrawing]="activeDrawing"
-  [availableScales]="scales$ | async"
-  [selectedScale]="stateService.activeDrawingScale$ | async"
-  [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
-  [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
-  [isScaleSelectorDisabled]="isCalibratePaneVisible"
-  [canRotate]="true"
-  (rotationChangedEvent)="onRotationChangedEvent($event)"
-  (toolSelected)="onToolSelected($event)"
-  (scaleChanged)="onScaleChanged($event)"
-  (calibrateClickedEvent)="onCalibrateClicked($event)"
->
-
-</mep-canvas-toolbar>
-
+  <mep-canvas-toolbar
+    #canvasToolbar
+    [tools]="tools"
+    [activeDrawing]="activeDrawing"
+    [availableScales]="scales$ | async"
+    [selectedScale]="stateService.activeDrawingScale$ | async"
+    [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
+    [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
+    [isScaleSelectorDisabled]="isCalibratePaneVisible"
+    [canRotate]="true"
+    (rotationChangedEvent)="onRotationChangedEvent($event)"
+    (toolSelected)="onToolSelected($event)"
+    (scaleChanged)="onScaleChanged($event)"
+    (calibrateClickedEvent)="onCalibrateClicked($event)"
+  >
+  </mep-canvas-toolbar>
 </div>
 <div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
   <mep-calibrate-drawing-pane
+  #calibratePane
   *ngIf="isCalibratePaneVisible"
   [titleText]="d('title')"
   [messageText]="d('message')"
@@ -44,22 +45,24 @@
   [secondaryButtonText]="'cancel' | transloco"
   [primaryButtonText]="d('setScale')"
   [isInputRequired]="true"
+  [disablePrimaryButton]="!isCalibrationSet"
   (secondaryButtonClicked)="onCalibrateCancel($event)"
   (primaryButtonClicked)="onCalibrateComplete($event)"
+  (inputChanged)="onCalibrateInputChanged($event)"
   >
   </mep-calibrate-drawing-pane>
 </div>
 <div id="takeoffMasterContainer">
-
   <!-- Delete Dialog -->
   <div id="deleteDialogContainer" *transloco="let d; read: 'drawings'">
-    <dx-popup id="deleteDialog"
+    <dx-popup
+      id="deleteDialog"
       #deleteDialog
       class="delete-dialog graphical-takeoff-dialog"
       [height]="'auto'"
       [width]="'auto'"
       [showTitle]="true"
-      title="{{d('deleteDrawing')}}"
+      title="{{ d('deleteDrawing') }}"
       [dragEnabled]="false"
       [shading]="true"
       [closeOnOutsideClick]="true"
@@ -69,22 +72,27 @@
     >
       <div *dxTemplate="let data of 'content'">
         <div id="deleteDialogMessage" class="dialog-message">
-          {{d('sureToDelete', { drawingName: drawingToDelete?.name })}}
+          {{ d('sureToDelete', { drawingName: drawingToDelete?.name }) }}
         </div>
         <div id="deleteDialogButtons" class="dialog-buttons">
-          <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteDialogHidden($event)">{{'cancel' | transloco}}</button>
-          <button id="button-delete" class="t-button danger-button" (click)="deleteDrawing(drawingToDelete)">{{d('delete')}}</button>
+          <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteDialogHidden($event)">
+            {{ 'cancel' | transloco }}
+          </button>
+          <button id="button-delete" class="t-button danger-button" (click)="deleteDrawing(drawingToDelete)">
+            {{ d('delete') }}
+          </button>
         </div>
       </div>
     </dx-popup>
 
-    <dx-popup id="removeDialog"
+    <dx-popup
+      id="removeDialog"
       #removeDialog
       class="remove-dialog graphical-takeoff-dialog"
       [height]="'auto'"
       [width]="'auto'"
       [showTitle]="true"
-      title="{{d('cannotDeleteHeader')}}"
+      title="{{ d('cannotDeleteHeader') }}"
       [dragEnabled]="false"
       [shading]="true"
       [closeOnOutsideClick]="true"
@@ -94,22 +102,28 @@
     >
       <div *dxTemplate="let data of 'content'">
         <div id="removeDialogMessage" class="dialog-message">
-          {{d('cannotDeleteMessage')}}
+          {{ d('cannotDeleteMessage') }}
         </div>
         <div id="removeDialogButtons" class="dialog-buttons">
-          <button id="button-ok" class="t-button secondary-color" (click)="onRemoveDialogHidden($event)">{{'ok' | transloco}}</button>
+          <button id="button-ok" class="t-button secondary-color" (click)="onRemoveDialogHidden($event)">
+            {{ 'ok' | transloco }}
+          </button>
         </div>
       </div>
     </dx-popup>
   </div>
 
   <!-- Canvas -->
-  <mep-canvas [activeDrawing]="activeDrawing"
+  <mep-canvas
+    [activeDrawing]="activeDrawing$ | async"
     [appSettings]="appSettings"
     [isListExpanded]="false"
     [userSettings]="activeUserSettings"
     [canvasCommand]="activeCommand"
-    [activeAnnotations]="activeAnnotations">
+    [runValid]="runValid$ | async"
+    [activeAnnotations]="activeAnnotations"
+    (notificationEvent)="onNotifyUser($event)"
+  >
   </mep-canvas>
 
   <!-- For reference, these are the inputs to canvas currently unused from old takeoff:
@@ -120,8 +134,9 @@
   [isListExpanded]="collapseVisible" -->
 </div>
 <div id="takeoff-toolbar" [class.disabled]="!isScaleSet">
-  <mep-takeoff-toolbar #takeofftoolbar
-    [defaultActiveItem]='defaultTakeoffToolbarActiveItem'
+  <mep-takeoff-toolbar
+    #takeofftoolbar
+    [defaultActiveItem]="defaultTakeoffToolbarActiveItem"
     (searchClicked)="onTakeOffToolbarSearch()"
     (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
     (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
@@ -130,5 +145,22 @@
 <hcworkspace-graphical-panel-bottom
   [isPanelOpen]="isBottomPanelOpen"
   [activePanel]="activeBottomPanel"
-  (close)="closeActiveBottomPanel()">
+  [auditTrail]="auditTrail$"
+  (close)="closeActiveBottomPanel()"
+>
 </hcworkspace-graphical-panel-bottom>
+
+<mep-takeoff-add-item
+  [forceQuantityReadonly]="!!activeRun"
+  [estimateLineItem]="estimateLineItem"
+  [assemblyItems]="assemblyItems$ | async"
+  [viewType]="viewType$ | async"
+  [currencySymbol]="currencySymbol$ | async"
+  [isSliderOpened]="isSliderOpened$ | async"
+  [alwaysShowClearButtonOnQuantity]="true"
+  (formCanceled)="onCancelForm()"
+  [panelTopPosition]="'48px'"
+  [panelHeight]="'calc(100% - 98px)'"
+  (measureTypeChanged)="onMeasureTypeChanged($event)"
+  (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
+></mep-takeoff-add-item>

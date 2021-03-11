@@ -1,6 +1,16 @@
 var MEPCanvas = (function (self) { 
-    // annotation object selectors
-    // utilities for locating different objects or groups of objects within the canvas objects collection
+    /** annotation object selectors
+     *  utilities for locating different objects or groups of objects within the canvas objects collection
+     * 
+     * self.selectors
+     *              getActiveObject
+     *              getObjectGroup
+     *              getObjectsByTakeoffId
+     *              getObjectGroupIdById
+     *              getAllCountedTakeoffByGroupTypes
+     *              getAnnotationById
+     */
+
     self.selectors = {
   
         /**

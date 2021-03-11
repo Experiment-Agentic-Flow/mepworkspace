@@ -1,4 +1,4 @@
-@import 'theme.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 :host #item-catalog-description ::ng-deep {
   padding-right: 15px;
@@ -23,11 +23,8 @@
   .input-container {
     position: relative;
 
-    & button.t-input-icon.clear.ticons.ticons-clear {
-      top: 8px;
-      font-size: 16px;
-    }
   }
+
   .t-input::placeholder {
     font-size: 14px;
     font-style: italic;

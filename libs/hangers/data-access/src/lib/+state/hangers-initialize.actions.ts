@@ -3,10 +3,57 @@
  */
 
 import { createAction, props } from '@ngrx/store';
+import { DistributionPreferences } from '../models/distribution-preferences.model';
+import { Table } from '../models/table.model';
 
 export const InitDistribution = createAction(
   '[HangersInitialize] InitDistribution'
 );
+
+export const InitPreferences = createAction(
+  '[HangersInitialize] InitPreferences'
+);
+
+export const InitPreferencesSuccess = createAction(
+  '[HangersInitialize] InitPreferencesSuccess',
+  props<{
+    distributionPreferences: DistributionPreferences;
+  }>()
+);
+
+export const InitTable = createAction(
+  '[HangersInitialize] InitTable',
+  props<{
+    tableId: string;
+  }>()
+);
+
+export const InitTableSuccess = createAction(
+  '[HangersInitialize] InitTableSuccess',
+  props<{
+    table: Table;
+  }>()
+);
+
+export const InitTables = createAction(
+  '[HangersInitialize] InitTables'
+);
+
+export const InitTablesSuccess = createAction(
+  '[HangersInitialize] InitTablesSuccess',
+  props<{
+    tables: Table[];
+  }>()
+);
+
+
+export const UpdateValidSelection = createAction(
+  '[HangersInitialize] UpdateValidSelection',
+  props<{
+    validSelection:boolean;
+  }>()
+);
+
 
 export const InitDistributionFailure = createAction(
   '[HangersInitialize] InitDistributionFailure',

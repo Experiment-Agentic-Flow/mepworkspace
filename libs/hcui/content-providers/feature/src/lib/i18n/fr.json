@@ -1,0 +1,58 @@
+{
+  "assemblies": {
+    "providerName": "Assemblages",
+    "assemblyDescription": "Nom de l'assemblage"
+  },
+  "buildingData": {
+    "catalogNumber": "Référence catalogue",
+    "providerName": "Trade Service",
+    "itemDescription": "Description de l'article",
+    "material": "Matériel",
+    "installMethod": "Type d'installation",
+    "productLine": "Gamme de produits",
+    "itemType": "Type d'article",
+    "manufacturer": "Fabricant"
+  },
+  "itemLibrary": {
+    "providerName": "Bibliothèque d'articles",
+    "catalogNumber": "Référence catalogue",
+    "itemDescription": "Description de l'article",
+    "material": "Matériel",
+    "itemType": "Type d'article",
+    "size": "Dimensions",
+    "manufacturer": "Fabricant",
+    "price": "Prix",
+    "labor": "Main d'œuvre",
+    "priceLaborUnit": "Unité Main d'œuvre / Prix"
+  },
+  "luckins": {
+    "providerName": "Luckins",
+    "catalogNumber": "Référence Catalogue",
+    "description": "Description de l'article",
+    "size": "Dimension",
+    "material": "Matériel",
+    "manufacturer": "Fabricant",
+    "price": "Prix (£)",
+    "pricePer": "Unité Main d'œuvre / Prix"
+  },
+  "luckinsIgh": {
+    "providerName": "IGH",
+    "catalogNumber": "Référence Catalogue",
+    "description": "Description de l'article",
+    "material": "Matériel",
+    "manufacturer": "Fabricant",
+    "price": "Prix (CHF)",
+    "pricePer": "Unité Main d'œuvre / Prix"
+  },
+  "topaz": {
+    "providerName": "Trade Service",
+    "catalogNumber": "Référence catalogue",
+    "description": "Description de l'article",
+    "size": "Taille",
+    "itemType": "Type d'article",
+    "manufacturer": "Fabricant",
+    "priceLaborUnit": "Prix / Main d'œuvre par",
+    "price": "Prix",
+    "laborHours": "Main d'oeuvre (Heures)"
+  }
+}

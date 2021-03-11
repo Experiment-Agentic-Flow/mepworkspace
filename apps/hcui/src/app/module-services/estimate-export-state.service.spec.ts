@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { CloseoutFacade, CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { EMPTY, of } from 'rxjs';
+import { SummaryFacade, SummaryService } from '@hcworkspace/hcui/summary/data-access';
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('EstimateExportStateService', () => {
   const closeoutFacadeStub = <any>{
@@ -10,6 +12,11 @@ describe('EstimateExportStateService', () => {
   };
   const drawingsFacadeStub = <any>{
     allDrawings$: EMPTY,
+  };
+  const summaryServiceStub = <any>{
+    getSummaryWithDrawings() {
+      return;
+    },
   };
 
   beforeEach(() =>
@@ -24,6 +31,7 @@ describe('EstimateExportStateService', () => {
           provide: CloseoutFacade,
           useFactory: () => closeoutFacadeStub,
         },
+        { provide: SummaryService, useFactory: () => summaryServiceStub },
       ],
     })
   );
@@ -40,7 +48,7 @@ describe('EstimateExportStateService', () => {
     expect(emit[0]).toEqual(<CloseoutState>{});
   });
 
-  it('should return closeoutState$ from DrawingsFacade', () => {
+  it('should return allDrawings$ from DrawingsFacade', () => {
     const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allDrawings$ = of(<Drawing[]>{});
 
@@ -50,5 +58,19 @@ describe('EstimateExportStateService', () => {
     subject.allDrawings$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(<Drawing[]>{});
+  });
+
+  it('should getSummaryWithDrawings on click', () => {
+    const summaryService: SummaryService = TestBed.inject(SummaryService);
+    const getSummaryWithDrawingsSpy = spyOn(summaryService, 'getSummaryWithDrawings');
+
+    const drawingList: Drawing[] = [];
+    const estimate = <Estimate>{};
+
+    const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
+
+    subject.getSummaryWithDrawings(drawingList, estimate);
+
+    expect(getSummaryWithDrawingsSpy).toHaveBeenCalled();
   });
 });

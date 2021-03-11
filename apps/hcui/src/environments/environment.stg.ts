@@ -24,6 +24,7 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
   ampURI: "https://ecom-stg.trimblepaas.com/account",
+  annotationsURI: "https://stg-services.trimbleplatform.ninja/annotations",
   applicationSettingsURI: "https://stg-services.trimbleplatform.ninja/applicationsettings",
   authenticationURI: "https://stg-services.trimbleplatform.ninja/authentications",
   authenticationURIv2: "https://stg-services.trimbleplatform.ninja/authentications/v2",
@@ -36,7 +37,7 @@ export const environment: IEnvironment = {
   drawingConvertURI: "https://stg-services.trimbleplatform.ninja/conversions",
   drawingScalesURI: "https://stg-services.trimbleplatform.ninja/canvasutilities",
   drawingsURI: "https://stg-services.trimbleplatform.ninja/drawings",
-  estimateLineItemURI: "https://stg-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem",
+  estimateLineItemURI: "https://stg-services.trimbleplatform.ninja/estimatelineitem",
   estimateURI: "https://stg-services.trimbleplatform.ninja/estimates/estimate",
   featureFlagURI: "https://stg-services.trimbleplatform.ninja/featureflags",
   ipServiceURI: "https://api.ipify.org?format=json",

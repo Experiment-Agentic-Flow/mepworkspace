@@ -1,8 +1,4 @@
-export interface EmailRule {
-  ignoreEmptyValue?: boolean;
-  message?: string;
-  type?: 'required' | 'numeric' | 'range' | 'stringLength' | 'custom' | 'compare' | 'pattern' | 'email' | 'async';
-}
+import { EmailRule } from 'devextreme/ui/validation_engine';
 
 export const defaultEmailRule: EmailRule = {
   type: 'email'

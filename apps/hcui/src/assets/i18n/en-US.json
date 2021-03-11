@@ -124,6 +124,7 @@
       "itemType": "Item Type",
       "manufacturer": "Manufacturer",
       "vendor": "Supplier",
+      "supplier": "Supplier",
       "quote": "Quote",
       "material": "Material"
     },
@@ -136,6 +137,7 @@
       "size": "Size",
       "manufacturer": "Manufacturer",
       "vendor": "Supplier",
+      "supplier": "Supplier",
       "quantity": "Quantity",
       "price": "Price",
       "discount": "Discount",
@@ -177,6 +179,7 @@
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
+      "quoteName": "Quote name",
       "quoteNameExists": "There is already a quote with that name",
       "estimatorName": "Estimator Name",
       "estimatorNameRequired": "Estimator name is required",
@@ -184,6 +187,7 @@
       "estimatorEmailRequired": "Estimator email is required",
       "estimatorEmailInvalid": "Estimator email must be a valid email address",
       "vendor": "Supplier",
+      "supplier": "Supplier",
       "company": "Company",
       "email": "Email",
       "send": "Send",
@@ -221,7 +225,22 @@
     "grid": {
       "noDataText1": "There are no items to display. Go to",
       "noDataTextNavigateLink": "Takeoff",
-      "noDataText2": "to add items."
+      "noDataText2": "to add items.",
+      "totals": "Totals",
+      "options": {
+        "reset": "Reset",
+        "contains": "Contains",
+        "notContains": "Does not contain",
+        "startsWith": "Starts with",
+        "endsWith": "Ends with",
+        "equals": "Equals",
+        "notEquals": "Does not equal",
+        "lessThan": "Less than",
+        "greaterThan": "Greater than",
+        "lessThanOrEqual": "Less than or equal to",
+        "greaterThanOrEqual": "Greater than or equal to",
+        "between": "Between"
+      }
     },
     "grouping": {
       "itemsGrouping": "Items Grouping",
@@ -232,16 +251,52 @@
       "itemType": "Item Type",
       "manufacturer": "Manufacturer",
       "vendor": "Supplier",
+      "supplier": "Supplier",
       "material": "Material"
     },
     "notifications": {
-      "notificationsHeading" : "Notifications",
+      "notificationsHeading": "Notifications",
       "pricingUpdateHeading": "Pricing Update",
       "pricingUpdateMessage": "item(s) with an updated price",
       "missingLaborHeading": "Missing Labor",
       "missingLaborMessage": "item(s) without labor",
       "missingPriceHeading": "Missing Price",
       "missingPriceMessage": "item(s) without price"
+    },
+    "sendQuote": {
+      "quoteNameRequired": "Quote name is required",
+      "quoteNameExists": "There is already a quote with that name",
+      "estimatorName": "Estimator Name",
+      "estimatorNameRequired": "Estimator name is required",
+      "estimatorEmail": "Estimator Email",
+      "estimatorEmailRequired": "Estimator email is required",
+      "estimatorEmailInvalid": "Estimator email must be a valid email address",
+      "vendor": "Supplier",
+      "company": "Company",
+      "email": "Email",
+      "send": "Send",
+      "row": "Row",
+      "rows": "Rows",
+      "message": "Message",
+      "cancel": "Cancel",
+      "sendQuote": "Send Quote",
+      "noMessageError": "Please enter a message for your supplier",
+      "vendorCompanyRequired": "Supplier company is required",
+      "vendorEmailRequired": "Supplier email is required",
+      "vendorEmailInvalid": "Supplier email must be a valid email address",
+      "addAnotherVendor": "Add another supplier",
+      "selectedForQuote": "selected for quote",
+      "vendorQuote": "Supplier Quote",
+      "multipleQuotes": "Multiple Quotes",
+      "appearsInMultiQuotes": "This item appears in multiple quotes",
+      "noVendor": "No supplier",
+      "noQuoteRequest": "No quote request",
+      "sendForQuote": "Send for quote",
+      "additionalAttachments": "Additional Attachments",
+      "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
+      "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
+      "tooManyAttachments": "Please upload {{maximum}} or fewer attachments",
+      "contacts": "Contacts"
     }
   },
   "error": {
@@ -559,7 +614,9 @@
     "auditTrail": "Audit Trail"
   },
   "graphicalTakeoff":{
+    "addTakeoffButton": "Takeoff",
     "loading": "Loading",
+    "filterList": "Filter list",
     "footer": {
       "scale": "Scale"
     },
@@ -568,10 +625,15 @@
     },
     "upload": "Upload",
     "uploadYourDrawingsModalTitle": "Upload your drawings"
-
   },
   "estimateTakeoff": {
+    "addTakeoffButton": "Takeoff",
     "deleteItemAuditTrailButton": "Delete",
+    "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
+    "discountMultiplierARequiredValue": "Discount multiplier is a required value",
+    "netPrice": "Net price must be between 0.00 and 99999.00",
+    "laborGreater": "Labour must be a value of 0.0 or greater",
+    "quantityMessage": "Quantity must be a number between 0.00 and 99999.00",
     "grid": {
       "catalogueNumber": "Catalog Number",
       "itemDescription": "Item Description",
@@ -591,6 +653,7 @@
       "totalPrice": "Total Price",
       "totalLabor": "Total Labor",
       "noData": "No data",
+      "noDataText": "There are no items to display.",
       "options": {
         "reset": "Reset",
         "contains": "Contains",
@@ -604,10 +667,15 @@
         "lessThanOrEqual": "Less than or equal to",
         "greaterThanOrEqual": "Greater than or equal to",
         "between": "Between"
-      }
+      },
+      "workBreakdown": "Work Breakdown"
     },
     "addItem": {
       "takeoffItem": "Takeoff Item",
+      "takeoffAssembly": "Takeoff Assembly",
+      "assemblyDescription": "Assembly Description",
+      "assemblyDetails": "Assembly details",
+      "assemblyItemDescription": "Item Description",
       "commit": "Commit",
       "cancel": "Cancel",
       "itemDescription": "Item Description",
@@ -621,12 +689,19 @@
     "deleteItem": {
       "successDelete": "{{itemDescription}} successfully deleted from Audit Trail"
     },
+    "insertItem": {
+      "successInsert": "{{itemDescription}} successfully added to Audit Trail",
+      "failedInsert": "Failed to add to Audit Trail"
+    },
     "footer": {
       "nextSummary": "Next: Summary"
     }
   },
   "takeoff": {
-    "takeoffItem": "Takeoff Item",
+    "countBased": "Count Based",
+    "lengthBased": "Length Based",
+    "itemIs": "Item Is",
+    "addTakeoffButton": "Takeoff",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
     "addTakeoffText": "Click the drawing to take off items\n or type a quantity in the table.",
@@ -830,7 +905,6 @@
     "quantityIs": "Quantity Is",
     "catalogNumber": "Catalog Number",
     "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
-
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -881,6 +955,10 @@
     "editContact": "Edit Contact",
     "firstName": "First Name",
     "lastName": "Last Name",
+    "firstNamePlaceholder":"Enter first name",
+    "lastNamePlaceholder":"Enter last name",
+    "emailPlaceholder":"Enter email",
+    "companyPlaceholder":"Enter company",
     "create": "Create",
     "save": "Save",
     "cancel": "Cancel",
@@ -900,7 +978,13 @@
     "lastNameRequired": "Last Name is required",
     "emailIsInvalid": "Email is invalid",
     "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address",
-    "pleaseAddContact": "Please add a contact first"
+    "pleaseAddContact": "Please add a contact first",
+    "sidePanelButton": "Create Contact",
+    "contactsPanel": {
+      "panelTitle": "Create Contact",
+      "cancelButton": "Cancel",
+      "createButton": "Create"
+    }
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Create An Item",
@@ -911,6 +995,7 @@
     "pricingSectionHeader": "Pricing And Labor",
     "priceLabel": "Price",
     "pricePlaceholder": "0.00",
+    "priceValidationRangeMessage": "Price must be between 0.00 and 999,999.00",
     "pricePerLabel": "Price / Labor Unit",
     "pricePerPlaceholder": " ",
     "laborLabel": "Labor",
@@ -947,17 +1032,21 @@
       "deleteItemListErrorMessage": "Error with item deletion"
     }
   },
-  "itemLibraryProvider": {
-    "providerName": "Item Library",
-    "catalogueNumber": "Catalog Number",
-    "itemDescription": "Item Description",
-    "material": "Material",
-    "itemType": "Item Type",
-    "size": "Size",
-    "manufacturer": "Manufacturer",
-    "price": "Price",
-    "labor": "Labor (Hours)",
-    "priceLaborUnit": "Price / Labor Unit"
+  "address": {
+    "address": "Address",
+    "addressLine1": "Adress Line 1",
+    "addressLine2": "Adress Line 2",
+    "city": "City",
+    "stateProvince": "State / Province / Region",
+    "postalCode": "ZIP / Postal Code",
+    "country": "Country",
+    "addressLine1Placeholder":"Enter address line 1",
+    "addressLine2Placeholder":"Enter address line 2",
+    "cityPlaceholder":"Enter city",
+    "stateProvincePlaceholder":"Enter state / province / region",
+    "postalCodePlaceholder":"Enter ZIP / postal code",
+    "countryPlaceholder":"Enter country",
+    "noCountriesFound":"No country found"
   },
   "sites": {
     "title": "Sites",
@@ -966,9 +1055,9 @@
     "createNewSite": "Create New Site",
     "siteNameColumn": "Name",
     "backToSites": "Back to Sites",
-    "delete":"Delete",
+    "delete": "Delete",
     "save": "Save",
-    "editSite":"Edit Site",
+    "editSite": "Edit Site",
     "create": "Create",
     "cancel": "Cancel",
     "discard": "Discard",
@@ -990,13 +1079,15 @@
     "cityPlaceholder":"Enter city",
     "stateProvincePlaceholder":"Enter state / province / region",
     "postalCodePlaceholder":"Enter ZIP / postal code",
-    "countryPlaceholder":"Enter country",
-    "noCountriesFound":"No country found",
     "failedLoadSites": "Failed to load sites",
     "failedSaveSite": "Failed to save the site",
     "failedDeleteSite": "Failed to delete the site",
-    "deleteSite":"Delete Site",
-    "warningDelete":"Are you sure you want to delete this site?"
+    "deleteSite": "Delete Site",
+    "warningDelete": "Are you sure you want to delete this site?"
+  },
+  "country-select":{
+    "countryPlaceholder":"Enter country",
+    "noCountriesFound":"No country found"
   },
   "itemCatalogDescription": {
     "itemDescription": "Item Description",
@@ -1283,7 +1374,8 @@
   },
   "itemQuantity": {
     "quantity": "Quantity",
-    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
+    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
+    "quantityPlaceholder": "Enter Quantity"
   },
   "pricingLabor": {
     "pricingAndLabor": "Pricing and Labor",
@@ -1330,16 +1422,68 @@
       "markup": "Markup",
       "total": "Total",
       "adjustment": "Adjustment",
-      "submitByDate": "Submit by date",
+      "submitByDate": "Estimate Due Date",
       "exportDate": "Export date",
       "subContractors": "Sub-contractors",
       "estimateExportError": "Failed to export estimate",
-      "readExcelTemplateError": "Failed to read excel template"
+      "readExcelTemplateError": "Failed to read Excel template"
     },
     "drawings": {
       "drawingsSheet": "Drawings",
       "drawing": "Drawing",
       "uploaded": "Uploaded"
+    },
+    "bom":{
+      "bomSheet": "BOM",
+      "itemType": "Item Type",
+      "catalogNumber": "Catalog Number",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "manufacturer": "Manufacturer",
+      "vendor": "Supplier",
+      "supplier": "Supplier",
+      "quantity": "Quantity",
+      "price": "Price",
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price",
+      "priceLaborUnit": "Price / Labor Unit",
+      "labor": "Labor",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labor",
+      "hrs" : "Hrs"
     }
+  },
+  "purchaseOrders": {
+    "title": "Purchase Orders",
+    "createPurchaseOrderButton": "Create Purchase Order",
+    "noPurchaseOrders": "There are no purchase orders to display. Create a purchase order by pressing the \"Create Purchase Order\" button.",
+    "poNumber": "PO Number",
+    "status": "Status",
+    "supplier": "Supplier",
+    "description":"Description",
+    "dateRequired": "Date Required",
+    "creationDate":"Creation Date",
+    "purchaseOrdersPanel": {
+      "panelTitleCreate": "Create Purchase Order",
+      "panelTitleEdit": "Edit Purchase Order",
+      "saveButton": "Save",
+      "cancelButton": "Cancel",
+      "createButton": "Create",
+      "deleteButton": "Delete",
+      "purchaseOrderNumber": "Purchase Order Number",
+      "purchaseOrderNumberPlaceholder": "Enter purchase order number",
+      "purchaseOrderDescription": "Description",
+      "purchaseOrderDescriptionPlaceholder": "Enter description",
+      "purchaseOrderStatus": "Status",
+      "purchaseOrderInternalNotes": "Internal Notes",
+      "purchaseOrderInternalNotesPlaceholder": "Enter internal notes",
+      "statuses": {
+        "draft": "Draft",
+        "confirmed": "Confirmed"
+      },
+      "creationDate":"Creation Date"
+    },
+    "failedSavePurchaseOrder": "Failed to save purchase order",
+    "failedLoadPurchaseOrders": "Failed to load purchase orders"
   }
 }

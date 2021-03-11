@@ -1,4 +1,4 @@
-import { EstimateLineItem } from './../models/estimate-line-item';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 describe('EstimateTakeoff Actions', () => {
@@ -18,16 +18,21 @@ describe('EstimateTakeoff Actions', () => {
     );
   });
 
-  it('should return addEstimateLineItem action', () => {
-    const estimateItem = <EstimateLineItem>{};
-    expect(EstimateTakeoffActions.addEstimateLineItem({ estimateLineItem: estimateItem }).type).toBe(
-      '[EstimateTakeoff] Add EstimateLineItem'
+  it('should return createEstimateLineItem action', () => {
+    expect(EstimateTakeoffActions.createEstimateLineItem({ item: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Create EstimateLineItem'
     );
   });
 
-  it('should return addEstimateLineItemSuccess action', () => {
-    expect(EstimateTakeoffActions.addEstimateLineItemSuccess({ isItemAdded: false }).type).toBe(
-      '[EstimateTakeoff] Add EstimateLineItem Success'
+  it('should return createEstimateLineItemSuccess action', () => {
+    expect(EstimateTakeoffActions.createEstimateLineItemSuccess({ item: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Create EstimateLineItem Success'
+    );
+  });
+
+  it('should return resetSelectedEstimateLineItem action', () => {
+    expect(EstimateTakeoffActions.resetSelectedEstimateLineItem().type).toBe(
+      '[EstimateTakeoff] Reset Selected EstimateLineItem'
     );
   });
 });

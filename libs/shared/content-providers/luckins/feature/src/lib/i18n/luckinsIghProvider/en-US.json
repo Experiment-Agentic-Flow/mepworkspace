@@ -1,9 +1,0 @@
-{
-  "providerName": "IGH",
-  "catalogueNumber": "Catalogue Number",
-  "description": "Item Description",
-  "material": "Material",
-  "manufacturer": "Manufacturer",
-  "price": "Price (CHF)",
-  "pricePer": "Price / Labor Unit"
-}

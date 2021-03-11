@@ -12,7 +12,6 @@ export const environment: IEnvironment = {
   productId: "24f2b8c5-e2d9-4dee-812d-70e5afb9394a",
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   topazDB: "pocbd",
-  honeycombProductSKU: "HON-LCC-PROD-D",
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
@@ -25,6 +24,7 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
   ampURI: "https://ecom-stg.trimblepaas.com/account",
+  annotationsURI: "https://dev-services.trimbleplatform.ninja/annotations",
   applicationSettingsURI: "https://dev-services.trimbleplatform.ninja/applicationsettings",
   authenticationURI: "https://dev-services.trimbleplatform.ninja/authentications",
   authenticationURIv2: "https://dev-services.trimbleplatform.ninja/authentications/v2",
@@ -37,7 +37,7 @@ export const environment: IEnvironment = {
   drawingConvertURI: "https://dev-services.trimbleplatform.ninja/conversions",
   drawingScalesURI: "https://dev-services.trimbleplatform.ninja/canvasutilities",
   drawingsURI: "https://dev-services.trimbleplatform.ninja/drawings",
-  estimateLineItemURI: "https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem",
+  estimateLineItemURI: "https://dev-services.trimbleplatform.ninja/estimatelineitem",
   estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate",
   featureFlagURI: "https://dev-services.trimbleplatform.ninja/featureflags",
   ipServiceURI: "https://api.ipify.org?format=json",

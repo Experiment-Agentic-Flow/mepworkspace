@@ -1,5 +1,5 @@
 import { createAction, props, union } from '@ngrx/store';
-import { EstimateLineItem } from '../models/estimate-line-item';
+import { ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
@@ -13,10 +13,14 @@ export const toggleAddTakeoffItemSlider = createAction(
   props<{ opened: boolean }>()
 );
 
-export const addEstimateLineItem = createAction('[EstimateTakeoff] Add EstimateLineItem', props<{ estimateLineItem: EstimateLineItem }>());
 export const setSelectedEstimateLineItem = createAction(
   '[EstimateTakeoff] Set Selected EstimateLineItem',
-  props<{ item: EstimateLineItem }>()
+  props<{ item: EstimateLineItem, children?: EstimateLineItem[] }>()
+);
+
+export const setSelectedEstimateLineItemMeasureType = createAction(
+    '[EstimateTakeoff] Set Selected EstimateLineItem Measure Type',
+    props<{ measureType: string }>()
 );
 
 export const fetchLuckinsItemPrice = createAction(
@@ -24,21 +28,28 @@ export const fetchLuckinsItemPrice = createAction(
   props<{ item: EstimateLineItem }>()
 );
 
+export const createEstimateLineItem = createAction(
+  '[EstimateTakeoff] Create EstimateLineItem',
+  props<{ item: EstimateLineItem }>()
+);
+
+export const createEstimateLineItemSuccess = createAction(
+  '[EstimateTakeoff] Create EstimateLineItem Success',
+  props<{ item: EstimateLineItem }>()
+);
+
 export const resetSelectedEstimateLineItem = createAction('[EstimateTakeoff] Reset Selected EstimateLineItem');
-
-export const addItem = createAction('[EstimateTakeoff] Add Item', props<{ estimateLineItem: EstimateLineItem }>());
-
-export const addEstimateLineItemSuccess = createAction('[EstimateTakeoff] Add EstimateLineItem Success', props<{ isItemAdded: boolean }>());
 
 const estimateTakeoffActions = union({
   setActivateTakeoff,
   toggleAddTakeoffItemSlider,
-  estimateTakeoffError,
   setSelectedEstimateLineItem,
+  setSelectedEstimateLineItemMeasureType,
+  estimateTakeoffError,
   resetSelectedEstimateLineItem,
   fetchLuckinsItemPrice,
-  addEstimateLineItem,
-  addEstimateLineItemSuccess,
+  createEstimateLineItem,
+  createEstimateLineItemSuccess,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

@@ -1,4 +1,5 @@
-import { browser, protractor } from 'protractor/built';
+import { isThisHour } from 'date-fns';
+import { browser, protractor, ElementFinder } from 'protractor/built';
 import { BrowserWaitHelper } from '../helpers/common/browser-wait.helper';
 import * as CommonResources from '../resources/common.resources.json';
 
@@ -89,7 +90,7 @@ export class EventHandler {
 
   public async LoopThroughElements(element, nameToFind, getText?) {
     const cound = await this.CountOfElements(element);
-    let x;
+
     for (let i = 0; i < cound; i++) {
       const nameFound = await this.GetElementText(element, i);
       if (nameFound === nameToFind) {
@@ -134,23 +135,23 @@ export class EventHandler {
       index = await element
         .get(i)
         .getText()
-        .then(function(test: string) {
+        .then(function (test: string) {
           if (test === value) {
             index = i;
           }
           return index;
         });
     }
-    this.Click(element, index);
+    await this.Click(element, index);
     await browser.sleep(500);
   }
 
   public async SendKeys(value: string, element?: any) {
     element == null
       ? await browser
-          .actions()
-          .sendKeys(value)
-          .perform()
+        .actions()
+        .sendKeys(value)
+        .perform()
       : await element.sendKeys(value);
   }
 
@@ -161,5 +162,31 @@ export class EventHandler {
       .sendKeys(protractor.Key.HOME)
       .sendKeys(value)
       .perform();
+  }
+
+  public async sendKeys(value: string, element?: ElementFinder): Promise<void> {
+    if (element == null) {
+      await browser.actions().sendKeys(value).perform();
+    } else {
+      await browser.actions().mouseMove(element).perform();
+      await element.click();
+      await element.clear();
+      await element.sendKeys(value);
+    }
+  }
+
+  public async isElementDisplayed(element: ElementFinder): Promise<boolean> {
+    return element.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    })
+  }
+
+  public async clearInputBoxUsingBackspace(element: ElementFinder): Promise<void> {
+    const existingText = await element.getAttribute('value');
+    for (let i = 0; i < existingText.length; i++) {
+      await this.sendKeys(protractor.Key.BACK_SPACE, element);
+    }
   }
 }

@@ -1,39 +1,40 @@
 import { TestBed } from '@angular/core/testing';
-import { ItemLibraryProviderConfig } from '@hcworkspace/hcui/content-providers/item-library/feature';
 import { ContentProviderFactory } from './content-provider.factory';
-import { LuckinsProviderConfig, LuckinsIghProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
 import { of } from 'rxjs';
-import {
-  TopazUsElectricalProviderConfig,
-  TopazCaElectricalProviderConfig
-} from '@hcworkspace/shared/content-providers/topaz/feature';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { BuildingDataProviderConfig } from '@hcworkspace/shared/content-providers/building-data/feature';
-import { AssembliesProviderConfig } from '@hcworkspace/shared/content-providers/assemblies/feature';
+import {
+  AssembliesContentProvider,
+  BuildingDataContentProvider,
+  ItemLibraryContentProvider,
+  LuckinsContentProvider,
+  LuckinsIghContentProvider,
+  TopazCaElectricalContentProvider,
+  TopazUsElectricalContentProvider,
+} from '@hcworkspace/hcui/content-providers/feature';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('ContentProviderFactory ', () => {
-  let mockItemLibraryProviderConfig;
+  let mockItemLibraryContentProvider;
 
   beforeEach(() => {
     const licenseFacadeStub = {
-      featureItemManager$: of(true)
+      featureItemManager$: of(true),
     };
     const appSettingsFacadeStub = {
-      companySettings$: of(<any>{})
+      companySettings$: of(<any>{}),
     };
-    const luckinsProviderConfig = {};
-    const luckinsIghProviderConfig = {};
-    const buildingDataProviderConfig = {};
-    const topazUsEleProviderConfig = {};
-    const topazCaEleProviderConfig = {};
-    const itemLibraryProviderConfig = {};
+    const luckinsContentProvider = {};
+    const luckinsIghContentProvider = {};
+    const buildingDataContentProvider = {};
+    const topazUsEleContentProvider = {};
+    const topazCaEleContentProvider = {};
+    const itemLibraryContentProvider = {};
     const estimateFacade = {
-      selectedEstimates$: of(<any>{})
+      selectedEstimate$: of(<any>{}),
     };
-    const assembliesProviderConfig = {};
+    const assembliesContentProvider = {};
 
     TestBed.configureTestingModule({
       providers: [
@@ -41,18 +42,18 @@ describe('ContentProviderFactory ', () => {
         { provide: EstimatesFacade, useFactory: () => estimateFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: LuckinsProviderConfig, useFactory: () => luckinsProviderConfig },
-        { provide: LuckinsIghProviderConfig, useFactory: () => luckinsIghProviderConfig },
-        { provide: BuildingDataProviderConfig, useFactory: () => buildingDataProviderConfig },
-        { provide: TopazUsElectricalProviderConfig, useFactory: () => topazUsEleProviderConfig },
-        { provide: TopazCaElectricalProviderConfig, useFactory: () => topazCaEleProviderConfig },
-        { provide: ItemLibraryProviderConfig, useFactory: () => itemLibraryProviderConfig },
-        { provide: AssembliesProviderConfig, useFactory: () => assembliesProviderConfig },
-      ]
+        { provide: LuckinsContentProvider, useFactory: () => luckinsContentProvider },
+        { provide: LuckinsIghContentProvider, useFactory: () => luckinsIghContentProvider },
+        { provide: BuildingDataContentProvider, useFactory: () => buildingDataContentProvider },
+        { provide: TopazUsElectricalContentProvider, useFactory: () => topazUsEleContentProvider },
+        { provide: TopazCaElectricalContentProvider, useFactory: () => topazCaEleContentProvider },
+        { provide: ItemLibraryContentProvider, useFactory: () => itemLibraryContentProvider },
+        { provide: AssembliesContentProvider, useFactory: () => assembliesContentProvider },
+      ],
     });
 
-    mockItemLibraryProviderConfig = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
-    mockItemLibraryProviderConfig.providerName = 'Item Library';
+    mockItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
+    mockItemLibraryContentProvider.providerName = 'Item Library';
   });
 
   it('should be created', () => {
@@ -61,136 +62,179 @@ describe('ContentProviderFactory ', () => {
   });
 
   it('should ALWAYS return the Luckins provider and Item Library Provider when the license is UK', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+    const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.isUkLicenseFlag$ = of(true);
     licenseFacade.isCHLicenseFlag$ = of(false);
     licenseFacade.featureAssemblies$ = of(false);
 
-    const luckinsProviderConfig = TestBed.inject(LuckinsProviderConfig) as LuckinsProviderConfig;
-    luckinsProviderConfig.providerName = 'Luckins';
+    const luckinsContentProvider = TestBed.inject(LuckinsContentProvider);
+    luckinsContentProvider.providerKey = 'Luckins';
 
-    const estimateFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
-    estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
-    const subject = TestBed.inject(ContentProviderFactory) as ContentProviderFactory;
+    const subject = TestBed.inject(ContentProviderFactory);
 
     // Act
     let allProviders;
-    subject.contentProviders$.subscribe(providers =>allProviders = providers );
+    subject.contentProviders$.subscribe((providers) => (allProviders = providers));
 
     // Assert
-    expect(allProviders).toEqual([luckinsProviderConfig, mockItemLibraryProviderConfig]);
-
+    expect(allProviders).toEqual([luckinsContentProvider, mockItemLibraryContentProvider]);
   });
 
   it('should ALWAYS return the Luckins IGH provider and Item Library Provider when the license is Swiss', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+    const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.isUkLicenseFlag$ = of(false);
     licenseFacade.isCHLicenseFlag$ = of(true);
     licenseFacade.featureAssemblies$ = of(false);
 
-    const luckinsIghProviderConfig = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
-    luckinsIghProviderConfig.providerName = 'LuckinsIgh';
+    const luckinsIghContentProvider = TestBed.inject(LuckinsIghContentProvider);
+    luckinsIghContentProvider.providerKey = 'LuckinsIgh';
 
-    const estimateFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
-    estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
-    const subject = TestBed.inject(ContentProviderFactory) as ContentProviderFactory;
+    const subject = TestBed.inject(ContentProviderFactory);
 
     // Act
     let providers;
-    subject.contentProviders$.subscribe(p => (providers = p));
+    subject.contentProviders$.subscribe((p) => (providers = p));
 
     // Assert
-    expect(providers).toEqual([luckinsIghProviderConfig, mockItemLibraryProviderConfig]);
+    expect(providers).toEqual([luckinsIghContentProvider, mockItemLibraryContentProvider]);
   });
 
   it('should return the Topaz Electrical (CA) provider and Item Library Provider when the when the license is non-eu and the estimate industry is Electrical', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+    const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.isUkLicenseFlag$ = of(false);
     licenseFacade.isCHLicenseFlag$ = of(false);
     licenseFacade.featureAssemblies$ = of(false);
 
-    const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
+    const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.CA });
 
-    const estimateFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
-    estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
-    const topazElecProviderConfig = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
-    topazElecProviderConfig.providerName = 'Topaz Electrical (CA)';
+    const topazElecContentProvider = TestBed.inject(TopazCaElectricalContentProvider);
+    topazElecContentProvider.providerKey = 'Topaz Electrical (CA)';
 
-    const subject = TestBed.inject(ContentProviderFactory) as ContentProviderFactory;
+    const subject = TestBed.inject(ContentProviderFactory);
 
     // Act
     let provider;
-    subject.contentProviders$.subscribe(p => (provider = p));
+    subject.contentProviders$.subscribe((p) => (provider = p));
 
     // Assert
-    expect(provider).toEqual([topazElecProviderConfig, mockItemLibraryProviderConfig]);
+    expect(provider).toEqual([topazElecContentProvider, mockItemLibraryContentProvider]);
   });
 
   it('should return the Topaz Electrical (US) provider  and Item Library Provider when the when the license is non-eu and the estimate industry is Electrical', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+    const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.isUkLicenseFlag$ = of(false);
     licenseFacade.isCHLicenseFlag$ = of(false);
     licenseFacade.featureAssemblies$ = of(false);
 
-    const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
+    const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
 
-    const estimateFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
-    estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
-    const topazElecProviderConfig = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
-    topazElecProviderConfig.providerName = 'Topaz Electrical (US)';
+    const topazElecContentProvider = TestBed.inject(TopazUsElectricalContentProvider);
+    topazElecContentProvider.providerKey = 'Topaz Electrical (US)';
 
-    const subject = TestBed.inject(ContentProviderFactory) as ContentProviderFactory;
+    const subject = TestBed.inject(ContentProviderFactory);
 
     // Act
     let provider;
-    subject.contentProviders$.subscribe(p => (provider = p));
+    subject.contentProviders$.subscribe((p) => (provider = p));
 
     // Assert
-    expect(provider).toEqual([topazElecProviderConfig, mockItemLibraryProviderConfig]);
+    expect(provider).toEqual([topazElecContentProvider, mockItemLibraryContentProvider]);
   });
 
   it('should return the Building Data provider and Item Library Provider when the license is non-eu and the estimate industry is Mechanical', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+    const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.isUkLicenseFlag$ = of(false);
     licenseFacade.isCHLicenseFlag$ = of(false);
     licenseFacade.featureAssemblies$ = of(false);
 
-    const buildingDataProviderConfig = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
-    buildingDataProviderConfig.providerName = 'Building Data';
-    const subject = TestBed.inject(ContentProviderFactory) as ContentProviderFactory;
+    const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
+    buildingDataContentProvider.providerKey = Catalog.BuildingData;
+    const subject = TestBed.inject(ContentProviderFactory);
 
     // Act
     let provider;
-    subject.contentProviders$.subscribe(p => (provider = p));
+    subject.contentProviders$.subscribe((p) => (provider = p));
 
     // Assert
-    expect(provider).toEqual([buildingDataProviderConfig, mockItemLibraryProviderConfig]);
+    expect(provider).toEqual([buildingDataContentProvider, mockItemLibraryContentProvider]);
   });
 
-  it('should return the Assemblies provider along with Building Data provider & Item Library Provider when the TruEst_Assemblies feature enabled', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-    licenseFacade.isUkLicenseFlag$ = of(false);
-    licenseFacade.isCHLicenseFlag$ = of(false);
-    licenseFacade.featureAssemblies$ = of(true);
+  describe('Assemblies Provider', () => {
+    it('should be included when the TruEst_Assemblies feature is enabled & the selected estimate industry is Electrical', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.featureAssemblies$ = of(true);
 
-    const buildingDataProviderConfig = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
-    buildingDataProviderConfig.providerName = 'Building Data';
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
-    const assembliesProviderConfig = TestBed.inject(AssembliesProviderConfig) as AssembliesProviderConfig;
-    assembliesProviderConfig.providerName = 'Assemblies';
-    const subject = TestBed.inject(ContentProviderFactory) as ContentProviderFactory;
+      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+      assembliesContentProvider.providerKey = Catalog.Assemblies
+      const subject = TestBed.inject(ContentProviderFactory);
 
-    // Act
-    let provider;
-    subject.contentProviders$.subscribe(p => (provider = p));
+      // Act
+      let providers: ContentProvider[];
+      subject.contentProviders$.subscribe((p) => (providers = p));
 
-    // Assert
-    expect(provider).toEqual([buildingDataProviderConfig, assembliesProviderConfig, mockItemLibraryProviderConfig]);
+      // Assert
+      expect(providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeTruthy();
+    });
+
+    it('should NOT be included when the selected estimate industry is NOT Electrical', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.featureAssemblies$ = of(true);
+
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
+
+      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+      assembliesContentProvider.providerKey = Catalog.Assemblies;
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      // Act
+      let providers: ContentProvider[];
+      subject.contentProviders$.subscribe((p) => (providers = p));
+
+      // Assert
+      expect(providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeFalsy();
+    });
+
+    it('should NOT be included when the TruEst_Assemblies feature is disabled', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.featureAssemblies$ = of(false);
+
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+
+      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+      assembliesContentProvider.providerKey = Catalog.Assemblies;
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      // Act
+      let providers: ContentProvider[];
+      subject.contentProviders$.subscribe((p) => (providers = p));
+
+      // Assert
+      expect(providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeFalsy();
+    });
   });
 });

@@ -3,24 +3,29 @@ import { PricedItem } from '../models/priced-item.model';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { PriceUpdateStatus } from '../models/price-update-status.enum';
 import { RouterNavigatedAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
-import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { SummaryNotification } from '../models/summary-notification-model';
+import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 
 export const SUMMARY_FEATURE_KEY = 'summary';
 
-export type UpdatablePropertyNames = 'netPrice' | 'netPriceManuallyChanged'
-  | 'discountMultiplier' | 'discountMultiplierManuallyChanged'
-  | 'laborHours' | 'laborHoursManuallyChanged' | 'vendor'
+export type UpdatablePropertyNames =
+  | 'netPrice'
+  | 'netPriceManuallyChanged'
+  | 'discountMultiplier'
+  | 'discountMultiplierManuallyChanged'
+  | 'laborHours'
+  | 'laborHoursManuallyChanged'
+  | 'vendor';
 export type PricedItemUpdatableProperties = keyof Pick<PricedItem, UpdatablePropertyNames>;
 
 interface UpdateItem {
-  property: PricedItemUpdatableProperties,
-  value: any
+  property: PricedItemUpdatableProperties;
+  value: any;
 }
 
 interface Update {
-  id: any
-  updateItems: UpdateItem[]
+  id: any;
+  updateItems: UpdateItem[];
 }
 
 export interface SummaryState {
@@ -29,6 +34,10 @@ export interface SummaryState {
   summaryLoaded: boolean;
   error?: any;
   priceUpdateStatus: PriceUpdateStatus;
+  summaryNotificationLoaded: boolean;
+  summaryNotification: SummaryNotification;
+  priceUpdateEstimateLineItems: EstimateLineItemPriceUpdate[];
+  priceUpdateEstimateLineItemsLoaded: boolean;
 }
 
 export interface SummaryPartialState {
@@ -39,16 +48,23 @@ export const initialState: SummaryState = {
   summary: null,
   summaryLoaded: false,
   selectedPricedItemIds: [],
-  priceUpdateStatus: PriceUpdateStatus.Undefined
+  priceUpdateStatus: PriceUpdateStatus.Undefined,
+  summaryNotificationLoaded: false,
+  summaryNotification: null,
+  priceUpdateEstimateLineItems: [],
+  priceUpdateEstimateLineItemsLoaded: false,
 };
 
-export function summaryReducer(state: SummaryState = initialState, action: SummaryAction | RouterNavigatedAction): SummaryState {
+export function summaryReducer(
+  state: SummaryState = initialState,
+  action: SummaryAction | RouterNavigatedAction
+): SummaryState {
   switch (action.type) {
     case SummaryActionTypes.SaveAndRefreshPage:
     case SummaryActionTypes.LoadSummary: {
       state = {
         ...state,
-        summaryLoaded: false
+        summaryLoaded: false,
       };
       break;
     }
@@ -56,7 +72,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       state = {
         ...state,
         summary: action.payload,
-        summaryLoaded: true
+        summaryLoaded: true,
       };
       break;
     }
@@ -65,7 +81,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
         ...state,
         summary: action.summary,
         selectedPricedItemIds: [],
-        summaryLoaded: true
+        summaryLoaded: true,
       };
       break;
     }
@@ -73,15 +89,18 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       state = {
         ...state,
         summary: action.payload,
-        summaryLoaded: true
+        summaryLoaded: true,
       };
       break;
     }
 
     case SummaryActionTypes.BulkUpdatePricedItemDiscountMultiplier: {
-      const items = state.summary.pricedItems.filter(item => {
+      const items = state.summary.pricedItems.filter((item) => {
         // Rolled up items have concatenated priced item id's, flattening before evaluating.
-        return state.selectedPricedItemIds.reduce((a, b) => a.concat(b.split(',')), []).indexOf(item.id) >= 0 && item.price > 0
+        return (
+          state.selectedPricedItemIds.reduce((a, b) => a.concat(b.split(',')), []).indexOf(item.id) >= 0 &&
+          item.price > 0
+        );
       });
 
       const update = getDiscountMultiplierUpdate(items, action.payload.discountMultiplier);
@@ -89,20 +108,21 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       state = {
         ...state,
         summary: {
-          ...state.summary, pricedItems: setProperties(state.summary.pricedItems, update)
+          ...state.summary,
+          pricedItems: setProperties(state.summary.pricedItems, update),
         },
-        selectedPricedItemIds: []
-      }
+        selectedPricedItemIds: [],
+      };
       break;
     }
 
     case SummaryActionTypes.UpdatePricedItemDiscountMultiplier: {
-      const items = state.summary.pricedItems.filter(i => action.payload.ids.includes(i.id) && i.price > 0);
-      const updates = getDiscountMultiplierUpdate(items, action.payload.discountMultiplier)
+      const items = state.summary.pricedItems.filter((i) => action.payload.ids.includes(i.id) && i.price > 0);
+      const updates = getDiscountMultiplierUpdate(items, action.payload.discountMultiplier);
 
       state = {
         ...state,
-        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, updates) }
+        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, updates) },
       };
 
       break;
@@ -110,36 +130,36 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
     case SummaryActionTypes.UpdatePricedItemNetPrice: {
       const updates = [];
-      action.payload.ids.forEach(updateId => {
-        const item = state.summary.pricedItems.find(existing => existing.id === updateId);
+      action.payload.ids.forEach((updateId) => {
+        const item = state.summary.pricedItems.find((existing) => existing.id === updateId);
         if (item) {
           updates.push({
             id: item.id,
             updateItems: [
               {
                 property: 'netPrice',
-                value: action.payload.netPrice
+                value: action.payload.netPrice,
               },
               {
                 property: 'discountMultiplier',
-                value: item.price === 0 ? 0 : action.payload.netPrice / item.price
+                value: item.price === 0 ? 0 : action.payload.netPrice / item.price,
               },
               {
                 property: 'netPriceManuallyChanged',
-                value: true
+                value: true,
               },
               {
                 property: 'discountMultiplierManuallyChanged',
-                value: false
-              }
-            ]
+                value: false,
+              },
+            ],
           });
         }
       });
 
       state = {
         ...state,
-        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, updates) }
+        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, updates) },
       };
 
       break;
@@ -147,28 +167,28 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
     case SummaryActionTypes.UpdatePricedItemLaborHours: {
       const updates = [];
-      action.payload.ids.forEach(updateId => {
-        const item = state.summary.pricedItems.find(existing => existing.id === updateId);
+      action.payload.ids.forEach((updateId) => {
+        const item = state.summary.pricedItems.find((existing) => existing.id === updateId);
         if (item) {
           updates.push({
             id: item.id,
             updateItems: [
               {
                 property: 'laborHours',
-                value: action.payload.laborHours
+                value: action.payload.laborHours,
               },
               {
                 property: 'laborHoursManuallyChanged',
-                value: true
-              }
-            ]
-          })
+                value: true,
+              },
+            ],
+          });
         }
       });
 
       state = {
         ...state,
-        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, updates) }
+        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, updates) },
       };
 
       break;
@@ -176,61 +196,107 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
     case SummaryActionTypes.UpdatePricedItemVendor: {
       const updates = [];
-      action.payload.ids.forEach(updateId => {
-        const index = state.summary.pricedItems.findIndex(existing => existing.id === updateId);
+      action.payload.ids.forEach((updateId) => {
+        const index = state.summary.pricedItems.findIndex((existing) => existing.id === updateId);
         if (index !== -1) {
           updates.push({
             id: state.summary.pricedItems[index].id,
             updateItems: [
               {
                 property: 'vendor',
-                value: action.payload.vendor
-              }
-            ]
-          })
+                value: action.payload.vendor,
+              },
+            ],
+          });
         }
       });
 
       state = {
         ...state,
-        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, updates) }
+        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, updates) },
       };
       break;
     }
     case SummaryActionTypes.UpdateSelectedPricedItems: {
       state = {
         ...state,
-        selectedPricedItemIds: action.payload.ids
-      }
+        selectedPricedItemIds: action.payload.ids,
+      };
       break;
     }
     case SummaryActionTypes.ApplyPricingUpdate: {
       state = {
         ...state,
-        priceUpdateStatus: PriceUpdateStatus.Pending
-      }
+        priceUpdateStatus: PriceUpdateStatus.Pending,
+      };
       break;
     }
     case SummaryActionTypes.ApplyPricingUpdateSuccess: {
       state = {
         ...state,
-        priceUpdateStatus: PriceUpdateStatus.Success
-      }
+        priceUpdateStatus: PriceUpdateStatus.Success,
+      };
       break;
     }
     case SummaryActionTypes.ApplyPricingUpdateError: {
       state = {
         ...state,
-        priceUpdateStatus: PriceUpdateStatus.Failed
-      }
+        priceUpdateStatus: PriceUpdateStatus.Failed,
+      };
       break;
     }
+
+    case SummaryActionTypes.LoadSummaryNotification: {
+      state = {
+        ...state,
+        summaryNotificationLoaded: false,
+      };
+      break;
+    }
+
+    case SummaryActionTypes.SummaryNotificationLoaded: {
+      state = {
+        ...state,
+        summaryNotification: action.payload,
+        summaryNotificationLoaded: true,
+      };
+      break;
+    }
+
+    case SummaryActionTypes.SummaryNotificationError: {
+      state = {
+        ...state,
+        summaryNotification: null,
+        summaryNotificationLoaded: false,
+      };
+      break;
+    }
+
+    case SummaryActionTypes.CheckingPriceUpdateForEstimateLineItems: {
+      state = {
+        ...state,
+        priceUpdateEstimateLineItemsLoaded: false,
+        priceUpdateEstimateLineItems: []
+      };
+      break;
+    }
+
+    case SummaryActionTypes.PriceUpdateEstimateLineItemsLoaded: {
+      state = {
+        ...state,
+        priceUpdateEstimateLineItems: [...action.payload],
+        priceUpdateEstimateLineItemsLoaded: true,
+      };
+      break;
+    }
+
     case ROUTER_NAVIGATED: {
       if (state.priceUpdateStatus !== PriceUpdateStatus.Undefined) {
         state = {
           ...state,
-          priceUpdateStatus: PriceUpdateStatus.Undefined
-        }
+          priceUpdateStatus: PriceUpdateStatus.Undefined,
+          summaryNotificationLoaded: false,
+        };
       }
     }
   }
@@ -240,29 +306,28 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 function getDiscountMultiplierUpdate(items: PricedItem[], discountMultiplier: number): Update[] {
   const update: Update[] = [];
 
-  items.forEach(item => {
-    update.push(
-      {
-        id: item.id,
-        updateItems: [
-          {
-            property: 'discountMultiplier',
-            value: discountMultiplier
-          },
-          {
-            property: 'netPrice',
-            value: item.price * discountMultiplier
-          },
-          {
-            property: 'discountMultiplierManuallyChanged',
-            value: true
-          },
-          {
-            property: 'netPriceManuallyChanged',
-            value: false
-          },
-        ]
-      });
+  items.forEach((item) => {
+    update.push({
+      id: item.id,
+      updateItems: [
+        {
+          property: 'discountMultiplier',
+          value: discountMultiplier,
+        },
+        {
+          property: 'netPrice',
+          value: item.price * discountMultiplier,
+        },
+        {
+          property: 'discountMultiplierManuallyChanged',
+          value: true,
+        },
+        {
+          property: 'netPriceManuallyChanged',
+          value: false,
+        },
+      ],
+    });
   });
 
   return update;
@@ -270,10 +335,10 @@ function getDiscountMultiplierUpdate(items: PricedItem[], discountMultiplier: nu
 
 function setProperties<T extends { id: any }>(items: T[], updates: Update[]): T[] {
   const updatesList = [...updates];
-  updatesList.forEach(update => {
-    const index = items.findIndex(item => item.id === update.id);
+  updatesList.forEach((update) => {
+    const index = items.findIndex((item) => item.id === update.id);
     const newItem = { ...items[index] };
-    update.updateItems.forEach(updateItem => {
+    update.updateItems.forEach((updateItem) => {
       newItem[updateItem.property] = updateItem.value;
     });
     items[index] = newItem;

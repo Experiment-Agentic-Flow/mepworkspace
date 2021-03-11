@@ -1,71 +1,26 @@
 import { Type } from '@angular/core';
-import { AsyncRule } from '../validation-rules/async-rule';
-import { CompareRule } from '../validation-rules/compare-rule';
-import { CustomRule } from '../validation-rules/custom-rule';
-import { EmailRule } from '../validation-rules/email-rule';
-import { NumericRule } from '../validation-rules/numeric-rule';
-import { PatternRule } from '../validation-rules/pattern-rule';
-import { RangeRule } from '../validation-rules/range-rule';
-import { RequiredRule } from '../validation-rules/required-rule';
-import { StringLengthRule } from '../validation-rules/string-length-rule';
 import { MEPCellTemplate } from '../templates/common/common-cell-templates.component';
 import { MEPHeaderCellTemplate } from '../templates/common/common-header-cell-templates.component';
-import { DxLookupOptions } from './lookup-options';
+import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 
-export interface DxColumnOptions {
-  alignment?: 'center' | 'left' | 'right';
-  allowEditing?: boolean;
-  allowFiltering?: boolean;
-  allowHeaderFiltering?: boolean;
-  allowReordering?: boolean;
-  allowResizing?: boolean;
-  allowSorting?: boolean;
-  caption: string;
-  /** 
-  * Specify a MEPCellTemplate type. 
-  * 
-  * For custom templates use the customCellTemplate property or declare a template
-  * inline using the *mepCellTemplate directive.
-  **/
-  cellTemplate?: MEPCellTemplate
-  cssClass?: string;
-  customizeText?: any;
-  dataField: string;
-  editCellTemplate?: string;
-  editorOptions?: {};
-  groupIndex?: number;
-  groupCellTemplate?: string;
+export interface MEPColumnOptions extends Omit<dxDataGridColumn, 'cellTemplate' | 'headerCellTemplate'> {
   /**
-   * Specify a MEPHeaderCellTemplate type.
+   * Specify a known MEPCellTemplate type.
+   *
+   * For custom templates use the customCellTemplate property or declare a template
+   * inline using the *mepTemplate directive.
+   **/
+  cellTemplate?: MEPCellTemplate;
+  /**
+   * Specify a known MEPHeaderCellTemplate type.
    *
    * For custom templates use the customHeaderCellTemplate property or declare a template
-   * inline using the *mepCellTemplate directive.
+   * inline using the *mepTemplate directive.
    **/
   headerCellTemplate?: MEPHeaderCellTemplate;
-  lookup?: DxLookupOptions;
-  minWidth?: number;
-  sortIndex?: number;
-  sortOrder?: undefined | 'asc' | 'desc';
-  visible?: boolean;
-  width?: number;
-  validationRules?: Array<
-    | RequiredRule
-    | NumericRule
-    | RangeRule
-    | StringLengthRule
-    | CustomRule
-    | CompareRule
-    | PatternRule
-    | EmailRule
-    | AsyncRule
-  >;
-}
-
-export interface MEPColumnOptions extends DxColumnOptions {
-  customCellTemplate?: { templateName: string, component: Type<any> }
-  customEditCellTemplate?: { templateName: string, component: Type<any> }
-  customHeaderCellTemplate?: { templateName: string, component: Type<any> }
-  summaryDecimalPlaces?: number;
+  customCellTemplate?: { templateName: string; component: Type<any> };
+  customEditCellTemplate?: { templateName: string; component: Type<any> };
+  customHeaderCellTemplate?: { templateName: string; component: Type<any> };
 }
 
 export const defaultColumnOptions: MEPColumnOptions = {
@@ -78,8 +33,10 @@ export const defaultColumnOptions: MEPColumnOptions = {
   visible: true,
   allowSorting: true,
   allowResizing: true,
+  allowFiltering: false,
   allowReordering: true,
-  allowEditing: false
+  allowEditing: false,
+  allowGrouping: false,
 };
 
 /**

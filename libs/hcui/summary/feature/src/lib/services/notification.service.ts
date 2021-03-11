@@ -1,95 +1,81 @@
-import { switchMap, count, distinct, mergeMap, map } from 'rxjs/operators';
+import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { of, combineLatest } from 'rxjs';
-import { PricedItem, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
-import { StateService } from '../application-services/state.service';
+import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { SummaryNotificationModel } from '../models/summary-notification.model';
+import { combineLatest } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class NotificationService {
-  
-  priceUpdateNotification$ = combineLatest([
-    this.stateService.isPriceUpdateAvailable$,
-    this.stateService.isLuckinsPriceUpdateAvailable$
-  ]).pipe(
-    map(([isBDPriceUpdateAvailable, isLuckinsPriceUpdateAvailable]) => {
-      if (isBDPriceUpdateAvailable || isLuckinsPriceUpdateAvailable) {
+  constructor(private summaryFacade: SummaryFacade, private transloco: TranslocoService) {}
+
+  priceUpdateNotification$ = this.summaryFacade.priceUpdateEstimateLineItemsLoaded$.pipe(
+    filter((isLoaded) => !!isLoaded),
+    withLatestFrom(this.summaryFacade.priceUpdateEstimateLineItems$),
+    map(([_, priceUpdatedEstimateLineItems]) => {
+      if (priceUpdatedEstimateLineItems.length > 0) {
         return [
           {
             heading: this.transloco.translate('newSummary.notifications.pricingUpdateHeading'),
-            message: this.transloco.translate('newSummary.notifications.pricingUpdateMessage'),
+            message: `${priceUpdatedEstimateLineItems.length} ${this.transloco.translate(
+              'newSummary.notifications.pricingUpdateMessage'
+            )}`,
             type: 'info',
-            priority: 1
-          } as SummaryNotificationModel
+            priority: 1,
+          } as SummaryNotificationModel,
         ];
       }
       return [];
     })
   );
 
-  missingPriceNotification$ = this.summaryFacade.pricedItems$
-    .pipe(
-      switchMap(items => this.distinctCount(items.filter(item => !item.netPrice), this.uniqueItemSelector)),
-      map(missingPriceCount => {
-        return missingPriceCount
-          ? [
+  missingPriceNotification$ = this.summaryFacade.summaryNotifications$.pipe(
+    map((notification) => notification.missingNetPriceCount),
+    map((missingPriceCount) => {
+      return missingPriceCount
+        ? [
             {
               heading: this.transloco.translate('newSummary.notifications.missingPriceHeading'),
-              message: `${missingPriceCount} ${this.transloco.translate('newSummary.notifications.missingPriceMessage')}`,
+              message: `${missingPriceCount} ${this.transloco.translate(
+                'newSummary.notifications.missingPriceMessage'
+              )}`,
               type: 'warning',
-              priority: 2
-            } as SummaryNotificationModel
+              priority: 2,
+            } as SummaryNotificationModel,
           ]
-          : [];
-      })
-    );
-
-  missingLaborNotification$ = this.summaryFacade.pricedItems$
-    .pipe(
-      switchMap(items => this.distinctCount(items.filter(item => !item.laborHours), this.uniqueItemSelector)),
-      map(missingLaborCount => {
-        return missingLaborCount
-          ? [
-            {
-              heading: this.transloco.translate('newSummary.notifications.missingLaborHeading'),
-              message: `${missingLaborCount} ${this.transloco.translate('newSummary.notifications.missingLaborMessage')}`,
-              type: 'warning',
-              priority: 2
-            } as SummaryNotificationModel
-          ]
-          : [];
-      })
-    );
-
-  notifications$ = combineLatest([
-    this.missingPriceNotification$,
-    this.missingLaborNotification$,
-    this.priceUpdateNotification$
-  ]).pipe(
-    map(([missingPrice, missingLabor, priceUpdate]) =>
-      missingPrice
-        .concat(missingLabor)
-        .concat(priceUpdate)
-        .sort((a, b) => a.priority - b.priority)
-    )
+        : [];
+    })
   );
 
-  constructor(
-    private summaryFacade: SummaryFacade,
-    private stateService: StateService,
-    private transloco: TranslocoService
-  ) { }
+  missingLaborNotification$ = this.summaryFacade.summaryNotifications$.pipe(
+    map((notification) => notification.missingLaborCount),
+    map((missingLaborCount) => {
+      return missingLaborCount
+        ? [
+            {
+              heading: this.transloco.translate('newSummary.notifications.missingLaborHeading'),
+              message: `${missingLaborCount} ${this.transloco.translate(
+                'newSummary.notifications.missingLaborMessage'
+              )}`,
+              type: 'warning',
+              priority: 2,
+            } as SummaryNotificationModel,
+          ]
+        : [];
+    })
+  );
 
-  private distinctCount(items: PricedItem[], selector) {
-    return of(items).pipe(
-      mergeMap(filteredItems => filteredItems),
-      distinct(selector),
-      count()
-    );
-  }
+  missingPriceLaborNotifications$ = this.summaryFacade.summaryNotificationLoaded$.pipe(
+    filter((loaded) => !!loaded),
+    withLatestFrom(this.missingPriceNotification$, this.missingLaborNotification$),
+    map(([_, missingPrice, missingLabor]) => [...missingPrice, ...missingLabor])
+  );
 
-  private uniqueItemSelector = item => item.fittingId + item.size;  
+  notifications$ = combineLatest([this.priceUpdateNotification$, this.missingPriceLaborNotifications$]).pipe(
+    map(([priceUpdate, missingPriceLabor]) =>
+      [...priceUpdate, ...missingPriceLabor].sort((n1, n2) => n1.priority - n2.priority)
+    )
+  );
 }

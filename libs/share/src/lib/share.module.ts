@@ -1,11 +1,9 @@
-import { ColorselectorComponent } from './components/colorselector/colorselector.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
-import { ColorSelectorService } from './services/colorselector.service';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { GridViewComponent } from './components/grid-view/grid-view.component';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -23,8 +21,8 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-in
     FormsModule,
     SharedUiModule
   ],
-  exports: [ColorselectorComponent, AutoFocusDirective, GridViewComponent],
-  declarations: [ColorselectorComponent, AutoFocusDirective, GridViewComponent, ScrollIntoViewDirective],
-  providers: [ColorSelectorService]
+  exports: [AutoFocusDirective, GridViewComponent],
+  declarations: [AutoFocusDirective, GridViewComponent, ScrollIntoViewDirective],
+  providers: []
 })
 export class ShareModule {}

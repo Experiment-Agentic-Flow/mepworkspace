@@ -1,8 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  DiscountMultiplierCellTemplateComponent,
-  PricePerUnitCellTemplateComponent
-} from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/summary-discount-multiplier-cell-template.component';
+import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import { TranslocoService } from '@ngneat/transloco';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 
@@ -10,7 +8,7 @@ describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
     const translocoService = {};
     TestBed.configureTestingModule({
-      providers: [SummaryGridColumnDefinition, { provide: TranslocoService, useFactory: () => translocoService }]
+      providers: [SummaryGridColumnDefinition, { provide: TranslocoService, useFactory: () => translocoService }],
     });
   });
 
@@ -25,18 +23,20 @@ describe('SummaryGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           sortIndex: 0,
-          sortOrder: 'asc'
-        }
+          sortOrder: 'asc',
+          allowFiltering: true,
+        },
       },
       {
         propertyName: 'catalogNumber',
         expected: {
-          dataField: 'catalogueNumber',
+          dataField: 'catalogNumber',
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true
-        }
+          allowSorting: true,
+          allowFiltering: true,
+        },
       },
       {
         propertyName: 'itemDescription',
@@ -47,18 +47,20 @@ describe('SummaryGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           sortIndex: 1,
-          sortOrder: 'asc'
-        }
+          sortOrder: 'asc',
+          allowFiltering: true,
+        },
       },
       {
-        propertyName: 'size',
+        propertyName: 'sizeString',
         expected: {
-          dataField: 'size',
+          dataField: 'sizeString',
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true
-        }
+          allowSorting: true,
+          allowFiltering: true,
+        },
       },
       {
         propertyName: 'manufacturer',
@@ -67,19 +69,21 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true
-        }
+          allowSorting: true,
+          allowFiltering: true,
+        },
       },
       {
-        propertyName: 'vendor',
+        propertyName: 'supplier',
         expected: {
-          dataField: 'vendor',
+          dataField: 'supplier',
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
-          allowEditing: true
-        }
+          allowEditing: true,
+          allowFiltering: true,
+        },
       },
       {
         propertyName: 'quantity',
@@ -88,18 +92,20 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true
-        }
+          allowSorting: true,
+          allowFiltering: true,
+        },
       },
       {
-        propertyName: 'price',
+        propertyName: 'unitPrice',
         expected: {
-          dataField: 'price',
+          dataField: 'unitPrice',
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
-          headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: true
-        }
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: true,
+          allowFiltering: true,
+        },
       },
       {
         propertyName: 'discountMultiplier',
@@ -107,8 +113,8 @@ describe('SummaryGridColumnDefinition', () => {
           dataField: 'discountMultiplier',
           alignment: 'right',
           customCellTemplate: {
-            templateName: 'discountMultiplierTemplate',
-            component: DiscountMultiplierCellTemplateComponent
+            templateName: 'summaryDiscountMultiplierTemplate',
+            component: SummaryDiscountMultiplierCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
@@ -118,10 +124,11 @@ describe('SummaryGridColumnDefinition', () => {
             {
               type: 'range',
               min: 0.0,
-              message: 'caption'
-            }
-          ]
-        }
+              message: 'caption',
+            },
+          ],
+          allowFiltering: true,
+        },
       },
       {
         propertyName: 'netPrice',
@@ -129,7 +136,7 @@ describe('SummaryGridColumnDefinition', () => {
           dataField: 'netPrice',
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
-          headerCellTemplate: 'currencyHeaderCell',
+          headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowEditing: true,
           editorOptions: { format: '#0.00', step: 0 },
@@ -138,15 +145,16 @@ describe('SummaryGridColumnDefinition', () => {
               type: 'range',
               min: 0.0,
               max: 99999.0,
-              message: 'caption'
-            }
-          ]
-        }
+              message: 'caption',
+            },
+          ],
+          allowFiltering: true,
+        },
       },
       {
         propertyName: 'labor',
         expected: {
-          dataField: 'laborHours',
+          dataField: 'labor',
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -157,43 +165,50 @@ describe('SummaryGridColumnDefinition', () => {
             {
               type: 'range',
               min: 0.0,
-              message: 'caption'
-            }
-          ]
-        }
+              message: 'caption',
+            },
+          ],
+          allowFiltering: true,
+        },
       },
       {
-        propertyName: 'pricePerUnit',
+        propertyName: 'priceLaborUnit',
         expected: {
-          dataField: 'pricePerUnit',
+          dataField: 'priceLaborUnitDisplayValue',
           alignment: 'right',
-          customCellTemplate: { templateName: 'pricePerUnitTemplate', component: PricePerUnitCellTemplateComponent },
+          customCellTemplate: {
+            templateName: 'summaryPricePerUnitTemplate',
+            component: SummaryPricePerUnitCellTemplateComponent,
+          },
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true
-        }
+          allowSorting: true,
+          allowFiltering: true,
+        },
       },
       {
-        propertyName: 'totalPrice',
+        propertyName: 'priceTotal',
         expected: {
-          dataField: 'totalPrice',
+          dataField: 'priceTotal',
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
-          headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: true
-        }
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: true,
+          allowFiltering: true,
+        },
       },
       {
-        propertyName: 'totalLabor',
+        propertyName: 'laborTotal',
         expected: {
-          dataField: 'totalLabor',
+          dataField: 'laborTotal',
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true
-        }
-      }
+          allowSorting: true,
+          allowFiltering: true,
+        },
+      },
     ];
-    cases.forEach(testData => {
+    cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const transloco = TestBed.inject(TranslocoService);
         transloco.translate = <T>() => {
@@ -202,7 +217,7 @@ describe('SummaryGridColumnDefinition', () => {
 
         const definitions = TestBed.inject(SummaryGridColumnDefinition);
 
-        Object.keys(testData.expected).forEach(key => {
+        Object.keys(testData.expected).forEach((key) => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });

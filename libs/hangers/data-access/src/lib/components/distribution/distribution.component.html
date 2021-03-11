@@ -1,21 +1,34 @@
-<div style="margin: 0 0 0 20px;">
-  <label for="exampleFormControlSelect1">Default preset</label>
-  <select class="preset form-control col-2">
-    <option>Random preset 1</option>
-    <option>Random preset 2</option>
-    <option>Random preset 3</option>
-    <option>Random preset 4</option>
-    <option>Random preset 5</option>
-  </select>
+<div style="margin: 0 0 0 20px">
+  <label class="preset-label" for="exampleFormControlSelect1">Diameters and distances <br /></label>
 
-  <table class="table col-2">
-    <thead class="thead-light">
-      <tr>
-        <th scope="col-2">Diameter</th>
-        <th scope="col-2">Maximal distance between hangers</th>
-      </tr>
-    </thead>
-    <tbody>
-    </tbody>
-  </table>
+  <dx-select-box
+    [dataSource]="tables"
+    displayExpr="presetName"
+    valueExpr="id"
+    (onValueChanged)="onPresetChange($event)"
+    placeholder="Please select..."
+  >
+  </dx-select-box>
+
+  <dx-data-grid
+    class="gridContainer"
+    [dataSource]="table.distributionDimensionsList"
+    (onContextMenuPreparing)="menuItems($event)"
+  >
+    <dxo-editing mode="row" [confirmDelete]="false"> </dxo-editing>
+    <dxo-selection mode="single"> <!-- "multiple" | "none" --> </dxo-selection>
+    <dxi-column
+      sortOrder="asc"
+      [allowSorting]="false"
+      cssClass="header-text-diameter"
+      dataField="diameter"
+      caption="Diameter (mm)"
+    ></dxi-column>
+    <dxi-column
+      [allowSorting]="false"
+      cssClass="header-text"
+      dataField="maxHangersDistance"
+      caption="Maximal distance  between hangers (m)"
+    ></dxi-column>
+  </dx-data-grid>
 </div>
