@@ -32,7 +32,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   regionIndustryReferenceTreeId$: Observable<string>;
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
-  reloadAuditTrail$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -40,16 +39,13 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private estimatesFacade: EstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
-    private wbsFacade: WbsFacade, 
-    private graphicalTakeoffStateService: GraphicalTakeoffStateService
+    private wbsFacade: WbsFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.accessToken$ = this.mepAuthenticateFacade.token$;
-
-    this.reloadAuditTrail$ = this.graphicalTakeoffStateService.reloadAuditTrailRequired$;
+    this.accessToken$ = this.mepAuthenticateFacade.token$;   
 
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
