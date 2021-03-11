@@ -1,10 +1,11 @@
 import { Component, Directive, Input } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync, fakeAsync, tick } from '@angular/core/testing';
 import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { PurchaseOrdersComponent } from './purchase-orders.component';
 import { DxDataGridModule } from 'devextreme-angular';
+import * as dialog from 'devextreme/ui/dialog';
 
 describe('PurchaseOrdersComponent', () => {
   let component: PurchaseOrdersComponent;
@@ -14,6 +15,8 @@ describe('PurchaseOrdersComponent', () => {
   @Component({ selector: 'mep-purchase-orders-panel', template: '' })
   class PurchaseOrdersPanelStub {
     @Input() isPanelOpen = false;
+    @Input() isPanelOpen$;
+    @Input() isSpinnerVisible$;
     @Input() selectedPurchaseOrder = null;
   }
   @Directive({ selector: '[mepSpinner]' })
@@ -34,7 +37,20 @@ describe('PurchaseOrdersComponent', () => {
       internalNotes: 'Notes',
     },
   ];
+  const customPopupTrueDialogResultSub = <any>{
+    show() {
+      return Promise.resolve(true);
+    },
+  };
+
+  const customPopupFalseDialogResultSub = <any>{
+    show() {
+      return Promise.resolve(false);
+    },
+  };
   purchaseOrdersFacadeStub = <any>{
+    openPanel() {},
+    closePanel() {},
     get purchaseOrders$() {
       return of(purchaseOrders);
     },
@@ -42,6 +58,10 @@ describe('PurchaseOrdersComponent', () => {
       return of();
     },
     savePurchaseOrder(purchaseOrder) {},
+    get isPanelOpen$() {
+      return of();
+    },
+    deletePurchaseOrder() {},
   };
 
   beforeEach(async () => {
@@ -78,7 +98,8 @@ describe('PurchaseOrdersComponent', () => {
   });
 
   it('should open the purchase orders side panel and set the selected Purchase Order to empty values', () => {
-    component.isPurchaseOrdersPanelOpen = false;
+    spyOnProperty(purchaseOrdersFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
+
     const expectedPurchaseOrder: PurchaseOrder = {
       id: '',
       poNumber: '',
@@ -91,15 +112,23 @@ describe('PurchaseOrdersComponent', () => {
     };
 
     component.openPurchaseOrdersPanel();
+    fixture.detectChanges();
 
-    expect(component.isPurchaseOrdersPanelOpen).toBeTruthy();
+    expect(component.isPanelOpen$).toBeTruthy();
+
     expect(component.selectedPurchaseOrder).toEqual(expectedPurchaseOrder);
   });
 
-  it('should close the purchase orders side panel', () => {
-    component.isPurchaseOrdersPanelOpen = true;
+  it('should open the purchase order side panel', () => {
+    spyOn(purchaseOrdersFacadeStub, 'openPanel');
+    component.openPurchaseOrdersPanel();
+    expect(purchaseOrdersFacadeStub.openPanel).toHaveBeenCalledTimes(1);
+  });
+
+  it('should close the purchase order side panel', () => {
+    spyOn(purchaseOrdersFacadeStub, 'closePanel');
     component.closePurchaseOrdersPanel();
-    expect(component.isPurchaseOrdersPanelOpen).toBeFalsy();
+    expect(purchaseOrdersFacadeStub.closePanel).toHaveBeenCalledTimes(1);
   });
 
   it(
@@ -193,7 +222,12 @@ describe('PurchaseOrdersComponent', () => {
   });
 
   it('should open the purchase orders side panel and set the selected Purchase Order to the given values', () => {
-    component.isPurchaseOrdersPanelOpen = false;
+    const isPanelOpenSubject = new BehaviorSubject<boolean>(true);
+    spyOnProperty(purchaseOrdersFacadeStub, 'isPanelOpen$').and.returnValue(isPanelOpenSubject.asObservable());
+
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
+    component = fixture.componentInstance;
+
     const expectedPurchaseOrder: PurchaseOrder = {
       id: 'test',
       poNumber: 'test',
@@ -205,12 +239,166 @@ describe('PurchaseOrdersComponent', () => {
       internalNotes: 'test',
     };
     const receivedData = {
-      data: expectedPurchaseOrder
-    }
+      data: expectedPurchaseOrder,
+    };
 
     component.openPurchaseOrdersPanelForEdit(receivedData);
+    fixture.detectChanges();
 
-    expect(component.isPurchaseOrdersPanelOpen).toBeTruthy();
+    expect(component.isPanelOpen$).toBeTruthy();
     expect(component.selectedPurchaseOrder).toEqual(expectedPurchaseOrder);
+  });
+
+  describe('onDeletePurchaseOrder', () => {
+    it('should remain on the same page when the cancel button from the delete pop-up is pressed', fakeAsync(() => {
+      const purchaseOrders: PurchaseOrder[] = [
+        {
+          id: '1',
+          poNumber: '1234',
+          status: 'draft',
+          supplier: 'Supplier 1',
+          description: 'Description of the Purchase Order 1',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: new Date('2021-01-25T08:28:18.000Z'),
+          internalNotes: 'Notes',
+        },
+      ];
+
+      spyOnProperty(purchaseOrdersFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
+      spyOnProperty(purchaseOrdersFacadeStub, 'purchaseOrders$').and.returnValue(of(purchaseOrders));
+      fixture = TestBed.createComponent(PurchaseOrdersComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(false);
+        },
+      });
+      spyOn(purchaseOrdersFacadeStub, 'closePanel');
+      spyOn(purchaseOrdersFacadeStub, 'deletePurchaseOrder');
+      component.onDeletePurchaseOrder(purchaseOrders[0].id);
+
+      tick(1000);
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(purchaseOrdersFacadeStub.closePanel).toHaveBeenCalledTimes(0);
+      expect(purchaseOrdersFacadeStub.deletePurchaseOrder).toHaveBeenCalledTimes(0);
+    }));
+
+    it('should call deletePurchaseOrder on confirming delete action', fakeAsync(() => {
+      const purchaseOrders: PurchaseOrder[] = [
+        {
+          id: '1',
+          poNumber: '1234',
+          status: 'draft',
+          supplier: 'Supplier 1',
+          description: 'Description of the Purchase Order 1',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: new Date('2021-01-25T08:28:18.000Z'),
+          internalNotes: 'Notes',
+        },
+        {
+          id: '2',
+          poNumber: '1234',
+          status: 'draft',
+          supplier: 'Supplier 2',
+          description: 'Description of the Purchase Order 2',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: new Date('2021-01-25T08:28:18.000Z'),
+          internalNotes: 'Notes',
+        },
+      ];
+
+      spyOnProperty(purchaseOrdersFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
+      spyOnProperty(purchaseOrdersFacadeStub, 'purchaseOrders$').and.returnValue(of(purchaseOrders));
+      spyOn(purchaseOrdersFacadeStub, 'deletePurchaseOrder');
+      fixture = TestBed.createComponent(PurchaseOrdersComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(true);
+        },
+      });
+
+      component.onDeletePurchaseOrder(purchaseOrders[0].id);
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(purchaseOrdersFacadeStub.deletePurchaseOrder).toHaveBeenCalledTimes(1);
+
+      expect(purchaseOrdersFacadeStub.deletePurchaseOrder).toHaveBeenCalledWith(purchaseOrders[0].id);
+    }));
+
+    it('should dismiss the confirmation modal when cancel button is clicked', fakeAsync(() => {
+      const purchaseOrders: PurchaseOrder[] = [
+        {
+          id: '1',
+          poNumber: '1234',
+          status: 'draft',
+          supplier: 'Supplier 1',
+          description: 'Description of the Purchase Order 1',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: new Date('2021-01-25T08:28:18.000Z'),
+          internalNotes: 'Notes',
+        },
+      ];
+
+      spyOnProperty(purchaseOrdersFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
+      spyOnProperty(purchaseOrdersFacadeStub, 'purchaseOrders$').and.returnValue(of(purchaseOrders));
+      const deltePurchaseOrderSpy = spyOn(purchaseOrdersFacadeStub, 'deletePurchaseOrder');
+
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      spyOn(purchaseOrdersFacadeStub, 'closePanel');
+      fixture = TestBed.createComponent(PurchaseOrdersComponent);
+      component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      component.onDeletePurchaseOrder(purchaseOrders[0].id);
+
+      const cancelButtonResult = confirmSpy.calls.first().args[0].buttons[0].onClick({});
+
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(cancelButtonResult).toBeFalsy();
+      expect(deltePurchaseOrderSpy).toHaveBeenCalledTimes(0);
+    }));
+
+    it('should delete the purchase order when click remove from dialog', fakeAsync(() => {
+      const purchaseOrders: PurchaseOrder[] = [
+        {
+          id: '1',
+          poNumber: '1234',
+          status: 'draft',
+          supplier: 'Supplier 1',
+          description: 'Description of the Purchase Order 1',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: new Date('2021-01-25T08:28:18.000Z'),
+          internalNotes: 'Notes',
+        },
+      ];
+
+      spyOnProperty(purchaseOrdersFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
+      spyOnProperty(purchaseOrdersFacadeStub, 'purchaseOrders$').and.returnValue(of(purchaseOrders));
+      const deltePurchaseOrderSpy = spyOn(purchaseOrdersFacadeStub, 'deletePurchaseOrder');
+
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      spyOn(purchaseOrdersFacadeStub, 'closePanel');
+      fixture = TestBed.createComponent(PurchaseOrdersComponent);
+      component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      component.onDeletePurchaseOrder(purchaseOrders[0].id);
+
+      const deleteButtonResult = confirmSpy.calls.first().args[0].buttons[1].onClick({});
+
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(deleteButtonResult).toBeTruthy();
+    }));
   });
 });

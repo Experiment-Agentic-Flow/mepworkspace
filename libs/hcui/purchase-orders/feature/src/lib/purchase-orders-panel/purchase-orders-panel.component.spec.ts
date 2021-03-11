@@ -1,15 +1,17 @@
 import { using } from 'jasmine-test-cases';
-import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ReactiveFormsModule } from '@angular/forms';
+import { BehaviorSubject, of, Observable } from 'rxjs';
 
 import { PurchaseOrdersPanelComponent } from './purchase-orders-panel.component';
 
 describe('PurchaseOrdersPanelComponent', () => {
   let component: PurchaseOrdersPanelComponent;
   let fixture: ComponentFixture<PurchaseOrdersPanelComponent>;
+  let purchaseOrdersFacadeStub: PurchaseOrdersFacade;
 
   const testPurchaseOrder: PurchaseOrder = {
     id: '111',
@@ -20,6 +22,33 @@ describe('PurchaseOrdersPanelComponent', () => {
     dateRequired: new Date('2021-01-25T06:28:18.000Z'),
     creationDate: new Date('2021-01-25T08:28:18.000Z'),
     internalNotes: 'Notes',
+  };
+  const purchaseOrders: PurchaseOrder[] = [
+    {
+      id: '111',
+      poNumber: '1234',
+      status: 'draft',
+      supplier: 'Supplier',
+      description: 'Description of the Purchase Order',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+    },
+  ];
+
+  purchaseOrdersFacadeStub = <any>{
+    get isPanelOpen$() {
+      return of();
+    },
+    get purchaseOrders$() {
+      return of(purchaseOrders);
+    },
+    get busySpinnerStatus$() {
+      return of();
+    },
+    savePurchaseOrder(purchaseOrder) {},
+    closePanel() {},
+    openPanel() {},
   };
 
   @Component({ selector: 'mep-slider-panel', template: '' })
@@ -39,7 +68,10 @@ describe('PurchaseOrdersPanelComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [PurchaseOrdersPanelComponent, PurchaseOrdersComponent, SliderPanelStub],
       imports: [TranslocoTestingModule, ReactiveFormsModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: PurchaseOrdersFacade, useValue: purchaseOrdersFacadeStub },
+      ],
     }).compileComponents();
   });
 
@@ -50,7 +82,15 @@ describe('PurchaseOrdersPanelComponent', () => {
   });
 
   it('should create', () => {
+    spyOnProperty(purchaseOrdersFacadeStub, 'purchaseOrders$').and.returnValue(of([]));
+    spyOnProperty(purchaseOrdersFacadeStub, 'isPanelOpen$').and.returnValue(of(false));
+    fixture = TestBed.createComponent(PurchaseOrdersPanelComponent);
+
+    component = fixture.componentInstance;
     expect(component).toBeTruthy();
+  });
+
+  it('should init form when component is created', () => {
     expect(component.purchaseOrderForm).not.toBeNull();
   });
 
@@ -191,6 +231,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     });
 
   it('should get the selected Purchase Order', () => {
+    component.isPanelOpen$ = <Observable<boolean>>of(true);
     component.selectedPurchaseOrder = testPurchaseOrder;
     fixture.detectChanges();
 
@@ -199,24 +240,23 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(result).toEqual(testPurchaseOrder);
   });
 
-  it('should do onOpenPanel if isPanelOpen is true', () => {
-    component.isPanelOpen = true;
-    spyOn(component, 'onOpenPanel');
+  it('should close panel', () => {
+    spyOn(component.closePurchaseOrdersPanel, 'emit');
     fixture.detectChanges();
 
-    component.selectedPurchaseOrder = testPurchaseOrder;
+    component.closePanel();
 
-    expect(component.onOpenPanel).toHaveBeenCalledTimes(1);
+    expect(component.closePurchaseOrdersPanel.emit).toHaveBeenCalled();
   });
 
-  it('should not do onOpenPanel if isPanelOpen is false', () => {
-    component.isPanelOpen = false;
-    spyOn(component, 'onOpenPanel');
+  it('onDelete should emit delete', () => {
+    spyOn(component.deletePurchaseOrder, 'emit');
+    component.selectedPurchaseOrder = testPurchaseOrder;
     fixture.detectChanges();
 
-    component.selectedPurchaseOrder = testPurchaseOrder;
+    component.onDelete();
 
-    expect(component.onOpenPanel).toHaveBeenCalledTimes(0);
+    expect(component.deletePurchaseOrder.emit).toHaveBeenCalled();
   });
 
   using
