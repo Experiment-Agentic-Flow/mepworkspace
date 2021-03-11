@@ -4,8 +4,8 @@
 
 import { using } from 'jasmine-test-cases';
 
-import * as QCShellReducer from './quickconnector-shell.reducer';
-import * as QCActions from './quickconnector-shell.actions';
+import * as QCShellReducer from './quick-connector-shell.reducer';
+import * as QCActions from './quick-connector-shell.actions';
 import { StateMocks } from './state.mocks';
 
 describe('QCShell reducer', () => {

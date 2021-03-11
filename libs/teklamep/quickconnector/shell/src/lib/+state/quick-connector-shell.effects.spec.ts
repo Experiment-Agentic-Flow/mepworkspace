@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { QCEffects } from './qc-shell.effects';
+import { QCEffects } from './quick-connector-shell.effects';
 import { Observable, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -13,7 +13,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, cold } from 'jasmine-marbles';
 
 import { SolutionService } from '../solution-service/solution-service.service';
-import * as actions from '../+state/quickconnector-shell.actions';
+import * as actions from '../+state/quick-connector-shell.actions';
 import { StateMocks } from './state.mocks';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { TranslocoTestingModule } from '@ngneat/transloco';

@@ -18,8 +18,8 @@ import { EffectsModule } from '@ngrx/effects';
 import {
   reducerSolutions,
   reducerError
-} from './+state/qc-shell.reducer';
-import { QCEffects } from './+state/qc-shell.effects';
+} from './+state/quick-connector-shell.reducer';
+import { QCEffects } from './+state/quick-connector-shell.effects';
 import { SolutionService } from './solution-service/solution-service.service';
 import { QuickConnectorShellComponent } from './quick-connector-shell/quick-connector-shell.component';
 import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/buttons';
