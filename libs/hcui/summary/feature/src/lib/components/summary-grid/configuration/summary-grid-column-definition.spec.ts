@@ -1,14 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
-    const translocoService = {};
     TestBed.configureTestingModule({
-      providers: [SummaryGridColumnDefinition, { provide: TranslocoService, useFactory: () => translocoService }],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      providers: [SummaryGridColumnDefinition],
     });
   });
 
@@ -86,8 +87,8 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
-        propertyName:'quotes',
-        expected:{
+        propertyName: 'quotes',
+        expected: {
           dataField: 'quotes',
           alignment: 'left',
           cellTemplate: 'defaultCell',
@@ -113,9 +114,9 @@ describe('SummaryGridColumnDefinition', () => {
           dataField: 'unitPrice',
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
-          headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowFiltering: true,
+          minWidth: 80,
         },
       },
       {
@@ -160,6 +161,7 @@ describe('SummaryGridColumnDefinition', () => {
             },
           ],
           allowFiltering: true,
+          minWidth: 80,
         },
       },
       {
@@ -180,6 +182,7 @@ describe('SummaryGridColumnDefinition', () => {
             },
           ],
           allowFiltering: true,
+          minWidth: 80,
         },
       },
       {

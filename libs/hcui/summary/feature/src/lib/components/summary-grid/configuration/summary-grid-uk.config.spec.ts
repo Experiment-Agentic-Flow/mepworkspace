@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
@@ -9,9 +10,6 @@ describe('SummaryGridUkConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
   let userIdSubject: ReplaySubject<string>;
   beforeEach(() => {
-    const translocoServiceStub = {
-      translate() { }
-    };
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
 
@@ -21,17 +19,17 @@ describe('SummaryGridUkConfig', () => {
     };
 
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         SummaryGridUkConfig,
         SummaryGridColumnDefinition,
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub }
       ]
     });
 
   });
 
-  it('should provide currency to summary grid for NA Electrical', () => {
+  it('should provide currency to summary grid for UK', () => {
     currencySymbolSubject.next('£');
 
     const config = TestBed.inject(SummaryGridUkConfig);
@@ -41,7 +39,7 @@ describe('SummaryGridUkConfig', () => {
     expect(summaryGridColumnDefinition.currencySymbol).toEqual('£');
   });
 
-  it('should provide the right columns to summary grid for NA Electrical', () => {
+  it('should provide the right columns to summary grid for UK', () => {
     const dataFields = [
       'itemType',
       'catalogNumber',
