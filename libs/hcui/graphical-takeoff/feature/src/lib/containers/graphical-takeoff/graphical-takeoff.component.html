@@ -154,7 +154,7 @@
   ></mep-takeoff-toolbar>
 </div>
 <takeoff-bottom-panel
-  [isPanelOpen]="isBottomPanelOpen"
+  [isPanelOpen]="isBottomPanelOpen && isScaleSet"
   [activePanel]="activeBottomPanel"
   (close)="closeActiveBottomPanel()"
   [customItemsDataSource]="customItemsDataSource"
@@ -165,7 +165,6 @@
 <mep-takeoff-add-item
   [forceQuantityReadonly]="isActiveTakeoff"
   [estimateLineItem]="estimateLineItem"
-  [assemblyItems]="assemblyItems$ | async"
   [viewType]="viewType$ | async"
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isSliderOpened$ | async"
@@ -179,7 +178,7 @@
 ></mep-takeoff-add-item>
 
 <mep-takeoff-add-custom-item
-  [isSliderOpen]="addCustomItemSliderOpen"
+  [isSliderOpen]="addCustomItemSliderOpen && isScaleSet"
   [isFormSubmitted$]="isCustomItemSubmitted$"
   [isSpinnerVisible$]="isCustomItemSpinnerVisible$"
   [isSwissRegion$]="isSwissRegion$"

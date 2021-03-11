@@ -138,7 +138,7 @@ describe('Notification Service', () => {
         unitPrice: 30,
         labor: 20,
         priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1'
+        priceLaborUnitDisplayValue: '1', 
       }]);
     });
   });
