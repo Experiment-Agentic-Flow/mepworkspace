@@ -436,10 +436,14 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   deleteGraphicalTakeoffForEstimateLineItemId(estimateLineItemId){
     if (estimateLineItemId) {
-      this.stateService.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId);
-    }
-     //const command = this.toolsService.buildDeleteTakeoffCommand(estimateLineItemId);
+      this.stateService.deleteTakeoff(estimateLineItemId).pipe(take(1))
+      .subscribe(_ => {
+        this.stateService.reloadAuditTrail();
+        //const command = this.toolsService.buildDeleteTakeoffCommand(estimateLineItemId);
      //this.stateService.addCanvasCommand(command);
+      });
+    }
+     
   }
 
   onDataChanged(event: any) {

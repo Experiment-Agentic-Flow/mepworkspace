@@ -40,6 +40,10 @@ export class EstimateLineItemService {
     return this.httpClient.post(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`, formData, this.headers);
   }
 
+  deleteEstimateLineItem(estimateLineItemId: string) {
+    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/${estimateLineItemId}`, this.headers);
+  }
+
   loadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {
     const options: AspNetData.Options = {
       key: 'id',

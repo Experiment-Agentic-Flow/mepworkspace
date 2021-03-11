@@ -49,7 +49,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
 
-    this.reloadAuditTrail$ = this.graphicalTakeoffStateService.reloadAuditTrail$;
+    this.reloadAuditTrail$ = this.graphicalTakeoffStateService.reloadAuditTrailRequired$;
 
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
@@ -91,5 +91,4 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   ngOnDestroy() {
     this.alive = false;
   }
- 
 }

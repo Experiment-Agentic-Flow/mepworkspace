@@ -34,12 +34,13 @@ export abstract class StateService {
   abstract commitTakeoff(): Observable<any>;
   abstract createAnnotationGroup(payload: any);
   abstract createEstimateLineItem(itemId: string, estimateId: string, contentProvider: ContentProvider);
-  abstract deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string);
+  abstract deleteTakeoff(estimateLineItemId: string);
   abstract deleteDrawing(drawingId: string);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
   abstract getDefaultUserSettings(userId: string);
   abstract loadAllScales();
   abstract loadAnnotationsForDrawing(drawingId: string);
+  abstract reloadAuditTrail();
   abstract resetCurrentTakeoff();
   abstract resetSelectedEstimateLineItem();
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
