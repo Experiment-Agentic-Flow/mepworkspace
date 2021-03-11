@@ -1,6 +1,6 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { takeWhile } from 'rxjs/operators';
+import { filter, map, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -108,6 +108,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.mepGrid.dxGrid.instance.columnOption('wbsTags', 'visible', false);
       }
     });
+
+    this.stateService.estimateLineItemToDelete$.pipe(
+      filter(estimateLineItem => !!estimateLineItem),
+      takeWhile((estimateLineItem) => this.isAlive)     
+    ).subscribe((estimateLineItem) =>  {
+      const dxGridInstance = this.mepGrid.dxGrid.instance;
+      const selectedRowIndex = dxGridInstance.getRowIndexByKey(estimateLineItem);
+      dxGridInstance.deleteRow(selectedRowIndex); 
+      this.stateService.setDeleteEstimateLineItemComplete();
+      //this.refreshAuditTrail();
+    });
   }
 
   onToolbarPreparing(e) {
@@ -153,6 +164,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const itemDescription = e.data.itemDescription;
     this.toastService.createToast(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
     this.showDeleteButtonSource.next(false);
+  }
+
+  refreshAuditTrail(){
+    this.mepGrid.dxGrid.instance.refresh();
   }
 
   ngOnDestroy() {

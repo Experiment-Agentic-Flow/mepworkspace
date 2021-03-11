@@ -8,7 +8,8 @@ import {
   saveAnnotationGroupSuccess,
   updateCurrentAnnotationGroup,
   loadDrawingAnnotationsSuccess,
-  deleteAnnotationGroupByEstimateLineItemIdSuccess
+  deleteAnnotationGroupByEstimateLineItemIdSuccess,
+  deleteEstimateLineItemComplete
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -18,13 +19,15 @@ export interface AnnotationsState {
   annotationsTemplateLoaded: boolean;
   annotationsTemplate: any;
   currentAnnotation: AnnotationGroup;
+  estimateLineItemToDelete: string;
 }
 
 export const initialState: AnnotationsState = {
   annotationGroups: [],
   annotationsTemplate: null,
   annotationsTemplateLoaded: false,
-  currentAnnotation: null
+  currentAnnotation: null,
+  estimateLineItemToDelete: null
 };
 
 export interface AnnotationsPartialState {
@@ -79,7 +82,15 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       const listWithDeletedGroupRemoved = state.annotationGroups.filter(item => item.estimateLineItemId !== action.payload);
       state = {
         ...state,
-        annotationGroups: [...listWithDeletedGroupRemoved]        
+        annotationGroups: [...listWithDeletedGroupRemoved],
+        estimateLineItemToDelete: action.payload        
+      };
+      break;
+    }
+    case deleteEstimateLineItemComplete.type:{
+      state = {
+        ...state,
+        estimateLineItemToDelete: null        
       };
       break;
     }
