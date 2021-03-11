@@ -1,4 +1,4 @@
-import { EstimateLineItem } from './../models/estimate-line-item';
+import {EstimateLineItem, ItemMeasureType} from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
@@ -12,27 +12,27 @@ export class EstimateTakeoffFacade {
   activated$ = this.store.select(estimateTakeoffQuery.getEstimateTakeoffActivated);
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
   getSelectedEstimateLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedEstimateLineItem);
-  isItemAdded$ = this.store.select(estimateTakeoffQuery.getIsItemAdded);
+  selectedAssemblyItems$ = this.store.select(estimateTakeoffQuery.getSelectedEstimateLineItemChildren);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
-
-  addEstimateLineItem(estimateItem: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.addEstimateLineItem ({ estimateLineItem: estimateItem }));
-  }
 
   toggleAddTakeoffItemSlider(opened: boolean) {
     this.store.dispatch(EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened }));
   }
 
-  setSelectedEstimateLineItem(item: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.setSelectedEstimateLineItem({ item }));
+  setSelectedEstimateLineItem(item: EstimateLineItem, children?: EstimateLineItem[]) {
+    this.store.dispatch(EstimateTakeoffActions.setSelectedEstimateLineItem({ item, children }));
+  }
+
+  setSelectedEstimateLineItemMeasureType(measureType: string) {
+    this.store.dispatch(EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType({ measureType }));
   }
 
   resetSelectedEstimateLineItem() {
     this.store.dispatch(EstimateTakeoffActions.resetSelectedEstimateLineItem());
   }
 
-  fetchLuckinsItemPrice(item: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.fetchLuckinsItemPrice({ item }));
+  createEstimateLineItem(item: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.createEstimateLineItem({ item }));
   }
 }

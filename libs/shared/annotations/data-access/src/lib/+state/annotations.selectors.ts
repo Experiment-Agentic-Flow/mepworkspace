@@ -1,0 +1,21 @@
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { ANNOTATIONS_FEATURE_KEY, AnnotationsState } from './annotations.reducer';
+
+const getAnnotationsState = createFeatureSelector<AnnotationsState>(ANNOTATIONS_FEATURE_KEY);
+
+const getAnnotationsTemplate = createSelector(
+  getAnnotationsState,
+  (state: AnnotationsState) => state.annotationsTemplate
+);
+
+export const getCurrentLineItemQuantity = createSelector(getAnnotationsState,(state) => {
+  const isLengthBased = state.currentAnnotation?.measureType === 'length';
+  return isLengthBased
+      ? state.currentAnnotation?.annotations?.filter(x => x.length > 0 && x.type ==='line').reduce((totalLength, annotation) =>  totalLength + annotation.length, 0)
+      : state.currentAnnotation?.annotations?.length;
+});
+
+export const annotationsQuery = {
+  getAnnotationsTemplate,
+  getCurrentLineItemQuantity
+};

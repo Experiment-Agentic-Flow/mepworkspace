@@ -23,7 +23,6 @@ import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/logger.config';
 import { summaryConfig } from './module-configs/summary-data-access.config';
 import { HotkeyModule } from 'angular2-hotkeys';
-import { utilsConfig } from './module-configs/utils.config';
 import { DrawingsStateService } from './module-services/drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
@@ -31,9 +30,8 @@ import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
-import { ItemLibraryContentProvidersStateService } from './module-services/item-library-content-providers-state.service';
+import { ContentProvidersStateService } from './module-services/content-providers-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
-import { StateService as ItemLibraryContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/item-library/feature';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
 import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
@@ -68,6 +66,7 @@ import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcu
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
+import { annotationsConfig } from './module-configs/annotations.config';
 import { closeoutConfig } from './module-configs/closeout.config';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
@@ -97,6 +96,9 @@ import { SharedSitesDataAccessModule } from '@hcworkspace/shared/sites/data-acce
 import { SharedSitesFeatureModule } from '@hcworkspace/shared/sites/feature';
 import { contactsConfig } from './module-configs/contacts.config';
 import { sitesConfig } from './module-configs/sites.config';
+import { purchaseOrdersConfig} from './module-configs/purchase-orders.config';
+import { HcuiPurchaseOrdersDataAccessModule } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { HcuiPurchaseOrdersFeatureModule} from '@hcworkspace/hcui/purchase-orders/feature';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
@@ -122,6 +124,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { ItemManagerApiService } from './module-services/item-manager-state.service';
 import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui/content-providers/item-library/data-access';
+import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
@@ -141,7 +144,10 @@ import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-e
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
-
+import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
+import * as fromOrchestration from './+state/orchestration.reducer';
+import { OrchestrationFacade } from './+state/orchestration.facade';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -151,7 +157,7 @@ import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/da
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
-    { provide: ItemLibraryContentProvidersStateServiceInterface, useExisting: ItemLibraryContentProvidersStateService },
+    { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
@@ -199,10 +205,11 @@ import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/da
     {
       provide: WbsStateServiceInterface,
       useExisting: WbsStateApiService
-    }
+    },
+    OrchestrationFacade
   ],
   imports: [
-    UtilsCommonModule.forRoot(utilsConfig),
+    UtilsCommonModule,
     BrowserModule,
     HttpClientModule,
     DxPopoverModule,
@@ -241,7 +248,7 @@ import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/da
         strictActionSerializability: false
       }
     }),
-    EffectsModule.forRoot([OrchestrationEffects]),
+    EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects]),
     GainsightModule.forRoot(gainsightConfig),
     HcuiMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
@@ -256,6 +263,8 @@ import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/da
     SharedContactsDataAccessModule.forRoot(contactsConfig),
     SharedSitesFeatureModule,
     SharedSitesDataAccessModule.forRoot(sitesConfig),
+    HcuiPurchaseOrdersDataAccessModule.forRoot(purchaseOrdersConfig),
+    HcuiPurchaseOrdersFeatureModule,
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,
@@ -267,7 +276,9 @@ import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/da
     HcuiEstimateExportDataAccessModule,
     HcuiContractsFeatureModule,
     HcuiContractsDataAccessModule,
-    SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig)
+    SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer)
   ],
   bootstrap: [AppComponent]
 })

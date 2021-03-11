@@ -1,8 +1,12 @@
 interface Resource {
   AlphaNumericLong: string;
+  DuplicateFolderError: string;
+  DuplicateItemListError: string;
   DuplicateNameError: string;
   Folder: string;
+  FolderEdited: string;
   ItemList: string;
+  ItemListEdited: string;
   ListLower: string;
   ModalLabel: string;
   ModalSubmitButton: string;

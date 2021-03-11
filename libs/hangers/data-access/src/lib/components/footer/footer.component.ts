@@ -3,7 +3,10 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { Store } from '@ngrx/store';
+import { DotNetRequestMessageService } from 'web-browser-bridge';
+import { HangersState } from '../../+state/hangers.reducer';
+import { getValidSelection } from '../../+state/hangers.selectors';
 
 @Component({
   selector: 'mep-hangers-footer',
@@ -16,17 +19,35 @@ export class FooterComponent implements OnInit {
   cancelButtonEnableState: boolean;
   cancelButtonTextName: string;
 
-  constructor(private messageHandler: DotNetRequestMessageService) {}
+  constructor(protected store: Store<HangersState>, 
+    private messageHandler: DotNetRequestMessageService,) {}
 
   ngOnInit() {
     this.placeButtonTextName = 'Place';
-    this.placeButtonEnableState = true;
     this.cancelButtonTextName = 'Cancel';
     this.cancelButtonEnableState = true;
+    this.store.select(getValidSelection).subscribe((value: boolean) => {
+      this.placeButtonEnableState = value;
+    });
+
+    this.store.select(getValidSelection).subscribe((value: boolean) => {
+      this.placeButtonEnableState = value;
+    });
   }
 
-  sendPlaceCommand() {
-    this.messageHandler.sendRequest('OnPlaceCommand', [
-      "fitting=x;equaldistance=true/false"]);
+  sendPlaceRequest() {
+    const requestResponse = this.messageHandler.sendRequest('OnPlaceCommand');
+    if (requestResponse === null) {
+      console.log("Distribute hangers has failed");
+      return;
+    }
+  }
+
+  sendCancelRequest() {
+    const requestResponse = this.messageHandler.sendRequest('OnCancelCommand');
+    if (requestResponse === null) {
+      console.log("Window cancellation failed");
+      return;
+    }
   }
 }

@@ -1,4 +1,4 @@
-<mep-ui-slider-panel
+<mep-slider-panel
   id="graphical-takeoff-bottom-panel-search"
   direction="bottom"
   [canTrapFocus]="true"
@@ -10,7 +10,11 @@
     <div id="contentSearchContainer" *ngIf="activePanel === 'search'">
       <mep-content-search data-test="new-content-search"></mep-content-search>
     </div>
+
+    <div id="auditTrailContainer" *ngIf="activePanel === 'auditTrail'">
+      <mep-takeoff-audit-trail-grid [dataSource]="auditTrail"></mep-takeoff-audit-trail-grid>
+    </div>
     
   </ng-template>
 
- </mep-ui-slider-panel>
+ </mep-slider-panel>

@@ -1,4 +1,4 @@
-@import 'theme.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 #item-details {
   :host .row {
@@ -23,12 +23,6 @@
 
   .search-container {
     position: relative;
-
-    & button.t-input-icon.clear.ticons.ticons-clear {
-      top: 8px;
-      font-size: 16px;
-      right: 5px;
-    }
   }
 
   .size-container {

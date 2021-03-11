@@ -46,11 +46,13 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   @Input() canEdit: boolean;
+  @Input() isSliderOpen: boolean;
 
   @Output() createCustomItem = new EventEmitter();
   @Output() editCustomItem = new EventEmitter();
   @Output() updateCreateItemFormState = new EventEmitter();
   @Output() cancelEditClicked = new EventEmitter();
+  @Output() onClosePanel = new EventEmitter();
 
   inEditMode = false;
   createCustomItemViewModel: CustomItemFormModel;
@@ -134,6 +136,10 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     }
   }
 
+  closePanel() {
+    this.onClosePanel.emit();
+  }
+
   ngOnInit() {  }
 
   public ngOnDestroy(): void {
@@ -163,9 +169,8 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onOpen() {
-    const { txtItemDescription } = this.itemCatalogDescription;
-    if (txtItemDescription) {
-      txtItemDescription.nativeElement.focus();
+    if (this.itemCatalogDescription && this.itemCatalogDescription.txtItemDescription) {
+      this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
     }
   }
 
@@ -247,7 +252,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     return this.formBuilder.group({
       description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
       catalogNumber: viewModel.catalogNumber,
-      price: [viewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
+      price: [viewModel.price, [Validators.min(0.00), Validators.max(999999.00)]],
       pricePer: viewModel.pricePer,
       labor: [viewModel.labor, [Validators.min(0.00)]],
       sizeOne: viewModel.sizeOne,

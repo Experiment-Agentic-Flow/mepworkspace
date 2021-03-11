@@ -7,30 +7,33 @@
 >
   <div class="row quantity-form-inputs">
     <div class="col-12 col-md-5">
-      <!-- This is where count/length dropdown will be implemented  -->
+      <mep-measure-type
+        [selectedMeasureType]="measureType"
+        [title]="t('takeoff.itemIs')"
+        [isDisabled]="forceReadonly || isMeasureTypeDisabled"
+        (measureTypeChanged)="onMeasureTypeChanged($event)">
+      </mep-measure-type>
     </div>
 
     <div class="form-group col-12 col-md-7">
-      <label class="quantity-label" for="quantity"
+      <label class="quantity-label" for="quantityInput"
         >{{ t('itemQuantity.quantity') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
       >
       <input
+        #quantityInput
         id="quantityInput"
-        class="t-input input-with-icon input-with-clear"
+        class="t-input"
+        [class.quantity-active]="alwaysShowClearButton"
         [class.invalid]="quantity.errors && (quantity.dirty || quantity.touched)"
         (keypress)="onlyNumbers($event)"
         (keyup)="emitCurrentQuantity($event)"
         (change)="formatQuantity()"
         formControlName="quantity"
+        [placeholder]="t('itemQuantity.quantityPlaceholder')"
+        [readonly]="forceReadonly"
+        clearButton
+        [alwaysShowClearButton]="alwaysShowClearButton"
       />
-      <button
-        id="btnClearQuantityInput"
-        *ngIf="!!quantity.value"
-        class="t-input-icon clear ticons ticons-clear"
-        (click)="clearQuantityInput()"
-        placement="top"
-        ngbTooltip="{{ t('clear') }}"
-      ></button>
       <div
         class="t-input-error-message"
         *ngIf="quantity.invalid && quantity.errors && (quantity.dirty || quantity.touched)"
