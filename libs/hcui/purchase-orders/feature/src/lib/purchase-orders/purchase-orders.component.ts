@@ -4,7 +4,6 @@ import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { parse, toDate, isValid } from 'date-fns';
-import 'rxjs/add/observable/of';
 
 type dateFnsType = { isValid: Function; parse: Function; toDate: Function };
 @Component({
