@@ -24,17 +24,18 @@
         (ngSubmit)="onSubmit()"
       >
         <div class="form-group">
-          <label class="t-input-label t-input-required-asterisk">{{ t('purchaseOrderNumber') }}</label>
+          <label class="theme-input-label theme-input-required-asterisk">{{ t('purchaseOrderNumber') }}</label>
           <input
-            class="t-input"
+            class="theme-input"
             name="purchaseOrderNumber"
             formControlName="purchaseOrderNumber"
             [placeholder]="t('purchaseOrderNumberPlaceholder')"
+            clearButton
           />
         </div>
 
         <div class="form-group">
-          <label class="t-input-label">{{ t('purchaseOrderStatus') }}</label>
+          <label class="theme-input-label">{{ t('purchaseOrderStatus') }}</label>
           <ng-select
             class="purchase-orders-status-select"
             [items]="statuses"
@@ -49,27 +50,29 @@
         </div>
 
         <div class="form-group">
-          <label class="t-input-label">{{ t('purchaseOrderDescription') }}</label>
+          <label class="theme-input-label">{{ t('purchaseOrderDescription') }}</label>
           <input
-            class="t-input"
+            class="theme-input"
             name="description"
             formControlName="description"
             [placeholder]="t('purchaseOrderDescriptionPlaceholder')"
+            clearButton
           />
         </div>
 
         <div class="form-group d-flex purchase-order-internal-notes-group">
-          <label class="t-input-label">{{ t('purchaseOrderInternalNotes') }}</label>
+          <label class="theme-input-label">{{ t('purchaseOrderInternalNotes') }}</label>
           <textarea
-            class="purchase-order-internal-notes"
+            class="purchase-order-internal-notes theme-input"
             name="internalNotes"
             formControlName="internalNotes"
             [placeholder]="t('purchaseOrderInternalNotesPlaceholder')"
+            clearButton
           ></textarea>
         </div>
 
         <div class="form-group" *ngIf="isEdit">
-          <label class="t-input-label">{{ t('creationDate') }}</label>
+          <label class="theme-input-label">{{ t('creationDate') }}</label>
           <h3 id="creation-date">{{ formattedCreationDate }}</h3>
         </div>
       </form>
