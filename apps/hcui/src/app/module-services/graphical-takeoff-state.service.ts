@@ -17,6 +17,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { map, retry, switchMap, take, takeWhile } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
+import DataSource from 'devextreme/data/data_source';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService implements OnDestroy {
@@ -99,6 +100,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
+  loadItems = (datasource: DataSource, accessToken: string, requestOptions: RequestOptions) => this.estimateLineItemService.loadItems(datasource, accessToken, requestOptions);
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
   resetSelectedEstimateLineItem = () => this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
   saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
