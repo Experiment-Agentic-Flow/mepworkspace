@@ -38,6 +38,8 @@ export interface SummaryState {
   summaryNotification: SummaryNotification;
   priceUpdateEstimateLineItems: EstimateLineItemPriceUpdate[];
   priceUpdateEstimateLineItemsLoaded: boolean;
+  priceUpdateEstimateLineItemsInProgress: boolean;
+  priceUpdateEstimateLineItemsCompleted: boolean;
 }
 
 export interface SummaryPartialState {
@@ -53,6 +55,8 @@ export const initialState: SummaryState = {
   summaryNotification: null,
   priceUpdateEstimateLineItems: [],
   priceUpdateEstimateLineItemsLoaded: false,
+  priceUpdateEstimateLineItemsInProgress: false,
+  priceUpdateEstimateLineItemsCompleted: false
 };
 
 export function summaryReducer(
@@ -276,7 +280,9 @@ export function summaryReducer(
       state = {
         ...state,
         priceUpdateEstimateLineItemsLoaded: false,
-        priceUpdateEstimateLineItems: []
+        priceUpdateEstimateLineItems: [],
+        priceUpdateEstimateLineItemsInProgress: false,
+        priceUpdateEstimateLineItemsCompleted: false
       };
       break;
     }
@@ -286,6 +292,34 @@ export function summaryReducer(
         ...state,
         priceUpdateEstimateLineItems: [...action.payload],
         priceUpdateEstimateLineItemsLoaded: true,
+      };
+      break;
+    }
+
+    case SummaryActionTypes.ApplyPricingUpdateforEstimateLineItems: {
+      state = {
+        ...state,
+        priceUpdateEstimateLineItemsInProgress: true,
+        priceUpdateEstimateLineItemsCompleted: false,
+      };
+      break;
+    }
+    
+    case SummaryActionTypes.ApplyPricingUpdateforEstimateLineItemsSuccess: {
+      state = {
+        ...state,
+        priceUpdateEstimateLineItemsInProgress: false,
+        priceUpdateEstimateLineItemsCompleted: true,
+        priceUpdateEstimateLineItems: [],        
+      };
+      break;
+    }
+
+    case SummaryActionTypes.ApplyPricingUpdateforEstimateLineItemsError: {
+      state = {
+        ...state,
+        priceUpdateEstimateLineItemsInProgress: false,
+        priceUpdateEstimateLineItemsCompleted: true
       };
       break;
     }

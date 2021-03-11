@@ -52,6 +52,20 @@ export const annotationsError = createAction(
   '[Annotations] Annotations Error'
 )
 
+export const loadDrawingAnnotations = createAction(
+  '[Annotations] Load Drawing Annotations',
+  (payload: string) => ({payload})
+)
+
+export const loadDrawingAnnotationsSuccess = createAction(
+  '[Annotations] Load Drawing Annotations Success',
+  (payload: AnnotationGroup[]) => ({payload})
+)
+
+export const loadDrawingAnnotationsError = createAction(
+  '[Annotations] Load Drawing Annotations Error'
+)
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -63,7 +77,10 @@ const allAnnotationActions = union({
   saveAnnotationGroup,
   saveAnnotationSuccess,
   saveAnnotationGroupSuccess,
-  annotationsError
+  annotationsError,
+  loadDrawingAnnotations,
+  loadDrawingAnnotationsSuccess,
+  loadDrawingAnnotationsError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

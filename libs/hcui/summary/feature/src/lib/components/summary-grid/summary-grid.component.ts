@@ -1,7 +1,7 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { createExtensionMethods, createSelectionOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, tap } from 'rxjs/operators';
@@ -39,7 +39,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private summaryGridColumnDefinition: SummaryGridColumnDefinition,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
     private groupingService: GroupPickerService,
-    private translocoLocaleService: TranslocoLocaleService
+    private translocoLocaleService: TranslocoLocaleService,
+    private summaryFacade: SummaryFacade
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -139,6 +140,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         );
 
         this.gridOptions.dataSource = dataConfig.dataSource;
+      });
+    this.summaryFacade.isPriceUpdateForEstimateLineItemsCompleted$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((isCompleted) => {
+        if (isCompleted && this.mepGrid.dxGrid?.instance) {
+                    this.mepGrid.dxGrid.instance.getDataSource().reload();
+        }
       });
   }
 

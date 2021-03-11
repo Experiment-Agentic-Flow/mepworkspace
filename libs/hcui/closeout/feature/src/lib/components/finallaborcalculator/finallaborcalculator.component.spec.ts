@@ -69,6 +69,26 @@ describe('FinallaborcalculatorComponent', () => {
     expect(component.laborChanged.emit).toHaveBeenCalled();
   });
 
+  it('should emit the current laborPricingModel onDataChanged', () => {
+    const expectedLaborPricingModel: LaborPricingModel = {
+      subtotal: 1,
+      tax: 0.01,
+      overhead: 0.2,
+      markup: 0.03,
+      total: 1,
+      directLaborTotalCost: 1.2,
+      breakdownFactoringTotalCost: 2,
+      indirectLaborTotalCost: 1.1,
+    };
+
+    spyOn(component.laborChanged, 'emit');
+
+    component._laborPricingModel = expectedLaborPricingModel;
+    component.onDataChange({});
+
+    expect(component.laborChanged.emit).toHaveBeenCalledWith(expectedLaborPricingModel);
+  });
+
   it('should select all input with focusInAction', () => {
     // Building out mock elements since the DevExtreme stuff is populated async
     const mockParentEl = document.createElement('div');
