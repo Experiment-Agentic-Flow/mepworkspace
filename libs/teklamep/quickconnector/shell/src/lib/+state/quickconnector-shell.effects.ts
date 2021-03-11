@@ -9,7 +9,7 @@ import { Store } from '@ngrx/store';
 import * as _ from 'lodash';
 import { of } from 'rxjs';
 
-import * as actions from '../+state/qc-shell.actions';
+import * as actions from '../+state/quickconnector-shell.actions';
 import { SolutionService } from '../solution-service/solution-service.service';
 import { MsdsService } from '../msds-service/msds.service';
 import { Entity } from '../util/element-model';

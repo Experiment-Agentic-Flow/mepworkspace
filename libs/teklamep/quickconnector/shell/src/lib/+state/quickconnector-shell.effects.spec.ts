@@ -13,7 +13,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, cold } from 'jasmine-marbles';
 
 import { SolutionService } from '../solution-service/solution-service.service';
-import * as actions from '../+state/qc-shell.actions';
+import * as actions from '../+state/quickconnector-shell.actions';
 import { StateMocks } from './state.mocks';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { TranslocoTestingModule } from '@ngneat/transloco';
