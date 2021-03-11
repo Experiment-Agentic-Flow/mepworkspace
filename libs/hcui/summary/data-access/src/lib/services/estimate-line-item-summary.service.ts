@@ -39,10 +39,31 @@ export class EstimateLineItemSummaryService {
     const dataSource = new DataSource({
       store: store,
       reshapeOnPush: true,
-      filter: [['estimateId', '=', estimateId]],
+      // filter: [['estimateId', '=', estimateId]],
+      filter: this.buildFilter(estimateId),
     });
 
     return { store, dataSource };
+  }
+
+  private buildFilter(estimateId: string) {
+    const filter = [
+      ['estimateId', '=', estimateId],
+
+      // 'and',
+      // ['netPrice', '=', 0],
+
+      // 'and',
+      // ['labor', '=', 0],
+
+      // 'and',
+      // [
+      //   ['itemId', '=', '405395815'],
+      //   'or',
+      //   ['itemId', '=', '398985015'],
+      // ]
+    ];
+    return filter;
   }
 
   getNotifications(estimateId: string): Observable<SummaryNotification> {
@@ -75,8 +96,7 @@ export class EstimateLineItemSummaryService {
     catalogs: string[]
   ): Observable<EstimateLineItemPriceUpdate[]> {
     return this.httpClient.get<EstimateLineItemPriceUpdate[]>(
-      `${
-        this.summaryConfig.estimateLineItemURI
+      `${this.summaryConfig.estimateLineItemURI
       }/estimatelineitem/records/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(
         catalogs
       )}`,

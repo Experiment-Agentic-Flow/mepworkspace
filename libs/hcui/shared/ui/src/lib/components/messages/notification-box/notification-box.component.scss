@@ -5,12 +5,12 @@
   flex-direction: column;
   font-family: $primary-font;
   background: $col_white;
-  border-radius: 0px 4px 4px 0px;
+  border-radius: 0 4px 4px 0px;
   padding: 8px 10px 8px 10px;
 
   &.notification-stripe {
     border-left: 3px solid;
-    
+
     &.stripe-info {
       border-left-color: $col_green_dark;
     }
@@ -23,20 +23,58 @@
   }
 }
 
-.notification-heading { @extend .sub-title;
+.notification-heading {
+  @extend .sub-title;
   height: 21px;
 
   &.heading-info {
     color: $col_green_dark;
   }
   &.heading-warn {
-    color: $col_yellow_dark;;
+    color: $col_yellow_dark;
   }
   &.heading-error {
     color: $col_red_dark;
   }
 }
 
-.notification-message { @extend .body-1;
+.notification-message {
+  @extend .body-1;
   margin-top: 4px;
+}
+
+#buttonDiv {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+  margin-bottom: -8px;
+}
+
+#updateAllButton {
+  margin-left: 8px;
+}
+
+#viewMenuPopup {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+}
+
+.view-menu a {
+  display: inline-block;
+  width: 100%;
+  white-space: nowrap;
+  padding: 0 24px;
+  font-size: 12px;
+  height: 32px;
+  line-height: 32px;
+  vertical-align: middle;
+  color: #363545;
+  &:hover {
+    cursor: pointer;
+    background-color: #f3f3f7;
+    color: #363545;
+    text-decoration: none;
+  }
 }
