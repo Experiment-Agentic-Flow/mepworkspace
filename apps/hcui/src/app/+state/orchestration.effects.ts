@@ -190,7 +190,7 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  hideTakeoffItemSlider$ = this.actions$.pipe(
+  hideTakeoffItemSliderAndTakeoffButton$ = this.actions$.pipe(
     ofType(ROUTER_NAVIGATED),
     map((r: RouterNavigationAction) => ({
       url: r.payload.routerState.url,
@@ -201,6 +201,7 @@ export class OrchestrationEffects {
     mergeMap(() => [
       EstimateTakeoffActions.resetSelectedEstimateLineItem(),
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
+      ContentSearchActions.clearSearchResultsKeys()
     ])
   );
 

@@ -485,8 +485,8 @@ describe('Orchestration effects', () => {
     });
   });
 
-  describe('hideTakeoffItemSlider$', () => {
-    it('should dispatch resetSelectedEstimateLineItem and toggleAddTakeoffItemSlider when navigating to /estimate-takeoff/search', () => {
+  describe('hideTakeoffItemSliderAndTakeoffButton$', () => {
+    it('should dispatch resetSelectedEstimateLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to /estimate-takeoff/search', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
       const routerNavigatedAction = {
         type: ROUTER_NAVIGATED,
@@ -497,10 +497,11 @@ describe('Orchestration effects', () => {
         },
       };
       actions$ = hot('-a', { a: routerNavigatedAction });
-      expect(subject.hideTakeoffItemSlider$).toBeObservable(
-        hot('-(ab)', {
+      expect(subject.hideTakeoffItemSliderAndTakeoffButton$).toBeObservable(
+        hot('-(abc)', {
           a: EstimateTakeoffActions.resetSelectedEstimateLineItem(),
           b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
+          c: ContentSearchActions.clearSearchResultsKeys(),
         })
       );
     });
