@@ -280,6 +280,11 @@ export class GraphicalTakeoffComponent implements OnInit {
     });
 
     this.isActiveTakeoff$.subscribe(isActive => this.isActiveTakeoff = isActive);
+
+    // used to clear out any lingering takeoffs if cancelation was interrupted (throws console error without timeout)
+    setTimeout(() => {
+      this.stateService.cancelCurrentTakeoff();
+    }, 1);
   }
 
   //canvas - drawing related
@@ -325,7 +330,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   onShowing(event){
-    event.cancel = !this.activeRun;
+    event.cancel = !this.isActiveTakeoff;
   }
 
   onItemClick(event) {
