@@ -13,6 +13,7 @@ export class AnnotationsFacade {
   currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentLineItemQuantity);
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
   flattenedAnnotations$ = this.store.select(annotationsQuery.getFlattenedAnnotations);
+  estimateLineItemToDelete$ = this.store.select(annotationsQuery.getEstimateLineItemToDelete);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -46,6 +47,10 @@ export class AnnotationsFacade {
 
   deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId));
+  }
+
+  setDeleteEstimateLineItemComplete(){
+    this.store.dispatch(AnnotationActions.deleteEstimateLineItemComplete());
   }
 
 }

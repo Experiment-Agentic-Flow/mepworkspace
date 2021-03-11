@@ -67,17 +67,21 @@ export const loadDrawingAnnotationsError = createAction(
 )
 
 export const deleteAnnotationGroupByEstimateLineItemId = createAction(
-  '[Annotations] Delete Annotation Group',
+  '[Annotations] Delete Annotation Group By Estimate Line Item',
   (payload: string) => ({payload})
 )
 
 export const deleteAnnotationGroupByEstimateLineItemIdSuccess = createAction(
-  '[Annotations] Delete Annotation Group Success',
+  '[Annotations] Delete Annotation Group By Estimate Line Item Success',
   (payload: string) => ({payload})
 )
 
 export const deleteAnnotationGroupByEstimateLineItemIdError = createAction(
-  '[Annotations] Delete Annotation Group Error'
+  '[Annotations] Delete Annotation Group By Estimate LineItem Error'
+)
+
+export const deleteEstimateLineItemComplete = createAction(
+  '[Annotations] Delete Estimate Line Item Complete'
 )
 
 const allAnnotationActions = union({
@@ -97,7 +101,8 @@ const allAnnotationActions = union({
   loadDrawingAnnotationsError,
   deleteAnnotationGroupByEstimateLineItemId,
   deleteAnnotationGroupByEstimateLineItemIdSuccess,
-  deleteAnnotationGroupByEstimateLineItemIdError
+  deleteAnnotationGroupByEstimateLineItemIdError,
+  deleteEstimateLineItemComplete
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

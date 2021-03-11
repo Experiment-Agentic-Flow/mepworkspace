@@ -11,6 +11,7 @@ import { ContentViewTypeService } from '../services/content-view-type.service';
 import { WbsFacade, WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -31,6 +32,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   regionIndustryReferenceTreeId$: Observable<string>;
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
+  estimateLineItemToDelete$: Observable<string>; 
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -38,10 +40,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private estimatesFacade: EstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
-    private wbsFacade: WbsFacade
+    private wbsFacade: WbsFacade,
+    private annotationsFacade: AnnotationsFacade, 
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
+    this.estimateLineItemToDelete$ = this.annotationsFacade.estimateLineItemToDelete$;
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
@@ -85,5 +89,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  setDeleteEstimateLineItemComplete(){
+    this.annotationsFacade.setDeleteEstimateLineItemComplete();
   }
 }

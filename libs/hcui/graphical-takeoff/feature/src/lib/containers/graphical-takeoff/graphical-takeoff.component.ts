@@ -347,7 +347,9 @@ export class GraphicalTakeoffComponent implements OnInit {
   extractRawShape(objects) {
     const rawShapes: CanvasObject[] = [];
     for (const obj of objects) {
-      rawShapes.push(JSON.parse(obj.rawShape));
+      const parsedObject = JSON.parse(obj.rawShape);
+      parsedObject.takeoffId = this.estimateLineItem.id;
+      rawShapes.push(parsedObject);
     }
     //for every click rawShapes returns all the shapes in the group
     return rawShapes;

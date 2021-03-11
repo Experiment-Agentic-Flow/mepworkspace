@@ -18,6 +18,8 @@ export abstract class StateService {
   abstract regionIndustryReferenceTreeId$: Observable<string>;
   abstract customerForest$: Observable<string>;
   abstract nodesLoaded$: Observable<boolean>;
+  abstract estimateLineItemToDelete$: Observable<string>;
   abstract prepareWbsNodeCreation(nodeName: string);
   abstract loadNodes(forestId: string, treeId: string);
+  abstract setDeleteEstimateLineItemComplete();
 }
