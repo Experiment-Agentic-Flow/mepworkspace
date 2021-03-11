@@ -755,9 +755,7 @@ describe('SummaryGridComponent', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
-      fixture.componentInstance.mepGrid.dxGrid = <any>{
-        instance: { repaint: jasmine.createSpy('repaint') },
-      };
+      fixture.componentInstance.mepGrid = <any>{};
       behaviorSubject.next(<any>[{ itemId: '1' }, { itemId: '2' }]);
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -767,6 +765,33 @@ describe('SummaryGridComponent', () => {
       });
 
       expect(result.visible).toEqual(true);
+    });
+
+    it('should repaint grid after getting updated price detail for an item', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const configFactory = TestBed.inject(SummaryGridConfigFactory);
+      configFactory.getGridOptions = () => {
+        return {
+          ...createGridOptions({
+            columns: [
+              <any>{ dataField: 'columnA', caption: 'column-a', allowGrouping: true },
+              <any>{ dataField: 'columnB', allowGrouping: false },
+            ],
+          }),
+        };
+      };
+      const behaviorSubject = new BehaviorSubject(undefined);
+      summaryFacade.priceUpdateEstimateLineItems$ = behaviorSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      fixture.componentInstance.mepGrid.dxGrid = <any>{
+        instance: {
+          repaint: jasmine.createSpy('repaint'),
+        },
+      };
+      behaviorSubject.next(<any>[{ itemId: '1' }, { itemId: '2' }]);
+
       expect(fixture.componentInstance.mepGrid.dxGrid.instance.repaint).toHaveBeenCalled();
     });
 
@@ -799,9 +824,10 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('pricing update', () => {
-    it('should reload datasource', () => {
+    it('should reload the datasource after pricing update completed', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.isPriceUpdateForEstimateLineItemsCompleted$ = of(false);
+      const pricingUpdateCompleted = new BehaviorSubject(false);
+      summaryFacade.isPriceUpdateForEstimateLineItemsCompleted$ = pricingUpdateCompleted.asObservable();
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
@@ -809,16 +835,15 @@ describe('SummaryGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: {
-          getDataSource() {
-            return <any>{
-              reload() {},
-            };
-          },
+          getDataSource: () => {},
         },
       };
 
-      summaryFacade.isPriceUpdateForEstimateLineItemsCompleted$ = of(true);
-      expect(component.mepGrid.dxGrid?.instance).toBeTruthy();
+      const reloadfn = <any>{ reload: jasmine.createSpy('reload') };
+      spyOn(component.mepGrid.dxGrid.instance, 'getDataSource').and.returnValue(reloadfn);
+      pricingUpdateCompleted.next(true);
+
+      expect(component.mepGrid.dxGrid.instance.getDataSource().reload).toHaveBeenCalled();
     });
   });
 });
