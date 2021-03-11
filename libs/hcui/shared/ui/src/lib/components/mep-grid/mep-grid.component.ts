@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ContentHostDirective } from './templates/content-host.directive';
-import { MEPColumnOptions } from './options/column-options';
+import { addOrRemoveReadOnlyCSS, MEPColumnOptions } from './options/column-options';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
@@ -88,33 +88,17 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   private applyColumnGroupings() {
-    if (this.dxGrid) {
-      this.dxGrid.instance.clearGrouping();
-      for (let i = 0; i < this._groupByColumns.length; i++) {
-        this.dxGrid.instance.columnOption(this._groupByColumns[i], 'groupIndex', i);
-      }
+    this.gridOptions.columns.forEach((column) => {
+      column.groupIndex = this._groupByColumns.indexOf(column.dataField);
+    });
 
-      if (this.gridOptions.editing.allowUpdating) {
-        this.isGroupingApplied = this._groupByColumns.length > 0;
+    this.isGroupingApplied = this._groupByColumns.length > 0;
 
-        //Disable editing after grouping applied
-        this.dxGrid.editing.allowUpdating = !this.isGroupingApplied;
-        this.customCellTemplateComponents.forEach((component) => {
-          component.instance.isGroupingApplied = this.isGroupingApplied;
-        });
+    this.customCellTemplateComponents.forEach((component) => {
+      component.instance.isGroupingApplied = this.isGroupingApplied;
+    });
 
-        //Add readonly styles after grouping applied. 
-        this.dxGrid.columns
-          .filter((column: dxDataGridColumn) => column.allowEditing)
-          .forEach((column: dxDataGridColumn) => {
-            this.dxGrid.instance.columnOption(
-              column.dataField,
-              'cssClass',
-              this.addOrRemoveReadOnlyCSS(this.dxGrid.editing.allowUpdating as boolean, column.cssClass)
-            );
-          });
-      }
-    }
+    this.dxGrid?.instance.option(this.gridOptions);
   }
 
   onContentReady = (event: any) => {
@@ -148,20 +132,10 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   private applyReadOnlyColumnStyles() {
     this.gridOptions.columns.forEach((column: dxDataGridColumn) => {
-      column.cssClass = this.addOrRemoveReadOnlyCSS(
-        (this.gridOptions.editing?.allowUpdating && column.allowEditing),
+      column.cssClass = addOrRemoveReadOnlyCSS(
+        this.gridOptions.editing?.allowUpdating && column.allowEditing,
         column.cssClass
       );
     });
-  }
-
-  private addOrRemoveReadOnlyCSS(canEdit: boolean, className: string) {
-    const classNameList = (className || '').split(' ').filter((c) => c !== 'read-only-cell');
-
-    if (!canEdit) {
-      classNameList.push('read-only-cell');
-    }
-
-    return classNameList.filter((className) => !!className).join(' ');
   }
 }
