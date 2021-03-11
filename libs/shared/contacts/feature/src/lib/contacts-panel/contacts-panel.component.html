@@ -9,8 +9,8 @@
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
-  (open)="onOpenPanel()"
-  (close)= "this.closePanel()"
+  (open)= "onOpenPanel()"
+  (close)= "onClosePanel()"
 
 >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'contacts.contactsPanel'">
@@ -49,7 +49,7 @@
         <div>
           <label
             class="theme-input-error-message"
-            *ngIf="contactForm.get('lastName').hasError('required') && isIncompleteForm "
+            *ngIf="contactForm.get('lastName').hasError('required')  && contactForm.invalid && isOnFormSubmit"
           >
             {{ t('lastNameRequired') }}
           </label>
@@ -90,7 +90,7 @@
     </form>
     <div class="panel-footer" *transloco="let t; read: 'contacts.contactsPanel'">
       <div class="panel-footer-right">
-        <button class="theme-button-secondary" id="cancelCreateNewContact" (click)="closePanel()">
+        <button class="theme-button-secondary" id="cancelCreateNewContact" (click)="onClosePanel()">
           {{ t('cancelButton') }}
         </button>
         <button class="theme-button-primary" id="createNewContact" form="contactForm" type="submit" >
