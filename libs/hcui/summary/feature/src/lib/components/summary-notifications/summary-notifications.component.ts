@@ -15,11 +15,18 @@ export class SummaryNotificationsComponent implements OnInit {
   notifications$: Observable<SummaryNotificationModel[]>;
   isUpdateInProgress$: Observable<boolean>;
 
-  showPricingUpdateViewBtn = false;
-  showMissingPriceViewBtn = false;
-  showMissingViewBtn = false;
+  showPricingUpdateViewMenu = false;
+  showMissingPriceViewMenu = false;
+  showMissingViewMenu = false;
 
-  priceUpdateViewMenuItems = [ //!!! TODO: Need to base on state, and localize...
+  //!!! TODO: Need to base on state, and localize...
+  pricingUpdateViewMenuItems = [
+      { text: 'Show Only Rows With This Notification', iconPath: 'assets/images/highlight_row-icon.svg' },
+  ]
+  missingPriceViewMenuItems = [
+    { text: 'Show All Rows', iconPath: 'assets/images/show_all_rows-icon.svg' },
+  ]
+  missingLaborViewMenuItems = [
     { text: 'Show Only Rows With This Notification', iconPath: 'assets/images/highlight_row-icon.svg' },
   ]
 
@@ -43,14 +50,18 @@ export class SummaryNotificationsComponent implements OnInit {
     contentElement.style.margin = '-12px';
   }
 
-  onDialogHidden(e) {
-    this.showPricingUpdateViewBtn = false;
-    this.showMissingPriceViewBtn = false;
-    this.showMissingViewBtn = false;
+  onPricingUpdateViewMenuItemClick() {
+    this.showPricingUpdateViewMenu = false;
+    //!!! TODO: Take relevant action
   }
 
-  onPricingUpdateViewMenuItemClick() {
-    this.showPricingUpdateViewBtn = false;
+  onMissingPriceViewMenuItemClick() {
+    this.showMissingPriceViewMenu = false;
+    //!!! TODO: Take relevant action
+  }
+
+  onMissingLaborViewMenuItemClick() {
+    this.showMissingViewMenu = false;
     //!!! TODO: Take relevant action
   }
 

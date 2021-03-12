@@ -19,17 +19,16 @@
 
 <ng-template #pricingUpdateActions>
   <div class="notification-actions">
-    <button #pricingUpdateViewBtn id="pricingUpdateViewBtn" class="theme-button-secondary" (click)="showPricingUpdateViewBtn = true">
+    <button #pricingUpdateViewBtn id="pricingUpdateViewBtn" class="theme-button-secondary" (click)="showPricingUpdateViewMenu = true">
       {{viewButtonText}}
     </button>
     <dx-popup id="viewMenuPopup" class="view-menu-popup"
       [width]="'auto'" [height]="'auto'" [showTitle]="false" [dragEnabled]="false" [shading]="false"
-      [closeOnOutsideClick]="true" [showCloseButton]="false" [(visible)]="showPricingUpdateViewBtn"
-      (onContentReady)="onContentReady($event)" (onHidden)="onDialogHidden($event)"
-    >
+      [closeOnOutsideClick]="true" [showCloseButton]="false" [(visible)]="showPricingUpdateViewMenu"
+      (onContentReady)="onContentReady($event)" (onHidden)="showPricingUpdateViewMenu = false">
       <dxo-position my="top left" at="left bottom" of="#pricingUpdateViewBtn"></dxo-position>
       <div *dxTemplate="let data of 'content'">
-        <div class="view-menu" *ngFor="let menuItem of priceUpdateViewMenuItems; let i = index">
+        <div class="view-menu" *ngFor="let menuItem of pricingUpdateViewMenuItems; let i = index">
           <a id="viewMenuItem-{{i}}" (click)="onPricingUpdateViewMenuItemClick(i)">
             <img src={{menuItem.iconPath}} style="min-width:28px">{{menuItem.text}}
           </a>
@@ -43,13 +42,43 @@
 
 <ng-template #missingPriceActions>
   <div class="notification-actions">
-    missing price actions
+    <button #missingPriceViewBtn id="missingPriceViewBtn" class="theme-button-secondary" (click)="showMissingPriceViewMenu = true">
+      {{viewButtonText}}
+    </button>
+    <dx-popup id="viewMenuPopup" class="view-menu-popup"
+      [width]="'auto'" [height]="'auto'" [showTitle]="false" [dragEnabled]="false" [shading]="false"
+      [closeOnOutsideClick]="true" [showCloseButton]="false" [(visible)]="showMissingPriceViewMenu"
+      (onContentReady)="onContentReady($event)" (onHidden)="showMissingPriceViewMenu = false">
+      <dxo-position my="top left" at="left bottom" of="#missingPriceViewBtn"></dxo-position>
+      <div *dxTemplate="let data of 'content'">
+        <div class="view-menu" *ngFor="let menuItem of missingPriceViewMenuItems; let i = index">
+          <a id="viewMenuItem-{{i}}" (click)="onmissingPriceViewMenuItemClick(i)">
+            <img src={{menuItem.iconPath}} style="min-width:28px">{{menuItem.text}}
+          </a>
+        </div>
+      </div>
+    </dx-popup>
   </div>
 </ng-template>
 
 <ng-template #missingLaborActions>
   <div class="notification-actions">
-    missingLabor actions
+    <button #missingLaborViewBtn id="missingLaborViewBtn" class="theme-button-secondary" (click)="showMissingLaborViewMenu = true">
+      {{viewButtonText}}
+    </button>
+    <dx-popup id="viewMenuPopup" class="view-menu-popup"
+      [width]="'auto'" [height]="'auto'" [showTitle]="false" [dragEnabled]="false" [shading]="false"
+      [closeOnOutsideClick]="true" [showCloseButton]="false" [(visible)]="showMissingLaborViewMenu"
+      (onContentReady)="onContentReady($event)" (onHidden)="showMissingLaborViewMenu = false">
+      <dxo-position my="top left" at="left bottom" of="#missingLaborViewBtn"></dxo-position>
+      <div *dxTemplate="let data of 'content'">
+        <div class="view-menu" *ngFor="let menuItem of missingLaborViewMenuItems; let i = index">
+          <a id="viewMenuItem-{{i}}" (click)="onmissingLaborViewMenuItemClick(i)">
+            <img src={{menuItem.iconPath}} style="min-width:28px">{{menuItem.text}}
+          </a>
+        </div>
+      </div>
+    </dx-popup>
   </div>
 </ng-template>
 
