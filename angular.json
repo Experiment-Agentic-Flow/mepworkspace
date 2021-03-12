@@ -1487,7 +1487,7 @@
               {
                 "glob": "*",
                 "input": "libs/teklamep/shared/translations/i18n",
-                "output": "assets/translations"
+                "output": "assets/i18n"
               }
             ],
             "styles": [
@@ -1795,7 +1795,7 @@
               {
                 "glob": "*",
                 "input": "libs/teklamep/shared/translations/i18n",
-                "output": "assets/translations"
+                "output": "assets/i18n"
               },
               {
                 "glob": "**/*",
@@ -2482,7 +2482,7 @@
               {
                 "glob": "*",
                 "input": "libs/teklamep/shared/translations/i18n",
-                "output": "assets/translations"
+                "output": "assets/i18n"
               }
             ],
             "styles": [
