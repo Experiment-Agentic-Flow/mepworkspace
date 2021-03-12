@@ -30,6 +30,7 @@ export class CreateAndAddTakeoffItemPage {
     itemDescriptionInputBox = element(by.id('txtItemDescription'));
     catalogNumberInputBox = element(by.id('txtCatalogNumber'));
     quantityInputBox = element(by.id('quantityInput'));
+    itemIsDropDown = element(by.id('measureTypeSelect'));
 
     createAndCommitButton = element(by.id('submitQuantityForm'));
 
@@ -54,6 +55,9 @@ export class CreateAndAddTakeoffItemPage {
     laborInputBox = element(by.id('tbLabor')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
     priceLaborUnitLaborTabGridCell = element(by.id('takeoffPricingGrid')).element(by.css('td[aria-colindex="2"]'));
     priceLaborUnitLaborTabInputBox = element(by.id('tbPriceLaborUnit')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
+
+    quantityWarningMessage = element(by.id('quantityForm')).element(by.css('div[class="t-input-error-message"]'));
+    itemDescriptionWarningMessage = element(by.id('item-catalog-description')).element(by.css('div[class="t-input-error-message"]'));
 
     async enterItemDescription(description: string): Promise<void> {
         await this.eventHandler.sendKeys(description, this.itemDescriptionInputBox);
@@ -114,5 +118,13 @@ export class CreateAndAddTakeoffItemPage {
     async enterPriceLaborUnitLaborTab(priceLaborUnit: string): Promise<void> {
         await this.eventHandler.Click(this.priceLaborUnitLaborTabGridCell);
         await this.eventHandler.sendKeys(priceLaborUnit, this.priceLaborUnitLaborTabInputBox);
+    }
+
+    async getItemDescriptionWarningMessage(): Promise<string> {
+        return await (await this.itemDescriptionWarningMessage.getText()).trim();
+    }
+
+    async getQuantityWarningMessage(): Promise<string> {
+        return await (await this.quantityWarningMessage.getText()).trim();
     }
 }
