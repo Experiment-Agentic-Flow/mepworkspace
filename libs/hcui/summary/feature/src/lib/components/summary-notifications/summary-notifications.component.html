@@ -1,6 +1,6 @@
 <div class="notifications-container">
   <div class="notifications-heading">
-    <h3>{{ notificationsHeading }}</h3>
+    <h3>{{ 'newSummary.notifications.notificationsHeading' | transloco }}</h3>
   </div>
   <div *ngFor="let notification of (notifications$ | async)">
     <mep-notification-box [width]="'100%'" [height]="'100px'" [heading]="notification.heading"
@@ -13,7 +13,7 @@
 
 <ng-template #pricingUpdateActions>
   <div class="pricing-update-actions">
-    <button class="theme-button-primary" [disabled]="(isUpdateInProgress$ | async)" (click)="onUpdateAll()">{{ pricingUpdateTitle }}</button>
+    <button class="theme-button-primary" [disabled]="(isUpdateInProgress$ | async)" (click)="onUpdateAll()">{{ 'newSummary.notifications.updatePricingTitle' | transloco }}</button>
   </div>
 </ng-template>
 
