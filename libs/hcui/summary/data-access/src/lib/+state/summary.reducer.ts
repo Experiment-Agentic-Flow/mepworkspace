@@ -40,6 +40,9 @@ export interface SummaryState {
   priceUpdateEstimateLineItemsLoaded: boolean;
   priceUpdateEstimateLineItemsInProgress: boolean;
   priceUpdateEstimateLineItemsCompleted: boolean;
+  filterPricingUpdateItems: boolean;
+  filterMissingPriceItems: boolean;
+  filterMissingLaborItems: boolean;
 }
 
 export interface SummaryPartialState {
@@ -56,7 +59,10 @@ export const initialState: SummaryState = {
   priceUpdateEstimateLineItems: [],
   priceUpdateEstimateLineItemsLoaded: false,
   priceUpdateEstimateLineItemsInProgress: false,
-  priceUpdateEstimateLineItemsCompleted: false
+  priceUpdateEstimateLineItemsCompleted: false,
+  filterPricingUpdateItems: false,
+  filterMissingPriceItems: false,
+  filterMissingLaborItems: false,
 };
 
 export function summaryReducer(
@@ -304,13 +310,13 @@ export function summaryReducer(
       };
       break;
     }
-    
+
     case SummaryActionTypes.ApplyPricingUpdateforEstimateLineItemsSuccess: {
       state = {
         ...state,
         priceUpdateEstimateLineItemsInProgress: false,
         priceUpdateEstimateLineItemsCompleted: true,
-        priceUpdateEstimateLineItems: [],        
+        priceUpdateEstimateLineItems: [],
       };
       break;
     }
@@ -319,7 +325,37 @@ export function summaryReducer(
       state = {
         ...state,
         priceUpdateEstimateLineItemsInProgress: false,
-        priceUpdateEstimateLineItemsCompleted: true
+        priceUpdateEstimateLineItemsCompleted: true,
+      };
+      break;
+    }
+
+    case SummaryActionTypes.FilterSummaryPricingUpdateItems: {
+      state = {
+        ...state,
+        filterPricingUpdateItems: action.payload,
+        filterMissingPriceItems: false,
+        filterMissingLaborItems: false,
+      };
+      break;
+    }
+
+    case SummaryActionTypes.FilterSummaryMissingPriceItems: {
+      state = {
+        ...state,
+        filterPricingUpdateItems: false,
+        filterMissingPriceItems: action.payload,
+        filterMissingLaborItems: false,
+      };
+      break;
+    }
+
+    case SummaryActionTypes.FilterSummaryMissingLaborItems: {
+      state = {
+        ...state,
+        filterPricingUpdateItems: false,
+        filterMissingPriceItems: false,
+        filterMissingLaborItems: action.payload,
       };
       break;
     }

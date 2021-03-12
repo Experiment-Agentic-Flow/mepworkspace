@@ -260,7 +260,9 @@
       "missingPriceHeading": "Fehlender Preis",
       "missingPriceMessage": "Artikel ohne Preis",
       "updatePricingTitle": "Preise aktualisieren",
-      "view": "Ansicht"
+      "view": "Ansicht",
+      "showAllRows": "Alle Zeilen anzeigen",
+      "showOnlyRowsWithThisNotification": "Nur Zeilen mit dieser Benachrichtigung anzeigen"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",

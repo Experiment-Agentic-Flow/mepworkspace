@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
-import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { Component, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
+import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { NotificationService } from '../../services/notification.service';
 
 @Component({
@@ -10,25 +11,22 @@ import { NotificationService } from '../../services/notification.service';
   templateUrl: './summary-notifications.component.html',
   styleUrls: ['./summary-notifications.component.scss'],
 })
-export class SummaryNotificationsComponent implements OnInit {
+export class SummaryNotificationsComponent implements OnDestroy {
   isAlive = true;
   notifications$: Observable<SummaryNotificationModel[]>;
   isUpdateInProgress$: Observable<boolean>;
 
   showPricingUpdateViewMenu = false;
   showMissingPriceViewMenu = false;
-  showMissingViewMenu = false;
+  showMissingLaborViewMenu = false;
 
-  //!!! TODO: Need to base on state, and localize...
-  pricingUpdateViewMenuItems = [
-      { text: 'Show Only Rows With This Notification', iconPath: 'assets/images/highlight_row-icon.svg' },
-  ]
-  missingPriceViewMenuItems = [
-    { text: 'Show All Rows', iconPath: 'assets/images/show_all_rows-icon.svg' },
-  ]
-  missingLaborViewMenuItems = [
-    { text: 'Show Only Rows With This Notification', iconPath: 'assets/images/highlight_row-icon.svg' },
-  ]
+  arePricingUpdateItemsFiltered = false;
+  areMissingPriceItemsFiltered = false;
+  areMissingLaborItemsFiltered = false;
+
+  pricingUpdateViewMenuItems = [];
+  missingPriceViewMenuItems = [];
+  missingLaborViewMenuItems = [];
 
   get viewButtonText() {
     return this.transloco.translate('newSummary.notifications.view');
@@ -40,9 +38,77 @@ export class SummaryNotificationsComponent implements OnInit {
     private transloco: TranslocoService) {
     this.notifications$ = this.notificationService.notifications$;
     this.isUpdateInProgress$ = this.summaryFacade.isPriceUpdateForEstimateLineItemsInProgress$;
+
+    summaryFacade.arePricingUpdateItemsFiltered$.pipe(takeWhile(() => this.isAlive))
+      .subscribe(filtered => this.buildPricingUpdateViewMenu(filtered));
+
+    summaryFacade.areMissingPriceItemsFiltered$.pipe(takeWhile(() => this.isAlive))
+      .subscribe(filtered => this.buildMissingPriceViewMenu(filtered));
+
+    summaryFacade.areMissingLaborItemsFiltered$.pipe(takeWhile(() => this.isAlive))
+      .subscribe(filtered => this.buildMissingLaborViewMenu(filtered));
   }
 
-  ngOnInit(): void {}
+  ngOnDestroy() {
+    this.isAlive = false;
+  }
+
+  private buildPricingUpdateViewMenu(filtered: boolean) {
+    this.arePricingUpdateItemsFiltered = filtered;
+    if (filtered) {
+      this.pricingUpdateViewMenuItems = [
+        {
+          text: this.transloco.translate('newSummary.notifications.showAllRows'),
+          iconPath: 'assets/images/show_all_rows-icon.svg',
+        }
+      ];
+    } else {
+      this.pricingUpdateViewMenuItems = [
+        {
+          text: this.transloco.translate('newSummary.notifications.showOnlyRowsWithThisNotification'),
+          iconPath: 'assets/images/highlight_row-icon.svg',
+        }
+      ];
+    }
+  }
+
+  private buildMissingPriceViewMenu(filtered: boolean) {
+    this.areMissingPriceItemsFiltered = filtered;
+    if (filtered) {
+      this.missingPriceViewMenuItems = [
+        {
+          text: this.transloco.translate('newSummary.notifications.showAllRows'),
+          iconPath: 'assets/images/show_all_rows-icon.svg',
+        }
+      ];
+    } else {
+      this.missingPriceViewMenuItems = [
+        {
+          text: this.transloco.translate('newSummary.notifications.showOnlyRowsWithThisNotification'),
+          iconPath: 'assets/images/highlight_row-icon.svg',
+        }
+      ];
+    }
+  }
+
+  private buildMissingLaborViewMenu(filtered: boolean) {
+    this.areMissingLaborItemsFiltered = filtered;
+    if (filtered) {
+      this.missingLaborViewMenuItems = [
+        {
+          text: this.transloco.translate('newSummary.notifications.showAllRows'),
+          iconPath: 'assets/images/show_all_rows-icon.svg',
+        }
+      ];
+    } else {
+      this.missingLaborViewMenuItems = [
+        {
+          text: this.transloco.translate('newSummary.notifications.showOnlyRowsWithThisNotification'),
+          iconPath: 'assets/images/highlight_row-icon.svg',
+        }
+      ];
+    }
+  }
 
   onContentReady(e) {
     const contentElement = e.component.content();
@@ -52,17 +118,17 @@ export class SummaryNotificationsComponent implements OnInit {
 
   onPricingUpdateViewMenuItemClick() {
     this.showPricingUpdateViewMenu = false;
-    //!!! TODO: Take relevant action
+    this.summaryFacade.filterSummaryPricingUpdateItems(!this.arePricingUpdateItemsFiltered);
   }
 
   onMissingPriceViewMenuItemClick() {
     this.showMissingPriceViewMenu = false;
-    //!!! TODO: Take relevant action
+    this.summaryFacade.filterSummaryMissingPriceItems(!this.areMissingPriceItemsFiltered);
   }
 
   onMissingLaborViewMenuItemClick() {
-    this.showMissingViewMenu = false;
-    //!!! TODO: Take relevant action
+    this.showMissingLaborViewMenu = false;
+    this.summaryFacade.filterSummaryMissingLabourItems(!this.areMissingLaborItemsFiltered);
   }
 
   onUpdateAll() {

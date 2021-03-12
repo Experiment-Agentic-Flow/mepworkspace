@@ -260,7 +260,9 @@
       "missingPriceHeading": "Missing Price",
       "missingPriceMessage": "item(s) without price",
       "updatePricingTitle": "Update Prices",
-      "view": "View"
+      "view": "View",
+      "showAllRows": "Show All Rows",
+      "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",

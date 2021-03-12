@@ -1,8 +1,6 @@
 import { MantaEmailRequestModel } from '../models/send-quote.model';
 import { Action } from '@ngrx/store';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
-import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 
@@ -35,6 +33,10 @@ export enum SummaryActionTypes {
   ApplyPricingUpdateforEstimateLineItems = '[Summary] Apply Pricing Update for Estimate Line Items',
   ApplyPricingUpdateforEstimateLineItemsSuccess = '[Summary] Apply Pricing Update for Estimate Line Items Success',
   ApplyPricingUpdateforEstimateLineItemsError = '[Summary] Apply Pricing Update for Estimate Line Items Error',
+  FilterSummaryPricingUpdateItems = '[Summary] Filter Pricing Update Items',
+  FilterSummaryMissingPriceItems = '[Summary] Filter Missing Price Items',
+  FilterSummaryMissingLaborItems = '[Summary] Filter Missing Labor Items',
+  SummaryFilterApplied = '[Summary] Filter Applied',
 }
 
 export class LoadSummary implements Action {
@@ -177,6 +179,26 @@ export class ApplyPricingUpdateforEstimateLineItemsError implements Action {
   constructor(public payload: any) {}
 }
 
+export class FilterSummaryPricingUpdateItems implements Action {
+  readonly type = SummaryActionTypes.FilterSummaryPricingUpdateItems;
+  constructor(public payload: boolean) {}
+}
+
+export class FilterSummaryMissingPriceItems implements Action {
+  readonly type = SummaryActionTypes.FilterSummaryMissingPriceItems;
+  constructor(public payload: boolean) {}
+}
+
+export class FilterSummaryMissingLaborItems implements Action {
+  readonly type = SummaryActionTypes.FilterSummaryMissingLaborItems;
+  constructor(public payload: boolean) {}
+}
+
+export class SummaryFilterApplied implements Action {
+  readonly type = SummaryActionTypes.SummaryFilterApplied;
+  constructor() {}
+}
+
 export type SummaryAction =
   | LoadSummary
   | SummaryLoaded
@@ -205,7 +227,11 @@ export type SummaryAction =
   | PriceUpdateEstimateLineItemsLoaded
   | ApplyPricingUpdateforEstimateLineItems
   | ApplyPricingUpdateforEstimateLineItemsSuccess
-  | ApplyPricingUpdateforEstimateLineItemsError;
+  | ApplyPricingUpdateforEstimateLineItemsError
+  | FilterSummaryPricingUpdateItems
+  | FilterSummaryMissingPriceItems
+  | FilterSummaryMissingLaborItems
+  | SummaryFilterApplied;
 
 export const fromSummaryActions = {
   LoadSummary,
@@ -232,5 +258,9 @@ export const fromSummaryActions = {
   PriceUpdateEstimateLineItemsLoaded,
   ApplyPricingUpdateforEstimateLineItems,
   ApplyPricingUpdateforEstimateLineItemsSuccess,
-  ApplyPricingUpdateforEstimateLineItemsError
+  ApplyPricingUpdateforEstimateLineItemsError,
+  FilterSummaryPricingUpdateItems,
+  FilterSummaryMissingPriceItems,
+  FilterSummaryMissingLaborItems,
+  SummaryFilterApplied,
 };
