@@ -11,7 +11,6 @@ export const environment: IEnvironment = {
   consumerKey: "Qffim0YJUkMHm0um2xu05CnGi_oa",
   productId: "24f2b8c5-e2d9-4dee-812d-70e5afb9394a",
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
-  topazDB: "pocbd",
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
@@ -61,7 +60,7 @@ export const environment: IEnvironment = {
   takeoffV2_URI: "https://dev-services.trimbleplatform.ninja/takeoffs/V2",
   termsURI: "https://dev-services.trimbleplatform.ninja/termsofservices",
   toolsURI: "",
-  topazURI: "https://topaz-dev.mepdevops.com/v2.0",
+  topazURI: "https://stg-topaz.mepdevelopment.net/consumer/v3", // Topaz team suggestion: use their stg for our dev and stg, and use their prod for our prod 
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata'
 };

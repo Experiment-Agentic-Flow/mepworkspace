@@ -5,7 +5,8 @@ import {
   SearchResults
   } from "@hcworkspace/shared/content-search/data-access";
 import { Observable } from "rxjs";
-import { map, mergeMap, toArray } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
+import { TopazDataFilter } from "../models/topaz-data-filter.model";
 import { TopazSearchService } from "../services/topaz-search.service";
 import { SharedContentProvidersTopazDataAccessModule } from "../shared-content-providers-topaz-data-access.module";
 
@@ -17,11 +18,9 @@ export class TopazSearchAdapter implements ContentSearchAdapter {
   constructor(private topazSearchService: TopazSearchService) { }
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
-    return this.topazSearchService.search({ searchWords: searchParams.searchTerm, recordCount: 1000, startRecordIndex: 0 }).pipe(
-      mergeMap(r => r),
-      map(i => ({ id: i.fittingEntryID, ...i })),
-      toArray(),
-      map(results => ({ data: results}))
+    const topazDataFilter: TopazDataFilter = {searchWords: searchParams.searchTerm, pageSize: 1000, pageNumber: 1};
+    return this.topazSearchService.search(topazDataFilter).pipe(
+      map(results => ({data: results}))
     );
   }
 }
