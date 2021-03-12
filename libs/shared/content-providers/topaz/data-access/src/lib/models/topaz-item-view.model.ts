@@ -1,8 +1,9 @@
-export interface TopazSearchResultsViewModel {
+export interface TopazItemViewModel {
+  id: string;
   itemType: string;
   size: string;
   measureType: string;
-  trimbleLabor: string;
+  trimbleLabor: number;
   usPrice: number;
   pricePerUnit: string;
   manufacturerId: string;
