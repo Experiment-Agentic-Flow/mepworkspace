@@ -7,7 +7,7 @@ import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { map } from 'rxjs/operators';
 
@@ -18,6 +18,8 @@ export class EstimateLineItemService {
   headers = { headers: { 'No-Toast-On-Error': 'true' } };
   private customItemSubmittedSource = new BehaviorSubject(false);
   private customItemSpinnerSource = new BehaviorSubject(false);
+
+  auditTrailDataSource: DataSource;
 
   isCustomItemSubmitted$: Observable<boolean>;
   isCustomItemSpinnerVisible$: Observable<boolean>;
@@ -40,7 +42,14 @@ export class EstimateLineItemService {
   }
 
   deleteEstimateLineItem(estimateLineItemId: string) {
-    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/${estimateLineItemId}`, this.headers);
+    const formData = new FormData();
+    formData.append('key', estimateLineItemId);
+    const httpOptions = {
+      headers: new HttpHeaders({ 'No-Toast-On-Error': 'true' }), 
+      body: formData
+  };
+    
+    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, httpOptions );
   }
 
   loadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {
@@ -71,8 +80,16 @@ export class EstimateLineItemService {
       reshapeOnPush: true,
       postProcess: (data) => this.mapWbsTags(data),
     });
+    
+    this.auditTrailDataSource = datasource;
 
     return datasource;
+  }
+
+  reloadItems(){
+    if (this.auditTrailDataSource){
+      this.auditTrailDataSource.reload();
+    }
   }
 
   updateCustomItemSubmittedSource(shouldClearForm: boolean) {

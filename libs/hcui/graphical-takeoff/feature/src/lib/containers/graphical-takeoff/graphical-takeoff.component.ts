@@ -443,13 +443,12 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   deleteGraphicalTakeoffForEstimateLineItemId(estimateLineItemId){
     if (estimateLineItemId) {
-      this.stateService.deleteTakeoff(estimateLineItemId).pipe(take(1))
-      .subscribe(_ => {
-        this.stateService.reloadAuditTrail();
+      this.stateService.deleteTakeoff(estimateLineItemId);
+    }
         //const command = this.toolsService.buildDeleteTakeoffCommand(estimateLineItemId);
      //this.stateService.addCanvasCommand(command);
-      });
-    }
+      
+    
      
   }
 

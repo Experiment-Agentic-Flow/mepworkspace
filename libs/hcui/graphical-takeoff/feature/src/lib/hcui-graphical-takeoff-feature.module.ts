@@ -21,7 +21,6 @@ import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pa
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { GraphicalTakeoffAuditTrailComponent } from './components/graphical-takeoff-audit-trail/graphical-takeoff-audit-trail.component'
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -53,6 +52,6 @@ export const graphicalTakeoffRoutes: Route[] = [
     UtilsCommonModule,
     DxContextMenuModule  
   ],
-  declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent, CanvasToolbarComponent, DrawingTabComponent, CalibrateDrawingPaneComponent, GraphicalTakeoffAuditTrailComponent]
+  declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent, CanvasToolbarComponent, DrawingTabComponent, CalibrateDrawingPaneComponent]
 })
 export class HcuiGraphicalTakeoffFeatureModule {}
