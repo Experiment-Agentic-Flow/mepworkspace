@@ -39,6 +39,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   viewType$ = this.stateService.contentViewType$;
   isTakeoffItemSliderOpened = false;
   shouldDeselectRow = new BehaviorSubject(false);
+  isCustomFormSubmitted = false;
+
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
@@ -58,7 +60,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
           filterOptions: filter,
           distinctBy: 'ItemId',
         };
-        this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, requestOptions);
+        this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, requestOptions); 
         this.selectedEstimateId = selectedEstimateId;
       });
 
@@ -68,10 +70,10 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
       }
     });
-    
+
     this.estimateTakeoffFacade.isEstimateItemCreated$.pipe(takeWhile(() => this.isAlive)).subscribe((isItemCreated) => {
-      if(isItemCreated){
-        //when the item is created reload the grid, clear the form and stop the spinner
+      //only when a custom item is created reload the grid, clear the form and stop the spinner
+      if(isItemCreated && this.isCustomFormSubmitted){
         this.itemsDataSource.reload();
         this.estimateItemService.updateCustomItemSubmittedSource(true);
         this.estimateItemService.updateCustomItemSpinnerSource(false);
@@ -79,8 +81,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     });
 
     this.estimateTakeoffFacade.isEstimateItemError$.pipe(takeWhile(() => this.isAlive)).subscribe((isEstimateItemError) => {
-      if(isEstimateItemError){
-        // in case of error stop the spinner and do not clear the form
+      // only for a custom item, in case of error stop the spinner and do not clear the form
+      if(isEstimateItemError && this.isCustomFormSubmitted){
         this.estimateItemService.updateCustomItemSubmittedSource(false);
         this.estimateItemService.updateCustomItemSpinnerSource(false);
       }
@@ -97,9 +99,11 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.estimateItemService.updateCustomItemSpinnerSource(true);
     this.estimateLineItemHelper.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
+    this.isCustomFormSubmitted = true;
   }
 
   onAddTakeoffItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    this.isCustomFormSubmitted = false;
     const estimateTakeoffItem: EstimateLineItem = {
       id: null,
       catalog: null,
@@ -130,7 +134,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     const node: WbsNode = eventObject.node;
 
     Object.keys(estimateTakeoffItem).forEach((key) => (estimateTakeoffItem[key] = estimateLineItem[key]));
-    //id and wbsMetadata must be reset for the newly created custom-item
+    //id must be reset for the newly created custom-item
     estimateTakeoffItem.id = null;
 
     this.estimateLineItemHelper.addEstimateItem(estimateTakeoffItem, node);

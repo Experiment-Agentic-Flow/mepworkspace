@@ -76,4 +76,47 @@ describe('EstimateTakeoff Reducer', () => {
     expect(result).toBeDefined();
     expect(result.selectedEstimateLineItem).toBeUndefined();
   });
+
+  it('should set the isEstimateItemCreated and isEstimateItemError on false when createEstimateLineItem()', () => {
+    const item = <EstimateLineItem>{
+      id: 'test123',
+      itemDescription: 'description',
+    };
+
+    const action = EstimateTakeoffActions.createEstimateLineItem({ item: item });
+    const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+    expect(result).toBeDefined();
+    expect(result.isEstimateItemCreated).toBe(false);
+    expect(result.isEstimateItemError).toBe(false);
+  });
+
+  it('should set the isEstimateItemCreated on true and isEstimateItemError on false when createEstimateLineItem()', () => {
+    const item = <EstimateLineItem>{
+      id: 'test123',
+      itemDescription: 'description',
+    };
+
+    const action = EstimateTakeoffActions.createEstimateLineItemSuccess({ item: item });
+    const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+    expect(result).toBeDefined();
+    expect(result.isEstimateItemCreated).toBe(true);
+    expect(result.isEstimateItemError).toBe(false);
+  });
+
+  it('should set the isEstimateItemCreated on false and isEstimateItemError on true when createEstimateLineItem()', () => {
+    const item = <EstimateLineItem>{
+      id: 'test123',
+      itemDescription: 'description',
+    };
+
+    const action = EstimateTakeoffActions.estimateTakeoffError();
+    const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+    expect(result).toBeDefined();
+    expect(result.isEstimateItemCreated).toBe(false);
+    expect(result.isEstimateItemError).toBe(true);
+  });
+
 });

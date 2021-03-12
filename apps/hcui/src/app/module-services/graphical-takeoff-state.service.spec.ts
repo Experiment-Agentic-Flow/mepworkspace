@@ -12,6 +12,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { WbsFacade, WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -46,6 +48,14 @@ describe('GraphicalTakeoffStateService', () => {
       createEstimateLineItem(item){}
     };
 
+    const licenseFacadeStub = <any> {
+      featureWBS$: of(false)
+    }
+
+    const wbsFacadeStub = <any> {
+      customerWbsNodes$: of()
+    }
+
 
     TestBed.configureTestingModule({
       providers: [
@@ -63,6 +73,8 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: TakeoffFacade, useValue: {} },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub},
+        { provide: WbsFacade, useFactory: () => wbsFacadeStub }
       ],
     });
   });
@@ -252,4 +264,28 @@ describe('GraphicalTakeoffStateService', () => {
     expect(annotationsFacade.persistAnnotation).toHaveBeenCalled();
 
   }));
+
+  it('should return featureWBS$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureWBS$ = of(true);
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const emit = [];
+    subject.featureWBS$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should return customerWbsNodes$ from WbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    wbsFacade.customerWbsNodes$ = of(<WbsNode[]>{})
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const emit = [];
+    subject.customerWbsNodes$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(<WbsNode[]>{});
+  });
 });
