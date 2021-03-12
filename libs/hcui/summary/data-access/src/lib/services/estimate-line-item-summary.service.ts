@@ -40,8 +40,7 @@ export class EstimateLineItemSummaryService {
     const dataSource = new DataSource({
       store: store,
       reshapeOnPush: true,
-      // filter: [['estimateId', '=', estimateId]],
-      filter: this.buildFilter(estimateId),
+      filter: [['estimateId', '=', estimateId]],
     });
 
     this.gridDataSourceConfig = { store, dataSource };
@@ -50,26 +49,6 @@ export class EstimateLineItemSummaryService {
 
   reloadGridData() {
     this.gridDataSourceConfig?.dataSource.reload();
-  }
-
-  private buildFilter(estimateId: string) {
-    const filter = [
-      ['estimateId', '=', estimateId],
-
-      // 'and',
-      // ['netPrice', '=', 0],
-
-      // 'and',
-      // ['labor', '=', 0],
-
-      // 'and',
-      // [
-      //   ['itemId', '=', '405395815'],
-      //   'or',
-      //   ['itemId', '=', '398985015'],
-      // ]
-    ];
-    return filter;
   }
 
   getNotifications(estimateId: string): Observable<SummaryNotification> {

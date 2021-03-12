@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'theme.scss';
 
 #gridContainer {
   height: 100%;
@@ -24,7 +24,7 @@
 
 :host ::ng-deep #mepGrid .dx-datagrid-total-footer .overall-total-label {
   position: absolute;
-  top: calc(50% - 8px);
+  top: calc(50% - 10px);
   font-size: $font-size-14;
   font-weight: $font-weight-bold;
   color: $col_trimble_gray;

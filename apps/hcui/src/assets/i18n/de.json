@@ -259,7 +259,8 @@
       "missingLaborMessage": "Artikel ohne Arbeitsleistung",
       "missingPriceHeading": "Fehlender Preis",
       "missingPriceMessage": "Artikel ohne Preis",
-      "updatePricingTitle": "Preise aktualisieren"
+      "updatePricingTitle": "Preise aktualisieren",
+      "view": "Ansicht"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
