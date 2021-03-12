@@ -42,9 +42,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
-    
+
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.accessToken$ = this.mepAuthenticateFacade.token$;   
+    this.accessToken$ = this.mepAuthenticateFacade.token$;
 
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
