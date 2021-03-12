@@ -73,7 +73,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   };
 
   deleteTakeoff(estimateLineItemId: string) : Observable<any> {
-
+    this.reloadAuditTrailRequired.next(false);
     const deleteAnnotationGroup$ = this.annotationsFacade.flattenedAnnotations$.pipe(
       take(1)
     );

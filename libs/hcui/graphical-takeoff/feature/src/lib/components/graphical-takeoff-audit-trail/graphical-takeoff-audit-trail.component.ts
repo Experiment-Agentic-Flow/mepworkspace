@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest, Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { filter, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { RequestOptions, FilterOptions } from '@hcworkspace/data-models/estimate-models';
 
@@ -34,7 +34,8 @@ export class GraphicalTakeoffAuditTrailComponent implements OnInit {
       });
 
       this.stateService.reloadAuditTrailRequired$.pipe(
-        takeWhile(() => this.alive))
+        takeWhile(() => this.alive),
+        filter((reload) => reload))
         .subscribe(_ => {
           this.auditTrail.reload();
       });
