@@ -7,11 +7,8 @@ import { SummaryGridSwissConfig } from './summary-grid-swiss.config';
 import { SummaryGridUkConfig } from './summary-grid-uk.config';
 import { SummaryGridConfigFactory } from './summary-grid-config-factory';
 
-describe('SummaryGridNaElectricalConfig', () => {
+describe('SummaryGridConfigFactory', () => {
   beforeEach(() => {
-    const stateServiceStub = <any>{
-      currencySymbol$: of('$e')
-    };
     TestBed.configureTestingModule({
       providers: [
         SummaryGridConfigFactory,
