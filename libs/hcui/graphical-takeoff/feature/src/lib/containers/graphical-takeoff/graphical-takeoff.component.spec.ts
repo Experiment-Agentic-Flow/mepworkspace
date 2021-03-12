@@ -31,6 +31,7 @@ import { ContentSearchService } from '@hcworkspace/shared/content-search/feature
 import { MockComponent } from 'ng-mocks';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { By } from '@angular/platform-browser';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -252,6 +253,7 @@ describe('GraphicalTakeoffComponent', () => {
         selectedEstimateId$: of(),
         selectedEstimateLineItem$: of(),
         userId$: of(),
+        featureWBS$: EMPTY,
 
         addCanvasCommand(command: CanvasCommand) {},
         cancelCurrentTakeoff(){},
@@ -1713,5 +1715,31 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.formCancelled).toBe(true);
       expect(component.isBottomPanelOpen).toBe(true)
     }))
+  });
+
+  it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
+    stateService.customerWbsNodes$ = of(<WbsNode[]>{});
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emit = [];
+    component.wbsNodes$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(<WbsNode[]>{});
+  });
+
+  it('should not set wbsNodes$ with customerWbsNodes$ when featureWBS$ is false', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(false);
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.wbsNodes$).not.toBeDefined();
   });
 });
