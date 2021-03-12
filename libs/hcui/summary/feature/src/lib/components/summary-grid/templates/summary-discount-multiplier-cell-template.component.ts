@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
+  selector: 'mep-summary-discount-multiplier-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'summaryDiscountMultiplierTemplate'"

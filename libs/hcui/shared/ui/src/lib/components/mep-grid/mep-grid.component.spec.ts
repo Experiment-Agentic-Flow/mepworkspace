@@ -246,163 +246,67 @@ describe('MEPGridComponent', () => {
   });
 
   describe('grouping', () => {
-    it(`should not clear groupings when the grid is not configured`, () => {
+    it(`should apply grouping based on provided columns`, () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
-      const component = fixture.componentInstance;
-      component.gridOptions = <any>{ columns: [{}], editing: {} };
-
-      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent))
-        .componentInstance as DxDataGridTestDoubleComponent;
-      const clearGroupingSpy = spyOn(dxGrid.instance, 'clearGrouping');
-
-      component.groupByColumns = ['material'];
-      fixture.detectChanges();
-
-      expect(clearGroupingSpy).not.toHaveBeenCalled();
-    });
-
-    it(`should clear groupings when the grid is configured`, () => {
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      const component = fixture.componentInstance;
-      component.gridOptions = <any>{ columns: [{}], editing: {} };
-
-      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent))
-        .componentInstance as DxDataGridTestDoubleComponent;
-
-      const clearGroupingSpy = spyOn(dxGrid.instance, 'clearGrouping');
-      fixture.detectChanges();
-
-      component.groupByColumns = ['material'];
-
-      expect(clearGroupingSpy).toHaveBeenCalled();
-    });
-
-    it(`should setup the grid based on the groupByColumns input`, () => {
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      const component = fixture.componentInstance;
-      component.gridOptions = <any>{ columns: [{}], editing: {} };
-
-      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent))
-        .componentInstance as DxDataGridTestDoubleComponent;
-
-      const columnOptionSpy = spyOn(dxGrid.instance, 'columnOption');
-      fixture.detectChanges();
-
-      component.groupByColumns = ['material', 'vendor'];
-
-      expect(columnOptionSpy).toHaveBeenCalledTimes(2);
-    });
-
-    it('should disable editing/updating grid while grouping applied', () => {
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      const component = fixture.componentInstance;
-
+      const component = fixture.componentInstance
       component.gridOptions = <any>{
-        columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
-        editing: { allowUpdating: true },
+        columns: [
+          {
+            dataField: 'itemDescription',
+            customCellTemplate: {
+              templateName: 'cell-template',
+              component: MockCellTemplateComponent,
+            },
+          },
+          {
+            dataField: 'itemType',
+          },
+        ],
+        extensionMethods: createExtensionMethods(),
       };
       fixture.detectChanges();
 
-      component.dxGrid.editing = { allowUpdating: true };
-      component.dxGrid.columns = [];
+      spyOn(component.dxGrid.instance, 'option');
 
-      component.groupByColumns = ['material', 'vendor'];
+      component.groupByColumns = ['itemType'];
       fixture.detectChanges();
 
       const templateElement = fixture.debugElement
         .query(By.directive(MockCellTemplateComponent))
         .injector.get(MockCellTemplateComponent);
 
-      expect(component.dxGrid.editing.allowUpdating).toBeFalsy();
-      expect(component.isGroupingApplied).toBeTruthy();
-      expect(templateElement.isGroupingApplied).toBeTruthy();
+      expect(component.gridOptions.columns[1].groupIndex).toEqual(0);
+      expect(component.dxGrid.instance.option).toHaveBeenCalledWith(component.gridOptions);
     });
 
-    it('should disable editing/updating grid while grouping applied', () => {
+    it(`should cell template know grouping applied or not`, () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
-      const component = fixture.componentInstance;
-
+      const component = fixture.componentInstance
       component.gridOptions = <any>{
-        columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
-        editing: { allowUpdating: true },
+        columns: [
+          {
+            dataField: 'itemDescription',
+            customCellTemplate: {
+              templateName: 'cell-template',
+              component: MockCellTemplateComponent,
+            },
+          },
+          {
+            dataField: 'itemType',
+          },
+        ],
+        extensionMethods: createExtensionMethods(),
       };
       fixture.detectChanges();
-
-      component.dxGrid.editing = { allowUpdating: true };
-      component.dxGrid.columns = [];
-
-      component.groupByColumns = ['material', 'vendor'];
+      
+      component.dxGrid = undefined;
+      component.groupByColumns = ['itemType'];
       fixture.detectChanges();
 
       const templateElement = fixture.debugElement
         .query(By.directive(MockCellTemplateComponent))
         .injector.get(MockCellTemplateComponent);
-
-      expect(component.dxGrid.editing.allowUpdating).toBeFalsy();
-      expect(component.isGroupingApplied).toBeTruthy();
-      expect(templateElement.isGroupingApplied).toBeTruthy();
-    });
-
-    it('should add readonly styles for editing column when grouping applied', () => {
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      const component = fixture.componentInstance;
-
-      component.gridOptions = <any>{
-        columns: [{}],
-        editing: { allowUpdating: true },
-      };
-      fixture.detectChanges();
-
-      component.dxGrid.editing = { allowUpdating: true };
-      component.dxGrid.columns = [
-        {
-          dataField: 'material',
-          allowEditing: false,
-        },
-        {
-          dataField: 'vendor',
-          allowEditing: true,
-        },
-      ];
-      spyOn(component.dxGrid.instance, 'columnOption');
-
-      component.groupByColumns = ['material', 'vendor'];
-      fixture.detectChanges();
-
-      expect(component.dxGrid.editing.allowUpdating).toBeFalsy();
-      expect(component.isGroupingApplied).toBeTruthy();
-      expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('vendor', 'cssClass', 'read-only-cell');
-    });
-
-    it('should remove readonly styles for editing column when no grouping applied', () => {
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      const component = fixture.componentInstance;
-
-      component.gridOptions = <any>{
-        columns: [{}],
-        editing: { allowUpdating: true },
-      };
-      fixture.detectChanges();
-
-      component.dxGrid.editing = { allowUpdating: false };
-      component.dxGrid.columns = [
-        {
-          dataField: 'material',
-          allowEditing: false,
-        },
-        {
-          dataField: 'vendor',
-          allowEditing: true,
-          cssClass: 'read-only-cell',
-        },
-      ];
-      spyOn(component.dxGrid.instance, 'columnOption');
-
-      component.groupByColumns = [];
-      fixture.detectChanges();
-
-      expect(component.dxGrid.editing.allowUpdating).toBeTruthy();
-      expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('vendor', 'cssClass', '');
+      expect(templateElement.isGroupingApplied).toEqual(true);
     });
   });
 
