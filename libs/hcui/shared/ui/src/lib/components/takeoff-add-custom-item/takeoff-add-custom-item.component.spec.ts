@@ -15,7 +15,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
   const mockTxtItemDescription = {
     nativeElement: {
-      focus: () => {},
+      focus: () => { },
     },
   };
 
@@ -24,7 +24,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   };
 
   const mockItemDetailsComponent = {
-    setSizeFieldsDisabled() {},
+    setSizeFieldsDisabled() { },
   };
 
   beforeEach(() => {
@@ -69,7 +69,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     fixture.detectChanges();
 
-    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => {});
+    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => { });
 
     component.onOpen();
 
@@ -108,6 +108,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       unitPrice: 0,
       quantity: 0,
       wbsMetadata: {},
+      isAssembly: false,
     };
 
     const expectedNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
@@ -126,7 +127,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.onFormSubmit();
 
     expect(component.isFormSubmitted).toBeTruthy();
-    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({estimateItem: expectedItem, node: expectedNode});
+    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
   });
 
   it('onFormSubmit() should not emit an event with the estimateLineItem object when form is invalid', () => {
@@ -144,7 +145,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
 
-    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => {});
+    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => { });
     component.isFormSubmitted$ = of(true);
 
     component.alive = true;
@@ -271,6 +272,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       unitPrice: 0,
       quantity: 0,
       wbsMetadata: {},
+      isAssembly: false,
     };
 
     const expectedNode: WbsNode = { id: null, treeId: null, nodeName: null, forestId: null };
@@ -289,7 +291,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.onFormSubmit();
 
     expect(component.isFormSubmitted).toBeTruthy();
-    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({estimateItem: expectedItem, node: expectedNode});
+    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
   });
 
   describe('formatSizes', () => {

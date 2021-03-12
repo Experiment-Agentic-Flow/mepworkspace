@@ -125,7 +125,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       sizes: null,
       unitPrice: null,
       quantity: null,
-      wbsMetadata: null
+      wbsMetadata: null,
+      isAssembly: false
     };
 
     Object.keys(estimateTakeoffItem).forEach((key) => (estimateTakeoffItem[key] = estimateLineItem[key]));

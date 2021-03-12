@@ -2,6 +2,87 @@ import { AssemblyComponent } from '@hcworkspace/data-models/estimate-models';
 
 export const mockAssemblyContent = [
   {
+    id: '01020002-0200-0500-0001-000403030909',
+    assemblyName: '1x 15A S/P SW  (1/2in EMT)',
+    components: [
+      {
+        componentId: '7c60469c-e71f-49ce-a4ab-2fcdabd04cb3'
+      },
+      {
+        componentId: 'f473efec-176e-4119-86a1-c34ecceeda13'
+      },
+      {
+        componentId: 'f65d8091-b557-435b-ba63-5b9a6fca5273'
+      },
+      {
+        componentId: '2b5d380f-2726-4c0c-87f3-e0dda656d060'
+      },
+      {
+        componentId: 'b9da4ef6-2f29-470f-b9c4-69c4364ff71d'
+      },
+      {
+        componentId: '1615a4f8-87f0-4e96-954b-88c76561e727'
+      },
+      {
+        componentId: '3764a73e-674e-4a34-9d23-a54c2fc13c84'
+      },
+      {
+        componentId: "cda77f80-ae21-4000-8ef3-50902ed494db"
+      },
+      {
+        componentId: "6986a190-02c5-455c-8396-3445c5996bbf"
+      },
+      {
+        componentId: "29ed1c46-0cbb-4a40-8dfe-555cac9c59bb"
+      }
+    ],
+  },
+  {
+    id: '01020002-0200-0500-0001-000404060209',
+    assemblyName: 'Steel Strut 4 x Beam Clamp + Bolt + Washer',
+    components: [
+      {
+        componentId: 'c562041d-7894-4996-bba7-8d31b3f23459',
+      },
+      {
+        componentId: '6c3d7c31-0fee-469f-9970-ebaa58693d5c',
+      },
+      {
+        componentId: 'be0f1c69-98cc-4bbd-9c6c-be7becb2a980',
+      },
+      {
+        componentId: 'd331bb09-977f-445e-ac33-0a056fbc8519',
+      },
+      {
+        componentId: '9b56748c-972f-4981-9330-5fc06ca478f0',
+      },
+      {
+        componentId: 'e695c3f5-f2a1-4767-a8ac-9ecdecf81711',
+      },
+      {
+        componentId: 'd331bb09-977f-445e-ac33-0a056fbc8519',
+      },
+    ],
+  },
+  {
+    id: '01020002-0200-0500-0001-000500050203',
+    assemblyName: 'Fan Control Panel',
+    components: [
+      {
+        componentId: 'fe2e85a7-4dc7-4bc4-b061-5134e253d20e',
+      },
+      {
+        componentId: '7d3a891b-83b4-45e4-9eb7-7271a0069316',
+      },
+      {
+        componentId: '3dd4614d-2317-4e95-8773-9d2a05e668a9',
+      },
+      {
+        componentId: 'c74d1cf3-c448-4d4a-87fa-550e087395db',
+      },
+    ],
+  },
+  {
     id: '1111',
     assemblyName: '30A 480V SERVICE',
     components: <AssemblyComponent[]>[
@@ -424,6 +505,7 @@ export const mockAssemblyContent = [
   {
     id: '42419',
     assemblyName: "2'x4' 4-LAMP DROP-IN T-BAR (#14/2C MC)",
+    components: [],
   },
   {
     id: '42420',

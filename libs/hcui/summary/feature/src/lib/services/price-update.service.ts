@@ -4,7 +4,7 @@ import {
   EstimateLineItemSummaryService,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
-import { catchError, switchMap } from 'rxjs/operators';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { LuckinsItemPriceUpdate, LuckinsPriceUpdateService } from '@hcworkspace/luckinsmodule';
 import { of } from 'rxjs';
 
@@ -16,7 +16,7 @@ export class PriceUpdateService {
     private summaryFacade: SummaryFacade,
     private luckinsPriceUpdateService: LuckinsPriceUpdateService,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService
-  ) {}
+  ) { }
 
   checkForPriceUpdate(estimateId: string, catalogs: string[]) {
     this.summaryFacade.checkingPriceUpdateForEstimateLineItems();
@@ -25,31 +25,37 @@ export class PriceUpdateService {
         .getEstimateLineItemsForPriceUpdate(estimateId, catalogs)
         .pipe(
           switchMap((lineItems) => {
-            const luckinsItems = lineItems.map(
-              (lineItem) =>
-                <LuckinsItemPriceUpdate>{
-                  tsiItemCode: lineItem.itemId,
-                  price: lineItem.unitPrice,
-                }
-            );
+            if (lineItems?.length > 0) {
+              const luckinsItems = lineItems.map(
+                (lineItem) =>
+                  <LuckinsItemPriceUpdate>{
+                    tsiItemCode: lineItem.itemId,
+                    price: lineItem.unitPrice,
+                  }
+              );
 
-            return this.luckinsPriceUpdateService
-              .checkForPriceUpdate(luckinsItems)
-              .pipe(catchError(() => of(<LuckinsItemPriceUpdate[]>[])));
+              return this.luckinsPriceUpdateService.checkForPriceUpdate(luckinsItems).pipe(
+                map((luckinsUpdatedPriceItems) =>
+                  luckinsUpdatedPriceItems.map(
+                    (priceUpdatedItem) =>
+                      <EstimateLineItemPriceUpdate>{
+                        itemId: priceUpdatedItem.tsiItemCode,
+                        unitPrice: priceUpdatedItem.price,
+                        labor: priceUpdatedItem.labor,
+                        priceLaborUnit: priceUpdatedItem.priceQuantity,
+                        priceLaborUnitDisplayValue: priceUpdatedItem.priceQuantity.toString(),
+                      }
+                  )
+                ),
+                catchError(() => of([]))
+              );
+            } else {
+              return of([]);
+            }
           })
         )
         .subscribe(
-          (luckinsUpdatedPriceItems) => {
-            const updatedPriceEstimateLineItems = luckinsUpdatedPriceItems.map(
-              (priceUpdatedItem) =>
-                <EstimateLineItemPriceUpdate>{
-                  itemId: priceUpdatedItem.tsiItemCode,
-                  unitPrice: priceUpdatedItem.price,
-                  labor: priceUpdatedItem.labor,
-                  priceLaborUnit: priceUpdatedItem.priceQuantity,
-                  priceLaborUnitDisplayValue: priceUpdatedItem.priceQuantity.toString(),
-                }
-            );
+          (updatedPriceEstimateLineItems) => {
             this.summaryFacade.priceUpdateEstimateLineItemsLoaded(updatedPriceEstimateLineItems);
           },
           (_) => {

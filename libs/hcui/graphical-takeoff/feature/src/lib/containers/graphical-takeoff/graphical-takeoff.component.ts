@@ -154,7 +154,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.stateService.selectedEstimateLineItem$;
-  assemblyItems$ = this.stateService.selectedAssemblyItems$;
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
 
   constructor(
@@ -281,6 +280,14 @@ export class GraphicalTakeoffComponent implements OnInit {
     });
 
     this.isActiveTakeoff$.subscribe(isActive => this.isActiveTakeoff = isActive);
+
+    // used to clear out any lingering takeoffs if cancelation was interrupted (throws console error without timeout)
+    setTimeout(() => {
+      this.stateService.cancelCurrentTakeoff();
+    }, 1);
+
+    // Necessary to clear any cached commands on the canvas
+    this.clearActiveCommand(this.activeCommandId);
   }
 
   //canvas - drawing related
@@ -326,7 +333,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   onShowing(event){
-    event.cancel = !this.activeRun;
+    event.cancel = !this.isActiveTakeoff;
   }
 
   onItemClick(event) {
