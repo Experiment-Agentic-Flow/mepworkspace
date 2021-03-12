@@ -260,7 +260,9 @@
       "missingPriceHeading": "Prix manquant",
       "missingPriceMessage": "article(s) sans prix",
       "updatePricingTitle": "Mettre à jour les prix",
-      "view": "Voir"
+      "view": "Voir",
+      "showAllRows": "Afficher toutes les lignes",
+      "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",

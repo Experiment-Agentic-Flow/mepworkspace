@@ -19,6 +19,9 @@ import {
   PriceUpdateEstimateLineItemsLoaded,
   CheckingPriceUpdateForEstimateLineItems,
   ApplyPricingUpdateforEstimateLineItems,
+  FilterSummaryPricingUpdateItems,
+  FilterSummaryMissingPriceItems,
+  FilterSummaryMissingLaborItems,
 } from './summary.actions';
 import { MantaEmailRequestModel } from '../models/send-quote.model';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
@@ -46,6 +49,10 @@ export class SummaryFacade {
   priceUpdateEstimateLineItemsLoaded$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsLoaded);
   isPriceUpdateForEstimateLineItemsInProgress$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsInProgress);
   isPriceUpdateForEstimateLineItemsCompleted$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsIsCompleted);
+
+  arePricingUpdateItemsFiltered$ = this.store.select(summaryQuery.getArePricingUpdateItemsFiltered);
+  areMissingPriceItemsFiltered$ = this.store.select(summaryQuery.getAreMissingPriceItemsFiltered);
+  areMissingLaborItemsFiltered$ = this.store.select(summaryQuery.getAreMissingLaborItemsFiltered);
 
   constructor(private store: Store<SummaryPartialState>) { }
 
@@ -111,5 +118,17 @@ export class SummaryFacade {
 
   applyEstimateLineItemsPricingUpdate() {
     this.store.dispatch(new ApplyPricingUpdateforEstimateLineItems());
+  }
+
+  filterSummaryPricingUpdateItems(filterItems: boolean) {
+    this.store.dispatch(new FilterSummaryPricingUpdateItems(filterItems));
+  }
+
+  filterSummaryMissingPriceItems(filterItems: boolean) {
+    this.store.dispatch(new FilterSummaryMissingPriceItems(filterItems));
+  }
+
+  filterSummaryMissingLabourItems(filterItems: boolean) {
+    this.store.dispatch(new FilterSummaryMissingLaborItems(filterItems));
   }
 }

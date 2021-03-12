@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
+import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
-import { SummaryPartialState, SUMMARY_FEATURE_KEY } from './summary.reducer';
+import { SummaryPartialState } from './summary.reducer';
 import {
   SummaryActionTypes,
   LoadSummary,
@@ -18,15 +18,17 @@ import {
   SummaryNotificationLoaded,
   SummaryNotificationError,
   LoadSummaryNotification,
-  SummaryAction,
-  CheckingPriceUpdateForEstimateLineItems,
   ApplyPricingUpdateforEstimateLineItems,
   ApplyPricingUpdateforEstimateLineItemsSuccess,
   ApplyPricingUpdateforEstimateLineItemsError,
+  FilterSummaryPricingUpdateItems,
+  FilterSummaryMissingPriceItems,
+  FilterSummaryMissingLaborItems,
+  SummaryFilterApplied,
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
-import { map, take, mergeMap, concatMap, switchMap, withLatestFrom } from 'rxjs/operators';
-import { combineLatest, of } from 'rxjs';
+import { map, take, mergeMap, concatMap, switchMap } from 'rxjs/operators';
+import { combineLatest, EMPTY, of } from 'rxjs';
 import { TakeoffSummaryModel } from '../models/takeoff-summary.model';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -51,7 +53,7 @@ export class SummaryEffects {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private lineItemSummaryService: EstimateLineItemSummaryService,
     private summaryFacade: SummaryFacade
-  ) {}
+  ) { }
 
   @Effect()
   loadSummary$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
@@ -160,9 +162,9 @@ export class SummaryEffects {
   @Effect()
   applyPricingUpdateforEstimateLineItems$ = this.dataPersistence.fetch(SummaryActionTypes.ApplyPricingUpdateforEstimateLineItems, {
     run: (action: ApplyPricingUpdateforEstimateLineItems, state: any) => {
-      return combineLatest([this.estimatesFacade.selectedEstimateId$, this.summaryFacade.priceUpdateEstimateLineItems$]).pipe(    
+      return combineLatest([this.estimatesFacade.selectedEstimateId$, this.summaryFacade.priceUpdateEstimateLineItems$]).pipe(
         take(1),
-        switchMap(([estimateId,updates]) => {
+        switchMap(([estimateId, updates]) => {
           return this.lineItemSummaryService
             .applyEstimateLineItemsForPriceUpdate(estimateId, updates)
             .pipe(map(() => new ApplyPricingUpdateforEstimateLineItemsSuccess(estimateId)));
@@ -172,6 +174,35 @@ export class SummaryEffects {
     onError: (action: ApplyPricingUpdateforEstimateLineItems, error) => {
       return new ApplyPricingUpdateforEstimateLineItemsError(error);
     },
+  });
+
+  @Effect()
+  applySummaryPricingUpdateItemsFilter$ = this.dataPersistence.fetch(SummaryActionTypes.FilterSummaryPricingUpdateItems, {
+    run: (action: FilterSummaryPricingUpdateItems, state: any) => {
+      return new SummaryFilterApplied();
+    }
+  });
+
+  @Effect()
+  applySummaryMissingPriceFilter$ = this.dataPersistence.fetch(SummaryActionTypes.FilterSummaryMissingPriceItems, {
+    run: (action: FilterSummaryMissingPriceItems, state: any) => {
+      return new SummaryFilterApplied();
+    }
+  });
+
+  @Effect()
+  applySummaryMissingLaborFilter$ = this.dataPersistence.fetch(SummaryActionTypes.FilterSummaryMissingLaborItems, {
+    run: (action: FilterSummaryMissingLaborItems, state: any) => {
+      return new SummaryFilterApplied();
+    }
+  });
+
+  @Effect()
+  summaryFilterApplied$ = this.dataPersistence.fetch(SummaryActionTypes.SummaryFilterApplied, {
+    run: (action: SummaryFilterApplied, state: any) => {
+      this.lineItemSummaryService.applySummaryItemsFilter();
+      return EMPTY;
+    }
   });
 
   saveSummary(state: any) {
