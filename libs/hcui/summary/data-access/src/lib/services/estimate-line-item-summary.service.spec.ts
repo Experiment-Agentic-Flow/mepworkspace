@@ -17,7 +17,6 @@ describe('Estimate Line Item Summary Service', () => {
     const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
       deferred.resolve(value)
     );
-
     store.load = (): any => {
       return deferred.promise();
     };
@@ -347,6 +346,35 @@ describe('Estimate Line Item Summary Service', () => {
       const expectedUrl = config.estimateLineItemURI + '/estimatelineitem/records/priceupdate/' + estimateId;
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('POST');
+    });
+  });
+
+  describe('reloadGridData', () => {
+    it('should reload the configured datasource', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.estimateLineItemURI = 'http://estimate-line-item';
+
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+
+      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+
+      const dataSourceConfig = estimateLineItemSummaryService.getDataSourceConfiguration('1', 'token');
+      dataSourceConfig.dataSource.reload = jasmine.createSpy('reload');
+
+      estimateLineItemSummaryService.reloadGridData();
+
+      expect(dataSourceConfig.dataSource.reload).toHaveBeenCalled();
+    });
+
+    it('should NOT attempt to reload any data when there is no configured datasource', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.estimateLineItemURI = 'http://estimate-line-item';
+
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+
+      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+
+      expect(() => estimateLineItemSummaryService.reloadGridData()).not.toThrow();
     });
   });
 });
