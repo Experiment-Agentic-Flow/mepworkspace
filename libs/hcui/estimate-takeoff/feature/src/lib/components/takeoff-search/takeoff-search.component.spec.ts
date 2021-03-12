@@ -7,10 +7,10 @@ import { ContentSearchComponent, ContentSearchService } from '@hcworkspace/share
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemHelper, EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
-import { By } from '@angular/platform-browser';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('TakeoffSearchComponent', () => {
   let component: TakeoffSearchComponent;
@@ -74,6 +74,8 @@ describe('TakeoffSearchComponent', () => {
     get contentProviders$() {
       return of();
     },
+    featureWBS$: of(false),
+    customerWbsNodes$: of()
   };
 
   const estimateTakeoffFacadeStub = <any>{
@@ -86,6 +88,10 @@ describe('TakeoffSearchComponent', () => {
 
   const estimateLineItemServiceStub = <any>{
     createEstimateLineItemFromCatalog() {},
+  };
+  
+  const estimateLineItemHelperStub = <any>{
+    addEstimateItem() {},
   };
 
   beforeEach(() => {
@@ -101,6 +107,7 @@ describe('TakeoffSearchComponent', () => {
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
         { provide: StateService, useFactory: () => estimateTakeoffStateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+        { provide: EstimateLineItemHelper, useFactory: () => estimateLineItemHelperStub}
       ],
     }).compileComponents();
   });
@@ -165,18 +172,23 @@ describe('TakeoffSearchComponent', () => {
   it('should close the slider when the form is submitted', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
-    const createSpy = spyOn(estimateTakeoffFacade, 'createEstimateLineItem').and.callFake(() => {});
+
+    const estimateLineItemHelper: EstimateLineItemHelper = TestBed.inject(EstimateLineItemHelper);
+    const addEstimateItemSpy = spyOn(estimateLineItemHelper, 'addEstimateItem');
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
     component.estimateLineItem = estimateLineItem;
     fixture.detectChanges();
 
-    component.onEstimateLineItemSubmitted(estimateLineItem);
+    const node = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const eventOject = { estimateItem: estimateLineItem, node: node };
+
+    component.onEstimateLineItemSubmitted(eventOject);
 
     expect(component.estimateLineItem).toEqual(estimateLineItem);
     expect(toggleSpy).toHaveBeenCalledWith(false);
-    expect(createSpy).toHaveBeenCalledWith(estimateLineItem);
+    expect(addEstimateItemSpy).toHaveBeenCalledWith(estimateLineItem, node);
   });
 
   it('should close the slider when the form is canceled', () => {
@@ -273,5 +285,31 @@ describe('TakeoffSearchComponent', () => {
     fixture.detectChanges();
 
     expect(contentSearchService.options.actions.addSearchItem.text).toEqual('add-takeoff-button');
+  });
+
+  it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
+    stateService.customerWbsNodes$ = of(<WbsNode[]>{});
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emit = [];
+    component.wbsNodes$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(<WbsNode[]>{});
+  });
+
+  it('should not set wbsNodes$ when featureWBS$ is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(false);
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.wbsNodes$).not.toBeDefined();
   });
 });
