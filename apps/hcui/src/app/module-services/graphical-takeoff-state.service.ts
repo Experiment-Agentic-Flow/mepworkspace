@@ -2,7 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
-import { filter } from 'node_modules/rxjs/operators';
+import { filter, tap } from 'node_modules/rxjs/operators';
 import { BehaviorSubject, concat, forkJoin, Observable} from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
@@ -72,8 +72,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     return forkJoin([concat(saveEstimateLineItem$, saveAnnotation$)]);
   };
 
-  deleteTakeoff(estimateLineItemId: string) : Observable<any> {
-    this.reloadAuditTrailRequired.next(false);
+  deleteTakeoff(estimateLineItemId: string) {
     const deleteAnnotationGroup$ = this.annotationsFacade.flattenedAnnotations$.pipe(
       take(1)
     );
@@ -86,7 +85,10 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
    this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId);
 
-    return forkJoin([concat(deleteEstimateLineItem$, deleteAnnotationGroup$)]);
+   forkJoin([concat(deleteEstimateLineItem$, deleteAnnotationGroup$)]).pipe(
+      take(1),
+      tap(_ => this.estimateLineItemService.reloadItems())
+    ).subscribe();
   };
 
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
@@ -109,10 +111,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
   updateCurrentAnnotationGroup = (shapes: CanvasObject[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
   updateSelectedEstimateLineItemMeasureType = (measureType: string) => this.estimateTakeoffFacade.setSelectedEstimateLineItemMeasureType(measureType);
-
-
-  private reloadAuditTrailRequired: BehaviorSubject<boolean> = new BehaviorSubject(null);
-  reloadAuditTrailRequired$ = this.reloadAuditTrailRequired.asObservable();
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -206,7 +204,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   }
 
   reloadAuditTrail(){
-    this.reloadAuditTrailRequired.next(true);
+    this.estimateLineItemService.reloadItems();
   }
 
 }
