@@ -7,7 +7,7 @@ import { BehaviorSubject, concat, forkJoin, Observable} from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
-  AuditTrailRecord, CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION, TakeoffViewModel,
+  AuditTrailRecord, CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION, RequestOptions, TakeoffViewModel,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingsStateService } from './drawings-state.service';
