@@ -4,19 +4,53 @@
   </div>
   <div *ngFor="let notification of (notifications$ | async)">
     <mep-notification-box [width]="'100%'" [height]="'100px'" [heading]="notification.heading"
-      [message]="notification.message" [boxType]="notification.type"
-      [customActionPanel]="notification.isPricingUpdate ? pricingUpdateActions : emptyAction">
+      [message]="notification.message" [boxType]="notification.type">
+      <ng-template #notificationActions>
+        <ng-container [ngSwitch]="notification.key">
+          <ng-container *ngSwitchCase="'pricingUpdate'" [ngTemplateOutlet]="pricingUpdateActions"></ng-container>
+          <ng-container *ngSwitchCase="'missingPrice'" [ngTemplateOutlet]="missingPriceActions"></ng-container>
+          <ng-container *ngSwitchCase="'missingLabor'" [ngTemplateOutlet]="missingLaborActions"></ng-container>
+        </ng-container>
+      </ng-template>
     </mep-notification-box>
     <div class="notifications-divider"></div>
   </div>
 </div>
 
 <ng-template #pricingUpdateActions>
-  <div class="pricing-update-actions">
+  <div class="notification-actions">
+    <button #pricingUpdateViewBtn id="pricingUpdateViewBtn" class="theme-button-secondary" (click)="showPricingUpdateViewBtn = true">
+      {{viewButtonText}}
+    </button>
+    <dx-popup id="viewMenuPopup" class="view-menu-popup"
+      [width]="'auto'" [height]="'auto'" [showTitle]="false" [dragEnabled]="false" [shading]="false"
+      [closeOnOutsideClick]="true" [showCloseButton]="false" [(visible)]="showPricingUpdateViewBtn"
+      (onContentReady)="onContentReady($event)" (onHidden)="onDialogHidden($event)"
+    >
+      <dxo-position my="top left" at="left bottom" of="#pricingUpdateViewBtn"></dxo-position>
+      <div *dxTemplate="let data of 'content'">
+        <div class="view-menu" *ngFor="let menuItem of priceUpdateViewMenuItems; let i = index">
+          <a id="viewMenuItem-{{i}}" (click)="onPricingUpdateViewMenuItemClick(i)">
+            <img src={{menuItem.iconPath}} style="min-width:28px">{{menuItem.text}}
+          </a>
+        </div>
+      </div>
+    </dx-popup>
+
     <button class="theme-button-primary" [disabled]="(isUpdateInProgress$ | async)" (click)="onUpdateAll()">{{ pricingUpdateTitle }}</button>
   </div>
 </ng-template>
 
-<ng-template #emptyAction>
-  <!-- empty action template -->
+<ng-template #missingPriceActions>
+  <div class="notification-actions">
+    missing price actions
+  </div>
 </ng-template>
+
+<ng-template #missingLaborActions>
+  <div class="notification-actions">
+    missingLabor actions
+  </div>
+</ng-template>
+
+<ng-template #emptyAction></ng-template>

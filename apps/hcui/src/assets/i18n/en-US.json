@@ -259,7 +259,8 @@
       "missingLaborMessage": "item(s) without labor",
       "missingPriceHeading": "Missing Price",
       "missingPriceMessage": "item(s) without price",
-      "updatePricingTitle": "Update Prices"
+      "updatePricingTitle": "Update Prices",
+      "view": "View"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",

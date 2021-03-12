@@ -1,8 +1,9 @@
 @import 'theme.scss';
-//@import 'trimbleThemes/hcui/theme.scss';
+
 .notifications-container {
   width: 280px;
 }
+
 .notifications-heading {
   padding-left: 8px;
   padding-top: 10px;
@@ -12,14 +13,43 @@
 }
 
 .notifications-divider {
-  margin: 0px 0px 0px 0px;
+  margin: 0;
   border-bottom: 1px solid;
   border-color: $col_gray_2;
 }
 
-.pricing-update-actions {
-  float: right;
+.notification-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+  margin-top: 4px;
+
   button {
     margin: 0 4px;
+  }
+}
+
+#viewMenuPopup {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+}
+
+.view-menu a {
+  display: inline-block;
+  width: 100%;
+  white-space: nowrap;
+  padding: 0 24px;
+  font-size: 12px;
+  height: 32px;
+  line-height: 32px;
+  vertical-align: middle;
+  color: #363545;
+  &:hover {
+    cursor: pointer;
+    background-color: #f3f3f7;
+    color: #363545;
+    text-decoration: none;
   }
 }
