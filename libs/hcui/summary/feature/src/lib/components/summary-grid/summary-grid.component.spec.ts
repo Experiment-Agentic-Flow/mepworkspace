@@ -10,7 +10,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { GroupPickerService } from '../../services/grouping.service';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
@@ -25,6 +25,7 @@ describe('SummaryGridComponent', () => {
   };
 
   const summaryFacadeStub = {
+    priceUpdateEstimateLineItemsLoaded$: EMPTY,
     priceUpdateEstimateLineItems$: EMPTY,
     isPriceUpdateForEstimateLineItemsCompleted$: of(false),
   };
@@ -902,18 +903,8 @@ describe('SummaryGridComponent', () => {
     it('should show the price update notification if item(s) have updated price', () => {
       const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
       const summaryFacade = TestBed.inject(SummaryFacade);
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            columns: [
-              <any>{ dataField: 'columnA', caption: 'column-a', allowGrouping: true },
-              <any>{ dataField: 'columnB', allowGrouping: false },
-            ],
-          }),
-        };
-      };
       const behaviorSubject = new BehaviorSubject(undefined);
+      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
       summaryFacade.priceUpdateEstimateLineItems$ = behaviorSubject.asObservable();
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
@@ -932,25 +923,17 @@ describe('SummaryGridComponent', () => {
 
     it('should repaint grid after getting updated price detail for an item', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            columns: [
-              <any>{ dataField: 'columnA', caption: 'column-a', allowGrouping: true },
-              <any>{ dataField: 'columnB', allowGrouping: false },
-            ],
-          }),
-        };
-      };
       const behaviorSubject = new BehaviorSubject(undefined);
+      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
       summaryFacade.priceUpdateEstimateLineItems$ = behaviorSubject.asObservable();
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
-      fixture.componentInstance.mepGrid.dxGrid = <any>{
-        instance: {
-          repaint: jasmine.createSpy('repaint'),
+      fixture.componentInstance.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            repaint: jasmine.createSpy('repaint'),
+          },
         },
       };
       behaviorSubject.next(<any>[{ itemId: '1' }, { itemId: '2' }]);
@@ -961,18 +944,25 @@ describe('SummaryGridComponent', () => {
     it('should not show the price update notification if no item(s) have updated price', () => {
       const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.priceUpdateEstimateLineItems$ = of(undefined);
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            columns: [
-              <any>{ dataField: 'columnA', caption: 'column-a', allowGrouping: true },
-              <any>{ dataField: 'columnB', allowGrouping: false },
-            ],
-          }),
-        };
-      };
+      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
+      summaryFacade.priceUpdateEstimateLineItems$ = of([]);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { itemId: '1' },
+        column: { dataField: columnDefinition.unitPrice.dataField },
+      });
+
+      expect(result.visible).toEqual(false);
+    });
+
+    it('should not show the price update notification if checking price update in progress', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(false);
+      summaryFacade.priceUpdateEstimateLineItems$ = of(<any>[{ itemId: '1' }]);
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
