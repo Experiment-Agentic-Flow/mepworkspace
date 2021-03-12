@@ -24,7 +24,7 @@ import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 export class GraphicalTakeoffStateService extends StateService implements OnDestroy {
   accessToken$: Observable<string>;
   activeDrawingScale$: Observable<Scale>;
-  activeCommand$ = this.takeoffFacade.activeCommand$;
+  activeCommand$ = this.takeoffFacade.activeCommandNewGraphical$;
   alive = true;
   allDrawings$: Observable<Drawing[]>;
   allScales$: Observable<Scale[]>
