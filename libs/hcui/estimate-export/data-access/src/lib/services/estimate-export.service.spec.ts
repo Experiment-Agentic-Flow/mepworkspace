@@ -599,9 +599,10 @@ describe('EstimateExportService', () => {
           priceLaborUnitDisplayValue: 'testTestTesttestTestTesttestTestTest',
           labor: 1,
           priceTotal: 1,
-          laborTotal: 1
+          laborTotal: 1,
+          supplier: 'testTestTesttestTestTesttestTestTest'
         },
-        <any>{
+        {
           itemType: 'test',
           catalogNumber: 'test',
           itemDescription: 'test',
@@ -625,7 +626,7 @@ describe('EstimateExportService', () => {
           itemDescription: 'testTestTesttestTestTesttestTestTest',
           size: 'testTestTesttestTestTesttestTestTest',
           manufacturer: 'testTestTesttestTestTesttestTestTest',
-          supplier: null,
+          supplier: 'testTestTesttestTestTesttestTestTest',
           quantity: 1,
           price: 1,
           discountMultiplier: 1,
@@ -641,7 +642,7 @@ describe('EstimateExportService', () => {
           itemDescription: 'test',
           size: 'test',
           manufacturer: 'test',
-          supplier: null,
+          supplier: undefined,
           quantity: 1,
           price: 1,
           discountMultiplier: 1,
