@@ -21,9 +21,11 @@
   *dxTemplate="let cell of 'precisionOneCell'"
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
+  [title]="cell.text | translocoDecimal: { minimumFractionDigits: 1, maximumFractionDigits: 1 }"
   [ngClass]="{
     'cell-value-manually-changed': isCellManuallyChanged(cell)
   }"
+  mepCellNotification [notificationOption]="showCellNotification(cell)"
 >
   {{ cell.text | translocoDecimal: { minimumFractionDigits: 1, maximumFractionDigits: 1 } }}
 </div>
