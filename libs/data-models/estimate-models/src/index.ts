@@ -24,8 +24,6 @@ export * from './lib/models/regionLocale.model';
 export * from './lib/models/quantity-is';
 
 export * from './lib/models/estimate-takeoff/estimate-line-item';
-export * from './lib/models/estimate-takeoff/filter-options';
-export * from './lib/models/estimate-takeoff/request-options';
 
 export * from './lib/models/wbs/wbs-metadata';
 export * from './lib/models/content/content-provider';
