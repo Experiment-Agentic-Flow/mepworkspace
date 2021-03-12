@@ -22,7 +22,7 @@ import { ContentViewTypeService } from '../services/content-view-type.service';
 export class GraphicalTakeoffStateService extends StateService implements OnDestroy {
   accessToken$: Observable<string>;
   activeDrawingScale$: Observable<Scale>;
-  activeCommand$ = this.takeoffFacade.activeCommand$;
+  activeCommand$ = this.takeoffFacade.activeCommandNewGraphical$;
   alive = true;
   allDrawings$: Observable<Drawing[]>;
   allScales$: Observable<Scale[]>

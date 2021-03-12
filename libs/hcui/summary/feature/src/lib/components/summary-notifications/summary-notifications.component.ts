@@ -8,39 +8,34 @@ import { NotificationService } from '../../services/notification.service';
 @Component({
   selector: 'mep-summary-notifications',
   templateUrl: './summary-notifications.component.html',
-  styleUrls: ['./summary-notifications.component.scss']
+  styleUrls: ['./summary-notifications.component.scss'],
 })
 export class SummaryNotificationsComponent implements OnInit {
   isAlive = true;
   notifications$: Observable<SummaryNotificationModel[]>;
   isUpdateInProgress$: Observable<boolean>;
+
   showPricingUpdateViewBtn = false;
   showMissingPriceViewBtn = false;
   showMissingViewBtn = false;
+
   priceUpdateViewMenuItems = [ //!!! TODO: Need to base on state, and localize...
     { text: 'Show Only Rows With This Notification', iconPath: 'assets/images/highlight_row-icon.svg' },
   ]
 
-  get notificationsHeading() {
-    return this.transloco.translate('newSummary.notifications.notificationsHeading');
-  }
-  get pricingUpdateTitle() {
-    return this.transloco.translate('newSummary.notifications.updatePricingTitle');
-  }
   get viewButtonText() {
     return this.transloco.translate('newSummary.notifications.view');
   }
 
   constructor(
-    notificationService: NotificationService,
-    private transloco: TranslocoService,
-    private summaryFacade: SummaryFacade
-  ) {
-    this.notifications$ = notificationService.notifications$;
-    this.isUpdateInProgress$ = summaryFacade.isPriceUpdateForEstimateLineItemsInProgress$;
+    private notificationService: NotificationService,
+    private summaryFacade: SummaryFacade,
+    private transloco: TranslocoService) {
+    this.notifications$ = this.notificationService.notifications$;
+    this.isUpdateInProgress$ = this.summaryFacade.isPriceUpdateForEstimateLineItemsInProgress$;
   }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   onContentReady(e) {
     const contentElement = e.component.content();
