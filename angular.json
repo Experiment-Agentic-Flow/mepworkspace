@@ -3013,6 +3013,7 @@
     },
     "quickconnector-e2e": {
       "root": "apps/quickconnector-e2e",
+      "sourceRoot": "apps/quickconnector-e2e/src",
       "projectType": "application",
       "architect": {
         "e2e": {
