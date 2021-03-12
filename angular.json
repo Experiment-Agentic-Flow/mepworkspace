@@ -1486,7 +1486,7 @@
               "apps/elementselector/src/index",
               {
                 "glob": "*",
-                "input": "translations",
+                "input": "libs/teklamep/shared/translations/i18n",
                 "output": "assets/translations"
               }
             ],
@@ -1794,7 +1794,7 @@
               "apps/productselector/src/index",
               {
                 "glob": "*",
-                "input": "translations",
+                "input": "libs/teklamep/shared/translations/i18n",
                 "output": "assets/translations"
               },
               {
@@ -2481,7 +2481,7 @@
               "apps/systemmanager/src/index",
               {
                 "glob": "*",
-                "input": "translations",
+                "input": "libs/teklamep/shared/translations/i18n",
                 "output": "assets/translations"
               }
             ],
