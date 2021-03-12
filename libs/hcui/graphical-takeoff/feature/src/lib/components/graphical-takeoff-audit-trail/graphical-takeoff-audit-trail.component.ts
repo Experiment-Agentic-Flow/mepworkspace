@@ -3,6 +3,7 @@ import DataSource from 'devextreme/data/data_source';
 import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { RequestOptions, FilterOptions } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-graphical-takeoff-audit-trail',
@@ -14,7 +15,6 @@ export class GraphicalTakeoffAuditTrailComponent implements OnInit {
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
   filter: FilterOptions;
-  auditTrailLoaded = false;
 
   constructor(private stateService: StateService) {}
 
@@ -30,17 +30,13 @@ export class GraphicalTakeoffAuditTrailComponent implements OnInit {
         const requestOptions: RequestOptions = {
           filterOptions: this.filter,
         };
-        this.auditTrailLoaded = false;
         this.auditTrail = this.stateService.loadItems(this.auditTrail, accessToken, requestOptions);
-        this.auditTrailLoaded = true;
       });
 
       this.stateService.reloadAuditTrailRequired$.pipe(
         takeWhile(() => this.alive))
         .subscribe(_ => {
-        if (this.auditTrailLoaded){
           this.auditTrail.reload();
-        }
       });
   }
 

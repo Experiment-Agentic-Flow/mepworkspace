@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
-import { RequestOptions, EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { RequestOptions, FilterOptions } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
