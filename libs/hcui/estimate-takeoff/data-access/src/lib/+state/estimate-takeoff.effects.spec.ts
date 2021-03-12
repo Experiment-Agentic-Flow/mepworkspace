@@ -5,7 +5,6 @@ import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
-import { LogsFacade } from '@hcworkspace/logger';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -22,9 +21,6 @@ describe('EstimateTakeoffEffects', () => {
       createEstimateLineItem() {},
     };
 
-    const logsFacade: LogsFacade = <any>{
-      saveLog() {},
-    };
     let toastServiceStub: ToastService = <any>{
       success(): any {},
       error(message: string) { }
@@ -35,7 +31,6 @@ describe('EstimateTakeoffEffects', () => {
       providers: [
         EstimateTakeoffEffects,
         { provide: EstimateLineItemService, useFactory: () => estimateItemService },
-        { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
         provideMockActions(() => actions$),
