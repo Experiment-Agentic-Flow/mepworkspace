@@ -79,8 +79,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         this.estimateLineItemSummaryService.setGroupKeys(selectedGroupIds);
       })
     );
-
-    window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 
   ngOnInit() {
@@ -111,6 +109,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           this.mepGrid.dxGrid?.instance.repaint();
         }
       });
+
+    window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 
   rowUpdating = (event) => {

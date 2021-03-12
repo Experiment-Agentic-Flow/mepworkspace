@@ -93,6 +93,7 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
+          width: 200,
         },
       },
       {
