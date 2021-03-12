@@ -12,12 +12,10 @@ import { DrawingsPage } from "../../../../page-models/estimates/estimate-setup/d
 import { SearchPage } from '../../../../page-models/estimates/takeoff/search.page';
 import { searchData } from "../../../../common/data-setup/estimates/takeoff/search.data";
 import { SearchItemHelper } from "../../../../common/helpers/estimates/takeoff/search-item.helper";
-import { searchText } from "../../../../src/libs/takeoff-ticksheet/content-search/utils/content-search.util";
-import { SearchItem, SearchItemUS } from "../../../../common/data-setup/estimates/takeoff/search.data";
+import { SearchItemUK,SearchItemCH, SearchItemUS } from "../../../../common/data-setup/estimates/takeoff/search.data";
 import { TakeoffItemSliderPage } from "../../../../page-models/estimates/takeoff/search/takeoff-item-slider.page";
 import { EstimateTakeoffPage } from "../../../../page-models/estimates/takeoff/estimate-takeoff.page";
 import { AuditTrailPage } from "../../../../page-models/estimates/takeoff/audit-trail/audit-trail.page";
-import { FullscreenTakeoff } from "../../../../src/libs/fullscreen-takeoff/pages/fullscreen-takeoff.page";
 import { NavigationMenuPage } from "../../../../src/libs/takeoff-ticksheet/pages/navigation-menu.page";
 import { ItemManagerHelper } from "../../../../common/helpers/item-manager/item-manager.helper";
 import * as CustomItemListsResources from '../../../../common/resources/estimates/estimate-setup/item-lists/custom-item-lists.resources.json';
@@ -45,33 +43,33 @@ describe('Full screen takeoff, Search', () => {
     });
 
     it('should page be loaded', async () => {
-        await new SearchPage().hasPageLoaded();
+        await new SearchPage().HasPageLoaded();
     });
 
     it('should click on search icon without any keyword', async () => {
-        await searchText('', false);
+        await new SearchItemHelper().SearchText('', false);
 
-        expect(await new SearchPage().returnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
     });
 
     it('should make an invalid search', async () => {
-        await searchText(searchData.keywords.invalidKeyword, false);
+        await new SearchItemHelper().SearchText(searchData.keywords.invalidKeyword, false);
 
-        expect(await new SearchPage().returnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
     });
 
     it('should make an valid search and clear search', async () => {
-        await searchText(searchData.keywords.validKeyword, true);
-        await new SearchPage().clickClearButton();
+        await new SearchItemHelper().SearchText(searchData.keywords.validKeyword, true);
+        await new SearchPage().ClickClearButton();
 
-        expect(await new SearchPage().returnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
     });
 
     it('should takeoff and item and click cancel', async () => {
-        await new SearchItemHelper().searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItem.Quantity);
+        await new SearchItemHelper().SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUK.Quantity);
 
         await browser.sleep(2000);
-        expect(await new TakeoffItemSliderPage().cancelTakeoffItemSlider()).toBeFalsy();
+        expect(await new TakeoffItemSliderPage().CheckThatCancelButtonIsNotDisplayed()).toBeFalsy();
     });
 
     //These tests are commented because for Price and Labor tables the selector data-test-field
@@ -79,7 +77,7 @@ describe('Full screen takeoff, Search', () => {
 
     // it('should check cells values from Price table', async () => {
     //     await _search.ClickClearButton();
-    //     await _searchItemHelper.searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItem.Quantity);
+    //     await _searchItemHelper.SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUK.Quantity);
     //     await browser.sleep(5000);
     //     const cellValuesForPriceTable = await new TakeoffItemSliderPage().gridPrice.getAllCellValuesForRow(1);
     //     expect(cellValuesForPriceTable).toEqual([
@@ -91,7 +89,7 @@ describe('Full screen takeoff, Search', () => {
 
     //   it('should check cells values from Labor table', async () => {
     //     await _search.ClickClearButton();
-    //     await _searchItemHelper.searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItem.Quantity);
+    //     await _searchItemHelper.SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUK.Quantity);
     //     await browser.sleep(5000);
     //     const cellValuesForLaborTable = await new TakeoffItemSliderPage().gridLabor.getAllCellValuesForRow(1);
     //     expect(cellValuesForLaborTable).toEqual([
@@ -102,44 +100,43 @@ describe('Full screen takeoff, Search', () => {
     // });
 
       it('should commit an item', async () => {
-        await new SearchPage().clickClearButton();
-        await new SearchItemHelper().searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItem.Quantity);
+        await new SearchPage().ClickClearButton();
+        await new SearchItemHelper().SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUK.Quantity);
 
         await browser.sleep(2000);
-        expect(await new TakeoffItemSliderPage().commitTakeoffItemSlider()).toBeFalsy();
+        expect(await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed()).toBeFalsy();
       });
 
       it('should check that commited item is the first item in the audit trail grid', async () => {
-        await browser.sleep(2000);
         await new EstimateTakeoffPage().clickAuditTrailButton();
         await browser.sleep(5000);
         const cellValuesForRow = await new AuditTrailPage().gridUK.getAllCellValuesForRow(1);
             expect(cellValuesForRow).toEqual([
-              SearchItem.CatalogNumber,
-              SearchItem.ItemDescription,
-              SearchItem.Size,
-              SearchItem.Quantity,
-              SearchItem.Price,
-              SearchItem.DiscountMultiplier,
-              SearchItem.NetPrice,
-              SearchItem.Labor,
-              SearchItem.PriceLaborUnit,
-              SearchItem.TotalPrice,
-              SearchItem.TotalLabor
+              SearchItemUK.CatalogNumber,
+              SearchItemUK.ItemDescription,
+              SearchItemUK.Size,
+              SearchItemUK.Quantity,
+              SearchItemUK.Price,
+              SearchItemUK.DiscountMultiplier,
+              SearchItemUK.NetPrice,
+              SearchItemUK.Labor,
+              SearchItemUK.PriceLaborUnit,
+              SearchItemUK.TotalPrice,
+              SearchItemUK.TotalLabor
             ]);
       });
 
       it('should the keyword from search be retained when switching to another icon', async () => {
         await new EstimateTakeoffPage().clickTakeoffSearchButton();
 
-        expect(await new FullscreenTakeoff().getSearchInputText()).toContain(searchData.keywords.validKeyword);
+        expect(await new SearchPage().GetSearchInputText()).toContain(searchData.keywords.validKeyword);
       });
 
       it('should the keyword not be retained when switching to another screen (outside of fullscren takeoff)', async () => {
         await new EstimateTakeoffPage().clickNextSummaryButton();
         await new NavigationMenuPage().clickTakeoffLink();
 
-        expect(await new FullscreenTakeoff().getSearchInputText()).not.toContain(searchData.keywords.validKeyword);
+        expect(await new SearchPage().GetSearchInputText()).not.toContain(searchData.keywords.validKeyword);
       });
 
       it('should commit a custom item list to audit trail', async () => {
@@ -168,8 +165,8 @@ describe('Full screen takeoff, Search', () => {
         await browser.sleep(1000);
         await new SearchPage().ClickItemLibraryContent();
         await browser.sleep(1000);
-        await new SearchItemHelper().searchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItem.Quantity);
-        await new TakeoffItemSliderPage().commitTakeoffItemSlider();
+        await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItemUK.Quantity);
+        await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed();
         await browser.sleep(2000);
         await new EstimateTakeoffPage().clickAuditTrailButton();
         const cellValuesForRow = await new AuditTrailPage().gridUK.getAllCellValuesForRow(1);
@@ -203,33 +200,33 @@ describe('Full screen takeoff, Search', () => {
       });
   
       it('should page be loaded', async () => {
-        await new SearchPage().hasPageLoaded();
+        await new SearchPage().HasPageLoaded();
     });
 
     it('should click on search icon without any keyword', async () => {
-        await searchText('', false);
+        await new SearchItemHelper().SearchText('', false);
 
-        expect(await new SearchPage().returnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
     });
 
     it('should make an invalid search', async () => {
-        await searchText(searchData.keywords.invalidKeyword, false);
+        await new SearchItemHelper().SearchText(searchData.keywords.invalidKeyword, false);
 
-        expect(await new SearchPage().returnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
     });
 
     it('should make an valid search and clear search', async () => {
-        await searchText(searchData.keywords.validKeyword, true);
-        await new SearchPage().clickClearButton();
+        await new SearchItemHelper().SearchText(searchData.keywords.validKeyword, true);
+        await new SearchPage().ClickClearButton();
 
-        expect(await new SearchPage().returnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
     });
 
     it('should takeoff and item and click cancel', async () => {
-        await new SearchItemHelper().searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItem.Quantity);
+        await new SearchItemHelper().SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemCH.Quantity);
 
         await browser.sleep(2000);
-        expect(await new TakeoffItemSliderPage().cancelTakeoffItemSlider()).toBeFalsy();
+        expect(await new TakeoffItemSliderPage().CheckThatCancelButtonIsNotDisplayed()).toBeFalsy();
     });
 
     //These tests are commented because for Price and Labor tables the selector data-test-field
@@ -237,7 +234,7 @@ describe('Full screen takeoff, Search', () => {
 
     // it('should check cells values from Price table', async () => {
     //     await _search.ClickClearButton();
-    //     await _searchItemHelper.searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItem.Quantity);
+    //     await _searchItemHelper.SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemCH.Quantity);
     //     await browser.sleep(5000);
     //     const cellValuesForPriceTable = await new TakeoffItemSliderPage().gridPrice.getAllCellValuesForRow(1);
     //     expect(cellValuesForPriceTable).toEqual([
@@ -249,7 +246,7 @@ describe('Full screen takeoff, Search', () => {
 
     //   it('should check cells values from Labor table', async () => {
     //     await _search.ClickClearButton();
-    //     await _searchItemHelper.searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItem.Quantity);
+    //     await _searchItemHelper.SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemCH.Quantity);
     //     await browser.sleep(5000);
     //     const cellValuesForLaborTable = await new TakeoffItemSliderPage().gridLabor.getAllCellValuesForRow(1);
     //     expect(cellValuesForLaborTable).toEqual([
@@ -260,11 +257,11 @@ describe('Full screen takeoff, Search', () => {
     // });
 
       it('should commit an item', async () => {
-        await new SearchPage().clickClearButton();
-        await new SearchItemHelper().searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItem.Quantity);
+        await new SearchPage().ClickClearButton();
+        await new SearchItemHelper().SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemCH.Quantity);
 
         await browser.sleep(2000);
-        expect(await new TakeoffItemSliderPage().commitTakeoffItemSlider()).toBeFalsy();
+        expect(await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed()).toBeFalsy();
       });
 
       it('should check that commited item is the first item in the audit trail grid', async () => {
@@ -273,30 +270,30 @@ describe('Full screen takeoff, Search', () => {
         await browser.sleep(5000);
         const cellValuesForRow = await new AuditTrailPage().gridSwiss.getAllCellValuesForRow(1);
             expect(cellValuesForRow).toEqual([
-              SearchItem.CatalogNumber,
-              SearchItem.ItemDescription,
-              SearchItem.Quantity,
-              SearchItem.Price,
-              SearchItem.DiscountMultiplier,
-              SearchItem.NetPrice,
-              SearchItem.Labor,
-              SearchItem.PriceLaborUnit,
-              SearchItem.TotalPrice,
-              SearchItem.TotalLabor
+              SearchItemCH.CatalogNumber,
+              SearchItemCH.ItemDescription,
+              SearchItemCH.Quantity,
+              SearchItemCH.Price,
+              SearchItemCH.DiscountMultiplier,
+              SearchItemCH.NetPrice,
+              SearchItemCH.Labor,
+              SearchItemCH.PriceLaborUnit,
+              SearchItemCH.TotalPrice,
+              SearchItemCH.TotalLabor
             ]);
       });
 
       it('should the keyword from search be retained when switching to another icon', async () => {
         await new EstimateTakeoffPage().clickTakeoffSearchButton();
 
-        expect(await new FullscreenTakeoff().getSearchInputText()).toContain(searchData.keywords.validKeyword);
+        expect(await new SearchPage().GetSearchInputText()).toContain(searchData.keywords.validKeyword);
       });
 
       it('should the keyword not be retained when switching to another screen (outside of fullscren takeoff)', async () => {
         await new EstimateTakeoffPage().clickNextSummaryButton();
         await new NavigationMenuPage().clickTakeoffLink();
 
-        expect(await new FullscreenTakeoff().getSearchInputText()).not.toContain(searchData.keywords.validKeyword);
+        expect(await new SearchPage().GetSearchInputText()).not.toContain(searchData.keywords.validKeyword);
       });
 
       it('should commit a custom item list to audit trail', async () => {
@@ -325,8 +322,8 @@ describe('Full screen takeoff, Search', () => {
         await browser.sleep(1000);
         await new SearchPage().ClickItemLibraryContent();
         await browser.sleep(1000);
-        await new SearchItemHelper().searchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItem.Quantity);
-        await new TakeoffItemSliderPage().commitTakeoffItemSlider();
+        await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItemCH.Quantity);
+        await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed();
         await browser.sleep(2000);
         await new EstimateTakeoffPage().clickAuditTrailButton();
         const cellValuesForRow = await new AuditTrailPage().gridSwiss.getAllCellValuesForRow(1);
@@ -360,33 +357,33 @@ describe('Full screen takeoff, Search', () => {
         });
     
         it('should page be loaded', async () => {
-          await new SearchPage().hasPageLoaded();
+          await new SearchPage().HasPageLoaded();
       });
   
       it('should click on search icon without any keyword', async () => {
-          await searchText('', false);
+          await new SearchItemHelper().SearchText('', false);
   
-          expect(await new SearchPage().returnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+          expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
       });
   
       it('should make an invalid search', async () => {
-          await searchText(searchData.keywords.invalidKeyword, false);
+          await new SearchItemHelper().SearchText(searchData.keywords.invalidKeyword, false);
   
-          expect(await new SearchPage().returnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+          expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
       });
   
       it('should make an valid search and clear search', async () => {
-          await searchText(searchData.keywords.validKeyword, true);
-          await new SearchPage().clickClearButton();
+          await new SearchItemHelper().SearchText(searchData.keywords.validKeyword, true);
+          await new SearchPage().ClickClearButton();
   
-          expect(await new SearchPage().returnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+          expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
       });
   
       it('should takeoff and item and click cancel', async () => {
-          await new SearchItemHelper().searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUS.Quantity);
+          await new SearchItemHelper().SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUS.Quantity);
   
           await browser.sleep(2000);
-          expect(await new TakeoffItemSliderPage().cancelTakeoffItemSlider()).toBeFalsy();
+          expect(await new TakeoffItemSliderPage().CheckThatCancelButtonIsNotDisplayed()).toBeFalsy();
       });
   
     //These tests are commented because for Price and Labor tables the selector data-test-field
@@ -394,7 +391,7 @@ describe('Full screen takeoff, Search', () => {
 
       // it('should check cells values from Price table', async () => {
       //     await _search.ClickClearButton();
-      //     await _searchItemHelper.searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItem.Quantity);
+      //     await _searchItemHelper.SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUS.Quantity);
       //     await browser.sleep(5000);
       //     const cellValuesForPriceTable = await new TakeoffItemSliderPage().gridPrice.getAllCellValuesForRow(1);
       //     expect(cellValuesForPriceTable).toEqual([
@@ -406,7 +403,7 @@ describe('Full screen takeoff, Search', () => {
   
       //   it('should check cells values from Labor table', async () => {
       //     await _search.ClickClearButton();
-      //     await _searchItemHelper.searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItem.Quantity);
+      //     await _searchItemHelper.SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUS.Quantity);
       //     await browser.sleep(5000);
       //     const cellValuesForLaborTable = await new TakeoffItemSliderPage().gridLabor.getAllCellValuesForRow(1);
       //     expect(cellValuesForLaborTable).toEqual([
@@ -417,11 +414,11 @@ describe('Full screen takeoff, Search', () => {
       // });
   
         it('should commit an item', async () => {
-          await new SearchPage().clickClearButton();
-          await new SearchItemHelper().searchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUS.Quantity);
+          await new SearchPage().ClickClearButton();
+          await new SearchItemHelper().SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUS.Quantity);
   
           await browser.sleep(2000);
-          expect(await new TakeoffItemSliderPage().commitTakeoffItemSlider()).toBeFalsy();
+          expect(await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed()).toBeFalsy();
         });
   
         it('should check that commited item is the first item in the audit trail grid', async () => {
@@ -447,14 +444,14 @@ describe('Full screen takeoff, Search', () => {
         it('should the keyword from search be retained when switching to another icon', async () => {
           await new EstimateTakeoffPage().clickTakeoffSearchButton();
   
-          expect(await new FullscreenTakeoff().getSearchInputText()).toContain(searchData.keywords.validKeyword);
+          expect(await new SearchPage().GetSearchInputText()).toContain(searchData.keywords.validKeyword);
         });
   
         it('should the keyword not be retained when switching to another screen (outside of fullscren takeoff)', async () => {
           await new EstimateTakeoffPage().clickNextSummaryButton();
           await new NavigationMenuPage().clickTakeoffLink();
   
-          expect(await new FullscreenTakeoff().getSearchInputText()).not.toContain(searchData.keywords.validKeyword);
+          expect(await new SearchPage().GetSearchInputText()).not.toContain(searchData.keywords.validKeyword);
         });
   
         it('should commit a custom item list to audit trail', async () => {
@@ -483,8 +480,8 @@ describe('Full screen takeoff, Search', () => {
           await browser.sleep(1000);
           await new SearchPage().ClickItemLibraryContentThrid();
           await browser.sleep(1000);
-          await new SearchItemHelper().searchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItem.Quantity);
-          await new TakeoffItemSliderPage().commitTakeoffItemSlider();
+          await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItemUS.Quantity);
+          await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed();
           await browser.sleep(2000);
           await new EstimateTakeoffPage().clickAuditTrailButton();
           const cellValuesForRow = await new AuditTrailPage().gridUSElectrical.getAllCellValuesForRow(1);
