@@ -52,10 +52,11 @@ export class SearchPage {
   SearchButton = element(by.id('btnSearch'));
   TakeoffItemButton = element(by.id('add-search-item'));
   TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
-  noResultText = element(by.css('span.dx-datagrid-nodata'));
-  clearButton = element(by.id('btnClear'));
-  beginYourSearch = element(by.id('beginYourSearch'));
-  searchGrid = element(by.id('contentSearchResultsGrid'));
+  NoResultText = element(by.css('span.dx-datagrid-nodata'));
+  ClearButton = element(by.id('btnClear'));
+  BeginYourSearch = element(by.id('beginYourSearch'));
+  SearchGrid = element(by.id('contentSearchResultsGrid'));
+  BusyIndicator = browser.element(by.css('#searchSpinner [data-test="mep-busy-spinner"]'));
 
 
   public async ClickAllItemLibraryCategoryChildSubFoldersByName(categoryChildSubFoldersName) {
@@ -121,19 +122,28 @@ export class SearchPage {
     return await this.EventHandler.LoopThroughElements(this.AllInactiveBreadcrumbs, inactiveBreadcrumbName, 'getText');
   }
 
-  public async returnNoResultsText() {
-    return await this.EventHandler.GetElementText(this.noResultText);
+  public async ReturnNoResultsText() {
+    return await this.EventHandler.GetElementText(this.NoResultText);
   }
 
-  public async clickClearButton() {
-    await this.EventHandler.Click(this.clearButton);
+  public async ClickClearButton() {
+    await this.EventHandler.Click(this.ClearButton);
   }
 
-  public async clickOnSearch() {
+  public async ClickOnSearch() {
     await this.EventHandler.Click(this.TypeHereToSearchTextbox);
   }
 
-  public async hasPageLoaded() {
-    await this.EventHandler.IsElementPresent(this.beginYourSearch);
+  public async EnterSearchText(searchString: string) {
+    await this.ClickOnSearch();
+    await this.EnterValueInTypeHereToSearchTextbox(searchString);
+  }
+
+  public async GetSearchInputText(): Promise<string> {
+    return await this.TypeHereToSearchTextbox.getAttribute('value');
+}
+
+  public async HasPageLoaded() {
+    await this.EventHandler.IsElementPresent(this.BeginYourSearch);
   }
 } // end SearchPage

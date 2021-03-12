@@ -1,4 +1,4 @@
-import { browser, by, element } from 'protractor';
+import { by, element } from 'protractor';
 import { EventHandler } from '../../../../common/handlers/event-handler';
 import { CommonGridsPage } from '../../../common/common-grids.page';
 import {
@@ -57,27 +57,33 @@ export class TakeoffItemSliderPage {
 
   EventHandler: EventHandler;
 
-  priceGrid = element(by.id('takeoffPricingGrid'))
-  laborGrid = element(by.id('takeoffLaborGrid'))
-  takeoffItemSldier = element(by.id('sidePanel'));
-  cancelTakeoffItemButton = element(by.id('cancelQuantityForm'));
-  commitTakeoffItemButton = element(by.id('submitQuantityForm'));
+  PriceGrid = element(by.id('takeoffPricingGrid'))
+  LaborGrid = element(by.id('takeoffLaborGrid'))
+  TakeoffItemSldier = element(by.id('sidePanel'));
+  CancelTakeoffItemButton = element(by.id('cancelQuantityForm'));
+  CommitTakeoffItemButton = element(by.id('submitQuantityForm'));
+  QuanityInputBox = element(by.id('quantityInput'));
+
   
-  public async clickCancelButton() {
-    await this.EventHandler.Click(this.cancelTakeoffItemButton);
+  public async ClickCancelButton() {
+    await this.EventHandler.Click(this.CancelTakeoffItemButton);
   }
 
-  public async clickCommitButton(){
-    await this.EventHandler.Click(this.commitTakeoffItemButton);
+  public async ClickCommitButton(){
+    await this.EventHandler.Click(this.CommitTakeoffItemButton);
   }
 
-  public async cancelTakeoffItemSlider() {
-    await this.clickCancelButton();
-    await this.EventHandler.IsElementPresent(this.cancelTakeoffItemButton);
+  public async CheckThatCancelButtonIsNotDisplayed() {
+    await this.ClickCancelButton();
+    await this.EventHandler.IsElementPresent(this.CancelTakeoffItemButton);
   }
 
-  public async commitTakeoffItemSlider(){
-    await this.clickCommitButton();
-    await this.EventHandler.IsElementPresent(this.commitTakeoffItemButton);
+  public async CheckThatCommitButtonIsNotDisplayed(){
+    await this.ClickCommitButton();
+    await this.EventHandler.IsElementPresent(this.CommitTakeoffItemButton);
+  }
+
+  public async EnterQuantity(quantity: string): Promise<void> {
+    await this.EventHandler.sendKeys(quantity, this.QuanityInputBox);
   }
 }
