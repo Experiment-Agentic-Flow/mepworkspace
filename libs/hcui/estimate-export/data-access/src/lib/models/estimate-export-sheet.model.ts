@@ -1,0 +1,64 @@
+import { ColumnTemplate } from './column-template.model';
+import { RowTemplate } from './row-template.model';
+export interface FinalPricingSheetTemplate {
+  estimateExport: RowTemplate;
+  estimateName: RowTemplate;
+  estimateNumber: RowTemplate;
+  submitByDate: RowTemplate;
+  exportDate: RowTemplate;
+  contentLanguage: RowTemplate;
+  laborUnits: RowTemplate;
+  measurementUnits: RowTemplate;
+  totalLabourHours: RowTemplate;
+  projectTotal: RowTemplate;
+  finalTotalMarkup: RowTemplate;
+  footerTax: RowTemplate;
+  footerOverhead: RowTemplate;
+  footerMarkup: RowTemplate;
+  material: RowTemplate;
+  materialPricing_subtotal: RowTemplate;
+  materialPricing_tax: RowTemplate;
+  materialPricing_overhead: RowTemplate;
+  materialPricing_markup: RowTemplate;
+  materialPricing_total: RowTemplate;
+  labor: RowTemplate;
+  laborPricing_subtotal: RowTemplate;
+  laborPricing_tax: RowTemplate;
+  laborPricing_overhead: RowTemplate;
+  laborPricing_markup: RowTemplate;
+  laborPricing_total: RowTemplate;
+  equipment: RowTemplate;
+  equipment_total: RowTemplate;
+  equipment_subtotal: RowTemplate;
+  equipment_adjustment: RowTemplate;
+  expenses: RowTemplate;
+  expenses_total: RowTemplate;
+  expenses_subtotal: RowTemplate;
+  expenses_adjustment: RowTemplate;
+  subContractors: RowTemplate;
+  subContractors_total: RowTemplate;
+  subContractors_subtotal: RowTemplate;
+  subContractors_adjustment: RowTemplate;
+}
+
+export interface DrawingsSheetTemplate {
+  drawingName: ColumnTemplate,
+  uploadedDate: ColumnTemplate
+}
+
+export interface BomSheetTemplate {
+  itemType: ColumnTemplate,
+  catalogNumber: ColumnTemplate,
+  itemDescription: ColumnTemplate,
+  size: ColumnTemplate,
+  manufacturer: ColumnTemplate,
+  vendor: ColumnTemplate,
+  quantity: ColumnTemplate,
+  price: ColumnTemplate,
+  discountMultiplier: ColumnTemplate,
+  netPrice: ColumnTemplate,
+  priceLaborUnit: ColumnTemplate,
+  labor: ColumnTemplate,
+  totalPrice: ColumnTemplate,
+  totalLabor: ColumnTemplate,
+}

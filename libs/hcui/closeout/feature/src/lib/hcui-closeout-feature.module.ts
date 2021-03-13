@@ -42,10 +42,10 @@ import { BreakremoveComponent } from './components/breakremove/breakremove.compo
 import { BreaksystemComponent } from './components/breaksystem/breaksystem.component';
 import { BreakdrawingComponent } from './components/breakdrawing/breakdrawing.component';
 import { DirectlaborComponent } from './components/directlabor/directlabor.component';
-import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export const closeoutRoutes: Route[] = [
-  { path: '', component: CloseoutComponent, canActivate: [MepAuthGuard] }
+  { path: '', component: CloseoutComponent, canActivate: [MepAuthenticateGuard] }
 ];
 
 @NgModule({

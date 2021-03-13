@@ -1,17 +1,4 @@
-export interface CustomRule {
-  ignoreEmptyValue?: boolean;
-  message?: string;
-  reevaluate?: boolean;
-  type?: 'required' | 'numeric' | 'range' | 'stringLength' | 'custom' | 'compare' | 'pattern' | 'email' | 'async';
-  validationCallback?: (options: {
-    value?: string | number;
-    rule?: any;
-    validator?: any;
-    data?: any;
-    column?: any;
-    formItem?: any;
-  }) => boolean;
-}
+import { CustomRule } from 'devextreme/ui/validation_engine';
 
 export const defaultCustomRule: CustomRule = {
   type: 'custom'

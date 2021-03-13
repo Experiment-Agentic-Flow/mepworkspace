@@ -1,4 +1,3 @@
-import { PersistConfigService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostlistComponent } from './systemhostlist.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -38,7 +37,6 @@ describe('SystemhostlistComponent', () => {
       imports: [DevextremeTestDoublesModule, RouterTestingModule, HttpClientTestingModule],
       declarations: [SystemhostlistComponent, MockComponent(SystemUpdateComponent)],
       providers: [
-        { provide: PersistConfigService, useValue: {} },
         { provide: MepFeatureConfigService, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },

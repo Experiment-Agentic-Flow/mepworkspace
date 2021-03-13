@@ -18,6 +18,7 @@ button.btn.btn-light{
   border-color: #ffffff;
   color: #363545;
   box-shadow: none;
+  border-bottom: none;
 }
 
 

@@ -1,21 +1,21 @@
-<dx-data-grid #grid id="mepGrid" [mepGridOptions]="gridOptions" [dataSource]="gridOptions?.dataSource">
-  <dxo-grouping [contextMenuEnabled]="false" expandMode="buttonClick" [autoExpandAll]="false"></dxo-grouping>
-
+<dx-data-grid
+  #grid
+  id="mepGrid"
+  [mepGridOptions]="gridOptions"
+  [dataSource]="gridOptions?.dataSource"
+  (onSelectionChanged)="onSelectionChanged($event)"
+>
+  <dxo-load-panel indicatorSrc="assets/images/blueSpinner.gif" text=""></dxo-load-panel>
   <mep-common-header-cell-templates [currencySymbol]="gridOptions.currencySymbol"></mep-common-header-cell-templates>
   <mep-common-cell-templates
     [extensionMethods]="gridOptions.extensionMethods"
     [isGroupingApplied]="isGroupingApplied"
   ></mep-common-cell-templates>
 
-  <!-- Transform mepCellTemplates into dxTemplates -->
-  <ng-container *ngFor="let template of customCellTemplateDirectives">
-    <div
-      *dxTemplate="let cell of 'template.templateName'"
-      data-test="test"
-      [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField"
-    >
-      <ng-container *ngTemplateOutlet="template.tRef; context: { $implicit: cell }"></ng-container>
+  <!-- Transform mepTemplates into dxTemplates -->
+  <ng-container *ngFor="let template of mepTemplateDirectives">
+    <div *dxTemplate="let data of template.templateName" data-test="test">
+      <ng-container *ngTemplateOutlet="template.tRef; context: { $implicit: data }"></ng-container>
     </div>
   </ng-container>
 

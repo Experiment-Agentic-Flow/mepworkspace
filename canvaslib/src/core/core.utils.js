@@ -1,5 +1,39 @@
 var MEPCanvas = (function(self) {
-  // common utility functions
+  /** Common Utility Functions  
+   * self.utils.
+   *            lockObjectsMovement
+   *            unlockObjectsMovement
+   *            toggleObjectsMovement
+   *            setObjectsSelectionBehavior
+   *            setObjectSelectionBehavior
+   *            selectObjectsByGroup
+   *            deselectObjectsByGroup
+   *            selectObjectsByTakeoff
+   *            getDetailScale
+   *            getObjectsWorkspace
+   *            resetActiveTool
+   *            setHoverCursor
+   *            setCursors
+   *            generateGuid
+   *            drawShadow
+   *            convertHexToRGBA
+   *            shadeColor
+   *            setObjectSpecialStyle
+   *            isObjectTakeoffType
+   *            getObjectGroupCounts
+   *            getCMUoM
+   *            getInUoM
+   *            getFtUoM
+   *            getMUoM
+   *            isDisconnectedGroupValid
+   *            canObjectBeDeleted
+   *            destroyObject
+   *            clearCanvasTextObjects
+   *            isCanvasEmpty
+   *            deleteLineConnections
+   *            connectLineByOrdinal
+   *            cloneObjects
+  */
   self.utils = {
     /**
      * Lock object movement
@@ -184,7 +218,7 @@ var MEPCanvas = (function(self) {
               group[item].showDecorations(true);
             }
 
-            group[item].setShadow(self.utils.drawShadow(self.SELECT_SHADOW));
+            group[item].set('shadow', new fabric.Shadow(self.utils.drawShadow(self.SELECT_SHADOW)));
           }
         }
         return group;
@@ -204,9 +238,9 @@ var MEPCanvas = (function(self) {
             if (group[item].decorations) {
               group[item].showDecorations(false);
             }
-            if ((group[item].counted && group[item].takeoffId) || !self.utils.isObjectTakeoffType(group[item])) group[item].setShadow(null);
-            else if (self.renderShadows) group[item].setShadow(self.utils.drawShadow(self.UNLINKED_SHADOW));
-            else group[item].setShadow(null);
+            if ((group[item].counted && group[item].takeoffId) || !self.utils.isObjectTakeoffType(group[item])) group[item].set('shadow', null);
+            else if (self.renderShadows) group[item].set('shadow', new fabric.Shadow(self.utils.drawShadow(self.UNLINKED_SHADOW)));
+            else group[item].set('shadow', null);
           }
         }
         return group;
@@ -373,8 +407,8 @@ var MEPCanvas = (function(self) {
 
       var objectStyles = readObjectStyles(object);
 
-      if (self.renderShadows && objectStyles.isTakeoff && objectStyles.counted && !objectStyles.linked) object.setShadow(self.utils.drawShadow(self.UNLINKED_SHADOW));
-      else object.setShadow(null);
+      if (self.renderShadows && objectStyles.isTakeoff && objectStyles.counted && !objectStyles.linked) object.set('shadow', new fabric.Shadow(self.utils.drawShadow(self.UNLINKED_SHADOW)));
+      else object.set('shadow', null);
 
       //takeoff
       if (objectStyles.isTakeoff && !objectStyles.counted) {

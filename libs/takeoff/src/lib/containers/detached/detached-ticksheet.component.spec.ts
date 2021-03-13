@@ -2,7 +2,6 @@ import { async, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DetachedTicksheetComponent } from './detached-ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DomSanitizer, By } from '@angular/platform-browser';
 import { of, BehaviorSubject } from 'rxjs';
@@ -156,7 +155,7 @@ describe('DetachedTicksheetComponent', () => {
 
     const estimatesFacadeStub = <any>{
       selectedEstimateId$: of(),
-      selectedEstimates$: of(['123']),
+      selectedEstimate$: of(['123']),
       selectedPhysicalDrawing$: of(),
       currency$: of(null)
     };
@@ -178,7 +177,6 @@ describe('DetachedTicksheetComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: PersistConfigService, useValue: {} },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },

@@ -1,179 +1,224 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { NotificationService } from './notification.service';
-import { BehaviorSubject, of, ReplaySubject, Subject } from 'rxjs';
-import { StateService } from '../application-services/state.service';
-import { SummaryNotificationModel } from '../models/summary-notification.model';
-import { toArray } from 'rxjs/operators';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 
 describe('Notification Service', () => {
-  beforeEach(async(() => {
-    const translocoServceStub = {
-      translate() { },
-      config: {
-        reRenderOnLangChange: false
-      },
-    };
+  beforeEach(
+    waitForAsync(() => {
+      const translocoServceStub = {
+        translate() {},
+      };
 
-    const summaryFacadeStub = {
-      pricedItems$: new Subject().asObservable()
-    }
-    const stateServiceStub = {
-      isPriceUpdateAvailable$: new Subject().asObservable(),
-      isLuckinsPriceUpdateAvailable$: new Subject().asObservable()
-    }
+      const summaryFacadeStub = {
+        summaryNotifications$: EMPTY,
+        summaryNotificationLoaded$: EMPTY,
+        priceUpdateEstimateLineItemsLoaded$: EMPTY,
+        priceUpdateEstimateLineItems$: EMPTY,
+      };
 
-    TestBed.configureTestingModule({
-      imports: [],
-      declarations: [],
-      providers: [
-        { provide: TranslocoService, useFactory: () => translocoServceStub },
-        { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub }
-      ]
-    });
-  }));
+      TestBed.configureTestingModule({
+        providers: [
+          NotificationService,
+          { provide: TranslocoService, useFactory: () => translocoServceStub },
+          { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
+        ],
+      });
+    })
+  );
 
   it('should create', () => {
     const fixture = TestBed.inject(NotificationService);
     expect(fixture).toBeTruthy();
   });
 
-  it('should return no notifications', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isPriceUpdateAvailable$ = of(false);
-    stateService.isLuckinsPriceUpdateAvailable$ = of(false);
+  describe('Summary Notications', () => {
+    it('should not show notications there is no missing labor/price', (done) => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
+      summaryFacade.priceUpdateEstimateLineItems$ = of([]);
+      summaryFacade.summaryNotificationLoaded$ = of(true);
+      summaryFacade.summaryNotifications$ = of(<any>{});
 
-    const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of([]);
-    const fixture = TestBed.inject(NotificationService);
-
-    fixture.notifications$.pipe().subscribe((d: SummaryNotificationModel[]) => {
-      expect(d.length).toEqual(0)
-    });
-  });
-
-  it('should return one notifications', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isPriceUpdateAvailable$ = of(false);
-    stateService.isLuckinsPriceUpdateAvailable$ = of(false);
-
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = () => <any>'Price Missing Message';
-
-    const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<any>[{ netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' }]);
-    const fixture = TestBed.inject(NotificationService);
-
-    fixture.notifications$.pipe().subscribe((d: SummaryNotificationModel[]) => {
-      expect(d.length).toEqual(1)
-    });
-  });
-
-  it('should return two notifications (labor and price)', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isPriceUpdateAvailable$ = of(false);
-    stateService.isLuckinsPriceUpdateAvailable$ = of(false);
-
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = () => <any>'Price Missing Message';
-
-    const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<any>[
-      { netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' },
-      { netPrice: 5, laborHours: 0, fittingId: 2, size: 'B' },
-    ]);
-    const fixture = TestBed.inject(NotificationService);
-    expect(fixture).toBeTruthy();
-
-    fixture.notifications$.pipe().subscribe((d: SummaryNotificationModel[]) => {
-      expect(d.length).toEqual(2)
+      const fixture = TestBed.inject(NotificationService);
+      fixture.notifications$.subscribe((notifications) => {
+        expect(notifications.length).toEqual(0);
+        done();
+      });
     });
 
-  });
+    it('should show labor missing notifications', (done) => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translocoService, 'translate');
+      translateSpy.withArgs('newSummary.notifications.missingLaborHeading').and.returnValue('labor missing heading');
+      translateSpy.withArgs('newSummary.notifications.missingLaborMessage').and.returnValue('labor missing message');
 
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
+      summaryFacade.priceUpdateEstimateLineItems$ = of([]);
+      summaryFacade.summaryNotificationLoaded$ = of(true);
+      summaryFacade.summaryNotifications$ = of(<any>{
+        missingLaborCount: 2,
+        missingNetPriceCount: 0,
+      });
 
-  it('should return three notifications (labor, price & price update)', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isPriceUpdateAvailable$ = of(false);
-    stateService.isLuckinsPriceUpdateAvailable$ = of(true);
+      const fixture = TestBed.inject(NotificationService);
+      fixture.notifications$.subscribe((notifications) => {
+        expect(notifications).toEqual([
+          {
+            heading: 'labor missing heading',
+            message: '2 labor missing message',
+            type: 'warning',
+            priority: 2,
+            isPricingUpdate: false
+          },
+        ]);
+        done();
+      });
+    });
 
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = () => <any>'Price Missing Message';
+    it('should show price missing notifications', (done) => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translocoService, 'translate');
+      translateSpy.withArgs('newSummary.notifications.missingPriceHeading').and.returnValue('price missing heading');
+      translateSpy.withArgs('newSummary.notifications.missingPriceMessage').and.returnValue('price missing message');
 
-    const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<any>[
-      { netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' },
-      { netPrice: 5, laborHours: 0, fittingId: 2, size: 'B' },
-    ]);
-    const fixture = TestBed.inject(NotificationService);
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
+      summaryFacade.priceUpdateEstimateLineItems$ = of([]);
+      summaryFacade.summaryNotificationLoaded$ = of(true);
+      summaryFacade.summaryNotifications$ = of(<any>{
+        missingLaborCount: 0,
+        missingNetPriceCount: 3,
+      });
 
-    fixture.notifications$.pipe().subscribe((d: SummaryNotificationModel[]) => {
-      expect(d.length).toEqual(3)
+      const fixture = TestBed.inject(NotificationService);
+      fixture.notifications$.subscribe((notifications) => {
+        expect(notifications).toEqual([
+          {
+            heading: 'price missing heading',
+            message: '3 price missing message',
+            type: 'warning',
+            priority: 2,
+            isPricingUpdate: false
+          },
+        ]);
+        done();
+      });
+    });
+
+    it('should ONLY emit once notifications have been loaded', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const loadedSubject = new BehaviorSubject(false);
+      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
+      summaryFacade.priceUpdateEstimateLineItems$ = of([]);
+      summaryFacade.summaryNotificationLoaded$ = loadedSubject.asObservable();
+      summaryFacade.summaryNotifications$ = of(<any>{
+        missingLaborCount: 1,
+        missingNetPriceCount: 1,
+      });
+      const fixture = TestBed.inject(NotificationService);
+
+      const emits = [];
+      fixture.notifications$.subscribe((notification) => {
+        emits.push(notification);
+      });
+
+      loadedSubject.next(true);
+      expect(emits.length).toEqual(1);
+    });
+
+    it('should ONLY emit once updated price of estimate line items have been loaded', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const loadedSubject = new BehaviorSubject(false);
+      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
+      summaryFacade.priceUpdateEstimateLineItems$ = of([
+        {
+          itemId: '1',
+          catalog: 'luckins',
+          labor: 10,
+          unitPrice: 20,
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: '1',
+        },
+      ]);
+      summaryFacade.summaryNotificationLoaded$ = of(true);
+      summaryFacade.summaryNotifications$ = of(<any>{});
+
+      const fixture = TestBed.inject(NotificationService);
+      const emits = [];
+      fixture.notifications$.subscribe((notification) => {
+        emits.push(notification);
+      });
+
+      loadedSubject.next(true);
+      expect(emits.length).toEqual(1);
+    });
+
+    it('should sort notifications based on priority', (done) => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translocoService, 'translate');
+      translateSpy.withArgs('newSummary.notifications.pricingUpdateHeading').and.returnValue('price update heading');
+      translateSpy.withArgs('newSummary.notifications.pricingUpdateMessage').and.returnValue('price update message');
+      translateSpy.withArgs('newSummary.notifications.missingLaborHeading').and.returnValue('labor missing heading');
+      translateSpy.withArgs('newSummary.notifications.missingLaborMessage').and.returnValue('labor missing message');
+      translateSpy.withArgs('newSummary.notifications.missingPriceHeading').and.returnValue('price missing heading');
+      translateSpy.withArgs('newSummary.notifications.missingPriceMessage').and.returnValue('price missing message');
+
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
+      summaryFacade.priceUpdateEstimateLineItems$ = of([
+        {
+          itemId: '1',
+          catalog: 'luckins',
+          unitPrice: 10,
+          labor: 20,
+          priceLaborUnitDisplayValue: '1',
+          priceLaborUnit: 1,
+        },
+        {
+          itemId: '2',
+          catalog: 'luckins',
+          unitPrice: 20,
+          labor: 30,
+          priceLaborUnitDisplayValue: '2',
+          priceLaborUnit: 2,
+        },
+      ]);
+      summaryFacade.summaryNotificationLoaded$ = of(true);
+      summaryFacade.summaryNotifications$ = of(<any>{
+        missingLaborCount: 2,
+        missingNetPriceCount: 3,
+      });
+
+      const fixture = TestBed.inject(NotificationService);
+      fixture.notifications$.subscribe((notifications) => {
+        expect(notifications).toEqual([
+          {
+            heading: 'price update heading',
+            message: '2 price update message',
+            type: 'info',
+            priority: 1,
+            isPricingUpdate: true
+          },
+          {
+            heading: 'price missing heading',
+            message: '3 price missing message',
+            type: 'warning',
+            priority: 2,
+            isPricingUpdate: false
+          },
+          {
+            heading: 'labor missing heading',
+            message: '2 labor missing message',
+            type: 'warning',
+            priority: 2,
+            isPricingUpdate: false
+          },
+        ]);
+        done();
+      });
     });
   });
-
-
-  it('should NOT count items that are the same fitting it and Size more than once', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isPriceUpdateAvailable$ = of(false);
-    stateService.isLuckinsPriceUpdateAvailable$ = of(false);
-
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = () => <any>'Price Missing Message';
-
-    const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<any>[
-      { netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' },
-      { netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' }
-    ]);
-    const fixture = TestBed.inject(NotificationService);
-
-    fixture.notifications$.pipe().subscribe((d: SummaryNotificationModel[]) => {
-      expect(d.length).toEqual(1);
-      expect(d[0].message).toEqual('1 Price Missing Message');
-    });
-  });
-
-  it('should group notification of same type', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isPriceUpdateAvailable$ = of(false);
-    stateService.isLuckinsPriceUpdateAvailable$ = of(false);
-
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = () => <any>'Price Missing Message';
-
-    const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<any>[
-      { netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' },
-      { netPrice: 0, laborHours: 1, fittingId: 2, size: 'B' }
-    ]);
-    const fixture = TestBed.inject(NotificationService);
-
-    fixture.notifications$.pipe().subscribe((d: SummaryNotificationModel[]) => {
-      expect(d.length).toEqual(1);
-      expect(d[0].message).toEqual('2 Price Missing Message');
-    });
-  });
-
-  it('should NOT display the notification when there are no prices missing', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isPriceUpdateAvailable$ = of(false);
-    stateService.isLuckinsPriceUpdateAvailable$ = of(false);
-
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = () => <any>'Price Missing Message';
-
-    const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<any>[
-      { netPrice: 1, laborHours: 1, fittingId: 1, size: '' }
-    ]);
-    const fixture = TestBed.inject(NotificationService);
-
-    fixture.notifications$.pipe().subscribe((d: SummaryNotificationModel[]) => {
-      expect(d.length).toEqual(0);
-    });
-  });
-
 });

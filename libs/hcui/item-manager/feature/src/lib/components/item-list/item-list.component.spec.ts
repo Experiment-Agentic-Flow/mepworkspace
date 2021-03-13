@@ -17,22 +17,26 @@ import {
   DxListModule,
   DxFileUploaderModule
 } from 'devextreme-angular';
-import { SliderPanelComponent, UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
+import {  UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { FormsModule } from "@angular/forms";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
-import { CreateCustomItemComponent } from '@hcworkspace/hcui/item-manager/feature';
+import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
+import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 import { MockComponent } from 'ng-mocks';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
 import { FormBuilder } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { NoItemsComponent } from '../no-items/no-items.component';
-import { Directive, Input } from '@angular/core';
+import { Component, Directive, Input } from '@angular/core';
+import { FilterGroupingEditToolbarComponent } from '../filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
 import { getTestScheduler } from '@nrwl/angular/testing';
+import { By } from '@angular/platform-browser';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -98,7 +102,8 @@ describe('ItemManagerListComponent', () => {
   const itemManagerStateServiceStub = <any>{
     isSwissRegion$: of(),
     isEUContent$: of(),
-    companyIndustry$: of()
+    companyIndustry$: of(),
+    featureFlagData$: of(<any>{ TruEst_EditItem: true })
   };
 
   beforeEach(async(() => {
@@ -112,6 +117,7 @@ describe('ItemManagerListComponent', () => {
       activeArea$: of({}),
       itemListLoaded$: of(false),
       itemListPartsLoaded$: of(false),
+      createCustomItemModalState$: of(),
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
@@ -125,11 +131,13 @@ describe('ItemManagerListComponent', () => {
       closeCreateCustomItemModal() {},
       setClearForm(clearForm: boolean) {},
       updateCreateItemFormState(event) {},
-      createCustomItem(customItem: CreateCustomItemFormModel) {},
+      createCustomItem(customItem: CustomItemFormModel) {},
       loadManufacturersList(){},
       loadItemTypesList(){},
       loadMaterialsList(){},
-      resetFolderState() { }
+      resetFolderState() { },
+      editCustomItem() {},
+      openCreateCustomItemModal() {}    
     };
     
     TestBed.configureTestingModule({
@@ -147,13 +155,16 @@ describe('ItemManagerListComponent', () => {
         DxTreeViewModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
-        RouterModule.forRoot([])],
+        RouterModule.forRoot([]),
+        FeatureToggleModule
+      ],
       declarations: [
         ItemManagerListComponent,
         MockComponent(CreateCustomItemComponent),
         MockComponent(SliderPanelComponent),
         NoItemsComponent,
-        BusyStubDirective
+        BusyStubDirective,
+        MockComponent(FilterGroupingEditToolbarComponent)
       ],
       providers: [
         FormBuilder,
@@ -268,6 +279,24 @@ describe('ItemManagerListComponent', () => {
       TestBed.createComponent(ItemManagerListComponent);
 
       expect(resetSpy).toHaveBeenCalled();
+    });
+
+    it('should set sidePanelOpen to true if createCustomItemModalState$ returns true', () => {
+      const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.createCustomItemModalState$ = of(true);
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+    
+      expect(component.sidePanelOpen).toEqual(true);
+    });
+
+    it('should set sidePanelOpen to false if createCustomItemModalState$ returns false', () => {
+      const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.createCustomItemModalState$ = of(false);
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+    
+      expect(component.sidePanelOpen).toEqual(false);
     });
 
 
@@ -540,24 +569,83 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
-  it('onGridReady() should set isGridRendered to true if currently false', ()=> {
-    const fixture = TestBed.createComponent(ItemManagerListComponent);
-    const component = fixture.componentInstance;
-    component.isGridRendered = false;
+  describe('onGridReady()', () => {
+    it('should set isGridRendered to true if currently false', ()=> {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.isGridRendered = false;
 
-    component.onGridReady({});
+      component.onGridReady({});
 
-    expect(component.isGridRendered).toEqual(true);
-  });
+      expect(component.isGridRendered).toEqual(true);
+    });
 
-  it('onGridReady() should leave isGridRendered as true if currently true', ()=> {
-    const fixture = TestBed.createComponent(ItemManagerListComponent);
-    const component = fixture.componentInstance;
-    component.isGridRendered = true;
+    it('should leave isGridRendered as true if currently true', ()=> {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.isGridRendered = true;
 
-    component.onGridReady({});
+      component.onGridReady({});
 
-    expect(component.isGridRendered).toEqual(true);
+      expect(component.isGridRendered).toEqual(true);
+    });
+
+    it('should set the grids selected row to the selectedItemId if one is set and row isnt selected', ()=> {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.selectedItemId = "154613013"
+      component.itemListGrid = <any>{
+        instance: {
+          isRowSelected(){},
+          selectRows(){}
+        }
+      }
+
+      spyOn(component.itemListGrid.instance,"isRowSelected").and.returnValue(false);
+      const selectedRowSpy = spyOn(component.itemListGrid.instance,"selectRows");
+
+      component.onGridReady({});
+
+      expect(selectedRowSpy).toHaveBeenCalledWith(["154613013"],false);
+    });
+
+    it('should not select a row on the grid if selectedItemId is falsy', ()=> {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.itemListGrid = <any>{
+        instance: {
+          isRowSelected(){},
+          selectRows(){}
+        }
+      }
+
+      const selectedRowSpy = spyOn(component.itemListGrid.instance,"selectRows");
+      spyOn(component.itemListGrid.instance,"isRowSelected").and.returnValue(false);
+      component.selectedItemId = ""
+      
+      component.onGridReady({});
+
+      expect(selectedRowSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not set the grids selected row to the selectedItemId if one is set and the row is already selected', ()=> {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.itemListGrid = <any>{
+        instance: {
+          isRowSelected(){},
+          selectRows(){}
+        }
+      }
+
+      const selectedRowSpy = spyOn(component.itemListGrid.instance,"selectRows");
+      spyOn(component.itemListGrid.instance,"isRowSelected").and.returnValue(true);
+      component.selectedItemId = "411544514"
+      
+      component.onGridReady({});
+
+      expect(selectedRowSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('updateRowSelection()', () => {
@@ -583,49 +671,10 @@ describe('ItemManagerListComponent', () => {
       expect(component.itemListGrid.instance.selectRowsByIndexes).not.toHaveBeenCalled();
     });
 
-    it('should do nothing if columnIndex is 1', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 1, data: {}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
-      const dataGridStub = {
-        instance: {
-          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
-          deselectRows: jasmine.createSpy('deselectRows'),
-          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
-        }
-      };
-      component.itemListGrid = <any>dataGridStub;
-
-      component.updateRowSelection(fakeEvent);
-
-      expect(component.itemListGrid.instance.isRowSelected).not.toHaveBeenCalled();
-      expect(component.itemListGrid.instance.deselectRows).not.toHaveBeenCalled();
-      expect(component.itemListGrid.instance.selectRowsByIndexes).not.toHaveBeenCalled();
-    });
-
-    it('should stop event propagation', () => {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 1, data: {}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
-      const dataGridStub = {
-        instance: {
-          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
-          deselectRows: jasmine.createSpy('deselectRows'),
-          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
-        }
-      };
-      component.itemListGrid = <any>dataGridStub;
-
-      component.updateRowSelection(fakeEvent);
-
-      expect(fakeEvent.event.stopImmediatePropagation).toHaveBeenCalled();
-    });
-
     it('should call selectRowsByIndexes()', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: [{id: 0}], rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
+      const fakeEvent = { columnIndex: 0, data: {id: "1234644"}, rowIndex: 2, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(fakeEvent.data),
@@ -638,16 +687,16 @@ describe('ItemManagerListComponent', () => {
 
       component.updateRowSelection(fakeEvent);
 
-      expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data);
+      expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith("1234644");
       expect(component.itemListGrid.instance.selectRowsByIndexes).toHaveBeenCalledWith([fakeEvent.rowIndex]);
     });
 
-    it('should call itemManagerFacade.setSelectedItem with the item id', () => {
+    it('should set selectedItemId to the item id and call itemManagerFacade.setSelectedItem with the item id', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const setSpy = spyOn(itemManagerFacadeStub, "setSelectedItem");
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
+      const fakeEvent = { columnIndex: 0, data: [{id: "3"}], rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(fakeEvent.data),
@@ -661,12 +710,13 @@ describe('ItemManagerListComponent', () => {
       component.updateRowSelection(fakeEvent);
 
       expect(setSpy).toHaveBeenCalledWith(fakeEvent.data[0].id);
+      expect(component.selectedItemId).toEqual(fakeEvent.data[0].id);
     });
 
-    it('should call deselectRows()', fakeAsync(() => {
+    it('should set selectedItemId to undefined and should call deselectRows()', fakeAsync(() => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
+      const fakeEvent = { columnIndex: 0, data: {id:""}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(true),
@@ -679,8 +729,9 @@ describe('ItemManagerListComponent', () => {
       component.updateRowSelection(fakeEvent);
       flush();
 
-      expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data);
-      expect(component.itemListGrid.instance.deselectRows).toHaveBeenCalledWith(fakeEvent.data);
+      expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data.id);
+      expect(component.itemListGrid.instance.deselectRows).toHaveBeenCalledWith(fakeEvent.data.id);
+      expect(component.selectedItemId).toEqual(undefined)
       expect(fakeEvent.event.stopImmediatePropagation).toHaveBeenCalled();
     }));
 
@@ -821,7 +872,7 @@ describe('ItemManagerListComponent', () => {
 
       const spy = spyOn(itemManagerFacadeStub, 'createCustomItem');
 
-      const expected = <CreateCustomItemFormModel>{
+      const expected = <CustomItemFormModel>{
         description: '',
         price: null,
         pricePer: '1',
@@ -839,6 +890,96 @@ describe('ItemManagerListComponent', () => {
       component.onCreateCustomItem(expected);
 
       expect(spy).toHaveBeenCalledWith(expected);
+    });
+  });
+
+  describe('onEditCustomItem', () => {
+    it('should set the parentId to the activeArea id, id to the selctedItemId and call editCustomItem on the facade and close the panel', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const editCustomItemspy = spyOn(itemManagerFacadeStub, 'editCustomItem');
+      const closePanelspy = spyOn(component, 'closePanel');
+
+      component.activeArea = <any>{ id: "active area id" };
+      component.selectedItemId = "item selected to be edited"
+
+      const customItem = <CustomItemFormModel>{
+        parentId: "",
+        id: "",
+        description: '',
+        price: null,
+        pricePer: '1',
+        labor: null,
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
+        sizes: [],
+        material: null,
+        itemType: null,
+        manufacturer: null,
+        quantityIs: QuantityIs.CountBased
+      };
+
+      const expectedCustomItem = <CustomItemFormModel>{
+        parentId: "active area id",
+        id: "item selected to be edited",
+        description: '',
+        price: null,
+        pricePer: '1',
+        labor: null,
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
+        sizes: [],
+        material: null,
+        itemType: null,
+        manufacturer: null,
+        quantityIs: QuantityIs.CountBased
+      };
+
+      component.onEditCustomItem(customItem);
+      expect(editCustomItemspy).toHaveBeenCalledWith(expectedCustomItem);
+      expect(closePanelspy).toHaveBeenCalled();
+    });
+
+    it('should not close the create/edit panel if no item is selected ', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const closePanelspy = spyOn(component, 'closePanel');
+      component.selectedItemId = ""
+      component.onCancelEditClicked();
+      expect(closePanelspy).not.toHaveBeenCalledWith();
+    });
+  });
+
+  describe('onEditItemClicked', () => {
+    it('should open the side panel containing the Edit Custom Item form if not already open', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const openCreateCustomItemModalSpy = spyOn(itemManagerFacadeStub, 'openCreateCustomItemModal');
+      const closeCreateCustomItemModalSpy = spyOn(itemManagerFacadeStub, 'closeCreateCustomItemModal');
+
+      component.sidePanelOpen = false
+          
+      component.onEditItemClicked();
+      expect(openCreateCustomItemModalSpy).toHaveBeenCalled();
+      expect(closeCreateCustomItemModalSpy).not.toHaveBeenCalled();
+    });
+
+    it('should close the side panel containing the Edit Custom Item form if already open', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const openCreateCustomItemModalSpy = spyOn(itemManagerFacadeStub, 'openCreateCustomItemModal');
+      const closeCreateCustomItemModalSpy = spyOn(itemManagerFacadeStub, 'closeCreateCustomItemModal');
+
+      component.sidePanelOpen = true
+          
+      component.onEditItemClicked();
+      expect(openCreateCustomItemModalSpy).not.toHaveBeenCalled();
+      expect(closeCreateCustomItemModalSpy).toHaveBeenCalled();
     });
   });
 
@@ -873,32 +1014,23 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
-  describe('onSetClearForm', () => {
-    it('should call itemManagerFacade.setClearForm', () => {
+  describe('onCancelEditClicked', () => {
+    it('should close the create/edit panel if an item is selected ', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-
-      const spy = spyOn(itemManagerFacadeStub, 'setClearForm');
-
-      const expected = true;
-
-      component.onSetClearForm(expected);
-
-      expect(spy).toHaveBeenCalledWith(expected);
+      const closePanelspy = spyOn(component, 'closePanel');
+      component.selectedItemId = "12346111"
+      component.onCancelEditClicked();
+      expect(closePanelspy).toHaveBeenCalledWith();
     });
-  });
 
-  describe('onOpen', () => {
-    it('should call onOpen() from createCustomItem component', () => {
+    it('should not close the create/edit panel if no item is selected ', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      component.createCustomItem = TestBed.createComponent(CreateCustomItemComponent).componentInstance;
-      spyOn(component.createCustomItem, "onOpen");
-
-      component.onOpen();
-
-      expect(component.createCustomItem.onOpen).toHaveBeenCalled();
+      const closePanelspy = spyOn(component, 'closePanel');
+      component.selectedItemId = ""
+      component.onCancelEditClicked();
+      expect(closePanelspy).not.toHaveBeenCalledWith();
     });
   });
   
@@ -925,6 +1057,57 @@ describe('ItemManagerListComponent', () => {
       expect(component.alive).toEqual(false);
     });
 
+  });
+
+  describe('featureFlagData', () => {
+
+    it('should display the mep-filter-grouping-edit-toolbar when feature flag TruEst_EditItem is true', () => {
+      const stateService: ItemManagerStateService = TestBed.inject(ItemManagerStateService);      
+      stateService.featureFlagData$ = of(<any>{ TruEst_EditItem: true });
+      
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      
+      fixture.detectChanges();
+      const filterGroupingEditToolbar = fixture.debugElement.query(By.css('#filterGroupingEditToolbar'))
+       
+      fixture.detectChanges();
+      expect(filterGroupingEditToolbar).toBeTruthy();
+
+    });
+
+    it('should not display the mep-filter-grouping-edit-toolbar when feature flag TruEst_EditItem is true', () => {
+      const stateService: ItemManagerStateService = TestBed.inject(ItemManagerStateService);      
+      stateService.featureFlagData$ = of(<any>{ TruEst_EditItem: false });
+      
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const filterGroupingEditToolbar = fixture.debugElement.query(By.css('#filterGroupingEditToolbar'));
+      fixture.detectChanges();
+
+      expect(filterGroupingEditToolbar).toBeFalsy();
+
+    });
+
+    it('should set canEdit to true if TruEst_EditItem is true', () => {
+      const stateService: ItemManagerStateService = TestBed.inject(ItemManagerStateService);      
+      stateService.featureFlagData$ = of(<any>{ TruEst_EditItem: true });
+      
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+
+      expect(component.canEdit).toEqual(true);
+    });
+
+    it('should set canEdit to false if TruEst_EditItem is false', () => {
+      const stateService: ItemManagerStateService = TestBed.inject(ItemManagerStateService);      
+      stateService.featureFlagData$ = of(<any>{ TruEst_EditItem: false });
+      
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+
+      expect(component.canEdit).toEqual(false);
+    });
   });
 
 });

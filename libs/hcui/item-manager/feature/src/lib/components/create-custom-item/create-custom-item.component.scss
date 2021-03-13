@@ -148,21 +148,6 @@ input::-webkit-inner-spin-button {
   height: 100%;
 }
 
-#txtItemDescription {
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
-
-  &::-webkit-search-cancel-button {
-    visibility: collapse;
-    cursor: pointer;
-  }
-}
-
-#btnClear{
-  font-size: 16px;
-}
-
 .hidden {
   visibility: collapse;
 }
@@ -184,16 +169,4 @@ input::-webkit-inner-spin-button {
   display: flex;
   justify-content: flex-start;
   max-height: 50px;
-}
-.panel-footer{
-  display: flex;
-  justify-content: flex-end;
-  position: fixed;
-  width: 300px;
-  bottom: 0;
-  margin-left: -1px;
-  padding: 10px;
-  background-color: $col_white;
-  border-left: 1px solid $col_gray_2;
-  min-height: 60px;
 }

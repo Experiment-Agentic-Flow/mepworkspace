@@ -49,6 +49,8 @@ Thumbs.db
 apps/hcui-e2e/.env
 .favorites.json
 
+apps/hcui-e2e/.vscode/launch.json
+
 apps/hcui-e2e/retryTests\.bat
 
 apps/hcui-e2e/retryRanTestsTwo\.bat

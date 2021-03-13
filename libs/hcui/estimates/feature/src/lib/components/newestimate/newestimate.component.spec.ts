@@ -21,10 +21,10 @@ import {
   MeasurementSystem,
   ContentLanguages,
 } from '@hcworkspace/hcui/estimates/data-access';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { By } from '@angular/platform-browser';
-import { StateService } from '../../application-services/state.service'
+import { StateService } from '../../application-services/state.service';
+import { using } from 'jasmine-test-cases';
 
 describe('NewestimateComponent', () => {
   let component: NewestimateComponent;
@@ -48,6 +48,7 @@ describe('NewestimateComponent', () => {
       isUkLicense$: EMPTY,
       isCHLicense$: EMPTY,
       get featureScheduleItems$() { return EMPTY },
+      featureFlagData$: EMPTY,
       mcaaAuthDetails$: of({}),
       companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
       regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
@@ -76,7 +77,6 @@ describe('NewestimateComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
-        { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useValue: logsFacade }
       ]
     }).compileComponents();
@@ -1256,8 +1256,7 @@ describe('NewestimateComponent', () => {
         logsFacadeStub.saveLog = () => { };
 
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        const featureScheduleItems = false;
-        spyOnProperty(stateServiceStub, 'featureScheduleItems$').and.returnValue(of(featureScheduleItems));
+        stateServiceStub.featureFlagData$ = of(<any>{TruEst_Schedule_Items: false});
 
         component.onFormSubmit({ preventDefault: function () { } });
 
@@ -1272,7 +1271,7 @@ describe('NewestimateComponent', () => {
         const editstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
         component.onFormSubmit({ preventDefault: function () { } });
 
-        expect(editstimateSpy).toHaveBeenCalledWith(component.estimateViewModel, featureScheduleItems);
+        expect(editstimateSpy).toHaveBeenCalledWith(component.estimateViewModel, false);
       });
 
       it('should set GBP Currency and Metric Scale when UK Feature Flag is set on Form Submit', () => {
@@ -1382,6 +1381,128 @@ describe('NewestimateComponent', () => {
         component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.mcaaLaborChosen).toEqual(true);
+      });
+
+      describe('Estimate Versioning For New Takeoff Features', ()=>{
+        using.cases('US','CA','UK','CH')
+        .it("should create an estimate with version 2 if it's not North American Mechanical and user HAS featureNewTakeoff feature flag", (regionValue)=>{
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          stateServiceStub.featureFlagData$ = of(<any>{ TruEst_NewTakeoff: true, TruEst_Schedule_Items: false });
+          stateServiceStub.companySettings$ = of(<any>{ region: regionValue, industry: 'Electrical' });
+  
+          const estimateFacadeStub = TestBed.inject(EstimatesFacade);
+          const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
+  
+          const fixture = TestBed.createComponent(NewestimateComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+  
+          component.estimateForm = <any>{
+            instance: {
+              resetValues() { },
+              validate() {
+                return { isValid: true };
+              },
+              itemOption() { }
+            }
+          };
+  
+          component.estimateViewModel = new EstimateViewModel('smokey');
+          component.onFormSubmit({ preventDefault: function () { } });
+  
+          expect(component.estimateViewModel.version).toEqual(2);
+          expect(newEstimateSpy).toHaveBeenCalled();
+        });
+
+        using.cases('US','CA','UK','CH')
+        .it("should create an estimate with version NOT SET if it's not North American Mechanical but user DOES NOT have featureNewTakeoff feature flag", (regionValue)=>{
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          stateServiceStub.featureFlagData$ = of(<any>{ TruEst_NewTakeoff: false, TruEst_Schedule_Items: false });
+          stateServiceStub.companySettings$ = of(<any>{ region: regionValue, industry: 'Electrical' });
+
+          const estimateFacadeStub = TestBed.inject(EstimatesFacade);
+          const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
+  
+          const fixture = TestBed.createComponent(NewestimateComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+  
+          component.estimateForm = <any>{
+            instance: {
+              resetValues() { },
+              validate() {
+                return { isValid: true };
+              },
+              itemOption() { }
+            }
+          };
+  
+          component.estimateViewModel = new EstimateViewModel('smokey');
+          component.onFormSubmit({ preventDefault: function () { } });
+  
+          expect(component.estimateViewModel.version).toBeFalsy();
+          expect(newEstimateSpy).toHaveBeenCalled();
+        });
+
+        using.cases('US','CA')
+        .it("should create an estimate with version NOT SET if it IS North American Mechanical and user HAS featureNewTakeoff feature flag", (regionValue)=>{
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          stateServiceStub.featureFlagData$ = of(<any>{ TruEst_NewTakeoff: true, TruEst_Schedule_Items: false });
+          stateServiceStub.companySettings$ = of(<any>{ region: regionValue, industry: 'Mechanical' });
+  
+          const estimateFacadeStub = TestBed.inject(EstimatesFacade);
+          const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
+  
+          const fixture = TestBed.createComponent(NewestimateComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+  
+          component.estimateForm = <any>{
+            instance: {
+              resetValues() { },
+              validate() {
+                return { isValid: true };
+              },
+              itemOption() { }
+            }
+          };
+  
+          component.estimateViewModel = new EstimateViewModel('smokey');
+          component.onFormSubmit({ preventDefault: function () { } });
+  
+          expect(component.estimateViewModel.version).toBeFalsy();
+          expect(newEstimateSpy).toHaveBeenCalled();
+        });
+
+        using.cases('US','CA')
+        .it("should create an estimate with version NOT SET if it IS North American Mechanical and user DOES NOT have featureNewTakeoff feature flag", (regionValue)=>{
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          stateServiceStub.featureFlagData$ = of(<any>{ TruEst_NewTakeoff: false, TruEst_Schedule_Items: false });
+          stateServiceStub.companySettings$ = of(<any>{ region: regionValue, industry: 'Mechanical' });
+  
+          const estimateFacadeStub = TestBed.inject(EstimatesFacade);
+          const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
+  
+          const fixture = TestBed.createComponent(NewestimateComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+  
+          component.estimateForm = <any>{
+            instance: {
+              resetValues() { },
+              validate() {
+                return { isValid: true };
+              },
+              itemOption() { }
+            }
+          };
+  
+          component.estimateViewModel = new EstimateViewModel('smokey');
+          component.onFormSubmit({ preventDefault: function () { } });
+  
+          expect(component.estimateViewModel.version).toBeFalsy();
+          expect(newEstimateSpy).toHaveBeenCalled();
+        });
       });
     });
   });

@@ -8,7 +8,7 @@ import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 describe('Takeoff Guard', () => {
   beforeEach(() => {
     const estimatesFacadeStub = <any>{
-      selectedEstimates$: EMPTY
+      selectedEstimate$: EMPTY
     };
 
     const drawingsFacadeStub = <any>{
@@ -35,7 +35,7 @@ describe('Takeoff Guard', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       const subject = TestBed.inject(TakeoffGuard);
 
-      estimatesFacade.selectedEstimates$ = of(undefined);
+      estimatesFacade.selectedEstimate$ = of(undefined);
 
       drawingsFacade.allDrawings$ = of([<any>{ isDigitalDrawing: true }]);
 
@@ -59,7 +59,7 @@ describe('Takeoff Guard', () => {
       const subject = TestBed.inject(TakeoffGuard);
       const router = TestBed.inject(Router);
 
-      estimatesFacade.selectedEstimates$ = of(<any>{
+      estimatesFacade.selectedEstimate$ = of(<any>{
         physicalDrawings: [{ id: 1 }]
       });
 
@@ -92,7 +92,7 @@ describe('Takeoff Guard', () => {
       const subject = TestBed.inject(TakeoffGuard);
       const router = TestBed.inject(Router);
 
-      estimatesFacade.selectedEstimates$ = of(<any>{});
+      estimatesFacade.selectedEstimate$ = of(<any>{});
 
       drawingsFacade.allDrawings$ = of([]);
 

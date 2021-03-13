@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { DrawingsStateService } from './drawings-state.service';
-import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { of } from 'rxjs';
 import { TakeoffView, TakeoffDataModel } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffService } from '@hcworkspace/hcui/takeoff/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 describe('DrawingStateService', () => {
-  const authFacadeStub = <any>{
+  const mepAuthenticateFacadeStub = <any>{
     clearToken() {},
     clearSession() {}
   };
@@ -22,7 +23,7 @@ describe('DrawingStateService', () => {
       providers: [
         DrawingsStateService,
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: TakeoffService, useValue: {} },
         { provide: LicenseFacade, useValue: {} }
       ]
@@ -91,8 +92,8 @@ describe('DrawingStateService', () => {
   });
 
   it('should clearToken', () => {
-    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
-    const clearTokenSpy = spyOn(authFacade, 'clearToken');
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const clearTokenSpy = spyOn(mepAuthenticateFacade, 'clearToken');
 
     const subject = TestBed.inject(DrawingsStateService);
 
@@ -102,8 +103,8 @@ describe('DrawingStateService', () => {
   });
 
   it('should clearSession', () => {
-    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
-    const clearSessionSpy = spyOn(authFacade, 'clearSession');
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const clearSessionSpy = spyOn(mepAuthenticateFacade, 'clearSession');
 
     const subject = TestBed.inject(DrawingsStateService);
 

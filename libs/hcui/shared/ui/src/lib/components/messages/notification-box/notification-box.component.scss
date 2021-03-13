@@ -1,4 +1,4 @@
-@import 'theme.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 .notification-box {
   display: flex;
@@ -39,4 +39,8 @@
 
 .notification-message { @extend .body-1;
   margin-top: 4px;
+}
+
+.notification-footer {
+  padding-top: 6px;
 }

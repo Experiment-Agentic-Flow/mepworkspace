@@ -14,12 +14,17 @@ import {
   UpdatePricedItemVendor,
   RequestVendorQuote,
   SaveAndRefreshPage,
-  LoadContacts
+  LoadContacts,
+  LoadSummaryNotification,
+  PriceUpdateEstimateLineItemsLoaded,
+  CheckingPriceUpdateForEstimateLineItems,
+  ApplyPricingUpdateforEstimateLineItems,
 } from './summary.actions';
 import { MantaEmailRequestModel } from '../models/send-quote.model';
+import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SummaryFacade {
   summary$ = this.store.select(summaryQuery.getSummary);
@@ -31,11 +36,21 @@ export class SummaryFacade {
   selectedPricedItems$ = this.store.select(summaryQuery.getSelectedPricedItems);
   totalMaterialCosts$ = this.store.select(summaryQuery.getTotalMaterialCost);
   totalLaborHours$ = this.store.select(summaryQuery.gettotalLaborHours);
+  summaryNotifications$ = this.store.select(summaryQuery.getSummaryNotifications);
+  summaryNotificationLoaded$ = this.store.select(summaryQuery.getSummaryNotificationLoaded);
+  priceUpdateEstimateLineItems$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItems);
+  priceUpdateEstimateLineItemsLoaded$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsLoaded);
+  isPriceUpdateForEstimateLineItemsInProgress$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsInProgress);
+  isPriceUpdateForEstimateLineItemsCompleted$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsIsCompleted);
 
-  constructor(private store: Store<SummaryPartialState>) { }
+  constructor(private store: Store<SummaryPartialState>) {}
 
   loadSummary() {
     this.store.dispatch(new LoadSummary());
+  }
+
+  loadSummaryNotifications() {
+    this.store.dispatch(new LoadSummaryNotification());
   }
 
   saveSummary() {
@@ -80,5 +95,17 @@ export class SummaryFacade {
 
   loadContacts() {
     this.store.dispatch(new LoadContacts());
+  }
+
+  checkingPriceUpdateForEstimateLineItems() {
+    this.store.dispatch(new CheckingPriceUpdateForEstimateLineItems());
+  }
+
+  priceUpdateEstimateLineItemsLoaded(lineItems: EstimateLineItemPriceUpdate[]) {
+    this.store.dispatch(new PriceUpdateEstimateLineItemsLoaded(lineItems));
+  }
+
+  applyEstimateLineItemsPricingUpdate(){
+    this.store.dispatch(new ApplyPricingUpdateforEstimateLineItems());
   }
 }

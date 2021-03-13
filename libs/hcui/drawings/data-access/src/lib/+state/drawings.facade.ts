@@ -127,7 +127,7 @@ export class DrawingsFacade {
     this.store.dispatch(new SaveCalibratedDrawingScale(calibratedScale));
   }
 
-  //Conversion Serverless PoC
+  //Conversion Serverless
   uploadDrawingBatch(request: UploadRequest) {
     this.store.dispatch(new RequestUploadDrawingBatch(request));
   }

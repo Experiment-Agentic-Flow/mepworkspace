@@ -1,6 +1,6 @@
 import { browser } from 'protractor/built';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
-import { CreateEstimatePage } from '../../../page-models/estimates/create-estimate.page';
+import { CreateEstimatePage, CreateEstimateDataModel } from '../../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
 import { Estimate } from '../../data-setup/estimates/estimate';
 import { ResultType } from '../../enums/result-type';
@@ -8,6 +8,7 @@ import { StateHandler } from '../../handlers/state-handler';
 import { NavigationHelper } from '../../helpers/common/navigation.helper';
 import { EstimateValidation } from '../../validation/estimates/estimate.validation';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
+import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
 
 export class EstimatesHelper {
   constructor() {
@@ -15,12 +16,14 @@ export class EstimatesHelper {
     this.EstimatesPage = new EstimatesPage();
     this.EstimateValidation = new EstimateValidation();
     this.NavigationHelper = new NavigationHelper();
+    this.bowserWaitHelper = new BrowserWaitHelper();
   }
 
   CreateEstimatePage: CreateEstimatePage;
   EstimatesPage: EstimatesPage;
   EstimateValidation: EstimateValidation;
   NavigationHelper: NavigationHelper;
+  bowserWaitHelper = new BrowserWaitHelper();
 
   public async CreateEstimateTest(
     isFirst: boolean,
@@ -49,10 +52,10 @@ export class EstimatesHelper {
   public async CreateEstimate(estimate: Estimate, company?: string) {
     await this.CreateEstimatePage.EnterValueInEstimateNameTextbox(estimate.EstimateName);
     await this.CreateEstimatePage.EnterValueInEstimateIdTextbox(estimate.EstimateId);
-    
-    switch (company) {      
+
+    switch (company) {
       case CompanySettingsResources.SwitzerlandCompanyMechanical:
-        case CompanySettingsResources.SwitzerlandCompanyElectrical:
+      case CompanySettingsResources.SwitzerlandCompanyElectrical:
         await this.CreateEstimatePage.ClickContentLanguageDropdown();
         await this.CreateEstimatePage.ClickGermanContentLanguage();
         break;
@@ -60,7 +63,7 @@ export class EstimatesHelper {
         break;
     }
     await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.BidDate);
-    
+
     switch (company) {
       case CompanySettingsResources.UnitedKingdomCompanyMechanical:
       case CompanySettingsResources.UnitedKingdomCompanyElectrical:
@@ -74,7 +77,7 @@ export class EstimatesHelper {
         await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
         break;
     }
-    
+
     await this.CreateEstimatePage.ClickCreateEstimateButton();
   }
 
@@ -103,7 +106,7 @@ export class EstimatesHelper {
   public async InitializeEstimate() {
     await browser.sleep(5000);
     const estimate = new Estimate();
-    estimate.Industry = await new StateHandler().GetCompanySettingsPropertyValue('industry').then(function(x) {
+    estimate.Industry = await new StateHandler().GetCompanySettingsPropertyValue('industry').then(function (x) {
       return x;
     });
     return estimate;
@@ -140,5 +143,18 @@ export class EstimatesHelper {
           : await this.EstimateValidation.Estimate(estimate, value);
         break;
     }
+  }
+
+  async createNewEstimate(estimate: CreateEstimateDataModel): Promise<void> {
+    await new EstimatesPage().ClickCreateEstimateButton();
+
+    await new CreateEstimatePage().EnterValueInEstimateNameTextbox(estimate.estimateName);
+    await new CreateEstimatePage().EnterValueInEstimateIdTextbox(estimate.estimateId);
+    if (estimate.contentLanguage) { await new CreateEstimatePage().selectContentLanguage(estimate.contentLanguage) }
+   // await new CreateEstimatePage().EnterValueInBidDateCombobox(estimate.bidDateTime);
+    if (estimate.laborUnits) { await new CreateEstimatePage().selectLaborUnit(estimate.laborUnits) }
+    if (estimate.measurementUnits) { await new CreateEstimatePage().SelectMeasurementUnitsRadioButton(estimate.measurementUnits) };
+
+    await new CreateEstimatePage().ClickCreateEstimateButton();
   }
 } // end EstimatesHelper

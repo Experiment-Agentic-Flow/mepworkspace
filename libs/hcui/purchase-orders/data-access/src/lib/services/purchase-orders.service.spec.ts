@@ -1,0 +1,181 @@
+import { TestBed } from '@angular/core/testing';
+import { PurchaseOrdersConfig } from '../config/purchase-orders.config';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { PurchaseOrdersService } from './purchase-orders.service';
+import { PurchaseOrder } from '../models/purchase-order';
+
+describe('PurchaseOrdersService', () => {
+  const config: PurchaseOrdersConfig = <any>{};
+  const uri = 'http://purchaseOrdersUri';
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [PurchaseOrdersService, { provide: PurchaseOrdersConfig, useFactory: () => config }],
+    });
+    config.purchaseOrdersURI = uri;
+  });
+
+  it('should be created', () => {
+    const purchaseOrdersService: PurchaseOrdersService = TestBed.inject(PurchaseOrdersService);
+    expect(purchaseOrdersService).toBeTruthy();
+  });
+
+  describe('get purchase orders', () => {
+    it('should return an Observable<PurchaseOrder>', () => {
+      const puchaseOrders: PurchaseOrder[] = [
+        {
+          id: '111',
+          poNumber: '1234',
+          status: 'draft',
+          supplier: 'Supplier 1',
+          description: 'Description of the Purchase Order 1',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: new Date('2021-01-25T08:28:18.000Z'),
+          internalNotes: 'Notes',
+        },
+        {
+          id: '222',
+          poNumber: '5678',
+          status: 'draft',
+          supplier: 'Supplier 2',
+          description: 'Description of the Purchase Order 2',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: new Date('2021-01-25T08:28:18.000Z'),
+          internalNotes: 'Notes',
+        },
+      ];
+      const purchaseOrdersService: PurchaseOrdersService = TestBed.inject(PurchaseOrdersService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let emits = [];
+      purchaseOrdersService.getPurchaseOrders().subscribe((data) => {
+        emits = data;
+      });
+
+      const request = httpTestingController.expectOne(uri);
+      request.flush(puchaseOrders);
+
+      httpTestingController.verify();
+      expect(emits).toEqual(puchaseOrders);
+    });
+
+    it('should be a GET call to purchase orders uri with "No-Toast-On-Error" in headers', () => {
+      const purchaseOrdersService: PurchaseOrdersService = TestBed.inject(PurchaseOrdersService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      purchaseOrdersService.getPurchaseOrders().subscribe();
+
+      const request = httpTestingController.expectOne(uri);
+
+      httpTestingController.verify();
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.headers.get('No-Toast-On-Error')).toEqual('true');
+    });
+
+    it('should receive an error on getting purchase orders', () => {
+      const purchaseOrdersService: PurchaseOrdersService = TestBed.inject(PurchaseOrdersService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const errors = [];
+      purchaseOrdersService.getPurchaseOrders().subscribe({
+        error: (result) => {
+          errors.push(result);
+        },
+      });
+
+      const request = httpTestingController.expectOne(uri);
+      const message = 'Server Error';
+      const code = 401;
+      request.flush(null, { status: code, statusText: message });
+
+      httpTestingController.verify();
+
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual(uri);
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toEqual(code);
+      expect(errors[0].statusText).toEqual(message);
+    });
+  });
+
+  describe('savePurchaseOrder()', () => {
+    it('should return an Observable<PurchaseOrder>', () => {
+      const purchaseOrder: PurchaseOrder = {
+        id: '111',
+        poNumber: '1234',
+        status: 'draft',
+        supplier: 'Supplier 1',
+        description: 'Description of the Purchase Order 1',
+        dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+        creationDate: new Date('2021-01-25T08:28:18.000Z'),
+        internalNotes: 'Notes',
+      };
+      const purchaseOrdersService: PurchaseOrdersService = TestBed.inject(PurchaseOrdersService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let receivedPurchaseOrder;
+      purchaseOrdersService.savePurchaseOrder(purchaseOrder).subscribe((data) => (receivedPurchaseOrder = data));
+
+      const savePurchaseOrderRequest = httpTestingController.expectOne(uri);
+      savePurchaseOrderRequest.flush(purchaseOrder);
+      expect(receivedPurchaseOrder).toEqual(purchaseOrder);
+      httpTestingController.verify();
+    });
+
+    it('should be a PUT call to purchase orders save uri with "No-Toast-On-Error" in headers', () => {
+      const purchaseOrder: PurchaseOrder = {
+        id: '111',
+        poNumber: '1234',
+        status: 'draft',
+        supplier: 'Supplier 1',
+        description: 'Description of the Purchase Order 1',
+        dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+        creationDate: new Date('2021-01-25T08:28:18.000Z'),
+        internalNotes: 'Notes',
+      };
+      const purchaseOrdersService: PurchaseOrdersService = TestBed.inject(PurchaseOrdersService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      purchaseOrdersService.savePurchaseOrder(purchaseOrder).subscribe();
+
+      const savePurchaseOrderRequest = httpTestingController.expectOne(uri);
+      expect(savePurchaseOrderRequest.request.method).toEqual('PUT');
+      expect(savePurchaseOrderRequest.request.headers.get('No-Toast-On-Error')).toEqual('true');
+      httpTestingController.verify();
+    });
+
+    it('should receive an error on saving purchase order', () => {
+      const purchaseOrder: PurchaseOrder = {
+        id: '111',
+        poNumber: '1234',
+        status: 'draft',
+        supplier: 'Supplier 1',
+        description: 'Description of the Purchase Order 1',
+        dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+        creationDate: new Date('2021-01-25T08:28:18.000Z'),
+        internalNotes: 'Notes',
+      };
+      const purchaseOrdersService: PurchaseOrdersService = TestBed.inject(PurchaseOrdersService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const errors = [];
+      purchaseOrdersService.savePurchaseOrder(purchaseOrder).subscribe({
+        error: (result) => {
+          errors.push(result);
+        },
+      });
+
+      const savePurchaseOrderRequest = httpTestingController.expectOne(uri);
+      const message = 'Server Error';
+      const code = 401;
+      savePurchaseOrderRequest.flush(null, { status: code, statusText: message });
+
+      expect(savePurchaseOrderRequest.request.method).toEqual('PUT');
+      expect(savePurchaseOrderRequest.request.url).toEqual(uri);
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toEqual(code);
+      expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+  });
+});

@@ -1,4 +1,4 @@
-import { Component, Input, EventEmitter, Output } from '@angular/core';
+import { Component, Input, EventEmitter, Output, TemplateRef, OnInit } from '@angular/core';
 
 @Component({
   selector: 'mep-notification-box',
@@ -12,7 +12,7 @@ export class NotificationBoxComponent {
   @Input() boxType: 'info' | 'warning' | 'error' = 'info';
   @Input() height = '100px';
   @Input() width = '280px';
+  @Input() customActionPanel: TemplateRef<any>;
 
-  constructor() {
-  }
+  constructor() { }
 }

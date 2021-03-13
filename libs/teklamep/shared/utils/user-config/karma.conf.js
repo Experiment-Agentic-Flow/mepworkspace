@@ -17,7 +17,7 @@ module.exports = function(config) {
       classNameFormatter: undefined,
       properties: {},
       xmlVersion: null,
-      outputDir: join(__dirname, '../../../../../testreports'),
+      outputDir: join(__dirname, '../../../../../testreports/teklamep-shared-utils-user-config'),
       outputFile: 'teklamep-shared-utils-user-config.xml'
     },
     reporters: ['progress', 'junit', 'kjhtml', 'verbose'],

@@ -9,7 +9,7 @@ import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import * as moment from 'moment';
 import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage } from '@hcworkspace/hcui/estimates/data-access';
-import { Region, AuthState, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { locale } from 'devextreme/localization';
 import { StateService } from '../../application-services/state.service';
@@ -26,7 +26,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   @ViewChild('mcaaExpiredWarning') mcaaExpiredWarning;
 
   alive = true;
-  authState: Observable<AuthState>;
 
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   mcaaLaborFeatureFlag$: Observable<boolean>;
@@ -66,6 +65,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   };
 
   featureScheduleItems = false;
+  featureNewTakeoff = false;
 
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
@@ -166,10 +166,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       this.estimates = data;
     });
 
-    this.estimateStateService.featureScheduleItems$.pipe(
+    this.estimateStateService.featureFlagData$.pipe(
       takeWhile(() => this.alive)
     ).subscribe(data => {
-      this.featureScheduleItems = data;
+      this.featureScheduleItems = data.TruEst_Schedule_Items;
+      this.featureNewTakeoff = data.TruEst_NewTakeoff;
     });
 
     if (this.estimateViewModel && !this.isExistingEstimate) {
@@ -297,6 +298,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         //multiple estimates can sometimes get created on a single create estimate
         console.log('Form Submit New Estimate created temp log:' + this.estimateViewModel.name);
         this.estimateViewModel.status = draft;
+
+        // Flag new estimates as "Version 2" to allow access to new graphical-takeoff and new estimate-takeoff features
+        const isMechanicalNA = ['US','CA'].includes(this.estimateViewModel.region) && this.estimateViewModel.industry === DiscriminatorIndustry.Mechanical;
+        if ( !isMechanicalNA && this.featureNewTakeoff ) {
+          this.estimateViewModel.version = 2;
+        }
+
         this.estimateFacade.createEstimate(this.estimateViewModel, this.featureScheduleItems);
         this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateCreated'), 'success');
       }

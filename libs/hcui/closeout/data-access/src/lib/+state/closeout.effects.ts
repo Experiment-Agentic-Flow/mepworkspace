@@ -1,9 +1,10 @@
+import { switchMap } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { Actions, Effect, ofType } from '@ngrx/effects';
+import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
-import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection, CloseoutState } from './closeout.reducer';
+import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
 import {
-  LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, LoadTotalLabor,
+  LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError,
   LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSub, SubLoaded, SubLoadError,
   LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError,
   CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError,
@@ -11,31 +12,20 @@ import {
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError,
   UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError,
   CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel,
-  CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded, ExportEstimate, ExportEstimateSuccess, ReadExportEstimateTemplate, ExportEstimateError, ReadExportEstimateTemplateError
+  CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded, LoadTotalLabor
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
-import { map, concatMap, catchError } from 'rxjs/operators';
+import { map, concatMap } from 'rxjs/operators';
 import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CloseoutFacade } from './closeout.facade';
-import { EstimateExportService } from './../services/estimate-export.service';
-import { switchMap, withLatestFrom } from 'rxjs/operators';
-import { of } from 'rxjs';
-import { ToastService } from '@hcworkspace/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class CloseoutEffects {
-  constructor(
-    private closeoutFacade: CloseoutFacade,
+  constructor(private closeoutFacade: CloseoutFacade,
     private dataPersistence: DataPersistence<CloseoutPartialState>,
-    private closeoutService: CloseoutService,
-    private estimateExportService: EstimateExportService,
-    private actions$: Actions,
-    private toastService: ToastService,
-    private translocoService: TranslocoService
-    ) { }
-
+    private closeoutService: CloseoutService
+  ) { }
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
   @Effect()
   loadLabor$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadLabor, {
@@ -546,42 +536,6 @@ export class CloseoutEffects {
     }
   });
   //END BREAKDOWN FACTORING
-
-  @Effect()
-  readExportEstimateTemplate$ = this.actions$.pipe(
-    ofType(CloseoutActionTypes.ReadExportEstimateTemplate),
-    switchMap((action: ReadExportEstimateTemplate) => {
-      return this.estimateExportService.getExcelTemplate().pipe(
-        map(resource => {
-          return new ExportEstimate(resource, action.selectedEstimate);
-        }),
-        catchError(error => {
-          this.toastService.error(this.translocoService.translate('estimateExport.readExcelTemplateError'));
-          return of(new ReadExportEstimateTemplateError(error))
-        })
-      );
-    })
-  );
-
-  @Effect()
-  exportEstimate$ = this.actions$.pipe(
-    ofType(CloseoutActionTypes.ExportEstimate),
-    map((action: ExportEstimate) => action),
-    withLatestFrom(this.closeoutFacade.closeoutState$),
-    switchMap(([action, closeutState]) => {
-      return this.estimateExportService.exportEstimate(action.resource, closeutState, action.selectedEstimate).pipe(
-        map(data => {
-          this.estimateExportService.downloadEstimateReport(data, action.resource.type);
-          return new ExportEstimateSuccess();
-        }),
-        catchError(error => {
-          this.toastService.error(this.translocoService.translate('estimateExport.estimateExportError'));
-          return of(new ExportEstimateError(error))
-        })
-      );
-    })
-  );
-
 
   errorMessage = { customText: '', error: '' }
 

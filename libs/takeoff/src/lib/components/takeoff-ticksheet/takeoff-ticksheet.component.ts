@@ -91,7 +91,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   isEditing = false;
   editIndex = -1;
   drawMode = true; // default to draw takeoff mode
-  selectedEstimates$ = this.estimatesFacade.selectedEstimates$;
+  selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
   configureMaterialParts$ = this.picklistFacade.allPicklistParts$;
   sizes$ = this.picklistFacade.allItemSizes$;
   private alive = true;
@@ -211,7 +211,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.spyEstimateLaborUnits();
     this.onloadPriceAndLabor();
 
-    this.selectedEstimates$.pipe(take(1)).subscribe(selectedEstimate => this.estimateIndustry = selectedEstimate.industry);
+    this.selectedEstimate$.pipe(take(1)).subscribe(selectedEstimate => this.estimateIndustry = selectedEstimate.industry);
 
     this.ticksheetStateService.hideSystems$.pipe(take(1)).subscribe(result => {
       this.hideSystems = result;

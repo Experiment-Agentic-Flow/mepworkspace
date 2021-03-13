@@ -14,6 +14,7 @@
 
     /**
      * WorkSpace class
+     * creates a rectangle that supports a label and optional scale
      * @class fabric.RectangleWorkspace
      * @extends fabric.Rect
      */

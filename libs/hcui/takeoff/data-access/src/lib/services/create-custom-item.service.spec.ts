@@ -2,13 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { CreateCustomItemService } from './create-custom-item.service';
 import { StateService } from '../application-services/state.service';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { of, EMPTY } from 'rxjs';
-import { using } from 'jasmine-test-cases';
+import { of } from 'rxjs';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 
 describe('CreateCustomItemService', () => {
@@ -18,7 +16,6 @@ describe('CreateCustomItemService', () => {
     const luckinsSearchServiceStub = {};
     const topazSearchServiceStub = {};
     const estimatesFacadeStub = {};
-    const contentProviderFacadeStub = {};
     const itemLibrarySearchServiceStub = {};
     TestBed.configureTestingModule({
       providers: [
@@ -28,7 +25,6 @@ describe('CreateCustomItemService', () => {
         { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub },
         { provide: TopazSearchService, useFactory: () => topazSearchServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: ContentProviderFacade, useFactory: () => contentProviderFacadeStub },
         { provide: ItemLibrarySearchService, useFactory: () => itemLibrarySearchServiceStub }
       ]
     });
@@ -57,6 +53,7 @@ describe('CreateCustomItemService', () => {
       const itemLibrarySearchService = TestBed.inject(ItemLibrarySearchService);
       itemLibrarySearchService.getItemDetails = () => of(<any>{
         id: '12344567',
+        catalogNumber: "asdf1234",
         manufacturer: "test manufacturer",
         description: "Test description",
         sizeString: "No Size",
@@ -76,11 +73,12 @@ describe('CreateCustomItemService', () => {
       expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
         itemName: "Test description",
         size: "No Size",
+        catalogueNumber: "asdf1234",
         shortDescription: 'Length',
-        laborHours:"test labor",
-        unitPrice:"123.89",
+        laborHours: "test labor",
+        unitPrice: "123.89",
         fittingEntryId: '12344567',
-        luckinsManufacturerName: 'test manufacturer',        
+        luckinsManufacturerName: 'test manufacturer',
         catalog: Catalog.Custom,
         product: "Test Type",
         pricePerUnit: "100",
@@ -118,11 +116,12 @@ describe('CreateCustomItemService', () => {
         fittingEntryId: 'item-code',
         luckinsManufacturerName: 'manufacturer',
         catalogueNumber: 'cat-number',
+        materialName: undefined,
         product: { id: 'product-info' }
       });
     });
 
-    it('should create a custom item with details from Luckins when the item orignates from "luckins-igh" catalog', () => {
+    it('should create a custom item with details from Luckins when the item orignates from "luckins-uk" catalog', () => {
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
 
@@ -148,7 +147,38 @@ describe('CreateCustomItemService', () => {
         fittingEntryId: 'item-code',
         luckinsManufacturerName: 'manufacturer',
         catalogueNumber: 'cat-number',
+        materialName: undefined,
         product: undefined
+      });
+    });
+
+    it('should create a custom item with details from Luckins when the item orignates from "luckins-igh" catalog', () => {
+      const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
+      picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
+
+      const luckinsSearchService = TestBed.inject(LuckinsSearchService);
+      luckinsSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
+        of({
+          tsiItemCode: 'item-code',
+          basicDetails: { shortDescription: 'luckins-item-description', catalogueNumber: 'cat-number' },
+          sizesString: ['size'],
+          sizes: [{ priceQuantity: 100, priceUnit: 'M' }],
+          manufacturerName: 'manufacturer'
+        })
+      );
+
+      const subject = TestBed.inject(CreateCustomItemService);
+      subject.createCustomItemFromCatalog('1', 'luckins-igh');
+
+      expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
+        itemName: 'luckins-item-description',
+        size: 'size',
+        shortDescription: 'M',
+        pricePerUnit: '100',
+        fittingEntryId: 'item-code',
+        luckinsManufacturerName: 'manufacturer',
+        catalogueNumber: 'cat-number',
+        materialName: undefined
       });
     });
 

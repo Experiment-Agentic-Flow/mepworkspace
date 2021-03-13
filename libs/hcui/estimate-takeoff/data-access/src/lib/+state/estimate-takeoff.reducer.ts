@@ -1,3 +1,4 @@
+import {EstimateLineItem, ItemMeasureType} from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
@@ -5,7 +6,7 @@ export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 export interface EstimateTakeoffState {
   activated: boolean; // has the EstimateTakeoff been activated
   isAddTakeoffSliderOpened: boolean;
-  isItemAdded: boolean;
+  selectedEstimateLineItem: EstimateLineItem;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -16,7 +17,7 @@ export const initialState: EstimateTakeoffState = {
   // set initial required properties
   activated: false,
   isAddTakeoffSliderOpened: false,
-  isItemAdded: false
+  selectedEstimateLineItem: undefined,
 };
 
 export function estimatesTakeoffReducer(
@@ -27,31 +28,39 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.setActivateTakeoff.type: {
       state = {
         ...state,
-        activated: action.activated
+        activated: action.activated,
       };
       break;
     }
     case EstimateTakeoffActions.toggleAddTakeoffItemSlider.type: {
       state = {
         ...state,
-        isAddTakeoffSliderOpened: action.opened
+        isAddTakeoffSliderOpened: action.opened,
       };
       break;
     }
-    case EstimateTakeoffActions.addItem.type: {
+    case EstimateTakeoffActions.setSelectedEstimateLineItem.type: {
       state = {
         ...state,
-        isItemAdded: false
+        selectedEstimateLineItem: action.item,
       };
       break;
     }
-    case EstimateTakeoffActions.addItemSuccess.type: {
+    case EstimateTakeoffActions.resetSelectedEstimateLineItem.type: {
       state = {
         ...state,
-        isItemAdded: action.isItemAdded
+        selectedEstimateLineItem: undefined,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: {...state.selectedEstimateLineItem, measureType: action.measureType as ItemMeasureType}
       };
       break;
     }
   }
+
   return state;
 }

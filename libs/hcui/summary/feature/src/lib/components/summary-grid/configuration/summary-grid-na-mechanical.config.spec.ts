@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService } from '@ngneat/transloco';
-import { of, ReplaySubject } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridNaMechanicalConfig } from './summary-grid-na-mechanical.config';
@@ -9,9 +10,6 @@ describe('SummaryGridNaMechanicalConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
   let userIdSubject: ReplaySubject<string>;
   beforeEach(() => {
-    const translocoServiceStub = {
-      translate() { }
-    };
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
 
@@ -20,10 +18,10 @@ describe('SummaryGridNaMechanicalConfig', () => {
       userId$: userIdSubject.asObservable()
     };
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         SummaryGridNaMechanicalConfig,
         SummaryGridColumnDefinition,
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub }
       ]
     });
@@ -33,29 +31,29 @@ describe('SummaryGridNaMechanicalConfig', () => {
     currencySymbolSubject.next('$m');
 
     const config = TestBed.inject(SummaryGridNaMechanicalConfig);
+    const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+
     expect(config.options.currencySymbol).toEqual('$m');
+    expect(summaryGridColumnDefinition.currencySymbol).toEqual('$m');
   });
 
   it('should provide the right columns to summary grid for NA Electrical', () => {
     const dataFields = [
       'itemType',
-      'catalogueNumber',
+      'catalogNumber',
       'itemDescription',
-      'size',
+      'sizeString',
       'manufacturer',
-      'vendor',
+      'supplier',
+      'quotes',
       'quantity',
-      'price',
+      'unitPrice',
       'discountMultiplier',
       'netPrice',
-      'laborHours',
-      'pricePerUnit',
-      'totalPrice',
-      'totalLabor',
-      // Hidden columns (required for grouping)
-      'drawingName',
-      'material',
-      'system'
+      'labor',
+      'priceLaborUnitDisplayValue',
+      'priceTotal',
+      'laborTotal',
     ];
     const config = TestBed.inject(SummaryGridNaMechanicalConfig);
 

@@ -1,15 +1,10 @@
 export * from './lib/estimate-models.module';
-export * from './lib/models/customer';
 export * from './lib/models/settings-models/company-settings.model';
 export * from './lib/models/physical-drawing.model';
 export * from './lib/models/featureToggle-model';
 
-export * from './lib/models/ticksheet/catalog';
+export * from './lib/models/catalog';
 
-export * from './lib/models/authentication/authstate.model';
-export * from './lib/models/authentication/sessionToken.model';
-
-export * from './lib/models/PersistConfig';
 export * from './lib/models/thumbnail-model';
 
 export * from './lib/models/takeoff/takeoff-delete';
@@ -27,3 +22,11 @@ export * from './lib/models/product.model';
 export * from './lib/models/regionLocale.model';
 
 export * from './lib/models/quantity-is';
+
+export * from './lib/models/estimate-takeoff/estimate-line-item';
+
+export * from './lib/models/wbs/wbs-metadata';
+export * from './lib/models/content/content-provider';
+export * from './lib/models/content/content-item.model';
+export * from './lib/models/content/item-measure-type.enum';
+export * from './lib/models/estimate-takeoff/assembly-component';

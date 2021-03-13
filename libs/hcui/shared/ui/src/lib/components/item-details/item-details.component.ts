@@ -16,18 +16,14 @@ export class ItemDetailsComponent implements OnInit {
   @Input() itemTypesList: string[];
   @Input() manufacturersList: string[];
   @Input() form: FormGroup;
+  @Input() showFieldAsDropdown = true;
   isElectricalIndustry = false;
-  constructor() { }
+
+  constructor() {}
 
   ngOnInit() {
     this.isElectricalIndustry = this.industry === 'Electrical';
   }
-
-  resetSize(sizeId: sizeType) {
-    this.form.controls[sizeId].reset();
-    this.setSizeFieldsDisabled();
-  }
-
   setSizeFieldsDisabled() {
     const sizeOneControl = this.form.controls['sizeOne'];
     const sizeTwoControl = this.form.controls['sizeTwo'];
@@ -35,14 +31,12 @@ export class ItemDetailsComponent implements OnInit {
 
     if (!sizeOneControl?.value) {
       sizeTwoControl?.disable();
-    }
-    else {
+    } else {
       sizeTwoControl?.enable();
     }
     if (!sizeTwoControl?.value || !sizeOneControl?.value) {
       sizeThreeControl?.disable();
-    }
-    else {
+    } else {
       sizeThreeControl?.enable();
     }
   }

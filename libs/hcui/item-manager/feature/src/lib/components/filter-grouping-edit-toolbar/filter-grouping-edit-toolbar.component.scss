@@ -1,0 +1,48 @@
+@import '../../../styles.scss';
+
+#filter-grouping-edit-toolbar{
+    height: 32px;
+    border-bottom: 1px solid $col_gray_2;
+    box-sizing: border-box;
+    
+
+}
+
+#filter-div{
+    border-right: 1px solid $col_gray_1;
+    padding-left: 12px;
+    height: 100%;
+    width: 46px;
+    float: left;
+    color: $col_gray_8;
+}
+
+#filter-div i{
+    font-size: 16px;
+}
+
+#edit-div{
+    border-right: 1px solid $col_gray_1; 
+    padding-right: 16px;
+    height: 100%;   
+    float: right;
+}
+
+.toolbar-button{   
+    position: relative;
+    left: 0px;
+    font-size: 19px;    
+    text-align: center;
+    height: 100%;
+    width: 32px;
+}
+
+.side-panel-open{
+    width: calc(100% - 315px);
+}
+
+#btnEdit{
+    padding:5px
+}
+
+

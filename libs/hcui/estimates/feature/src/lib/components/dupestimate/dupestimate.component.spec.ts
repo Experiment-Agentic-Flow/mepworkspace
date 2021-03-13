@@ -13,7 +13,6 @@ import {
   draft,
   LaborUnits
 } from '@hcworkspace/hcui/estimates/data-access';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Currency, DateutilsService } from '@hcworkspace/utils-common';
 import { By } from '@angular/platform-browser';
@@ -64,7 +63,6 @@ describe('DupestimateComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: PersistConfigService, useValue: {} },
         { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
         { provide: Store, useFactory: () => storeStub },
         { provide: Router, useValue: {} },
@@ -82,6 +80,27 @@ describe('DupestimateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should set originalEstimate to the estimate with the id in the model', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    
+    const facadeStub = TestBed.inject(EstimatesFacade);
+    facadeStub.allEstimates$ = of(<any>[
+      { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+      { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
+    ]);
+
+    fixture = TestBed.createComponent(DupestimateComponent);
+    component = fixture.componentInstance;
+    component.model = <any>{ originalId: 'est-id-1', laborColumn: true };
+    fixture.detectChanges();
+
+    component.ngOnInit();
+    const emits = [];
+    component.disableLabor$.subscribe(v => emits.push(v));
+   expect(component.originalEstimate).toEqual(<any>{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor });
+  });
+
 
   it('should emit on submit', () => {
     spyOn(component.duplicateComplete, 'emit');
@@ -610,8 +629,8 @@ describe('DupestimateComponent', () => {
           const stateService: StateService = TestBed.inject(StateService);
 
           stateService.featureFlagData$ = of(<any>{ TruEst_Hide_Systems: hideSystems });
-          stateService.region$ = of(region);
-          stateService.industry$ = of(industry);
+          stateService.region$ = of(region);  
+          component.originalEstimate = <any>{industry: industry};      
 
           const emits = [];
           component.checkHideSystems().subscribe((res: boolean) => emits.push(res));

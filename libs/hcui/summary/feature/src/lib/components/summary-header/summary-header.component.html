@@ -1,0 +1,20 @@
+<div class="header">  
+  <div class="action-button" *ngIf="showSendQuoteButton">
+    <button  class="theme-button-outline" 
+      id="send-quote-button-action" 
+      [disabled]="disableSendQuoteButton" 
+      data-test="button-send-quote" 
+      (click)="onSendQuote()">
+      {{sendQuoteButtonText}}
+    </button>
+  </div>
+  <div class="action-button" *ngIf="showDownloadBomButton">
+    <button  class="theme-button-outline" 
+      id="download-bom-button-action" 
+      [disabled]="disableDownloadBomButton" 
+      data-test="button-download-bom" 
+      (click)="onDownloadBom()">
+      {{downloadBomButtonText}}
+    </button>
+  </div>
+</div>

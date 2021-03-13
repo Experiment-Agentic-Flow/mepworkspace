@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Estimate, DuplicateEstimateViewModel, estimateStatus } from '../models';
+import { Estimate, DuplicateEstimateViewModel, estimateStatus} from '../models';
 import { DrawingView } from '@hcworkspace/data-models/estimate-models';
 
 

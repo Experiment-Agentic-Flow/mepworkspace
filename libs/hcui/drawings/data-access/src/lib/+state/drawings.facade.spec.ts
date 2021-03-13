@@ -36,7 +36,7 @@ describe('DrawingsFacade', () => {
       );
 
       const subject = TestBed.inject(DrawingsFacade);
-      
+
       let loadedResult
       subject.loaded$.subscribe(loaded => loadedResult = loaded)
 
@@ -53,10 +53,10 @@ describe('DrawingsFacade', () => {
       );
 
       const subject = TestBed.inject(DrawingsFacade);
-      
+
       const emits = []
       subject.selectedId$.subscribe(id => emits.push(id));
-      expect(emits[0]).toEqual('123');  
+      expect(emits[0]).toEqual('123');
     });
   });
 
@@ -89,7 +89,7 @@ describe('DrawingsFacade', () => {
       );
 
       const subject = TestBed.inject(DrawingsFacade);
-      
+
       const emits = []
       subject.allDrawings$.subscribe(drawings => emits.push(drawings))
       expect(emits[0]).toEqual(<Drawing[]>[{ estimateId: 'estimate-id-1' }]);
@@ -288,6 +288,7 @@ describe('DrawingsFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveCalibratedDrawingScale({id: 'scale-id'}));
     });
+
   });
 
 });

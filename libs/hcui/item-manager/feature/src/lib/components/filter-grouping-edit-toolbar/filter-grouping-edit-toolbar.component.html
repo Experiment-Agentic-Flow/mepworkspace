@@ -1,0 +1,10 @@
+
+
+<div id="filter-grouping-edit-toolbar" [class.side-panel-open]="sidePanelOpen" >
+    <!-- <div id="filter-div">
+        <button id="btnSearch" class="toolbar-button t-input-icon t-input-icon-new ticons ticons-search"></button>
+    </div> -->
+    <div id="edit-div" *ngIf="showEdit">
+        <button id="btnEdit" class="toolbar-button t-input-icon t-input-icon-new ticons ticons-edit" [class.selected]="sidePanelOpen"  (click)="onEditClicked($event)"></button>
+    </div>
+</div>

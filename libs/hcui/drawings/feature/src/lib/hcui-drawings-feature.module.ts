@@ -22,11 +22,10 @@ import { FileUploadServerlessComponent } from './components/file-upload-serverle
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 
 import { ShareModule } from '@hcworkspace/share';
-import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
-import { DrawingListModel } from './components/drawing-list/drawing-list.model';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export const drawingRoutes: Route[] = [
-  { path: '', component: DrawingComponent, canActivate: [MepAuthGuard] }
+  { path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }
 ];
 @NgModule({
   imports: [

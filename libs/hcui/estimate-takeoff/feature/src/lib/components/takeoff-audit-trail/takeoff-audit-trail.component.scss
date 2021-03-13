@@ -1,93 +1,28 @@
 @import 'theme.scss';
 
-.takeoff-audit-trail-container{
-  display: flex;
-  height: 89vh;
-  ::ng-deep.dx-toolbar-before{
-    right: 0!important;
-    left:auto;
+.takeoff-audit-trail-container {
+  height: 83vh;
+  ::ng-deep.dx-toolbar-before {
+    right: 0 !important;
+    left: auto;
     padding-right: 0px;
   }
-  ::ng-deep.dx-toolbar-after{
-    left: 0!important;
+  ::ng-deep.dx-toolbar-after {
+    left: 0 !important;
     padding-left: 0px;
   }
-  ::ng-deep.dx-datagrid-search-panel{
+  ::ng-deep.dx-datagrid-search-panel {
     margin: 0;
   }
-  ::ng-deep.dx-datagrid{
-    .dx-column-indicators{
+  ::ng-deep.dx-datagrid {
+    .dx-column-indicators {
       margin-top: 10px;
       padding: 5px;
     }
   }
-  ::ng-deep.dx-datagrid-header-panel{
-    .dx-toolbar{
+  ::ng-deep.dx-datagrid-header-panel {
+    .dx-toolbar {
       margin-bottom: 0px;
-    }
-  }
-}
-
-:host ::ng-deep #takeoffAuditTrailGrid{
-  .system-template {
-    padding-right: 8px;
-    overflow: hidden;
-    position: relative;
-  }
-
-  .catalogue-number-template,
-  .item-template,
-  .size-template {
-    padding-right: 8px;
-    overflow: hidden;
-  }
-
-  .price-total-template,
-  .labor-total-template{
-    text-align: right;
-  }
-
-  tr.dx-row.dx-header-row td{
-    height: 24px;
-    border-bottom: 0;
-
-    &.dx-editor-cell{
-      background-color: $col_white;
-    }
-
-    & div.dx-datagrid-text-content{
-      height: 24px;
-      padding: 0 8px;
-    }
-  }
-
-  .dx-datagrid-content tr.dx-data-row{
-    & td{
-      height: 32px;
-      padding: 0 8px;
-
-      & div.dx-template-wrapper{
-        height: 32px;
-        line-height: 32px;
-      }
-    }
-  }
-  .dx-datagrid-content tr.dx-data-row:not(.dx-state-hover):not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) {
-    &> td.editable-cell:not(.dx-focused) {
-      background-color: $col_blue_light_2;
-    }
-    & td{
-      background-color: $col_gray_light;
-
-      & div.dx-template-wrapper{
-        background-color: $col_gray_light;
-      }
-      &.editable-cell{
-        background-color: $col_white;
-        &  > div{
-          background-color: $col_white;
-        }
-      }
     }
   }
 }

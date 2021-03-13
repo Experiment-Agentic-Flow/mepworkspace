@@ -1,16 +1,15 @@
 <div id="search-bar-view" *transloco="let t; read: 'contentSearch.defaultComponents.searchBar'">
-
-  <ng-container [ngTemplateOutlet]="contentProviders?.length > 1 ? newSearchBar : oldSearchBar"></ng-container>
+  <ng-container [ngTemplateOutlet]="searchProviders?.length > 1 ? newSearchBar : oldSearchBar"></ng-container>
   <ng-template #newSearchBar>
-    <div class="content-provider-container">
+    <div class="search-provider-container">
       <ng-select
               id="content-sources"
               [clearable]="false"
               [searchable]="false"
-              [(ngModel)]="selectedContentProviderId"
+              [(ngModel)]="selectedSearchProviderId"
               (change)="onContentSourceChange($event)"
       >
-        <ng-option  [value]="item.id" *ngFor="let item of contentProviders" >
+        <ng-option [value]="item.id" *ngFor="let item of searchProviders">
           <span id="{{item.id}}">{{item.name}}</span>
         </ng-option>
       </ng-select>
@@ -18,12 +17,11 @@
 
     <div class="search-container ">
       <div class="search-box">
-        <button id="btnSearch" class="t-input-icon t-input-icon-new ticons ticons-search " (click)="onSearch()" placement="top" ngbTooltip="{{ t('search') }}"></button>
+        <button id="btnSearch" class="t-input-icon t-input-icon-new ticons ticons-search" (click)="onSearch()" placement="top" ngbTooltip="{{ t('search') }}"></button>
         <input
                 name="searchText"
                 type="text"
                 id="contentSearchInput"
-                [class.invalid]="!isValidOrPristine"
                 class="t-input input-with-icon input-with-clear"
                 [ngModel]="searchText"
                 (ngModelChange)="onSearchTextChange($event)"
@@ -41,19 +39,16 @@
                 placement="top" ngbTooltip="{{ t('clear') }}"
         ></button>
       </div>
-        <label id="search-term-validation-message" class="t-input-error-message" *ngIf="!isValidOrPristine">{{ t('searchTermRequired') }}</label>
     </div>
   </ng-template>
   <ng-template #oldSearchBar>
-
     <div class="search-container ">
       <div class="search-box">
-        <button id="btnSearch" class="t-input-icon t-input-icon-new ticons ticons-search " (click)="onSearch()" placement="top" ngbTooltip="{{ t('search') }}"></button>
+        <button id="btnSearch" class="t-input-icon t-input-icon-new ticons ticons-search" (click)="onSearch()" placement="top" ngbTooltip="{{ t('search') }}"></button>
         <input
                 name="searchText"
                 type="text"
                 id="contentSearchInput"
-                [class.invalid]="!isValidOrPristine"
                 class="t-input input-with-icon input-with-clear"
                 [ngModel]="searchText"
                 (ngModelChange)="onSearchTextChange($event)"
@@ -71,8 +66,6 @@
                 placement="top" ngbTooltip="{{ t('clear') }}"
         ></button>
       </div>
-      <label id="search-term-validation-message" class="t-input-error-message" *ngIf="!isValidOrPristine">{{ t('searchTermRequired') }}</label>
     </div>
   </ng-template>
-
 </div>

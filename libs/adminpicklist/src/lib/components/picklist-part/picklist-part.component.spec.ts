@@ -1,4 +1,3 @@
-import { ColorselectorComponent } from '@hcworkspace/share';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistPartComponent } from './picklist-part.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -7,11 +6,11 @@ import { MockComponent } from 'ng-mocks';
 import { ManagePicklistComponent } from '../manage-picklist/manage-picklist.component';
 import { ManagePartsComponent } from '../manage-parts/manage-parts.component';
 import { Directive, Input } from '@angular/core';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { PickList, ContextSetting, SystemViewModel } from '@hcworkspace/hcui/picklist/data-access';
 import { AdminPicklistService } from '../../services/adminpicklist.service';
+import { ColorSelectorComponent } from '@hcworkspace/hcui/shared/ui';
 
 describe('PicklistPartsComponent', () => {
   @Directive({ selector: '[mepBusy]' })
@@ -43,12 +42,11 @@ describe('PicklistPartsComponent', () => {
         PicklistPartComponent,
         MockComponent(ManagePicklistComponent),
         MockComponent(ManagePartsComponent),
-        MockComponent(ColorselectorComponent),
+        MockComponent(ColorSelectorComponent),
         BusyStubDirective
       ],
       providers: [
         { provide: Store, useFactory: () => storeStub },
-        { provide: PersistConfigService, useValue: {} },
         { provide: AdminPicklistService, useFactory: () => adminPicklistServiceStub }
       ]
     }).compileComponents();

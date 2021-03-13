@@ -1,9 +1,10 @@
+import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
-import { EstimateTakeoffState, initialState, estimatesTakeoffReducer } from './estimate-takeoff.reducer';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import { estimatesTakeoffReducer, EstimateTakeoffState, initialState } from './estimate-takeoff.reducer';
 
 describe('EstimateTakeoff Reducer', () => {
-  beforeEach(() => {});
+  beforeEach(() => { });
 
   it('should set activated on true in state if setActivateTakeoff action is executed with activated = true', () => {
     const action = EstimateTakeoffActions.setActivateTakeoff({ activated: true });
@@ -32,28 +33,47 @@ describe('EstimateTakeoff Reducer', () => {
     expect(result.activated).toBe(true);
   });
 
-  it('should set isItemAdded=false in state when addItem is executed', () => {
-    const action = EstimateTakeoffActions.addItem(<any>{});
+  it('should set the selectedEstimateLineItem in state when setSelectedEstimateLineItem is executed', () => {
+    const item = <EstimateLineItem>{
+      id: 'test',
+    };
+
+    const action = EstimateTakeoffActions.setSelectedEstimateLineItem({ item });
     const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
     expect(result).toBeDefined();
-    expect(result.isItemAdded).toBeFalsy();
+    expect(result.selectedEstimateLineItem).toEqual(item);
   });
 
-  using
-    .cases([true, false])
-    .it('should set isItemAdded in state when addItemSuccess is executed', (isAdded: boolean) => {
-      const action = EstimateTakeoffActions.addItemSuccess({ isItemAdded: isAdded });
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+  it('should set the measureType on the selectedEstimateLineItem in state when setSelectedEstimateLineItemMeasureType is executed', () => {
+    const action = EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType({ measureType: 'length' });
+    const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
-      expect(result).toBeDefined();
-      expect(result.isItemAdded).toEqual(isAdded);
-    });
+    expect(result).toBeDefined();
+    expect(result.selectedEstimateLineItem.measureType).toEqual(ItemMeasureType.Length);
+  });
 
   it('should return the previous state', () => {
     const action = {} as any;
     const result = estimatesTakeoffReducer(undefined, action);
 
     expect(result).toBe(initialState);
+  });
+
+  it('should reset the selectedEstimateLineItem and selectedEstimateLineItemChildren when resetSelectedEstimateLineItem()', () => {
+    const action = EstimateTakeoffActions.resetSelectedEstimateLineItem();
+    const item = <EstimateLineItem>{
+      id: 'test123',
+      itemDescription: 'description',
+    };
+    const newState: EstimateTakeoffState = {
+      ...initialState,
+      selectedEstimateLineItem: item,
+    };
+
+    const result: EstimateTakeoffState = estimatesTakeoffReducer(newState, action);
+
+    expect(result).toBeDefined();
+    expect(result.selectedEstimateLineItem).toBeUndefined();
   });
 });

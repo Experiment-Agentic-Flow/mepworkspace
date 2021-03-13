@@ -20,15 +20,20 @@ import { TicksheetPage } from '../../../page-models/estimates/takeoff/ticksheet.
 import { CustomItemPage } from '../../../page-models/item-manager/item-library/custom-item.page';
 import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.page';
 import { EstimatesHelper } from '../estimates/estimates.helper';
+import { ModalPage } from '../../../page-models/item-manager/modal.page';
 
 export class ItemManagerHelper {
   constructor() {
     this.AnnotationHelper = new AnnotationHelper();
     this.CustomItemPage = new CustomItemPage();
+    this.DrawingsHelper = new DrawingsHelper();
+    this.EstimatesHelper = new EstimatesHelper();
+    this.GraphicalTakeoffHelper = new GraphicalTakeoffHelper();
     this.GraphicalTakeoffPage = new GraphicalTakeoffPage();
     this.HeaderPage = new HeaderPage();
     this.ItemManagerPage = new ItemManagerPage();
     this.ModalHelper = new ModalHelper();
+    this.ModalPage = new ModalPage();
     this.NavigationHelper = new NavigationHelper();
     this.SearchPage = new SearchPage();
     this.SystemsPage = new SystemsPage();
@@ -37,10 +42,14 @@ export class ItemManagerHelper {
 
   AnnotationHelper: AnnotationHelper;
   CustomItemPage: CustomItemPage;
+  DrawingsHelper: DrawingsHelper;
+  EstimatesHelper: EstimatesHelper;
+  GraphicalTakeoffHelper: GraphicalTakeoffHelper;
   GraphicalTakeoffPage: GraphicalTakeoffPage;
   HeaderPage: HeaderPage;
   ItemManagerPage: ItemManagerPage;
   ModalHelper: ModalHelper;
+  ModalPage: ModalPage;
   NavigationHelper: NavigationHelper;
   SearchPage: SearchPage;
   SystemsPage: SystemsPage;
@@ -107,15 +116,15 @@ export class ItemManagerHelper {
       case CompanySettingsResources.SwitzerlandCompanyElectrical:
       case CompanySettingsResources.UnitedKingdomCompanyMechanical:
       case CompanySettingsResources.UnitedKingdomCompanyElectrical:
-        await new EstimatesHelper().CreateFirstEstimate(estimate, company);
+        await this.EstimatesHelper.CreateFirstEstimate(estimate, company);
         break;
       default:
-        await new EstimatesHelper().CreateFirstEstimate(estimate);
+        await this.EstimatesHelper.CreateFirstEstimate(estimate);
         break;
     }
 
     if (graphical === CustomItemListsResources.Graphical) {
-      await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
+      await this.DrawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
     }
 
     switch (company) {
@@ -124,8 +133,6 @@ export class ItemManagerHelper {
         await this.SystemsPage.ClickNextSystemsButton();
         await browser.sleep(5000);
         await this.SystemsPage.ClickAddNewSystemButton();
-        await browser.sleep(5000);
-        const countOfAllSystemsFound = await this.SystemsPage.ReturnCountOfAllSystems();
         await browser.sleep(5000);
         await this.SystemsPage.ClickSpecificSystem(SystemsResources.SanitaryVent);
         await browser.sleep(5000);
@@ -146,13 +153,13 @@ export class ItemManagerHelper {
         case CompanySettingsResources.UnitedStatesCompanyElectrical:
         case CompanySettingsResources.CanadaCompanyMechanical:
         case CompanySettingsResources.CanadaCompanyElectrical:
-          await new GraphicalTakeoffHelper().SelectScaleAndClickStartTakeoff(PotableWaterColdResources.Scale);
+          await this.GraphicalTakeoffHelper.SelectScaleAndClickStartTakeoff(PotableWaterColdResources.Scale);
           break;
         case CompanySettingsResources.UnitedKingdomCompanyMechanical:
         case CompanySettingsResources.UnitedKingdomCompanyElectrical:
         case CompanySettingsResources.SwitzerlandCompanyMechanical:
         case CompanySettingsResources.SwitzerlandCompanyElectrical:
-          await new GraphicalTakeoffHelper().SelectScaleAndClickStartTakeoff(PotableWaterColdResources.MetricScale);
+          await this.GraphicalTakeoffHelper.SelectScaleAndClickStartTakeoff(PotableWaterColdResources.MetricScale);
           break;
         default:
           break;
@@ -187,7 +194,8 @@ export class ItemManagerHelper {
     ItemType,
     Manufacturer,
     QuantityIs,
-    ItemListName?
+    ItemListName?,
+    CatalogNumber?
   ) {
     await browser.sleep(2000);
 
@@ -198,56 +206,23 @@ export class ItemManagerHelper {
     await browser.sleep(8000);
     await this.CustomItemPage.ClickCreateItemButton();
     await browser.sleep(2000);
-    await this.CustomItemPage.EnterValueInItemDescriptionTextbox(ItemDescription);
-    await this.CustomItemPage.EnterValueInPriceTextbox(Price);
-    await this.CustomItemPage.EnterValueInLaborTextbox(Labor);
-    await this.CustomItemPage.EnterValueInPriceLaborUnitTextbox(PriceLaborUnit);
 
-    switch (Region) {
-      case CompanySettingsResources.UnitedStatesCompanyMechanical:
-      case CompanySettingsResources.UnitedStatesCompanyElectrical:
-      case CompanySettingsResources.CanadaCompanyMechanical:
-      case CompanySettingsResources.CanadaCompanyElectrical:
-      case CompanySettingsResources.UnitedKingdomCompanyMechanical:
-      case CompanySettingsResources.UnitedKingdomCompanyElectrical:
-        await this.CustomItemPage.EnterValueInSizeOneTextbox(SizeOne);
-        await this.CustomItemPage.EnterValueInSizeTwoTextbox(SizeTwo);
-        await this.CustomItemPage.EnterValueInSizeThreeTextbox(SizeThree);
-        break;
-      default:
-        break;
-    }
-
-    switch (Region) {
-      case CompanySettingsResources.UnitedStatesCompanyMechanical:
-      case CompanySettingsResources.CanadaCompanyMechanical:
-        await this.CustomItemPage.EnterValueInMaterialTextbox(Material);
-        break;
-      default:
-        break;
-    }
-
-    switch (Region) {
-      case CompanySettingsResources.UnitedStatesCompanyMechanical:
-      case CompanySettingsResources.UnitedStatesCompanyElectrical:
-      case CompanySettingsResources.CanadaCompanyMechanical:
-      case CompanySettingsResources.CanadaCompanyElectrical:
-      case CompanySettingsResources.UnitedKingdomCompanyMechanical:
-      case CompanySettingsResources.UnitedKingdomCompanyElectrical:
-        await this.CustomItemPage.EnterValueInItemTypeTextbox(ItemType);
-        break;
-      default:
-        break;
-    }
-
-    await this.CustomItemPage.EnterValueInManufacturerTextbox(Manufacturer);
-    await this.CustomItemPage.ClickQuantityIsSelectorDropdown();
-
-    if (QuantityIs === CustomItemListsResources.LengthBased) {
-      await this.CustomItemPage.SelectLengthBased();
-    } else {
-      await this.CustomItemPage.SelectCountBased();
-    }
+    await this.EnterDataInCreateEditCustomItem(
+      Region,
+      ItemDescription,
+      Price,
+      Labor,
+      PriceLaborUnit,
+      SizeOne,
+      SizeTwo,
+      SizeThree,
+      Material,
+      ItemType,
+      Manufacturer,
+      QuantityIs,
+      ItemListName,
+      CatalogNumber
+    );
 
     await this.CustomItemPage.ClickCreateButtonOnSlidout();
     await browser.sleep(2000);
@@ -287,6 +262,7 @@ export class ItemManagerHelper {
 
   public async DisplayAddNewFolderModal() {
     await this.ItemManagerPage.ClickAddNewButton();
+    await browser.sleep(1000);
     await this.ItemManagerPage.ClickAddNewFolderButton();
   }
 
@@ -346,7 +322,7 @@ export class ItemManagerHelper {
     );
     await browser.sleep(3000);
 
-    await new NavigationHelper().DirectlyTo(PagesResources.ItemManager);
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
 
     await this.CreateCustomItem(
       company,
@@ -365,7 +341,7 @@ export class ItemManagerHelper {
     );
     await browser.sleep(3000);
 
-    await new NavigationHelper().DirectlyTo(PagesResources.ItemManager);
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
 
     await this.CreateCustomItem(
       company,
@@ -384,7 +360,7 @@ export class ItemManagerHelper {
     );
     await browser.sleep(3000);
 
-    await new NavigationHelper().DirectlyTo(PagesResources.ItemManager);
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
 
     await this.CreateCustomItem(
       company,
@@ -403,7 +379,7 @@ export class ItemManagerHelper {
     );
     await browser.sleep(3000);
 
-    await new NavigationHelper().DirectlyTo(PagesResources.ItemManager);
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
 
     // Step 2
     await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
@@ -574,14 +550,158 @@ export class ItemManagerHelper {
     await this.OpenContentSearch();
 
     // Drilldown stuff
-    await new SearchPage().ClickAllItemLibraryToggleArrowChevronsByName('Folder5');
+    await this.SearchPage.ClickAllItemLibraryToggleArrowChevronsByName('Folder5');
     await browser.sleep(5000);
 
-    await new SearchPage().ClickAllItemLibraryCategoryChildSubFoldersByName('F5L1Folder1');
+    await this.SearchPage.ClickAllItemLibraryCategoryChildSubFoldersByName('F5L1Folder1');
     await browser.sleep(5000);
 
-    await new SearchPage().ClickAllItemLibraryCategoryChildSubFoldersByName('F5F1L2List3');
+    await this.SearchPage.ClickAllItemLibraryCategoryChildSubFoldersByName('F5F1L2List3');
     await browser.sleep(5000);
+  }
+
+  public async CreateDuplicateFolder(name) {
+    await this.NavigateToMyContent();
+    await browser.sleep(1000);
+    await this.CreateFolder(name);
+    await browser.sleep(1000);
+    await this.DisplayAddNewFolderModal();
+    await browser.sleep(3000);
+    await this.ModalPage.EnterValueInTextbox(name);
+  }
+
+  public async CreateDuplicateItemList(name) {
+    await this.NavigateToMyContent();
+    await browser.sleep(1000);
+    await this.CreateItemList(name);
+    await browser.sleep(1000);
+    await this.DisplayAddNewItemListModal();
+    await browser.sleep(3000);
+    await this.ModalPage.EnterValueInTextbox(name);
+  }
+
+  public async EditItem(region, initialData, editedData) {
+    await this.HeaderPage.ClickUserSettings();
+    await this.HeaderPage.ClickItemManagerLink();
+    await browser.sleep(1000);
+    await this.DisplayAddNewItemListModal();
+    await this.ModalHelper.AddNewItemList(CustomItemListsResources.CustomItemList1);
+    // add initial data
+    await this.CreateCustomItem(
+      region,
+      initialData[0],
+      initialData[2],
+      initialData[3],
+      initialData[4],
+      initialData[5],
+      initialData[6],
+      initialData[7],
+      initialData[8],
+      initialData[9],
+      initialData[10],
+      initialData[11],
+      null,
+      initialData[1]
+    );
+
+    await browser.sleep(5000);
+    await this.CustomItemPage.ClickSelectRow(0);
+    await browser.sleep(3000);
+    await this.CustomItemPage.ClickEditPencil();
+    await browser.sleep(3000);
+
+    // edit the item with updated data
+    await this.EnterDataInCreateEditCustomItem(
+      region,
+      editedData[0],
+      editedData[2],
+      editedData[3],
+      editedData[4],
+      editedData[5],
+      editedData[6],
+      editedData[7],
+      editedData[8],
+      editedData[9],
+      editedData[10],
+      editedData[11],
+      null,
+      editedData[1]
+    );
+    await browser.sleep(2000);
+    await this.CustomItemPage.ClickSaveButton();
+    await browser.sleep(2000);
+  }
+
+  public async EnterDataInCreateEditCustomItem(
+    Region,
+    ItemDescription,
+    Price,
+    Labor,
+    PriceLaborUnit,
+    SizeOne,
+    SizeTwo,
+    SizeThree,
+    Material,
+    ItemType,
+    Manufacturer,
+    QuantityIs,
+    ItemListName?,
+    CatalogNumber?
+  ) {
+    await this.CustomItemPage.EnterValueInItemDescriptionTextbox(ItemDescription);
+    if (CatalogNumber != null) {
+      await this.CustomItemPage.EnterValueInCatalogNumber(CatalogNumber);
+    }
+    await this.CustomItemPage.EnterValueInPriceTextbox(Price);
+    await this.CustomItemPage.EnterValueInLaborTextbox(Labor);
+    await this.CustomItemPage.EnterValueInPriceLaborUnitTextbox(PriceLaborUnit);
+
+    switch (Region) {
+      case CompanySettingsResources.UnitedStatesCompanyMechanical:
+      case CompanySettingsResources.UnitedStatesCompanyElectrical:
+      case CompanySettingsResources.CanadaCompanyMechanical:
+      case CompanySettingsResources.CanadaCompanyElectrical:
+      case CompanySettingsResources.UnitedKingdomCompanyMechanical:
+      case CompanySettingsResources.UnitedKingdomCompanyElectrical:
+        await this.CustomItemPage.EnterValueInSizeOneTextbox(SizeOne);
+        await this.CustomItemPage.EnterValueInSizeTwoTextbox(SizeTwo);
+        await this.CustomItemPage.EnterValueInSizeThreeTextbox(SizeThree);
+        break;
+      default:
+        break;
+    }
+
+    switch (Region) {
+      case CompanySettingsResources.UnitedStatesCompanyMechanical:
+      case CompanySettingsResources.CanadaCompanyMechanical:
+        await this.CustomItemPage.EnterValueInMaterialTextbox(Material);
+        break;
+      default:
+        break;
+    }
+
+    switch (Region) {
+      case CompanySettingsResources.UnitedStatesCompanyMechanical:
+      case CompanySettingsResources.UnitedStatesCompanyElectrical:
+      case CompanySettingsResources.CanadaCompanyMechanical:
+      case CompanySettingsResources.CanadaCompanyElectrical:
+      case CompanySettingsResources.UnitedKingdomCompanyMechanical:
+      case CompanySettingsResources.UnitedKingdomCompanyElectrical:
+        await this.CustomItemPage.EnterValueInItemTypeTextbox(ItemType);
+        break;
+      default:
+        break;
+    }
+
+    await this.CustomItemPage.EnterValueInManufacturerTextbox(Manufacturer);
+    await this.CustomItemPage.ClickQuantityIsSelectorDropdown();
+    await browser.sleep(1000);
+
+    if (QuantityIs === CustomItemListsResources.LengthBased) {
+      await this.CustomItemPage.SelectLengthBased();
+    } else {
+      await this.CustomItemPage.SelectCountBased();
+    }
   }
 
   public async FullScreenTakeoffWithCustomItems(company, _estimate, graphical?) {
@@ -594,15 +714,15 @@ export class ItemManagerHelper {
       case CompanySettingsResources.SwitzerlandCompanyElectrical:
       case CompanySettingsResources.UnitedKingdomCompanyMechanical:
       case CompanySettingsResources.UnitedKingdomCompanyElectrical:
-        await new EstimatesHelper().CreateFirstEstimate(estimate, company);
+        await this.EstimatesHelper.CreateFirstEstimate(estimate, company);
         break;
       default:
-        await new EstimatesHelper().CreateFirstEstimate(estimate);
+        await this.EstimatesHelper.CreateFirstEstimate(estimate);
         break;
     }
 
     if (graphical === CustomItemListsResources.Graphical) {
-      await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
+      await this.DrawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
     }
 
     switch (company) {
@@ -611,8 +731,6 @@ export class ItemManagerHelper {
         await this.SystemsPage.ClickNextSystemsButton();
         await browser.sleep(5000);
         await this.SystemsPage.ClickAddNewSystemButton();
-        await browser.sleep(5000);
-        const countOfAllSystemsFound = await this.SystemsPage.ReturnCountOfAllSystems();
         await browser.sleep(5000);
         await this.SystemsPage.ClickSpecificSystem(SystemsResources.SanitaryVent);
         await browser.sleep(5000);
@@ -633,13 +751,13 @@ export class ItemManagerHelper {
         case CompanySettingsResources.UnitedStatesCompanyElectrical:
         case CompanySettingsResources.CanadaCompanyMechanical:
         case CompanySettingsResources.CanadaCompanyElectrical:
-          await new GraphicalTakeoffHelper().SelectScaleAndClickStartTakeoff(PotableWaterColdResources.Scale);
+          await this.GraphicalTakeoffHelper.SelectScaleAndClickStartTakeoff(PotableWaterColdResources.Scale);
           break;
         case CompanySettingsResources.UnitedKingdomCompanyMechanical:
         case CompanySettingsResources.UnitedKingdomCompanyElectrical:
         case CompanySettingsResources.SwitzerlandCompanyMechanical:
         case CompanySettingsResources.SwitzerlandCompanyElectrical:
-          await new GraphicalTakeoffHelper().SelectScaleAndClickStartTakeoff(PotableWaterColdResources.MetricScale);
+          await this.GraphicalTakeoffHelper.SelectScaleAndClickStartTakeoff(PotableWaterColdResources.MetricScale);
           break;
         default:
           break;
@@ -679,13 +797,13 @@ export class ItemManagerHelper {
         CoordinatesResources.XCoord687,
         CoordinatesResources.XCoord687,
         CoordinatesResources.XCoord721,
-        CoordinatesResources.XCoord721
+        CoordinatesResources.XCoord721,
       ];
       const yArray = [
         CoordinatesResources.YCoord85,
         CoordinatesResources.YCoord139,
         CoordinatesResources.YCoord85,
-        CoordinatesResources.YCoord139
+        CoordinatesResources.YCoord139,
       ];
       await this.AnnotationHelper.MoveMouseToXYCoordsArrayClick(xArray, yArray);
       await browser.sleep(3000);
@@ -726,4 +844,31 @@ export class ItemManagerHelper {
     await this.SearchPage.ClickItemLibraryContent();
     await browser.sleep(3000);
   }
+
+  public async RenameFolder(name, revisedName) {
+    await this.NavigateToMyContent();
+    await browser.sleep(3000);
+    await this.CreateFolder(name);
+    await browser.sleep(3000);
+    await this.ItemManagerPage.ClickEditNameButton();
+    await browser.sleep(3000);
+    await this.ModalPage.EnterValueInTextbox(revisedName, true);
+    await browser.sleep(3000);
+    await this.ModalPage.ClickSubmitButton();
+    await browser.sleep(3000);
+  }
+  
+  public async RenameItemList(name, revisedName) {
+    await this.NavigateToMyContent();
+    await browser.sleep(3000);
+    await this.CreateItemList(name);
+    await browser.sleep(3000);
+    await this.ItemManagerPage.ClickEditNameButton();
+    await browser.sleep(3000);
+    await this.ModalPage.EnterValueInTextbox(revisedName, true);
+    await browser.sleep(3000);
+    await this.ModalPage.ClickSubmitButton();
+    await browser.sleep(3000);
+  }
+
 } // end ItemManagerHelper
