@@ -1,82 +1,108 @@
-import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy, ViewChild } from '@angular/core';
 
-import { Price } from '../../models/price';
-import { Labor } from '../../models/labor';
-import { PriceLaborQuantity } from '../../models/price-labor-quantity';
+import { PriceDataSource } from './../../models/price-data-source';
+import { LaborDataSource } from '../../models/labor-data-source';
+import { PriceLaborQuantity } from './../../models/price-labor-quantity';
 
 @Component({
   selector: 'mep-pricing-labor',
   templateUrl: './pricing-labor.component.html',
   styleUrls: ['./pricing-labor.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PricingLaborComponent implements OnInit {
   @Input() currencySymbol: string;
   @Input() editable = false;
   @Input() priceLaborQuantity: PriceLaborQuantity;
 
-  @Output() priceDataEvent = new EventEmitter();
-  @Output() laborDataEvent = new EventEmitter();
+  @Output() priceLaborQuantityEvent = new EventEmitter<PriceLaborQuantity>();
 
-  priceDataSource: any[];
-  laborDataSource: any[];
+  @ViewChild('takeoffPricingGrid') pricingGrid: DxDataGridComponent;
+  @ViewChild('takeoffLaborGrid') laborGrid: DxDataGridComponent;
+
+  priceDataSource: PriceDataSource[];
+  laborDataSource: LaborDataSource[];
   constructor() {}
 
   ngOnInit() {
-    this.priceDataSource = [this.priceLaborQuantity.price];
-    this.laborDataSource = [this.priceLaborQuantity.labor];
-    this.priceDataSource[0].priceLaborUnit = this.laborDataSource[0].priceLaborUnit = this.priceLaborQuantity.priceLaborUnit;
-    this.processDataSource(this.priceDataSource);
-    this.processDataSource(this.laborDataSource);
+    this.updateDatasources();
   }
 
-  processDataSource(dataSource) {
-    if (isNaN(dataSource[0].priceLaborUnit)) {
-      dataSource[0].priceLaborUnitDisplayValue = 1;
-    } else {
-      dataSource[0].priceLaborUnitDisplayValue = parseFloat(dataSource[0].priceLaborUnit);
-    }
+  ngOnChanges() {
+    this.updateDatasources();
   }
 
-  calculateTotal(price, quantity, priceLaborUnit): number {
+  calculateTotal(price: number, quantity: number, priceLaborUnit: number): number {
     return (price * quantity) / priceLaborUnit;
   }
 
-  onCellChanged(dataSource: any, newData: any): void {
-    dataSource.setValue(newData);
+  onPriceChanged(newData: number): void {
+    this.priceLaborQuantity.price.price = newData;
+    this.priceDataSource[0].price = newData;
+    this.pricingGrid.instance.closeEditCell();
+  }
+
+  onLaborChanged(newData: number): void {
+    this.priceLaborQuantity.labor.labor = newData;
+    this.laborDataSource[0].labor = newData;
+    this.laborGrid.instance.closeEditCell();
   }
 
   onPricePerLaborUnitChanged(dataSource: any, newData: any, changeToId: string): void {
-    this.onCellChanged(dataSource, newData);
+    dataSource.setValue(newData);
     if (newData <= 0 || isNaN(newData)) {
       return;
     }
     if (changeToId === 'takeoffLaborGrid') {
-      this.laborDataSource[0].priceLaborUnitDisplayValue = newData;
+      this.laborDataSource[0].priceLaborUnit = newData;
     } else {
-      this.priceDataSource[0].priceLaborUnitDisplayValue = newData;
+      this.priceDataSource[0].priceLaborUnit = newData;
     }
+    this.priceLaborQuantity.priceLaborUnit = newData;
+    this.priceLaborQuantity.priceLaborUnitDisplayValue = String(newData);
+    this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
   }
 
-  calculateTotalPrice = (rowData): number => {
-    const priceObject = rowData;
-    priceObject.totalPrice = this.calculateTotal(
+  calculateTotalPrice = (rowData: PriceDataSource): number => {
+    const calculatedTotalPrice = this.calculateTotal(
       rowData.price,
       this.priceLaborQuantity.quantity,
-      rowData.priceLaborUnitDisplayValue
+      rowData.priceLaborUnit
     );
-    this.priceDataEvent.emit({ priceObject });
-    return priceObject.totalPrice;
+
+    this.priceLaborQuantity.price = { price: rowData.price, totalPrice: calculatedTotalPrice };
+    this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
+
+    return calculatedTotalPrice;
   };
 
-  calculateTotalLabor = (rowData): number => {
-    const laborObject = rowData;
-    laborObject.totalLabor = this.calculateTotal(
+  calculateTotalLabor = (rowData: LaborDataSource): number => {
+    const calculatedTotalLabor = this.calculateTotal(
       rowData.labor,
       this.priceLaborQuantity.quantity,
-      rowData.priceLaborUnitDisplayValue
+      rowData.priceLaborUnit
     );
-    this.laborDataEvent.emit({ laborObject });
-    return laborObject.totalLabor;
+
+    this.priceLaborQuantity.labor = { labor: rowData.labor, totalLabor: calculatedTotalLabor };
+    this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
+
+    return calculatedTotalLabor;
   };
+
+  private updateDatasources() {
+
+    const priceValue = this.priceLaborQuantity.price.price === undefined ? 0 : this.priceLaborQuantity.price.price;
+    this.priceDataSource = [
+      { price: priceValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit },
+    ];
+    this.laborDataSource = [
+      { labor: this.priceLaborQuantity.labor.labor, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit },
+    ];
+
+    if (!this.editable) {
+      this.priceDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
+      this.laborDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
+    }
+  }
 }

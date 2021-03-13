@@ -19,14 +19,13 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   ApiErrorCloseout,
   UpdateTotals,
   LoadTotalLabor,
-  ResetFinalPricing,
-  ReadExportEstimateTemplate } from './closeout.actions';
+  ResetFinalPricing
+  } from './closeout.actions';
 import { BehaviorSubject } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
   SubContractorGroup, SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel,
   RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, Breakdown,
   BreakdownPayloadModel, GlobalFactors } from  '../models';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 @Injectable({
   providedIn: 'root'
@@ -64,6 +63,7 @@ export class CloseoutFacade {
   globalFactor$ = this.store.pipe(select(closeoutQuery.getGlobalFactor));
   systemBreakdownList$ = this.store.pipe(select(closeoutQuery.getSystemBreakdownList));
   drawingBreakdownList$ = this.store.pipe(select(closeoutQuery.getDrawingBreakdownList));
+
   closeoutState$ = this.store.pipe(select(closeoutQuery.getCloseoutState));
 
   constructor(private store: Store<CloseoutPartialState>) {}
@@ -105,7 +105,6 @@ export class CloseoutFacade {
   loadTotalLabor() {
     this.store.dispatch(new LoadTotalLabor());
   }
-
 
   saveLabor(laborPayloadModel: LaborPayloadModel) {
     this.store.dispatch(new CreateLaborPayloadModel(laborPayloadModel));
@@ -227,7 +226,4 @@ export class CloseoutFacade {
     this.closeoutNavModel.next(closeoutNavModel);
   }
 
-  exportEstimate(selectedEstimate: Estimate) {
-    this.store.dispatch(new ReadExportEstimateTemplate(selectedEstimate));
-  }
 }

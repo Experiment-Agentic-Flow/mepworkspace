@@ -1,13 +1,13 @@
 
 import { Injectable } from "@angular/core";
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/content-data';
 import { EstimatesFacade, Estimate } from "@hcworkspace/hcui/estimates/data-access";
 
 @Injectable({ providedIn: 'root' })
 export class ContentDataStateService extends StateService {
-  selectedEstimates$: Observable<Estimate>;
+  selectedEstimate$: Observable<Estimate>;
   isUkLicense$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
@@ -17,6 +17,6 @@ export class ContentDataStateService extends StateService {
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
-    this.selectedEstimates$ = estimateFacade.selectedEstimates$;
+    this.selectedEstimate$ = estimateFacade.selectedEstimate$;
   }
 }

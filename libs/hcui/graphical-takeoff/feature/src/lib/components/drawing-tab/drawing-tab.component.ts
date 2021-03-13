@@ -1,32 +1,32 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnInit, Output, ViewChild} from '@angular/core';
 import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import { dxEvent, event } from 'devextreme/events';
 
 @Component({
   selector: 'mep-drawing-tab',
   templateUrl: './drawing-tab.component.html',
   styleUrls: ['./drawing-tab.component.scss']
 })
-export class DrawingTabComponent implements OnInit {
-  @ViewChild(NgSelectComponent) drawingsDropDown: NgSelectComponent;
+export class DrawingTabComponent {
+  @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
   @Input() drawings: any[];
+  @Input() drawingsAndConversions: any[];
   @Input() allScales: any[] = [];
   @Input() selectedDrawing: any;
   @Input() uploadHeaders;
   @Input() uploadUrl;
+  @Input() isDisabled = false;
   @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
 
-  selectedDrawingId$;
-
-  popupUploadDrawingVisible = false;
-  isOpen = undefined;
+  drawingSearchText;
+  isUploadDrawingModalVisible = false;
 
   constructor() {}
-
-  ngOnInit() {}
 
   getScaleStringById(scaleId) {
     let foundScale = this.allScales.find(x => x.id == scaleId);
@@ -42,13 +42,15 @@ export class DrawingTabComponent implements OnInit {
     $event.stopPropagation();
   }
 
-  onSelectedDrawingChanged($event) {
-    this.selectedDrawingChanged.emit($event);
-  }
+  onSelectedDrawingChanged(newSelection) {
+    // Note sometimes this method runs more than once for any drawing selection. This is because after emitting the selection action
+    // we close the dropdown and clear any search text, which causes the drawing list to be reprocessed and triggers this change method again
 
-  onOpenUploadModal = () => {
-    this.popupUploadDrawingVisible = true;
-    this.isOpen = true;
+    // And because it's possible for a user to filter the list to where the currently selected drawing is removed from the list
+    // we should always check if the newly selected drawing is in the current filtered list before we emit the selection action
+    if (this.drawings.some(drawing => drawing.id === newSelection.id)) {
+      this.selectedDrawingChanged.emit(newSelection);
+    }
   }
 
   handleFileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
@@ -59,9 +61,34 @@ export class DrawingTabComponent implements OnInit {
     this.fileUploadError.emit(event)
   }
 
-  onCloseUploadModal = () => {
-    this.isOpen = undefined;
+  openUploadModal = () => {
+    this.isUploadDrawingModalVisible = true;
+  }
 
-    setTimeout(() => this.drawingsDropDown.open());
+  closeUploadModal(e) {
+    this.isUploadDrawingModalVisible = false;
+  }
+
+  handleDrawingSearch(searchText) {
+    this.drawingSearchText = searchText;
+    this.drawingSearchChanged.emit(searchText);
+  }
+
+  clearDrawingSearch() {
+    this.drawingSearchText = "";
+    this.drawingSearchChanged.emit("");
+  }
+
+  onCloseDrawingSelect() {
+    if ( this.isUploadDrawingModalVisible ) {
+      // Don't close the drawing dropdown after upload dialog closes (this also avoids resetting search text)
+      // This is a total hack but the upload dialog should be going away and replaced with a new upload solution
+      this.drawingsSelect.open();
+    }
+    else {
+      if ( this.drawingSearchText !== "" ) {
+        this.clearDrawingSearch();
+      }
+    }
   }
 }

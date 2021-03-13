@@ -1,4 +1,4 @@
-@import 'theme.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 #quantityForm {
   .quantity-label {
@@ -20,14 +20,16 @@
     padding: 4px 16px;
   }
 
-  #btnClearQuantityInput {
-    font-size: 16px;
-    top: 31px;
-    right: 20px;
+  #quantityInputClearBtn {
+    right: 20px !important;
   }
 
   #quantityInput {
     padding-left: 8px;
     padding-right: 30px;
+  }
+  .quantity-active {
+    border-bottom: 2px solid $col_trimble_blue;
+    padding-top: 2px;
   }
 }

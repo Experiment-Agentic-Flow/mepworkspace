@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService } from '@ngneat/transloco';
-import { of, ReplaySubject } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridSwissConfig } from './summary-grid-swiss.config';
@@ -9,9 +10,6 @@ describe('SummaryGridSwissConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
   let userIdSubject: ReplaySubject<string>;
   beforeEach(() => {
-    const translocoServiceStub = {
-      translate() { }
-    };
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
 
@@ -20,40 +18,40 @@ describe('SummaryGridSwissConfig', () => {
       userId$: userIdSubject.asObservable()
     };
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         SummaryGridSwissConfig,
         SummaryGridColumnDefinition,
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub }
       ]
     });
   });
 
-  it('should provide currency to summary grid for NA Electrical', () => {
+  it('should provide currency to summary grid for Swiss Electrical', () => {
     currencySymbolSubject.next('CHF');
 
     const config = TestBed.inject(SummaryGridSwissConfig);
+    const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+
     expect(config.options.currencySymbol).toEqual('CHF');
+    expect(summaryGridColumnDefinition.currencySymbol).toEqual('CHF');
   });
 
-  it('should provide the right columns to summary grid for NA Electrical', () => {
+  it('should provide the right columns to summary grid for Swiss Electrical', () => {
     const dataFields = [
-      'catalogueNumber',
+      'catalogNumber',
       'itemDescription',
       'manufacturer',
-      'vendor',
+      'supplier',
+      'quotes',
       'quantity',
-      'price',
+      'unitPrice',
       'discountMultiplier',
       'netPrice',
-      'laborHours',
-      'pricePerUnit',
-      'totalPrice',
-      'totalLabor',
-      // Hidden columns (required for grouping)
-      'drawingName',
-      'material',
-      'system'
+      'labor',
+      'priceLaborUnitDisplayValue',
+      'priceTotal',
+      'laborTotal',
     ];
     const config = TestBed.inject(SummaryGridSwissConfig);
 

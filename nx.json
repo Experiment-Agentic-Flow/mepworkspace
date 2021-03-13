@@ -9,9 +9,9 @@
   },
   "tasksRunnerOptions": {
     "default": {
-      "runner": "@nrwl/workspace/tasks-runners/default",
       "options": {
-        "cacheableOperations": ["build", "lint", "test", "e2e"]
+        "cacheableOperations": ["build", "lint", "test"],
+        "cacheDirectory": "tmp/nx"
       }
     }
   },
@@ -26,9 +26,6 @@
       "tags": []
     },
     "takeoff": {
-      "tags": []
-    },
-    "persist": {
       "tags": []
     },
     "devextreme-test-doubles": {
@@ -55,13 +52,7 @@
     "content-data": {
       "tags": []
     },
-    "mepauthenticate": {
-      "tags": []
-    },
     "canvas": {
-      "tags": []
-    },
-    "meplicense": {
       "tags": []
     },
     "mepfeature": {
@@ -175,9 +166,6 @@
     "shared-content-providers-luckins-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },
-    "shared-content-providers-luckins-feature": {
-      "tags": ["scope:shared", "type:feature"]
-    },
     "hcui-estimates-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
@@ -218,10 +206,10 @@
       "tags": ["scope:hcui", "type:ui"]
     },
     "hcui-graphical-takeoff-feature": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": ["scope:hcui", "type:feature"]
     },
     "hcui-graphical-takeoff-data-access": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": ["scope:hcui", "type:data-access"]
     },
     "shared-content-providers-topaz-data-access": {
       "tags": ["scope:shared", "type:data-access"]
@@ -253,14 +241,8 @@
     "shared-terms-of-service-ui": {
       "tags": ["scope:shared", "type:ui"]
     },
-    "shared-content-providers-topaz-feature": {
-      "tags": ["scope:shared", "type:feature"]
-    },
     "shared-ui": {
       "tags": ["scope:shared", "type:ui"]
-    },
-    "shared-content-providers-building-data-feature": {
-      "tags": ["scope:shared", "type:feature"]
     },
     "shared-content-providers-building-data-data-access": {
       "tags": ["scope:shared", "type:data-access"]
@@ -331,32 +313,48 @@
     "hcui-contracts-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
-    "hcui-content-providers-item-library-feature": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
     "hcui-content-providers-item-library-data-access": {
-      "tags": [
-        "scope:hcui",
-        "type:data-access"
-      ]
+      "tags": ["scope:hcui", "type:data-access"]
     },
     "hcui-purchase-orders-ui": {
-      "tags": [
-        "scope:hcui",
-        "type:ui"
-      ]
+      "tags": ["scope:hcui", "type:ui"]
     },
     "hcui-purchase-orders-feature": {
-      "tags": [
-        "scope:hcui",
-        "type:feature"
-      ]
+      "tags": ["scope:hcui", "type:feature"]
     },
     "hcui-purchase-orders-data-access": {
-      "tags": [
-        "scope:hcui",
-        "type:data-access"
-      ]
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "constructionxchange": {
+      "tags": []
+    },
+    "constructionxchange-e2e": {
+      "tags": [],
+      "implicitDependencies": ["constructionxchange"]
+    },
+    "hcui-estimate-export-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "shared-mep-authenticate-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "hcui-mep-license-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-mep-license-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "hcui-content-providers-assemblies-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-content-providers-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "shared-annotations-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "teklamep-quickconnector-shell": {
+      "tags": []
     }
   }
 }

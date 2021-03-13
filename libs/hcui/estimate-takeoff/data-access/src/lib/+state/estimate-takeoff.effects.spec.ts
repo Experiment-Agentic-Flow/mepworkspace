@@ -1,5 +1,4 @@
-import { cold } from '@nrwl/angular/testing';
-import { EstimateLineItem } from './../models/estimate-line-item';
+import { cold, hot } from '@nrwl/angular/testing';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Observable, of } from 'rxjs';
@@ -8,28 +7,39 @@ import { NxModule } from '@nrwl/angular';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import { LogsFacade } from '@hcworkspace/logger';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: Observable<any>;
   let effect: EstimateTakeoffEffects;
 
-  let estimateItemService: EstimateLineItemService = <any>{
-    addItem() {}
-  };
-
-  const logsFacade: LogsFacade = <any>{
-    saveLog() {}
-  };
-
   beforeEach(() => {
+    let estimateItemService: EstimateLineItemService = <any>{
+      addItem() {},
+      createLuckinsItemWithPrice() {},
+      createEstimateLineItem() {},
+    };
+
+    const logsFacade: LogsFacade = <any>{
+      saveLog() {},
+    };
+    let toastServiceStub: ToastService = <any>{
+      success(): any {},
+      error(message: string) { }
+    };
+
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot()],
+      imports: [NxModule.forRoot(), TranslocoTestingModule],
       providers: [
         EstimateTakeoffEffects,
         { provide: EstimateLineItemService, useFactory: () => estimateItemService },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        provideMockActions(() => actions$)
-      ]
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ToastService, useFactory: () => toastServiceStub },
+        provideMockActions(() => actions$),
+      ],
     });
 
     effect = TestBed.inject(EstimateTakeoffEffects);
@@ -40,73 +50,44 @@ describe('EstimateTakeoffEffects', () => {
     expect(effect).toBeTruthy();
   });
 
-  describe('addItem$', () => {
-    it('should call addItem() method and dispatch addItemSuccess() action when service result is valid', fakeAsync(() => {
-      let estimateItem: EstimateLineItem = <any>{};
-      actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: estimateItem }));
-      estimateItemService = TestBed.inject(EstimateLineItemService);
+  describe('createEstimateLineItem$', () => {
+    it('should call createEstimateLineItem() method and dispatch createEstimateLineItemSuccess() action when service result is valid', () => {
+      const estimateItem: EstimateLineItem = <any>{ id: '1' };
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(of(estimateItem));
 
-      estimateItem.id = '123-inserted-in-db';
-      const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(of(estimateItem));
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'success');
 
+      actions$ = hot('a', { a: EstimateTakeoffActions.createEstimateLineItem({ item: estimateItem }) });
       effect = TestBed.inject(EstimateTakeoffEffects);
 
-      const result = [];
-      effect.$addItem.subscribe(res => {
-        result.push(res);
-        expect(res).toEqual(EstimateTakeoffActions.addItemSuccess({ isItemAdded: true }));
-      });
-      tick();
+      expect(effect.createEstimateLineItem$).toBeObservable(
+        hot('a', { a: EstimateTakeoffActions.createEstimateLineItemSuccess({ item: estimateItem }) })
+      );
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-    }));
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
+    });
 
-    it('should call addItem() method and throw an Error when service result is undefined', fakeAsync(() => {
-      actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
-      estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(of(undefined));
-      effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const errors = [];
-      effect.$addItem.subscribe(res => {
-        errors.push(res);
-      });
-
-      tick();
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    }));
-
-    it('should call addItem() method and throwError when service result.id is undefined', fakeAsync(() => {
-      actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
-      estimateItemService = TestBed.inject(EstimateLineItemService);
-      const expectedResult = <EstimateLineItem>{
-        id: undefined
-      };
-      const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(of(expectedResult));
-      effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const errors = [];
-      effect.$addItem.subscribe(res => {
-        errors.push(res);
-      });
-
-      tick();
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    }));
-
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.addItem()', fakeAsync(() => {
-      actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
-      estimateItemService = TestBed.inject(EstimateLineItemService);
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem()', fakeAsync(() => {
+      actions$ = of(EstimateTakeoffActions.createEstimateLineItem({ item: <any>{} }));
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: 'Server error' };
-      const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(cold('#', {}, errorMessage));
+      const serviceSpy = spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(
+        cold('#', {}, errorMessage)
+      );
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
       effect = TestBed.inject(EstimateTakeoffEffects);
 
-      const emissions = [];
-      effect.$addItem.subscribe(result => {
-        emissions.push(result);
+      const emits = [];
+      effect.createEstimateLineItem$.subscribe((result) => {
+        emits.push(result);
+        expect(createToastSpy).toHaveBeenCalledTimes(1);
         expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
       tick();

@@ -1,8 +1,8 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { ContentPanelBase } from '../content-panel-base.component';
-import { takeWhile, map, filter } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
 
@@ -15,7 +15,7 @@ import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
 export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent> implements OnInit, OnDestroy {
   private isAlive = true;
   constructor(
-    private contentProviderFacade: ContentProviderFacade,
+    private searchProviderFacade: SearchProviderFacade,
     private contentSearchFacade: ContentSearchFacade,
     componentCreatorService: ComponentCreatorService
   ) {
@@ -27,7 +27,7 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
   }
 
   ngOnInit() {
-    this.contentProviderFacade.selectedContentProvider$
+    this.searchProviderFacade.selectedSearchProvider$
       .pipe(
         takeWhile(() => this.isAlive),
         map(provider => provider.id)
@@ -42,20 +42,19 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(searchTerm => (component.searchText = searchTerm));
 
-    this.contentProviderFacade.contentProviders$
-        .pipe(takeWhile(() => this.isAlive))
-        .subscribe(providers => component.contentProviders = providers);
+    this.searchProviderFacade.searchProviders$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(providers => component.searchProviders = providers);
 
-    this.contentProviderFacade.selectedContentProvider$
-        .pipe(takeWhile(() => this.isAlive))
-        .subscribe(selectedProvider => component.selectedContentProviderId = selectedProvider.id)
+    this.searchProviderFacade.selectedSearchProvider$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(selectedProvider => component.selectedSearchProviderId = selectedProvider.id)
   }
 
   bindComponentOutputs(component: ISearchPanelComponent) {
     component.searchTermChange.pipe(
       takeWhile(() => this.isAlive),
-      map(searchTerm => searchTerm.trim()),
-      filter(searchTerm => !!searchTerm)
+      map(searchTerm => searchTerm.trim())
     )
       .subscribe(searchTerm => {
         this.contentSearchFacade.updateSearchTerm(searchTerm)
@@ -71,8 +70,8 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
     component.contentSourceChanged.pipe(
       takeWhile(_ => this.isAlive)
     )
-      .subscribe(selectedContentProviderId => {
-        this.contentProviderFacade.selectContentProvider(selectedContentProviderId);
+      .subscribe(selectedSearchProviderId => {
+        this.searchProviderFacade.selectSearchProvider(selectedSearchProviderId);
       });
   }
 

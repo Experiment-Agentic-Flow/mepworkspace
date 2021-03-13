@@ -3,23 +3,23 @@ import { of, EMPTY } from 'rxjs';
 import { map, catchError, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as ContentSearchActions from './content-search.actions';
-import { ContentProviderFacade } from './content-provider.facade';
+import { SearchProviderFacade } from './search-provider.facade';
 import { ContentSearchFacade } from './content-search.facade';
 import { PagedSearchParams } from '../models/search-params';
 import { SearchFilterCategory } from '../models/search-filter-category';
-import { ContentProvider } from '../models/content-provider';
+import { ContentSearchProvider } from '../models/content-search-provider';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchEffects {
   constructor(
     private actions$: Actions<ContentSearchActions.ContentSearchActionsUnion>,
-    private contentProviderFacade: ContentProviderFacade,
+    private searchProviderFacade: SearchProviderFacade,
     private contentSearchFacade: ContentSearchFacade
   ) { }
 
-  selectContentProvider$ = createEffect(() =>
+  selectSearchProvider$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentSearchActions.selectContentProvider),
+      ofType(ContentSearchActions.selectSearchProvider),
       mergeMap(() => [ContentSearchActions.cancelSearch(), ContentSearchActions.loadFilterCategories()]
       )
   ));
@@ -32,7 +32,7 @@ export class ContentSearchEffects {
         ContentSearchActions.clearState
       ),
       withLatestFrom(
-        this.contentProviderFacade.selectedContentProvider$,
+        this.searchProviderFacade.selectedSearchProvider$,
         this.contentSearchFacade.pageSize$,
         this.contentSearchFacade.selectedFilterCategories$),
       switchMap(([action, selectedContent, pageSize, filterCategories]) => {
@@ -46,16 +46,18 @@ export class ContentSearchEffects {
               pageSize: pageSize
             })
           );
-        } else {
+        } else if (action.payload) {
           return this.runSearchQuery(selectedContent,action.payload,filterCategories || []);
+        } else {
+          return of(ContentSearchActions.loadSearchResultsSuccess([]));
         }
       })
     )
   );
 
 
-  private runSearchQuery(contentProvider: ContentProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
-    return contentProvider.searchAdapter.runSearchQuery({ 
+  private runSearchQuery(searchProvider: ContentSearchProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
+    return searchProvider.searchAdapter.runSearchQuery({ 
       searchTerm: searchTerm,
       filters: searchFilters
     }).pipe(
@@ -76,7 +78,7 @@ export class ContentSearchEffects {
         ContentSearchActions.clearState
       ),
       withLatestFrom(
-        this.contentProviderFacade.selectedContentProvider$,
+        this.searchProviderFacade.selectedSearchProvider$,
         this.contentSearchFacade.pageSize$,
         this.contentSearchFacade.searchTerm$
        ),
@@ -103,7 +105,7 @@ export class ContentSearchEffects {
     this.actions$.pipe(
       ofType(ContentSearchActions.loadPagedSearchResults, ContentSearchActions.cancelSearch, ContentSearchActions.clearState),
       withLatestFrom(
-        this.contentProviderFacade.selectedContentProvider$,
+        this.searchProviderFacade.selectedSearchProvider$,
         this.contentSearchFacade.searchTerm$,
         this.contentSearchFacade.selectedFilterCategories$
       ),
@@ -138,7 +140,7 @@ export class ContentSearchEffects {
   loadFilterCategories$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentSearchActions.loadFilterCategories, ContentSearchActions.cancelSearch, ContentSearchActions.clearState),
-      withLatestFrom(this.contentProviderFacade.selectedContentProvider$, this.contentSearchFacade.filterCategories$),
+      withLatestFrom(this.searchProviderFacade.selectedSearchProvider$, this.contentSearchFacade.filterCategories$),
       switchMap(([action, selectedContent, filterCategories]) => {
         if (action.type === ContentSearchActions.cancelSearch.type ||
           action.type === ContentSearchActions.clearState.type) {
@@ -209,7 +211,7 @@ export class ContentSearchEffects {
         ContentSearchActions.updateSearchTerm,
         ContentSearchActions.cancelLoadFilterSubCategories
       ),
-      withLatestFrom(this.contentProviderFacade.selectedContentProvider$),
+      withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
       switchMap(([action, selectedContent]) => {
         if (
           action.type === ContentSearchActions.cancelSearch.type ||

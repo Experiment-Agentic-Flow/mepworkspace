@@ -1,4 +1,30 @@
 <div class="custom-item-grid-container">
-  <mep-custom-item-grid></mep-custom-item-grid>
+  <mep-custom-item-grid
+    [dataSource]="itemsDataSource"
+    (customItemSelectedEvent)="onCustomItemSelected($event)"
+    [deselectRow] = "shouldDeselectRow"
+  ></mep-custom-item-grid>
 </div>
-<mep-takeoff-add-custom-item></mep-takeoff-add-custom-item>
+<mep-takeoff-add-custom-item
+  (formSubmitEvent)="onCustomItemFormSubmit($event)"
+  [isFormSubmitted$]="isCustomItemSubmitted$"
+  [isSpinnerVisible$]="isCustomItemSpinnerVisible$"
+  [isSwissRegion$]="isSwissRegion$"
+  [isEUContent$]="isEUContent$"
+  [estimateIndustry$]="estimateIndustry$"
+  [currencySymbol$]="currencySymbol$"
+  [wbsNodes$]="wbsNodes$"
+  [selectedEstimateId]="selectedEstimateId"
+  [featureWbs]="featureWbs"
+  [panelWidth]="382"
+></mep-takeoff-add-custom-item>
+<mep-takeoff-add-item
+  id="takeoffItemSlider"
+  [estimateLineItem]="selectedCustomItem"
+  [viewType]="viewType$ | async"
+  [currencySymbol]="currencySymbol$ | async"
+  [isSliderOpened]="isTakeoffItemSliderOpened"
+  [panelTopPosition]="'95px'"
+  (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
+  (formCanceled)="onCancelForm()"
+></mep-takeoff-add-item>

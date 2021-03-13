@@ -1,6 +1,5 @@
 import { Component, HostListener, Input } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
-import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { AptrinsicService } from '@hcworkspace/gainsight';
@@ -10,11 +9,13 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { environment } from '../../environments/environment';
 import { takeWhile } from 'rxjs/operators';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Component({
   selector: 'mep-settings-menu',
   templateUrl: './settings-menu.component.html',
-  styleUrls: ['./settings-menu.component.scss']
+  styleUrls: ['./settings-menu.component.scss'],
 })
 export class SettingsMenuComponent {
   @Input() isGainsightIconHidden: boolean;
@@ -24,8 +25,8 @@ export class SettingsMenuComponent {
   settingsPopupVisible = false;
   userSettingsPopupVisible = false;
   selectedCustomer$ = this.customerService.selectedCustomer$;
-  isAuthenticated$ = this.authFacade.isAuthenticated$;
-  userName$ = this.authFacade.userName$;
+  isAuthenticated$ = this.mepAuthenticateFacade.isAuthenticated$;
+  userName$ = this.mepAuthenticateFacade.userName$;
   clickedInside = false;
   showMcaaAuthenticationPopup = true;
   featureToggleData$ = this.licenseFacade.featureFlagData$;
@@ -35,12 +36,13 @@ export class SettingsMenuComponent {
   mcaaLinkDate$: BehaviorSubject<Date>;
   mcaaExpired$: BehaviorSubject<boolean>;
   mcaaAuthDetailsSub: Subscription;
-  isTrimbleAdmin$ = this.authFacade.isTrimbleAdmin$
+  isTrimbleAdmin$ = this.mepAuthenticateFacade.isTrimbleAdmin$;
   ampURI = environment.ampURI;
   contractManagementAppURI = environment.contractManagementAppURI;
   private isAlive = true;
 
-  constructor(private authFacade: AuthFacade,
+  constructor(
+    private mepAuthenticateFacade: MepAuthenticateFacade,
     private mcaaFacade: McaaFacade,
     private customerService: CustomerFacade,
     private licenseFacade: LicenseFacade,
@@ -52,8 +54,7 @@ export class SettingsMenuComponent {
     this.mcaaToken$ = new BehaviorSubject(undefined);
     this.mcaaLinkDate$ = new BehaviorSubject(undefined);
     this.mcaaExpired$ = new BehaviorSubject(false);
-    this.mcaaFacade.mcaaAuthDetails$.pipe(takeWhile(() => this.isAlive)
-    ).subscribe(mcaaDetails => {
+    this.mcaaFacade.mcaaAuthDetails$.pipe(takeWhile(() => this.isAlive)).subscribe((mcaaDetails) => {
       this.mcaaToken$.next(mcaaDetails.mcaaToken);
       this.mcaaLinkDate$.next(mcaaDetails.mcaaLinkDate);
       this.mcaaExpired$.next(mcaaDetails.mcaaTokenExpired);
@@ -65,16 +66,16 @@ export class SettingsMenuComponent {
   }
 
   ngOnDestroy(): void {
-    this.isAlive = false
+    this.isAlive = false;
   }
 
   addMcaaToken() {
     const relativePath = 'mcaaauthentication';
     if (window.location.href.includes(relativePath)) {
-      this.router.navigateByUrl('/mcaareload', { skipLocationChange: true }).then(() =>
-        this.router.navigate([relativePath]));
-    }
-    else {
+      this.router
+        .navigateByUrl('/mcaareload', { skipLocationChange: true })
+        .then(() => this.router.navigate([relativePath]));
+    } else {
       this.router.navigate(['/' + relativePath]);
     }
     this.userSettingsPopupVisible = false;
@@ -85,24 +86,27 @@ export class SettingsMenuComponent {
     const confirmLogOut = custom({
       title: signOutText,
       message: this.translocoService.translate('settingsMenu.signOutConfirm'),
-      buttons: [{
-        text: this.translocoService.translate('settingsMenu.signOutCancel'),
-        onClick: (e) => {
-          return false;
-        }
-      }, {
-        text: signOutText,
-        elementAttr: { class: 'modal-blue-button' },
-        onClick: (e) => {
-          return true;
-        }
-      }],
-      showTitle: true
+      buttons: [
+        {
+          text: this.translocoService.translate('settingsMenu.signOutCancel'),
+          onClick: (e) => {
+            return false;
+          },
+        },
+        {
+          text: signOutText,
+          elementAttr: { class: 'modal-blue-button' },
+          onClick: (e) => {
+            return true;
+          },
+        },
+      ],
+      showTitle: true,
     }).show();
 
     confirmLogOut.then((dialogResult) => {
       if (dialogResult) {
-        this.authFacade.logout();
+        this.mepAuthenticateFacade.logout();
       }
     });
   }
@@ -115,12 +119,11 @@ export class SettingsMenuComponent {
 
     // Timeout allows the dropdown to actually close (render on screen)
     setTimeout(() => {
-      if (this.router.url.toLowerCase().includes("mycontent")) {
+      if (this.router.url.toLowerCase().includes('mycontent')) {
         // If user within "/mycontent", refresh page https://jira.trimble.tools/browse/HON-3417
         window.location.reload();
-      }
-      else {
-        this.router.navigateByUrl("/mycontent");
+      } else {
+        this.router.navigateByUrl('/mycontent');
       }
     });
   }
@@ -148,11 +151,10 @@ export class SettingsMenuComponent {
   toggleGainsightBot() {
     if (!this.isGainsightBotStarted) {
       this.startGainsightBot();
-    }
-    else if (!this.isGainsightBotShown) {
+    } else if (!this.isGainsightBotShown) {
       this.getGainsightBot();
-    }
-    else { // must be started and shown, so only remaining intention is to hide
+    } else {
+      // must be started and shown, so only remaining intention is to hide
       this.hideGainsightBot();
     }
   }
@@ -163,7 +165,7 @@ export class SettingsMenuComponent {
       id: this.aptrinsicService.ID_KnowledgeBot,
       fetchDefault: true,
       onDone: this.startGainsightBotDone(), // will be called after bot is shown
-      onError: console.error // will be called on any error
+      onError: console.error, // will be called on any error
     });
   }
 
@@ -173,7 +175,7 @@ export class SettingsMenuComponent {
       fetchDefault: true,
       id: this.aptrinsicService.ID_KnowledgeBot,
       onDone: this.getGainsightBotDone(),
-      onError: console.error
+      onError: console.error,
     });
   }
 
@@ -192,12 +194,12 @@ export class SettingsMenuComponent {
     this.aptrinsicService.aptrinsicBot('show');
   }
 
-  @HostListener("click")
+  @HostListener('click')
   clickInside() {
     this.clickedInside = true;
   }
 
-  @HostListener("document:click", ["$event"])
+  @HostListener('document:click', ['$event'])
   clickout(event) {
     if (!this.clickedInside) {
       this.closeAllPopups();
@@ -222,8 +224,7 @@ export class SettingsMenuComponent {
       if (!this.router.url.toLowerCase().includes(route) || this.router.url.toLowerCase().includes(`${route}/`)) {
         this.router.navigateByUrl(`/${route}`);
         this.closePopover();
-      }
-      else {
+      } else {
         window.location.reload();
       }
     });

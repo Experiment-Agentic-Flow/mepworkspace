@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { async, TestBed } from '@angular/core/testing';
+import { async, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MEPGridComponent } from './mep-grid.component';
 import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -9,13 +9,15 @@ import { CommonModule } from '@angular/common';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPGridOptionsDirective } from './configuration/mep-grid-options.directive';
 import { By } from '@angular/platform-browser';
-import { MEPCellTemplateDirective } from './templates/mep-cell-template.directive';
+import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { BaseCellTemplateComponent } from './templates/common/base-cell-template.component';
 import {
   createExtensionMethods,
   defaultMEPExtensionMethods,
-  MEPExtensionMethods
+  MEPExtensionMethods,
 } from './extensions/extension-methods';
+import { using } from 'jasmine-test-cases';
+import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -39,13 +41,11 @@ class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
   selector: 'wrapper-component',
   template: `
     <mep-grid>
-      <div *mepCellTemplate="let cell of 'custom-cell-template'">
-        customized text
-      </div>
+      <div *mepTemplate="let data of 'custom-template'">customized text</div>
     </mep-grid>
-  `
+  `,
 })
-class GridWrapperComponent { }
+class GridWrapperComponent {}
 
 describe('MEPGridComponent', () => {
   beforeEach(async(() => {
@@ -58,10 +58,10 @@ describe('MEPGridComponent', () => {
         MockComponent(CommonHeaderCellTemplatesComponent),
         MockComponent(CommonCellTemplatesComponent),
         MockDirective(MEPGridOptionsDirective),
-        MockDirective(MEPCellTemplateDirective),
-        GridWrapperComponent
+        MockDirective(MEPTemplateDirective),
+        GridWrapperComponent,
       ],
-      providers: []
+      providers: [],
     }).compileComponents();
   }));
 
@@ -74,12 +74,12 @@ describe('MEPGridComponent', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
     fixture.componentInstance.gridOptions = <any>{
       columns: [{}],
-      dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }]
+      dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
     };
     fixture.detectChanges();
     expect(fixture.componentInstance.dxGrid.dataSource).toEqual([
       { itemDescription: 'item description 1' },
-      { itemDescription: 'item description 2' }
+      { itemDescription: 'item description 2' },
     ]);
   });
 
@@ -146,7 +146,7 @@ describe('MEPGridComponent', () => {
       it(`should create the cell template and configure the cellTemplate name`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
-          columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }]
+          columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
         };
         fixture.detectChanges();
 
@@ -159,8 +159,10 @@ describe('MEPGridComponent', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [
-            { customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent } }
-          ]
+            {
+              customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent },
+            },
+          ],
         };
         fixture.detectChanges();
 
@@ -176,10 +178,10 @@ describe('MEPGridComponent', () => {
             {
               customHeaderCellTemplate: {
                 templateName: 'header-cell-template',
-                component: MockHeaderCellTemplateComponent
-              }
-            }
-          ]
+                component: MockHeaderCellTemplateComponent,
+              },
+            },
+          ],
         };
         fixture.detectChanges();
 
@@ -192,7 +194,7 @@ describe('MEPGridComponent', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
-          extensionMethods: createExtensionMethods()
+          extensionMethods: createExtensionMethods(),
         };
         fixture.detectChanges();
 
@@ -206,9 +208,11 @@ describe('MEPGridComponent', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [
-            { customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent } }
+            {
+              customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent },
+            },
           ],
-          extensionMethods: createExtensionMethods()
+          extensionMethods: createExtensionMethods(),
         };
         fixture.detectChanges();
 
@@ -225,11 +229,11 @@ describe('MEPGridComponent', () => {
             {
               customHeaderCellTemplate: {
                 templateName: 'header-cell-template',
-                component: MockHeaderCellTemplateComponent
-              }
-            }
+                component: MockHeaderCellTemplateComponent,
+              },
+            },
           ],
-          extensionMethods: createExtensionMethods()
+          extensionMethods: createExtensionMethods(),
         };
         fixture.detectChanges();
 
@@ -242,150 +246,202 @@ describe('MEPGridComponent', () => {
   });
 
   describe('grouping', () => {
-    it(`should not clear groupings when the grid is not configured`, () => {
+    it(`should apply grouping based on provided columns`, () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
-      const component = fixture.componentInstance;
-      component.gridOptions = <any>{ columns: [{}], editing: {} };
-
-      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent))
-        .componentInstance as DxDataGridTestDoubleComponent;
-      const clearGroupingSpy = spyOn(dxGrid.instance, 'clearGrouping');
-
-      component.groupByColumns = ['material'];
+      const component = fixture.componentInstance
+      component.gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemDescription',
+            customCellTemplate: {
+              templateName: 'cell-template',
+              component: MockCellTemplateComponent,
+            },
+          },
+          {
+            dataField: 'itemType',
+          },
+        ],
+        extensionMethods: createExtensionMethods(),
+      };
       fixture.detectChanges();
 
-      expect(clearGroupingSpy).not.toHaveBeenCalled();
-    });
+      spyOn(component.dxGrid.instance, 'option');
 
-    it(`should clear groupings when the grid is configured`, () => {
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      const component = fixture.componentInstance;
-      component.gridOptions = <any>{ columns: [{}], editing: {} };
-
-      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent))
-        .componentInstance as DxDataGridTestDoubleComponent;
-
-      const clearGroupingSpy = spyOn(dxGrid.instance, 'clearGrouping');
-      fixture.detectChanges();
-
-      component.groupByColumns = ['material'];
-
-      expect(clearGroupingSpy).toHaveBeenCalled();
-    });
-
-    it(`should setup the grid based on the groupByColumns input`, () => {
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      const component = fixture.componentInstance;
-      component.gridOptions = <any>{ columns: [{}], editing: {} };
-
-      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent))
-        .componentInstance as DxDataGridTestDoubleComponent;
-
-      const columnOptionSpy = spyOn(dxGrid.instance, 'columnOption');
-      fixture.detectChanges();
-
-      component.groupByColumns = ['material', 'vendor'];
-
-      expect(columnOptionSpy).toHaveBeenCalledTimes(2);
-    });
-
-    it('should disable editing/updating grid while grouping applied', () => {
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      const component = fixture.componentInstance;
-
-      component.gridOptions = <any>{ columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }], editing: { allowUpdating: true } };
-      fixture.detectChanges();
-
-      component.dxGrid.editing = { allowUpdating: true };
-
-      component.groupByColumns = ['material', 'vendor'];
+      component.groupByColumns = ['itemType'];
       fixture.detectChanges();
 
       const templateElement = fixture.debugElement
         .query(By.directive(MockCellTemplateComponent))
         .injector.get(MockCellTemplateComponent);
 
-      expect(component.dxGrid.editing.allowUpdating).toBeFalsy();
-      expect(component.isGroupingApplied).toBeTruthy();
-      expect(templateElement.isGroupingApplied).toBeTruthy();
+      expect(component.gridOptions.columns[1].groupIndex).toEqual(0);
+      expect(component.dxGrid.instance.option).toHaveBeenCalledWith(component.gridOptions);
+    });
+
+    it(`should cell template know grouping applied or not`, () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance
+      component.gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemDescription',
+            customCellTemplate: {
+              templateName: 'cell-template',
+              component: MockCellTemplateComponent,
+            },
+          },
+          {
+            dataField: 'itemType',
+          },
+        ],
+        extensionMethods: createExtensionMethods(),
+      };
+      fixture.detectChanges();
+      
+      component.dxGrid = undefined;
+      component.groupByColumns = ['itemType'];
+      fixture.detectChanges();
+
+      const templateElement = fixture.debugElement
+        .query(By.directive(MockCellTemplateComponent))
+        .injector.get(MockCellTemplateComponent);
+      expect(templateElement.isGroupingApplied).toEqual(true);
     });
   });
 
-  describe('column summaries', () => {
-    it(`should register locale data for UK English`, () => {
-      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-GB' }) });
+  describe('summary totals', () => {
+    it('should add the totals label within the footer', fakeAsync(() => {
+      const grid = document.createElement('div');
+      const totalFooter = document.createElement('div');
+      totalFooter.className = 'dx-datagrid-total-footer';
+      const totalLabelContainer = document.createElement('div');
+      totalLabelContainer.className = 'dx-datagrid-content';
+      totalFooter.append(totalLabelContainer);
+      grid.append(totalFooter);
+      const contentReadyEventArgs = {
+        component: {
+          element() {
+            return grid;
+          },
+        },
+      };
+
       const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.componentInstance.gridOptions = <any>{ summary: { totalsLabelText: 'Totals' }, columns: [] };
       fixture.detectChanges();
 
-      expect(fixture.componentInstance).toBeTruthy();
-    });
+      fixture.componentInstance.onContentReady(contentReadyEventArgs);
+      tick(5);
 
-    it(`should register locale data for US English`, () => {
-      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-US' }) });
+      expect(totalLabelContainer.innerText).toEqual('Totals');
+      expect(totalLabelContainer.children.length).toEqual(1);
+      expect(totalLabelContainer.children[0].className).toEqual('overall-total-label');
+    }));
+
+    it('should apply the overall totals styling in addition to any custom styling that has been defined for summary total items', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      const options = <any>{
+        columns: [],
+        summary: {
+          totalItems: [{ cssClass: 'custom-class' }],
+        },
+      };
+      fixture.componentInstance.gridOptions = options;
       fixture.detectChanges();
 
-      expect(fixture.componentInstance).toBeTruthy();
+      expect(options.summary.totalItems[0].cssClass).toEqual('custom-class overall-total');
     });
+  });
 
-    it(`should register locale data for Swiss French`, () => {
-      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'fr-CH' }) });
+  it('should emit when onSelectionChanged is called ', () => {
+    const fixture = TestBed.createComponent(MEPGridComponent);
+    const component = fixture.componentInstance;
+    component.gridOptions = <any>{ columns: [{}], editing: {} };
+
+    spyOn(component.selectedRowEvent, 'emit');
+
+    const row = <any>{
+      selectedRowKeys: '12',
+      selectedRowsData: [],
+    };
+
+    component.onSelectionChanged(row);
+
+    fixture.detectChanges();
+    expect(component.selectedRowEvent.emit).toHaveBeenCalledWith(row.selectedRowsData);
+  });
+
+  using
+    .cases([undefined], [{ selectedRowsData: [] }], [{ selectedRowKeys: '', selectedRowsData: [] }])
+    .it('should not emit when onSelectionChanged is called and event is not defined ', (event) => {
       const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
-      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.gridOptions = <any>{ columns: [{}], editing: {} };
 
-      expect(fixture.componentInstance).toBeTruthy();
+      spyOn(component.selectedRowEvent, 'emit');
+
+      component.onSelectionChanged(event);
+
+      fixture.detectChanges();
+      expect(component.selectedRowEvent.emit).not.toHaveBeenCalled();
     });
 
-    it(`should register locale data for Swiss German`, () => {
-      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'de-CH' }) });
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
-      fixture.detectChanges();
-
-      expect(fixture.componentInstance).toBeTruthy();
-    });
-
-    it(`should setup grid summaries based on the specified column configuration`, () => {
+  describe('summary read only cell', () => {
+    it('should apply read only class for disable column editing', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
+        editing: {
+          allowUpdating: true,
+        },
         columns: [
-          { dataField: 'col-1', summaryDecimalPlaces: 2 },
-          { dataField: 'col-2' },
-          { dataField: 'col-3', summaryDecimalPlaces: 3 },
-        ]
+          {
+            allowEditing: false,
+            cssClass: 'custom-class',
+          },
+          {
+            allowEditing: false,
+          },
+          {
+            allowEditing: true,
+            cssClass: 'editing-class',
+          },
+        ],
       };
       fixture.detectChanges();
 
-      fixture.whenStable().then(() => {
-        const groupItemsCols = fixture.componentInstance.dxGrid.summary.groupItems.map(gi => gi.column);
-        expect(groupItemsCols).toEqual(['col-1', 'col-3']);
-      });
-      expect(true).toEqual(true);  // Avoid "No Expectations" Jasmine warning
+      const columns = fixture.componentInstance.gridOptions.columns;
+      expect(columns[0].cssClass).toEqual('custom-class read-only-cell');
+      expect(columns[1].cssClass).toEqual('read-only-cell');
+      expect(columns[2].cssClass).toEqual('editing-class');
     });
 
-    it(`should support 2 decimal place formatting`, () => {
-      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-GB' }) });
+    it('should apply read only class for all column when grid allow updating false', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.componentInstance.gridOptions = <any>{
+        editing: {
+          allowUpdating: false,
+        },
+        columns: [
+          {
+            allowEditing: false,
+            cssClass: 'custom-class',
+          },
+          {
+            allowEditing: false,
+          },
+          {
+            allowEditing: true,
+            cssClass: 'editing-class',
+          },
+        ],
+      };
       fixture.detectChanges();
 
-      const value = fixture.componentInstance.format2DecimalPlaces({ value: 1234 });
-
-      expect(value).toEqual('1,234.00');
-    });
-
-    it(`should support 3 decimal place formatting`, () => {
-      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-GB' }) });
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
-      fixture.detectChanges();
-
-      const value = fixture.componentInstance.format3DecimalPlaces({ value: 1234 });
-
-      expect(value).toEqual('1,234.000');
+      const columns = fixture.componentInstance.gridOptions.columns;
+      expect(columns[0].cssClass).toEqual('custom-class read-only-cell');
+      expect(columns[1].cssClass).toEqual('read-only-cell');
+      expect(columns[2].cssClass).toEqual('editing-class read-only-cell');
     });
   });
 });

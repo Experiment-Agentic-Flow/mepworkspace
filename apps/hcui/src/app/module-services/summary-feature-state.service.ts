@@ -1,10 +1,9 @@
 import { HideSystemsService } from '../services/hide-systems.service';
 import { Injectable } from '@angular/core';
-
-import { Observable, combineLatest } from 'rxjs';
+import { Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 
-import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
+import { Customer, CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/summary/feature';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
@@ -14,7 +13,7 @@ import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import { SessionToken } from '@hcworkspace/data-models/estimate-models';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService {
@@ -37,39 +36,41 @@ export class SummaryFeatureStateService extends StateService {
   isLuckinsPriceUpdateUndefined$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  hideSystems$: Observable<boolean>;
-  isFeatureContacts$: Observable<boolean>;
+  hideSystems$: Observable<boolean>;  
   isFeatureNewSummary$: Observable<boolean>;
 
   contacts$: Observable<Contact[]>;
   selectedEstimate$: Observable<Estimate>;
   drawings$: Observable<Drawing>;
+  selectedCustomer$: Observable<Customer>;
 
   constructor(
     estimatesFacade: EstimatesFacade,
-    authFacade: AuthFacade,
+    mepAuthenticateFacade: MepAuthenticateFacade,
     licenseFacade: LicenseFacade,
     contactsFacade: ContactsFacade,
+    customerFacade: CustomerFacade,
     private luckinsFacade: LuckinsFacade,
     private hideSystemsService: HideSystemsService,
     contentViewTypeService: ContentViewTypeService
   ) {
     super();
-    this.sessionToken$ = authFacade.sessionToken$;
-    this.userId$ = authFacade.userId$;
+    this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
+    this.userId$ = mepAuthenticateFacade.userId$;
     this.currency$ = estimatesFacade.currency$;
     this.currencySymbol$ = this.currency$.pipe(
-      filter(currency => !!currency),
-      map(currency => {
+      filter((currency) => !!currency),
+      map((currency) => {
         return getCurrencySymbol(currency.toString(), 'narrow');
       })
     );
     this.isUKLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isEUContent$ = licenseFacade.isEUContent$;
-    this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
-    this.isFeatureContacts$ = licenseFacade.featureContacts$;
+    this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;    
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.isFeatureNewSummary$ = licenseFacade.featureNewSummary$;
+    this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
+    this.selectedEstimate$ = estimatesFacade.selectedEstimate$;
 
     this.luckinsDatePriceUpdateAvailable$ = luckinsFacade.datePriceUpdateAvailable$;
     this.isLuckinsPriceUpdateAvailable$ = luckinsFacade.isPriceUpdatesAvailable$;
@@ -78,18 +79,20 @@ export class SummaryFeatureStateService extends StateService {
     this.isLuckinsPriceUpdateUndefined$ = luckinsFacade.isPriceUpdateUndefined$;
     this.isLuckinsPriceUpdatePending$ = luckinsFacade.isPriceUpdatePending$;
 
-    this.datePriceUpdateAvailable$ = estimatesFacade.selectedEstimates$.pipe(
+    this.datePriceUpdateAvailable$ = estimatesFacade.selectedEstimate$.pipe(
       take(1),
-      map(e => e.datePriceUpdateAvailable)
+      map((e) => e.datePriceUpdateAvailable)
     );
-    this.isPriceUpdateAvailable$ = estimatesFacade.selectedEstimates$.pipe(
+    this.isPriceUpdateAvailable$ = estimatesFacade.selectedEstimate$.pipe(
       take(1),
-      map(e => e.priceUpdateAvailable as boolean)
+      map((e) => e.priceUpdateAvailable as boolean)
     );
 
     this.contacts$ = contactsFacade.contacts$;
 
     this.contentViewType$ = contentViewTypeService.viewType$;
+
+    this.selectedCustomer$ = customerFacade.selectedCustomer$;
   }
 
   luckinsCheckForPriceUpdate() {

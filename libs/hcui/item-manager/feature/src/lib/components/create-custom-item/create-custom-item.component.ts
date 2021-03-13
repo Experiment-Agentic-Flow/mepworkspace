@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
-import { CreateCustomItemFormModel, QuantityType } from '@hcworkspace/hcui/item-manager/data-access';
+import { CustomItemFormModel, QuantityType } from '@hcworkspace/hcui/item-manager/data-access';
 import { sizeType, sizeValidator } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
@@ -27,17 +27,35 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Input() materialsList: string[];
   @Input() itemTypesList: string[];
   @Input() manufacturersList: string[];
-  @Input() selectCachedCreateCustomItemFormData: CreateCustomItemFormModel;
+  @Input() selectCachedCreateCustomItemFormData: CustomItemFormModel;
   @Input() isSwissRegion: boolean;
   @Input() isEUContent: boolean;
   @Input() industry: DiscriminatorIndustry;
   @Input() formTitle : string;
+  _selectedItem: CustomItemFormModel
+  @Input() set selectedItem(value: CustomItemFormModel){
+    this._selectedItem = value;
+    if (this._selectedItem && this.canEdit){
+        this.inEditMode = true;
+        this.editForm(this._selectedItem);
+    }
+    else {
+      this.inEditMode = false;
+      this.setFormData();
+    }
+  }
+
+  @Input() canEdit: boolean;
+  @Input() isSliderOpen: boolean;
 
   @Output() createCustomItem = new EventEmitter();
+  @Output() editCustomItem = new EventEmitter();
   @Output() updateCreateItemFormState = new EventEmitter();
-  @Output() setClearForm = new EventEmitter();
+  @Output() cancelEditClicked = new EventEmitter();
+  @Output() onClosePanel = new EventEmitter();
 
-  createCustomItemViewModel: CreateCustomItemFormModel;
+  inEditMode = false;
+  createCustomItemViewModel: CustomItemFormModel;
   alive = true;
   isElectricalIndustry = false;
   customItemForm: FormGroup;
@@ -48,7 +66,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     { value: QuantityIs.LengthBased, localizedLabelKey: 'length-based' }];
 
   public static getEmptyCreateCustomItemViewModel() {
-    return <CreateCustomItemFormModel>{
+    return <CustomItemFormModel>{
       description: '',
       catalogNumber:'',
       price: null,
@@ -69,6 +87,14 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private decimalPipe: DecimalPipe
   ) {
+    //needs to be created before inputs are set
+    this.setFormData();
+    this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
+  }
+
+  setFormData(){
+    this.createCustomItemViewModel = this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
   }
 
   public get price() {
@@ -94,38 +120,48 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.customItemForm.value.selectedSize = sizeOne;
 
     //trim white space from the back and front of strings that make up list items
-    this.customItemForm.value.material = this.customItemForm.value.material ? this.customItemForm.value.material.trim() : this.customItemForm.value.material;
-    this.customItemForm.value.itemType = this.customItemForm.value.itemType ? this.customItemForm.value.itemType.trim() : this.customItemForm.value.itemType;
-    this.customItemForm.value.manufacturer = this.customItemForm.value.manufacturer ? this.customItemForm.value.manufacturer.trim() : this.customItemForm.value.manufacturer;
+    for (const prop of ["material", "itemType", "manufacturer", "catalogNumber"]) {
+      this.customItemForm.value[prop] = this.customItemForm.value[prop] ? this.customItemForm.value[prop].trim() : this.customItemForm.value[prop];
+    }
 
     if (this.customItemForm.valid) {
-      this.createCustomItem.emit(this.customItemForm.value);
-      this.clearForm();
+      if (this._selectedItem){
+        this.editCustomItem.emit(this.customItemForm.value);
+      }
+      else{
+        this.createCustomItem.emit(this.customItemForm.value);
+        this.clearForm();
+      }
+
     }
   }
 
-  ngOnInit() {
-    this.createCustomItemViewModel = this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-    this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
-
-    this.isElectricalIndustry = this.industry === 'Electrical';
+  closePanel() {
+    this.onClosePanel.emit();
   }
+
+  ngOnInit() {  }
 
   public ngOnDestroy(): void {
     this.alive = false;
   }
 
   clearForm() {
-    this.createCustomItemViewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-    this.isFormSubmitted = false;
-    this.customItemForm.reset({
-      pricePer: this.createCustomItemViewModel.pricePer,
-      quantityIs: this.createCustomItemViewModel.quantityIs
-    });
-    this.setSizeFieldsDisabled();
-    this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
-    this.updateCreateItemFormState.emit(this.customItemForm.value);
-    this.setClearForm.emit(false);
+    if (!this._selectedItem){
+      this.createCustomItemViewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      this.isFormSubmitted = false;
+      this.customItemForm.reset({
+        pricePer: this.createCustomItemViewModel.pricePer,
+        quantityIs: this.createCustomItemViewModel.quantityIs
+      });
+      this.setSizeFieldsDisabled();
+      this.itemCatalogDescription?.txtItemDescription.nativeElement.focus();
+      this.updateCreateItemFormState.emit(this.customItemForm.value);
+    }
+    else{
+      this.cancelEditClicked.emit();
+    }
+    
   }
 
   clearDescription() {
@@ -133,15 +169,16 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onOpen() {
-    const { txtItemDescription } = this.itemCatalogDescription;
-    if (txtItemDescription) {
-      txtItemDescription.nativeElement.focus();
+    if (this.itemCatalogDescription && this.itemCatalogDescription.txtItemDescription) {
+      this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
     }
   }
 
   //Happens when you change any field on the form.
   public onChange($event) {
-    this.updateCreateItemFormState.emit(this.customItemForm.getRawValue()); // getRawValue includes disabled sizes, .value does not (https://stackoverflow.com/questions/40148102/angular-2-disabled-controls-do-not-get-included-in-the-form-value)
+    if(!this.inEditMode){
+      this.updateCreateItemFormState.emit(this.customItemForm.getRawValue()); // getRawValue includes disabled sizes, .value does not (https://stackoverflow.com/questions/40148102/angular-2-disabled-controls-do-not-get-included-in-the-form-value)
+    }
   }
 
   numericOnly(event: KeyboardEvent) {
@@ -187,14 +224,35 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  public createFormObject(viewModel: CreateCustomItemFormModel) {
+  editForm(customItemViewModel: CustomItemFormModel) {
+    this.isFormSubmitted = false;    
+    this.customItemForm.reset(
+      {
+        description:customItemViewModel.description,
+        catalogNumber: customItemViewModel.catalogNumber,
+        price: customItemViewModel.price,
+        pricePer: customItemViewModel.pricePer,
+        labor: customItemViewModel.labor, 
+        sizeOne: customItemViewModel.sizes[0],
+        sizeTwo: { value: customItemViewModel.sizes[1], disabled: !customItemViewModel.sizes[0] },
+        sizeThree: { value: customItemViewModel.sizes[2], disabled: (!customItemViewModel.sizes[1] || !customItemViewModel.sizes[0]) },
+        material: customItemViewModel.material,
+        itemType: customItemViewModel.itemType,
+        manufacturer: customItemViewModel.manufacturer,
+        quantityIs: customItemViewModel.quantityIs
+  });
+    this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
+  }
+
+
+  public createFormObject(viewModel: CustomItemFormModel) {
     if (!viewModel)
       return null;
 
     return this.formBuilder.group({
       description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
       catalogNumber: viewModel.catalogNumber,
-      price: [viewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
+      price: [viewModel.price, [Validators.min(0.00), Validators.max(999999.00)]],
       pricePer: viewModel.pricePer,
       labor: [viewModel.labor, [Validators.min(0.00)]],
       sizeOne: viewModel.sizeOne,

@@ -2,7 +2,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { JobItemComponent } from './job-item.component';
 import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -33,7 +32,6 @@ describe('JobItemComponent', () => {
       declarations: [JobItemComponent],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: PersistConfigService, useValue: {} },
         { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
         { provide: StateService, useFactory: () => takeoffStateServiceStub }
       ]

@@ -1,4 +1,4 @@
-import { createNewContact, editContact, editMandatoryFieldForContact, cancelEditContact, deleteContact } from '../utils/create-edit-delete-contacts-helper.util';
+import { createNewContact, editContact, cancelEditContact, deleteContact } from '../utils/create-edit-delete-contacts-helper.util';
 import { ContactsPage } from '../pages/contactsPage';
 import { ContactsDetailsPage } from '../pages/contactsDetailsPage';
 import { login } from '../../authenticate/utils/login-helper.util';
@@ -9,20 +9,20 @@ describe('Edit Contacts Test', () => {
   const contactsDetailsPage = new ContactsDetailsPage();
   const contactsPage = new ContactsPage();
   const firstName = contactsData.editContactDetails.firstName;
-  const lastName = contactsData.editContactDetails.lastName;
+  const contactName = contactsData.editContactDetails.contactName;
   const Email = contactsData.editContactDetails.Email;
   const companyName = contactsData.editContactDetails.companyName;
 
   beforeAll(async done => {
     await login();
     await navigateToContactsPage();
-    await createNewContact(contactsData.addContactDetails.firstName,contactsData.addContactDetails.lastName,contactsData.addContactDetails.Email,contactsData.addContactDetails.companyName);
+    await createNewContact(contactsData.addContactDetails.firstName,contactsData.addContactDetails.contactName,contactsData.addContactDetails.Email,contactsData.addContactDetails.companyName);
     done();
   });
 
   it('Test01 verify the first contact from the list', async () => {
     expect(await contactsPage.isTableContactsDisplayed());
-    expect(await contactsDetailsPage.getContactsTableFirstItem()).toContain('01 FirstName LastName test@test.com Company');
+    expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 LastName test@test.com Company');
   });
 
   it('Test02 ensure that clicking on one contact leads to Edit contact page', async () => {
@@ -33,7 +33,7 @@ describe('Edit Contacts Test', () => {
   });
 
   it('Test03 ensure the Alert is opened when press Cancel button when edit a contact', async () => {
-    await cancelEditContact(firstName, lastName, Email, companyName);
+    await cancelEditContact(firstName, contactName, Email, companyName);
     expect(await contactsDetailsPage.isAlertDialogDisplayed()).toBe(true);
     expect(await contactsDetailsPage.getAlertText()).toContain('Are you sure you want to discard the changes?');
   });
@@ -47,28 +47,25 @@ describe('Edit Contacts Test', () => {
     await contactsDetailsPage.clickCancelButton();
     await contactsDetailsPage.acceptAlert();
     expect(await contactsPage.isTableContactsDisplayed()).toBe(true);
-    expect(await contactsDetailsPage.getContactsTableFirstItem()).toContain('01 FirstName LastName test@test.com Company');
+    expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 LastName test@test.com Company');
   });
 
   it('Test06 verify Edit of Mandatory field of the contact', async () => {
-    await editMandatoryFieldForContact(lastName);
+    await editContact('', contactName, '', '');
     expect(await contactsPage.isTableContactsDisplayed());
-    expect(await contactsDetailsPage.getContactsTableFirstItem()).toContain('01 FirstName EditedLastName test@test.com Company');
+    expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 EditedLastName test@test.com Company');
   });
 
   it('Test07 verify Edit for all fields of the contact', async () => {
-    await editContact(firstName, lastName, Email, companyName);
+    await editContact(firstName, contactName, Email, companyName);
     expect(await contactsPage.isTableContactsDisplayed());
-    expect(await contactsDetailsPage.getContactsTableFirstItem()).toContain(
-      '  01 EditedFirstName EditedLastName EditedTest@test.com EditedCompany'
+    expect(await contactsDetailsPage.getContactsFromTable(0)).toContain(
+      '  01 EditedFirstName 01 EditedLastName EditedTest@test.com EditedCompany'
     );
   });
 
   afterAll(async done => {
-    await deleteContact();
-    expect(await contactsDetailsPage.getContactsTableFirstItem()).not.toContain(
-      '  01 EditedFirstName EditedLastName EditedTest@test.com EditedCompany'
-    );
+    await deleteContact(firstName +' ' + contactName);
     done();
   });
 });

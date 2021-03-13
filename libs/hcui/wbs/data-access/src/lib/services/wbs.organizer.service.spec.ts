@@ -4,9 +4,18 @@ import { WbsConfig } from '../config/wbsConfig';
 import * as TC from 'trimble-connect-sdk';
 import { WbsOrganizerService } from './wbs.organizer.service';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { CreateTreeRequest, ListNodesResponse } from 'trimble-connect-sdk';
+import {
+  CreateNodeRequest,
+  CreateTreeRequest,
+  ListNodesResponse,
+  ListTreesResponse,
+  NodeResponse,
+  TreeResponse,
+} from 'trimble-connect-sdk';
 import { LogsFacade } from '@hcworkspace/logger';
 import { using } from 'jasmine-test-cases';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { from } from 'rxjs';
 
 describe('WbsOrganizerService', () => {
   const wbsConfig: WbsConfig = <any>{
@@ -17,7 +26,9 @@ describe('WbsOrganizerService', () => {
   const orgClientStub: OrganizerClient = <any>{
     config: {},
     createTree() {},
-    listNodes() {}
+    listNodes() {},
+    createNode() {},
+    listTrees() {}
   };
 
   const logsFacade: LogsFacade = <any>{
@@ -50,41 +61,24 @@ describe('WbsOrganizerService', () => {
     const WBS_FOREST = 'testWbsForest_987';
     const resultResponse: TC.ServiceResponse<WbsTreeResponse> = <any>{
       data: {
-        forestId: `${WBS_FOREST}_${wbsConfig.environmentType}`
+        forestId: `${WBS_FOREST}_${wbsConfig.environmentType}`,
       },
-      response: {}
+      response: {},
     };
 
-    const orgClientSpy = spyOn(orgClient, 'createTree').and.returnValue(Promise.resolve(resultResponse));
+    const serviceSpy = spyOn(service, 'createTree').and.returnValue(from(Promise.resolve(resultResponse)));
     const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-    service.createCustomerForest(WBS_FOREST, '3').subscribe(serviceResponse => {
+    service.createCustomerForest(WBS_FOREST, '3').subscribe((serviceResponse) => {
       expect(serviceResponse).toBeTruthy();
       expect(serviceResponse).toEqual(resultResponse);
     });
 
-    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+    expect(serviceSpy).toHaveBeenCalledTimes(1);
     expect(logsFacadeSpy).not.toHaveBeenCalled();
-
-    const expectedTreeRequest: CreateTreeRequest = {
-      id: '3',
-      type: 'MEP Estimation WBS',
-      name: 'Work Breakdown',
-      policy: {
-        statements: [
-          {
-            effect: 'Allow',
-            principal: '*',
-            action: '*',
-            resource: '*'
-          }
-        ]
-      }
-    };
-    expect(orgClientSpy).toHaveBeenCalledWith(resultResponse.data.forestId, expectedTreeRequest);
   });
 
-  using.cases(null, undefined).it('createCustomerForest should throw error when token is not valid', tokenValue => {
+  using.cases(null, undefined).it('createCustomerForest should throw error when token is not valid', (tokenValue) => {
     const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
     const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
 
@@ -102,7 +96,7 @@ describe('WbsOrganizerService', () => {
 
   using
     .cases(null, undefined)
-    .it('createCustomerForest should throw error when credentials are not valid', credentials => {
+    .it('createCustomerForest should throw error when credentials are not valid', (credentials) => {
       const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
       const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
 
@@ -118,7 +112,7 @@ describe('WbsOrganizerService', () => {
       expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
     });
 
-  using.cases(null, undefined).it('createCustomerForest should throw error when treeId is not defined', treeId => {
+  using.cases(null, undefined).it('createCustomerForest should throw error when treeId is not defined', (treeId) => {
     const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
 
     const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
@@ -136,22 +130,22 @@ describe('WbsOrganizerService', () => {
     const forestId = 'testForest';
     const treeId = 'testtreeId';
     const nodes = [
-      <any>{
+      <WbsNode>{
         forestId: forestId,
         treeId: treeId,
-        name: 'testNodeName',
+        nodeName: 'testNodeName',
         id: 'testNodeId'
-      }
+      },
     ];
     const expectedServiceResponse: TC.ServiceResponse<ListNodesResponse> = <any>{
       data: { items: nodes },
-      response: <any>{ ok: true, status: 200, statusText: 'OK' }
+      response: <any>{ ok: true, status: 200, statusText: 'OK' },
     };
 
     const orgClientSpy = spyOn(orgClient, 'listNodes').and.returnValue(Promise.resolve(expectedServiceResponse));
 
     const results = [];
-    service.listNodes(forestId, treeId).subscribe(serviceResponse => {
+    service.listNodes(forestId, treeId).subscribe((serviceResponse) => {
       results.push(serviceResponse);
     });
     tick();
@@ -159,5 +153,115 @@ describe('WbsOrganizerService', () => {
     expect(results[0]).toEqual(expectedServiceResponse);
     expect(orgClientSpy).toHaveBeenCalledTimes(1);
     expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId);
+  }));
+
+  it('createNode should create a new node using a wbsNode as parameter', fakeAsync(() => {
+    const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+    const newNode: WbsNode = {
+      forestId: forestId,
+      treeId: treeId,
+      nodeName: 'testNodeName',
+      id: null,
+    };
+    const expectedServiceResponse: TC.ServiceResponse<NodeResponse> = <any>{
+      data: { forestId: newNode.forestId, treeId: newNode.treeId, name: newNode.nodeName, id: '1232-sdada' },
+      response: <any>{ ok: true, status: 200, statusText: 'OK' },
+    };
+
+    const orgClientSpy = spyOn(orgClient, 'createNode').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+    const results = [];
+    service.createNode(newNode).subscribe((result) => {
+      results.push(result);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+    const nodeRequest: CreateNodeRequest = {
+      id: null,
+      name: newNode.nodeName,
+    };
+    expect(orgClientSpy).toHaveBeenCalledWith(newNode.forestId, newNode.treeId, nodeRequest);
+  }));
+
+  it('listTrees should list all trees based on forest id', fakeAsync(() => {
+    const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+    const trees = [
+      <any>{
+        forestId: forestId,
+        id: treeId,
+      },
+    ];
+    const expectedServiceResponse: TC.ServiceResponse<ListTreesResponse> = <any>{
+      data: { items: trees },
+      response: <any>{ ok: true, status: 200, statusText: 'OK' },
+    };
+
+    const orgClientSpy = spyOn(orgClient, 'listTrees').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+    const results = [];
+    service.listTrees(forestId).subscribe((serviceResponse) => {
+      results.push(serviceResponse);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId);
+  }));
+
+  it('createTree should create a new tree using forestId, treeId and treeName parameters', fakeAsync(() => {
+    const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+    orgClient.config.credentials = { token: '12345' };
+
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+    const treeName = 'testreename';
+    const newTree: WbsTreeResponse = <any>{
+      id: treeId,
+      name: treeName,
+    };
+    const expectedServiceResponse: TC.ServiceResponse<TreeResponse> = <any>{
+      data: newTree,
+      response: <any>{ ok: true, status: 200, statusText: 'OK' },
+    };
+
+    const orgClientSpy = spyOn(orgClient, 'createTree').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+    const results = [];
+    service.createTree(forestId, treeId, treeName).subscribe((result) => {
+      results.push(result);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+
+    const expectedTreeRequest: CreateTreeRequest = {
+      id: treeId,
+      type: 'MEP Estimation WBS',
+      name: treeName,
+      policy: {
+        statements: [
+          {
+            effect: 'Allow',
+            principal: '*',
+            action: '*',
+            resource: '*',
+          },
+        ],
+      },
+    };
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, expectedTreeRequest);
   }));
 });

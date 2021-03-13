@@ -1,4 +1,3 @@
-import { PersistConfigService } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
@@ -226,7 +225,7 @@ describe('TakeoffComponent', () => {
   };
 
   estimatesFacadeStub = <any>{
-    selectedEstimates$: of({}),
+    selectedEstimate$: of({}),
     get currency$() {
       return of(null);
     }
@@ -364,9 +363,7 @@ describe('TakeoffComponent', () => {
       ],
       imports: [
         StoreModule.forRoot({}),
-        //  EffectsModule.forRoot([]),
         StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
-        //  StoreModule.forFeature('canvas', canvasReducer, { initialState: initialCanvasState }),
         FormsModule,
         DxDataGridModule,
         DxColorBoxModule,
@@ -388,7 +385,6 @@ describe('TakeoffComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: MEPCanvas, useValue: MEPCanvasStub },
-        { provide: PersistConfigService, useValue: {} },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
@@ -402,7 +398,6 @@ describe('TakeoffComponent', () => {
         { provide: StateService, useValue: takeoffStateServiceStub }
       ]
     }).compileComponents();
-    // store = TestBed.inject(Store);
   }));
 
   beforeEach(() => {

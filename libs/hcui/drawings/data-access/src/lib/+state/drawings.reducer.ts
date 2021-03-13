@@ -7,6 +7,8 @@ import { UploadRequest } from '../models/upload-request';
 import { UploadRequestResponse } from '../models/upload-request-response';
 import { findIndex } from 'rxjs/operators';
 
+export const DRAWINGS_FEATURE_KEY = 'drawings';
+
 export interface DrawingsState {
   convertingList: Drawing[];
   drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table

@@ -1,7 +1,7 @@
 @import '../../../../../../../../trimbleStyles/colors.scss';
 
 .content-search-container {
-  height: 89vh;
+  height: 83vh;
 }
 #contentSearchContainer ::ng-deep {
   #header-container {
@@ -12,14 +12,22 @@
   #breadcrumb-container {
     border-left: 1px solid $col_gray_2;
     border-right: 1px solid $col_gray_2;
-    border-top: 1px solid  $col_gray_2;
+    border-top: 1px solid $col_gray_2;
     max-height: 32px;
-    #breadcrumb-panel-view{
+    #breadcrumb-panel-view {
       max-height: 32px;
       padding: 4px 6px 6px 8px;
     }
   }
-  #searchPanelView, #action-panel-view {
+  #searchPanelView,
+  #action-panel-view {
     padding: 8px;
+  }
+}
+
+:host ::ng-deep #addTakeoffItemSlider {
+  .side-panel-right.open {
+    min-height: 845px;
+    margin-top: 95px;
   }
 }

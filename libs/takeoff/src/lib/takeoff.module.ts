@@ -14,12 +14,11 @@ import {
   DxButtonModule,
   DxListModule,
   DxFormModule,
-  DxNumberBoxModule
+  DxNumberBoxModule,
 } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { Route, RouterModule } from '@angular/router';
-import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { CanvasModule } from '@hcworkspace/canvas';
 import { DetachedTicksheetComponent } from './containers/detached/detached-ticksheet.component';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -38,16 +37,15 @@ import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { ContentDataModule } from '@hcworkspace/content-data';
 import { MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
-import { SharedContentProvidersLuckinsFeatureModule } from '@hcworkspace/shared/content-providers/luckins/feature';
-import { SharedContentProvidersBuildingDataFeatureModule } from '@hcworkspace/shared/content-providers/building-data/feature';
-import { SharedContentProvidersTopazFeatureModule } from '@hcworkspace/shared/content-providers/topaz/feature';
 import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 
-export const takeoffRoutes: Route[] = [{ path: '', component: TakeoffComponent, canActivate: [MepAuthGuard] }];
+export const takeoffRoutes: Route[] = [{ path: '', component: TakeoffComponent, canActivate: [MepAuthenticateGuard] }];
 
 export const ticksheetRoutes: Route[] = [
-  { path: '', component: DetachedTicksheetComponent, canActivate: [MepAuthGuard] }
+  { path: '', component: DetachedTicksheetComponent, canActivate: [MepAuthenticateGuard] },
 ];
 
 @NgModule({
@@ -78,9 +76,7 @@ export const ticksheetRoutes: Route[] = [
     TranslocoModule,
     FeatureToggleModule,
     TranslocoLocaleModule.init(),
-    SharedContentProvidersBuildingDataFeatureModule,
-    SharedContentProvidersLuckinsFeatureModule,
-    SharedContentProvidersTopazFeatureModule
+    HcuiContentProvidersFeatureModule
   ],
   declarations: [
     ContentSearchDialogComponent,
@@ -91,9 +87,9 @@ export const ticksheetRoutes: Route[] = [
     JobItemComponent,
     NewSizeComponent,
     TakeoffInstructComponent,
-    AddTakeoffComponent
+    AddTakeoffComponent,
   ],
   providers: [SettingsService, MEPCanvasProvider],
-  exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent]
+  exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent],
 })
 export class TakeoffModule {}

@@ -1,13 +1,24 @@
-import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from "@ngrx/store";
+import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
 import * as fromRouter from '@ngrx/router-store';
-import { localStorageSync, rehydrateApplicationState } from "ngrx-store-localstorage";
-import { AuthActionTypes } from "@hcworkspace/persist";
+import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 import * as LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
-// import createMetaReducer from "./logrocket";
-// import LogRocket = require("logrocket");
-// each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
-// a 'thin' UI (app) should have a thin app state.  modules / libraries should be adding to the app state via features
+import {
+  MepAuthenticateActionTypes,
+  MEP_AUTHENTICATE_FEATURE_KEY,
+} from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MCAA_FEATURE_KEY } from '@hcworkspace/hcui/mcaa/data-access';
+import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
+import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
+import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/hcui/drawings/data-access';
+import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/data-models/estimate-models';
+import { IPADDRESS_FEATURE_KEY } from '@hcworkspace/ipaddress';
+import { ITEMMANAGER_FEATURE_KEY } from '@hcworkspace/hcui/item-manager/data-access';
+import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/terms-of-service/data-access';
+import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/mep-license/data-access';
+import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/annotations/data-access';
+import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -16,7 +27,6 @@ export interface AppState {
 export const reducers: ActionReducerMap<AppState> = {
   router: fromRouter.routerReducer,
 };
-
 
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
@@ -31,46 +41,46 @@ export class Storage implements Action {
   constructor(readonly payload: string) {}
 }
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
-
   return (state: State<AppState>, action: any) => {
     const keys = [
-      'auth',
-      'mcaa',
-      'applicationSettings',
-      'estimates',
-      'drawings',
-      'takeoff',
-      'customer',
-      'license',
-      'ipAddress',
-      'terms',
-      'itemManager',
-      'workBreakdownStructures'
+      MEP_AUTHENTICATE_FEATURE_KEY,
+      MCAA_FEATURE_KEY,
+      APPLICATION_SETTINGS_FEATURE_KEY,
+      ESTIMATE_FEATURE_KEY,
+      DRAWINGS_FEATURE_KEY,
+      TAKEOFF_FEATURE_KEY,
+      CUSTOMER_FEATURE_KEY,
+      LICENSE_FEATURE_KEY,
+      IPADDRESS_FEATURE_KEY,
+      TERMS_FEATURE_KEY,
+      ITEMMANAGER_FEATURE_KEY,
+      WBS_FEATURE_KEY,
+      ANNOTATIONS_FEATURE_KEY,
+      ORCHESTRATION_FEATURE_KEY,
     ];
-
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
       // restoreDates is false because we want to prevent dates from being converted to Date objects when rehydrated from localStorage so they are compatible with JSON dates (represented as strings in ISO format)
-      const rehydratedState = rehydrateApplicationState([action.payload], localStorage, k => k, false);
+      const rehydratedState = rehydrateApplicationState([action.payload], localStorage, (k) => k, false);
       return { ...state, ...rehydratedState };
     }
 
     return localStorageSync({
       keys,
       rehydrate: true,
-      removeOnUndefined: true
+      removeOnUndefined: true,
     })(reducer)(state, action);
-  }
+  };
 }
 
 export function clearState(reducer) {
   return function (state, action) {
-    if (action.type === AuthActionTypes.CLEAR_TOKEN) {
+    if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
       state = undefined;
     }
     return reducer(state, action);
-  }
+  };
 }
 
 //devnote: this allows logging of our ngrx to LogRocket: https://docs.logrocket.com/docs/ngrx-middleware

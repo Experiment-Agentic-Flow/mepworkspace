@@ -1,0 +1,161 @@
+import { AfterViewInit, ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { takeWhile } from 'rxjs/operators';
+import DataSource from 'devextreme/data/data_source';
+import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../../application-services/state.service';
+import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
+
+import * as $ from 'jquery';
+import { ToastService } from '@hcworkspace/utils-common';
+import { BehaviorSubject } from 'rxjs';
+
+@Component({
+  selector: 'mep-takeoff-audit-trail-grid',
+  templateUrl: './takeoff-audit-trail-grid.component.html',
+  styleUrls: ['./takeoff-audit-trail-grid.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
+  isAlive = true;
+  gridOptions: MEPGridOptions;
+
+  private showDeleteButtonSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  showDeleteButton$ = this.showDeleteButtonSource.asObservable();
+
+  selectedItemKeys: any[] = [];
+
+  @Input() dataSource: DataSource;
+
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
+  constructor(
+    private stateService: StateService,
+    private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
+    private translocoService: TranslocoService,
+    private toastService: ToastService
+  ) {
+    this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
+      this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
+      this.createGridOptions();
+    });
+
+    window.onresize = () => {
+      this.addNoDataText({
+        component: this.mepGrid.dxGrid.instance,
+      });
+    };
+  }
+
+  private createGridOptions() {
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.remoteOperations = true;
+    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.paging.pageSize = 100;
+
+    this.gridOptions.onContentReady = (event) => {
+      this.addNoDataText(event);
+    };
+
+    this.gridOptions.filterRow = {
+      visible: true,
+      resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
+      operationDescriptions: {
+        between: this.translocoService.translate('estimateTakeoff.grid.options.between'),
+        contains: this.translocoService.translate('estimateTakeoff.grid.options.contains'),
+        endsWith: this.translocoService.translate('estimateTakeoff.grid.options.endsWith'),
+        equal: this.translocoService.translate('estimateTakeoff.grid.options.equals'),
+        greaterThan: this.translocoService.translate('estimateTakeoff.grid.options.greaterThan'),
+        greaterThanOrEqual: this.translocoService.translate('estimateTakeoff.grid.options.greaterThanOrEqual'),
+        lessThan: this.translocoService.translate('estimateTakeoff.grid.options.lessThan'),
+        lessThanOrEqual: this.translocoService.translate('estimateTakeoff.grid.options.lessThanOrEqual'),
+        notContains: this.translocoService.translate('estimateTakeoff.grid.options.notContains'),
+        notEqual: this.translocoService.translate('estimateTakeoff.grid.options.notEquals'),
+        startsWith: this.translocoService.translate('estimateTakeoff.grid.options.startsWith')
+      }
+    }
+
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+    this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onRowRemoved = (event) => this.onRowRemoved(event);
+  }
+
+  ngOnInit() {
+    this.gridOptions.dataSource = this.dataSource;
+  }
+
+  private addNoDataText(event: any) {
+    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
+
+    if (noDataSpan.length > 0) {
+      const replaceNoDataSpan = document.createElement('span');
+      replaceNoDataSpan.id = 'noDataSpan';
+      replaceNoDataSpan.append(`${this.translocoService.translate('estimateTakeoff.grid.noDataText')}`);
+
+      setTimeout(() => {
+        noDataSpan.html(replaceNoDataSpan);
+      }, 100);
+    }
+  }
+
+  ngAfterViewInit() {
+    this.stateService.featureWBS$.pipe(takeWhile(() => this.isAlive)).subscribe((featureWbs) => {
+      if(!featureWbs) {
+        this.mepGrid.dxGrid.instance.columnOption('wbsTags', 'visible', false);
+      }
+    });
+  }
+
+  onToolbarPreparing(e) {
+    const items: [{ location: string; template: string; name?: string; click?: any }] = e.toolbarOptions.items;
+
+    items.unshift({
+      location: 'before',
+      template: 'deleteButtonTemplate'
+    });
+  }
+
+  onOptionChanged(e) {
+    if (e.fullName.indexOf('filterValue') !== -1) {
+      const dataGrid = e.component;
+      const selectedKeys = dataGrid.getSelectedRowKeys();
+      dataGrid.deselectRows(selectedKeys);
+      this.selectedItemKeys = [];
+      this.showDeleteButtonSource.next(false);
+    }
+  }
+
+  onSelectionChanged(e) {
+    if (e.selectedRowKeys.length > 0) {
+      this.selectedItemKeys = e.selectedRowKeys;
+      this.showDeleteButtonSource.next(true);
+    }
+  }
+
+  deleteSelectedRow() {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
+    dxGridInstance.deleteRow(selectedRowIndex);
+    this.selectedItemKeys = [];
+  }
+
+  onEditorPreparing(e) {
+    if (e.dataField === 'discountMultiplier' && e.row?.data.unitPrice === 0) {
+      e.component.cancelEditData();
+    }
+  }
+
+  onRowRemoved(e) {
+    const itemDescription = e.data.itemDescription;
+    this.toastService.createToast(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
+    this.showDeleteButtonSource.next(false);
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
+  }
+}

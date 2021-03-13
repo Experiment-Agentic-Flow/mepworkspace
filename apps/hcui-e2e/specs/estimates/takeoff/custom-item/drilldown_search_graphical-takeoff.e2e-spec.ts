@@ -20,7 +20,7 @@ describe('Item Manager drilldown search for custom item in graphical takeoff', (
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await _navigationHelper.LogonAndSetEulaCookie(
+      await _navigationHelper.LogonToSite(
         browser.params.regionLogin.email,
         browser.params.regionLogin.password
       );

@@ -7,11 +7,11 @@ import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
 import { DataFilter } from '../models/data-filter.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
-import { TicksheetService } from '@hcworkspace/persist';
 import { LuckinsSearchService, LuckinsFittingViewModel, LuckinsSearchResultsViewModel, LuckinsDataFilter, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { TopazSearchService, TopazFiqlQueryService, FiqlComparison} from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { TicksheetService } from './ticksheet.service';
 
 @Injectable({
   providedIn: 'root'
@@ -87,7 +87,7 @@ export class ContentDataService {
   }
 
   setItemEntryId(id: string) {
-    combineLatest([this.contentDataStateService.isEUContent$, this.estimatesFacade.selectedEstimates$]).pipe(
+    combineLatest([this.contentDataStateService.isEUContent$, this.estimatesFacade.selectedEstimate$]).pipe(
       take(1))
       .subscribe(([isEUContent, estimate]) => {
       if (isEUContent || estimate.industry === DiscriminatorIndustry.Electrical) {
@@ -124,7 +124,7 @@ export class ContentDataService {
   }
 
   getItemDetails(itemId: string): Observable<any> {
-    return combineLatest([this.contentDataStateService.isEUContent$, this.estimatesFacade.selectedEstimates$]).pipe(
+    return combineLatest([this.contentDataStateService.isEUContent$, this.estimatesFacade.selectedEstimate$]).pipe(
       take(1),
       switchMap(([isEUContent, estimate]) => {
         if (isEUContent) {
@@ -172,7 +172,7 @@ export class ContentDataService {
             }
           }
           else{
-            return  this.ticksheetService.getContentData(fittingDataFilter);
+            return this.ticksheetService.getContentData(fittingDataFilter);
           }
         }
       }),

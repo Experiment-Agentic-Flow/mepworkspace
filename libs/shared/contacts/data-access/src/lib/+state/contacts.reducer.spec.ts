@@ -10,14 +10,38 @@ describe('Contacts Reducer', () => {
     initialState = {
       contacts: [],
       loadedContactsStatus: false,
-      isBusy: false
+      isBusy: false,
     };
   });
 
   it('LoadContactsSuccess - should load successfully the contacts', () => {
     const dummyContacts: Contact[] = [
-      { id: '2000', firstName: 'Errata', lastName: 'Impex', email: 'errataImpex@ei.ro', company: null },
-      { id: '5000', firstName: 'Dummy', lastName: 'Dummy', email: 'dummy.dummy@dummy.dummy', company: 'CovrigiSRL' }
+      {
+        id: '2000',
+        firstName: 'Errata',
+        lastName: 'Impex',
+        email: 'errataImpex@ei.ro',
+        company: null,
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      },
+      {
+        id: '5000',
+        firstName: 'Dummy',
+        lastName: 'Dummy',
+        email: 'dummy.dummy@dummy.dummy',
+        company: 'CovrigiSRL',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      },
     ];
     const loadContactsSuccessAction = createAction(
       ContactsActionTypes.LoadContactsSuccess,
@@ -43,7 +67,13 @@ describe('Contacts Reducer', () => {
       firstName: 'Dummy',
       lastName: 'Dummy',
       email: 'dummy.dummy@dummy.dummy',
-      company: 'CovrigiSRL'
+      company: 'CovrigiSRL',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     const saveContactSuccessAction = createAction(
       ContactsActionTypes.SaveContactSuccess,
@@ -63,19 +93,39 @@ describe('Contacts Reducer', () => {
       firstName: 'Dummy',
       lastName: 'Dummy',
       email: 'dummy.dummy@dummy.dummy',
-      company: 'CovrigiSRL'
+      company: 'CovrigiSRL',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    const contactNotUpdated: Contact = {
+      id: '6000',
+      firstName: 'John',
+      lastName: 'Doe',
+      email: 'john.doe@gmail.com',
+      company: 'Tremend',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     const saveContactSuccessAction = createAction(
       ContactsActionTypes.SaveContactSuccess,
       props<{ payload: Contact }>()
     );
     initialState.contacts.push(contact);
-
+    initialState.contacts.push(contactNotUpdated);
+    
     contact.firstName = '__test__firstName';
     contact.company = '__test__company';
 
     const newState = contactsReducer(initialState, saveContactSuccessAction({ payload: contact }));
-    const updatedContactsList = initialState.contacts.map(item => (item.id === contact.id ? contact : item));
+    const updatedContactsList = initialState.contacts.map((item) => (item.id === contact.id ? contact : item));
 
     expect(newState).toEqual({ ...initialState, contacts: updatedContactsList, isBusy: false });
   });
@@ -103,14 +153,26 @@ describe('Contacts Reducer', () => {
       firstName: 'Errata',
       lastName: 'Impex',
       email: 'errataImpex@ei.ro',
-      company: null
+      company: null,
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     const contactToPersist: Contact = {
       id: '5000',
       firstName: 'Dummy',
       lastName: 'Dummy',
       email: 'dummy.dummy@dummy.dummy',
-      company: 'CovrigiSRL'
+      company: 'CovrigiSRL',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     const initialContacts: Contact[] = [contactToBeDeleted, contactToPersist];
     const contactsAfterDelete = [contactToPersist];
@@ -130,7 +192,7 @@ describe('Contacts Reducer', () => {
     expect(newState).toEqual({ ...initialState, isBusy: true });
   });
 
-  it('DeleteContactFailure - should put the busy status on false', () => {   
+  it('DeleteContactFailure - should put the busy status on false', () => {
     initialState.isBusy = true;
     const deleteContactAction = createAction(ContactsActionTypes.DeleteContactFailure);
 

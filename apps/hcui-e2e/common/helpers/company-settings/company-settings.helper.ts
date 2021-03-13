@@ -1,11 +1,13 @@
 import { browser } from 'protractor/built';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
+import { HeaderPage } from '../../../page-models/common/header.page';
 import { CompanySettingsPage } from '../../../page-models/company-settings/company-settings.page';
 import { CompanySettings } from '../../data-setup/company-settings/company-settings';
 import { StateHandler } from '../../handlers/state-handler';
 import { NavigationHelper } from '../../helpers/common/navigation.helper';
 import { CompanySettingsValidation } from '../../validation/company-settings/company-settings.validation';
+import { BrowserWaitHelper } from '../common/browser-wait.helper';
 import { CustomerHelper } from '../common/customer.helper';
 
 export class CompanySettingsHelper {
@@ -24,6 +26,19 @@ export class CompanySettingsHelper {
     await this.NavigationHelper.DirectlyTo(PagesResources.CompanySettings);
     await this.CompanySettingsPage.ClickIndustrySelectInput();
     await this.CompanySettingsPage.SelectValueFromIndustrySelectInput(industry);
+  }
+
+  public async selectIndustry(industry: string): Promise<void> {
+    await new HeaderPage().clickCompanySettingsMenu();
+    const selectedIndustry = await this.CompanySettingsPage.selectedIndustry.getText();
+    if (selectedIndustry !== industry) {
+      await this.CompanySettingsPage.ClickIndustrySelectInput();
+      await this.CompanySettingsPage.SelectValueFromIndustrySelectInput(industry);
+      await this.CompanySettingsPage.ClickSaveButton();
+    }
+    else{
+      await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    }
   }
 
   public async ResetAndSetCompanySettings(companySettings: CompanySettings) {

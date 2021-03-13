@@ -248,6 +248,7 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
                 await ticksheetPage.clickStartTakeoffButton();
                 await ticksheetPage.clickTakeoffListSelectCell();
                 expect(await ticksheetPage.isTakeoffListItemDisplayed('Copper, Type L, 95/5 Solder-Chilled Water (Return)')).toBe(false);
+                await browser.sleep(1500)
                 await ticksheetPage.clickBackToEstimateButton(duplicateEstimateName);
             break;
         }

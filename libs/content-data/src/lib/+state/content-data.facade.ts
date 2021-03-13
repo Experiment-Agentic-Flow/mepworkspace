@@ -20,7 +20,9 @@ import { ContentDataService } from '../services/content-data.service';
 import { DataFilter } from '../models/data-filter.model';
 import { LuckinsSearchResultsViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class ContentDataFacade {
   loaded$ = this.store.select(contentDataQuery.getLoaded);
   allContentData$ = this.store.select(contentDataQuery.getAllContentData);

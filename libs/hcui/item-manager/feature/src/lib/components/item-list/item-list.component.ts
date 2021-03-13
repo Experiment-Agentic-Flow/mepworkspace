@@ -5,7 +5,7 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
 import {
   ActiveArea,
   AreaType,
-  CreateCustomItemFormModel,
+  CustomItemFormModel,
   ItemManagerChildComponent,
   ItemManagerFacade,
   ItemManagerObject,
@@ -51,12 +51,17 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   itemTypesList$: Observable<string[]>;
   manufacturersList$: Observable<string[]>;
   activeArea$: Observable<ActiveArea>;
-  selectCachedCreateCustomItemFormData$ : Observable<CreateCustomItemFormModel>;
+  selectCachedCreateCustomItemFormData$ : Observable<CustomItemFormModel>;
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   selectedPartId: string;
   selectedPartName: string;
+  selectedItemId: string;
+  sidePanelOpen = false;
+  featureFlagData$ = this.itemManagerStateService.featureFlagData$;
+  selectedItem: CustomItemFormModel;
+  canEdit = false;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -68,7 +73,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
 
     this.itemManagerFacade.resetFolderState();
 
-    appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
+    this.appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
       this.isMaterialVisible = ( this.region === Discriminator.US || this.region === Discriminator.CA ) && this.industry === DiscriminatorIndustry.Mechanical;
@@ -107,6 +112,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     this.materialsList$ = this.itemManagerFacade.materialsList$;
     this.itemTypesList$ = this.itemManagerFacade.itemTypesList$;
     this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;
+
+    this.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state); 
+
+    this.featureFlagData$.pipe(takeWhile(() => this.alive)).subscribe(data => this.canEdit = data.TruEst_EditItem);
   }
 
   ngOnInit() {
@@ -140,23 +149,27 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     // Ignore clicking header cells etc
     if ( e.rowIndex === undefined) { return; }
 
-    // Only select/deselect row when clicking designated selection column cells
-    if ( e.columnIndex === 0 ) {
-      const grid = this.itemListGrid.instance;
-      if ( grid.isRowSelected(e.data) ) {
-        // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
-        // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
-        setTimeout(() => {
-          grid.deselectRows(e.data);
-          this.itemManagerFacade.setSelectedItem(undefined);
-        });
-      }
-      else {
-        grid.selectRowsByIndexes([e.rowIndex]);
-        const selectedId = grid.getSelectedRowsData()[0]?.id;
-        this.itemManagerFacade.setSelectedItem(selectedId);
-      }
+    // TODO: initially setup to do custom row selection with selector cell on left
+    // This custom row select/deselct code maybe can be removed or modified af we move to mep-grid
+
+    const grid = this.itemListGrid.instance;
+    if ( grid.isRowSelected(e.data.id) ) {
+      // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
+      // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
+      setTimeout(() => {
+        grid.deselectRows(e.data.id);
+        this.selectedItemId = undefined;
+        this.itemManagerFacade.setSelectedItem(undefined);
+        this.selectedItem = undefined;
+      });
     }
+    else {
+      grid.selectRowsByIndexes([e.rowIndex]);
+      this.selectedItemId = grid.getSelectedRowsData()[0]?.id;
+      this.itemManagerFacade.setSelectedItem(this.selectedItemId);
+      this.selectedItem = grid.getSelectedRowsData()[0];
+    }
+    
 
     // HON-6133 for readonly cells with [allowEditing]="false", onCellClick events will trigger row selection
     // so we need to stop events propagating here
@@ -167,6 +180,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   onGridReady(e) {
     if ( !this.isGridRendered ) {
       this.isGridRendered = true;
+    }
+    //to reselect an edited row after grid has updated its data
+    if (this.selectedItemId && !this.itemListGrid.instance.isRowSelected(this.selectedItemId)) {
+      this.itemListGrid.instance.selectRows([this.selectedItemId],false);
     }
   }
 
@@ -204,6 +221,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   editItem() {
     throw new Error("Method not implemented.");
   }
+  
+  onEditItemClicked() {
+    if (!this.sidePanelOpen) {
+      this.itemManagerFacade.openCreateCustomItemModal();
+    } else {
+      this.itemManagerFacade.closeCreateCustomItemModal();
+    }
+  }
 
   deleteItem() {
     if (this.selectedPartId) {
@@ -212,6 +237,9 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
         result.show().then((dialogResult: any) =>{
           if (dialogResult) {
             this.itemManagerFacade.deletePart(this.selectedPartId);
+            this.selectedItemId = undefined;
+            this.itemManagerFacade.setSelectedItem(undefined);
+            this.selectedItem = undefined;
           }
         });
       }
@@ -249,9 +277,16 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     throw new Error("Method not implemented.");
   }
 
-  onCreateCustomItem(customItem: CreateCustomItemFormModel) {
+  onCreateCustomItem(customItem: CustomItemFormModel) {
     customItem.parentId = this.activeArea.id;
     this.itemManagerFacade.createCustomItem(customItem)
+  }
+
+  onEditCustomItem(customItem: CustomItemFormModel) {
+    customItem.parentId = this.activeArea.id;
+    customItem.id = this.selectedItemId;
+    this.itemManagerFacade.editCustomItem(customItem);
+    this.closePanel();
   }
 
   closePanel() {
@@ -262,12 +297,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     this.itemManagerFacade.updateCreateItemFormState(formState, this.activeArea.id);
   }
 
-  onSetClearForm(clearForm: boolean) {
-    this.itemManagerFacade.setClearForm(clearForm);
-  }
-
-  onOpen() {
-    this.createCustomItem?.onOpen();
+  onCancelEditClicked() {
+    if (this.selectedItemId){
+      this.closePanel();
+    }
   }
 
   ngOnDestroy() {

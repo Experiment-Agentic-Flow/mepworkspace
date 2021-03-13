@@ -17,7 +17,14 @@ import {
   SaveAndRefreshPage,
   RequestVendorQuote,
   RequestVendorQuoteSent,
-  RequestVendorQuoteError
+  RequestVendorQuoteError,
+  LoadSummaryNotification,
+  SummaryNotificationLoaded,
+  SummaryNotificationError,
+  CheckingPriceUpdateForEstimateLineItems,
+  ApplyPricingUpdateforEstimateLineItems,
+  ApplyPricingUpdateforEstimateLineItemsSuccess,
+  ApplyPricingUpdateforEstimateLineItemsError,  
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
@@ -30,6 +37,11 @@ import { LogsFacade } from '@hcworkspace/logger';
 // In this instance the summary API currently has hard depedencies on the estimate and drawing models and cannot be avoided.
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
+import { SummaryNotification } from '../models/summary-notification-model';
+import { SummaryFacade } from './summary.facade';
+import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 
 describe('SummaryEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -38,52 +50,39 @@ describe('SummaryEffects', () => {
     <any>{
       id: id,
       name: name,
-      estimateId: estimateId
+      estimateId: estimateId,
     };
   const initialState = {
-    auth: {
-      authenticated: true,
-      token: {
-        uuid: 'abc',
-        email: 'email',
-        name: 'name'
-      },
-      mcaaAuthDetails: {
-        mcaaToken: undefined,
-        mcaaLinkDate: undefined,
-        mcaaTokenExpired: undefined
-      }
-    },
     license: {
-      productSku: 'sku'
+      productSku: 'sku',
     },
     customer: {
       customer: {
         accountId: '123',
         accountName: 'accname',
-        sku: 'sku'
-      }
+        sku: 'sku',
+      },
     },
     summary: {
       summary: {
         id: 'summary-id',
-        pricedItems: []
-      }
+        pricedItems: [],
+      },
     },
     estimates: {
       estimateList: [<any>{ id: 'id112', status: 'Pending', measurementSystem: 'US' }],
-      selectedId: 'id112'
+      selectedId: 'id112',
     },
     drawings: {
       drawingsList: [
         createDrawings('DRAWING-AAA', '123'),
         createDrawings('DRAWING-BBB', '456'),
-        createDrawings('DRAWING-CCC', '789')
+        createDrawings('DRAWING-CCC', '789'),
       ],
       selectedId: 'DRAWING-BBB',
       error: ERROR_MSG,
-      loaded: true
-    }
+      loaded: true,
+    },
   };
 
   beforeEach(() => {
@@ -98,29 +97,44 @@ describe('SummaryEffects', () => {
       },
       postVendorQuote() {
         return of();
+      },
+    };
+    const estimateLineItemSummaryService: EstimateLineItemSummaryService = <any>{
+      getNotifications() {
+        return of();
+      },
+      getEstimateLineItemsForPriceUpdate() {
+        return of([]);
+      },
+      applyEstimateLineItemsForPriceUpdate() {
+        return of();
       }
+    };
+    const mepAuthenticateFacadeStub = {
+      isAuthenticated$: of(true),
     };
 
     const toastServiceStub = <any>{
-      error(message: string) {},
-      success() {}
+      error(message: string) { },
+      success() { },
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() {},
+      translate() { },
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
-        reRenderOnLangChange: false
+        reRenderOnLangChange: false,
       },
-      langChanges$: of()
+      langChanges$: of(),
     };
     const estimatesFacade = {
-      selectedEstimates$: EMPTY
+      selectedEstimate$: EMPTY,
+      selectedEstimateId$: EMPTY
     };
     const drawingsFacade = {
-      allDrawings$: EMPTY
-    }
+      allDrawings$: EMPTY,
+    };
 
     TestBed.configureTestingModule({
       imports: [],
@@ -133,16 +147,18 @@ describe('SummaryEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: LogsFacade, useValue: { saveLog: () => {} } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
-      ]
+        { provide: LogsFacade, useValue: { saveLog: () => { } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryService },
+      ],
     });
   });
 
   describe('loadSummary$', () => {
     it('should call getSummaryWithDrawings with the estimate id and list of drawings', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
 
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
@@ -162,19 +178,19 @@ describe('SummaryEffects', () => {
 
     it('should dispatch a SummaryLoaded action when summary was successfully retrieved', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
       const pricedItem: PricedItem = <any>{
-        id: 'id'
+        id: 'id',
       };
 
       const summary: TakeoffSummary = {
         id: '1',
         materialTotal: 0,
         totalLaborHours: 0,
-        pricedItems: [pricedItem]
+        pricedItems: [pricedItem],
       };
       const summaryService: SummaryService = TestBed.inject(SummaryService);
       spyOn(summaryService, 'getSummaryWithDrawings').and.returnValue(of(summary));
@@ -182,7 +198,7 @@ describe('SummaryEffects', () => {
       const subject: SummaryEffects = TestBed.inject(SummaryEffects);
 
       const emits = [];
-      subject.loadSummary$.subscribe(result => emits.push(result));
+      subject.loadSummary$.subscribe((result) => emits.push(result));
 
       // Act
       actions$.next(new LoadSummary());
@@ -193,7 +209,7 @@ describe('SummaryEffects', () => {
 
     it('should handle errors by returning a SummaryLoadError action and notify the user', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
 
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
@@ -214,7 +230,7 @@ describe('SummaryEffects', () => {
   describe('saveSummary$', () => {
     it('should call putSummaryWithDrawings with summary from state', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
@@ -226,13 +242,13 @@ describe('SummaryEffects', () => {
       actions$.next(new SaveSummary());
 
       const result: any[] = [];
-      subject.saveSummary$.subscribe(res => result.push(res));
+      subject.saveSummary$.subscribe((res) => result.push(res));
       expect(summaryService.putSummaryWithDrawings).toHaveBeenCalled();
     });
 
     it('should call putSummary with summary from state and return undefined when the service does not return values', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
@@ -244,7 +260,7 @@ describe('SummaryEffects', () => {
       actions$.next(new SaveSummary());
 
       const result: any[] = [];
-      subject.saveSummary$.subscribe(res => result.push(res));
+      subject.saveSummary$.subscribe((res) => result.push(res));
 
       expect(summaryService.putSummaryWithDrawings).toHaveBeenCalled();
       expect(result.length).toEqual(1);
@@ -253,14 +269,14 @@ describe('SummaryEffects', () => {
 
     it('should handle errors by returning a SummarySaveError action and notify the user', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
-      
+
       const summaryService: SummaryService = TestBed.inject(SummaryService);
       const subject: SummaryEffects = TestBed.inject(SummaryEffects);
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
@@ -279,7 +295,7 @@ describe('SummaryEffects', () => {
   describe('saveSummaryAndRefresh$', () => {
     it('should call putSummaryWithDrawings with summary from state on SaveAndRefreshPage', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
@@ -297,14 +313,14 @@ describe('SummaryEffects', () => {
 
     it('should handle errors by returning a SummarySaveError action and notify the user on SaveAndRefreshPage', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
       const summaryService: SummaryService = TestBed.inject(SummaryService);
       const subject: SummaryEffects = TestBed.inject(SummaryEffects);
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
@@ -325,25 +341,25 @@ describe('SummaryEffects', () => {
   describe('applyPricingUpdate$', () => {
     it('should dispatch ApplyPricingUpdateSuccess and LoadSummary actions after pricing update was successfull', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
 
       const summaryService: SummaryService = TestBed.inject(SummaryService);
       summaryService.applyPricingUpdate = () => of(true);
 
       const subject: SummaryEffects = TestBed.inject(SummaryEffects);
       const emits = [];
-      subject.applyPricingUpdate$.subscribe(result => emits.push(result));
+      subject.applyPricingUpdate$.subscribe((result) => emits.push(result));
 
       // Act
       actions$.next(new ApplyPricingUpdate());
-      
+
       // Assert
       expect(emits).toEqual([new ApplyPricingUpdateSuccess('estimate-id'), new LoadSummary()]);
     });
 
     it('should disptach an ApplyPricingUpdateError action', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
 
       const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
       logsFacade.saveLog = jasmine.createSpy('saveLog');
@@ -365,7 +381,7 @@ describe('SummaryEffects', () => {
   describe('vendorQuoteRequest$', () => {
     it('should call postVendorQuote on RequestVendorQuote and return RequestVendorQuoteSent action when the service returns values', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
@@ -377,7 +393,7 @@ describe('SummaryEffects', () => {
       const requestQuoteSpy = spyOn(summaryService, 'postVendorQuote').and.returnValue(of(<any>{}));
 
       const result: any[] = [];
-      subject.vendorQuoteRequest$.subscribe(res => result.push(res));
+      subject.vendorQuoteRequest$.subscribe((res) => result.push(res));
 
       expect(result.length).toEqual(1);
       expect(result[0]).toEqual(new RequestVendorQuoteSent(<any>{}));
@@ -386,7 +402,7 @@ describe('SummaryEffects', () => {
 
     it('should call postVendorQuote on RequestVendorQuote and return undefined data when the service does not return values', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
@@ -398,7 +414,7 @@ describe('SummaryEffects', () => {
       const requestQuoteSpy = spyOn(summaryService, 'postVendorQuote').and.returnValue(of(undefined));
 
       const result: any[] = [];
-      subject.vendorQuoteRequest$.subscribe(res => result.push(res));
+      subject.vendorQuoteRequest$.subscribe((res) => result.push(res));
 
       expect(result.length).toEqual(1);
       expect(result[0]).toBeUndefined();
@@ -407,7 +423,7 @@ describe('SummaryEffects', () => {
 
     it('should handle errors by returning a RequestVendorQuoteError action and notify the user on RequestVendorQuote', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
@@ -421,4 +437,115 @@ describe('SummaryEffects', () => {
       expect(subject.vendorQuoteRequest$).toBeObservable(hot('a', { a: new RequestVendorQuoteError('error!') }));
     });
   });
+
+  describe('loadSummaryNotifications$', () => {
+    it('should dispatch a SummaryNotificationLoaded action when summary notifications was successfully retrieved', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
+      const summaryNotification: SummaryNotification = {
+        missingLaborCount: 0,
+        missingNetPriceCount: 0,
+      };
+      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+
+      spyOn(estLineItemSummaryService, 'getNotifications').and.returnValue(of(summaryNotification));
+
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.loadSummaryNotifications$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new LoadSummaryNotification());
+
+      // Assert
+      expect(emits).toEqual([new SummaryNotificationLoaded(<any>summaryNotification)]);
+    });
+
+    it('should catch error while get summary missing price/labor notifications', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
+      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estLineItemSummaryService, 'getNotifications')
+        .withArgs('estimate-id')
+        .and.returnValue(throwError('error'));
+
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.loadSummaryNotifications$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new LoadSummaryNotification());
+
+      // Assert
+      expect(emits).toEqual([new SummaryNotificationError('error')]);
+    });
+  });
+
+  describe('applyPricingUpdateforEstimateLineItems$', () => {
+    it('should dispatch a ApplyPricingUpdateforEstimateLineItemsSuccess action when updated was successfully', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimateId$ = of('estimate-id');
+
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const update: EstimateLineItemPriceUpdate[] = [{
+        itemId: '1',
+        catalog: 'luckins',
+        labor: 10,
+        unitPrice: 20,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+      }];
+      summaryFacade.priceUpdateEstimateLineItems$ = of(<any>update);
+
+      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate').and.returnValue(of(true));
+
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.applyPricingUpdateforEstimateLineItems$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new ApplyPricingUpdateforEstimateLineItems());
+
+      // Assert
+      expect(emits).toEqual([
+        new ApplyPricingUpdateforEstimateLineItemsSuccess('estimate-id')
+      ]);
+    });
+
+    it('should catch error while pricing update for estimate line items', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimateId$ = of('estimate-id');
+
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const update: EstimateLineItemPriceUpdate[] = [{
+        itemId: '1',
+        catalog: 'luckins',
+        labor: 10,
+        unitPrice: 20,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+      }];
+      summaryFacade.priceUpdateEstimateLineItems$ = of(<any>update);
+      
+      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate').and
+        .returnValue(throwError('error'));
+
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.applyPricingUpdateforEstimateLineItems$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new ApplyPricingUpdateforEstimateLineItems());
+
+      // Assert
+      expect(emits).toEqual([new ApplyPricingUpdateforEstimateLineItemsError('error')]);
+    });
+  });
+
 });
