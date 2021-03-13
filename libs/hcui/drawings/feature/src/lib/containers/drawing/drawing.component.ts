@@ -56,19 +56,13 @@ export class DrawingComponent implements OnInit, OnDestroy {
   showContinueWithoutDrawings$: Observable<boolean>;
 
   hasUploadedFile = false;
-
-<<<<<<< HEAD
-  selectedEstimateId$ = this.stateService.selectedEstimateId$;
   userId = ""; 
 
   pendingConversions$ = this.drawingsFacade.pendingConversions$;
   conversionResults$ = this.drawingsFacade.conversionResults$;
 
-  constructor(private config: DrawingsDataAccessConfig, private store: Store<{ auth: AuthState }>,
-=======
   constructor(
     private config: DrawingsDataAccessConfig,
->>>>>>> develop
     private drawingsFacade: DrawingsFacade,
     private aptrinsic: AptrinsicService,
     navService: DrawingsNavigationService,
@@ -137,12 +131,8 @@ export class DrawingComponent implements OnInit, OnDestroy {
     }))
 
     this.scheduleItemsFeatureFlag$ = this.stateService.featureScheduleItems$;
-<<<<<<< HEAD
     this.serverlessConversionFeatureFlag$ = this.stateService.featureServerlessConversion$;
-    this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
-=======
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map((hasloaded) => !hasloaded));
->>>>>>> develop
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting])
     );
