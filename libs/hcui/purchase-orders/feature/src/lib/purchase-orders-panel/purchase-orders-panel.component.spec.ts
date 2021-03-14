@@ -231,7 +231,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     });
 
   it('should get the selected Purchase Order', () => {
-    component.isPanelOpen$ = <Observable<boolean>>of(true);
+    component.isPanelOpen = true;
     component.selectedPurchaseOrder = testPurchaseOrder;
     fixture.detectChanges();
 
