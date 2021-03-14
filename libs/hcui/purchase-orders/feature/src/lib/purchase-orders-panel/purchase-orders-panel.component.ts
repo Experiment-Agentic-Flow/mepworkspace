@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-purchase-orders-panel',
@@ -13,14 +14,15 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   private _selectedPurchaseOrder: PurchaseOrder;
 
   @Input() isSpinnerVisible$: Observable<boolean>;
-  @Input() isPanelOpen$: Observable<boolean>;
+  @Input() isPanelOpen: boolean;
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
   @Output() public savePurchaseOrder = new EventEmitter<PurchaseOrder>();
   @Output() public deletePurchaseOrder = new EventEmitter<string>();
 
   @Input('selectedPurchaseOrder') set selectedPurchaseOrder(value: PurchaseOrder) {
     this._selectedPurchaseOrder = value;
-    if (this.isPanelOpen$) {
+
+    if (this.isPanelOpen) {
       this.onOpenPanel();
     }
   }
