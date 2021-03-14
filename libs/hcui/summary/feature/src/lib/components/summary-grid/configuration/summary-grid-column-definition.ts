@@ -73,8 +73,7 @@ export class SummaryGridColumnDefinition {
     return createColumnOptions({
       dataField: 'quotes',
       caption: this.translocoService.translate('summary.grid.quoteRequest'),
-      allowGrouping: true,
-      allowFiltering: true,
+      width: 200,
     });
   }
 

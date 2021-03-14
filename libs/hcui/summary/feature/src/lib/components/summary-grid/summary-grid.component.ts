@@ -2,6 +2,7 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@
 import { Router } from '@angular/router';
 import {
   amberCellNotificationOption,
+  addOrRemoveReadOnlyCSS,
   createExtensionMethods,
   createSelectionOptions,
   greenCellNotificationOption,
@@ -10,7 +11,7 @@ import {
 } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, takeWhile, tap } from 'rxjs/operators';
+import { filter, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
@@ -50,7 +51,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
-      this.setupGridOptions(this.gridOptions);
+      this.setupGridOptions();
 
       this.groupingService.addGroups(
         this.gridOptions.columns
@@ -59,22 +60,25 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       );
     });
 
-    this.summaryFacade.priceUpdateEstimateLineItems$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((priceUpdateItems) => {
-        if (priceUpdateItems?.length > 0) {
-          this.priceUpdateItems = priceUpdateItems.map((item) => item.itemId);
-          this.mepGrid.dxGrid?.instance.repaint();
-        }
-      });
-
     this.groupByColumns$ = this.groupingService.selectedGroupIds$.pipe(
       tap((selectedGroupIds) => {
+        const isGroupingApplied = selectedGroupIds.length > 0;
+
+        if (this.gridOptions.editing.allowUpdating !== !isGroupingApplied) {
+          this.gridOptions.editing.allowUpdating = !isGroupingApplied;
+          this.gridOptions.columns
+            .filter((column) => column.allowEditing)
+            .forEach((column) => {
+              column.cssClass = addOrRemoveReadOnlyCSS(
+                this.gridOptions.editing.allowUpdating as boolean,
+                column.cssClass
+              );
+            });
+        }
+
         this.estimateLineItemSummaryService.setGroupKeys(selectedGroupIds);
       })
     );
-
-    window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 
   ngOnInit() {
@@ -96,6 +100,19 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       .subscribe(() => {
         this.mepGrid.dxGrid?.instance.getDataSource().reload();
       });
+
+    this.summaryFacade.priceUpdateEstimateLineItems$
+      .pipe(
+        takeWhile(() => this.isAlive),
+        withLatestFrom(this.summaryFacade.priceUpdateEstimateLineItemsLoaded$),
+        filter(([_, isLoaded]) => isLoaded)
+      )
+      .subscribe(([priceUpdateItems, _]) => {
+        this.priceUpdateItems = (priceUpdateItems || []).map((item) => item.itemId);
+        this.mepGrid.dxGrid?.instance.repaint();
+      });
+
+    window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 
   rowUpdating = (event) => {
@@ -173,7 +190,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       maximumFractionDigits,
     });
 
-  private setupGridOptions(gridOptions) {
+  private setupGridOptions() {
     this.gridOptions.remoteOperations = true;
     this.gridOptions.onRowUpdating = this.rowUpdating;
     this.gridOptions.onExporting = (event) => this.onGridExporting(event);

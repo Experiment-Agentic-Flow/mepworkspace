@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { async, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NotificationBoxComponent } from '@hcworkspace/hcui/shared/ui';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
@@ -10,36 +10,30 @@ import { NotificationService } from '../../services/notification.service';
 import { SummaryNotificationsComponent } from './summary-notifications.component';
 
 describe('SummaryNotificationsComponent', () => {
-  beforeEach(async(() => {
-    const translocoServceStub = {
-      translate() { },
-      config: {
-        reRenderOnLangChange: false
-      },
-    };
+  beforeEach(
+    waitForAsync(() => {
+      const notificationServiceStub = {
+        notifications$: new Subject().asObservable(),
+        priceUpdateNotification$: new Subject().asObservable(),
+        missingPriceNotification$: new Subject().asObservable(),
+        missingLaborNotification$: new Subject().asObservable(),
+      };
 
-    const notificationServiceStub = {
-      notifications$: new Subject().asObservable(),
-      priceUpdateNotification$: new Subject().asObservable(),
-      missingPriceNotification$: new Subject().asObservable(),
-      missingLaborNotification$: new Subject().asObservable(),
-    }
+      const summaryFacadeStub = {
+        applyEstimateLineItemsPricingUpdate() {},
+        isPriceUpdateForEstimateLineItemsInProgress$: of(false),
+      };
 
-    const summaryFacadeStub = {
-      applyEstimateLineItemsPricingUpdate() { },
-      isPriceUpdateForEstimateLineItemsInProgress$: of(false),
-    };
-
-    TestBed.configureTestingModule({
-      imports: [],
-      declarations: [SummaryNotificationsComponent, MockComponent(NotificationBoxComponent)],
-      providers: [
-        { provide: TranslocoService, useFactory: () => translocoServceStub },
-        { provide: NotificationService, useFactory: () => notificationServiceStub },
-        { provide: SummaryFacade, useFactory: () => summaryFacadeStub }
-      ]
-    }).compileComponents();
-  }));
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule],
+        declarations: [SummaryNotificationsComponent, MockComponent(NotificationBoxComponent)],
+        providers: [
+          { provide: NotificationService, useFactory: () => notificationServiceStub },
+          { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   it('should create', () => {
     const fixture = TestBed.createComponent(SummaryNotificationsComponent);
@@ -53,7 +47,7 @@ describe('SummaryNotificationsComponent', () => {
     const fixture = TestBed.createComponent(SummaryNotificationsComponent);
     fixture.detectChanges();
 
-    const titleHeading = fixture.debugElement.query(By.css('.notifications-heading')).nativeElement as HTMLElement
+    const titleHeading = fixture.debugElement.query(By.css('.notifications-heading')).nativeElement as HTMLElement;
     expect(titleHeading.innerText).toEqual('Notifications');
   });
 
@@ -65,15 +59,15 @@ describe('SummaryNotificationsComponent', () => {
         message: 'general message 1',
         type: 'info',
         priority: 1,
-        isPricingUpdate: false
+        isPricingUpdate: false,
       } as SummaryNotificationModel,
       {
         heading: 'general heading',
         message: 'general message 2',
         type: 'warning',
         priority: 2,
-        isPricingUpdate: false
-      } as SummaryNotificationModel
+        isPricingUpdate: false,
+      } as SummaryNotificationModel,
     ]);
 
     const fixture = TestBed.createComponent(SummaryNotificationsComponent);
@@ -92,14 +86,15 @@ describe('SummaryNotificationsComponent', () => {
           message: 'Price Update Message',
           type: 'info',
           priority: 1,
-          isPricingUpdate: true
-        } as SummaryNotificationModel
+          isPricingUpdate: true,
+        } as SummaryNotificationModel,
       ]);
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification).toBeTruthy();
     });
 
@@ -122,14 +117,15 @@ describe('SummaryNotificationsComponent', () => {
           message: 'Price Update Message',
           type: 'info',
           priority: 1,
-          isPricingUpdate: true
-        } as SummaryNotificationModel
+          isPricingUpdate: true,
+        } as SummaryNotificationModel,
       ]);
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification.heading).toEqual('Price Update Heading');
     });
 
@@ -141,14 +137,15 @@ describe('SummaryNotificationsComponent', () => {
           message: 'Price Update Message',
           type: 'info',
           priority: 1,
-          isPricingUpdate: true
-        } as SummaryNotificationModel
+          isPricingUpdate: true,
+        } as SummaryNotificationModel,
       ]);
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification.message).toEqual('Price Update Message');
     });
 
@@ -160,13 +157,14 @@ describe('SummaryNotificationsComponent', () => {
           message: 'Price Update Message',
           type: 'info',
           priority: 1,
-          isPricingUpdate: true
-        } as SummaryNotificationModel
+          isPricingUpdate: true,
+        } as SummaryNotificationModel,
       ]);
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification.boxType).toEqual('info');
     });
 
@@ -178,13 +176,15 @@ describe('SummaryNotificationsComponent', () => {
           message: 'Price Update Message',
           type: 'info',
           priority: 1,
-          isPricingUpdate: true
-        } as SummaryNotificationModel
+          isPricingUpdate: true,
+        } as SummaryNotificationModel,
       ]);
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notifications = fixture.debugElement.queryAll(By.directive(NotificationBoxComponent)).map(e => e.componentInstance as NotificationBoxComponent);
+      const notifications = fixture.debugElement
+        .queryAll(By.directive(NotificationBoxComponent))
+        .map((e) => e.componentInstance as NotificationBoxComponent);
       expect(notifications[0].boxType).toEqual('info'); // price update = 'info', price missing = 'warning'
     });
   });
@@ -198,19 +198,19 @@ describe('SummaryNotificationsComponent', () => {
           message: 'Price Update Message',
           type: 'info',
           priority: 1,
-          isPricingUpdate: true
-        } as SummaryNotificationModel
+          isPricingUpdate: true,
+        } as SummaryNotificationModel,
       ]);
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;      
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification).toBeTruthy();
     });
 
     it('should invoke applyEstimateLineItemsPricingUpdate when use click on Update prices', () => {
-     
       const summaryFacade = TestBed.inject(SummaryFacade);
       spyOn(summaryFacade, 'applyEstimateLineItemsPricingUpdate');
 
@@ -219,7 +219,6 @@ describe('SummaryNotificationsComponent', () => {
 
       fixture.componentInstance.onUpdateAll();
       expect(summaryFacade.applyEstimateLineItemsPricingUpdate).toHaveBeenCalled();
-
     });
   });
 
@@ -232,14 +231,15 @@ describe('SummaryNotificationsComponent', () => {
           message: 'Price Missing Message',
           type: 'warning',
           priority: 2,
-          isPricingUpdate: true
-        } as SummaryNotificationModel
+          isPricingUpdate: true,
+        } as SummaryNotificationModel,
       ]);
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification.heading).toEqual('Price Missing Heading');
     });
 
@@ -251,14 +251,15 @@ describe('SummaryNotificationsComponent', () => {
           message: 'Price Missing Message',
           type: 'warning',
           priority: 2,
-          isPricingUpdate: true
-        } as SummaryNotificationModel
+          isPricingUpdate: true,
+        } as SummaryNotificationModel,
       ]);
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification.message).toEqual('Price Missing Message');
     });
 
@@ -270,14 +271,15 @@ describe('SummaryNotificationsComponent', () => {
           message: 'Price Missing Message',
           type: 'warning',
           priority: 2,
-          isPricingUpdate: true
-        } as SummaryNotificationModel
+          isPricingUpdate: true,
+        } as SummaryNotificationModel,
       ]);
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification.boxType).toEqual('warning');
     });
 
