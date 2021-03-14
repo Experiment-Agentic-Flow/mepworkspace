@@ -49,8 +49,8 @@ describe('PurchaseOrdersComponent', () => {
     },
   };
   purchaseOrdersFacadeStub = <any>{
-    openPanel() {},
-    closePanel() {},
+    openSliderPanel() {},
+    closeSliderPanel() {},
     get purchaseOrders$() {
       return of(purchaseOrders);
     },
@@ -120,15 +120,15 @@ describe('PurchaseOrdersComponent', () => {
   });
 
   it('should open the purchase order side panel', () => {
-    spyOn(purchaseOrdersFacadeStub, 'openPanel');
+    spyOn(purchaseOrdersFacadeStub, 'openSliderPanel');
     component.openPurchaseOrdersPanel();
-    expect(purchaseOrdersFacadeStub.openPanel).toHaveBeenCalledTimes(1);
+    expect(purchaseOrdersFacadeStub.openSliderPanel).toHaveBeenCalledTimes(1);
   });
 
   it('should close the purchase order side panel', () => {
-    spyOn(purchaseOrdersFacadeStub, 'closePanel');
+    spyOn(purchaseOrdersFacadeStub, 'closeSliderPanel');
     component.closePurchaseOrdersPanel();
-    expect(purchaseOrdersFacadeStub.closePanel).toHaveBeenCalledTimes(1);
+    expect(purchaseOrdersFacadeStub.closeSliderPanel).toHaveBeenCalledTimes(1);
   });
 
   it(
@@ -275,13 +275,13 @@ describe('PurchaseOrdersComponent', () => {
           return Promise.resolve(false);
         },
       });
-      spyOn(purchaseOrdersFacadeStub, 'closePanel');
+      spyOn(purchaseOrdersFacadeStub, 'closeSliderPanel');
       spyOn(purchaseOrdersFacadeStub, 'deletePurchaseOrder');
       component.onDeletePurchaseOrder(purchaseOrders[0].id);
 
       tick(1000);
       expect(confirmSpy).toHaveBeenCalled();
-      expect(purchaseOrdersFacadeStub.closePanel).toHaveBeenCalledTimes(0);
+      expect(purchaseOrdersFacadeStub.closeSliderPanel).toHaveBeenCalledTimes(0);
       expect(purchaseOrdersFacadeStub.deletePurchaseOrder).toHaveBeenCalledTimes(0);
     }));
 
@@ -350,7 +350,7 @@ describe('PurchaseOrdersComponent', () => {
 
       const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
-      spyOn(purchaseOrdersFacadeStub, 'closePanel');
+      spyOn(purchaseOrdersFacadeStub, 'closeSliderPanel');
       fixture = TestBed.createComponent(PurchaseOrdersComponent);
       component = fixture.componentInstance;
 
@@ -386,7 +386,7 @@ describe('PurchaseOrdersComponent', () => {
 
       const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
-      spyOn(purchaseOrdersFacadeStub, 'closePanel');
+      spyOn(purchaseOrdersFacadeStub, 'closeSliderPanel');
       fixture = TestBed.createComponent(PurchaseOrdersComponent);
       component = fixture.componentInstance;
 
