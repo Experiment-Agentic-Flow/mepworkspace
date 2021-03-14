@@ -1,16 +1,5 @@
 import { createReducer, on, Action } from '@ngrx/store';
-import {
-  loadPurchaseOrdersFailure,
-  loadPurchaseOrdersSuccess,
-  savePurchaseOrder,
-  savePurchaseOrderFailure,
-  savePurchaseOrderSuccess,
-  deletePurchaseOrder,
-  deletePurchaseOrderFailure,
-  deletePurchaseOrderSuccess,
-  openPanel,
-  closePanel,
-} from './purchase-orders.actions';
+import * as PurchaseOrdersAction from './purchase-orders.actions';
 import { PurchaseOrder } from '../models/purchase-order';
 
 export const PURCHASE_ORDERS_FEATURE_KEY = 'purchaseOrders';
@@ -31,17 +20,17 @@ export const initialPurchaseOrdersState: PurchaseOrdersState = {
 
 export const reducer = createReducer(
   initialPurchaseOrdersState,
-  on(deletePurchaseOrder, (state) => ({
+  on(PurchaseOrdersAction.deletePurchaseOrder, (state) => ({
     ...state,
     isBusy: true,
     isPanelOpen: true,
   })),
-  on(deletePurchaseOrderFailure, (state) => ({
+  on(PurchaseOrdersAction.deletePurchaseOrderFailure, (state) => ({
     ...state,
     isBusy: false,
     isPanelOpen: true,
   })),
-  on(deletePurchaseOrderSuccess, (state, action) => {
+  on(PurchaseOrdersAction.deletePurchaseOrderSuccess, (state, action) => {
     let updatedPurchaseOrders: PurchaseOrder[];
 
     if (state.purchaseOrders.findIndex((item) => item.id === action.payload) > -1) {
@@ -55,22 +44,22 @@ export const reducer = createReducer(
       };
     }
   }),
-  on(loadPurchaseOrdersSuccess, (state, action) => ({
+  on(PurchaseOrdersAction.loadPurchaseOrdersSuccess, (state, action) => ({
     ...state,
     purchaseOrders: action.payload,
     hasLoadedPurchaseOrders: true,
   })),
-  on(loadPurchaseOrdersFailure, (state, action) => ({
+  on(PurchaseOrdersAction.loadPurchaseOrdersFailure, (state, action) => ({
     ...state,
     hasLoadedPurchaseOrders: false,
   })),
 
-  on(savePurchaseOrder, (state) => ({
+  on(PurchaseOrdersAction.savePurchaseOrder, (state) => ({
     ...state,
     isBusy: true,
     isPanelOpen: true,
   })),
-  on(savePurchaseOrderSuccess, (state, action) => {
+  on(PurchaseOrdersAction.savePurchaseOrderSuccess, (state, action) => {
     let updatedPurchaseOrders: PurchaseOrder[];
     if (state.purchaseOrders.findIndex((item) => item.id === action.payload.id) > -1) {
       updatedPurchaseOrders = state.purchaseOrders.map((item) =>
@@ -86,16 +75,16 @@ export const reducer = createReducer(
       isPanelOpen: false,
     };
   }),
-  on(savePurchaseOrderFailure, (state) => ({
+  on(PurchaseOrdersAction.savePurchaseOrderFailure, (state) => ({
     ...state,
     isBusy: false,
     isPanelOpen: true,
   })),
-  on(openPanel, (state) => ({
+  on(PurchaseOrdersAction.openPanel, (state) => ({
     ...state,
     isPanelOpen: true,
   })),
-  on(closePanel, (state) => ({
+  on(PurchaseOrdersAction.closePanel, (state) => ({
     ...state,
     isPanelOpen: false,
   }))

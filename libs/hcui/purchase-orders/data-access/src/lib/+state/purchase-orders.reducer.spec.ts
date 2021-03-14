@@ -60,7 +60,6 @@ describe('PurchaseOrders Reducer', () => {
     initialState.isPanelOpen = false;
 
     const newState = purchaseOrdersReducer(initialState, deletePurchaseOrderAction);
-    debugger;
     expect(newState).toEqual({ ...initialState, isBusy: true, isPanelOpen: true });
   });
 
@@ -119,7 +118,7 @@ describe('PurchaseOrders Reducer', () => {
   });
 
   it('closePanel - should update status to isPanelOpen', () => {
-    const closePanelPurchaseOrderAction = createAction(PurchaseOrdersActionTypes.ClosePanel);
+    const closePanelPurchaseOrderAction = createAction(PurchaseOrdersActionTypes.CloseSliderPanel);
     initialState.isPanelOpen = true;
 
     const newState = purchaseOrdersReducer(initialState, closePanelPurchaseOrderAction);
@@ -128,7 +127,7 @@ describe('PurchaseOrders Reducer', () => {
   });
 
   it('openPanel - should update status to isPanelOpen', () => {
-    const openPanelPurchaseOrderAction = createAction(PurchaseOrdersActionTypes.OpenPanel);
+    const openPanelPurchaseOrderAction = createAction(PurchaseOrdersActionTypes.OpenSliderPanel);
 
     const newState = purchaseOrdersReducer(initialState, openPanelPurchaseOrderAction);
 

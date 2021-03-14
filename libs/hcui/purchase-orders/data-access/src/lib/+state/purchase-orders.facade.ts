@@ -27,11 +27,11 @@ export class PurchaseOrdersFacade {
     this.store.dispatch(PurchaseOrdersAction.deletePurchaseOrder({ payload: purchaseOrderId }));
   }
 
-  openPanel() {
+  openSliderPanel() {
     this.store.dispatch(PurchaseOrdersAction.openPanel());
   }
 
-  closePanel() {
+  closeSliderPanel() {
     this.store.dispatch(PurchaseOrdersAction.closePanel());
   }
 }

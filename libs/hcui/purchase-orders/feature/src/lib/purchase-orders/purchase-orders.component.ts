@@ -15,7 +15,6 @@ export class PurchaseOrdersComponent implements OnInit {
   purchaseOrders$: Observable<PurchaseOrder[]>;
   localizationLanguage = 'en-US';
   dateFns: dateFnsType = { isValid, parse, toDate };
-  isSavePurchaseOrderSpinnerVisible$: Observable<boolean>;
   isPanelOpen$: Observable<boolean>;
   isBusy$: Observable<boolean>;
   selectedPurchaseOrder: PurchaseOrder;
@@ -57,11 +56,11 @@ export class PurchaseOrdersComponent implements OnInit {
       creationDate: null,
       internalNotes: '',
     };
-    this.purchaseOrdersFacade.openPanel();
+    this.purchaseOrdersFacade.openSliderPanel();
   }
 
   closePurchaseOrdersPanel() {
-    this.purchaseOrdersFacade.closePanel();
+    this.purchaseOrdersFacade.closeSliderPanel();
   }
 
   onSavePurchaseOrder(purchaseOrder: PurchaseOrder) {
@@ -70,23 +69,29 @@ export class PurchaseOrdersComponent implements OnInit {
 
   openPurchaseOrdersPanelForEdit(tableData) {
     this.selectedPurchaseOrder = tableData.data;
-    this.purchaseOrdersFacade.openPanel();
+    this.purchaseOrdersFacade.openSliderPanel();
   }
 
-  onDeletePurchaseOrder(purchaseOrderId: string) {
+  private customDialog(
+    title: string,
+    message: string,
+    firstButtonText: string,
+    secondButtonText: string,
+    cssClasssecondButton: string
+  ): any {
     const result = custom({
-      title: this.translocoService.translate('purchaseOrders.deletePurchaseOrder'),
-      messageHtml: this.translocoService.translate('purchaseOrders.warningDelete'),
+      title: this.translocoService.translate(title),
+      messageHtml: this.translocoService.translate(message),
       buttons: [
         {
-          text: this.translocoService.translate('purchaseOrders.cancelButton'),
+          text: this.translocoService.translate(firstButtonText),
           onClick: (e) => {
             return false;
           },
         },
         {
-          text: this.translocoService.translate('purchaseOrders.deleteButton'),
-          elementAttr: { class: 'modal-delete-button' },
+          text: this.translocoService.translate(secondButtonText),
+          elementAttr: { class: cssClasssecondButton },
           onClick: (e) => {
             return true;
           },
@@ -94,6 +99,17 @@ export class PurchaseOrdersComponent implements OnInit {
       ],
       showTitle: true,
     }).show();
+    return result;
+  }
+
+  onDeletePurchaseOrder(purchaseOrderId: string) {
+    const result = this.customDialog(
+      'purchaseOrders.deletePurchaseOrder',
+      'purchaseOrders.warningDelete',
+      'purchaseOrders.cancelButton',
+      'purchaseOrders.deleteButton',
+      'modal-delete-button'
+    );
 
     result.then((dialogResult: any) => {
       if (dialogResult) {
