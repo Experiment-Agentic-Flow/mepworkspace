@@ -229,7 +229,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   processDrawingChange(drawing) {
-    if (drawing.rotation !== this.currentRotation && this.tempAnnotations.length === 0) {
+    if (drawing.rotation !== this.currentRotation && (!this.tempAnnotations || this.tempAnnotations.length === 0)) {
       this.currentRotation = drawing.rotation;
       this.activeAnnotations = [];
       this.clearAnnotations();

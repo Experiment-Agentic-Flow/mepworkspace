@@ -47,6 +47,7 @@ import { SummaryNotificationsComponent } from './components/summary-notification
 import { NotificationService } from './services/notification.service';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SummaryHeaderComponent } from './components/summary-header/summary-header.component';
+import { BrowserModule } from '@angular/platform-browser';
 
 export const summaryRoutes: Route[] = [
   {
@@ -67,6 +68,7 @@ export const summaryRoutes: Route[] = [
     UtilsCommonModule,
     UiCommonModule,
     CommonModule,
+    BrowserModule,
     ShareModule,
     RouterModule,
     DxDataGridModule,
