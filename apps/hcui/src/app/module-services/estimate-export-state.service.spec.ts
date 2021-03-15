@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { CloseoutFacade, CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { EMPTY, of } from 'rxjs';
-import { SummaryFacade, SummaryService } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService, SummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('EstimateExportStateService', () => {
@@ -15,6 +15,11 @@ describe('EstimateExportStateService', () => {
   };
   const summaryServiceStub = <any>{
     getSummaryWithDrawings() {
+      return;
+    },
+  };
+  const estimateLineItemSummaryServiceStub = <any>{
+    getSummary() {
       return;
     },
   };
@@ -32,6 +37,7 @@ describe('EstimateExportStateService', () => {
           useFactory: () => closeoutFacadeStub,
         },
         { provide: SummaryService, useFactory: () => summaryServiceStub },
+        { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
       ],
     })
   );
@@ -72,5 +78,20 @@ describe('EstimateExportStateService', () => {
     subject.getSummaryWithDrawings(drawingList, estimate);
 
     expect(getSummaryWithDrawingsSpy).toHaveBeenCalled();
+  });
+
+  it('should getSummary on click', () => {
+    const estimateLineItemSummaryService: EstimateLineItemSummaryService = TestBed.inject(
+      EstimateLineItemSummaryService
+    );
+    const getSummarySpy = spyOn(estimateLineItemSummaryService, 'getSummary');
+
+    const estimateId = 'estimateId';
+
+    const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
+
+    subject.getSummary(estimateId);
+
+    expect(getSummarySpy).toHaveBeenCalled();
   });
 });
