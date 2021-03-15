@@ -15,7 +15,7 @@ export class PricingLaborComponent implements OnInit {
   @Input() currencySymbol: string;
   @Input() editable = false;
   @Input() priceLaborQuantity: PriceLaborQuantity;
-  @Input() showPriceLaborUnitColumn: boolean;
+  @Input() showPriceLaborUnitColumn: boolean = true;
 
   @Output() priceLaborQuantityEvent = new EventEmitter<PriceLaborQuantity>();
 
