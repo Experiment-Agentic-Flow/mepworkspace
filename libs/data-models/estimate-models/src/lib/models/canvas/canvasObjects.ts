@@ -70,7 +70,6 @@ export interface CanvasObject {
   x2?: number;
   y1?: number;
   y2?: number;
-  isNewGraphical?: boolean;
 }
 
 export enum CANVAS_OBJECT_TYPE {

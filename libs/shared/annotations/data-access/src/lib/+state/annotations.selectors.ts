@@ -21,7 +21,6 @@ export const getFlattenedAnnotations = createSelector(getAnnotationsState, (stat
   const annotations = [];
   state.annotationGroups.forEach(g => {
     g.annotations.forEach(a => {
-      a.isNewGraphical = true;
       annotations.push(a);
     });
   });
