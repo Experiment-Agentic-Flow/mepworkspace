@@ -44,7 +44,7 @@ export class SummaryFacade {
   summaryNotificationLoaded$ = this.store.select(summaryQuery.getSummaryNotificationLoaded);
 
   // priceUpdateEstimateLineItems$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItems);
-  priceUpdateEstimateLineItems$ = of(<any>[{ itemId: '405395815' }, { itemId: '398985015' }]); //!!!
+  priceUpdateEstimateLineItems$ = of(<any[]>[{ itemId: '405395815' }, { itemId: '398985015' }]); //!!!
 
   priceUpdateEstimateLineItemsLoaded$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsLoaded);
   isPriceUpdateForEstimateLineItemsInProgress$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsInProgress);
