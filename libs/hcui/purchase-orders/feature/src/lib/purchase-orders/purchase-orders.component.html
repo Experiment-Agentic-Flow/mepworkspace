@@ -1,9 +1,4 @@
-<div
-  [mepSpinner]="isBusy$ | async"
-  mepSpinnerSize="medium"
-  mepSpinnerPosition="centre"
-  *transloco="let t; read: 'purchaseOrders'"
->
+<div *transloco="let t; read: 'purchaseOrders'">
   <div class="container-fluid p-0">
     <div class="row purchase-orders-header-space">
       <h1 id="purchaseOrdersTitle">{{ t('title') }}</h1>
@@ -87,7 +82,7 @@
     <div>
       <mep-purchase-orders-panel
         [isPanelOpen]="isPanelOpen$ | async"
-        [isSpinnerVisible$]="isBusy$"
+        [isSpinnerVisible]="isBusy$ | async"
         [selectedPurchaseOrder]="selectedPurchaseOrder"
         (closePurchaseOrdersPanel)="closePurchaseOrdersPanel()"
         (savePurchaseOrder)="onSavePurchaseOrder($event)"
