@@ -10,7 +10,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
-import { By } from '@angular/platform-browser';
 
 describe('TakeoffSearchComponent', () => {
   let component: TakeoffSearchComponent;
@@ -160,23 +159,6 @@ describe('TakeoffSearchComponent', () => {
 
     expect(component.viewType$).toBeObservable(cold('a|', { a: 'UK' }));
     expect(toggleSpy).toHaveBeenCalled();
-  });
-
-  it('should close the slider when the form is submitted', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
-    const createSpy = spyOn(estimateTakeoffFacade, 'createEstimateLineItem').and.callFake(() => {});
-
-    const fixture = TestBed.createComponent(TakeoffSearchComponent);
-    const component = fixture.componentInstance;
-    component.estimateLineItem = estimateLineItem;
-    fixture.detectChanges();
-
-    component.onEstimateLineItemSubmitted(estimateLineItem);
-
-    expect(component.estimateLineItem).toEqual(estimateLineItem);
-    expect(toggleSpy).toHaveBeenCalledWith(false);
-    expect(createSpy).toHaveBeenCalledWith(estimateLineItem);
   });
 
   it('should close the slider when the form is canceled', () => {
