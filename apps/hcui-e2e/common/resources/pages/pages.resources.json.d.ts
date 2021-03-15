@@ -8,6 +8,7 @@ interface Pages {
   Region: string;
   Systems: string;
   Takeoff: string;
+  EstimateTakeoff: string;
 }
 declare const value: Pages;
 export = value;

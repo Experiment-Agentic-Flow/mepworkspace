@@ -4,7 +4,7 @@ import { EstimateTakeoffPage } from "../../../../page-models/estimates/takeoff/e
 
 export class CreateCustomItemHelper {
     async createAndTakeoffCustomItem(customItem: CustomItemPageDataModel) {
-        await new EstimateTakeoffPage().clickTakeoffCustomItemButton();
+        await new EstimateTakeoffPage().clickCustomItemButton();
 
         await new CreateAndAddTakeoffItemPage().enterItemDescription(customItem.ItemDescription);
         await new CreateAndAddTakeoffItemPage().enterCatalogNumber(customItem.CatalogNumber);

@@ -1,0 +1,5 @@
+export const AuditTrailTest1Data = {
+    AuditTrailGridItem1 : ['', 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '', '10.00', '77.29', '1.000', '77.29', '1.360', '', '772.86', '13.600'],
+    AuditTrailGridItem2 : ['', 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '', '5.00', '77.29', '1.000', '77.29', '1.360', '', '386.43', '6.800']
+
+}
