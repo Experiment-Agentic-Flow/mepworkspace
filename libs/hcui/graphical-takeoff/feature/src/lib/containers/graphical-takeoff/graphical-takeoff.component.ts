@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { Component, OnInit, ViewChild} from '@angular/core';
 import { ToolsService} from '@hcworkspace/canvas';
 import {
@@ -453,7 +452,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   onDeleteTakeoffDialogHidden(){
     this.isDeleteTakeoffDialogVisible = false;
   }
-  
 
   deleteTakeoff(estimateLineItemId){
     if (estimateLineItemId) {
