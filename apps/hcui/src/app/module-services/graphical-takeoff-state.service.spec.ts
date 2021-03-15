@@ -261,11 +261,13 @@ describe('GraphicalTakeoffStateService', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const annotationsService = TestBed.inject(AnnotationsService);
     const toastService = TestBed.inject(ToastService);
 
     estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
     annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
 
+    spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(<any>{}));
     spyOn(estimateLineItemService, 'createEstimateLineItem').and.returnValue(of(<any>{ }));
     const toastSuccessSpy = spyOn(toastService, 'success');
 
@@ -279,11 +281,13 @@ describe('GraphicalTakeoffStateService', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const annotationsService = TestBed.inject(AnnotationsService);
     const toastService = TestBed.inject(ToastService);
 
     estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
     annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
 
+    spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(<any>{}));
     spyOn(estimateLineItemService, 'createEstimateLineItem').and.returnValue(throwError(''));
     const toastErrorSpy = spyOn(toastService, 'error');
 
