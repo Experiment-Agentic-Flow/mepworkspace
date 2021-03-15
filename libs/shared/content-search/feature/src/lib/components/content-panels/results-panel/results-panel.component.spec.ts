@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { EMPTY, of, BehaviorSubject } from 'rxjs';
 import { ResultsPanelComponent } from './results-panel.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
@@ -15,15 +15,16 @@ import { ContentSearchConfigurationService } from '../../../services/content-sea
 describe('ResultsPanelComponent', () => {
   let resultsComponentMock: ISearchResultsPanelComponent;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     resultsComponentMock = {
       config: undefined,
+      selectedItems: [],
       setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => { },
       setSearchResults: (results: any[]) => { },
       paginationMode: 'client',
       pageSize: undefined,
       pageChanged: new EventEmitter(),
-      selectionChanged: new EventEmitter(),
+      selectedItemsChanged: new EventEmitter(),
       componentBusy: new EventEmitter(),
       enableColumnFilter: false
     };
@@ -53,6 +54,7 @@ describe('ResultsPanelComponent', () => {
       pageNumber$: EMPTY,
       totalResultsCount$: EMPTY,
       searchResults$: EMPTY,
+      selectedSearchResults$: EMPTY,
       updatePageSize() { }
     };
 
@@ -304,6 +306,25 @@ describe('ResultsPanelComponent', () => {
 
       expect(resultsComponentMock.pageSize).toEqual(10);
     });
+
+    it('should set selected search result keys', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { paginationMode: 'client' },
+      });
+
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade);
+      contentSearchFacade.selectedSearchResults$ = of([{ id: '1' }]);
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      expect(resultsComponentMock.selectedItems).toEqual(['1']);
+    });
   });
 
   describe('Results Component Outputs', () => {
@@ -368,7 +389,7 @@ describe('ResultsPanelComponent', () => {
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      resultsComponentMock.selectionChanged.emit(['key-1', 'key-2']);
+      resultsComponentMock.selectedItemsChanged.emit(['key-1', 'key-2']);
 
       expect(contentSearchFacade.updateSelectedSearchResults).toHaveBeenCalledWith(['key-1', 'key-2']);
     });

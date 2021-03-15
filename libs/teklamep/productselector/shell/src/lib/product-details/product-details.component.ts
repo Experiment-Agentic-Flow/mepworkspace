@@ -99,13 +99,13 @@ export class ProductDetailsComponent implements OnInit {
           pumpDisplayed: false
         },
         {
-          propertyName: 'incomingDiameter',
+          propertyName: 'incomingDiameterPS',
           productProperty: nameof<Product>('diameter1DisplayingValue'),
           valveDisplayed: false,
           pumpDisplayed: true
         },
         {
-          propertyName: 'outgoingDiameter',
+          propertyName: 'outgoingDiameterPS',
           productProperty: nameof<Product>('diameter2DisplayingValue'),
           valveDisplayed: false,
           pumpDisplayed: true
