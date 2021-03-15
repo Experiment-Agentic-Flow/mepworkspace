@@ -56,14 +56,14 @@
         ></mep-item-quantity>
       </div>
 
-      <div class="assembly-details" *ngIf="estimateLineItem.isAssembly">
+      <div class="assembly-details" *ngIf="estimateLineItem?.isAssembly">
         <mep-assembly-details [assemblyItems]="estimateLineItem.children"></mep-assembly-details>
       </div>
 
       <mep-pricing-labor
         [(priceLaborQuantity)]="priceLaborQuantity"
         [currencySymbol]="currencySymbol"
-        [showPriceLaborUnitColumn]="estimateLineItem.catalog !== catalog.Assemblies"
+        [showPriceLaborUnitColumn]="!(estimateLineItem?.isAssembly)"
       ></mep-pricing-labor>
     </ng-container>
   </ng-template>
