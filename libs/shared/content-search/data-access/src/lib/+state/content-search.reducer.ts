@@ -224,6 +224,14 @@ export function contentSearchReducer(
       };
       break;
     }
+
+    case ContentSearchActions.clearSearchResultsKeys.type: {
+      state = {
+        ...state,
+        selectedSearchResultsKeys: [],
+      };
+      break;
+    }
   }
   return state;
 }
