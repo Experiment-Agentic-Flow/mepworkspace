@@ -8,7 +8,7 @@ describe('Notification Service', () => {
   beforeEach(
     waitForAsync(() => {
       const translocoServceStub = {
-        translate() {},
+        translate() { },
       };
 
       const summaryFacadeStub = {
@@ -71,7 +71,7 @@ describe('Notification Service', () => {
             message: '2 labor missing message',
             type: 'warning',
             priority: 2,
-            isPricingUpdate: false
+            key: 'missingLabor',
           },
         ]);
         done();
@@ -101,7 +101,7 @@ describe('Notification Service', () => {
             message: '3 price missing message',
             type: 'warning',
             priority: 2,
-            isPricingUpdate: false
+            key: 'missingPrice',
           },
         ]);
         done();
@@ -200,21 +200,21 @@ describe('Notification Service', () => {
             message: '2 price update message',
             type: 'info',
             priority: 1,
-            isPricingUpdate: true
+            key: 'pricingUpdate',
           },
           {
             heading: 'price missing heading',
             message: '3 price missing message',
             type: 'warning',
             priority: 2,
-            isPricingUpdate: false
+            key: 'missingPrice',
           },
           {
             heading: 'labor missing heading',
             message: '2 labor missing message',
             type: 'warning',
             priority: 2,
-            isPricingUpdate: false
+            key: 'missingLabor',
           },
         ]);
         done();

@@ -128,7 +128,7 @@ export class SummaryNotificationsComponent implements OnDestroy {
 
   onMissingLaborViewMenuItemClick() {
     this.showMissingLaborViewMenu = false;
-    this.summaryFacade.filterSummaryMissingLabourItems(!this.areMissingLaborItemsFiltered);
+    this.summaryFacade.filterSummaryMissingLaborItems(!this.areMissingLaborItemsFiltered);
   }
 
   onUpdateAll() {
