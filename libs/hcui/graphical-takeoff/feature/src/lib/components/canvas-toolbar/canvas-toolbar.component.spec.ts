@@ -1,15 +1,15 @@
-import {async, ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolbarComponent } from '@hcworkspace/canvas';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { DrawingRotationComponent, HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
-import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
+import { UiCommonModule } from "@hcworkspace/ui-common";
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
 import { of } from 'rxjs';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
-import { UiCommonModule } from "@hcworkspace/ui-common";
 
 const takeoffStateServiceStub = <any>{
   selectedEstimateId$: of(),
@@ -56,7 +56,7 @@ describe('CanvasToolbarComponent', () => {
     editDrawingScale() {}
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [ CanvasModule, HcuiDrawingsFeatureModule, FormsModule, NgSelectModule, UiCommonModule ],
       declarations: [ CanvasToolbarComponent, ToolbarComponent, DrawingRotationComponent ],
@@ -78,6 +78,32 @@ describe('CanvasToolbarComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should set _selectedScale for the input selectedScale', () => {
+    component._selectedScaleId = null;
+    component.previousScaleId = null;
+    component.previousScale = null;
+    component.availableScales = [];
+    component.selectedScale = { id: 'test-scale' };
+
+    fixture.detectChanges();
+
+    expect(component._selectedScaleId).toEqual('test-scale');
+  });
+
+  it('should set _selectedScale and previous scale when the input selectedScale is changed', () => {
+    component._selectedScaleId = 'test-scale-1';
+    component.previousScaleId = null;
+    component.previousScale = null;
+    component.availableScales = [{ id: 'test-scale-1' }, { id: 'test-scale-2' }];
+    component.selectedScale = { id: 'test-scale-2' };
+
+    fixture.detectChanges();
+
+    expect(component._selectedScaleId).toEqual('test-scale-2');
+    expect(component.previousScale).toEqual({ id: 'test-scale-1' });
+    expect(component.previousScaleId).toEqual('test-scale-1' );
   });
 
   it('should emit toolSelected event when onToolSelected() is called', () => {
