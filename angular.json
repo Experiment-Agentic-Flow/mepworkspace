@@ -60,6 +60,7 @@
               "node_modules/jquery/dist/jquery.min.js",
               "node_modules/lodash/lodash.min.js",
               "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
+              "node_modules/fabric/dist/fabric.min.js",
               "canvaslib/dist/mep.canvas.js",
               "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
             ],
@@ -1482,7 +1483,12 @@
             "assets": [
               "apps/elementselector/src/favicon.ico",
               "apps/elementselector/src/assets",
-              "apps/elementselector/src/index"
+              "apps/elementselector/src/index",
+              {
+                "glob": "*",
+                "input": "libs/teklamep/shared/translations/i18n",
+                "output": "assets/i18n"
+              }
             ],
             "styles": [
               "node_modules/devextreme/dist/css/dx.common.css",
@@ -1786,6 +1792,11 @@
               "apps/productselector/src/favicon.ico",
               "apps/productselector/src/assets",
               "apps/productselector/src/index",
+              {
+                "glob": "*",
+                "input": "libs/teklamep/shared/translations/i18n",
+                "output": "assets/i18n"
+              },
               {
                 "glob": "**/*",
                 "input": "webgl-viewer/images/",
@@ -2467,7 +2478,12 @@
             "assets": [
               "apps/systemmanager/src/favicon.ico",
               "apps/systemmanager/src/assets",
-              "apps/systemmanager/src/index"
+              "apps/systemmanager/src/index",
+              {
+                "glob": "*",
+                "input": "libs/teklamep/shared/translations/i18n",
+                "output": "assets/i18n"
+              }
             ],
             "styles": [
               "apps/systemmanager/src/styles.scss",
@@ -3013,22 +3029,26 @@
     },
     "quickconnector-e2e": {
       "root": "apps/quickconnector-e2e",
+      "sourceRoot": "apps/quickconnector-e2e/src",
       "projectType": "application",
       "architect": {
         "e2e": {
           "builder": "@angular-devkit/build-angular:protractor",
           "options": {
-            "protractorConfig": "apps/quickconnector-e2e/protractor.conf.js",
+            "protractorConfig": "apps/quickconnector-e2e/protractor-local.conf.js",
             "devServerTarget": "quickconnector:serve"
           },
           "configurations": {
             "production": {
+              "protractorConfig": "apps/quickconnector-e2e/protractor-prod.conf.js",
               "devServerTarget": "quickconnector:serve:production"
             },
             "dev": {
+              "protractorConfig": "apps/quickconnector-e2e/protractor-dev.conf.js",
               "devServerTarget": "quickconnector:serve:dev"
             },
             "stg": {
+              "protractorConfig": "apps/quickconnector-e2e/protractor-stg.conf.js",
               "devServerTarget": "quickconnector:serve:stg"
             }
           }
@@ -5062,6 +5082,37 @@
             "main": "libs/shared/annotations/data-access/src/test.ts",
             "tsConfig": "libs/shared/annotations/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/annotations/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "teklamep-quickconnector-shell": {
+      "projectType": "library",
+      "root": "libs/teklamep/quickconnector/shell",
+      "sourceRoot": "libs/teklamep/quickconnector/shell",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/quickconnector/shell/tsconfig.lib.json",
+              "libs/teklamep/quickconnector/shell/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/quickconnector/shell/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/quickconnector/shell/src/test.ts",
+            "tsConfig": "libs/teklamep/quickconnector/shell/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/quickconnector/shell/karma.conf.js"
           }
         }
       },

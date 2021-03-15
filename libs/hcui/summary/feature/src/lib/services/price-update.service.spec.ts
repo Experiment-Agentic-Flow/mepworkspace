@@ -102,6 +102,18 @@ describe('Notification Service', () => {
       expect(summaryFacade.priceUpdateEstimateLineItemsLoaded).toHaveBeenCalledWith([]);
     });
 
+    it('should empty updated price estimate line items when there is no estimate line items for price update', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      spyOn(summaryFacade, 'priceUpdateEstimateLineItemsLoaded');
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate').and.returnValue(of(undefined));
+
+      const priceUpdateService = TestBed.inject(PriceUpdateService);
+      priceUpdateService.checkForPriceUpdate('1', [Catalog.Luckins.toString()]);
+
+      expect(summaryFacade.priceUpdateEstimateLineItemsLoaded).toHaveBeenCalledWith([]);
+    });
+
     it('should set updated price estimate line items', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
       spyOn(summaryFacade, 'priceUpdateEstimateLineItemsLoaded');
@@ -138,7 +150,7 @@ describe('Notification Service', () => {
         unitPrice: 30,
         labor: 20,
         priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1'
+        priceLaborUnitDisplayValue: '1', 
       }]);
     });
   });
