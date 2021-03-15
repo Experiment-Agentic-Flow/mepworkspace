@@ -109,14 +109,4 @@ export class AnnotationsEffects {
       )
     })
   ));
-
-  updateAnnotationsOnScaleChange$ = createEffect( () => this.actions$.pipe(
-    ofType(AnnotationActions.updateAnnotationsOnScaleChange),
-    concatMap(action => {
-      return this.annotationsService.updateAnnotationsOnScaleChange(action.selectedScale, action.drawingId).pipe(
-        map((annotations: AnnotationGroup[]) => AnnotationActions.loadDrawingAnnotationsSuccess(annotations)),
-        catchError( _ => of(AnnotationActions.annotationsError()))
-      )
-    })
-  ));
 }

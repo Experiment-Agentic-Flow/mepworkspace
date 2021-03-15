@@ -247,45 +247,4 @@ describe('AnnotationEffects', () => {
       );
     })
   })
-
-  describe('updateAnnotationsOnScaleChange$', () => {
-    it('should call updateAnnotationsOnScaleChange() and dispatch loadDrawingAnnotationsSuccess() action when service result is valid', () => {
-      const annotationGroup: AnnotationGroup[] = [{
-        id: 'id',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: 'line-item-id',
-        measureType: 'count',
-        annotations:[ {
-          id: 'id',
-          linePattern: 'pattern',
-          stroke: '',
-          type:"triangle",
-          version:'1',
-          left: '240.67',
-          top: '115.68',
-          length: '100',
-          width:20,
-          height:20,
-          fill:"#A51D25"
-        }
-        ]
-      }];
-      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationsOnScaleChange( { selectedScale: <any>{}, drawingId: 'drawingId' }) });
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'updateAnnotationsOnScaleChange').and.returnValue(of(annotationGroup));
-      effects = TestBed.inject(AnnotationsEffects);
-      expect(effects.updateAnnotationsOnScaleChange$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingAnnotationsSuccess(annotationGroup)}));
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-    it('should call updateAnnotationsOnScaleChange() method and dispatch annotationsError when the service errors', () => {
-      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationsOnScaleChange( { selectedScale: <any>{}, drawingId: 'drawingId' }) });
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'loadAnnotationsForDrawing').and.returnValue(throwError("annotations error"));
-      effects = TestBed.inject(AnnotationsEffects);
-      expect(effects.loadAnnotationsForDrawing$).toBeObservable(hot('a', { a: AnnotationsActions.annotationsError() }));
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
 });
