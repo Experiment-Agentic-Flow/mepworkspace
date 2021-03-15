@@ -292,7 +292,7 @@ describe('GraphicalTakeoffStateService', () => {
     const toastErrorSpy = spyOn(toastService, 'error');
 
     const service = TestBed.inject(GraphicalTakeoffStateService);
-    service.commitTakeoff().subscribe();
+    service.commitTakeoff().subscribe(()=>{}, ()=>{}); // requires error handler other wise test fails intermitently due to not being handled.
 
     expect(toastErrorSpy).toHaveBeenCalled();
   });
