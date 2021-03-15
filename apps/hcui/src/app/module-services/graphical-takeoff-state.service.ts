@@ -3,7 +3,7 @@ import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcwor
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { filter } from 'node_modules/rxjs/operators';
-import { concat, forkJoin, Observable} from 'rxjs';
+import {concat, EMPTY, forkJoin, Observable} from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
@@ -30,6 +30,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   contentViewType$: Observable<ContentViewType>;
   convertingDrawings$: Observable<Drawing[]>;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
+  currentDrawingScale$ = this.drawingsFacade.selectedScale$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   drawingAnnotations$ = this.annotationsFacade.flattenedAnnotations$;
   currencySymbol$: Observable<string>;
@@ -72,10 +73,11 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   };
 
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
-  createEstimateLineItem = (itemId: string, estimateId: string, contentProvider: ContentProvider) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
+  createEstimateLineItem = (itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
       itemId,
       estimateId,
       contentProvider,
+      drawingId
   );
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
@@ -87,7 +89,19 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
-  updateAnnotationsOnScaleChange = (scale: Scale, drawingId: string) => this.annotationsFacade.updateAnnotationsOnScaleChange(scale, drawingId);
+  updateAnnotationsOnScaleChange = (drawingId: string, scaleMultiplierRatio: number): Observable<any> => {
+    const updateAnnotation$ =  this.annotationsService.updateAnnotationsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
+      take(1),
+      retry(3),
+    );
+
+    const updateEstimateLineItem$ = this.estimateLineItemService.updateEstimateItemsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
+      take(1),
+      retry(3),
+    );
+
+    return forkJoin([concat(updateAnnotation$, updateEstimateLineItem$)]);
+  }
   updateCurrentAnnotationGroup = (shapes: CanvasObject[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
   updateSelectedEstimateLineItemMeasureType = (measureType: string) => this.estimateTakeoffFacade.setSelectedEstimateLineItemMeasureType(measureType);
 
