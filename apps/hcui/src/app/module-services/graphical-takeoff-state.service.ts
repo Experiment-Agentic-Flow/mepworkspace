@@ -59,7 +59,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
        map(estimateItem => estimateItem),
        tap((estimateItem) => {
         this.toastService.success(
-          this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { value: estimateItem.itemDescription  })
+          this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription: estimateItem.itemDescription  })
         )
       }),
       catchError((error) => {
