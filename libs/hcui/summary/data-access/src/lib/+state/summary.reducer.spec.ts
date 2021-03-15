@@ -18,6 +18,9 @@ import {
   SummaryNotificationError,
   PriceUpdateEstimateLineItemsLoaded,
   CheckingPriceUpdateForEstimateLineItems,
+  ApplyPricingUpdateforEstimateLineItems,
+  ApplyPricingUpdateforEstimateLineItemsSuccess,
+  ApplyPricingUpdateforEstimateLineItemsError,
 } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
@@ -580,6 +583,51 @@ describe('Summary Reducer', () => {
           priceLaborUnitDisplayValue: '1',
         },
       ]);
+    });
+  });
+
+  describe('PricingUpdateforEstimateLineItems Actions', () => {
+    it('should set priceUpdateEstimateLineItemsInProgress status as true when update started', () => {
+      const previousState = <any>{
+        priceUpdateEstimateLineItemsInProgress: false,
+      };
+      const action = new ApplyPricingUpdateforEstimateLineItems();
+      const result = summaryReducer(previousState, action);
+
+      expect(result.priceUpdateEstimateLineItemsInProgress).toBeTruthy();
+    });
+
+    it('should set priceUpdateEstimateLineItemsInProgress status as false once update done', () => {
+      const previousState = <any>{
+        priceUpdateEstimateLineItemsInProgress: true,
+        priceUpdateEstimateLineItemsCompleted: false
+      };
+      const action = new ApplyPricingUpdateforEstimateLineItemsSuccess('success');
+      const result = summaryReducer(previousState, action);
+
+      expect(result.priceUpdateEstimateLineItemsInProgress).toBeFalsy();
+    });
+
+    it('should set priceUpdateEstimateLineItemsCompleted status as true once update done', () => {
+      const previousState = <any>{
+        priceUpdateEstimateLineItemsInProgress: true,
+        priceUpdateEstimateLineItemsCompleted: false
+      };
+      const action = new ApplyPricingUpdateforEstimateLineItemsSuccess('success');
+      const result = summaryReducer(previousState, action);
+
+      expect(result.priceUpdateEstimateLineItemsCompleted).toBeTruthy();
+    });
+
+    it('should set priceUpdateEstimateLineItemsInProgress status as false once update has error', () => {
+      const previousState = <any>{
+        priceUpdateEstimateLineItemsInProgress: true,
+        priceUpdateEstimateLineItemsCompleted: false
+      };
+      const action = new ApplyPricingUpdateforEstimateLineItemsError('failed');
+      const result = summaryReducer(previousState, action);
+
+      expect(result.priceUpdateEstimateLineItemsInProgress).toBeFalsy();
     });
   });
 });

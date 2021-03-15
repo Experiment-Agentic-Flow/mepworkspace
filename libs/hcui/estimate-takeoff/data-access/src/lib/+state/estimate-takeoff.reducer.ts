@@ -7,7 +7,6 @@ export interface EstimateTakeoffState {
   activated: boolean; // has the EstimateTakeoff been activated
   isAddTakeoffSliderOpened: boolean;
   selectedEstimateLineItem: EstimateLineItem;
-  selectedEstimateLineItemChildren: EstimateLineItem[];
 }
 
 export interface EstimateTakeoffPartialState {
@@ -19,7 +18,6 @@ export const initialState: EstimateTakeoffState = {
   activated: false,
   isAddTakeoffSliderOpened: false,
   selectedEstimateLineItem: undefined,
-  selectedEstimateLineItemChildren: undefined,
 };
 
 export function estimatesTakeoffReducer(
@@ -45,7 +43,6 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: action.item,
-        selectedEstimateLineItemChildren: action.children,
       };
       break;
     }
@@ -53,7 +50,6 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
-        selectedEstimateLineItemChildren: undefined,
       };
       break;
     }

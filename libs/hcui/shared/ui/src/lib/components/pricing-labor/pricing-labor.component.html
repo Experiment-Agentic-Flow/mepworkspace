@@ -4,7 +4,7 @@
       <div class="panel-heading">{{ t('pricingAndLabor') }}</div>
     </div>
 
-    <div class="panel panel-default panel-body-container">
+    <div class="panel panel-default panel-body-container mep-grid mep-grid-compact">
       <div class="panel-body">{{ t('price') }}</div>
       <dx-data-grid
         #takeoffPricingGrid
@@ -16,17 +16,19 @@
         [noDataText]="t('noData')"
         [dataSource]="priceDataSource"
         [allowColumnResizing]="true"
+        [columnAutoWidth]="true"
+        [wordWrapEnabled]="true"
       >
         <dxo-sorting mode="none"></dxo-sorting>
         <dxo-editing mode="cell" [allowUpdating]="true"> </dxo-editing>
         <dxi-column
-          width="33%"
           dataField="price"
+          width="33%"
           cellTemplate="precisionTwoCellBold"
           [allowEditing]="editable"
           headerCellTemplate="priceHeader"
           editCellTemplate="priceEditTemplate"
-          [cssClass]="editable ? 'editable-cell' : ''"
+          [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
         >
           <dxi-validation-rule
             type="range"
@@ -42,7 +44,7 @@
           editCellTemplate="priceLaborUnitEditTemplate"
           [caption]="t('priceLaborUnit')"
           [visible]="editable"
-          [cssClass]="'editable-cell'"
+          [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
         >
           <dxi-validation-rule
             type="range"
@@ -55,6 +57,7 @@
           width="33%"
           [allowEditing]="editable"
           dataField="priceLaborUnitDisplayValue"
+          cssClass="read-only-cell"
           [caption]="t('priceLaborUnit')"
           [visible]="!editable"
         >
@@ -63,16 +66,17 @@
           width="33%"
           dataField="totalPrice"
           cellTemplate="precisionTwoCellBold"
-          [allowEditing]="false"
+          cssClass="read-only-cell"
           headerCellTemplate="totalPriceHeader"
+          [allowEditing]="false"
           [calculateCellValue]="calculateTotalPrice"
         ></dxi-column>
 
-        <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField">
+        <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField" [attr.class]="'dx-header-right-align'">
           {{ t('price') }} ({{ currencySymbol }})
         </div>
 
-        <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField">
+        <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField" [attr.class]="'dx-header-right-align'">
           {{ t('totalPrice') }} ({{ currencySymbol }})
         </div>
         <div
@@ -100,7 +104,7 @@
             #tbPrice
             id="tbPrice"
             value="{{ data.data.price }}"
-            (onValueChanged)="onPriceLaborChanged(data, this.tbPrice.value)"
+            (onValueChanged)="onPriceChanged(this.tbPrice.value)"
             valueChangeEvent="change"
             format="#,##0.##"
             dataType="number"
@@ -110,7 +114,7 @@
       </dx-data-grid>
     </div>
 
-    <div class="panel panel-default panel-body-container">
+    <div class="panel panel-default panel-body-container mep-grid mep-grid-compact">
       <div class="panel-body">{{ t('labor') }}</div>
       <dx-data-grid
         #takeoffLaborGrid
@@ -122,6 +126,9 @@
         [noDataText]="t('noData')"
         [dataSource]="laborDataSource"
         [allowColumnResizing]="true"
+        [columnAutoWidth]="true"
+        [columnResizingMode]="'widget'"
+        wordWrapEnabled="true"
       >
         <dxo-sorting mode="none"></dxo-sorting>
         <dxo-editing mode="cell" [allowUpdating]="true"> </dxo-editing>
@@ -132,7 +139,7 @@
           [allowEditing]="editable"
           headerCellTemplate="laborHeader"
           editCellTemplate="laborEditTemplate"
-          [cssClass]="editable ? 'editable-cell' : ''"
+          [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
         >
           <dxi-validation-rule
             type="range"
@@ -159,6 +166,7 @@
           width="33%"
           [allowEditing]="editable"
           dataField="priceLaborUnitDisplayValue"
+          cssClass="read-only-cell"
           [caption]="t('priceLaborUnit')"
           [visible]="!editable"
         >
@@ -167,6 +175,7 @@
           width="33%"
           dataField="totalLabor"
           cellTemplate="precisionThreeCellBold"
+          cssClass="read-only-cell"
           [allowEditing]="false"
           headerCellTemplate="totalLaborHeader"
           [calculateCellValue]="calculateTotalLabor"
@@ -176,7 +185,7 @@
             #tbLabor
             id="tbLabor"
             value="{{ data.data.labor }}"
-            (onValueChanged)="onPriceLaborChanged(data, this.tbLabor.value)"
+            (onValueChanged)="onLaborChanged(this.tbLabor.value)"
             format="#,##0.###"
             dataType="number"
           >
@@ -201,11 +210,11 @@
           {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
         </div>
 
-        <div *dxTemplate="let cell of 'laborHeader'" [attr.data-test-header]="cell.column.dataField">
+        <div *dxTemplate="let cell of 'laborHeader'" [attr.data-test-header]="cell.column.dataField" [attr.class]="'dx-header-right-align'">
           {{ t('labor') }} ({{ t('hrs') }})
         </div>
 
-        <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">
+        <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField" [attr.class]="'dx-header-right-align'">
           {{ t('totalLabor') }} ({{ t('hrs') }})
         </div>
       </dx-data-grid>
