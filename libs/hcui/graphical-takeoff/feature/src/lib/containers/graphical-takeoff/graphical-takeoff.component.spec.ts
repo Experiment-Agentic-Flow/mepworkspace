@@ -26,7 +26,7 @@ import { HotkeysService } from 'angular2-hotkeys';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { DrawingRotationComponent, DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent } from 'ng-mocks';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -36,7 +36,7 @@ describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
 
-  
+
   @Component({ selector: 'mep-drawing-tab', template: '' })
   class MockDrawingTabComponent {
     @Input() drawings: any[];
@@ -273,11 +273,11 @@ describe('GraphicalTakeoffComponent', () => {
         resetSelectedEstimateLineItem: () => {},
         saveCalibratedDrawingScale() {},
         saveTakeoff(takeoffModel: TakeoffViewModel, counts: any){},
-        updateAnnotationsOnScaleChange(scale, drawingId){},
         selectDrawing(drawing: any) {},
         setScale(scale, drawing) {},
         toggleAddTakeoffItemSlider: () => {},
         unloadTakeoff() {},
+        updateAnnotationsOnScaleChange(drawingId, scaleMultiplier){ return of();},
         updateCurrentAnnotationGroup(shapes: CanvasObject[]){},
         updateNewRunQuantity(quantity: number, isUkLicense: boolean){},
         updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){},
@@ -919,9 +919,20 @@ describe('GraphicalTakeoffComponent', () => {
         expect(setScaleSpy).toHaveBeenCalled();
       });
 
-      it('onScaleChanged() calls updateAnnotationsOnScaleChange() on the state service when there are active annotations', () => {
+      it('onScaleChanged() calls updateAnnotationsAndEstimateItemsForScaleChange()', () => {
+        const updateAnnotationsAndEstimateItemsForScaleChangeSpy = spyOn(component, 'updateAnnotationsAndEstimateItemsForScaleChange');
+
+        const mockDrawingId = '1234';
+        const mockScale = <any>{ previousScale: {id: 'test-scale-1'}, newScale: {id: 'test-scale-2'} };
+
+        component.activeDrawing = <any>{ id: mockDrawingId };
+        component.onScaleChanged(mockScale);
+        expect(updateAnnotationsAndEstimateItemsForScaleChangeSpy).toHaveBeenCalledWith(  {id: 'test-scale-1'},  {id: 'test-scale-2'}, mockDrawingId);
+      });
+
+      it('updateAnnotationsAndEstimateItemsForScaleChange() calculates the scale multiplier and calls updateAnnotationsOnScaleChange() on the state service when there are active annotations', () => {
         const stateService = TestBed.inject(StateService);
-        const updateAnnotationsOnScaleChangeSpy = spyOn(stateService, 'updateAnnotationsOnScaleChange');
+        const updateAnnotationsOnScaleChangeSpy = spyOn(stateService, 'updateAnnotationsOnScaleChange').and.returnValue(of());
         const mockActiveAnnotations = {objects: [  {
             "id": "ba9490ce-7db0-4231-8973-473920afaab1",
             "angle": 0,
@@ -987,12 +998,49 @@ describe('GraphicalTakeoffComponent', () => {
             "workspaceId": ""
           }]};
         const mockDrawingId = '1234';
-        const mockScale = <any>{ id: 'test-scale' };
+        const mockScale = <any>{ previousScale: {id: 'test-scale-1'}, newScale: {id: 'test-scale-2'} };
 
+        spyOn(component,'calculateScaleMultiplierRatio').and.returnValue(0.5);
         component.activeAnnotations = mockActiveAnnotations;
         component.activeDrawing = <any>{ id: mockDrawingId };
         component.onScaleChanged(mockScale);
-        expect(updateAnnotationsOnScaleChangeSpy).toHaveBeenCalledWith(mockScale, mockDrawingId);
+        expect(updateAnnotationsOnScaleChangeSpy).toHaveBeenCalledWith(mockDrawingId, 0.5);
+      });
+
+      it('calculateScaleMultiplierRatio should get the scale multipliers and return the ratio', () => {
+
+        //returns '1' when getScaleMultiplier is called the first time, and returns '2' when called the second time.
+        spyOn(component,'getScaleMultiplier').and.returnValues(1, 2);
+        const scaleMultiplier = component.calculateScaleMultiplierRatio({} as Scale, {} as Scale);
+
+        //1 divided by 2 = 0.5
+        expect(scaleMultiplier).toEqual(0.5);
+
+      });
+
+      it('getScaleMultiplier should return the scale multiplier for non-metric', () => {
+        const mockScale = {
+          id: 'test-scale-1',
+          drawingLength: 1000,
+          screenLength: 500
+        };
+        const result = component.getScaleMultiplier(mockScale);
+
+        expect(result).toEqual(1000 / 500 / 96);
+      });
+
+      it('getScaleMultiplier should return the scale multiplier for metric', () => {
+        const mockScale = {
+          id: 'test-scale-1',
+          drawingLength: 1000,
+          screenLength: 500,
+          drawingUoM: <any> {
+            isMetric: true
+          }
+        };
+        const result = component.getScaleMultiplier(mockScale);
+
+        expect(result).toEqual(1000 / 500 / 96 * 2.54);
       });
 
       it('onToolSelected calls setActiveCommand', () => {
@@ -1116,27 +1164,27 @@ describe('GraphicalTakeoffComponent', () => {
           cancel: false
         }
         const dxContextMenuComponent: DxContextMenuDoubleComponent = fixture.debugElement.query(By.directive(DxContextMenuDoubleComponent)).componentInstance;
-  
-        dxContextMenuComponent.onShowing.emit(eventMock);  
+
+        dxContextMenuComponent.onShowing.emit(eventMock);
         fixture.detectChanges();
-         
-        expect(eventMock.cancel).toBe(true);       
-        
+
+        expect(eventMock.cancel).toBe(true);
+
       });
     });
 
     describe('onItemClick event', () => {
-      it('should call processCommandRequest passing in the canvascommandrequest', () => {        
+      it('should call processCommandRequest passing in the canvascommandrequest', () => {
         const eventMock = <any>{
-          itemData: { 
-            command: COMMAND.cancelRun       
+          itemData: {
+            command: COMMAND.cancelRun
           }
         };
 
         const processCommandRequestSpy = spyOn(component, 'processCommandRequest');
         const dxContextMenuComponent: DxContextMenuDoubleComponent = fixture.debugElement.query(By.directive(DxContextMenuDoubleComponent)).componentInstance;
-  
-        dxContextMenuComponent.onItemClick.emit(eventMock);  
+
+        dxContextMenuComponent.onItemClick.emit(eventMock);
         fixture.detectChanges();
 
         expect(processCommandRequestSpy).toHaveBeenCalledWith(eventMock.itemData.command);
@@ -1144,19 +1192,19 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('processCommandRequest', () => {
-      it('should call onCancelForm when Command is cancelRun', () => {        
-        
+      it('should call onCancelForm when Command is cancelRun', () => {
+
         const onCancelFormSpy = spyOn(component, 'onCancelForm');
-       
+
         component.processCommandRequest(COMMAND.cancelRun);
 
         expect(onCancelFormSpy).toHaveBeenCalledWith();
       });
 
-      it('should call onCommit when Command is endRun', () => {        
-        
+      it('should call onCommit when Command is endRun', () => {
+
         const onCommitSpy = spyOn(component, 'onCommit');
-       
+
         component.processCommandRequest(COMMAND.endRun);
 
         expect(onCommitSpy).toHaveBeenCalledWith();
@@ -1304,7 +1352,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       describe('onCalibrateComplete', () => {
-        it('should call saveCalibratedDrawingScale and editDrawingScale from stateService with metric scale', () => {
+        it('should call saveCalibratedDrawingScale, editDrawingScale and updateAnnotationsAndEstimateItemsForScaleChange from stateService with metric scale', () => {
           const stateService = TestBed.inject(StateService);
 
           component.activeDrawing = {
@@ -1324,6 +1372,7 @@ describe('GraphicalTakeoffComponent', () => {
 
           spyOn(stateService, 'saveCalibratedDrawingScale');
           spyOn(stateService, 'editDrawingScale');
+          spyOn(component, 'updateAnnotationsAndEstimateItemsForScaleChange');
           spyOn(component, 'onCancelCalibrateScaleEvent');
 
           component.onCalibrateComplete();
@@ -1334,6 +1383,7 @@ describe('GraphicalTakeoffComponent', () => {
             })
           );
           expect(stateService.editDrawingScale).toHaveBeenCalled();
+          expect(component.updateAnnotationsAndEstimateItemsForScaleChange).toHaveBeenCalled();
           expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
         });
 
@@ -1762,7 +1812,7 @@ describe('GraphicalTakeoffComponent', () => {
       addItemSubject.next({ providerKey: 'graphicaltakeoffitemprovider', data: { id: '1' } });
       fixture.detectChanges();
 
-      expect(createItemSpy).toHaveBeenCalledWith('1', 'estimate-1', contentProviders[0]);
+      expect(createItemSpy).toHaveBeenCalledWith('1', 'estimate-1', contentProviders[0], 'mockDrawingId1');
     });
 
     it('should close the slider and open the bottom panel on commit takeoff', fakeAsync(() => {
