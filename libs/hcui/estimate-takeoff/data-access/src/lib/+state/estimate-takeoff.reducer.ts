@@ -60,6 +60,21 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.createEstimateLineItemSuccess.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: undefined,
+        isAddTakeoffSliderOpened: false
+      };
+      break;
+    }
+    case EstimateTakeoffActions.estimateTakeoffError.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: { ... state.selectedEstimateLineItem, quantity: undefined },
+      };
+      break;
+    }
   }
 
   return state;
