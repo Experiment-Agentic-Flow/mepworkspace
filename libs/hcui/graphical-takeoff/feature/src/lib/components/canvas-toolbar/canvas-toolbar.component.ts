@@ -7,6 +7,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/hcui/drawings/data-access';
 
 @Component({
   selector: 'mep-canvas-toolbar',
@@ -22,12 +23,14 @@ export class CanvasToolbarComponent implements OnInit {
 
   @Input() tools: Array<CanvasCommand> = [];
   @Input() activeDrawing: any;
-  @Input() availableScales: any[];
+  @Input() availableScales: Scale[];
   @Input() isScaleSelectorDisabled = false;
   @Input() scaleDropDownPlaceholderText: string;
   @Input() calibrateDrawingButtonText: string;
   @Input() canRotate;
   @Input() set selectedScale(scale: any) {
+    this.previousScaleId = this._selectedScaleId;
+    this.previousScale = this.availableScales.find(x => x.id == this.previousScaleId);
     this._selectedScaleId = scale?.id || '';
   }
 
@@ -37,6 +40,8 @@ export class CanvasToolbarComponent implements OnInit {
   @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
 
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
+  previousScaleId: string = "";
+  previousScale: Scale;
 
   constructor() { }
 
@@ -49,7 +54,10 @@ export class CanvasToolbarComponent implements OnInit {
   }
 
   onScaleChanged($event) {
-    this.scaleChanged.emit($event);
+    this.scaleChanged.emit({
+      newScale: $event,
+      previousScale: this.previousScale
+    });
   }
 
   onCalibrateClicked($event) {
