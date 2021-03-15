@@ -76,4 +76,57 @@ describe('EstimateTakeoff Reducer', () => {
     expect(result).toBeDefined();
     expect(result.selectedEstimateLineItem).toBeUndefined();
   });
+
+  describe('line item create success', () => {
+    it('should clear the currently selected estimate line item', () => {
+      const action = EstimateTakeoffActions.createEstimateLineItemSuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: <any>{},
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.selectedEstimateLineItem).toBeUndefined();
+
+    });
+  
+    it('should flag the add takeoff slider as closed', () => {
+      const action = EstimateTakeoffActions.createEstimateLineItemSuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isAddTakeoffSliderOpened: true,
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.isAddTakeoffSliderOpened).toBeFalsy();
+    });
+  });
+
+  describe('line item create failed', () => {
+    it('should reset the quantity values for the currently selected item', () => {
+      const action = EstimateTakeoffActions.estimateTakeoffError();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: <any>{ quantity: 100 },
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.selectedEstimateLineItem.quantity).toEqual(0);
+    });
+
+    it('should NOT flag the add takeoff slider as closed', () => {
+      const action = EstimateTakeoffActions.estimateTakeoffError();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isAddTakeoffSliderOpened: true
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.isAddTakeoffSliderOpened).toBeTruthy();
+    });
+  });
 });
