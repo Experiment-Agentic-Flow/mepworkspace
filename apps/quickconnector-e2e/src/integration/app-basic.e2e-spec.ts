@@ -101,11 +101,18 @@ describe('Quick connector App - basic tests', async () => {
   });
 
   it('Test 09 - should the Connect button be disabled', async () => {
-    expect(await page.getConnectButtonDisabledProperty()).toBe('true');
+
+    const connectButtonClasses = await page.getConnectButton().getAttribute('class');
+
+    expect(connectButtonClasses).toContain('dx-state-disabled');
+
   });
 
   it('Test 10 - should the Cancel button be enabled', async () => {
-    expect(await page.getCancelButtonDisabledProperty()).toBe('false');
+    
+    const cancelButtonClasses = await page.getCancelButton().getAttribute('class');
+
+    expect(cancelButtonClasses).not.toContain('dx-state-disabled');
   });
 
   afterEach(async () => {
