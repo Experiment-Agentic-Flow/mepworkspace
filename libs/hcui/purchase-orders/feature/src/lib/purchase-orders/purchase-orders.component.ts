@@ -72,6 +72,22 @@ export class PurchaseOrdersComponent implements OnInit {
     this.purchaseOrdersFacade.openSliderPanel();
   }
 
+  onDeletePurchaseOrder(purchaseOrderId: string) {
+    const result = this.customDialog(
+      'purchaseOrders.deletePurchaseOrder',
+      'purchaseOrders.warningDelete',
+      'purchaseOrders.cancelButton',
+      'purchaseOrders.deleteButton',
+      'modal-delete-button'
+    );
+
+    result.then((dialogResult: any) => {
+      if (dialogResult) {
+        this.purchaseOrdersFacade.deletePurchaseOrder(purchaseOrderId);
+      }
+    });
+  }
+
   private customDialog(
     title: string,
     message: string,
@@ -100,21 +116,5 @@ export class PurchaseOrdersComponent implements OnInit {
       showTitle: true,
     }).show();
     return result;
-  }
-
-  onDeletePurchaseOrder(purchaseOrderId: string) {
-    const result = this.customDialog(
-      'purchaseOrders.deletePurchaseOrder',
-      'purchaseOrders.warningDelete',
-      'purchaseOrders.cancelButton',
-      'purchaseOrders.deleteButton',
-      'modal-delete-button'
-    );
-
-    result.then((dialogResult: any) => {
-      if (dialogResult) {
-        this.purchaseOrdersFacade.deletePurchaseOrder(purchaseOrderId);
-      }
-    });
   }
 }
