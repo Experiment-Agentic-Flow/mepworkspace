@@ -30,7 +30,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   contentViewType$: Observable<ContentViewType>;
   convertingDrawings$: Observable<Drawing[]>;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-  currentDrawingScale$ = this.drawingsFacade.selectedScale$;
+  currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   drawingAnnotations$ = this.annotationsFacade.flattenedAnnotations$;
   currencySymbol$: Observable<string>;
