@@ -90,6 +90,16 @@ const getPriceUpdateEstimateLineItems = createSelector(
   (state: SummaryState, isLoaded) => (isLoaded ? state.priceUpdateEstimateLineItems : [])
 );
 
+const getPriceUpdateEstimateLineItemsInProgress = createSelector(
+  getSummaryState,
+  (state: SummaryState) => (state.priceUpdateEstimateLineItemsInProgress) 
+);
+
+const getPriceUpdateEstimateLineItemsIsCompleted = createSelector(
+  getSummaryState,
+  (state: SummaryState) => (state.priceUpdateEstimateLineItemsCompleted) 
+);
+
 export const summaryQuery = {
   getSummaryLoaded,
   getSummary,
@@ -105,4 +115,6 @@ export const summaryQuery = {
   getSummaryNotifications,
   getPriceUpdateEstimateLineItemsLoaded,
   getPriceUpdateEstimateLineItems,
+  getPriceUpdateEstimateLineItemsInProgress,
+  getPriceUpdateEstimateLineItemsIsCompleted
 };

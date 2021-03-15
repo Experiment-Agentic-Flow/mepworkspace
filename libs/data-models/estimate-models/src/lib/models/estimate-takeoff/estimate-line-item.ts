@@ -6,9 +6,11 @@ export interface EstimateLineItem {
   id: string;
   catalog: Catalog;
   catalogNumber?: string;
+  children?: EstimateLineItem[];
   itemDescription: string;
   discountMultiplier: number;
   estimateId: string;
+  isAssembly: boolean;
   itemId: string;
   itemType: string;
   labor: number;
@@ -22,6 +24,7 @@ export interface EstimateLineItem {
   priceTotal: number;
   sizeString: string; // used for size property from a Content Source
   sizes: string[]; // used to store size1, size2, size3
+  supplier? : string;
   unitPrice: number;
   quantity: number;
   wbsMetadata: Record<string, WbsMetadata>;
