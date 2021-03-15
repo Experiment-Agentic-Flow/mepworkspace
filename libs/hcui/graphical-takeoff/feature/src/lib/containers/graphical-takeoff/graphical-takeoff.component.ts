@@ -66,6 +66,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   calculatedScale = null;
   contextInfo = null;
   currentRotation = 0;
+  currentScale = null;
   defaultTakeoffToolbarActiveItem = '';
   displayContext = false;
   displaySelectedObjectBar = false;
@@ -253,6 +254,7 @@ export class GraphicalTakeoffComponent implements OnInit {
           addedItem.data.id,
           selectedEstimateId,
           contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
+          this.activeDrawing?.id
         );
       });
 
@@ -280,6 +282,9 @@ export class GraphicalTakeoffComponent implements OnInit {
     });
 
     this.isActiveTakeoff$.subscribe(isActive => this.isActiveTakeoff = isActive);
+
+    //scale may be null for the first time.
+    this.stateService.currentDrawingScale$?.pipe(takeWhile(() => this.alive)).subscribe(scale => this.currentScale = scale);
 
     // used to clear out any lingering takeoffs if cancelation was interrupted (throws console error without timeout)
     setTimeout(() => {
@@ -453,13 +458,28 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   //canvas toolbar related
-  onScaleChanged = (selectedScale) => {
-    this.stateService.setScale(selectedScale, this.activeDrawing);
-    if (this.activeAnnotations) {
-      this.stateService.updateAnnotationsOnScaleChange(selectedScale, this.activeDrawing.id);
-    }
+  onScaleChanged = (scaleData) => {
+    this.stateService.setScale(scaleData.newScale, this.activeDrawing);
+    this.updateAnnotationsAndEstimateItemsForScaleChange(scaleData.previousScale, scaleData.newScale, this.activeDrawing?.id);
+
     this.isScaleSet = true;
   };
+
+  updateAnnotationsAndEstimateItemsForScaleChange(oldScale, newScale, drawingId) {
+    if (this.activeAnnotations?.objects.length > 0) {
+     const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
+     this.stateService.updateAnnotationsOnScaleChange(drawingId, scaleMultiplier).pipe(take(1))
+       .subscribe(success => this.stateService.loadAnnotationsForDrawing(drawingId));
+    }
+  }
+
+  calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) => this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);
+
+  getScaleMultiplier(scale: Scale) {
+    if (!scale) return null;
+    const scaleMultiplier = scale.drawingLength / scale.screenLength / 96;
+    return scale.drawingUoM?.isMetric ? scaleMultiplier * 2.54 : scaleMultiplier;
+  }
 
   onselectedDrawingChanged = (selectedDrawing) => {
     this.activeAnnotations = null;
@@ -553,6 +573,8 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
       this.stateService.editDrawingScale(this.activeDrawing.id, this.calculatedScale, this.activeDrawing.scaleId);
 
+
+      this.updateAnnotationsAndEstimateItemsForScaleChange(this.currentScale, this.calculatedScale, this.activeDrawing.id);
       // We will need logic here to re-calculate annotations and estimate line item quantities based on scale changing
       // (see takeoff.component.ts onScaleChangedEvent function)
 
