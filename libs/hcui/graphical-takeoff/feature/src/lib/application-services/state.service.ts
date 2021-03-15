@@ -33,7 +33,7 @@ export abstract class StateService {
   abstract commitTakeoff(): Observable<any>;
   abstract createAnnotationGroup(payload: any);
   abstract createEstimateLineItem(itemId: string, estimateId: string, contentProvider: ContentProvider);
-  abstract deleteTakeoff(estimateLineItemId: string);
+  abstract deleteTakeoff(estimateLineItemId: string): Observable<any>;
   abstract deleteDrawing(drawingId: string);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
   abstract getDefaultUserSettings(userId: string);
