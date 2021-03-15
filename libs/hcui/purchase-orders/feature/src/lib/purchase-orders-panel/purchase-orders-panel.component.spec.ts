@@ -97,7 +97,7 @@ describe('PurchaseOrdersPanelComponent', () => {
   it('should emit an event which indicates closing of the purchase orders side panel', () => {
     spyOn(component.closePurchaseOrdersPanel, 'emit');
 
-    component.closePanel();
+    component.onClosePanel();
 
     expect(component.closePurchaseOrdersPanel.emit).toHaveBeenCalledWith('close');
   });
@@ -244,7 +244,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     spyOn(component.closePurchaseOrdersPanel, 'emit');
     fixture.detectChanges();
 
-    component.closePanel();
+    component.onClosePanel();
 
     expect(component.closePurchaseOrdersPanel.emit).toHaveBeenCalled();
   });

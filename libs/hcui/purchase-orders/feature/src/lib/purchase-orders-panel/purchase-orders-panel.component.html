@@ -8,7 +8,7 @@
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
   (open)="onOpenPanel()"
-  (close)="this.closePanel()"
+  (close)="this.onClosePanel()"
 >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
     <h2 class="title">{{ isEdit ? t('panelTitleEdit') : t('panelTitleCreate') }}</h2>
@@ -16,7 +16,7 @@
   <ng-template #panelContent *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
     <div class="panel-content">
       <form
-        [mepSpinner]="isSpinnerVisible$ | async"
+        [mepSpinner]="isSpinnerVisible"
         mepSpinnerSize="medium"
         mepSpinnerPosition="center"
         [formGroup]="purchaseOrderForm"
