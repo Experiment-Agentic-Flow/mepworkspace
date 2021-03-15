@@ -1,4 +1,4 @@
-import { AssemblyLineItem, Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Component, OnInit, OnDestroy, Input, OnChanges, Output, EventEmitter, ViewChild } from '@angular/core';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { ContentViewType } from '../../models/content-view-type';
@@ -14,7 +14,6 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   _estimateLineItem: EstimateLineItem;
   @Input() set estimateLineItem(estimateLineitem: EstimateLineItem) {
     this._estimateLineItem = estimateLineitem;
-    this.assemblyItems = estimateLineitem?.children as AssemblyLineItem[];
   }
   get estimateLineItem() {
     return this._estimateLineItem;
@@ -34,16 +33,15 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
 
   alive = true;
   priceLaborQuantity: PriceLaborQuantity;
-  assemblyItems: AssemblyLineItem[];
 
   constructor() { }
 
-  ngOnInit() {   }
+  ngOnInit() {   
+  }
 
   ngOnChanges() {
     if (this.estimateLineItem) {
       this.updateLaborAndPrice();
-      //when quantity on model is null, reset the displayed value of quantity input
       if (!this.estimateLineItem.quantity) {
         this.itemQuantity?.clearQuantityInput(false);
       }
@@ -51,16 +49,9 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onQuantityEdited(quantity: number) {
+
     const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
     this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
-    this.assemblyItems?.forEach(ai => {
-      if (quantity !== undefined) {
-        ai.total = ai.quantity * quantity;
-      }
-      else {
-        ai.total = 0;
-      }
-    });
   }
 
   onQuantitySubmitted(quantity: number) {
