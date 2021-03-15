@@ -56,6 +56,7 @@ export interface IEnvironment {
     readonly topazURI: string;
     readonly trimbleEcom: string;
     readonly wbsReferenceDataURI: string;
+    readonly lmpURI: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it 
@@ -116,4 +117,5 @@ export class IEnvironmentTest implements IEnvironment {
     topazURI = null;
     trimbleEcom = null;
     wbsReferenceDataURI = null;
+    lmpURI = null;
 }

@@ -62,5 +62,6 @@ export const environment: IEnvironment = {
   topazURI: 'https://topaz-dev.mepdevops.com/v2.0',
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
-  wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata'
+  wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
+  lmpURI: 'https://meplicensing.trimble.com'
 };
