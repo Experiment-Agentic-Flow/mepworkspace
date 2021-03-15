@@ -129,19 +129,19 @@ describe('EstimateExportService', () => {
           cellValue: 'measurementTest',
         },
         totalLabourHours: <any>{
-          cellValue: 7,
+          cellValue: '7.000',
         },
         projectTotal: <any>{
           cellValue: '0.50',
         },
         footerOverhead: <any>{
-          cellValue: 0.2,
+          cellValue: '20%',
         },
         materialPricing_subtotal: <any>{
           cellValue: '1.00',
         },
         materialPricing_tax: <any>{
-          cellValue: 0.1,
+          cellValue: '10%',
         },
         laborPricing_total: <any>{
           cellValue: '2.00',
@@ -153,7 +153,7 @@ describe('EstimateExportService', () => {
           cellValue: '1.00',
         },
         subContractors_adjustment: <any>{
-          cellValue: 0.1,
+          cellValue: '10%',
         },
       };
       expect(finalPricingData.estimateName).toEqual(jasmine.objectContaining(expectedFinalPricingData.estimateName));
