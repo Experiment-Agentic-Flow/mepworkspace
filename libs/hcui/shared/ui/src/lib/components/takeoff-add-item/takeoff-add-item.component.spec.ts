@@ -273,25 +273,26 @@ class CdkTrapFocusStubDirective {
     expect(assemblyDetailsComponent.assemblyItems).toEqual(<any>[{ id: '1' }]);
   });
 
-  it ('should update the assembly item totals when the quantity is updated' , () => {
+  it('should update the assembly details as the assembly quantity is changed', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
-    component.assemblyItems = [ <any>{ quantity: 1, total: 0} ];
-    component.priceLaborQuantity = { price: { price: 1 }, labor: { labor: 1 }, quantity: 1, priceLaborUnit: 1, priceLaborUnitDisplayValue: '1' };    
-    component.onQuantityEdited(5);
-
+    component.estimateLineItem = <any>{
+      isAssembly: true,
+      children: <any>[{ id: '1' }],
+    };
+    component.isSliderOpened = true;
+    component.priceLaborQuantity = <any>{ quantity: 10 };
     fixture.detectChanges();
-    expect(component.assemblyItems[0].total).toBe(5);
-  });
 
-  it ('should update the assembly item totals when the quantity is updated' , () => {
-    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-    const component = fixture.componentInstance;
-    component.assemblyItems = [ <any>{ quantity: 1, total: 0} ];
-    component.priceLaborQuantity = { price: { price: 1 }, labor: { labor: 1 }, quantity: 1, priceLaborUnit: 1, priceLaborUnitDisplayValue: '1' };    
-    component.onQuantityEdited(5);
-
+    // Act
+    component.onQuantityEdited(100);
     fixture.detectChanges();
-    expect(component.assemblyItems[0].total).toBe(5);
+
+    const assemblyDetailsComponent = fixture.debugElement
+      .query(By.directive(AssemblyDetailsComponent))
+      .injector.get(AssemblyDetailsComponent);
+
+    // Assert
+    expect(assemblyDetailsComponent.assemblyQuantity).toEqual(100);
   });
 });

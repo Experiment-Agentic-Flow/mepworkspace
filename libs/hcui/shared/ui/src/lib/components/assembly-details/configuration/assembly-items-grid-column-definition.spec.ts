@@ -13,47 +13,48 @@ describe('AssemblyItemsGridDefinition', () => {
   describe('configure assembly items grid columns', () => {
     const cases = [
       {
-        propertyName: 'itemDescription',
+        column: 'itemDescription',
         expected: {
           dataField: 'itemDescription',
           alignment: 'left',
+          allowEditing: false,
           allowResizing: false,
-          cssClass: 'read-only-cell',
           width: '60%',
         },
       },
       {
-        propertyName: 'quantity',
+        column: 'quantity',
         expected: {
           dataField: 'quantity',
           alignment: 'right',
+          allowEditing: false,
           allowResizing: false,
-          cssClass: 'read-only-cell',
           cellTemplate: 'precisionTwoCell',
           width: '20%',
         },
       },
       {
-        propertyName: 'total',
+        column: 'total',
         expected: {
           dataField: 'total',
           alignment: 'right',
+          allowEditing: false,
           allowResizing: false,
-          cssClass: 'read-only-cell',
+          cellTemplate: 'precisionOneCell',
           width: '20%',
         },
       },
     ];
     cases.forEach((testData) => {
-      it(`should check the definition of ${testData.propertyName} column`, () => {
+      it(`should check the definition of ${testData.column} column`, () => {
         const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
 
-        expect(assemblyGridDefinition[testData.propertyName].alignment).toEqual(testData.expected.alignment);
-        expect(assemblyGridDefinition[testData.propertyName].allowResizing).toEqual(testData.expected.allowResizing);
-        expect(assemblyGridDefinition[testData.propertyName].caption).toBeDefined();
-        expect(assemblyGridDefinition[testData.propertyName].cssClass).toEqual(testData.expected.cssClass);
-        expect(assemblyGridDefinition[testData.propertyName].dataField).toEqual(testData.expected.dataField);
-        expect(assemblyGridDefinition[testData.propertyName].width).toEqual(testData.expected.width);
+        expect(assemblyGridDefinition[testData.column].alignment).toEqual(testData.expected.alignment);
+        expect(assemblyGridDefinition[testData.column].allowEditing).toEqual(testData.expected.allowEditing);
+        expect(assemblyGridDefinition[testData.column].allowResizing).toEqual(testData.expected.allowResizing);
+        expect(assemblyGridDefinition[testData.column].caption).toBeDefined();
+        expect(assemblyGridDefinition[testData.column].dataField).toEqual(testData.expected.dataField);
+        expect(assemblyGridDefinition[testData.column].width).toEqual(testData.expected.width);
       });
     });
 

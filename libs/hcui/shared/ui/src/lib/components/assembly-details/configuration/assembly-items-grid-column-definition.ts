@@ -10,18 +10,18 @@ export class AssemblyItemsGridDefinition {
 
   itemDescription = createColumnOptions({
     alignment: 'left',
+    allowEditing: false,
     allowResizing: false,
     dataField: 'itemDescription',
     caption: this.translocoService.translate('estimateTakeoff.addItem.assemblyItemDescription'),
-    cssClass: 'read-only-cell',
     width: '60%',
   });
 
   quantity = createColumnOptions({
     alignment: 'right',
+    allowEditing: false,
     allowResizing: false,
     caption: this.translocoService.translate('quantity'),
-    cssClass: 'read-only-cell',
     dataField: 'quantity',
     cellTemplate: 'precisionTwoCell',
     width: '20%',
@@ -29,11 +29,11 @@ export class AssemblyItemsGridDefinition {
 
   total = createColumnOptions({
     alignment: 'right',
+    allowEditing: false,
     allowResizing: false,
     caption: this.translocoService.translate('total'),
-    cssClass: 'read-only-cell',    
-    dataField: 'total',
     cellTemplate: 'precisionOneCell',
+    dataField: 'total',
     width: '20%',
   });
 }

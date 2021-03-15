@@ -29,7 +29,4 @@ export interface EstimateLineItem {
   wbsMetadata: Record<string, WbsMetadata>;
 }
 
-export interface AssemblyLineItem extends EstimateLineItem {
-  total: number;
-}
 
