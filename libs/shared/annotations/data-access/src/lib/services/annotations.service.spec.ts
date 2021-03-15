@@ -54,6 +54,22 @@ describe('AnnotationsService', () => {
       const request = httpTestingController.expectOne(uri + '/annotations');
       expect(request.request.method).toEqual('POST');
     });
+
+    it('should call the save annotation service endpoint', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      config.annotationsURI = 'http://annotations.service/annotationservice';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      const results = [];
+      subject.saveAnnotationGroup(<AnnotationGroup>{ }).subscribe(result => results.push(result));
+      const testRequest = httpTestingController.expectOne(`${config.annotationsURI}/annotations`);
+      testRequest.flush({});
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(`${config.annotationsURI}/annotations`);
+    });
   });
 
   describe('loadAnnotationsForDrawing', () => {
@@ -72,21 +88,19 @@ describe('AnnotationsService', () => {
     });
   });
 
-  describe('saveAnnotationGroup', () => {
-    it('should call the save annotation service endpoint', () => {
+  describe('deleteAnnotationGroupByEstimateLineItemId', () => {
+    it('should call the annotations service with the id to delete', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
-      config.annotationsURI = 'http://annotations.service/annotationservice';
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: AnnotationsService = TestBed.inject(AnnotationsService);
 
-      const results = [];
-      subject.saveAnnotationGroup(<AnnotationGroup>{ }).subscribe(result => results.push(result));
-      const testRequest = httpTestingController.expectOne(`${config.annotationsURI}/annotations`);
-      testRequest.flush({});
+      subject.deleteAnnotationGroupByEstimateLineItemId("123456").subscribe();
 
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(`${config.annotationsURI}/annotations`);
+      const req = httpTestingController.expectOne(uri + '/annotations/line-item/123456');
+      expect(req.request.method).toEqual('DELETE');
     });
   });
 });
