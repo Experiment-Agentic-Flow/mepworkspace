@@ -621,7 +621,7 @@
       "noScaleSet": "Kein Massstab gesetzt"
     },
     "contextMenu": {
-      "commit": "Verpflichten",
+      "commit": "Übernehmen",
       "cancel": "Abbrechen"
     },
     "upload": "Hochladen",
