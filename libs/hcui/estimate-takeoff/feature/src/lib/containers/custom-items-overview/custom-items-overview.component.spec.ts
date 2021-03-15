@@ -4,7 +4,14 @@ import { CustomItemsOverviewComponent } from './custom-items-overview.component'
 import { StateService } from '../../application-services/state.service';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemHelper, EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import {
+  EstimateLineItemHelper,
+  EstimateLineItemService,
+  EstimateTakeoffConfig,
+  EstimateTakeoffFacade,
+  FilterOptions,
+  RequestOptions,
+} from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent } from 'ng-mocks';
 import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
@@ -16,7 +23,7 @@ describe('CustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
     selectedEstimateId$: EMPTY,
     accessToken$: EMPTY,
-    prepareWbsNodeCreation() { },
+    prepareWbsNodeCreation() {},
     wbsLastCreatedNode$: EMPTY,
     featureWBS$: EMPTY,
     currencySymbol$: of(),
@@ -32,9 +39,9 @@ describe('CustomItemsOverviewComponent', () => {
   };
 
   const estimateLineItemServiceStub: EstimateLineItemService = <any>{
-    loadItems() { },
-    updateCustomItemSubmittedSource() { },
-    updateCustomItemSpinnerSource() { },
+    loadItems() {},
+    updateCustomItemSubmittedSource() {},
+    updateCustomItemSpinnerSource() {},
   };
 
   const estimateLineItemHelperStub: EstimateLineItemHelper = <any>{
@@ -47,14 +54,14 @@ describe('CustomItemsOverviewComponent', () => {
   };
 
   const estimateTakeoffFacadeStub = <any>{
-    createEstimateLineItem() { },
+    createEstimateLineItem() {},
     isEstimateItemCreated$: EMPTY,
-    isEstimateItemError$: EMPTY
+    isEstimateItemError$: EMPTY,
   };
 
   let toastServiceStub: ToastService = <any>{
-    success(): any { },
-    error(message: string) { }
+    success(): any {},
+    error(message: string) {},
   };
 
   beforeEach(() => {
@@ -72,7 +79,7 @@ describe('CustomItemsOverviewComponent', () => {
         { provide: EstimateTakeoffConfig, useFactory: () => config },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ToastService, useFactory: () => toastServiceStub }
+        { provide: ToastService, useFactory: () => toastServiceStub },
       ],
     }).compileComponents();
   });
@@ -100,7 +107,7 @@ describe('CustomItemsOverviewComponent', () => {
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
     component.itemsDataSource = <any>{
-      store() { },
+      store() {},
     };
 
     fixture.detectChanges();
@@ -139,14 +146,14 @@ describe('CustomItemsOverviewComponent', () => {
       netPrice: 0,
       priceLaborUnit: 0,
       priceLaborUnitDisplayValue: '0',
-      priceTotal: 0, 
+      priceTotal: 0,
       quantity: 1,
       sizeString: 'Nosize',
       sizes: [],
-      unitPrice: 0, 
+      unitPrice: 0,
       wbsMetadata: {},
       catalogNumber: '',
-      measureType: null
+      measureType: null,
     };
     const eventOject = { estimateItem: estimateLineItem, node: selectedNode };
 
@@ -162,8 +169,8 @@ describe('CustomItemsOverviewComponent', () => {
     fixture.detectChanges();
 
     const estimateLineItem = <EstimateLineItem>{
-      id: "testId",
-      quantity: 6
+      id: 'testId',
+      quantity: 6,
     };
 
     component.onCustomItemSelected([estimateLineItem]);
@@ -194,8 +201,8 @@ describe('CustomItemsOverviewComponent', () => {
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const dataSource = <DataSource>{
-      store() { },
-      reload() { },
+      store() {},
+      reload() {},
     };
     const loadItemsSpy = spyOn(estimateLineItemService, 'loadItems').and.returnValue(dataSource);
 
@@ -242,7 +249,7 @@ describe('CustomItemsOverviewComponent', () => {
     expect(component.wbsNodes$).not.toBeDefined();
   });
 
-  it('should reload dataSource when isEstimateItemCreated$ and isCustomFormSubmitted', () => {
+  it('should reload the grid, clear the form and stop the spinner only when a custom item is created', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     estimateTakeoffFacade.isEstimateItemCreated$ = of(true);
 
@@ -250,17 +257,43 @@ describe('CustomItemsOverviewComponent', () => {
     const spinnerSubmittedSourceSpy = spyOn(estimateItemService, 'updateCustomItemSubmittedSource');
     const spinnerSourceSpy = spyOn(estimateItemService, 'updateCustomItemSpinnerSource');
 
+    const dataSource = <any>{
+      store() {},
+      reload() {},
+    };
+    spyOn(estimateItemService, 'loadItems').and.returnValue(dataSource);
+
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
+    component.itemsDataSource = dataSource;
+    component.isCustomFormSubmitted = true;
     fixture.detectChanges();
 
-    component.isCustomFormSubmitted = true;
-    component.itemsDataSource = <any>{
-      store() {},
-      reload() {}
-    };
-    
     expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(true);
+    expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should stop the spinner and do not clear the form only for a custom item, in case of error', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.isEstimateItemError$ = of(true);
+
+    const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const spinnerSubmittedSourceSpy = spyOn(estimateItemService, 'updateCustomItemSubmittedSource');
+    const spinnerSourceSpy = spyOn(estimateItemService, 'updateCustomItemSpinnerSource');
+
+    const dataSource = <any>{
+      store() {},
+      reload() {},
+    };
+    spyOn(estimateItemService, 'loadItems').and.returnValue(dataSource);
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.itemsDataSource = dataSource;
+    component.isCustomFormSubmitted = true;
+    fixture.detectChanges();
+
+    expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(false);
     expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
   });
 });
