@@ -3,12 +3,10 @@ import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcwor
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { filter } from 'node_modules/rxjs/operators';
-import {concat, EMPTY, forkJoin, Observable} from 'rxjs';
+import { concat, forkJoin, Observable} from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
-import {
-  AuditTrailRecord, CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION, TakeoffViewModel,
-} from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';

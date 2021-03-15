@@ -1,4 +1,4 @@
-import {createAction, props, union} from '@ngrx/store';
+import { createAction, union } from '@ngrx/store';
 import { AnnotationGroup } from '../models/annotation-group.model';
 import { Annotation } from '../models/annotation.model';
 

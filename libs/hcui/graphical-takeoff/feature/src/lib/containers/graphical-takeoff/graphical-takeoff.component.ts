@@ -573,7 +573,6 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
       this.stateService.editDrawingScale(this.activeDrawing.id, this.calculatedScale, this.activeDrawing.scaleId);
 
-
       this.updateAnnotationsAndEstimateItemsForScaleChange(this.currentScale, this.calculatedScale, this.activeDrawing.id);
       // We will need logic here to re-calculate annotations and estimate line item quantities based on scale changing
       // (see takeoff.component.ts onScaleChangedEvent function)
