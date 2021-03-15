@@ -35,11 +35,11 @@ export class ContactsComponent implements OnInit {
     this.router.navigate(['contacts/details'], { queryParams: { id: event.data.id } });
   }
 
-  openContactsPanel() {
+  onOpenContactsPanel() {
     this.contactsFacade.openPanel();
   }
 
-  closeContactsPanel() {
+  onCloseContactsPanel() {
     this.contactsFacade.closePanel();
   }
 

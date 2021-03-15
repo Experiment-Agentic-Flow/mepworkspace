@@ -5,7 +5,7 @@
   [panelHeight]="'calc(100% - 48px)'"
   direction="right"
   [canTrapFocus]="true"
-  [isOpen]= " (isPanelOpen$ | async)"
+  [isOpen]= " (isPanelOpen | async)"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
@@ -18,7 +18,7 @@
   </ng-template>
 
   <ng-template #panelContent>
-    <form [mepSpinner]="isSpinnerVisible$ | async"  mepSpinnerSize="medium" mepSpinnerPosition="center"
+    <form [mepSpinner]="isSpinnerVisible | async"  mepSpinnerSize="medium" mepSpinnerPosition="center"
       [formGroup]="contactForm"
       id="contactForm"
       (ngSubmit)="onSubmit()"
@@ -49,7 +49,7 @@
         <div>
           <label
             class="theme-input-error-message"
-            *ngIf="contactForm.get('lastName').hasError('required')  && contactForm.invalid && isOnFormSubmit"
+            *ngIf="contactForm.get('lastName').hasError('whitespace')  && contactForm.invalid && isOnSubmit"
           >
             {{ t('lastNameRequired') }}
           </label>

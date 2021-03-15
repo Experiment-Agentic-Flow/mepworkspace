@@ -131,7 +131,7 @@ describe('Contacts Reducer', () => {
     expect(newState).toEqual({ ...initialState, contacts: updatedContactsList, isBusy: false });
   });
 
-  it('SaveContact - should update status to busy', () => {
+  it('SaveContact - should update status to busy and panel status to open', () => {
     const saveContactAction = createAction(ContactsActionTypes.SaveContact);
 
     const newState = contactsReducer(initialState, saveContactAction);
@@ -146,14 +146,6 @@ describe('Contacts Reducer', () => {
     const newState = contactsReducer(initialState, saveContactAction);
 
     expect(newState).toEqual({ ...initialState, isBusy: false, isPanelOpen: true });
-  });
-
-  it('SaveContact - should update panel status to open', () => {
-    const saveContactAction = createAction(ContactsActionTypes.SaveContact);
-
-    const newState = contactsReducer(initialState, saveContactAction);
-
-    expect(newState).toEqual({ ...initialState, isBusy:true, isPanelOpen: true });
   });
 
   it('SaveContactFailure - should update panel status to open', () => {

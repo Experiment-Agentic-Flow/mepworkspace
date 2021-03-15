@@ -136,7 +136,7 @@ describe('ContactsFacade', () => {
     expect(action).toEqual(ContactsActions.deleteContact({ payload: contactId }));
   });
 
-  it('isBusy$ should return true if status is set on true', () => {
+  it('isBusy$ is updated with the status from the store', () => {
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === contactsQuery.getStatus) {
         return of(true);
@@ -149,7 +149,7 @@ describe('ContactsFacade', () => {
     expect(isBusy).toEqual(true);
   });
 
-  it('isPanelOpen$ should return true if status is set on true', () => {
+  it('isPanelOpen$ is updated with the panel status from the store', () => {
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === contactsQuery.getStatusPanel) {
         return of(true);
