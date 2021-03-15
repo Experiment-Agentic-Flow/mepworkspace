@@ -105,7 +105,7 @@ describe('EstimateTakeoff Reducer', () => {
   });
 
   describe('line item create failed', () => {
-    it('should reset the quantity values for the currently selected item', () => {
+    it('should clear the quantity values for the currently selected item', () => {
       const action = EstimateTakeoffActions.estimateTakeoffError();
       const currentState: EstimateTakeoffState = {
         ...initialState,
@@ -114,7 +114,7 @@ describe('EstimateTakeoff Reducer', () => {
 
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
-      expect(updatedState.selectedEstimateLineItem.quantity).toEqual(0);
+      expect(updatedState.selectedEstimateLineItem.quantity).toBeUndefined();
     });
 
     it('should NOT flag the add takeoff slider as closed', () => {

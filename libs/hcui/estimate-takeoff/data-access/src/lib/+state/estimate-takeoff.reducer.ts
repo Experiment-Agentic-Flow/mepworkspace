@@ -71,7 +71,7 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.estimateTakeoffError.type: {
       state = {
         ...state,
-        selectedEstimateLineItem: { ... state.selectedEstimateLineItem, quantity: 0 },
+        selectedEstimateLineItem: { ... state.selectedEstimateLineItem, quantity: undefined },
       };
       break;
     }
