@@ -333,8 +333,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         }
         break;
         case CANVAS_CALLBACK.deleteAnnotationCallBack:
-          const estimateLineItemId = event.data?.takeoffId;
-          this.takeoffIdToDelete = estimateLineItemId;
+          this.takeoffIdToDelete = event.data?.takeoffId;
           this.isDeleteTakeoffDialogVisible = true;
           break;
     }

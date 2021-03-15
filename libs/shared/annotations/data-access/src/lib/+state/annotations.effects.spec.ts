@@ -28,7 +28,8 @@ describe('AnnotationEffects', () => {
   let annotationsService: AnnotationsService = <any>{
     getAnnotationsTemplate() {},
     saveAnnotationGroup(group) {},
-    loadAnnotationsForDrawing(drawingId) {}
+    loadAnnotationsForDrawing(drawingId) {},
+    deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId) {}
   };
 
   let annotationsFacade = {
@@ -101,7 +102,7 @@ describe('AnnotationEffects', () => {
 
       annotationsService = TestBed.inject(AnnotationsService);
 
-      const template = {
+      const template = <any>{
         id: 'id',
         linePattern: 'pattern',
         stroke: '',
@@ -146,14 +147,14 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: 'line-item-id',
         measureType: 'count',
-        annotations:[ {
+        annotations:[ <any>{
           id: 'id',
             linePattern: 'pattern',
             stroke: '',
             type:"triangle",
-            version:'1',
-            left: '240.67',
-            top: '115.68',
+            version: 1,
+            left: 240.67,
+            top: 115.68,
             width:20,
             height:20,
             fill:"#A51D25"
@@ -175,7 +176,7 @@ describe('AnnotationEffects', () => {
     });
 
     it('should call loadAnnotationsForDrawing() method and dispatch loadDrawingAnnotationsError when the service errors', () => {
-      const annotationGroup: AnnotationGroup[] = [{
+      const annotationGroup: AnnotationGroup[] = <any>[{
         id: 'id',
         drawingId: 'drawingId',
         estimateId: 'estimateId',
@@ -204,6 +205,31 @@ describe('AnnotationEffects', () => {
 
       expect(effects.loadAnnotationsForDrawing$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingAnnotationsError() }));
 
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('deleteAnnotationGroupByEstimateLineItemId$', () => {
+    it('should call deleteAnnotationGroupByEstimateLineItemId and dispatch deleteAnnotationGroupByEstimateLineItemIdSuccess() action when service result is valid', () => {
+      
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemId('lineItemId') });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupByEstimateLineItemId').and.returnValue(of(true));
+     
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdSuccess('lineItemId')}));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call deleteAnnotationGroupByEstimateLineItemId$ method and dispatch loadDrawingAnnotationsError when the service errors', () => {
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemId('lineItemId') });
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupByEstimateLineItemId').and.returnValue(throwError("Delete annotations error"));
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdError() }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });

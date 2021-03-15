@@ -29,12 +29,10 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const annotationsFacade = {
-      persistAnnotation(item){
-      },
+      persistAnnotation(item){ },
+      deleteAnnotationGroupByEstimateLineItemId(item){},
       currentAnnotation$: of(),
-      get flattenedAnnotations$() {
-          return EMPTY
-      }
+      flattenedAnnotations$: EMPTY     
     };
 
     const annotationsService = {
@@ -43,7 +41,9 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const estimateLineItemService = {
-      createEstimateLineItem(item){}
+      createEstimateLineItem(item){},
+      deleteEstimateLineItem(lineItemId){},
+      reloadItems(){}
     };
 
 
@@ -252,4 +252,42 @@ describe('GraphicalTakeoffStateService', () => {
     expect(annotationsFacade.persistAnnotation).toHaveBeenCalled();
 
   }));
+
+  describe('deleteTakeoff', () => {
+    it('should call estimate-line-item service and annotations facade and call reloadItems on the estimate-line-item service when finished', fakeAsync(() => {
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);      
+  
+      annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
+  
+      annotationsFacade.flattenedAnnotations$ = of({objects:[{id: "1234"}]});
+      spyOn(estimateLineItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
+      spyOn(estimateLineItemService, 'reloadItems');
+      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+  
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      const result = [];
+      service.deleteTakeoff("123").subscribe((res) => result.push(res));
+  
+      flush();
+      expect(estimateLineItemService.deleteEstimateLineItem).toHaveBeenCalled();
+      expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalled();      
+      expect(estimateLineItemService.reloadItems).toHaveBeenCalled();
+    }));
+  
+  });
+
+  describe('reloadAuditTrail', () => {
+    it('should call reloadItems on the estimate-line-item service',  () => {
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'reloadItems');
+
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      service.reloadAuditTrail();
+      
+      expect(estimateLineItemService.reloadItems).toHaveBeenCalled();   
+  
+    });
+  
+  });
 });
