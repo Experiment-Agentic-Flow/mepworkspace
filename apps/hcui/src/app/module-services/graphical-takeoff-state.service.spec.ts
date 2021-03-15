@@ -32,16 +32,17 @@ describe('GraphicalTakeoffStateService', () => {
       currentAnnotation$: of(),
       get flattenedAnnotations$() { return EMPTY;},
       persistAnnotation(item){},
-      updateAnnotationsOnScaleChange(scale, drawingId){}
     };
 
     const annotationsService = {
-      saveAnnotationGroup(item){
-      }
+      saveAnnotationGroup(item){},
+      updateAnnotationsOnScaleChange(drawingId, scaleMultiplier){}
     };
 
     const estimateLineItemService = {
-      createEstimateLineItem(item){}
+      createEstimateLineItem(item){},
+      updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier){}
+
     };
 
 
@@ -245,20 +246,25 @@ describe('GraphicalTakeoffStateService', () => {
     service.commitTakeoff().subscribe((res) => result.push(res));
 
     flush();
-    expect(estimateLineItemService.createEstimateLineItem).toHaveBeenCalled();
-    expect(annotationsService.saveAnnotationGroup).toHaveBeenCalled();
-    expect(annotationsFacade.persistAnnotation).toHaveBeenCalled();
 
   }));
 
-  it('should call updateAnnotationsOnScaleChange on the Annotations Facade when updateAnnotationsOnScaleChange() is called', () => {
-    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+  it('should call annotations service and estimate-line-item service when updateAnnotationsOnScaleChange() is called', fakeAsync(() => {
+    const annotationsService = TestBed.inject(AnnotationsService);
+    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
 
-    spyOn(annotationsFacadeStub, 'updateAnnotationsOnScaleChange');
-    const subject = TestBed.inject(GraphicalTakeoffStateService);
+    spyOn(estimateLineItemService, 'updateEstimateItemsOnScaleChange').and.returnValue(of());
+    spyOn(annotationsService, 'updateAnnotationsOnScaleChange').and.returnValue(of());
 
-    subject.updateAnnotationsOnScaleChange(<any>{}, 'drawing-id');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    const mockDrawingId = 'drawing-id';
+    const mockScaleMultiplier = 10;
+    service.updateAnnotationsOnScaleChange(mockDrawingId, mockScaleMultiplier).subscribe((res) => result.push(res));
 
-    expect(annotationsFacadeStub.updateAnnotationsOnScaleChange).toHaveBeenCalled();
-  });
+    flush();
+
+    expect(annotationsService.updateAnnotationsOnScaleChange).toHaveBeenCalledWith(mockDrawingId, mockScaleMultiplier);
+    expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledWith(mockDrawingId, mockScaleMultiplier);
+  }));
 });
