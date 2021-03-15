@@ -1,7 +1,6 @@
 import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
 import { PriceUpdateStatus } from '../models/price-update-status.enum';
-import { ItemsList } from '@ng-select/ng-select/lib/items-list';
 
 describe('Summary Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -28,7 +27,10 @@ describe('Summary Selectors', () => {
         priceUpdateEstimateLineItems: [],
         priceUpdateEstimateLineItemsLoaded: true,
         priceUpdateEstimateLineItemsCompleted: false,
-        priceUpdateEstimateLineItemsInProgress: false
+        priceUpdateEstimateLineItemsInProgress: false,
+        filterPricingUpdateItems: false,
+        filterMissingPriceItems: false,
+        filterMissingLaborItems: false,
       },
     };
   });
@@ -138,7 +140,7 @@ describe('Summary Selectors', () => {
     });
 
     it('getPriceUpdateEstimateLineItemsInProgress should return true', () => {
-      storeState[SUMMARY_FEATURE_KEY].priceUpdateEstimateLineItemsInProgress= true;
+      storeState[SUMMARY_FEATURE_KEY].priceUpdateEstimateLineItemsInProgress = true;
       const result = summaryQuery.getPriceUpdateEstimateLineItemsInProgress(storeState);
 
       expect(result).toBeTruthy();

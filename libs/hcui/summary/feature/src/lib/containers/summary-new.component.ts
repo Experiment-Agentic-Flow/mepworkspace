@@ -1,5 +1,4 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-
 import { concatMap, map, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
@@ -10,6 +9,7 @@ import { EstimateLineItemSummaryService, MantaEmailRequestModel, QuoteCreateRequ
 import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceUpdateService } from '../services/price-update.service';
+
 @Component({
   selector: 'mep-summary-new',
   templateUrl: './summary-new.component.html',
@@ -19,7 +19,6 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   @ViewChild(SummaryGridComponent, { static: true }) summaryGrid: SummaryGridComponent;
   @ViewChild(SummaryHeaderComponent, { static: true }) header: SummaryHeaderComponent;
 
-  
   selectedItemIds: string[][] = [];
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
@@ -29,7 +28,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private lineItemSummaryService: EstimateLineItemSummaryService,
     private priceUpdateService: PriceUpdateService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.summaryFacade.loadSummaryNotifications();
@@ -108,7 +107,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
             fromName: sendQuoteModel.fromName,
             htmlContent: sendQuoteModel.htmlContent,
             quoteName: sendQuoteModel.subject,
-            suppliers: sendQuoteModel.vendors.map(vendor => ({supplierName: vendor.vendorName, supplierEmail: vendor.vendorEmail})),
+            suppliers: sendQuoteModel.vendors.map(vendor => ({ supplierName: vendor.vendorName, supplierEmail: vendor.vendorEmail })),
           };
           return createQuoteModel;
         }),
@@ -118,7 +117,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
         this.lineItemSummaryService.reloadGridData();
       });
 
-      this.isQuotePanelVisible = false;
+    this.isQuotePanelVisible = false;
   }
 
   private initializeNewQuoteModel() {

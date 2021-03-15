@@ -1,3 +1,4 @@
+import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { SummaryDataAccessConfig } from '../config/summary.config';
 import { EstimateLineItemSummaryService } from './estimate-line-item-summary.service';
@@ -9,6 +10,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { SummaryNotification } from '../models/summary-notification-model';
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
+import { SummaryFacade } from '../+state/summary.facade';
 
 describe('Estimate Line Item Summary Service', () => {
   const getStore = (options: AspNetData.Options) => {
@@ -31,6 +33,13 @@ describe('Estimate Line Item Summary Service', () => {
     errorHandler: (error) => { },
   };
 
+  const summaryFacadeStub = {
+    arePricingUpdateItemsFiltered$: of(false),
+    areMissingPriceItemsFiltered$: of(false),
+    areMissingLaborItemsFiltered$: of(false),
+    priceUpdateEstimateLineItems$: of(<any[]>[]),
+  };
+
   beforeEach(() => {
     const logsFacadeStub = <any>{
       saveLog() { },
@@ -41,6 +50,7 @@ describe('Estimate Line Item Summary Service', () => {
         EstimateLineItemSummaryService,
         { provide: SummaryDataAccessConfig, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
       ],
     });
   });
@@ -113,6 +123,76 @@ describe('Estimate Line Item Summary Service', () => {
 
     expect(result.dataSource.key()).toEqual('id');
     result.dataSource.load().done((result) => expect(result[0].id).toEqual(123));
+  });
+
+  describe('applySummaryItemsFilter', () => {
+    it('should configure the dataSource filter correctly when filtering Pricing Update items', () => {
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      const summaryFacade = TestBed.inject(SummaryFacade);
+
+      const gridDataSourceConfig = estimateLineItemSummaryService.getDataSourceConfiguration('estimate-id', 'test');
+      const filterSpy = spyOn(gridDataSourceConfig.dataSource, 'filter');
+      const reloadGridDataSpy = spyOn(estimateLineItemSummaryService, 'reloadGridData');
+
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(true);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+      summaryFacade.priceUpdateEstimateLineItems$ = of(<any[]>[{ itemId: 'item-1' }, { itemId: 'item-2' }]);
+      estimateLineItemSummaryService.applySummaryItemsFilter();
+
+      expect(filterSpy).toHaveBeenCalledWith([
+        ['estimateId', '=', 'estimate-id'],
+        'and',
+        [
+          ['itemId', '=', 'item-1'],
+          'or',
+          ['itemId', '=', 'item-2'],
+        ],
+      ]);
+      expect(reloadGridDataSpy).toHaveBeenCalled();
+    });
+
+    it('should configure the dataSource filter correctly when filtering Missing Price items', () => {
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      const summaryFacade = TestBed.inject(SummaryFacade);
+
+      const gridDataSourceConfig = estimateLineItemSummaryService.getDataSourceConfiguration('estimate-id', 'test');
+      const filterSpy = spyOn(gridDataSourceConfig.dataSource, 'filter');
+      const reloadGridDataSpy = spyOn(estimateLineItemSummaryService, 'reloadGridData');
+
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(true);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+      estimateLineItemSummaryService.applySummaryItemsFilter();
+
+      expect(filterSpy).toHaveBeenCalledWith([
+        ['estimateId', '=', 'estimate-id'],
+        'and',
+        ['netPrice', '=', 0],
+      ]);
+      expect(reloadGridDataSpy).toHaveBeenCalled();
+    });
+
+    it('should configure the dataSource filter correctly when filtering Missing Labor items', () => {
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      const summaryFacade = TestBed.inject(SummaryFacade);
+
+      const gridDataSourceConfig = estimateLineItemSummaryService.getDataSourceConfiguration('estimate-id', 'test');
+      const filterSpy = spyOn(gridDataSourceConfig.dataSource, 'filter');
+      const reloadGridDataSpy = spyOn(estimateLineItemSummaryService, 'reloadGridData');
+
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(true);
+      estimateLineItemSummaryService.applySummaryItemsFilter();
+
+      expect(filterSpy).toHaveBeenCalledWith([
+        ['estimateId', '=', 'estimate-id'],
+        'and',
+        ['labor', '=', 0],
+      ]);
+      expect(reloadGridDataSpy).toHaveBeenCalled();
+    });
   });
 
   describe('getNotifications', () => {
@@ -333,7 +413,7 @@ describe('Estimate Line Item Summary Service', () => {
   describe('applyEstimateLineItemsForPriceUpdate', () => {
     it('should call httpClient with correct URL', () => {
       const updates: EstimateLineItemPriceUpdate[] = <any>[{}];
-      const estimateId='estimate-id';
+      const estimateId = 'estimate-id';
 
       const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
       config.estimateLineItemURI = 'http://estimate-line-item';

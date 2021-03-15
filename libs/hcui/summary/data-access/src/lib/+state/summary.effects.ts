@@ -28,10 +28,9 @@ import {
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, take, mergeMap, concatMap, switchMap } from 'rxjs/operators';
-import { combineLatest, EMPTY, of } from 'rxjs';
+import { combineLatest, of } from 'rxjs';
 import { TakeoffSummaryModel } from '../models/takeoff-summary.model';
 import { TranslocoService } from '@ngneat/transloco';
-
 import { LogsFacade } from '@hcworkspace/logger';
 import { ToastService } from '@hcworkspace/utils-common';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
@@ -197,11 +196,10 @@ export class SummaryEffects {
     }
   });
 
-  @Effect()
+  @Effect({ dispatch: false })
   summaryFilterApplied$ = this.dataPersistence.fetch(SummaryActionTypes.SummaryFilterApplied, {
     run: (action: SummaryFilterApplied, state: any) => {
       this.lineItemSummaryService.applySummaryItemsFilter();
-      return EMPTY;
     }
   });
 

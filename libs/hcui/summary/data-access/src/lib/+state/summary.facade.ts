@@ -128,7 +128,7 @@ export class SummaryFacade {
     this.store.dispatch(new FilterSummaryMissingPriceItems(filterItems));
   }
 
-  filterSummaryMissingLabourItems(filterItems: boolean) {
+  filterSummaryMissingLaborItems(filterItems: boolean) {
     this.store.dispatch(new FilterSummaryMissingLaborItems(filterItems));
   }
 }
