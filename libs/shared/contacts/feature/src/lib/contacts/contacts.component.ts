@@ -10,7 +10,7 @@ import { Router } from '@angular/router';
 })
 export class ContactsComponent implements OnInit {
   contacts$: Observable<Contact[]>;
-  isSaveContactSpinnerVisible$: Observable<boolean>;
+  isSpinnerVisible$: Observable<boolean>;
   isPanelOpen$: Observable<boolean>;
 
   isContactsPanelOpen: boolean;
@@ -19,7 +19,7 @@ export class ContactsComponent implements OnInit {
 
   ngOnInit() {
     this.contacts$ = this.contactsFacade.contacts$;
-    this.isSaveContactSpinnerVisible$ = this.contactsFacade.isBusy$;
+    this.isSpinnerVisible$ = this.contactsFacade.isBusy$;
     this.isPanelOpen$ = this.contactsFacade.isPanelOpen$;
   }
 

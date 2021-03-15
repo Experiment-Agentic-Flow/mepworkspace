@@ -32,12 +32,12 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   reset() {
-    this.isOnSubmit=false;
+    this.isOnSubmit = false;
     this.contactForm.reset();
   }
 
   onSubmit(): void {
-    this.isOnSubmit= true;
+    this.isOnSubmit = true;
     if (this.contactForm.invalid) {
       return;
     }
