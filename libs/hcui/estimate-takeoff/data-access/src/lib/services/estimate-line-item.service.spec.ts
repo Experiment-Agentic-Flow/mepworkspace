@@ -89,6 +89,56 @@ describe('EstimateLineItemService', () => {
     );
   });
 
+  it('should create an estimate line item from details with drawingId retrieved from content provider', () => {
+    const assemblyItem = <ContentItem>{
+      itemId: 'itemId',
+      itemDescription: 'itemDescription',
+      catalog: Catalog.Assemblies,
+      manufacturerName: 'manufacturerName',
+      materialName: 'material',
+      priceLaborUnit: 1,
+      priceLaborUnitMeasure: 'M',
+      size: 'size',
+      unitPrice: 100,
+      laborHours: 10,
+      itemType: 'itemType',
+      catalogNumber: 'catalogNumber',
+      measureType: ItemMeasureType.Count,
+      children: [
+        <ContentItem>{
+          itemId: 'child1',
+          itemDescription: 'childDesc',
+        },
+      ]
+    }
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+
+    const contentProvider = <any>{
+      providerKey: 'assemblies',
+      getContentDetails() {
+        return of(assemblyItem);
+      },
+    };
+
+    Guid.create = jasmine.createSpy('create').and.returnValue('1');
+
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const mockDrawingId = 'drawingId'
+    subject.createEstimateLineItemFromCatalog('1', '1', contentProvider, mockDrawingId);
+
+    const mappedEstimateItem: EstimateLineItem = <EstimateLineItem>{};
+    Object.assign(mappedEstimateItem);
+
+    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+      jasmine.objectContaining(
+        {
+          drawingId: mockDrawingId
+        })
+    );
+  });
+
   it('should create an estimate line item with an empty priceLaborUnit display value when the priceLaborUnit is not specified', () => {
     const assemblyItem = <ContentItem>{
       itemId: 'assembly-id',
@@ -417,4 +467,22 @@ describe('EstimateLineItemService', () => {
     const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem');
     expect(request.request.method).toEqual('POST');
   });
+
+  it('should update the EstimateLineItem when the scale is changed', () => {
+    const mockDrawingId = 'mock-drawing-id';
+    const mockScaleMultiplier = 10;
+
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    subject.updateEstimateItemsOnScaleChange(mockDrawingId, mockScaleMultiplier).subscribe();
+
+    const request = httpTestingController.expectOne(`http://estimatelineitem.service/estimatelineitem/change-scale/${mockDrawingId}`);
+    expect(request.request.method).toEqual('POST');
+    expect(request.request.body).toEqual(mockScaleMultiplier);
+  });
+
 });
