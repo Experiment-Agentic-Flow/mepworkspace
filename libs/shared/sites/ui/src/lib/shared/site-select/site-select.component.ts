@@ -14,7 +14,7 @@ export class SiteSelectComponent implements OnInit {
   }
 
   sortedSites: Site[];
-  @Output() selectedSitesChange = new EventEmitter<Site[]>();
+  @Output() selectedSiteChange = new EventEmitter<Site[]>();
   @Output() createNewSite = new EventEmitter<any>();
   siteSelectForm: FormGroup;
   isMouseOnSiteSelectorFooter = false;
@@ -71,7 +71,7 @@ export class SiteSelectComponent implements OnInit {
   }
 
   onSelectionChanged(event) {
-    this.selectedSitesChange.emit(event);
+    this.selectedSiteChange.emit(event);
   }
 
   getCountryTranslation(site: Site) {

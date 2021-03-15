@@ -130,9 +130,8 @@ describe('PurchaseOrdersFacade', () => {
     expect(action).toEqual(savePurchaseOrder({ payload: purchaseOrder }));
   });
 
-  
   it('loadSites() should dispatch a LoadSites action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = spyOn(store, 'dispatch');
     const facade = new PurchaseOrdersFacade(store);
 
     facade.loadSites();
