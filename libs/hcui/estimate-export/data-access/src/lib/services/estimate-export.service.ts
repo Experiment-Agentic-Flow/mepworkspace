@@ -313,15 +313,15 @@ export class EstimateExportService {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.finalTotalMarkup'),
       },
       footerTax: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.footerTax, 'percent', undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.footerTax, 'percent', undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2}),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.tax') + ' (%):',
       },
       footerOverhead: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.footerOverhead, 'percent', undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.footerOverhead, 'percent', undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2}),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.overhead') + ' (%):',
       },
       footerMarkup: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.footerMarkup, 'percent', undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.footerMarkup, 'percent', undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2}),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):',
       },
       material: {
@@ -334,17 +334,17 @@ export class EstimateExportService {
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       materialPricing_tax: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.tax, 'percent', undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.tax, 'percent', undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2}),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.tax') + ' (%):',
         removableRowForRegion: ['UK'],
       },
       materialPricing_overhead: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.overhead, 'percent', undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.overhead, 'percent', undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2}),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.overhead') + ' (%):',
         removableRowForRegion: ['UK'],
       },
       materialPricing_markup: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.markup, 'percent', undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.markup, 'percent', undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2}),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):',
       },
       materialPricing_total: {
@@ -363,17 +363,17 @@ export class EstimateExportService {
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       laborPricing_tax: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.tax, 'percent', undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.tax, 'percent', undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2}),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.tax') + ' (%):',
         removableRowForRegion: ['UK'],
       },
       laborPricing_overhead: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.overhead, 'percent', undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.overhead, 'percent', undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2}),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.overhead') + ' (%):',
         removableRowForRegion: ['UK'],
       },
       laborPricing_markup: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.markup, 'percent', undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.markup, 'percent', undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2}),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):',
       },
       laborPricing_total: {
@@ -404,7 +404,7 @@ export class EstimateExportService {
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       equipment_adjustment: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.rentalEquipmentPricing.adjustment, 'percent', undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.rentalEquipmentPricing.adjustment, 'percent', undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2}),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):',
       },
       expenses: {
@@ -426,7 +426,7 @@ export class EstimateExportService {
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       expenses_adjustment: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.generalExpensePricing.adjustment, 'percent', undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.generalExpensePricing.adjustment, 'percent', undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2}),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):',
       },
       subContractors: {
@@ -445,7 +445,7 @@ export class EstimateExportService {
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       subContractors_adjustment: {
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.subContractorsPricing.adjustment, 'percent', undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.subContractorsPricing.adjustment, 'percent', undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2}),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):',
       },
     };
