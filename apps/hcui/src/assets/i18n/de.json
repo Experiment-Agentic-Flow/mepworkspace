@@ -618,7 +618,7 @@
       "noScaleSet": "Kein Massstab gesetzt"
     },
     "contextMenu": {
-      "commit": "Verpflichten",
+      "commit": "Übernehmen",
       "cancel": "Abbrechen"
     },
     "upload": "Hochladen",
@@ -1379,8 +1379,10 @@
     "pricingAndLabor": "Preisgestaltung und Arbeit",
     "price": "Preis",
     "priceLaborUnit": "Preis / Arbeitseinheit",
+    "pricePerUnit": "Preis pro Einheit",
     "totalPrice": "Gesamtpreis",
     "labor": "Arbeit",
+    "laborPerUnit": "Arbeitsleistung pro Einheit",
     "totalLabor": "Gesamtarbeit",
     "hrs": "Std",
     "noData": "Keine Daten",

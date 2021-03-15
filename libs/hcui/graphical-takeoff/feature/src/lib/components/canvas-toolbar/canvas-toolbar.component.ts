@@ -26,7 +26,7 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() isScaleSelectorDisabled = false;
   @Input() scaleDropDownPlaceholderText: string;
   @Input() calibrateDrawingButtonText: string;
-  @Input() canRotate  = true;
+  @Input() canRotate;
   @Input() set selectedScale(scale: any) {
     this._selectedScaleId = scale?.id || '';
   }
