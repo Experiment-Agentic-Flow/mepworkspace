@@ -22,7 +22,7 @@
     }
   }
   .assembly-details-container {
-    height: 100%;
-    margin: 16px;
+    height: calc(100% - 50px);
+    margin: 10px;
   }
 }
