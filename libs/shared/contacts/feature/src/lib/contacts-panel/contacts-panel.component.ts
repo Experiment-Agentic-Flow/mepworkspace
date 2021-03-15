@@ -9,13 +9,13 @@ import { Observable } from 'rxjs';
   styleUrls: ['./contacts-panel.component.scss'],
 })
 export class ContactsPanelComponent implements OnInit {
-  @Input() isSpinnerVisible$: Observable<boolean>;
-  @Input() isPanelOpen$: Observable<boolean>;
+  @Input() isSpinnerVisible: boolean;
+  @Input() isPanelOpen: boolean;
   @Output() public closeContactsPanel = new EventEmitter<any>();
   @Output() public saveContact = new EventEmitter<Contact>();
 
   contactForm: FormGroup;
-  isOnFormSubmit: boolean;
+  isOnSubmit: boolean;
 
   constructor(private formBuilder: FormBuilder) {}
 
@@ -32,12 +32,12 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   reset() {
-    this.isOnFormSubmit=false;
+    this.isOnSubmit=false;
     this.contactForm.reset();
   }
 
   onSubmit(): void {
-    this.isOnFormSubmit= true;
+    this.isOnSubmit= true;
     if (this.contactForm.invalid) {
       return;
     }
@@ -69,7 +69,7 @@ export class ContactsPanelComponent implements OnInit {
     this.contactForm = this.formBuilder.group({
       id: [],
       firstName: [],
-      lastName: ['', [Validators.required]],
+      lastName: ['', [this.whitespaceValidator]],
       email: ['', [Validators.email]],
       company: [],
       addressLine1: [],
@@ -79,5 +79,11 @@ export class ContactsPanelComponent implements OnInit {
       postalCode: [],
       country: [],
     });
+  }
+
+  whitespaceValidator(control: AbstractControl) {
+    const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
+
+    return isWhitespace ? { whitespace: true } : null;
   }
 }

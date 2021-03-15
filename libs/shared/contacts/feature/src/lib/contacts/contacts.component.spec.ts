@@ -158,13 +158,13 @@ describe('ContactsComponent', () => {
 
   it('should open the contacts side panel', () => {
     spyOn(contactsFacadeStub, 'openPanel');
-    component.openContactsPanel();
+    component.onOpenContactsPanel();
     expect(contactsFacadeStub.openPanel).toHaveBeenCalledTimes(1);
   });
 
   it('should close the contacts side panel', () => {
     spyOn(contactsFacadeStub, 'closePanel');
-    component.closeContactsPanel();
+    component.onCloseContactsPanel();
     expect(contactsFacadeStub.closePanel).toHaveBeenCalledTimes(1);
   });
 

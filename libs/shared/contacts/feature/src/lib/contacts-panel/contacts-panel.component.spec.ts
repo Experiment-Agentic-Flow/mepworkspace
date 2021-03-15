@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { ContactsPanelComponent } from './contacts-panel.component';
@@ -48,7 +48,7 @@ describe('ContactsPanelComponent', () => {
   it('should emit an event which indicates closing of the contacts side panel', () => {
     spyOn(component.closeContactsPanel, 'emit');
 
-    component.closePanel();
+    component.onClosePanel();
 
     expect(component.closeContactsPanel.emit).toHaveBeenCalledWith('close');
   });
@@ -76,7 +76,7 @@ describe('ContactsPanelComponent', () => {
     expect(emailValidator).toEqual({ email: true });
   }));
 
-  it('should have required validator on last name form control', fakeAsync(() => {
+  it('should have whitespace validator on last name form control', fakeAsync(() => {
     const contact: Contact = {
       id: '1',
       firstName: '',
@@ -96,35 +96,35 @@ describe('ContactsPanelComponent', () => {
 
     const control = component.contactForm.controls['lastName'];
     const lastNameValidator = control.validator(control);
-    expect(lastNameValidator).toEqual({ required: true });
+    expect(lastNameValidator).toEqual({ whitespace: true });
   }));
 
-  it('clearPanel() should clear form', () => {
-    component.clearPanel();
+  it('reset() should clear form', () => {
+    component.reset();
+
     expect(component.contactForm.get('firstName').value).toBeNull();
     expect(component.contactForm.get('lastName').value).toBeNull();
     expect(component.contactForm.get('email').value).toBeNull();
     expect(component.contactForm.get('company').value).toBeNull();
+    expect(component.isOnSubmit).toBeFalsy();
   });
 
   it('should close panel', () => {
     spyOn(component.closeContactsPanel, 'emit');
     fixture.detectChanges();
 
-    component.closePanel();
+    component.onClosePanel();
 
     expect(component.closeContactsPanel.emit).toHaveBeenCalled();
-    expect(component.isIncompleteForm).toBe(false);
   });
 
-  it('onOpenPanel should clear panel', () => {
-    spyOn(component,'clearPanel');
+  it('onOpenPanel should reset panel', () => {
+    spyOn(component,'reset');
     fixture.detectChanges();
 
     component.onOpenPanel();
 
-    expect(component.clearPanel).toHaveBeenCalledTimes(1);
-    expect(component.isIncompleteForm).toBe(false);
+    expect(component.reset).toHaveBeenCalledTimes(1);
   });
 
 
@@ -135,7 +135,7 @@ describe('ContactsPanelComponent', () => {
     component.onSubmit();
 
     expect(component.saveContact.emit).not.toHaveBeenCalled();
-    expect(component.isIncompleteForm).toBe(true);
+    expect(component.isOnSubmit).toBe(true);
   });
 
 
