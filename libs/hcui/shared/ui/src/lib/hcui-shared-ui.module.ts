@@ -30,6 +30,7 @@ import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-i
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
 import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
+import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
 
 @NgModule({
   imports: [
@@ -69,6 +70,7 @@ import { AssemblyDetailsComponent } from './components/assembly-details/assembly
     TakeoffAddCustomItemComponent,
     MeasureTypeComponent,
     AssemblyDetailsComponent,
+    MEPCellNotificationDirective,
   ],
 
   exports: [
@@ -86,6 +88,7 @@ import { AssemblyDetailsComponent } from './components/assembly-details/assembly
     ColorSelectorComponent,
     TakeoffAddCustomItemComponent,
     AssemblyDetailsComponent,
+    MEPCellNotificationDirective,
   ],
 })
 export class HcuiSharedUiModule {}

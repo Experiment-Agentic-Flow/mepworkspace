@@ -442,4 +442,15 @@ describe('Content Search Reducer', () => {
       expect(newState.pageNumber).toEqual(1);
     });
   });
+
+  describe('clearSearchResultsKeys', () => {
+    it('should clear the search results keys', () => {
+      const initialState: ContentSearchState = <any>{ selectedSearchResultsKeys: ['key1', 'key2'] };
+      const action = ContentSearchActions.clearSearchResultsKeys();
+
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.selectedSearchResultsKeys).toEqual([]);
+    })
+  });
 });

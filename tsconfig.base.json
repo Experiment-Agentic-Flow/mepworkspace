@@ -91,9 +91,7 @@
       "@hcworkspace/shared/terms-of-service/data-access": ["libs/shared/terms-of-service/data-access/src/index.ts"],
       "@hcworkspace/shared/terms-of-service/feature": ["libs/shared/terms-of-service/feature/src/index.ts"],
       "@hcworkspace/shared/terms-of-service/ui": ["libs/shared/terms-of-service/ui/src/index.ts"],
-      
       "@hcworkspace/shared/ui": ["libs/shared/ui/src/index.ts"],
-      
       "@hcworkspace/shared/content-providers/building-data/data-access": [
         "libs/shared/content-providers/building-data/data-access/src/index.ts"
       ],
@@ -124,7 +122,6 @@
       "@hcworkspace/hcui/purchase-orders/ui": ["libs/hcui/purchase-orders/ui/src/index.ts"],
       "@hcworkspace/hcui/purchase-orders/feature": ["libs/hcui/purchase-orders/feature/src/index.ts"],
       "@hcworkspace/hcui/purchase-orders/data-access": ["libs/hcui/purchase-orders/data-access/src/index.ts"],
-      
       "@hcworkspace/shared/mep-authenticate/data-access": ["libs/shared/mep-authenticate/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimate-export/data-access": ["libs/hcui/estimate-export/data-access/src/index.ts"],
       "@hcworkspace/hcui/mep-license/data-access": ["libs/hcui/mep-license/data-access/src/index.ts"],
@@ -133,7 +130,8 @@
         "libs/hcui/content-providers/assemblies/data-access/src/index.ts"
       ],
       "@hcworkspace/hcui/content-providers/feature": ["libs/hcui/content-providers/feature/src/index.ts"],
-      "@hcworkspace/shared/annotations/data-access": ["libs/shared/annotations/data-access/src/index.ts"]
+      "@hcworkspace/shared/annotations/data-access": ["libs/shared/annotations/data-access/src/index.ts"],
+      "@hcworkspace/teklamep/quickconnector/shell": ["libs/teklamep/quickconnector/shell/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

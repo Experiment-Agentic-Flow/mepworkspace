@@ -3,7 +3,7 @@ import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, catchError } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, catchError, mergeMap } from 'rxjs/operators';
 
 import {
   EstimatesActionTypes,
@@ -195,6 +195,30 @@ export class OrchestrationEffects {
           return of(new LoadFinalPricingError(error, action.payload));
         })
       );
+    })
+  );
+
+  @Effect()
+  hideTakeoffItemSliderAndTakeoffButton$ = this.actions$.pipe(
+    ofType(ROUTER_NAVIGATED),
+    map((r: RouterNavigationAction) => ({
+      url: r.payload.routerState.url,
+    })),
+    filter(({ url }) => {
+      return url.startsWith('/estimate-takeoff/search') || url.startsWith('/graphical-takeoff');
+    }),
+    mergeMap(() => [
+      EstimateTakeoffActions.resetSelectedEstimateLineItem(),
+      EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
+      ContentSearchActions.clearSearchResultsKeys()
+    ])
+  );
+
+  @Effect()
+  clearSearchResultsKeys$ = this.actions$.pipe(
+    ofType(EstimateTakeoffActions.createEstimateLineItemSuccess),
+    map(() => {
+      return ContentSearchActions.clearSearchResultsKeys();
     })
   );
 

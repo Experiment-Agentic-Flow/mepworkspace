@@ -1,16 +1,22 @@
 <div class="notifications-container">
-    <div class="notifications-heading">
-      <h3>{{ notificationsHeading }}</h3>
-    </div>
-    <div *ngFor="let notification of (notifications$ | async)">
-      <mep-notification-box
-        [width]="'100%'"
-        [height]="'100px'"
-        [heading]="notification.heading"
-        [message]="notification.message"
-        [boxType]="notification.type"
-      >
-      </mep-notification-box>
-      <div class="notifications-divider"></div>
-    </div>
+  <div class="notifications-heading">
+    <h3>{{ 'newSummary.notifications.notificationsHeading' | transloco }}</h3>
   </div>
+  <div *ngFor="let notification of (notifications$ | async)">
+    <mep-notification-box [width]="'100%'" [height]="'100px'" [heading]="notification.heading"
+      [message]="notification.message" [boxType]="notification.type"
+      [customActionPanel]="notification.isPricingUpdate ? pricingUpdateActions : emptyAction">
+    </mep-notification-box>
+    <div class="notifications-divider"></div>
+  </div>
+</div>
+
+<ng-template #pricingUpdateActions>
+  <div class="pricing-update-actions">
+    <button class="theme-button-primary" [disabled]="(isUpdateInProgress$ | async)" (click)="onUpdateAll()">{{ 'newSummary.notifications.updatePricingTitle' | transloco }}</button>
+  </div>
+</ng-template>
+
+<ng-template #emptyAction>
+  <!-- empty action template -->
+</ng-template>

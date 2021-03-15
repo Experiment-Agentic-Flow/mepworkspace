@@ -54,6 +54,7 @@ describe('AssemblyDetailsComponent', () => {
     expect(component.gridOptions.editing.mode).toEqual('cell');
     expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     expect(component.gridOptions.noDataText).toEqual('No assembly items found');
+    expect(component.gridOptions.keyExpr).toEqual('itemId');
   });
 
   it('ngOnChanges should set the gridOptions dataSource', () => {
