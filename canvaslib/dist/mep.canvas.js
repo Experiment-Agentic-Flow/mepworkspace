@@ -538,6 +538,7 @@ var MEPCanvas = (function(self) {
     self.perimeter = options.perimeter;
     self.area = options.area;
     self.stickyNoteText = options.stickyNoteText;
+    self.notifyOnDelete = options.notifyOnDelete;
 
     self.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
     self.linkedViewSecondaryPointPlaced = options.linkedViewSecondaryPointPlaced;
@@ -2597,7 +2598,9 @@ var MEPCanvas = (function(self) {
           }
 
           var object = self.data.serializeObject(objectsToSave[obj]);
+
           objects.push(object);
+          //  objects.push(objectsToSave[obj]);
 
           if (self.renderShadows && hasShadow) objectsToSave[obj].set('shadow', new fabric.Shadow(self.utils.drawShadow(self.UNLINKED_SHADOW)));
         }
@@ -3173,7 +3176,9 @@ var MEPCanvas = (function(self) {
         layerId: self.activeLayerId,
         styleId: self.toolProperties.id,
         version: self.annotationVersion,
-        supportHover: false
+        supportHover: false,
+        notifyOnDelete: false
+
       };
       return defaults;
     },
@@ -3738,6 +3743,7 @@ var MEPCanvas = (function(self) {
               group[item].visibleDecorations = true;
               group[item].showDecorations(true);
             }
+
             group[item].set('shadow', new fabric.Shadow(self.utils.drawShadow(self.SELECT_SHADOW)));
           }
         }
@@ -4613,7 +4619,12 @@ var MEPCanvas = (function(self) {
       if (object) {
         switch (event.which) {
           case self.HOTKEYS.Delete:
-            if (event.shiftKey || object.isNewGraphical) {
+            if (self.notifyOnDelete){
+              self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "notify", data: object });
+              break;
+            }
+            
+            if (event.shiftKey) {
               delAll = true;
             }
             self.data.deleteObject(object, {removeGroup:delAll, hardDelete: true});

@@ -622,7 +622,13 @@
       "cancel": "Annuler"
     },
     "upload": "Télécharger",
-    "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
+    "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
+    "deleteTakeoff":{
+      "title":"Supprimer la sélection",
+      "deleteButton":"Supprimer",
+      "cancelButton": "Annuler",
+      "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
+    }
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",

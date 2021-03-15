@@ -436,6 +436,7 @@ var MEPCanvas = (function(self) {
     self.perimeter = options.perimeter;
     self.area = options.area;
     self.stickyNoteText = options.stickyNoteText;
+    self.notifyOnDelete = options.notifyOnDelete;
 
     self.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
     self.linkedViewSecondaryPointPlaced = options.linkedViewSecondaryPointPlaced;

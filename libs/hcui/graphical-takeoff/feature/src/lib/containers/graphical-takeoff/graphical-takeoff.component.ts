@@ -1,3 +1,4 @@
+import { NgIf } from '@angular/common';
 import { Component, OnInit, ViewChild} from '@angular/core';
 import { ToolsService} from '@hcworkspace/canvas';
 import {
@@ -31,6 +32,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
+  @ViewChild('deleteTakeoffDialog') deleteTakeoffPopup: DxPopupComponent;
 
   //All needed to for the custom item panel.
   //Still need to initialise in later story
@@ -70,6 +72,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   displayContext = false;
   displaySelectedObjectBar = false;
   drawingToDelete = null;
+  takeoffIdToDelete = null;
   drawings$: Observable<any>;
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject("");
@@ -88,6 +91,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   isCalibratePaneVisible = false;
   isCalibrationSet = false;
   isDeleteDialogVisible = false;
+  isDeleteTakeoffDialogVisible
   isEUContent: boolean;
   isMetric = false;
   isRemoveDialogVisible = false;
@@ -329,6 +333,11 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.stateService.updateCurrentAnnotationGroup(rawShapes)
         }
         break;
+        case CANVAS_CALLBACK.deleteAnnotationCallBack:
+          const estimateLineItemId = event.data?.takeoffId;
+          this.takeoffIdToDelete = estimateLineItemId;
+          this.isDeleteTakeoffDialogVisible = true;
+          break;
     }
   }
 
@@ -441,42 +450,21 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
-  deleteGraphicalTakeoffForEstimateLineItemId(estimateLineItemId){
-    if (estimateLineItemId) {
-      this.stateService.deleteTakeoff(estimateLineItemId);
-    }   
+  onDeleteTakeoffDialogHidden(){
+    this.isDeleteTakeoffDialogVisible = false;
   }
+  
 
-  onDataChanged(event: any) {
-    if (event && event.action !== null) {
-      if (this.activeCommandId) {
-        this.clearActiveCommand(this.activeCommandId);
-      }
-
-      switch (event.action) {
-        case 'save': //fires when an existing object is modified on canvas
-          const options = event.data.options;
-
-          //the existing functionality for the canvas deletes the count by 1 when delete is pressed.
-          //This AC has been changed in the new takeoff to delete all the takeoff for that line item.
-          //The change made to the canvas will pass a new property called originalCommand, 
-          //This is so the old takepff wont be affected.
-          if (options.originalCommand === "delete"){
-            const estimateLineItemId = event.data?.objects[0].takeoffId;
-            this.deleteGraphicalTakeoffForEstimateLineItemId(estimateLineItemId);
-            return;
-          }
-          break;
-        case 'delete':
-          if (event.data.hardDelete) {
-            const estimateLineItemId = event.data?.objects[0].takeoffId;
-            this.deleteGraphicalTakeoffForEstimateLineItemId(estimateLineItemId);
-          }
-          break;
-        default:
-          console.log('Invalid data action');
-      }
-    }
+  deleteTakeoff(estimateLineItemId){
+    if (estimateLineItemId) {
+      this.isDeleteTakeoffDialogVisible = false;
+      this.takeoffIdToDelete = null;      
+      this.stateService.deleteTakeoff(estimateLineItemId).pipe(take(1))
+        .subscribe(() => {
+          const command = this.toolsService.buildDeleteTakeoffCommand(estimateLineItemId);
+          this.stateService.addCanvasCommand(command);
+        });
+    }   
   }
 
   onDeleteDialogHidden($event) {
