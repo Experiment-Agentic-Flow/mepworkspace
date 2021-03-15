@@ -1,9 +1,33 @@
-import { by, element } from 'protractor/built';
+import { browser, by, element, ElementFinder } from 'protractor/built';
+import { protractor } from 'protractor/built/ptor';
 import { EventHandler } from '../../../common/handlers/event-handler';
+import { CommonGridsPage } from '../../common/common-grids.page';
+import { SearchGridCommonColumns, SearchGridSwissColumns, SearchGridUKColumns, SearchGridUSElectricalColumns } from './search-grid.columns';
 
+export class SearchGrid extends CommonGridsPage {
+  constructor(gridId: string, columns: {}) {
+    super(gridId, columns)
+  }
+}
 export class SearchPage {
   constructor() {
     this.EventHandler = new EventHandler();
+  }
+
+  get grid(): SearchGrid {
+    return new SearchGrid('contentSearchResultsGrid', SearchGridCommonColumns);
+  }
+
+  get gridSwiss(): SearchGrid {
+    return new SearchGrid('contentSearchResultsGrid', SearchGridSwissColumns);
+  }
+
+  get gridUK(): SearchGrid {
+    return new SearchGrid('contentSearchResultsGrid', SearchGridUKColumns);
+  }
+
+  get gridUSElectrical(): SearchGrid {
+    return new SearchGrid('contentSearchResultsGrid', SearchGridUSElectricalColumns);
   }
 
   EventHandler: EventHandler;
@@ -22,6 +46,9 @@ export class SearchPage {
   SearchButton = element(by.id('btnSearch'));
   TakeoffItemButton = element(by.id('add-search-item'));
   TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
+  searchButton = element(by.id('estimateTakeoffSearch'));
+  beginYourSearchContainer = element(by.id('beginYourSearchContainer'));
+  getContentSourceFromDropDownList(contentSource: string): ElementFinder { return element(by.tagName('ng-dropdown-panel')).element(by.cssContainingText('span.ng-option-label',''+contentSource))}
 
   public async ClickAllItemLibraryCategoryChildSubFoldersByName(categoryChildSubFoldersName) {
     await this.EventHandler.LoopThroughElements(
@@ -81,4 +108,23 @@ export class SearchPage {
   public async ReturnNameOfAnyInactiveBreadcrumb(inactiveBreadcrumbName) {
     return await this.EventHandler.LoopThroughElements(this.AllInactiveBreadcrumbs, inactiveBreadcrumbName, 'getText');
   }
+
+  public async clickContentSourcesDropdownArrow() {
+    await this.EventHandler.Click(this.ContentSourcesDropdownArrow);
+  }
+
+  public async clickSearchButton() {
+    await this.EventHandler.Click(this.searchButton);
+  }
+
+  public async selectContentSource(contentSource: string): Promise<void> {
+    await this.clickContentSourcesDropdownArrow();
+    await this.EventHandler.Click(this.getContentSourceFromDropDownList(contentSource));
+    await this.EventHandler.Click(this.beginYourSearchContainer);
+  }
+
+  public async enterSearchText(searchText: string) {
+    await this.EventHandler.sendKeys(searchText+protractor.Key.ENTER, this.TypeHereToSearchTextbox);
+  }
+
 } // end SearchPage

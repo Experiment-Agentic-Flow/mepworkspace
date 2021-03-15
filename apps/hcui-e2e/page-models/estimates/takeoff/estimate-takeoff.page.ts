@@ -16,20 +16,30 @@ export class EstimateTakeoffPage {
         return new TakeoffGrid('takeoffGrid', TakeoffGridCommonColumns);
     }
 
-    takeoffCustomItemButton = element(by.id('estimateTakeoffCustomItem'));
-    takeoffSearchButton = element(by.id('estimateTakeoffSearch'));
+    customItemButton = element(by.id('estimateTakeoffCustomItem'));
     nextSummaryButton = element(by.id('nextButton'));
+    searchButton = element(by.id('estimateTakeoffSearch'));
+    takeoffButton = element(by.id('add-search-item'));
+    auditTrailButton = element(by.id('estimateTakeoffAuditTrail'));
 
-    async clickTakeoffCustomItemButton(): Promise<void> {
-        await new EventHandler().Click(this.takeoffCustomItemButton);
-    }
-
-    async clickTakeoffSearchButton(): Promise<void> {
-        await new EventHandler().Click(this.takeoffSearchButton);
+    async clickCustomItemButton(): Promise<void> {
+        await new EventHandler().Click(this.customItemButton);
     }
 
     async clickNextSummaryButton(): Promise<void> {
         await new EventHandler().Click(this.nextSummaryButton);
         await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(new SummaryPage().grid.getAllDataRowsInGrid().first(),10000);
+    }
+
+    async clickSearchButton(): Promise<void> {
+        await new EventHandler().Click(this.searchButton);
+    }
+
+    async clickTakeoffButton(): Promise<void> {
+        await new EventHandler().Click(this.takeoffButton);
+    }
+
+    async clickAuditTrailButton(): Promise<void> {
+        await new EventHandler().Click(this.auditTrailButton);
     }
 }

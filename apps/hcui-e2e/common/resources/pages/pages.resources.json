@@ -7,5 +7,6 @@
   "ItemManager": "/mycontent",
   "Region": "/region",  
   "Systems": "/systems",
-  "Takeoff": "/ticksheet"
+  "Takeoff": "/ticksheet",
+  "EstimateTakeoff": "/estimate-takeoff"
 }
