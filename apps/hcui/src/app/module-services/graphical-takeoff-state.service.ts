@@ -55,11 +55,9 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     const saveEstimateLineItem$ =  this.estimateTakeoffFacade.getSelectedEstimateLineItem$.pipe(
      take(1),
      switchMap(item => this.estimateLineItemService.createEstimateLineItem(item).pipe(
-       tap(() => console.log("saved line item")),
        retry(3),
        map(estimateItem => estimateItem),
        tap((estimateItem) => {
-         console.log("toastign");
         this.toastService.success(
           this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { value: estimateItem.itemDescription  })
         )
