@@ -15,6 +15,7 @@ describe('CanvasComponent', () => {
   let resizeSpy: any;
   let calcCanvasSizeSpy: any;
   let canvasResizedSpy: any;
+  let clearAnnotationsSpy: any;
 
   MEPCanvasStub = {
     init: (options: any) => true,
@@ -127,7 +128,7 @@ describe('CanvasComponent', () => {
     spyOn(component.dataChangedEvent, 'emit');
     spyOn(component.inputRequiredEvent, 'emit');
     spyOn(component.notificationEvent, 'emit');
-    spyOn(component, 'clearAnnotations').and.callThrough();
+    clearAnnotationsSpy = spyOn(component, 'clearAnnotations').and.callThrough();
     spyOn(component, 'loadAnnotations').and.callThrough();
     spyOn(component, 'processCommand').and.callThrough();
     spyOn(component, 'processStateChange').and.callThrough();
@@ -206,6 +207,55 @@ describe('CanvasComponent', () => {
     });
     fixture.detectChanges();
     expect(component.processDrawingChange).toHaveBeenCalled();
+  });
+
+  it('processDrawingChange should call clearAnnotations, update values if tempAnnotations is null and rotation has changed', () => {
+    const mockDrawing = {
+      rotation: 180
+    }
+    component.currentRotation = 90;
+    component.activeAnnotations = [{test: "test"}];
+    component.tempAnnotations = null;
+
+    component.processDrawingChange(mockDrawing);
+
+    expect(component.clearAnnotations).toHaveBeenCalled();
+    expect(component.currentRotation).toEqual(180);
+    expect(component.activeAnnotations).toEqual([]);
+  });
+
+  it('processDrawingChange should call clearAnnotations, update values if tempAnnotations is empty array and rotation has changed', () => {
+    const mockDrawing = {
+      rotation: 180
+    }
+    component.currentRotation = 90;
+    component.activeAnnotations = [{test: "test"}];
+    component.tempAnnotations = [];
+
+    component.processDrawingChange(mockDrawing);
+
+    expect(component.clearAnnotations).toHaveBeenCalled();
+    expect(component.currentRotation).toEqual(180);
+    expect(component.activeAnnotations).toEqual([]);
+  });
+
+  it('processDrawingChange should NOT call clearAnnotations or update values if tempAnnotations has elements and rotation has changed', () => {
+    const mockDrawing = {
+      rotation: 180
+    }
+
+    const mockActiveAnnotations = [{test: "test"}];
+    component.currentRotation = 90;
+    component.activeAnnotations = mockActiveAnnotations;
+    component.tempAnnotations = [{fakeVal: "fakeVal"}];
+
+    clearAnnotationsSpy.calls.reset();
+
+    component.processDrawingChange(mockDrawing);
+
+    expect(component.clearAnnotations).not.toHaveBeenCalled();
+    expect(component.currentRotation).toEqual(90);
+    expect(component.activeAnnotations).toEqual(mockActiveAnnotations);
   });
 
   it('should handle runValid changes', () => {
