@@ -33,6 +33,7 @@ import {
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/hcui/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { using } from 'jasmine-test-cases';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -486,25 +487,30 @@ describe('Orchestration effects', () => {
   });
 
   describe('hideTakeoffItemSliderAndTakeoffButton$', () => {
-    it('should dispatch resetSelectedEstimateLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to /estimate-takeoff/search', () => {
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      const routerNavigatedAction = {
-        type: ROUTER_NAVIGATED,
-        payload: {
-          routerState: {
-            url: '/estimate-takeoff/search',
-          },
-        },
-      };
-      actions$ = hot('-a', { a: routerNavigatedAction });
-      expect(subject.hideTakeoffItemSliderAndTakeoffButton$).toBeObservable(
-        hot('-(abc)', {
-          a: EstimateTakeoffActions.resetSelectedEstimateLineItem(),
-          b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-          c: ContentSearchActions.clearSearchResultsKeys(),
-        })
+    using
+      .cases('/estimate-takeoff/search', '/graphical-takeoff')
+      .it(
+        'should dispatch resetSelectedEstimateLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
+        (urlValue) => {
+          const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+          const routerNavigatedAction = {
+            type: ROUTER_NAVIGATED,
+            payload: {
+              routerState: {
+                url: urlValue,
+              },
+            },
+          };
+          actions$ = hot('-a', { a: routerNavigatedAction });
+          expect(subject.hideTakeoffItemSliderAndTakeoffButton$).toBeObservable(
+            hot('-(abc)', {
+              a: EstimateTakeoffActions.resetSelectedEstimateLineItem(),
+              b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
+              c: ContentSearchActions.clearSearchResultsKeys(),
+            })
+          );
+        }
       );
-    });
   });
 
   describe('clearSearchResultsKeys$', () => {
