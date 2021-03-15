@@ -287,7 +287,7 @@ describe('ResultsGridComponent', () => {
 
   describe('Item Selection', () => {
     it('should emit the the keys of the items that have been selected', () => {
-      const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+      const selectionChangedSpy = spyOn(component.selectedItemsChanged, 'emit');
       const grid = fixture.debugElement
         .query(By.directive(DxDataGridTestDoubleComponent))
         .injector.get(DxDataGridTestDoubleComponent);
@@ -296,6 +296,7 @@ describe('ResultsGridComponent', () => {
       grid.onSelectionChanged.emit({ selectedRowKeys: ['key-1', 'key-2'] });
 
       // Assert
+      expect(component.selectedItems).toEqual(['key-1', 'key-2']);
       expect(selectionChangedSpy).toHaveBeenCalledWith(['key-1', 'key-2']);
     });
   });
@@ -488,6 +489,32 @@ describe('ResultsGridComponent', () => {
       expect(columns[0].allowHeaderFiltering).toBeFalsy();
       expect(columns[1].caption).toEqual('cell-header-b');
       expect(columns[1].allowHeaderFiltering).toBeTruthy();
+    });
+  });
+
+  describe('selectRow', () => {
+    it('should select rows with provided selected items', () => {
+      component.dataGrid.instance.selectRows = jasmine.createSpy('selectRows');
+
+      component.selectedItems = ['1'];
+      fixture.detectChanges();
+
+      expect(component.dataGrid.instance.selectRows).toHaveBeenCalledWith(['1'], false);
+    });
+
+    it('should clear selection if no selected items', () => {
+      const fixture = TestBed.createComponent(ResultsGridComponent);
+      const component = fixture.componentInstance;
+      component.config = { columnDefinitions: [] };
+      component.selectedItems = ['1'];
+      fixture.detectChanges();
+
+      component.dataGrid.instance.clearSelection = jasmine.createSpy('clearSelection');
+
+      component.selectedItems = undefined;
+      fixture.detectChanges();
+
+      expect(component.dataGrid.instance.clearSelection).toHaveBeenCalled();
     });
   });
 });
