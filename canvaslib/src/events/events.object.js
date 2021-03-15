@@ -86,7 +86,7 @@ var MEPCanvas = (function(self) {
       if (object) {
         switch (event.which) {
           case self.HOTKEYS.Delete:
-            if (event.shiftKey) {
+            if (event.shiftKey || object.isNewGraphical) {
               delAll = true;
             }
             self.data.deleteObject(object, {removeGroup:delAll, hardDelete: true});
