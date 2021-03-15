@@ -20,7 +20,7 @@ export class PurchaseOrdersComponent implements OnInit {
   isPurchaseOrdersPanelOpen: boolean;
   isBusy$: Observable<boolean>;
   selectedPurchaseOrder: PurchaseOrder;
-  sites$: Observable<Site[]> = this.stateService.sites$;
+  sites$: Observable<Site[]>;
 
   dateFormatter = {
     formatter: (date) => {
@@ -48,6 +48,7 @@ export class PurchaseOrdersComponent implements OnInit {
     this.stateService.isFeatureSites$.pipe(take(1)).subscribe(isFeatureSites => {
       if (isFeatureSites) {
         this.purchaseOrdersFacade.loadSites();
+        this.sites$ = this.stateService.sites$;
       }
     });
   }

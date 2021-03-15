@@ -131,7 +131,7 @@ describe('SiteSelectComponent', () => {
   });
 
   it('onSelectionChanged should emit selected sites', () => {
-    const spySitesChanged = spyOn(component.selectedSitesChange, 'emit');
+    const spySitesChanged = spyOn(component.selectedSiteChange, 'emit');
 
     component.onSelectionChanged(sites);
 
@@ -195,11 +195,11 @@ describe('SiteSelectComponent', () => {
     };
     component.siteSelectForm.patchValue(selectedSite);
     fixture.detectChanges();
-    const resetSpy = spyOn(component.siteSelectForm.get('selectedSitesFormControl'), 'reset');
+    const resetSelectedSitesFormControlSpy = spyOn(component.siteSelectForm.get('selectedSitesFormControl'), 'reset');
 
     component.clearSelectedSites();
 
-    expect(resetSpy).toHaveBeenCalled();
+    expect(resetSelectedSitesFormControlSpy).toHaveBeenCalled();
     expect(component.siteSelectForm.value).toEqual({ selectedSitesFormControl: null });
   });
 
