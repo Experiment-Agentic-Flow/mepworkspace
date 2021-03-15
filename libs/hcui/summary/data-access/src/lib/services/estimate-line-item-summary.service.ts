@@ -64,14 +64,12 @@ export class EstimateLineItemSummaryService {
 
         if (arePricingUpdateItemsFiltered) {
           filter.push('and');
-          let firstItem = true;
           const itemsFilter = [];
-          priceUpdateEstimateLineItems.forEach(item => {
-            if (!firstItem) {
+          priceUpdateEstimateLineItems.forEach((item, i) => {
+            if (i > 0) {
               itemsFilter.push('or');
             }
             itemsFilter.push(['itemId', '=', item.itemId]);
-            firstItem = false;
           });
           filter.push(itemsFilter);
         }
@@ -90,10 +88,7 @@ export class EstimateLineItemSummaryService {
       })
     )
       .subscribe(filter => {
-        this.gridDataSourceConfig.dataSource.filter = <any>filter;
-        console.log('New filter:'); //!!!
-        console.dir(this.gridDataSourceConfig.dataSource.filter); //!!!
-
+        this.gridDataSourceConfig.dataSource.filter(filter);
         this.reloadGridData();
       })
   }
