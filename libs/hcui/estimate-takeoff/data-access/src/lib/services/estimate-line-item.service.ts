@@ -39,7 +39,7 @@ export class EstimateLineItemService {
     const formData = new FormData();
     formData.append('values', JSON.stringify(estimateLineItem));
 
-    return this.httpClient.post(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`, formData, this.headers);
+    return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`, formData, this.headers);
   }
 
   deleteEstimateLineItem(estimateLineItemId: string) {
