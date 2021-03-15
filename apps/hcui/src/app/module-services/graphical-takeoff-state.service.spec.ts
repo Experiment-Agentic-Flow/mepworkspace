@@ -9,9 +9,12 @@ import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { ToastService } from '@hcworkspace/utils-common';
+import { MockService } from 'ng-mocks';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -47,6 +50,9 @@ describe('GraphicalTakeoffStateService', () => {
 
 
     TestBed.configureTestingModule({
+      imports:[
+        TranslocoTestingModule
+      ],
       providers: [
         GraphicalTakeoffStateService,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
@@ -62,6 +68,7 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: TakeoffFacade, useValue: {} },
+        { provide: ToastService, useValue: MockService(ToastService) },
       ],
     });
   });
@@ -119,7 +126,6 @@ describe('GraphicalTakeoffStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-
   it('should call loadAnnotationsForDrawing on the annotationsFacade when loadAnnotationsForDrawing is called', () => {
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
     annotationsFacadeStub.loadAnnotationsForDrawing = () => {};
@@ -157,8 +163,6 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   it('should call getCurrencySymbol will estimatesFacade.currency$ and narrow', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
-
     const subject = TestBed.inject(GraphicalTakeoffStateService);
 
     const result = [];
@@ -246,7 +250,9 @@ describe('GraphicalTakeoffStateService', () => {
     service.commitTakeoff().subscribe((res) => result.push(res));
 
     flush();
-
+    expect(estimateLineItemService.createEstimateLineItem).toHaveBeenCalled();
+    expect(annotationsService.saveAnnotationGroup).toHaveBeenCalled();
+    expect(annotationsFacade.persistAnnotation).toHaveBeenCalled();
   }));
 
   it('should call annotations service and estimate-line-item service when updateAnnotationsOnScaleChange() is called', fakeAsync(() => {
@@ -267,4 +273,40 @@ describe('GraphicalTakeoffStateService', () => {
     expect(annotationsService.updateAnnotationsOnScaleChange).toHaveBeenCalledWith(mockDrawingId, mockScaleMultiplier);
     expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledWith(mockDrawingId, mockScaleMultiplier);
   }));
+
+  it('should toast a success message when the line item has been saved', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const toastService = TestBed.inject(ToastService);
+
+    estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
+    annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
+
+    spyOn(estimateLineItemService, 'createEstimateLineItem').and.returnValue(of(<any>{ }));
+    const toastSuccessSpy = spyOn(toastService, 'success');
+
+    const service = TestBed.inject(GraphicalTakeoffStateService);
+    service.commitTakeoff().subscribe();
+
+    expect(toastSuccessSpy).toHaveBeenCalled();
+  });
+
+  it('should toast failure message when the line item has not been saved', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const toastService = TestBed.inject(ToastService);
+
+    estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
+    annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
+
+    spyOn(estimateLineItemService, 'createEstimateLineItem').and.returnValue(throwError(''));
+    const toastErrorSpy = spyOn(toastService, 'error');
+
+    const service = TestBed.inject(GraphicalTakeoffStateService);
+    service.commitTakeoff().subscribe();
+
+    expect(toastErrorSpy).toHaveBeenCalled();
+  });
 });
