@@ -26,7 +26,7 @@
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible"
-    [canRotate]="true"
+    [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
@@ -126,6 +126,7 @@
     [activeAnnotations]="activeAnnotations"
     (notificationEvent)="onNotifyUser($event)"
     (dataChangedEvent)="onDataChanged($event)"
+    [rotationChange]="currentRotation"
   >
   </mep-canvas>
 
