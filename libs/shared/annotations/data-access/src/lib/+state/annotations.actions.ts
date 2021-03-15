@@ -67,12 +67,6 @@ export const loadDrawingAnnotationsError = createAction(
   '[Annotations] Load Drawing Annotations Error'
 );
 
-export const updateAnnotationsOnScaleChange = createAction(
-  '[Annotations] Update Annotations For Scale Change',
-  props<{ selectedScale: any; drawingId: string}>()
-);
-
-
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -87,8 +81,7 @@ const allAnnotationActions = union({
   annotationsError,
   loadDrawingAnnotations,
   loadDrawingAnnotationsSuccess,
-  loadDrawingAnnotationsError,
-  updateAnnotationsOnScaleChange
+  loadDrawingAnnotationsError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

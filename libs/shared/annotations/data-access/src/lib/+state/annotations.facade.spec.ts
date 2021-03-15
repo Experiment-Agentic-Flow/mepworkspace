@@ -116,20 +116,4 @@ describe('AnnotationsFacade', () => {
     subject.persistAnnotation(<AnnotationGroup> {});
     expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup> {}));
   });
-
-  it('should dispatch updateAnnotationsOnScaleChange action on updateAnnotationsOnScaleChange()', () => {
-    const storeStub = TestBed.inject(Store);
-    const dispatchSpy = spyOn(storeStub, 'dispatch');
-    const subject = TestBed.inject(AnnotationsFacade);
-    const selectedScale = <any> {
-      id: 'scale-id',
-      name: '5/16" = 1\'',
-      screenLength: 0.3125,
-      drawingLength: 1,
-    };
-    const drawingId = '12f2910f-8e63-4853-a9c7-d70350e55adb';
-    subject.updateAnnotationsOnScaleChange(selectedScale, drawingId);
-    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.updateAnnotationsOnScaleChange({ selectedScale, drawingId }));
-  });
-
 });
