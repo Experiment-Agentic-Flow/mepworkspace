@@ -74,7 +74,9 @@ describe('Quick connector App - advanced tests', async () => {
     await secondElement.click();
     await browser.driver.sleep(sleepTime);
 
-    expect(await page.getConnectButtonDisabledProperty()).toBe('false');
+    const cancelButtonClasses = await page.getConnectButton().getAttribute('class');
+
+    expect(cancelButtonClasses).not.toContain('dx-state-disabled');
   });
 
   it('Test 04 - should display details of selected connection after click on the element', async () => {
