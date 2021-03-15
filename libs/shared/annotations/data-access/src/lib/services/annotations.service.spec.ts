@@ -1,7 +1,7 @@
 import { saveAnnotationGroup } from './../+state/annotations.actions';
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import {AnnotationGroup} from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -90,26 +90,21 @@ describe('AnnotationsService', () => {
     });
   });
 
-  describe('updateAnnotationsOnScaleChange', () => {
-    it('should call the updateAnnotationsOnScaleChange service endpoint', () => {
-      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
-      config.annotationsURI = 'http://annotations.service/annotations';
+  it('should update the annotations for the drawing when the scale is changed', () => {
+    const mockDrawingId = 'mock-drawing-id';
+    const mockScaleMultiplier = 10;
 
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+    const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+    config.annotationsURI = 'http://annotations.service';
 
-      const results = [];
-      const selectedScale = { id: 'test-scale'};
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: AnnotationsService = TestBed.inject(AnnotationsService);
 
-      subject.updateAnnotationsOnScaleChange(selectedScale, 'drawing-id').subscribe(result => results.push(result));
-      const testRequest = httpTestingController.expectOne(`${config.annotationsURI}/annotations/change-scale/drawing-id`);
-      testRequest.flush({});
+    subject.updateAnnotationsOnScaleChange(mockDrawingId, mockScaleMultiplier).subscribe();
 
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(`${config.annotationsURI}/annotations/change-scale/drawing-id`);
-      expect(testRequest.request.body).toEqual({selectedScale: selectedScale});
-    });
+    const request = httpTestingController.expectOne(`http://annotations.service/annotations/change-scale/${mockDrawingId}`);
+    expect(request.request.method).toEqual('POST');
+    expect(request.request.body).toEqual(mockScaleMultiplier);
   });
-
 
 });
