@@ -691,7 +691,7 @@
       "commit": "Créer et valider"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} a bien été supprimé du saisie"
+      "successDelete": "{{itemDescription}} a bien été supprimé de votre offre"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",

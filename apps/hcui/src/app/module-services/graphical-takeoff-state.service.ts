@@ -80,7 +80,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     return forkJoin([concat(saveEstimateLineItem$, saveAnnotation$)]);
   };
 
-  deleteTakeoff(estimateLineItemId: string): Observable<any> {
+  deleteTakeoff(estimateLineItemId: string, itemDescription: string): Observable<any> {
     const deleteAnnotationGroup$ = this.annotationsFacade.flattenedAnnotations$.pipe(
       take(1)
     );
@@ -95,7 +95,12 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
    return forkJoin([concat(deleteEstimateLineItem$, deleteAnnotationGroup$)]).pipe(
       take(1),
-      tap(_ => this.estimateLineItemService.reloadItems())
+      tap(_ => {
+        this.estimateLineItemService.reloadItems();
+        if (itemDescription){
+          this.toastService.createToast(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
+        }
+      }),
     );
   };
 
