@@ -109,18 +109,8 @@ describe('ContactsPanelComponent', () => {
     expect(component.isOnSubmit).toBeFalsy();
   });
 
-  it('should close panel', () => {
-    spyOn(component.closeContactsPanel, 'emit');
-    fixture.detectChanges();
-
-    component.onClosePanel();
-
-    expect(component.closeContactsPanel.emit).toHaveBeenCalled();
-  });
-
   it('onOpenPanel should reset panel', () => {
     spyOn(component,'reset');
-    fixture.detectChanges();
 
     component.onOpenPanel();
 
@@ -140,7 +130,7 @@ describe('ContactsPanelComponent', () => {
 
 
   it('should set empty on fields that are not completed', fakeAsync(() => {
-    spyOn(component.saveContact, 'emit').and.callThrough();
+    spyOn(component.saveContact, 'emit');
     spyOnProperty(component.contactForm,'invalid').and.returnValue(false);
     const setSpyFirstName = spyOn(component.contactForm.get('firstName'), 'setValue');
     const setSpyLastName = spyOn(component.contactForm.get('lastName'), 'setValue');
@@ -200,7 +190,7 @@ describe('ContactsPanelComponent', () => {
       country: '',
     };
     component.contactForm.patchValue(contact);
-    spyOn(component.saveContact, 'emit').and.callThrough();
+    spyOn(component.saveContact, 'emit');
     spyOnProperty(component.contactForm,'invalid').and.returnValue(false);
     fixture.detectChanges();
     tick();
