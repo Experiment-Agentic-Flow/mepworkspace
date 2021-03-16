@@ -15,7 +15,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
 import { map, take, takeWhile} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
@@ -280,10 +280,12 @@ export class GraphicalTakeoffComponent implements OnInit {
     });
 
     this.isActiveTakeoff$.subscribe(isActive => this.isActiveTakeoff = isActive);
-    this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe((featureWBS) => {
+    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
       if (featureWBS) {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
+      } else {
+        this.wbsNodes$ = EMPTY;
       }
     });
 

@@ -7,7 +7,7 @@ import { concat, forkJoin, Observable} from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
-  AuditTrailRecord, CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION, TakeoffViewModel,
+  AuditTrailRecord, CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION, TakeoffViewModel, WbsNode,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingsStateService } from './drawings-state.service';
@@ -17,7 +17,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { map, retry, switchMap, take, takeWhile } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import { WbsFacade, WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })

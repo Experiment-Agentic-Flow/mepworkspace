@@ -8,9 +8,8 @@ import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItemHelper, EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
-import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('TakeoffSearchComponent', () => {
   let component: TakeoffSearchComponent;

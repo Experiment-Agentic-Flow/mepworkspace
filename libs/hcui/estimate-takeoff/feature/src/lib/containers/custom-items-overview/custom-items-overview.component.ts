@@ -1,19 +1,17 @@
-import { BehaviorSubject } from 'rxjs';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { BehaviorSubject, EMPTY } from 'rxjs';
+import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import {
   RequestOptions,
   EstimateLineItemService,
   FilterOptions,
-  EstimateLineItemHelper,
   EstimateTakeoffFacade,
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
@@ -44,7 +42,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
-    private estimateLineItemHelper: EstimateLineItemHelper,
     private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {}
 
@@ -64,29 +61,33 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         this.selectedEstimateId = selectedEstimateId;
       });
 
-    this.stateService.featureWBS$.pipe(takeWhile(() => this.isAlive)).subscribe((featureWBS) => {
+    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
       if (featureWBS) {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
+      } else {
+        this.wbsNodes$ = EMPTY;
       }
     });
 
     this.estimateTakeoffFacade.isEstimateItemCreated$.pipe(takeWhile(() => this.isAlive)).subscribe((isItemCreated) => {
       //only when a custom item is created reload the grid, clear the form and stop the spinner
-      if(isItemCreated && this.isCustomFormSubmitted){
+      if (isItemCreated && this.isCustomFormSubmitted) {
         this.itemsDataSource.reload();
         this.estimateItemService.updateCustomItemSubmittedSource(true);
         this.estimateItemService.updateCustomItemSpinnerSource(false);
       }
     });
 
-    this.estimateTakeoffFacade.isEstimateItemError$.pipe(takeWhile(() => this.isAlive)).subscribe((isEstimateItemError) => {
-      // only for a custom item, in case of error stop the spinner and do not clear the form
-      if(isEstimateItemError && this.isCustomFormSubmitted){
-        this.estimateItemService.updateCustomItemSubmittedSource(false);
-        this.estimateItemService.updateCustomItemSpinnerSource(false);
-      }
-    });
+    this.estimateTakeoffFacade.isEstimateItemError$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((isEstimateItemError) => {
+        // only for a custom item, in case of error stop the spinner and do not clear the form
+        if (isEstimateItemError && this.isCustomFormSubmitted) {
+          this.estimateItemService.updateCustomItemSubmittedSource(false);
+          this.estimateItemService.updateCustomItemSpinnerSource(false);
+        }
+      });
 
     this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
     this.isCustomItemSpinnerVisible$ = this.estimateItemService.isCustomItemSpinnerVisible$;
@@ -98,7 +99,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.estimateItemService.updateCustomItemSpinnerSource(true);
-    this.estimateLineItemHelper.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
+    this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
     this.isCustomFormSubmitted = true;
   }
 
@@ -137,7 +138,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     //id must be reset for the newly created custom-item
     estimateTakeoffItem.id = null;
 
-    this.estimateLineItemHelper.addEstimateItem(estimateTakeoffItem, node);
+    this.stateService.addEstimateItem(estimateTakeoffItem, node);
 
     this.isTakeoffItemSliderOpened = false;
     this.shouldDeselectRow.next(true);
