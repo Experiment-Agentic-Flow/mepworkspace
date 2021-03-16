@@ -41,6 +41,7 @@
         <label class="theme-input-label theme-input-required-asterisk">{{ t('lastName') }}</label>
         <input
           class="theme-input"
+          [class.invalid] = "contactForm.get('lastName').hasError('whitespace')  && contactForm.invalid && isOnSubmit"
           name="lastName"
           formControlName="lastName"
           [placeholder]="t('lastNamePlaceholder')"
@@ -59,6 +60,7 @@
         <label class="theme-input-label">{{ t('email') }}</label>
         <input
           class="theme-input"
+          [class.invalid] = "contactForm.get('email').hasError('email') "
           name="email"
           formControlName="email"
           [placeholder]="t('emailPlaceholder')"
