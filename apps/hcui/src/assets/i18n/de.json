@@ -622,7 +622,13 @@
       "cancel": "Abbrechen"
     },
     "upload": "Hochladen",
-    "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
+    "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen",
+    "deleteTakeoff":{
+      "title":"Artikel löschen",
+      "deleteButton":"Löschen",
+      "cancelButton": "Abbrechen",
+      "deleteMessage": "Sollen alle mit dieser Stückliste verbundenen Anmerkungen wirklich gelöscht werden?"
+    }
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",
