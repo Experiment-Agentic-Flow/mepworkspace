@@ -27,6 +27,9 @@ interface CompanySettings {
   UKCompany: string;
   USCompany: string;
   SwissCompany: string;
+  US_Company: string;
+  UK_Company: string;
+  Swiss_Company: string;
 }
 declare const value: CompanySettings;
 export = value;
