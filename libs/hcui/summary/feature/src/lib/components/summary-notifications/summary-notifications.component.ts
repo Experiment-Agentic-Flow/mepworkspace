@@ -40,13 +40,22 @@ export class SummaryNotificationsComponent implements OnDestroy {
     this.isUpdateInProgress$ = this.summaryFacade.isPriceUpdateForEstimateLineItemsInProgress$;
 
     summaryFacade.arePricingUpdateItemsFiltered$.pipe(takeWhile(() => this.isAlive))
-      .subscribe(filtered => this.buildPricingUpdateViewMenu(filtered));
+      .subscribe(filtered => {
+        this.arePricingUpdateItemsFiltered = filtered;
+        this.buildPricingUpdateViewMenu(filtered);
+      });
 
     summaryFacade.areMissingPriceItemsFiltered$.pipe(takeWhile(() => this.isAlive))
-      .subscribe(filtered => this.buildMissingPriceViewMenu(filtered));
+      .subscribe(filtered => {
+        this.areMissingPriceItemsFiltered = filtered;
+        this.buildMissingPriceViewMenu(filtered);
+      });
 
     summaryFacade.areMissingLaborItemsFiltered$.pipe(takeWhile(() => this.isAlive))
-      .subscribe(filtered => this.buildMissingLaborViewMenu(filtered));
+      .subscribe(filtered => {
+        this.areMissingLaborItemsFiltered = filtered;
+        this.buildMissingLaborViewMenu(filtered);
+      });
   }
 
   ngOnDestroy() {
@@ -54,7 +63,6 @@ export class SummaryNotificationsComponent implements OnDestroy {
   }
 
   private buildPricingUpdateViewMenu(filtered: boolean) {
-    this.arePricingUpdateItemsFiltered = filtered;
     if (filtered) {
       this.pricingUpdateViewMenuItems = [
         {
@@ -73,7 +81,6 @@ export class SummaryNotificationsComponent implements OnDestroy {
   }
 
   private buildMissingPriceViewMenu(filtered: boolean) {
-    this.areMissingPriceItemsFiltered = filtered;
     if (filtered) {
       this.missingPriceViewMenuItems = [
         {
@@ -92,7 +99,6 @@ export class SummaryNotificationsComponent implements OnDestroy {
   }
 
   private buildMissingLaborViewMenu(filtered: boolean) {
-    this.areMissingLaborItemsFiltered = filtered;
     if (filtered) {
       this.missingLaborViewMenuItems = [
         {
@@ -116,17 +122,17 @@ export class SummaryNotificationsComponent implements OnDestroy {
     contentElement.style.margin = '-12px';
   }
 
-  onPricingUpdateViewMenuItemClick() {
+  onPricingUpdateViewMenuItemClick(index: number) {
     this.showPricingUpdateViewMenu = false;
     this.summaryFacade.filterSummaryPricingUpdateItems(!this.arePricingUpdateItemsFiltered);
   }
 
-  onMissingPriceViewMenuItemClick() {
+  onMissingPriceViewMenuItemClick(index: number) {
     this.showMissingPriceViewMenu = false;
     this.summaryFacade.filterSummaryMissingPriceItems(!this.areMissingPriceItemsFiltered);
   }
 
-  onMissingLaborViewMenuItemClick() {
+  onMissingLaborViewMenuItemClick(index: number) {
     this.showMissingLaborViewMenu = false;
     this.summaryFacade.filterSummaryMissingLaborItems(!this.areMissingLaborItemsFiltered);
   }
