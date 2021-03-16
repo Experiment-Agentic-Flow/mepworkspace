@@ -357,7 +357,7 @@ class CdkTrapFocusStubDirective {
     component.featureWbs = false;
     fixture.detectChanges();
 
-    expect(component.wbsNodes$).toEqual(undefined);
+    expect(component.wbsNodes).toEqual(undefined);
     expect(component.itemForm.controls.workBreakdown).toBeFalsy();
   });
 });

@@ -26,7 +26,7 @@ import { HotkeysService } from 'angular2-hotkeys';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { DrawingRotationComponent, DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent } from 'ng-mocks';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -1739,6 +1739,6 @@ describe('GraphicalTakeoffComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.wbsNodes$).not.toBeDefined();
+    expect(component.wbsNodes$).toBe(EMPTY);
   });
 });
