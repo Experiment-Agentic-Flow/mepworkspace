@@ -693,7 +693,7 @@
       "commit": "Create and Commit"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} successfully deleted from Audit Trail"
+      "successDelete": "{{itemDescription}} was successfully deleted from your estimate"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
