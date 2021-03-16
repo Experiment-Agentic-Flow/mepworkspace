@@ -118,6 +118,31 @@ describe('AssemblyDetailsComponent', () => {
     expect(rowTotals[1]).toEqual(40);
   });
 
+  it('should calculate the assembly item total as 0 whne there is no assembly quantity defined', () => {
+    fixture = TestBed.createComponent(AssemblyDetailsComponent);
+    component = fixture.componentInstance;
+    component.assemblyQuantity = 0;
+    component.assemblyItems = [];
+    fixture.detectChanges();
+    component.assemblyItems = <any>[
+      { itemDescription: 'item-a', quantity: 10 },
+      { itemDescription: 'item-a', quantity: 20 },
+    ];
+    component.ngOnChanges({
+      assemblyItems: new SimpleChange([], component.assemblyItems, true),
+    });
+
+    const calculateTotal = component.gridOptions.columns.find((c) => c.dataField === 'total').calculateCellValue;
+
+    const rowTotals = [];
+    (component.gridOptions.dataSource as []).forEach((assemblyItemRow) => {
+      rowTotals.push(calculateTotal(assemblyItemRow));
+    });
+
+    expect(rowTotals[0]).toEqual(0);
+    expect(rowTotals[1]).toEqual(0);
+  });
+
   [undefined, { assemblyItems: undefined }].forEach((testCase) => {
     it(`ngOnChanges should not set the gridOptions dataSource when the "changes" are undefined`, () => {
       fixture = TestBed.createComponent(AssemblyDetailsComponent);
