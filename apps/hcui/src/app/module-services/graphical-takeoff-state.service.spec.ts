@@ -59,7 +59,6 @@ describe('GraphicalTakeoffStateService', () => {
       customerWbsNodes$: of()
     }
 
-
     TestBed.configureTestingModule({
       imports:[
         TranslocoTestingModule

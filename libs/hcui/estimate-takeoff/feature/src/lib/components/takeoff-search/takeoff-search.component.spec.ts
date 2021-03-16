@@ -7,7 +7,7 @@ import { ContentSearchComponent, ContentSearchService } from '@hcworkspace/share
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimateLineItemHelper, EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 
@@ -74,7 +74,8 @@ describe('TakeoffSearchComponent', () => {
       return of();
     },
     featureWBS$: of(false),
-    customerWbsNodes$: of()
+    customerWbsNodes$: of(),
+    addEstimateItem() {}
   };
 
   const estimateTakeoffFacadeStub = <any>{
@@ -87,10 +88,6 @@ describe('TakeoffSearchComponent', () => {
 
   const estimateLineItemServiceStub = <any>{
     createEstimateLineItemFromCatalog() {},
-  };
-  
-  const estimateLineItemHelperStub = <any>{
-    addEstimateItem() {},
   };
 
   beforeEach(() => {
@@ -105,8 +102,7 @@ describe('TakeoffSearchComponent', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
         { provide: StateService, useFactory: () => estimateTakeoffStateServiceStub },
-        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-        { provide: EstimateLineItemHelper, useFactory: () => estimateLineItemHelperStub}
+        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub }
       ],
     }).compileComponents();
   });
@@ -279,7 +275,7 @@ describe('TakeoffSearchComponent', () => {
     expect(emit[0]).toEqual(<WbsNode[]>{});
   });
 
-  it('should not set wbsNodes$ when featureWBS$ is false', () => {
+  it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(false);
 
@@ -287,6 +283,25 @@ describe('TakeoffSearchComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.wbsNodes$).not.toBeDefined();
+    expect(component.wbsNodes$).toBe(EMPTY);
+  });
+
+  it('onEstimateLineItemSubmitted() should call addEstimateItem()', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+
+    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const estimateItem = <EstimateLineItem>{};
+
+    const eventOject = { estimateItem: estimateItem, node: selectedNode };
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    component.onEstimateLineItemSubmitted(eventOject);
+
+    expect(addEstimateItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
   });
 });

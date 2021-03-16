@@ -4,7 +4,6 @@ import { CustomItemsOverviewComponent } from './custom-items-overview.component'
 import { StateService } from '../../application-services/state.service';
 import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import {
-  EstimateLineItemHelper,
   EstimateLineItemService,
   EstimateTakeoffConfig,
   EstimateTakeoffFacade,
@@ -35,17 +34,13 @@ describe('CustomItemsOverviewComponent', () => {
     get isSwissRegion$() {
       return of();
     },
+    addEstimateItem() {}
   };
 
   const estimateLineItemServiceStub: EstimateLineItemService = <any>{
     loadItems() {},
     updateCustomItemSubmittedSource() {},
     updateCustomItemSpinnerSource() {},
-  };
-
-  const estimateLineItemHelperStub: EstimateLineItemHelper = <any>{
-    addEstimateItem() {},
-    buildItemWbsMetadata() {},
   };
 
   const config: EstimateTakeoffConfig = <any>{
@@ -74,7 +69,6 @@ describe('CustomItemsOverviewComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateService },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-        { provide: EstimateLineItemHelper, useFactory: () => estimateLineItemHelperStub },
         { provide: EstimateTakeoffConfig, useFactory: () => config },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -95,8 +89,8 @@ describe('CustomItemsOverviewComponent', () => {
     const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const spinnerSourceSpy = spyOn(estimateItemService, 'updateCustomItemSpinnerSource');
 
-    const estimateItemHelper: EstimateLineItemHelper = TestBed.inject(EstimateLineItemHelper);
-    const addEstimateItemSpy = spyOn(estimateItemHelper, 'addEstimateItem');
+    const stateService: StateService = TestBed.inject(StateService);
+    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
 
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
     const estimateItem = <EstimateLineItem>{};
@@ -120,8 +114,8 @@ describe('CustomItemsOverviewComponent', () => {
   });
 
   it('onAddTakeoffItemSubmitted should set isCustomFormSubmitted on false and submit proper model when an item is submitted', () => {
-    const estimateItemHelper = TestBed.inject(EstimateLineItemHelper);
-    const addEstimateItemSpy = spyOn(estimateItemHelper, 'addEstimateItem');
+    const stateService: StateService = TestBed.inject(StateService);
+    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -237,7 +231,7 @@ describe('CustomItemsOverviewComponent', () => {
     expect(emit[0]).toEqual(<WbsNode[]>{});
   });
 
-  it('should not set wbsNodes$ with customerWbsNodes$ when featureWBS$ is false', () => {
+  it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(false);
 
@@ -245,7 +239,7 @@ describe('CustomItemsOverviewComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.wbsNodes$).not.toBeDefined();
+    expect(component.wbsNodes$).toBe(EMPTY);
   });
 
   it('should reload the grid, clear the form and stop the spinner only when a custom item is created', () => {
