@@ -722,7 +722,7 @@
       "navigate": "Navigate",
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
-      "unableToRotate": "Unable to rotate after annotations added",
+      "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",

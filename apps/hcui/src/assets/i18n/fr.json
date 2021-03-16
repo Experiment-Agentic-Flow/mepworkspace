@@ -723,7 +723,7 @@
       "navigate": "Naviguer",
       "annotate": "Annoter",
       "nextSummary": "Suivant : Aperçu",
-      "unableToRotate": "Impossible de pivoter après avoir ajouté des annotations",
+      "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
       "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
