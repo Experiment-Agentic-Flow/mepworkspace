@@ -1,5 +1,4 @@
-import { switchMap, take } from 'rxjs/operators';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { concatMap, tap } from 'rxjs/operators';
 import { catchError, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -7,6 +6,7 @@ import { Injectable } from '@angular/core';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { of } from 'rxjs';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -14,28 +14,28 @@ export class EstimateTakeoffEffects {
     private actions$: Actions<EstimateTakeoffActions.EstimateTakeoffActionsUnion>,
     private estimateItemService: EstimateLineItemService,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {}
 
-  createEstimateLineItem$ = createEffect(() =>
+  createEstimateLineItem$ = createEffect(() => 
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createEstimateLineItem),
-      switchMap((action) =>
+      tap(()=> { console.log("effect recieved create line item") }),
+      concatMap((action) => 
         this.estimateItemService.createEstimateLineItem(action.item).pipe(
-          take(1),
-          map((item: EstimateLineItem) => {
+          map((item) => {
             const itemDescription = item.itemDescription;
             this.toastService.success(
               this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
             );
-            return EstimateTakeoffActions.createEstimateLineItemSuccess({ item });
+            return EstimateTakeoffActions.createEstimateLineItemSuccess({ item })
           }),
-          catchError(async () => {
+          catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
-            return EstimateTakeoffActions.estimateTakeoffError();
+            return of(EstimateTakeoffActions.estimateTakeoffError());
           })
-        )
-      )
+        ),
+      ),
     )
   );
 }

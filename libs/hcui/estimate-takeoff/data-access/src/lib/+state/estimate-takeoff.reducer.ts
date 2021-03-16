@@ -75,6 +75,8 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.createEstimateLineItemSuccess.type: {
       state = {
         ...state,
+        selectedEstimateLineItem: undefined,
+        isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true
       };
       break;
@@ -82,6 +84,7 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.estimateTakeoffError.type: {
       state = {
         ...state,
+        selectedEstimateLineItem: { ... state.selectedEstimateLineItem, quantity: undefined },
         isEstimateItemError: true
       };
       break;

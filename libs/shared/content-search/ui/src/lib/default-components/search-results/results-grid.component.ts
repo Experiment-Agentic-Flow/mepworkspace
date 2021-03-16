@@ -16,8 +16,17 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
 
+  private _selectedItems: string[];
+  get selectedItems(): string[] {
+    return this._selectedItems;
+  }
+  @Input() set selectedItems(items: string[]) {
+    this._selectedItems = items;
+    this.selectRows(items);
+  }
+
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
-  @Output() selectionChanged: EventEmitter<string[]> = new EventEmitter();
+  @Output() selectedItemsChanged: EventEmitter<string[]> = new EventEmitter();
   @Output() componentBusy: EventEmitter<boolean> = new EventEmitter();
 
   get pageIndex() {
@@ -98,12 +107,23 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     }
   }
 
-  selectedItemsChanged(e: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
-    this.selectionChanged.emit(e.selectedRowKeys);
+  selectedRowChanged(e: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
+    this._selectedItems = e.selectedRowKeys;
+    this.selectedItemsChanged.emit(e.selectedRowKeys);
   }
 
   datasourceReady(event) {
     this.gridTotalCount = event.component.totalCount();
     this.componentBusy.emit(false);
+  }
+
+  private selectRows(keys: string[]) {
+    if (this.dataGrid) {
+      if (keys?.length > 0) {
+        this.dataGrid.instance.selectRows(keys, false);
+      } else {
+        this.dataGrid.instance.clearSelection();
+      }
+    }
   }
 }

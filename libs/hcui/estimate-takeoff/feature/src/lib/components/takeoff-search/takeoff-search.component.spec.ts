@@ -168,28 +168,6 @@ describe('TakeoffSearchComponent', () => {
     expect(toggleSpy).toHaveBeenCalled();
   });
 
-  it('should close the slider when the form is submitted', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
-
-    const estimateLineItemHelper: EstimateLineItemHelper = TestBed.inject(EstimateLineItemHelper);
-    const addEstimateItemSpy = spyOn(estimateLineItemHelper, 'addEstimateItem');
-
-    const fixture = TestBed.createComponent(TakeoffSearchComponent);
-    const component = fixture.componentInstance;
-    component.estimateLineItem = estimateLineItem;
-    fixture.detectChanges();
-
-    const node = <WbsNode>{ id: null, nodeName: 'newNode' };
-    const eventOject = { estimateItem: estimateLineItem, node: node };
-
-    component.onEstimateLineItemSubmitted(eventOject);
-
-    expect(component.estimateLineItem).toEqual(estimateLineItem);
-    expect(toggleSpy).toHaveBeenCalledWith(false);
-    expect(addEstimateItemSpy).toHaveBeenCalledWith(estimateLineItem, node);
-  });
-
   it('should close the slider when the form is canceled', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
