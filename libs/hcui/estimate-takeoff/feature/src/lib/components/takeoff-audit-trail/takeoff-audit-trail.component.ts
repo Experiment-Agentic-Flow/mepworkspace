@@ -19,7 +19,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   @Input() hasGraphicalTakeoff: boolean;
   
-  @Output() rowRemoved = new EventEmitter<any>();
+  @Output() removeRow = new EventEmitter<any>();
 
   constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
 
@@ -39,8 +39,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       });
   }
 
-  onRowRemoved(estimateLineItem){
-    this.rowRemoved.emit(estimateLineItem);
+  onRemoveRow(estimateLineItem){
+    this.removeRow.emit(estimateLineItem);
   }
 
   ngOnDestroy() {

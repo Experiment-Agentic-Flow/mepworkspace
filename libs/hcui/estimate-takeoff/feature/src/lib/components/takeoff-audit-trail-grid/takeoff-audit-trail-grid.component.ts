@@ -28,7 +28,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
   
-  @Output() rowRemoved = new EventEmitter<any>();
+  @Output() removeRow = new EventEmitter<any>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -146,7 +146,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     //Let Graphical takeoff handle deleteing the row
     if (this.hasGraphicalTakeoff){
       const selectedRowsData = dxGridInstance.getSelectedRowsData();
-      this.rowRemoved.emit(selectedRowsData[0]); 
+      this.removeRow.emit(selectedRowsData[0]); 
     }
     else{
       dxGridInstance.deleteRow(selectedRowIndex);

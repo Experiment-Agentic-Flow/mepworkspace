@@ -21,7 +21,7 @@
 
   <div id="auditTrailContainer" *ngIf="activePanel === 'auditTrail'">
     <hcworkspace-takeoff-audit-trail 
-      (rowRemoved)="onRowRemoved($event)"
+      (removeRow)="onRemoveRow($event)"
       [hasGraphicalTakeoff]="true"
     ></hcworkspace-takeoff-audit-trail>
   </div>
