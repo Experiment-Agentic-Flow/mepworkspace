@@ -102,10 +102,24 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(updatedState.isAddTakeoffSliderOpened).toBeFalsy();
     });
+
+    it('should set the isEstimateItemCreated on true', () => {
+      const item = <EstimateLineItem>{
+        id: 'test123',
+        itemDescription: 'description',
+      };
+  
+      const action = EstimateTakeoffActions.createEstimateLineItemSuccess({ item: item });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+  
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemCreated).toBe(true);
+      expect(result.isEstimateItemError).toBe(false);
+    });
   });
 
   describe('line item create failed', () => {
-    it('should clear the quantity values for the currently selected item', () => {
+    it('should clear the quantity values for the currently selected item and set the isEstimateItemError on true', () => {
       const action = EstimateTakeoffActions.estimateTakeoffError();
       const currentState: EstimateTakeoffState = {
         ...initialState,
@@ -115,6 +129,7 @@ describe('EstimateTakeoff Reducer', () => {
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(updatedState.selectedEstimateLineItem.quantity).toBeUndefined();
+      expect(updatedState.isEstimateItemError).toBe(true);
     });
 
     it('should NOT flag the add takeoff slider as closed', () => {
@@ -142,33 +157,5 @@ describe('EstimateTakeoff Reducer', () => {
     expect(result).toBeDefined();
     expect(result.isEstimateItemCreated).toBe(false);
     expect(result.isEstimateItemError).toBe(false);
-  });
-
-  it('should set the isEstimateItemCreated on true and isEstimateItemError on false when createEstimateLineItem()', () => {
-    const item = <EstimateLineItem>{
-      id: 'test123',
-      itemDescription: 'description',
-    };
-
-    const action = EstimateTakeoffActions.createEstimateLineItemSuccess({ item: item });
-    const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-
-    expect(result).toBeDefined();
-    expect(result.isEstimateItemCreated).toBe(true);
-    expect(result.isEstimateItemError).toBe(false);
-  });
-
-  it('should set the isEstimateItemCreated on false and isEstimateItemError on true when createEstimateLineItem()', () => {
-    const item = <EstimateLineItem>{
-      id: 'test123',
-      itemDescription: 'description',
-    };
-
-    const action = EstimateTakeoffActions.estimateTakeoffError();
-    const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-
-    expect(result).toBeDefined();
-    expect(result.isEstimateItemCreated).toBe(false);
-    expect(result.isEstimateItemError).toBe(true);
   });
 });

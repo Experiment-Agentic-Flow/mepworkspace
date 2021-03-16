@@ -1796,7 +1796,7 @@ describe('GraphicalTakeoffComponent', () => {
     expect(emit[0]).toEqual(<WbsNode[]>{});
   });
 
-  it('should not set wbsNodes$ with customerWbsNodes$ when featureWBS$ is false', () => {
+  it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(false);
 
