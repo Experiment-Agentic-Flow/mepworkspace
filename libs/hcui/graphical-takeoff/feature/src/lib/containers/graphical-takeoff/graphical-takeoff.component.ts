@@ -452,16 +452,20 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.isDeleteTakeoffDialogVisible = false;
   }
 
-  deleteTakeoff(estimateLineItemId){
+  deleteTakeoff(estimateLineItemId, estimateLineItemDescription){
     if (estimateLineItemId) {
       this.isDeleteTakeoffDialogVisible = false;
       this.takeoffIdToDelete = null;      
-      this.stateService.deleteTakeoff(estimateLineItemId).pipe(take(1))
+      this.stateService.deleteTakeoff(estimateLineItemId,estimateLineItemDescription).pipe(take(1))
         .subscribe(() => {
           const command = this.toolsService.buildDeleteTakeoffCommand(estimateLineItemId);
           this.stateService.addCanvasCommand(command);
         });
     }   
+  }
+
+  onRowRemovedFromAuditTrail(estimateLineItem){
+    this.deleteTakeoff(estimateLineItem.id,estimateLineItem.itemDescription);
   }
 
   onDeleteDialogHidden($event) {
