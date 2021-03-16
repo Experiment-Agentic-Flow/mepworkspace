@@ -1,26 +1,60 @@
 import { TestBed } from '@angular/core/testing';
-import { take } from 'rxjs/operators';
-import { of, BehaviorSubject } from 'rxjs';
-import { TopazDataAccessConfig } from '../..';
-import { HttpClient } from '@angular/common/http';
+import { of, EMPTY } from 'rxjs';
+import { TopazDataAccessConfig, TopazDataFilter } from '../..';
 import { TopazSearchService } from './topaz-search.service';
-import { TopazSearchResultsViewModel } from '../models/topaz-search-view.model';
+import { TopazItemViewModel } from '../models/topaz-item-view.model';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { TopazItemResponse, TopazSearchResponse } from '../models/topaz-responses.model';
+import { HttpResponse } from '@angular/common/http';
 
 const config: TopazDataAccessConfig = <any>{};
-
+let mockTopazItemResponse: TopazItemResponse;
+let mappedTopazViewModel: any;
 
 describe('TopazSearchService', () => {
+
   beforeEach(() => {
-
-
+    mockTopazItemResponse = { 
+      componentId: "foo1", 
+      componentName: "big hammer",
+      catalogNumber: "abc1",
+      manufacturerName: "MC Hammer",
+      productClass: "classy hammer",
+      productName: "hammy the hammer", 
+      productLine: "ham and eggs",
+      productType: "spam and eggs",
+      material: "spam spam bacon eggs",
+      measureType: "spam spam bacon eggs and spam",
+      componentGroup: "spam spam sausage eggs spam bacon and spam",
+      description: "hammer time", 
+      accubid: { accubidLabor: 1.11, uom: "C" }, 
+      traser: { column3Price: 11.11, unitOfMeasureQuantity: "42.42" }
+    }
+  
+    mappedTopazViewModel = {
+      id: "foo1",
+      fittingEntryID: "foo1",
+      manufacturerName: "MC Hammer",
+      longDescription: "hammer time", 
+      size: "big hammer",
+      itemType: "classy hammer",
+      product: "classy hammer",
+      measureType: "spam spam bacon eggs and spam",
+      usCatalogueNumber: "abc1",
+      canCatalogueNumber: "abc1",
+      trimbleLabor: 1.11,
+      laborUnit: "C",
+      usPrice: 11.11,
+      canPrice: 11.11,
+      netPrice: 11.11,
+      pricePerUnit: "42.42"
+    }
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         TopazSearchService,
         { provide: TopazDataAccessConfig, useFactory: () => config },
-
       ]
     })
   });
@@ -29,749 +63,427 @@ describe('TopazSearchService', () => {
     const subject = TestBed.inject(TopazSearchService);
     expect(subject).toBeTruthy();
   });
-  describe('productLines$', () => {
 
-    it('should call getAllEntitiesByType and return a list of productlines if productLinesLoded is false', () => {
+  describe('search()', () => {
+    it('should call doSearchRequests()', () => {
       const subject = TestBed.inject(TopazSearchService);
-      const getAllEntitiesByTypeSpy = spyOn<any>(subject, 'getAllEntitiesByType').and.returnValue(of([]));
+      const topazDataFilter: TopazDataFilter = {searchWords: "hammer", pageSize: 1000, pageNumber: 1};
+      const searchRequestsSpy = spyOn<any>(subject, 'doSearchRequests').and.returnValue(of(EMPTY));
 
-      subject.productLines$.subscribe(() => expect(getAllEntitiesByTypeSpy).toHaveBeenCalledTimes(1));
+      subject.search(topazDataFilter);
+
+      expect(searchRequestsSpy).toHaveBeenCalledWith(topazDataFilter);
     });
 
-    it('should not call getAllEntitiesByType and return a list of productlines in memory if productLinesLoded is true', () => {
+    it('should map the array of topaz items into an array of topaz item view models', () => {
       const subject = TestBed.inject(TopazSearchService);
+      const topazDataFilter: TopazDataFilter = {searchWords: "hammer", pageSize: 1000, pageNumber: 1};
+      const combinedItemResponseArray: TopazItemResponse[] = [ 
+        mockTopazItemResponse, 
+        {...mockTopazItemResponse, componentId: "foo2"}
+      ];
+      const mapSpy = spyOn<any>(subject, 'mapTopazResponseToViewModel').and.callThrough();
+      spyOn<any>(subject, 'doSearchRequests').and.returnValue(of(combinedItemResponseArray));
 
-      subject.productLines = ['test data']
-
-      const getAllEntitiesByTypeSpy = spyOn<any>(subject, 'getAllEntitiesByType').and.returnValue(of(['notcalled']));
-      const emits = [];
-
-      subject.productLinesLoaded.next(true);
-
-      subject.productLines$.subscribe((products) => {
-        emits.push(products);
-
-        expect(getAllEntitiesByTypeSpy).not.toHaveBeenCalled();
+      subject.search(topazDataFilter).subscribe(mappedResults => {
+        expect(mappedResults.length).toEqual(2);
+        const found = mappedResults.find(i => i.id === 'foo1');
+        expect(found).toEqual(mappedTopazViewModel);
+        expect(mapSpy).toHaveBeenCalled();
       });
-
-      expect(emits[0]).toEqual(['test data']);
-    });
-
+    })
   });
 
-  describe('search', () => {
-    it('should return items matching the provided search term', () => {
-      const config = TestBed.inject(TopazDataAccessConfig);
+  describe('doSearchRequests()', () => {
+    it('should call doRequest() exactly once if there is only one page of search results', () => {
       const subject = TestBed.inject(TopazSearchService);
-      const resultToReturn = <any>[
-        {
-          id: 'TEST_12345',
-          attributeSets: [
-
-          ]
-        }
+      const topazDataFilter: TopazDataFilter = {searchWords: "hammer", pageSize: 10, pageNumber: 1};
+      const itemResponseArray: TopazItemResponse[] = [ 
+        mockTopazItemResponse, 
+        {...mockTopazItemResponse, componentId: "foo2"}
       ];
-
-      spyOn<any>(subject, 'getAllEntitiesByType').and.returnValue(of([]));
-      spyOn<any>(subject, 'getAllItemsBySearchTerm').and.returnValue(of(resultToReturn));
-
-      let searchData: TopazSearchResultsViewModel[];
-      subject.search(<any>{ searchWords: 'search-term', recordCount: 100, startRecordIndex: 5 }).subscribe(result => (searchData = result));
-
-      expect(searchData.length).toBe(1);
-      expect(searchData).toEqual(<any>[{
-        fittingEntryID: 'TEST_12345'
-      }]);
-    });
-
-    it('should set the value productLine if the productLineId on the item matches the productLine Id in the productLineList', () => {
-      const config = TestBed.inject(TopazDataAccessConfig);
-      const subject = TestBed.inject(TopazSearchService);
-      const resultToReturn = <any>[
-        {
-          id: 'TEST_12345',
-          attributeSets: [
-            {
-              metaData: {},
-              data: { productLine: "PROD_123456", typeName: "Common.Product" }
-            }
-          ]
-        }
-      ];
-
-      const manaufacturerSpy = spyOn<any>(subject, 'getAllEntitiesByType').and.returnValue(of([
-        {
-          id: "PROD_123456",
-          attributeSets: [{
-            data: { name: "Test Product Line" }
-          }]
-        }
-      ]
-      ));
-
-      const topazSearchHttpSpy = spyOn<any>(subject, 'getAllItemsBySearchTerm').and.returnValue(of(resultToReturn));
-
-      let searchData: TopazSearchResultsViewModel[];
-      subject.search(<any>{ searchWords: 'search-term', recordCount: 100, startRecordIndex: 5 }).subscribe(result => (searchData = result));
-
-      expect(searchData.length).toBe(1);
-      expect(searchData[0].productLine).toEqual("Test Product Line");
-    });
-
-    it('should not set the productLine value if the productLineId on the item doesnt match a prodcutLineId in the productLineList', () => {
-      const config = TestBed.inject(TopazDataAccessConfig);
-      const subject = TestBed.inject(TopazSearchService);
-      const resultToReturnFromTopaz = <any>[
-        {
-          id: 'TEST_12345',
-          attributeSets: [
-            {
-              metaData: {},
-              data: { productLine: "PROD_12345678910", typeName: "Common.Product" }
-            }
-          ]
-        }
-      ];
-
-      spyOn<any>(subject, 'getAllEntitiesByType').and.returnValue(of([
-        {
-          id: "PROD_123456",
-          attributeSets: [{
-            data: { name: "Test Product Line" }
-          }]
-        }
-      ]
-      ));
-
-      const topazSearchHttpSpy = spyOn<any>(subject, 'getAllItemsBySearchTerm').and.returnValue(of(resultToReturnFromTopaz));
-
-      let searchData: TopazSearchResultsViewModel[];
-      subject.search(<any>{ searchWords: 'search-term', recordCount: 100, startRecordIndex: 5 }).subscribe(result => (searchData = result));
-
-      expect(searchData.length).toBe(1);
-      expect(searchData[0].productLine).not.toEqual("Test Product Line");
-    });
-  });
-
-  describe('getAllItemsBySearchTerm', () => {
-    it('should return items from the Topaz API matching the provided search term', () => {
-      const config = TestBed.inject(TopazDataAccessConfig);
-      const httpTestingController = TestBed.inject(HttpTestingController);
-      const subject: any = TestBed.inject(TopazSearchService);
-
-      config.topazURI = 'https://dev-topazserviceTest';
-      config.topazDB = "testDB";
-
-      let searchData: any;
-      subject.getAllItemsBySearchTerm(<any>{ searchWords: 'search-term', recordCount: 100, startRecordIndex: 5 }).subscribe(result => (searchData = result));
-      const result1 = { id: 'TEST_12345', attributeSets: [] };
-      const resultToReturnFromTopaz = <any>{
-        first: 0,
-        count: 500,
-        more: false,
-        data: [ result1 ]
-      };
-
-      const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities?count=100&offset=5&searchterms=search-term&backend=testDB');
-      testRequest.flush(resultToReturnFromTopaz);
-
-      expect(searchData).toEqual([ {...result1} ]);
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=100&offset=5&searchterms=search-term&backend=testDB');
-
-    });
-
-    it('should recursively call the Topaz API in batches until there are no more results', () => {
-      const config = TestBed.inject(TopazDataAccessConfig);
-      const httpTestingController = TestBed.inject(HttpTestingController) as HttpTestingController;
-      const subject: any = TestBed.inject(TopazSearchService);
-
-      config.topazURI = 'https://dev-topazserviceTest';
-      config.topazDB = "testDB";
-
-      let searchData: any;
-      subject.getAllItemsBySearchTerm(<any>{ searchWords: 'search-term', recordCount: 500, startRecordIndex: 0 }).subscribe(result => (searchData = result));
-      const result1 = { id: 'TEST_12345', attributeSets: [] };
-      const result2 = { id: 'TEST_56761', attributeSets: [] };
-
-      const firstResultToReturnFromTopaz = <any>{
-        first: 0,
-        count: 100,
-        more: true,
-        data: [ result1 ]
-      };
-
-      const secondResultToReturnFromTopaz = <any>{
-        first: 101,
-        count: 100,
-        more: false,
-        data: [ result2 ]
-      };
-
-      const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities?count=500&offset=0&searchterms=search-term&backend=testDB');
-      testRequest.flush(firstResultToReturnFromTopaz);
-
-      const testRequest2 = httpTestingController.expectOne(config.topazURI + '/Entities?count=500&offset=100&searchterms=search-term&backend=testDB');
-      testRequest2.flush(secondResultToReturnFromTopaz);
-
-      expect(searchData).toEqual([ {...result1}, {...result2} ]);
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest2.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=500&offset=0&searchterms=search-term&backend=testDB');
-      expect(testRequest2.request.url).toEqual(config.topazURI + '/Entities?count=500&offset=100&searchterms=search-term&backend=testDB');
-    });
-  });
-
-  describe('getAllEntitiesByType', () => {
-    it('should return all entities of a certain type from the Topaz API ', () => {
-      const config = TestBed.inject(TopazDataAccessConfig);
-      const httpTestingController = TestBed.inject(HttpTestingController);
-      const subject: any = TestBed.inject(TopazSearchService);
-
-      config.topazURI = 'https://dev-topazserviceTest';
-      config.topazDB = "testDB";
-      let searchData: any;
-
-      subject.getAllEntitiesByType("TEST.TYPE").subscribe(result => (searchData = result));
-      const result1 = { id: 'MAN_123456', attributeSets: [{ data: { name: "Test Manufacturer" } }] };
-      const resultToReturnFromTopaz = <any>{
-        first: 0,
-        count: 500,
-        more: false,
-        data: [ result1 ]
-      };
-
-      const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities?count=500&offset=0&query=item.metadata.typeName==TEST.TYPE&backend=testDB');
-      testRequest.flush(resultToReturnFromTopaz);
-
-      expect(searchData).toEqual([ {...result1} ]);
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=500&offset=0&query=item.metadata.typeName==TEST.TYPE&backend=testDB');
-
-    });
-
-    it('should recursively call the Topaz API in batches until there are no more results', () => {
-      const config = TestBed.inject(TopazDataAccessConfig);
-      const httpTestingController = TestBed.inject(HttpTestingController) as HttpTestingController;
-      const subject: any = TestBed.inject(TopazSearchService);
-
-      config.topazURI = 'https://dev-topazserviceTest';
-      config.topazDB = "testDB";
-
-      let searchData: any;
-      subject.getAllEntitiesByType("TEST.TYPE").subscribe(result => (searchData = result));
-      const firstResultToReturnFromTopaz = <any>{
-        first: 0,
-        count: 100,
-        more: true,
-        data: [
-          {
-            id: "MAN_123456",
-            attributeSets: [{
-              data: { name: "Test Manufacturer" }
-            }]
-          }
-        ]
-      };
-
-      const secondResultToReturnFromTopaz = <any>{
-        first: 100,
-        count: 500,
-        more: false,
-        data: [
-          {
-            id: "MAN_56789",
-            attributeSets: [{
-              data: { name: "Test Manufacturer" }
-            }]
-          }
-        ]
-      };
-
-      const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities?count=500&offset=0&query=item.metadata.typeName==TEST.TYPE&backend=testDB');
-      testRequest.flush(firstResultToReturnFromTopaz);
-
-      const testRequest2 = httpTestingController.expectOne(config.topazURI + '/Entities?count=500&offset=100&query=item.metadata.typeName==TEST.TYPE&backend=testDB');
-      testRequest2.flush(secondResultToReturnFromTopaz);
-      expect(searchData).toEqual([
-        {
-          id: "MAN_123456",
-          attributeSets: [{
-            data: { name: "Test Manufacturer" }
-          }]
-        },
-        {
-          id: "MAN_56789",
-          attributeSets: [{
-            data: { name: "Test Manufacturer" }
-          }]
-        }
-      ]);
-
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest2.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=500&offset=0&query=item.metadata.typeName==TEST.TYPE&backend=testDB');
-      expect(testRequest2.request.url).toEqual(config.topazURI + '/Entities?count=500&offset=100&query=item.metadata.typeName==TEST.TYPE&backend=testDB');
-    });
-  });
-
-  describe('getItemSetBySearchTerm', () => {
-    it('should call the Topaz service passing in parameters and returning a set of items', () => {
-
-      const config = TestBed.inject(TopazDataAccessConfig);
-      const subject: any = TestBed.inject(TopazSearchService);
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
-      config.topazURI = 'https://dev-topazserviceTest';
-      config.topazDB = "testDB";
-
-      let itemSetData;
-
-      subject.getItemSetBySearchTerm("test", 100, 52).subscribe(result => (itemSetData = result));
-      const resultToReturnFromTopaz = <any>[{
-        id: 'ITEM_123456',
-        attributeSets: [
-          {
-            metaData: {},
-            data: { productLine: "PROD_123456", typeName: "Common.Product" }
-          }
-        ]
-      },
-      {
-        id: 'ITEM_567894',
-        attributeSets: [
-          {
-            metaData: {},
-            data: { productLine: "PROD_123456", typeName: "Common.Product" }
-          }
-        ]
+      const mockSearchResponse = {
+        pageNumber: 1,
+        pageSize: 10,
+        sort: null,
+        itemCount: 8,
+        totalPages: 0,
+        totalItems: 0,
+        items: itemResponseArray
       }
+      const mockHttpResponse = new HttpResponse({ status: 200, body: mockSearchResponse });
+      const doRequestSpy = spyOn<any>(subject, 'doRequest').and.returnValue(of(mockHttpResponse));
+
+      subject.doSearchRequests(topazDataFilter).subscribe(itemResponseArray => {
+        expect(doRequestSpy).toHaveBeenCalledTimes(1);
+        expect(itemResponseArray.length).toEqual(2);
+        const found = itemResponseArray.find(i => i.componentId === 'foo1');
+        expect(found).toEqual(mockTopazItemResponse);
+      });
+    });
+
+    it('should call doRequest() 3 times if there are 3 pages of search results', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const topazDataFilter: TopazDataFilter = {searchWords: "hammer", pageSize: 2, pageNumber: 1};
+
+      ///////// RESPONSE 1 /////////
+      const itemResponseArray1: TopazItemResponse[] = [ 
+        mockTopazItemResponse, 
+        {...mockTopazItemResponse, componentId: "foo2"}
       ];
+      const mockSearchResponse1: TopazSearchResponse = {
+        pageNumber: 1,
+        pageSize: 2,
+        sort: null,
+        itemCount: 2,
+        totalPages: 0,
+        totalItems: 0,
+        items: itemResponseArray1
+      }
+      const mockHttpResponse1 = new HttpResponse({ status: 200, body: mockSearchResponse1 });
 
-      const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities?count=100&offset=52&searchterms=test&backend=testDB');
-      testRequest.flush(resultToReturnFromTopaz);
+      ///////// RESPONSE 2 /////////
+      const itemResponseArray2: TopazItemResponse[] = [ 
+        {...mockTopazItemResponse, componentId: "foo3"},
+        {...mockTopazItemResponse, componentId: "foo4"}
+      ];
+      const mockSearchResponse2: TopazSearchResponse = {
+        ...mockSearchResponse1,
+        itemCount: 2,
+        pageSize: 2,
+        pageNumber: 2,
+        items: itemResponseArray2
+      }
+      const mockHttpResponse2 = new HttpResponse({ status: 200, body: mockSearchResponse2 });
 
-      expect(itemSetData).toEqual([...resultToReturnFromTopaz]);
+      ///////// RESPONSE 3 /////////
+      const itemResponseArray3: TopazItemResponse[] = [ 
+        {...mockTopazItemResponse, componentId: "foo5"}
+      ];
+      const mockSearchResponse3: TopazSearchResponse = {
+        ...mockSearchResponse1,
+        itemCount: 1,
+        pageSize: 2,
+        pageNumber: 3,
+        items: itemResponseArray3
+      }
+      const mockHttpResponse3 = new HttpResponse({ status: 200, body: mockSearchResponse3 });
 
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=100&offset=52&searchterms=test&backend=testDB');
+      const doRequestSpy = spyOn<any>(subject, 'doRequest').and.returnValues(
+        of(mockHttpResponse1),
+        of(mockHttpResponse2),
+        of(mockHttpResponse3)
+      );
+
+      subject.doSearchRequests(topazDataFilter).subscribe(combinedItemResponseArray => {
+        expect(doRequestSpy).toHaveBeenCalledTimes(3);
+        expect(combinedItemResponseArray.length).toEqual(5);
+        expect(combinedItemResponseArray.some(i => i.componentId == 'foo5')).toEqual(true);
+        const found = combinedItemResponseArray.find(i => i.componentId === 'foo1');
+        expect(found).toEqual(mockTopazItemResponse);
+      });
+    });
+
+    it('should stop calling doRequest() if topaz provides a 204 response', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const topazDataFilter: TopazDataFilter = {searchWords: "hammer", pageSize: 2, pageNumber: 1};
+
+      ///////// RESPONSE 1 /////////
+      const itemResponseArray1: TopazItemResponse[] = [ 
+        mockTopazItemResponse, 
+        {...mockTopazItemResponse, componentId: "foo2"}
+      ];
+      const mockSearchResponse1: TopazSearchResponse = {
+        pageNumber: 1,
+        pageSize: 2,
+        sort: null,
+        itemCount: 2,
+        totalPages: 0,
+        totalItems: 0,
+        items: itemResponseArray1
+      }
+      const mockHttpResponse1 = new HttpResponse({ status: 200, body: mockSearchResponse1 });
+
+      ///////// RESPONSE 2 /////////
+      const itemResponseArray2: TopazItemResponse[] = [ 
+        {...mockTopazItemResponse, componentId: "foo3"},
+        {...mockTopazItemResponse, componentId: "foo4"}
+      ];
+      const mockSearchResponse2: TopazSearchResponse = {
+        ...mockSearchResponse1,
+        itemCount: 2,
+        pageSize: 2,
+        pageNumber: 2,
+        items: itemResponseArray2
+      }
+      const mockHttpResponse2 = new HttpResponse({ status: 200, body: mockSearchResponse2 });
+
+      ///////// RESPONSE 3 /////////
+      // Edge case: we requested a page that doesn't exist and got a 204, so we should stop any further requests
+      const mockHttpResponse3 = new HttpResponse({ status: 204, body: null });
+
+      ///////// RESPONSE 4 /////////
+      // This 4th http request/response should never happen
+      const itemResponseArray4: TopazItemResponse[] = [ 
+        {...mockTopazItemResponse, componentId: "foo5"}
+      ];
+      const mockSearchResponse4: TopazSearchResponse = {
+        ...mockSearchResponse1,
+        pageNumber: 4242,
+        items: itemResponseArray4
+      }
+      const mockHttpResponse4 = new HttpResponse({ status: 200, body: mockSearchResponse4 });
+
+      const doRequestSpy = spyOn<any>(subject, 'doRequest').and.returnValues(
+        of(mockHttpResponse1),
+        of(mockHttpResponse2),
+        of(mockHttpResponse3),
+        of(mockHttpResponse4)
+      );
+
+      subject.doSearchRequests(topazDataFilter).subscribe(combinedItemResponseArray => {
+        expect(doRequestSpy).toHaveBeenCalledTimes(3);
+        expect(doRequestSpy).not.toHaveBeenCalledTimes(4);
+        expect(combinedItemResponseArray.length).toEqual(4);
+        expect(combinedItemResponseArray.some(i => i.componentId == 'foo5')).toEqual(false);
+        const found = combinedItemResponseArray.find(i => i.componentId === 'foo1');
+        expect(found).toEqual(mockTopazItemResponse);
+      });
+    });
+
+    it('should stop calling doRequest() and complete the expand() as a final/default behavior', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const topazDataFilter: TopazDataFilter = {searchWords: "hammer", pageSize: 10, pageNumber: 1};
+      const itemResponseArray: TopazItemResponse[] = [];
+      const mockSearchResponse = {
+        pageNumber: 1,
+        pageSize: null,
+        sort: null,
+        itemCount: 8,
+        totalPages: 0,
+        totalItems: 0,
+        items: itemResponseArray
+      }
+      const mockHttpResponse = new HttpResponse({ status: 200, body: mockSearchResponse });
+      const doRequestSpy = spyOn<any>(subject, 'doRequest').and.returnValue(of(mockHttpResponse));
+
+      subject.doSearchRequests(topazDataFilter).subscribe(itemResponseArray => {
+        expect(doRequestSpy).toHaveBeenCalledTimes(1);
+        expect(itemResponseArray.length).toEqual(0);
+      });
     });
 
   });
 
-  describe('getEntitySetByType', () => {
-    it('should call the Topaz service with the passed in parameters', () => {
-
+  describe('doRequest()', () => {
+    it('should send a GET request to the components (search) endpoint and return an http response with search results', () => {
       const config = TestBed.inject(TopazDataAccessConfig);
+      config.topazURI = 'https://topazdomain/consumer/v3';
       const subject = TestBed.inject(TopazSearchService);
       const httpTestingController = TestBed.inject(HttpTestingController);
+      const params = {searchWords: "hammer", pageSize: 1000, pageNumber: 1};
+      const itemResponseArray: TopazItemResponse[] = [ 
+        mockTopazItemResponse, 
+        {...mockTopazItemResponse, componentId: "foo2"}
+      ];
+      const mockSearchResponse = {
+        pageNumber: 1,
+        pageSize: 1000,
+        sort: null,
+        itemCount: 764,
+        totalPages: 0,
+        totalItems: 0,
+        items: itemResponseArray
+      }
+      let expectedSearchResults = null;
 
-      config.topazURI = 'https://dev-topazserviceTest';
-      config.topazDB = "testDB";
+      subject.doRequest(params).subscribe(httpResponse => (expectedSearchResults = httpResponse.body));
+      const expectedURL = `${config.topazURI}/Components?pageNumber=${params.pageNumber}&pageSize=${params.pageSize}&searchText=${params.searchWords}`;
+      const testRequest = httpTestingController.expectOne(expectedURL);
+      testRequest.flush(mockSearchResponse);
 
-      let itemTypeSetData;
-
-      subject.getEntitySetByType("test_type", 57, 102).subscribe(result => (itemTypeSetData = result));
-      const resultToReturnFromTopaz = <any>["type_1", "type_2"];
-
-      const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities?count=57&offset=102&query=item.metadata.typeName==test_type&backend=testDB');
-      testRequest.flush(resultToReturnFromTopaz);
-
-      expect(itemTypeSetData).toEqual(<any>["type_1", "type_2"]);
-
+      expect(expectedSearchResults).toEqual(mockSearchResponse);
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=57&offset=102&query=item.metadata.typeName==test_type&backend=testDB');
+      expect(testRequest.request.url).toEqual(expectedURL);
     });
-
   });
 
-  describe('getEntityDetails', () => {
-    it('should call the Topaz service with the passed in parameters and returning a set of entity types', () => {
+  describe('getItemDetails()', () => {
+    it('should send a GET request to the component endpoint and return a mapped topaz view model', () => {
       const config = TestBed.inject(TopazDataAccessConfig);
+      config.topazURI = 'https://topazdomain/consumer/v3';
       const subject = TestBed.inject(TopazSearchService);
       const httpTestingController = TestBed.inject(HttpTestingController);
+      const itemId = "abc123";
+      let expectedMappedItem = null;
+      const mapSpy = spyOn<any>(subject, 'mapTopazResponseToViewModel').and.callThrough();
 
-      config.topazURI = 'https://dev-topazserviceTest';
-      config.topazDB = "testDB";
+      subject.getItemDetails(itemId).subscribe(item => (expectedMappedItem = item));
+      const expectedURL = `${config.topazURI}/Components/${itemId}`;
+      const testRequest = httpTestingController.expectOne(expectedURL);
+      testRequest.flush(mockTopazItemResponse);
 
-      let itemTypeSetData;
-
-      subject.getEntityDetails("1234567891011").subscribe(result => (itemTypeSetData = result));
-      const resultToReturnFromTopaz = <any>{
-        id: '1234567891011',
-        attributeSets: [
-          {
-            metaData: {},
-            data: { productLine: "PROD_123456", typeName: "Common.Product" }
-          }
-        ]
-      };
-
-      const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities/1234567891011?backend=testDB');
-      testRequest.flush(resultToReturnFromTopaz);
-
-      expect(itemTypeSetData).toEqual({...resultToReturnFromTopaz});
-
+      expect(expectedMappedItem).toEqual(mappedTopazViewModel);
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.topazURI + '/Entities/1234567891011?backend=testDB');
+      expect(testRequest.request.url).toEqual(expectedURL);
+      expect(mapSpy).toHaveBeenCalledWith(mockTopazItemResponse);
     });
   });
 
-  describe('getItemDetails', () => {
-    it('should return a specific item from the Topaz API by its id and call getEntityDetails with the productLineId to set the ProductLine value', () => {
-
-      const config = TestBed.inject(TopazDataAccessConfig);
+  describe('mapTopazToSearchResultViewModel()', () => {
+    it('should return an empty object if the response item is null', () => {
       const subject = TestBed.inject(TopazSearchService);
-      const httpTestingController = TestBed.inject(HttpTestingController);
+      const result = subject.mapTopazResponseToViewModel(null);
+      expect(result).toEqual(<TopazItemViewModel>{});
+    });
 
-      config.topazURI = 'https://dev-topazserviceTest';
-      config.topazDB = "testDB";
+    it('should map "componentId" to "id" and "fittingEntryID"', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+      expect(result.id).toEqual(mockTopazItemResponse.componentId);
+      expect(result.fittingEntryID).toEqual(mockTopazItemResponse.componentId);
+    });
 
-      let searchData;
+    it('should map "manufacturerName" to "manufacturerName"', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+      expect(result.manufacturerName).toEqual(mockTopazItemResponse.manufacturerName);
+    });
 
-      const entitySpy = spyOn(subject, 'getEntityDetails').and.returnValue(of({
+    it('should map "description" to "longDescription"', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+      expect(result.longDescription).toEqual(mockTopazItemResponse.description);
+    });
 
-        id: 'PROD_123456',
-        attributeSets: [{
-          data: { name: "Test ProductLine" }
-        }]
-      }));
+    it('should map "componentName" to "size" with quotes removed', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+      expect(result.size).toEqual(mockTopazItemResponse.componentName);
+    });
 
-      subject.getItemDetails("ITEM_123456").subscribe(result => (searchData = result));
-      const resultToReturnFromTopaz = <any>{
+    it('should map "measureType" to "measureType"', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+      expect(result.measureType).toEqual(mockTopazItemResponse.measureType);
+    });
 
-        id: 'ITEM_123456',
-        attributeSets: [
-          {
-            metaData: {},
-            data: { productLine: "PROD_123456", typeName: "Common.Product" }
-          }
-        ]
-      };
+    it('should map "productClass" to "itemType" and "product"', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+      expect(result.itemType).toEqual(mockTopazItemResponse.productClass);
+      expect(result.product).toEqual(mockTopazItemResponse.productClass);
+    });
 
-      const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities/ITEM_123456?backend=testDB');
-      testRequest.flush(resultToReturnFromTopaz);
+    it('should map "catalogNumber" to "usCatalogueNumber" and "canCatalogueNumber"', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+      expect(result.usCatalogueNumber).toEqual(mockTopazItemResponse.catalogNumber);
+      expect(result.canCatalogueNumber).toEqual(mockTopazItemResponse.catalogNumber);
+    });
 
-      expect(entitySpy).toHaveBeenCalledWith("PROD_123456")
-
-      expect(searchData).toEqual(<any>{
-        fittingEntryID: 'ITEM_123456',
-        productLine: "Test ProductLine",
-        size: 'No Size',
-        productLineId: "PROD_123456",
-        manufacturerName: undefined,
-        longDescription: undefined,
-        usCatalogueNumber: undefined,
-        canCatalogueNumber: undefined,
-        itemType: undefined,
-        measureType: undefined,
-        product: undefined
+    describe('accubid mappings', () => {
+      it('should not set any accubid data on the view model if no accubid data in the response', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const mockModified: TopazItemResponse = { ...mockTopazItemResponse }
+        delete mockModified.accubid;
+        const result = subject.mapTopazResponseToViewModel(mockModified);
+        expect("trimbleLabor" in result).toEqual(false);
+        expect("laborUnit" in result).toEqual(false);
       });
 
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.topazURI + '/Entities/ITEM_123456?backend=testDB');
+      it('should map "accubidLabor" to "trimbleLabor"', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        expect(result.trimbleLabor).toEqual(mockTopazItemResponse.accubid.accubidLabor);
+      });
 
+      it('should map "uom" to "laborUnit"', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        expect(result.laborUnit).toEqual(mockTopazItemResponse.accubid.uom);
+      });
+    });
+
+    describe('trade service mappings', () => {
+      it('should not set any trade service data on the view model if no trade service data in the response', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const mockModified: TopazItemResponse = { ...mockTopazItemResponse }
+        delete mockModified.traser;
+        const result = subject.mapTopazResponseToViewModel(mockModified);
+        expect("usPrice" in result).toEqual(false);
+        expect("canPrice" in result).toEqual(false);
+        expect("netPrice" in result).toEqual(false);
+        expect(result.pricePerUnit).toEqual("100"); // This comes from the "fallback" option to use accubid uom
+      });
+
+      it('should map "column3Price" to "usPrice", "canPrice", and "netPrice"', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        expect(result.usPrice).toEqual(mockTopazItemResponse.traser.column3Price);
+        expect(result.canPrice).toEqual(mockTopazItemResponse.traser.column3Price);
+        expect(result.netPrice).toEqual(mockTopazItemResponse.traser.column3Price);
+      });
+
+      it('should map "unitOfMeasureQuantity" to "pricePerUnit"', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        expect(result.pricePerUnit).toEqual(mockTopazItemResponse.traser.unitOfMeasureQuantity);
+      });
+    });
+
+    describe('accubid UOM fallback for missing unitOfMeasureQuantity', () => {
+      it('should set "pricePerUnit" based on accubid UOM if trade service does not have a unitOfMeasureQuantity and has a valid UOM', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const mockModified: TopazItemResponse = { ...mockTopazItemResponse }
+        delete mockModified.traser.unitOfMeasureQuantity;
+        const result = subject.mapTopazResponseToViewModel(mockModified);
+        expect(result.pricePerUnit).toEqual("100"); // UOM is "C" which translates to 100
+      });
+
+      it('should not set "pricePerUnit" based on accubid UOM if trade service does not have a unitOfMeasureQuantity but UOM is unknown', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const mockModified: TopazItemResponse = { ...mockTopazItemResponse }
+        delete mockModified.traser.unitOfMeasureQuantity;
+        mockModified.accubid.uom = "asdf";
+        const result = subject.mapTopazResponseToViewModel(mockModified);
+        expect(result.pricePerUnit).toEqual(mockTopazItemResponse.traser.unitOfMeasureQuantity);
+      });
+
+      it('should not set "pricePerUnit" based on accubid UOM if trade service has a unitOfMeasureQuantity', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        expect(result.pricePerUnit).toEqual(mockTopazItemResponse.traser.unitOfMeasureQuantity);
+      });
+    });
+
+    describe('de-duplication of manufacturer names', () => {
+      it('should remove a duplicated manufacturer name if formatted like "company - company"', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const mockModified: TopazItemResponse = { ...mockTopazItemResponse }
+        mockModified.manufacturerName = "company - company";
+        const result = subject.mapTopazResponseToViewModel(mockModified);
+        expect(result.manufacturerName).toEqual("company");
+      });
+
+      it('should not remove anything from manufacturer name if formatted like "companyA - companyB"', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const mockModified: TopazItemResponse = { ...mockTopazItemResponse }
+        const expected = "companyA - companyB";
+        mockModified.manufacturerName = expected;
+        const result = subject.mapTopazResponseToViewModel(mockModified);
+        expect(result.manufacturerName).toEqual(expected);
+      });
+
+      it('should not remove anything from manufacturer name if there is no manufacturer name', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const mockModified: TopazItemResponse = { ...mockTopazItemResponse }
+        delete mockModified.manufacturerName;
+        const result = subject.mapTopazResponseToViewModel(mockModified);
+        expect(result.manufacturerName).toEqual(undefined);
+      });
     });
   });
-
-  describe('mapTopazToSearchResultViewModel', () => {
-    it('should return an empty TopazSearchResultsViewModel object if topazItem is null, ', () => {
-      const subject: any = TestBed.inject(TopazSearchService);
-      const mappedData = subject.mapTopazToSearchResultViewModel(null)
-
-      expect(mappedData).toEqual(<any>{});
-    });
-
-    it('should return a TopazSearchResultsViewModel object setting just the fittingEntryId to the id of the topazItem if attrributeSets is null, ', () => {
-
-      const subject: any = TestBed.inject(TopazSearchService);
-      const mappedData = subject.mapTopazToSearchResultViewModel({ id: '12344567' })
-
-      expect(mappedData).toEqual(<any>{ fittingEntryID: '12344567' });
-    });
-
-    it('should return a TopazSearchResultsViewModel object setting just the fittingEntryId to the id of the topazItem if attrributeSets is a blank array, ', () => {
-
-      const subject: any = TestBed.inject(TopazSearchService);
-      const mappedData = subject.mapTopazToSearchResultViewModel({ id: '12344567', attributeSets: [] })
-
-      expect(mappedData).toEqual(<any>{ fittingEntryID: '12344567' });
-    });
-
-    it('should return a TopazSearchResultsViewModel object setting just the fittingEntryId to the id of the topazItem if attrributeSet.data is null, ', () => {
-
-      const subject: any = TestBed.inject(TopazSearchService);
-      const mappedData = subject.mapTopazToSearchResultViewModel({ id: '12344567', attributeSets: [{ data: null }] })
-
-      expect(mappedData).toEqual(<any>{ fittingEntryID: '12344567' });
-    });
-
-    it('should return a TopazSearchResultsViewModel object setting just the fittingEntryId to the id of the topazItem if attrributeSet.data.typeName is null, ', () => {
-
-      const subject: any = TestBed.inject(TopazSearchService);
-      const mappedData = subject.mapTopazToSearchResultViewModel({ id: '12344567', attributeSets: [{ data: { typeName: null } }] })
-
-      expect(mappedData).toEqual(<any>{ fittingEntryID: '12344567' });
-    });
-
-    it('should return a TopazSearchResultsViewModel object setting, multiple values if the typeName is Common.Product', () => {
-      const subject: any = TestBed.inject(TopazSearchService);
-      const mappedData = subject.mapTopazToSearchResultViewModel(
-        {
-          id: '12344567',
-          attributeSets: [
-            {
-              data: {
-                typeName: 'Common.Product',
-                manufacturerName: "test man",
-                description: "Test description",
-                name: "test size",
-                usaArticleNumber: "123446556",
-                canArticleNumber: "can_456789378",
-                productClass: "Test class",
-                productLine: "Prod_123345",
-                measureType: "Count"
-              }
-            }
-          ]
-        })
-
-      expect(mappedData).toEqual(<any>{
-        fittingEntryID: '12344567',
-        manufacturerName: "test man",
-        longDescription: "Test description",
-        size: "test size",
-        usCatalogueNumber: "123446556",
-        canCatalogueNumber: "can_456789378",
-        itemType: "Test class",
-        productLineId: "Prod_123345",
-        measureType: "Count",
-        product: "Test class"
-      });
-    });
-
-
-
-    it('should set size to "No Size" if name is falsy', () => {
-      const subject: any = TestBed.inject(TopazSearchService);
-      const mappedData = subject.mapTopazToSearchResultViewModel(
-        {
-          id: '12344567',
-          attributeSets: [
-            {
-              data: {
-                typeName: 'Common.Product',
-                name: ""
-              }
-            }
-          ]
-        })
-
-      expect(mappedData.size).toEqual("No Size");
-    });
-
-    it('should remove extra speech marks that represent the inch notation from size', () => {
-      const subject: any = TestBed.inject(TopazSearchService);
-      const mappedData = subject.mapTopazToSearchResultViewModel(
-        {
-          id: '12344567',
-          attributeSets: [
-            {
-              data: {
-                typeName: 'Common.Product',
-                name: '10" * 20" * 40" * 900"',
-              }
-            }
-          ]
-        })
-
-      expect(mappedData.size).toEqual('10 * 20 * 40 * 900');
-    });
-
-
-    it('should return a TopazSearchResultsViewModel object setting, multiple values if the typeName is MEP.Labor.Accubid, ', () => {
-      const subject: any = TestBed.inject(TopazSearchService);
-      const mappedData = subject.mapTopazToSearchResultViewModel(
-        {
-          id: '12344567',
-          attributeSets: [
-            {
-              data: {
-                typeName: 'MEP.Labor.Accubid',
-                accubidLabor: "1 hr",
-                uom: "Each"
-              }
-            }
-          ]
-        })
-
-      expect(mappedData).toEqual(<any>{
-        fittingEntryID: '12344567',
-        trimbleLabor: "1 hr",
-        laborUnit: "Each"
-      });
-    });
-
-    it('should return a TopazSearchResultsViewModel object without a repeated manufacturerName', () => {
-      const subject: any = TestBed.inject(TopazSearchService);
-      const mappedData = subject.mapTopazToSearchResultViewModel(
-        {
-          id: '12344567',
-          attributeSets: [
-            {
-              data: {
-                typeName: 'Common.Product',
-                manufacturerName: "test - test",
-                description: "Test description",
-                name: "test size",
-                usaArticleNumber: "123446556",
-                canArticleNumber: "can_456789378",
-                productClass: "Test class",
-                productLine: "Prod_123345",
-                measureType: "Count"
-              }
-            }
-          ]
-        })
-
-      expect(mappedData).toEqual(<any>{
-        fittingEntryID: '12344567',
-        manufacturerName: "test",
-        longDescription: "Test description",
-        size: "test size",
-        usCatalogueNumber: "123446556",
-        canCatalogueNumber: "can_456789378",
-        itemType: "Test class",
-        productLineId: "Prod_123345",
-        measureType: "Count",
-        product: "Test class"
-      });
-    });
-
-    it('should return a TopazSearchResultsViewModel object with a repeated manufacturerName if it is not exact', () => {
-      const subject: any = TestBed.inject(TopazSearchService);
-      const mappedData = subject.mapTopazToSearchResultViewModel(
-        {
-          id: '12344567',
-          attributeSets: [
-            {
-              data: {
-                typeName: 'Common.Product',
-                manufacturerName: "test - test name",
-                description: "Test description",
-                name: "test size",
-                usaArticleNumber: "123446556",
-                canArticleNumber: "can_456789378",
-                productClass: "Test class",
-                productLine: "Prod_123345",
-                measureType: "Count"
-              }
-            }
-          ]
-        })
-
-      expect(mappedData).toEqual(<any>{
-        fittingEntryID: '12344567',
-        manufacturerName: "test - test name",
-        longDescription: "Test description",
-        size: "test size",
-        usCatalogueNumber: "123446556",
-        canCatalogueNumber: "can_456789378",
-        itemType: "Test class",
-        productLineId: "Prod_123345",
-        measureType: "Count",
-        product: "Test class"
-      });
-    });
-
-    it('should return a TopazSearchResultsViewModel object setting, multiple values if the typeName is MEP.Pricing.TradeService, ', () => {
-      const subject: any = TestBed.inject(TopazSearchService);
-      const mappedData = subject.mapTopazToSearchResultViewModel(
-        {
-          id: '12344567',
-          attributeSets: [
-            {
-              data: {
-                typeName: 'MEP.Pricing.TradeService',
-                usaColumn3Price: 12345.56,
-                canColumn3Price: 8964.56,
-                unitPrice: 12345.96,
-                unitOfMeasurequantity: "2"
-              }
-            }
-          ]
-        })
-
-            expect(mappedData).toEqual(jasmine.objectContaining({
-              fittingEntryID: '12344567',
-              usPrice: 12345.56,
-              canPrice: 8964.56,
-              netPrice: 12345.56,
-              unitPrice: 12345.96,
-              pricePerUnit: "2"
-            }));
-        });
-
-    it('should return a TopazSearchResultsViewModel object with all values set if a topazitem with multiple attribute sets is passed in, ', () => {
-      const subject: any = TestBed.inject(TopazSearchService);
-      const mappedData = subject.mapTopazToSearchResultViewModel(
-        {
-          id: '12344567',
-          attributeSets: [
-            {
-              data: {
-                typeName: 'Common.Product',
-                manufacturerName: "test man",
-                description: "Test description",
-                name: "test size",
-                usaArticleNumber: "123446556",
-                canArticleNumber: "can_456789378",
-                productClass: "Test class",
-                productLine: "Prod_123345",
-                measureType: "Count"
-
-              }
-            },
-            {
-              data: {
-                typeName: 'MEP.Labor.Accubid',
-                accubidLabor: "1 hr",
-                uom: "Each"
-              }
-            },
-            {
-              data: {
-                typeName: 'MEP.Pricing.TradeService',
-                usaColumn3Price: 12345.56,
-                canColumn3Price: 8964.56,
-                unitPrice: 12345.96,
-                unitOfMeasurequantity: "6"
-              }
-            }
-          ]
-        })
-
-        expect(mappedData).toEqual(jasmine.objectContaining({
-          fittingEntryID: '12344567',
-          manufacturerName: "test man",
-          longDescription: "Test description",
-          size: "test size",
-          usCatalogueNumber: "123446556",
-          canCatalogueNumber: "can_456789378",
-          itemType: "Test class",
-          productLineId: "Prod_123345",
-          measureType: "Count",
-          trimbleLabor: "1 hr",
-          laborUnit: "Each",
-          usPrice: 12345.56,
-          canPrice: 8964.56,
-          netPrice: 12345.56,
-          unitPrice: 12345.96,
-          product: "Test class",
-          pricePerUnit: "6"
-        }));
-        });
-    });
 
   describe('formatPricePerUnit()', () => {
     it('should return a stringified whole number if numeric input', () => {
@@ -780,10 +492,36 @@ describe('TopazSearchService', () => {
       expect(result).toEqual("1000");
     });
 
+    it('should return the input value if fractional decimal numeric input', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const result = subject.formatPricePerUnit("1.2");
+      expect(result).toEqual("1.2");
+    });
+
     it('should return the input value if non-numeric input', () => {
       const subject = TestBed.inject(TopazSearchService);
       const result = subject.formatPricePerUnit("cowbell");
       expect(result).toEqual("cowbell");
+    });
+  });
+
+  describe('determineSize()', () => {
+    it('should return the input value with quotes removed', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const result = subject.determineSize('"Gimme that 4" box"');
+      expect(result).toEqual("Gimme that 4 box");
+    });
+
+    it('should return "No Size" if the input value is null', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const result = subject.determineSize(null);
+      expect(result).toEqual("No Size");
+    });
+
+    it('should return "No Size" if the input value is "NULL"', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const result = subject.determineSize("NULL");
+      expect(result).toEqual("No Size");
     });
   });
 
@@ -851,16 +589,6 @@ describe('TopazSearchService', () => {
       expect(returnedValue).toEqual("");
     });
 
-  });
-
-  it('fetchProductLines() should subscribe to productLines$', () => {
-    const subject = TestBed.inject(TopazSearchService);
-    subject.productLines$ = of([]);
-    const subSpy = spyOn(subject.productLines$, 'subscribe');
-
-    subject.fetchProductLines();
-
-    expect(subSpy).toHaveBeenCalled();
   });
 
 });

@@ -330,7 +330,25 @@ describe('Estimate Line Item Summary Service', () => {
     });
   });
 
-  describe('applyEstimateLineItemsForPriceUpdate', () => {
+  describe('getSummary()', () => {
+    it('should get a list of estimates line item grouped by itemId and sizeString', () => {
+      const estimateId = 'estimateId';
+      const rollUpKeys = ['itemId', 'sizeString']
+
+      const configStub: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      configStub.estimateLineItemURI = "http://estimate-line-item";
+
+      const subject = TestBed.inject(EstimateLineItemSummaryService);
+      subject.getSummary(estimateId).subscribe();
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const req = httpTestingController.expectOne('http://estimate-line-item/estimatelineitem/records/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...rollUpKeys])}`);
+      expect(req.request.method).toEqual('GET');
+      expect(req.request.url).toEqual('http://estimate-line-item/estimatelineitem/records/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...rollUpKeys])}`);
+    });
+  });
+
+    describe('applyEstimateLineItemsForPriceUpdate', () => {
     it('should call httpClient with correct URL', () => {
       const updates: EstimateLineItemPriceUpdate[] = <any>[{}];
       const estimateId='estimate-id';

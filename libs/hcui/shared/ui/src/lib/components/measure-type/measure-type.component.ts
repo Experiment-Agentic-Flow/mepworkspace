@@ -10,7 +10,7 @@ export class MeasureTypeComponent implements OnInit {
 
   _selectedMeasureType: string;
   @Input() set selectedMeasureType(value: string) {
-    if (!value || (value != undefined && this.types?.findIndex(t => t.value == value) < 0)) {
+    if (!value) {
       this._selectedMeasureType = 'count';
     }
     else {

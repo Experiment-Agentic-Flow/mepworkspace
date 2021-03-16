@@ -8,7 +8,7 @@ import { GridColumn } from '../models/grid-column.model';
 import { DataFilter } from '../models/data-filter.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsSearchService, LuckinsFittingViewModel, LuckinsSearchResultsViewModel, LuckinsDataFilter, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { TopazSearchService, TopazFiqlQueryService, FiqlComparison} from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { TopazSearchService, TopazFiqlQueryService, FiqlComparison, TopazDataFilter} from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { TicksheetService } from './ticksheet.service';
@@ -23,7 +23,6 @@ export class ContentDataService {
     private contentDataStateService: StateService,
     private logsFacade: LogsFacade,
     private topazSearchService: TopazSearchService,
-    private topazFiqlQueryService: TopazFiqlQueryService,
     private estimatesFacade: EstimatesFacade
   ) {}
 
@@ -163,9 +162,8 @@ export class ContentDataService {
 
           if (searchTerm.industry === DiscriminatorIndustry.Electrical){
             if (fittingDataFilter.searchWords.trim().length > 0){
-              fittingDataFilter.searchWords = this.topazFiqlQueryService.getTopazSearchString(FiqlComparison.textSearchAnd, fittingDataFilter.searchWords);
-              const returnedData =  this.topazSearchService.search(fittingDataFilter);
-              return returnedData;
+              const topazDataFilter: TopazDataFilter = { searchWords: searchTerm.searchWords, pageSize: 1000, pageNumber: 1 };
+              return this.topazSearchService.search(topazDataFilter);
             }
             else{
               return of([]);

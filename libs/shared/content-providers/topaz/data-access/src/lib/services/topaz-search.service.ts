@@ -1,168 +1,128 @@
-import { Injectable, Inject } from '@angular/core';
-import { Observable, of, combineLatest, EMPTY, BehaviorSubject } from 'rxjs';
-import { map, take, concatMap, expand, toArray, switchMap } from "rxjs/operators";
+import { Injectable } from '@angular/core';
+import { Observable, EMPTY } from 'rxjs';
+import { map, take, expand, toArray } from "rxjs/operators";
 import { TopazDataAccessConfig } from '../config/topaz-data-access.config';
 import { TopazDataFilter } from '../models/topaz-data-filter.model';
-import { TopazSearchResultsViewModel } from '../models/topaz-search-view.model';
-import { HttpClient } from '@angular/common/http';
-import { TOPAZ_STRINGS } from '../config/topaz-strings';
+import { TopazItemViewModel } from '../models/topaz-item-view.model';
+import { HttpClient, HttpResponse } from '@angular/common/http';
+import { TopazItemResponse, TopazSearchResponse  } from '../models/topaz-responses.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TopazSearchService {
-  // force topaz to return the max results possible (128 per request) and use a realistic value in case topaz increases this limit
-  RECORD_COUNT = 500;
 
-  productLines$: Observable<any[]>;
-  productLines: any[];
-  productLinesLoaded: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  productLinesLoaded$ = this.productLinesLoaded.asObservable();
+  constructor(private config: TopazDataAccessConfig, private httpClient: HttpClient) {}
 
-  constructor(
-    @Inject(TopazDataAccessConfig) private config: TopazDataAccessConfig,
-    private httpClient: HttpClient
-  ) {
-
-    this.productLines$ = this.productLinesLoaded$.pipe(
-      switchMap((loaded) => {
-        if (loaded) {
-          return of(this.productLines);
-        }
-        else {
-          return this.getAllEntitiesByType(TOPAZ_STRINGS.PRODUCTLINE).pipe(
-            map((items) => {
-              this.productLines = items;
-              this.productLinesLoaded.next(true);
-              return this.productLines;
-            }));
-        }
-      }));
+  getItemDetails(itemId: string): Observable<TopazItemViewModel> {
+    return this.httpClient.get<TopazItemResponse>(`${this.config.topazURI}/Components/${itemId}`).pipe(
+      map(topazItem => this.mapTopazResponseToViewModel(topazItem)
+    ));
   }
 
-  search(searchTerm: TopazDataFilter): Observable<TopazSearchResultsViewModel[]> {
-    return combineLatest([this.productLines$, this.getAllItemsBySearchTerm(searchTerm)])
-      .pipe(
-        take(1),
-        map(([productLines, searchResults]) => {
-          let x = 0
-          const mappedDataList = [];
-
-          searchResults.forEach(item => {
-            const mappedData = this.mapTopazToSearchResultViewModel(item);
-            const productLine = productLines.find(element => element.id === mappedData.productLineId)
-
-            if (productLine && productLine.attributeSets && productLine.attributeSets.length > 0 && productLine.attributeSets[0]) {
-              mappedData.productLine = productLine.attributeSets[0].data.name;
-            }
-            mappedDataList[x] = mappedData;
-            x++;
-          });
-          return mappedDataList;
-        })
-      );
+  search(searchConfig: TopazDataFilter): Observable<TopazItemViewModel[]> {
+    return this.doSearchRequests(searchConfig).pipe(
+      take(1),
+      map(searchResults => searchResults.map(item => this.mapTopazResponseToViewModel(item))
+    ));
   }
 
-  private getAllItemsBySearchTerm(searchTerm: TopazDataFilter) {
-    return this.getItemSetBySearchTerm<{ first: number, count: number, more: boolean, data: any[] }>(searchTerm.searchWords, searchTerm.recordCount, searchTerm.startRecordIndex).pipe(
-      expand(({ first, more, count }) =>
-        (more ? this.getItemSetBySearchTerm<{ first: number, count: number, more: boolean, data: any[] }>
-          (searchTerm.searchWords, searchTerm.recordCount, searchTerm.startRecordIndex + first + count) : EMPTY)),
+  doSearchRequests(searchConfig: TopazDataFilter): Observable<TopazItemResponse[]> {
+    return this.doRequest<TopazSearchResponse>(searchConfig).pipe(
+      expand( httpResponse => {
+
+        // Guard for a 204 response which happens if:
+        // 1. we request a page that doesn't exist (edge case comment below)
+        // 2. this is the initial search request and search matched no results
+        // ** NOTE ** this httpResponse will still be added to the accumulated responses, with body set to null -- this is handled in the map below
+        if ( httpResponse.status === 204 ) { 
+          return EMPTY;
+        }
+
+        // Topaz removed totalPages and totalItems in response, so we need to compare number of items in response with the page size
+        // If itemCount less than pageSize, we're done, but if itemCount == pageSize, do another request
+        // Edge case: if total results is exactly divisible by page size, we might request a non-existent page (but we will get a 204, see above)
+        if (httpResponse.body.itemCount < httpResponse.body.pageSize) { 
+          return EMPTY;
+        }
+
+        if (httpResponse.body.itemCount === httpResponse.body.pageSize) {
+          searchConfig.pageNumber++;
+          return this.doRequest<TopazSearchResponse>(searchConfig);
+        }
+
+        // Else: complete the expand()
+        return EMPTY;
+
+        // This is how our requests worked when topaz had the totalPages in the response
+        // Leaving this here if/when totalPages is re-implemented ; this will replace two of the if-clauses above
+        // if (httpResponse.body.pageNumber < httpResponse.body.totalPages) {
+        //   searchConfig.pageNumber++;
+        //   return this.doRequest<TopazSearchResponse>(searchConfig);
+        // }
+      }),
       toArray(),
-      map((responses: any[]) => [].concat(...responses.map(r => r.data))),
+      map((httpResponses: HttpResponse<TopazSearchResponse>[]) => { 
+        // If there was a 204 response we'll have a response object with a null body, need to exclude it
+        const filtered = httpResponses.filter(r => !!r.body);
+        return [].concat(...filtered.map(r => r.body.items));
+      })
     );
   }
 
-  private getAllEntitiesByType(entityType) {
-    return this.getEntitySetByType<{ first: number, count: number, more: boolean, data: any[] }>(entityType, this.RECORD_COUNT, 0).pipe(
-      expand(({ first, more, count }) =>
-        (more ? this.getEntitySetByType<{ first: number, count: number, more: boolean, data: any[] }>
-          (entityType, this.RECORD_COUNT, first + count) : EMPTY)),
-      toArray(),
-      map((responses: any[]) => [].concat(...responses.map(r => r.data))),
-    );
+  doRequest<T>({searchWords, pageNumber, pageSize}): Observable<HttpResponse<TopazSearchResponse>> {
+    const url = `${this.config.topazURI}/Components?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${searchWords}`;
+    return this.httpClient.get<TopazSearchResponse>(url, { observe: 'response' });
   }
 
-  private getItemSetBySearchTerm<T>(searchWords: string, recordCount: number, startRecordIndex: number): Observable<any> {
-    const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&searchterms=${searchWords}&backend=${this.config.topazDB}`;
-    return this.httpClient.get<any[]>(url);
-  }
-
-  getEntitySetByType<T>(typeName, recordCount: number, startRecordIndex: number): Observable<any> {
-    const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&query=item.metadata.typeName==${typeName}&backend=${this.config.topazDB}`;
-    return this.httpClient.get<any[]>(url);
-  }
-
-  getEntityDetails(entityId: string): Observable<any> {
-    return this.httpClient
-      .get<any>(`${this.config.topazURI}/Entities/${entityId}?backend=${this.config.topazDB}`);
-  }
-
-  getItemDetails(itemId: string): Observable<TopazSearchResultsViewModel> {
-    return this.httpClient.get<any>(`${this.config.topazURI}/Entities/${itemId}?backend=${this.config.topazDB}`).pipe(
-
-      concatMap(itemDetails => {
-
-        const mappedData = this.mapTopazToSearchResultViewModel(itemDetails);
-
-        return this.getEntityDetails(mappedData.productLineId).pipe(
-          map(productLineDetails => {
-            mappedData.productLine = this.getValueAsTranslatedString(productLineDetails.attributeSets[0].data.name);
-            return mappedData;
-          }));
-      }));
-  }
-
-  private mapTopazToSearchResultViewModel(topazItem): TopazSearchResultsViewModel {
-    const mappedData = <TopazSearchResultsViewModel>{}
+  mapTopazResponseToViewModel(topazItem: TopazItemResponse): TopazItemViewModel {
+    const mappedData = <TopazItemViewModel>{};
 
     if (topazItem) {
-      mappedData.fittingEntryID = topazItem.id;
+      mappedData.id = topazItem.componentId;
+      mappedData.fittingEntryID = topazItem.componentId;
+      mappedData.manufacturerName = this.getValueAsTranslatedString(topazItem.manufacturerName);
+      mappedData.longDescription = this.getValueAsTranslatedString(topazItem.description);
+      mappedData.size = this.determineSize(topazItem.componentName);
+      mappedData.itemType = this.getValueAsTranslatedString(topazItem.productClass);
+      mappedData.product = this.getValueAsTranslatedString(topazItem.productClass);
+      mappedData.measureType = this.getValueAsTranslatedString(topazItem.measureType);
 
-      if (topazItem.attributeSets) {
-        topazItem.attributeSets.forEach(attributeSet => {
-          if (attributeSet.data) {
-            if (attributeSet.data.typeName === TOPAZ_STRINGS.COMMON_PRODUCT) {
-              mappedData.manufacturerName = this.getValueAsTranslatedString(attributeSet.data.manufacturerName);
-              mappedData.longDescription = this.getValueAsTranslatedString(attributeSet.data.description);
-              mappedData.size = attributeSet.data.name ? attributeSet.data.name.replace(/"/g, "") : "No Size";
-              mappedData.usCatalogueNumber = this.getValueAsTranslatedString(attributeSet.data.usaArticleNumber);
-              mappedData.canCatalogueNumber = this.getValueAsTranslatedString(attributeSet.data.canArticleNumber);
-              mappedData.itemType = this.getValueAsTranslatedString(attributeSet.data.productClass);
-              mappedData.product = mappedData.itemType;
-              mappedData.productLineId = attributeSet.data.productLine;
-              mappedData.measureType = this.getValueAsTranslatedString(attributeSet.data.measureType);
-            }
+      // Topaz V3: usaArticleNumber and canArticleNumber were consolidated into catalogNumber
+      // TODO: consolidate these in the view model and content data providers
+      mappedData.usCatalogueNumber = topazItem.catalogNumber;
+      mappedData.canCatalogueNumber = topazItem.catalogNumber;
 
-            if (attributeSet.data.typeName === TOPAZ_STRINGS.LABOR_ACCUBID) {
-              mappedData.trimbleLabor = attributeSet.data.accubidLabor;
-              mappedData.laborUnit = attributeSet.data.uom;
-            }
-
-            if (attributeSet.data.typeName === TOPAZ_STRINGS.TRADE_SERVICE) {
-              mappedData.usPrice = attributeSet.data.usaColumn3Price;
-              mappedData.canPrice = attributeSet.data.canColumn3Price;
-              mappedData.pricePerUnit = this.formatPricePerUnit(attributeSet.data.unitOfMeasurequantity);
-              mappedData.netPrice = attributeSet.data.usaColumn3Price;
-              mappedData.unitPrice = attributeSet.data.unitPrice;
-            }
-          }
-        });
+      if ( "accubid" in topazItem ) {
+        // Note: occasionally accubid data is missing labor, eg, LT350 Connector - Liquidtight Malleable
+        mappedData.trimbleLabor = topazItem.accubid.accubidLabor;
+        mappedData.laborUnit = topazItem.accubid.uom; 
       }
-    }
 
-    // HON-5341 if we did not get a unitOfMeasurequantity try to fall-back on ACCUBID uom
-    if (mappedData && !mappedData.pricePerUnit && !!mappedData.laborUnit) {
-      const uoms = { E: "1", C: "100", M: "1000" };
-      if (mappedData.laborUnit in uoms) {
-        mappedData.pricePerUnit = uoms[mappedData.laborUnit];
+      if ( "traser" in topazItem ) {
+        // Topaz V3: usaColumn3Price and canColumn3Price were consolidated into column3Price
+        // TODO: consolidate these in the view model and content data providers
+        mappedData.usPrice = topazItem.traser.column3Price; 
+        mappedData.canPrice = topazItem.traser.column3Price;
+        mappedData.netPrice = topazItem.traser.column3Price; // FYI in Topaz V2 netPrice was mappepd from usaColumn3Price 
+        mappedData.pricePerUnit = this.formatPricePerUnit(topazItem.traser.unitOfMeasureQuantity);
       }
-    }
 
-    if (mappedData && mappedData.manufacturerName) {
-      const splitManufacturer = mappedData.manufacturerName.split(" - ");
-      if (splitManufacturer[0] === splitManufacturer[1]) {
-        mappedData.manufacturerName = splitManufacturer[0];
+      // HON-5341 if we did not get a unitOfMeasurequantity try to fall-back on accubid uom
+      // This may or may not be valuable -- if there is no unitOfMeasurequantity there may not be any pricing either
+      if (!mappedData.pricePerUnit && !!mappedData.laborUnit) {
+        const uoms = { E: "1", C: "100", M: "1000" };
+        if (mappedData.laborUnit in uoms) {
+          mappedData.pricePerUnit = uoms[mappedData.laborUnit];
+        }
+      }
+
+      // Remove duplicated manufacturers (in some cases they appear like "John Deere - John Deere")
+      if (!!mappedData.manufacturerName) {
+        const splitManufacturer = mappedData.manufacturerName.split(" - ");
+        if (splitManufacturer[0] === splitManufacturer[1]) {
+          mappedData.manufacturerName = splitManufacturer[0];
+        }
       }
     }
 
@@ -175,17 +135,19 @@ export class TopazSearchService {
     return Number.isNaN(converted) ? pricePerUnit : converted.toString();
   }
 
-  private getValueAsTranslatedString(value: any): string {
+  // We have seen some items returned from Topaz with componentName all caps string "NULL"
+  determineSize(componentName: string): string {
+    return ( componentName && componentName !== "NULL" ) ? componentName.replace(/"/g, "") : "No Size";
+  }
+
+  // TODO: Seems to be relic from Topaz V1/V2, can likely go away but need to confirm
+  getValueAsTranslatedString(value: any): string {
     if (!value || typeof value === 'string') {
       return value;
     }
     else {
       return value.master || value.en || "";
     }
-  }
-
-  fetchProductLines() {
-    this.productLines$.pipe(take(1)).subscribe();
   }
 
 }

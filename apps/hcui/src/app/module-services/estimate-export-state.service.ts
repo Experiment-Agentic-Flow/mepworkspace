@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { CloseoutFacade, CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-export/data-access';
 import { Observable } from 'rxjs';
-import { SummaryService, TakeoffSummary } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService, SummaryService, TakeoffSummary } from '@hcworkspace/hcui/summary/data-access';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 @Injectable({ providedIn: 'root' })
@@ -14,7 +14,8 @@ export class EstimateExportStateService extends StateService {
   constructor(
     private closeoutFacade: CloseoutFacade,
     private drawingsFacade: DrawingsFacade,
-    private summaryService: SummaryService
+    private summaryService: SummaryService,
+    private estimateLineItemSummaryService: EstimateLineItemSummaryService
   ) {
     super();
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
@@ -23,5 +24,9 @@ export class EstimateExportStateService extends StateService {
 
   getSummaryWithDrawings(drawingList: Drawing[], estimate: Estimate): Observable<TakeoffSummary> {
     return this.summaryService.getSummaryWithDrawings(drawingList, estimate);
+  }
+
+  getSummary(estimateId: string) {
+    return this.estimateLineItemSummaryService.getSummary(estimateId);
   }
 }
