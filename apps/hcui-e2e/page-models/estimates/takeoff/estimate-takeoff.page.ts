@@ -3,7 +3,7 @@ import { EventHandler } from "../../../common/handlers/event-handler";
 import { BrowserWaitHelper } from "../../../common/helpers/common/browser-wait.helper";
 import { CommonGridsPage } from "../../common/common-grids.page";
 import { SummaryPage } from "../summary/summary.page";
-import { TakeoffGridCommonColumns } from "./estimate-takeoff-grid.columns";
+import { TakeoffGridCommonColumns, TakeoffGridSwissColumns, TakeoffGridUKColumns, TakeoffGridUSElectricalColumns } from "./estimate-takeoff-grid.columns";
 
 export class TakeoffGrid extends CommonGridsPage {
     constructor(gridId: string, columns: {}) {
@@ -14,6 +14,18 @@ export class EstimateTakeoffPage {
     get grid(): TakeoffGrid {
         return new TakeoffGrid('takeoffGrid', TakeoffGridCommonColumns);
     }
+
+    get gridSwiss(): TakeoffGrid {
+        return new TakeoffGrid('takeoffGrid', TakeoffGridSwissColumns);
+      }
+    
+      get gridUK(): TakeoffGrid {
+        return new TakeoffGrid('takeoffGrid', TakeoffGridUKColumns);
+      }
+    
+      get gridUSElectrical(): TakeoffGrid {
+        return new TakeoffGrid('takeoffGrid', TakeoffGridUSElectricalColumns);
+      }
 
     takeoffCustomItemButton = element(by.id('estimateTakeoffCustomItem'));
     takeoffSearchButton = element(by.id('estimateTakeoffSearch'));

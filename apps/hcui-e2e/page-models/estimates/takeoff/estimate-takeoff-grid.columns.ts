@@ -4,17 +4,13 @@ export interface TakeoffGridColumns {
     CatalogNumber?,
     ItemType?,
     ItemDescription
-    Size,
+    Size?,
     Manufacturer
     Supplier?
-    Quantity
+    Quantity?
     Price
-    DiscountMultiplier
-    NetPrice
     PriceLaborUnit
     Labor
-    TotalPrice
-    TotalLabor
     Drawing?
     Quote?
 }
@@ -25,10 +21,39 @@ export const TakeoffGridCommonColumns: TakeoffGridColumns = {
     Manufacturer: 'manufacturer',
     Quantity: 'quantity',
     Price: 'unitPrice',
-    DiscountMultiplier: 'discountMultiplier',
-    NetPrice: 'netPrice',
     Labor: 'labor',
-    PriceLaborUnit: "priceLaborUnitDisplayValue",
-    TotalPrice: 'priceTotal',
-    TotalLabor: 'laborTotal',
+    PriceLaborUnit: "priceLaborUnitDisplayValue"
+}
+
+export const TakeoffGridSwissColumns: TakeoffGridColumns = {
+    CatalogNumber: 'catalogNumber',
+    ItemDescription: 'itemDescription',
+    Manufacturer: 'manufacturer',
+    Price: 'unitPrice',
+    Labor: 'labor',
+    PriceLaborUnit: "priceLaborUnitDisplayValue"
+}
+
+export const TakeoffGridUKColumns: TakeoffGridColumns = {
+    ItemDescription: 'itemDescription',
+    CatalogNumber: 'catalogNumber',
+    Size: 'sizeString',
+    Quantity: 'quantity',
+    ItemType: 'itemType',
+    Manufacturer: 'manufacturer',
+    Price: 'unitPrice',
+    Labor: 'labor',
+    PriceLaborUnit: "priceLaborUnitDisplayValue"
+}
+
+export const TakeoffGridUSElectricalColumns: TakeoffGridColumns = {
+    ItemDescription: 'itemDescription',
+    CatalogNumber: 'catalogNumber',
+    Size: 'sizeString',
+    ItemType: 'itemType',
+    Manufacturer: 'manufacturer',
+    Quantity: 'quantity',
+    Price: 'unitPrice',
+    Labor: 'labor',
+    PriceLaborUnit: "priceLaborUnitDisplayValue"
 }

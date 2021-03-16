@@ -69,22 +69,68 @@ export const USCustomItem1 = {
     LaborTabPricePerLaborUnit: '1',
     TotalLabor: '0.000'
   };
-  export const invalidValues = {
-    ItemDescription: 'Enter Description',
+  export const validationTexts = {
     ItemDescriptionWarningMessage: 'Description is required',
-    CatalogNumber: 'Enter catalogue number',
+    TestItemDescription: 'Test Item Description',
+    alphanumericText: 'Text!23',
     TestQuantity: '10',
-    Quantity: '99999999999',
+    invalidQuantity: '99999999999',
     QuantityWarningMessage: 'Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999',
-    SizeOne: 'Enter size',
-    SizeTwo: 'Enter size',
-    SizeThree: 'Enter size',
-    ItemType: 'Enter item type',
-    Manufacturer: 'Enter manufacturer',
+    ItemDescription: 'Text!23',
+    CatalogNumber: 'Text!23',
+    Quantity: '10',
+    ItemType: 'Text!23',
+    Manufacturer: 'Text!23',
+    Price: '50.00',
+    PriceTabPricePerLaborUnit: '1',
+    TotalPrice: '500.00', //price * quantity
+    Labor: '5.000',
+    LaborTabPricePerLaborUnit: '1',
+    TotalLabor: '50.000'
+  };
+  export const UKAlphaNumericTexts = {
+    CatalogNumber: 'Text!23',
+    ItemDescription: 'Text!23',
+    ItemType: 'Text!23',
+    Manufacturer: 'Text!23',
+    Material: 'Text!23',
+    Price: '50.00',
+    PriceTabPricePerLaborUnit: '1',
+    Quantity: '10',
+    SizeOne: 'Text!23',
+    SizeTwo: 'Text!23',
+    SizeThree: 'Text!23',
+    Labor: '5.000',
+    LaborTabPricePerLaborUnit: '1',
+    TotalPrice: '500.00', //price * quantity
+    TotalLabor: '50.000'
+  };
+  export const SwissAlphaNumericTexts = {
+    CatalogNumber: 'Text!23',
+    ItemDescription: 'Text!23',
+    Manufacturer: 'Text!23',
     Price: '0.00',
     PriceTabPricePerLaborUnit: '1',
-    TotalPrice: '0.00', //price * quantity
+    Quantity: '10',
     Labor: '0.000',
     LaborTabPricePerLaborUnit: '1',
+    TotalPrice: '0.00', //price * quantity
     TotalLabor: '0.000'
   };
+  export const USAlphaNumericTexts = {
+      CatalogNumber: 'Text!23',
+      ItemDescription: 'Text!23',
+      ItemType: 'Text!23',
+      Manufacturer: 'Text!23',
+      Material: 'Text!23',
+      Price: '50.00',
+      PriceTabPricePerLaborUnit: '1',
+      Quantity: '10',
+      SizeOne: 'Text!23',
+      SizeTwo: 'Text!23',
+      SizeThree: 'Text!23',
+      Labor: '5.000',
+      LaborTabPricePerLaborUnit: '1',
+      TotalPrice: '500.00', //price * quantity
+      TotalLabor: '50.000'
+    };
