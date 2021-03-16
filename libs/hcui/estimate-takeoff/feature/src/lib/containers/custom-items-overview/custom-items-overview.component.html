@@ -25,7 +25,7 @@
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isTakeoffItemSliderOpened"
   [panelTopPosition]="'95px'"
-  [wbsNodes$]="wbsNodes$"
+  [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
   (formCanceled)="onCancelForm()"

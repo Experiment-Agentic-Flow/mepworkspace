@@ -1,9 +1,7 @@
-import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Component, OnInit, OnDestroy, Input, OnChanges, Output, EventEmitter, ViewChild } from '@angular/core';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { ContentViewType } from '../../models/content-view-type';
-import { Observable } from 'rxjs';
-import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 
 @Component({
@@ -21,7 +19,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isSliderOpened: boolean;
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() featureWbs: boolean;
-  @Input() wbsNodes$: Observable<WbsNode[]>;
+  @Input() wbsNodes: WbsNode[];
 
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
@@ -64,11 +62,13 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   onTakeoffItemSubmitted(quantity: number) {
     this.estimateLineItem.quantity = quantity;
     this.updateEstimateLineItemPriceLabor();
-    this.estimateLineItem.wbsMetadata;
 
-    const selectedNode: WbsNode = this.itemForm.value.workBreakdown
-        ? this.itemForm.value.workBreakdown
-        : { id: null, treeId: null, nodeName: null, forestId: null };
+    const selectedNode: WbsNode = this.itemForm.value?.workBreakdown ?? {
+      id: null,
+      treeId: null,
+      nodeName: null,
+      forestId: null
+    };
 
     this.estimateLineItemSubmitted.emit({estimateItem: this.estimateLineItem, node: selectedNode});
   }

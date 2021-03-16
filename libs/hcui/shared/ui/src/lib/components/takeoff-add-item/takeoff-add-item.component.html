@@ -57,10 +57,8 @@
         ></mep-item-quantity>
       </div>
 
-      <div class="wbs-form" *ngIf="featureWbs">
-        <mep-work-breakdown-selection #workBreakdownSelection [form]="itemForm" [items]="wbsNodes$ | async">
-        </mep-work-breakdown-selection>
-      </div>
+      <mep-work-breakdown-selection *ngIf="featureWbs" #workBreakdownSelection [form]="itemForm" [items]="wbsNodes">
+      </mep-work-breakdown-selection>
 
       <div class="assembly-details" *ngIf="estimateLineItem.isAssembly">
         <mep-assembly-details [assemblyItems]="estimateLineItem.children"></mep-assembly-details>

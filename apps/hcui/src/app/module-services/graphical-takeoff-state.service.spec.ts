@@ -1,6 +1,6 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { CanvasCommand, Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService} from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
@@ -13,7 +13,7 @@ import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
-import { WbsFacade, WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{

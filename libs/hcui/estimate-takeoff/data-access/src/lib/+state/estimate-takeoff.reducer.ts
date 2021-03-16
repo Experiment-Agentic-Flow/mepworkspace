@@ -75,15 +75,13 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.createEstimateLineItemSuccess.type: {
       state = {
         ...state,
-        isEstimateItemCreated: true,
-        isEstimateItemError: false
+        isEstimateItemCreated: true
       };
       break;
     }
     case EstimateTakeoffActions.estimateTakeoffError.type: {
       state = {
         ...state,
-        isEstimateItemCreated: false,
         isEstimateItemError: true
       };
       break;
