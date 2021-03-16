@@ -239,7 +239,7 @@ describe('SettingsMenuComponent', () => {
     expect(menuItemsUnderSettingsCog[4].nativeElement.id).toBe('ampMenuLink');
   });
 
-  it('should set the accountManagementURI with ampURI when not TruEst_LMP ', () => {
+  it('should set the accountManagementURI with ampURI when TruEst_LMP flag is false', () => {
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
 
@@ -254,7 +254,7 @@ describe('SettingsMenuComponent', () => {
     expect(href).toBe(component.ampURI);
   });
 
-  it('should set the accountManagementURI with lmpURI when TruEst_LMP', () => {
+  it('should set the accountManagementURI with lmpURI when TruEst_LMP flag is true', () => {
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
 
