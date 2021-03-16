@@ -11,7 +11,6 @@ export const environment : IEnvironment = {
     consumerKey: "YVVr5F41kDheOVVQ1g4wjwhUjbAa",
     productId: "93f253ca-db35-432e-829b-1f3edb86c2cd",
     aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
-    topazDB: "pocbd",
     productSKUs: [
       <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
       <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
@@ -164,7 +163,7 @@ export const environment : IEnvironment = {
       return "";
     },
     get topazURI() {
-      return "https://topaz-dev.mepdevops.com/v2.0";
+      return "https://stg-topaz.mepdevelopment.net/consumer/v3";
     },
     get trimbleEcom() {
       return "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja";

@@ -263,7 +263,7 @@ describe('GraphicalTakeoffComponent', () => {
         createAnnotationGroup(payload: any){},
         createEstimateLineItem: () => {},
         deleteDrawing() {},
-        deleteTakeoff(drawingId: string, deleteId: any){},
+        deleteTakeoff(deleteId: string){},
         editDrawingScale() {},
         endNewRun(autoRun: boolean, includes?: RunIncludes){},
         getDefaultUserSettings(userId: any){ return { keybindings:{} }},
@@ -845,6 +845,58 @@ describe('GraphicalTakeoffComponent', () => {
       });
     });
 
+    describe('onDeleteTakeoffDialogHidden', () => {
+      it('should set isDeleteTakeoffDialogVisible to false', () => {
+        component.isDeleteTakeoffDialogVisible = true;
+        component.onDeleteTakeoffDialogHidden();
+        expect(component.isDeleteTakeoffDialogVisible).toBe(false);
+      });
+    });
+
+    describe('deleteTakeoff', () => {
+      it('should set isDeleteTakeoffDialogVisible to false, takeoffIdToDelete to null and to call deleteTakeOff on the stateservice if estimateLIneItem is not null', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        component.isDeleteTakeoffDialogVisible = true;
+        component.takeoffIdToDelete = "123456";
+        spyOn(stateService, 'deleteTakeoff').and.returnValue(of({ }));
+
+        component.deleteTakeoff("123456");
+        
+        expect(component.isDeleteTakeoffDialogVisible).toBe(false);
+        expect(component.takeoffIdToDelete).toBe(null);
+        expect(stateService.deleteTakeoff).toHaveBeenCalledWith("123456")
+
+      });
+
+      it('should not set isDeleteTakeoffDialogVisible to false, takeoffIdToDelete to null and not call deleteTakeOff on the stateservice if estimateLIneItem is null', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        component.isDeleteTakeoffDialogVisible = true;
+        component.takeoffIdToDelete = "123456";
+        spyOn(stateService, 'deleteTakeoff').and.returnValue(of({ }));
+
+        component.deleteTakeoff(null);
+        
+        expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+        expect(component.takeoffIdToDelete).toBe("123456");
+        expect(stateService.deleteTakeoff).not.toHaveBeenCalled()
+
+      });
+
+      it('should call buildDeleteTakeoffCommand on the toolsService and the addCanvasCommand with command created on the toolservice when estimateLineItemId is not null', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        const toolsService: ToolsService = TestBed.inject(ToolsService);
+        spyOn(stateService, 'deleteTakeoff').and.returnValue(of({ }));
+        spyOn(toolsService, 'buildDeleteTakeoffCommand').and.returnValue(<any>{id: "test"});
+        spyOn(stateService, 'addCanvasCommand');
+
+
+        component.deleteTakeoff("123456");       
+        
+        expect(toolsService.buildDeleteTakeoffCommand).toHaveBeenCalledWith("123456")
+        expect(stateService.addCanvasCommand).toHaveBeenCalledWith({id: "test"})
+      });
+    });
+
     describe('isScaleSet', () => {
       it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -1029,7 +1081,20 @@ describe('GraphicalTakeoffComponent', () => {
         expect(extractRawShapeSpy).toHaveBeenCalled();
         expect(updateCurrentAnnotationGroupSpy).toHaveBeenCalled();
 
-      })
+      });
+
+      it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true when called with deleteAnnotationCallBack', () => {
+        const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: {takeoffId: "123456" } };
+        component.takeoffIdToDelete = null;
+        component.isDeleteTakeoffDialogVisible = false;
+        
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+
+        expect(component.takeoffIdToDelete).toBe("123456");
+        expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+      });
+
     });
 
     describe('onShowing event', () => {
