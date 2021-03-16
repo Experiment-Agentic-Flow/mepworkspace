@@ -2,12 +2,12 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
-import { filter } from 'node_modules/rxjs/operators';
-import { concat, forkJoin, Observable} from 'rxjs';
+import { catchError, filter, tap } from 'node_modules/rxjs/operators';
+import { concat, forkJoin, Observable, throwError} from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
-  AuditTrailRecord, CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION, TakeoffViewModel,
+  CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingsStateService } from './drawings-state.service';
@@ -17,6 +17,8 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { map, retry, switchMap, take, takeWhile } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService implements OnDestroy {
@@ -53,16 +55,23 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     const saveEstimateLineItem$ =  this.estimateTakeoffFacade.getSelectedEstimateLineItem$.pipe(
      take(1),
      switchMap(item => this.estimateLineItemService.createEstimateLineItem(item).pipe(
-       take(1),
        retry(3),
-       map(estimateItem => estimateItem)
+       map(estimateItem => estimateItem),
+       tap((estimateItem) => {
+        this.toastService.success(
+          this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription: estimateItem.itemDescription  })
+        )
+      }),
+      catchError((error) => {
+        this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+        return throwError(error);
+      })
      ))
    );
 
     const saveAnnotation$ =   this.annotationsFacade.currentAnnotation$.pipe(
       take(1),
       switchMap( item => this.annotationsService.saveAnnotationGroup(item).pipe(
-        take(1),
         retry(3),
         map(_ => this.annotationsFacade.persistAnnotation(item))
       ))
@@ -103,6 +112,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private takeoffFacade: TakeoffFacade,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
   ) {
     super();
 
