@@ -860,11 +860,11 @@ describe('GraphicalTakeoffComponent', () => {
         component.takeoffIdToDelete = "123456";
         spyOn(stateService, 'deleteTakeoff').and.returnValue(of({ }));
 
-        component.deleteTakeoff("123456");
+        component.deleteTakeoff("123456", null);
         
         expect(component.isDeleteTakeoffDialogVisible).toBe(false);
         expect(component.takeoffIdToDelete).toBe(null);
-        expect(stateService.deleteTakeoff).toHaveBeenCalledWith("123456")
+        expect(stateService.deleteTakeoff).toHaveBeenCalledWith("123456",null);
 
       });
 
@@ -874,7 +874,7 @@ describe('GraphicalTakeoffComponent', () => {
         component.takeoffIdToDelete = "123456";
         spyOn(stateService, 'deleteTakeoff').and.returnValue(of({ }));
 
-        component.deleteTakeoff(null);
+        component.deleteTakeoff(null,null);
         
         expect(component.isDeleteTakeoffDialogVisible).toBe(true);
         expect(component.takeoffIdToDelete).toBe("123456");
@@ -890,10 +890,27 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(stateService, 'addCanvasCommand');
 
 
-        component.deleteTakeoff("123456");       
+        component.deleteTakeoff("123456",null);       
         
-        expect(toolsService.buildDeleteTakeoffCommand).toHaveBeenCalledWith("123456")
+        expect(toolsService.buildDeleteTakeoffCommand).toHaveBeenCalledWith("123456");
         expect(stateService.addCanvasCommand).toHaveBeenCalledWith({id: "test"})
+      });
+    });
+
+    describe('delete button clicked', () => {
+      it('should call deleteTakeoff with the estimateLIneItemId when delete is clicked', () => {        
+        component.takeoffIdToDelete = "123456";
+        const buttonElement = fixture.debugElement.query(By.css('#deleteTakeoffItemDialog'));
+
+        spyOn(component, 'deleteTakeoff').and.returnValue();
+           
+        buttonElement.triggerEventHandler('click', null);
+        fixture.detectChanges();
+    
+        fixture.whenStable().then(() => {
+          expect(component.deleteTakeoff).toHaveBeenCalledWith("123456", null);
+         
+        });
       });
     });
 
@@ -1130,6 +1147,24 @@ describe('GraphicalTakeoffComponent', () => {
         expect(processCommandRequestSpy).toHaveBeenCalledWith(eventMock.itemData.command);
       });
     });
+
+    describe('RemoveRowFromAuditTrail event', () => {
+      it('should call deleteTakeOff passing in the estimate line item id and description', () => {        
+        const eventMock = <any>{
+          id: "123456",
+          itemDescription: "Test description"       
+        };
+
+        const deleteTakeoffSpy = spyOn(component, 'deleteTakeoff');
+        const takeoffPanelComponent: TakeoffBottomPanelComponent = fixture.debugElement.query(By.directive(TakeoffBottomPanelComponent)).componentInstance;
+        
+        takeoffPanelComponent.removeRowFromAuditTrail.emit(eventMock);  
+        fixture.detectChanges();
+
+        expect(deleteTakeoffSpy).toHaveBeenCalledWith("123456","Test description");
+      });
+    });
+
 
     describe('processCommandRequest', () => {
       it('should call onCancelForm when Command is cancelRun', () => {        

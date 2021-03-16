@@ -98,7 +98,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
       tap(_ => {
         this.estimateLineItemService.reloadItems();
         if (itemDescription){
-          this.toastService.createToast(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
+          this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
         }
       }),
     );
