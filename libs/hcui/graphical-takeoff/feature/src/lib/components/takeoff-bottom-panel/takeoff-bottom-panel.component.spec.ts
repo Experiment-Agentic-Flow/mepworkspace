@@ -5,8 +5,10 @@ import { UiCommonModule } from "@hcworkspace/ui-common";
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
+import { By } from '@angular/platform-browser';
+import { MockComponent } from 'ng-mocks';
 
 @Component({ selector: 'mep-content-search', template: '' })
 class MockContentSearchComponent {
@@ -49,7 +51,11 @@ describe('GraphicalPanelBottomComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [UiCommonModule],
-      declarations: [ TakeoffBottomPanelComponent, MockContentSearchComponent, SliderPanelStub ],
+      declarations: [ 
+        TakeoffBottomPanelComponent, 
+        MockContentSearchComponent, 
+        SliderPanelStub
+      ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
@@ -119,5 +125,21 @@ describe('GraphicalPanelBottomComponent', () => {
 
 
     expect(contentSearchService.options.actions.addSearchItem.text).toEqual('add-takeoff-button');
+  });
+
+  describe('onRemoveRow', () => {
+    it('should emit removeRowFromAuditTrail event with the estimateLineitem', () => {        
+      const eventMock = <any>{
+        id: "123456",
+        itemDescription: "Test description"       
+      };
+
+      const removeRowFromAuditTrailSpy = spyOn(component.removeRowFromAuditTrail, 'emit');
+      component.onRemoveRow(eventMock);
+
+      fixture.detectChanges();
+
+      expect(removeRowFromAuditTrailSpy).toHaveBeenCalledWith(eventMock);
+    });
   });
 });
