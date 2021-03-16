@@ -393,11 +393,11 @@ describe('SummaryNotificationsComponent', () => {
       fixture.detectChanges();
 
       component.arePricingUpdateItemsFiltered = false;
-      component.onPricingUpdateViewMenuItemClick();
+      component.onPricingUpdateViewMenuItemClick(0);
       expect(filterSummaryPricingUpdateItemsSpy).toHaveBeenCalledWith(true);
 
       component.arePricingUpdateItemsFiltered = true;
-      component.onPricingUpdateViewMenuItemClick();
+      component.onPricingUpdateViewMenuItemClick(0);
       expect(filterSummaryPricingUpdateItemsSpy).toHaveBeenCalledWith(false);
     });
 
@@ -410,11 +410,11 @@ describe('SummaryNotificationsComponent', () => {
       fixture.detectChanges();
 
       component.areMissingPriceItemsFiltered = false;
-      component.onMissingPriceViewMenuItemClick();
+      component.onMissingPriceViewMenuItemClick(0);
       expect(filterSummaryMissingPriceItemsSpy).toHaveBeenCalledWith(true);
 
       component.areMissingPriceItemsFiltered = true;
-      component.onMissingPriceViewMenuItemClick();
+      component.onMissingPriceViewMenuItemClick(0);
       expect(filterSummaryMissingPriceItemsSpy).toHaveBeenCalledWith(false);
     });
 
@@ -427,11 +427,11 @@ describe('SummaryNotificationsComponent', () => {
       fixture.detectChanges();
 
       component.areMissingLaborItemsFiltered = false;
-      component.onMissingLaborViewMenuItemClick();
+      component.onMissingLaborViewMenuItemClick(0);
       expect(filterSummaryMissingLaborItemsSpy).toHaveBeenCalledWith(true);
 
       component.areMissingLaborItemsFiltered = true;
-      component.onMissingLaborViewMenuItemClick();
+      component.onMissingLaborViewMenuItemClick(0);
       expect(filterSummaryMissingLaborItemsSpy).toHaveBeenCalledWith(false);
     });
   });
