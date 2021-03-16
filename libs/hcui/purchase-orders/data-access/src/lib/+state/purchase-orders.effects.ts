@@ -13,6 +13,7 @@ import {
   savePurchaseOrderFailure,
   savePurchaseOrderSuccess,
 } from './purchase-orders.actions';
+import * as PurchaseOrdersAction from './purchase-orders.actions';
 import { PurchaseOrdersService } from '../services/purchase-orders.service';
 import { PurchaseOrder } from '../models/purchase-order';
 import { switchMap, map, catchError, withLatestFrom, exhaustMap, tap } from 'rxjs/operators';
@@ -26,6 +27,21 @@ export class PurchaseOrdersEffects {
     private translocoService: TranslocoService,
     private purchaseOrdersService: PurchaseOrdersService
   ) {}
+
+  deletePurchaseOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(PurchaseOrdersAction.deletePurchaseOrder),
+      switchMap((action) => {
+        return this.purchaseOrdersService.deletePurchaseOrder(action.payload).pipe(
+          map(() => PurchaseOrdersAction.deletePurchaseOrderSuccess({ payload: action.payload })),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('purchaseOrders.failedDeletePurchaseOrder'));
+            return of(PurchaseOrdersAction.deletePurchaseOrderFailure());
+          })
+        );
+      })
+    )
+  );
 
   loadPurchaseOrders$ = createEffect(() =>
     this.actions$.pipe(
