@@ -23,7 +23,8 @@
           <ng-container>
             <a id="itemManagerMenuLink" (click)="clickItemManagerLink($event)">{{ t('myContent') }}</a>
           </ng-container>
-          <a id="ampMenuLink" href={{accountManagementURI}} target="_blank">{{ t('amp') }}</a>
+          <a *ngIf="!(featureToggleData$ | async).TruEst_LMP" id="ampMenuLink" href={{ampURI}} target="_blank">{{ t('amp') }}</a>
+          <a *ngIf="(featureToggleData$ | async).TruEst_LMP" id="lmpMenuLink" href={{lmpURI}} target="_blank">{{ t('amp') }}</a>
         </div>
       </div>
 

@@ -37,6 +37,7 @@ export interface IEnvironment {
     readonly itemManagerPartURI: string;
     readonly licenseURI: string;
     readonly licenseURIv2: string;
+    readonly lmpURI: string;
     readonly loggerURI: string;
     readonly logoutUrl: string;
     readonly luckinsURI: string;
@@ -56,7 +57,6 @@ export interface IEnvironment {
     readonly topazURI: string;
     readonly trimbleEcom: string;
     readonly wbsReferenceDataURI: string;
-    readonly lmpURI: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it 
@@ -98,6 +98,7 @@ export class IEnvironmentTest implements IEnvironment {
     itemManagerPartURI = null;
     licenseURI = null;
     licenseURIv2 = null;
+    lmpURI = null;
     loggerURI = null;
     logoutUrl = null;
     luckinsURI = null;
@@ -117,5 +118,4 @@ export class IEnvironmentTest implements IEnvironment {
     topazURI = null;
     trimbleEcom = null;
     wbsReferenceDataURI = null;
-    lmpURI = null;
 }

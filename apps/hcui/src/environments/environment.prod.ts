@@ -45,6 +45,7 @@ export const environment: IEnvironment = {
     itemManagerPartURI: "https://services.trimbleplatform.com/inventories/part",
     licenseURI : "https://services.trimbleplatform.com/licenses",
     licenseURIv2 : "https://services.trimbleplatform.com/licenses/v2",
+    lmpURI: 'https://meplicensing.trimble.com',
     loggerURI: "",
     logoutUrl : "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Ftruest.trimble.com%3A%2Flogin",
     luckinsURI : "https://services.trimbleplatform.com/luckinsservice",
@@ -63,7 +64,6 @@ export const environment: IEnvironment = {
     toolsURI: "",
     topazURI: "https://prod.mepwarehouse.trimble.com/v2.0",
     trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
-    wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
-    lmpURI: 'https://meplicensing.trimble.com'
+    wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata'
 };
 

@@ -104,6 +104,9 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/licenses/v2";
     //return "http://localhost:5000/licenses/v2";
   },
+  get lmpURI() {
+    return "https://lmp-stg.mepdevelopment.com";
+  },
   get loggerURI() {
     return "";
   },
@@ -172,8 +175,5 @@ export const environment: IEnvironment = {
   get wbsReferenceDataURI() {
     return "https://dev-services.trimbleplatform.ninja/wbsreferencedata"
     //return "http://localhost:50291/wbsreferencedata";
-  },
-  get lmpURI() {
-    return "https://lmp-stg.mepdevelopment.com";
   }
 };
