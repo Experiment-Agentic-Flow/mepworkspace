@@ -621,7 +621,13 @@
       "cancel": "Cancel"
     },
     "upload": "Upload",
-    "uploadYourDrawingsModalTitle": "Upload your drawings"
+    "uploadYourDrawingsModalTitle": "Upload your drawings",
+    "deleteTakeoff":{
+      "title":"Delete Takeoff",
+      "deleteButton":"Delete",
+      "cancelButton": "Cancel",
+      "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
+    }
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Takeoff",
@@ -1482,7 +1488,12 @@
       },
       "creationDate":"Creation Date"
     },
+    "cancelButton": "Cancel",
+    "deleteButton": "Delete",
+    "deletePurchaseOrder": "Delete Purchase Order",
+    "warningDelete": "Are you sure you want to delete this purchase order?",
     "failedSavePurchaseOrder": "Failed to save purchase order",
-    "failedLoadPurchaseOrders": "Failed to load purchase orders"
+    "failedLoadPurchaseOrders": "Failed to load purchase orders",
+    "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   }
 }

@@ -161,7 +161,7 @@ const appRoutes: Routes = [
     data: {
       estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' },
       estimatesGuard: { redirectTo: 'estimates' },
-      takeoffGuard: { redirectTo: 'ticksheet' } 
+      takeoffGuard: { redirectTo: 'ticksheet' }
     },
   },
   {
@@ -183,7 +183,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'estimate-takeoff',
-    children: [...estimateTakeoffRoutes],
+    children: [...estimateTakeoffRoutes, estimateNameRoute],
     canActivate: [FeatureFlagGuard, EstimatesGuard, EstimateV2Guard],
     data: {
       featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
@@ -194,7 +194,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'graphical-takeoff',
-    children: [...graphicalTakeoffRoutes],
+    children: [...graphicalTakeoffRoutes, estimateNameRoute],
     canActivate: [FeatureFlagGuard, EstimatesGuard, EstimateV2Guard],
     data: {
       featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
