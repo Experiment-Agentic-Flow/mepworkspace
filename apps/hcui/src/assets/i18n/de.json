@@ -259,7 +259,10 @@
       "missingLaborMessage": "Artikel ohne Arbeitsleistung",
       "missingPriceHeading": "Fehlender Preis",
       "missingPriceMessage": "Artikel ohne Preis",
-      "updatePricingTitle": "Preise aktualisieren"
+      "updatePricingTitle": "Preise aktualisieren",
+      "view": "Ansicht",
+      "showAllRows": "Alle Zeilen anzeigen",
+      "showOnlyRowsWithThisNotification": "Nur Zeilen mit dieser Benachrichtigung anzeigen"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -618,11 +621,17 @@
       "noScaleSet": "Kein Massstab gesetzt"
     },
     "contextMenu": {
-      "commit": "Verpflichten",
+      "commit": "Übernehmen",
       "cancel": "Abbrechen"
     },
     "upload": "Hochladen",
-    "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
+    "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen",
+    "deleteTakeoff":{
+      "title":"Artikel löschen",
+      "deleteButton":"Löschen",
+      "cancelButton": "Abbrechen",
+      "deleteMessage": "Sollen alle mit dieser Stückliste verbundenen Anmerkungen wirklich gelöscht werden?"
+    }
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",
@@ -723,7 +732,7 @@
       "navigate": "Navigieren",
       "annotate": "Kommentieren",
       "nextSummary": "Weiter: Zusammenfassung",
-      "unableToRotate": "Nach den hinzugefügten Anmerkungen kann nicht gedreht werden",
+      "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",
@@ -1379,8 +1388,10 @@
     "pricingAndLabor": "Preisgestaltung und Arbeit",
     "price": "Preis",
     "priceLaborUnit": "Preis / Arbeitseinheit",
+    "pricePerUnit": "Preis pro Einheit",
     "totalPrice": "Gesamtpreis",
     "labor": "Arbeit",
+    "laborPerUnit": "Arbeitsleistung pro Einheit",
     "totalLabor": "Gesamtarbeit",
     "hrs": "Std",
     "noData": "Keine Daten",
@@ -1481,7 +1492,12 @@
       },
       "creationDate":"Datum der Erstellung"
     },
+    "cancelButton": "Abbrechen",
+    "deleteButton": "Löschen",
+    "deletePurchaseOrder": "Bestellung löschen",
+    "warningDelete": "Soll diese Bestellung wirklich gelöscht werden?",
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
-    "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden"
+    "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden",
+    "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
   }
 }

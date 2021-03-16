@@ -259,7 +259,10 @@
       "missingLaborMessage": "item(s) without labor",
       "missingPriceHeading": "Missing Price",
       "missingPriceMessage": "item(s) without price",
-      "updatePricingTitle": "Update Prices"
+      "updatePricingTitle": "Update Prices",
+      "view": "View",
+      "showAllRows": "Show All Rows",
+      "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -439,7 +442,7 @@
       "factoredHours": "Factored Hours",
       "review": "Review",
       "useToAverageCrewRate": "Use this table to enter your average crew rate per man hour plus additional burden and fringe if applicable.",
-      "useToCalculatedCrewRate": "Use this table to define the number of each Foreman, Journeyman and Apprentice that will be part of your crew. Then, enter their cost plus burden and fringe if applicable.  TruEst will calculate your average rate per man hour based on this crew mix.",
+      "useToCalculatedCrewRate": "Use this table to define the number of each Foreman, Journeyman and Apprentice that will be part of your crew. This will be used to calculate your average rate per man hour based on this crew mix.",
       "rateTable": "Rate table",
       "averageCrewRate": "Average crew rate",
       "calculatedCrewRate": "Calculated crew rate",
@@ -622,7 +625,13 @@
       "cancel": "Cancel"
     },
     "upload": "Upload",
-    "uploadYourDrawingsModalTitle": "Upload your drawings"
+    "uploadYourDrawingsModalTitle": "Upload your drawings",
+    "deleteTakeoff":{
+      "title":"Delete Takeoff",
+      "deleteButton":"Delete",
+      "cancelButton": "Cancel",
+      "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
+    }
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Takeoff",
@@ -723,7 +732,7 @@
       "navigate": "Navigate",
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
-      "unableToRotate": "Unable to rotate after annotations added",
+      "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -1379,8 +1388,10 @@
     "pricingAndLabor": "Pricing and Labor",
     "price": "Price",
     "priceLaborUnit": "Price / Labor Unit",
+    "pricePerUnit": "Price per Unit",
     "totalPrice": "Total Price",
     "labor": "Labor",
+    "laborPerUnit": "Labor per Unit",
     "totalLabor": "Total Labor",
     "hrs": "Hrs",
     "noData": "No data",
@@ -1481,7 +1492,12 @@
       },
       "creationDate":"Creation Date"
     },
+    "cancelButton": "Cancel",
+    "deleteButton": "Delete",
+    "deletePurchaseOrder": "Delete Purchase Order",
+    "warningDelete": "Are you sure you want to delete this purchase order?",
     "failedSavePurchaseOrder": "Failed to save purchase order",
-    "failedLoadPurchaseOrders": "Failed to load purchase orders"
+    "failedLoadPurchaseOrders": "Failed to load purchase orders",
+    "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   }
 }

@@ -1,6 +1,6 @@
 import { PricedItem } from './../models/priced-item.model';
 import { TakeoffSummaryModel } from './../models/takeoff-summary.model';
-import { createFeatureSelector, createSelector, State } from '@ngrx/store';
+import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { SUMMARY_FEATURE_KEY, SummaryState } from './summary.reducer';
 import { Vendor } from '../models/vendor.model';
 
@@ -92,12 +92,27 @@ const getPriceUpdateEstimateLineItems = createSelector(
 
 const getPriceUpdateEstimateLineItemsInProgress = createSelector(
   getSummaryState,
-  (state: SummaryState) => (state.priceUpdateEstimateLineItemsInProgress) 
+  (state: SummaryState) => (state.priceUpdateEstimateLineItemsInProgress)
 );
 
 const getPriceUpdateEstimateLineItemsIsCompleted = createSelector(
   getSummaryState,
-  (state: SummaryState) => (state.priceUpdateEstimateLineItemsCompleted) 
+  (state: SummaryState) => (state.priceUpdateEstimateLineItemsCompleted)
+);
+
+const getArePricingUpdateItemsFiltered = createSelector(
+  getSummaryState,
+  (state: SummaryState) => (state.filterPricingUpdateItems)
+);
+
+const getAreMissingPriceItemsFiltered = createSelector(
+  getSummaryState,
+  (state: SummaryState) => (state.filterMissingPriceItems)
+);
+
+const getAreMissingLaborItemsFiltered = createSelector(
+  getSummaryState,
+  (state: SummaryState) => (state.filterMissingLaborItems)
 );
 
 export const summaryQuery = {
@@ -116,5 +131,8 @@ export const summaryQuery = {
   getPriceUpdateEstimateLineItemsLoaded,
   getPriceUpdateEstimateLineItems,
   getPriceUpdateEstimateLineItemsInProgress,
-  getPriceUpdateEstimateLineItemsIsCompleted
+  getPriceUpdateEstimateLineItemsIsCompleted,
+  getArePricingUpdateItemsFiltered,
+  getAreMissingPriceItemsFiltered,
+  getAreMissingLaborItemsFiltered,
 };
