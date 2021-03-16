@@ -1,4 +1,4 @@
-import { concatMap } from 'rxjs/operators';
+import { concatMap, tap } from 'rxjs/operators';
 import { catchError, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -20,6 +20,7 @@ export class EstimateTakeoffEffects {
   createEstimateLineItem$ = createEffect(() => 
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createEstimateLineItem),
+      tap(()=> { console.log("effect recieved create line item") }),
       concatMap((action) => 
         this.estimateItemService.createEstimateLineItem(action.item).pipe(
           map((item) => {
@@ -28,13 +29,13 @@ export class EstimateTakeoffEffects {
               this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
             );
             return EstimateTakeoffActions.createEstimateLineItemSuccess({ item })
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+            return of(EstimateTakeoffActions.estimateTakeoffError());
           })
-        )
+        ),
       ),
-      catchError(() => {
-        this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
-        return of(EstimateTakeoffActions.estimateTakeoffError());
-      })
     )
   );
 }
