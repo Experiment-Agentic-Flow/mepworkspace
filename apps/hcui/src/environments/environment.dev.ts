@@ -45,6 +45,7 @@ export const environment: IEnvironment = {
   itemManagerPartURI: "https://dev-services.trimbleplatform.ninja/inventories/part",
   licenseURI: "https://dev-services.trimbleplatform.ninja/licenses",
   licenseURIv2: "https://dev-services.trimbleplatform.ninja/licenses/v2",
+  lmpURI: 'https://lmp-stg.mepdevelopment.com',
   loggerURI: "",
   logoutUrl: "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fdev-hcui.trimbleplatform.ninja%3A%2Flogin",
   luckinsURI: "https://dev-services.trimbleplatform.ninja/luckinsservice",
@@ -63,6 +64,5 @@ export const environment: IEnvironment = {
   toolsURI: "",
   topazURI: "https://topaz-dev.mepdevops.com/v2.0",
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
-  wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
-  lmpURI: 'https://lmp-stg.mepdevelopment.com'
+  wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata'
 };

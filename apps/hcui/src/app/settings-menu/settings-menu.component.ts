@@ -41,7 +41,6 @@ export class SettingsMenuComponent {
   contractManagementAppURI = environment.contractManagementAppURI;
   private isAlive = true;
   lmpURI = environment.lmpURI;
-  accountManagementURI: string;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -64,15 +63,6 @@ export class SettingsMenuComponent {
 
     this.appSettingsFacade.companySettings$.pipe().subscribe((companySettings) => {
       this.industry = companySettings.industry;
-    });
-
-    this.featureToggleData$.pipe(takeWhile(() => this.isAlive)).subscribe((featureToggleData) => {
-      if(featureToggleData.TruEst_LMP){
-        this.accountManagementURI = this.lmpURI;
-      }
-      else {
-        this.accountManagementURI = this.ampURI;
-      }
     });
   }
 

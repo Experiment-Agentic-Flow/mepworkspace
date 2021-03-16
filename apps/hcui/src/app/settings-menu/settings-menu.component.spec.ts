@@ -218,7 +218,8 @@ describe('SettingsMenuComponent', () => {
     component.featureToggleData$ = <Observable<FeatureToggleData>>of({
       TruEst_MCAA_Labor: true,
       TruEst_Contacts: true,
-      TruEst_Sites: true
+      TruEst_Sites: true,
+      TruEst_LMP: false
     });
 
     fixture.detectChanges();
@@ -236,6 +237,36 @@ describe('SettingsMenuComponent', () => {
     expect(menuItemsUnderSettingsCog[2].nativeElement.id).toBe('sitesMenuLink');
     expect(menuItemsUnderSettingsCog[3].nativeElement.id).toBe('itemManagerMenuLink');
     expect(menuItemsUnderSettingsCog[4].nativeElement.id).toBe('ampMenuLink');
+  });
+
+  it('should set the accountManagementURI with ampURI when not TruEst_LMP ', () => {
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+
+    component.featureToggleData$ = <Observable<FeatureToggleData>>of({
+      TruEst_LMP: false
+    });
+
+    fixture.detectChanges();
+
+    const href = fixture.debugElement.query(By.css('#ampMenuLink')).nativeElement.getAttribute('href');
+
+    expect(href).toBe(component.ampURI);
+  });
+
+  it('should set the accountManagementURI with lmpURI when TruEst_LMP', () => {
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+
+    component.featureToggleData$ = <Observable<FeatureToggleData>>of({
+      TruEst_LMP: true
+    });
+
+    fixture.detectChanges();
+
+    const href = fixture.debugElement.query(By.css('#lmpMenuLink')).nativeElement.getAttribute('href');
+
+    expect(href).toBe(component.lmpURI);
   });
 
   describe('Aptrinsic Bot', () => {
