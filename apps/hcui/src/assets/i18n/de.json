@@ -723,7 +723,7 @@
       "navigate": "Navigieren",
       "annotate": "Kommentieren",
       "nextSummary": "Weiter: Zusammenfassung",
-      "unableToRotate": "Nach den hinzugefügten Anmerkungen kann nicht gedreht werden",
+      "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",
