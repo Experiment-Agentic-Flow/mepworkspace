@@ -464,7 +464,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     }   
   }
 
-  onRowRemovedFromAuditTrail(estimateLineItem){
+  onRemoveRowFromAuditTrail(estimateLineItem){
     this.deleteTakeoff(estimateLineItem.id,estimateLineItem.itemDescription);
   }
 

@@ -1,7 +1,7 @@
 <div class="takeoff-audit-trail-container">
   <mep-takeoff-audit-trail-grid 
     [dataSource]="auditTrail"
-    (rowRemoved)="onRowRemoved($event)"
+    (removeRow)="onRemoveRow($event)"
     [hasGraphicalTakeoff]="hasGraphicalTakeoff"
   >
 </mep-takeoff-audit-trail-grid>
