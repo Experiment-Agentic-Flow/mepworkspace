@@ -7,5 +7,6 @@
     [isSliderOpened]="isSliderOpened$ | async"
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
     (formCanceled)="onCancelForm()"
+    [showBusy]="isAddTakeoffBusy"
   ></mep-takeoff-add-item>
 </div>
