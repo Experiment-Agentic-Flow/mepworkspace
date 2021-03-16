@@ -272,4 +272,27 @@ class CdkTrapFocusStubDirective {
     expect(assemblyDetailsComponent).not.toBeNull();
     expect(assemblyDetailsComponent.assemblyItems).toEqual(<any>[{ id: '1' }]);
   });
+
+  it('should update the assembly details as the assembly quantity is changed', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.estimateLineItem = <any>{
+      isAssembly: true,
+      children: <any>[{ id: '1' }],
+    };
+    component.isSliderOpened = true;
+    component.priceLaborQuantity = <any>{ quantity: 10 };
+    fixture.detectChanges();
+
+    // Act
+    component.onQuantityEdited(100);
+    fixture.detectChanges();
+
+    const assemblyDetailsComponent = fixture.debugElement
+      .query(By.directive(AssemblyDetailsComponent))
+      .injector.get(AssemblyDetailsComponent);
+
+    // Assert
+    expect(assemblyDetailsComponent.assemblyQuantity).toEqual(100);
+  });
 });
