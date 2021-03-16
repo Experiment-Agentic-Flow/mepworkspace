@@ -147,6 +147,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (this.hasGraphicalTakeoff){
       const selectedRowsData = dxGridInstance.getSelectedRowsData();
       this.removeRow.emit(selectedRowsData[0]); 
+      this.showDeleteButtonSource.next(false);
     }
     else{
       dxGridInstance.deleteRow(selectedRowIndex);

@@ -295,7 +295,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       mepGrid.gridOptions.onRowRemoved(e);
   
       expect(createToastSpy).not.toHaveBeenCalled();
-      let showDeleteButton: boolean = false;
+      let showDeleteButton = false;
       component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
       expect(showDeleteButton).toBeFalsy();
     });
@@ -305,7 +305,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   
 
   describe('deleteSelectedRow()', () => {
-    it(' should  hide the delete button and reset selectedItemKeys', () => {
+    it('should hide the delete button and reset selectedItemKeys', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = new DataSource({
