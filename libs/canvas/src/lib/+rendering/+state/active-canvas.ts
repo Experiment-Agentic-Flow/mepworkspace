@@ -1,4 +1,5 @@
-import fabric, { Canvas } from "fabric/fabric-impl";
+import { fabric } from "fabric";
+import { Canvas } from "fabric/fabric-impl";
 
 export default class ActiveCanvas {
   static canvas: Canvas;
@@ -37,7 +38,6 @@ export default class ActiveCanvas {
   static layerId: string;
   static activeLayerId: string;
 
-  static activeUser: any;
   static canvasLock: any;
 
   static annotationVersion: number = 1;

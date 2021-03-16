@@ -1,4 +1,5 @@
-import fabric, { Object } from "fabric/fabric-impl";
+import { fabric } from "fabric";
+import {Object} from "fabric/fabric-impl";
 import _ from "lodash";
 import Config from "../config/config";
 import ActiveTool from "../+state/active-tool";

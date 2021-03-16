@@ -17,7 +17,14 @@ export interface CanvasTool {
 
 export default class ActiveTool {
 
-    static tool: CanvasTool;
+    static tool: CanvasTool = {
+        name: '',
+        selectMode: false,
+        groupMode: true,
+        groupId: '',
+        takeoffId: '',
+        takeoffItem: null
+    };
 
     static properties = {
         id: null,

@@ -5,6 +5,7 @@ export * from './lib/canvas.module';
 export * from './lib/services/tools.service';
 export * from './lib/components/auto-count/auto-count.component';
 export * from './lib/components/canvas/canvas.component';
+export * from './lib/components/canvas-rendering/canvas-rendering.component';
 export * from './lib/components/context-menu/context-menu.component';
 export * from './lib/components/edit-object/edit-object.component';
 export * from './lib/components/edit-object/edit-style/edit-style.component';

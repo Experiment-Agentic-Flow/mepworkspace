@@ -1,10 +1,11 @@
-import { Image } from "fabric/fabric-impl";
+
 import _ from "lodash";
 import ActiveCanvas from "./+state/active-canvas";
 import { ActiveKeys } from "./+state/active-keys";
 import ActiveMode from "./+state/active-mode";
 import ActiveRun from "./+state/active-run";
 import ActiveTool from "./+state/active-tool";
+import ActiveUser from "./+state/active-user";
 import Config from "./config/config";
 import Constants from "./config/constants";
 import Calculate from "./core/calculate";
@@ -165,7 +166,7 @@ export default class CanvasManager {
   //   });
   // }
 
- static bindConnectedObjects() {
+  static bindConnectedObjects() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
 
     for (var obj in objects) {
@@ -429,6 +430,8 @@ export default class CanvasManager {
       fireRightClick: true
     });
 
+    this.addPrototypes();
+
     if (options.viewport) {
       ActiveCanvas.viewport = options.viewport;
     }
@@ -437,7 +440,7 @@ export default class CanvasManager {
     ActiveCanvas.drawingName = options.drawingName;
     ActiveCanvas.jobId = options.jobId;
     ActiveCanvas.jobName = options.jobName;
-    ActiveCanvas.activeUser = options.activeUser;
+    ActiveUser.user.id = options.activeUser;
     ActiveCanvas.activeLayer = options.activeLayer;
     ActiveCanvas.activeIndustry = options.activeIndustry;
     Config.keybindings = options.keybindings;
@@ -505,6 +508,111 @@ export default class CanvasManager {
     CanvasManager.endCurrentRun(false);
   }
 
+  static addPrototypes() {
+    fabric.Object.prototype.originX = fabric.Object.prototype.originY = 'center';
+
+    fabric.Object.prototype.toObject = (function (toObject) {
+      return function (propertiesToInclude) {
+        propertiesToInclude = (propertiesToInclude || []).concat(
+          ['drawingId', 'searchId', 'id', 'userId', 'userName', 'groupId', 'groupType', 'takeoffId', 'workspaceId', 'ordinal',
+            'line1Id', 'line2Id', 'counted', 'elevation', 'rawLength', 'length', 'locked',
+            'area', 'isoLength', 'detailScale', 'detailScaleMultiplier', 'isIsometric', 'linePattern',
+            'hidden', 'baseStroke', 'baseVertexStroke', 'baseFill', 'baseStrokeDashArray', 'systemId', 'picklistId',
+            'lineEnding', 'relatedVertexId', 'version', 'multiDrawingLink', 'adder', 'linkedView', 'svgPath', 'supportHover', 'connectionIds'
+          ]
+        );
+        return toObject.apply(this, [propertiesToInclude]);
+      };
+    })(fabric.Object.prototype.toObject);
+    fabric.Object.prototype.resizeToScale = function () {
+      // resizes an object that has been scaled (e.g. by manipulating the handles), setting scale to 1 and recalculating bounding box where necessary
+      switch (this.type) {
+        case "circle":
+          this.radius *= this.scaleX;
+          this.scaleX = 1;
+          this.scaleY = 1;
+          break;
+        case "ellipse":
+          this.rx *= this.scaleX;
+          this.ry *= this.scaleY;
+          this.width = this.rx * 2;
+          this.height = this.ry * 2;
+          this.scaleX = 1;
+          this.scaleY = 1;
+          break;
+        case "polygon":
+        case "polyline":
+          var points = this.get('points');
+          for (var i = 0; i < points.length; i++) {
+            var p = points[i];
+            p.x *= this.scaleX;
+            p.y *= this.scaleY;
+          }
+          this.scaleX = 1;
+          this.scaleY = 1;
+          this.width = this.getBoundingBox().width;
+          this.height = this.getBoundingBox().height;
+          break;
+        case "triangle":
+        case "line":
+        case "rect":
+          this.width *= this.scaleX;
+          this.height *= this.scaleY;
+          this.scaleX = 1;
+          this.scaleY = 1;
+        default:
+          break;
+      }
+    }
+
+    fabric.Object.prototype.getBoundingBox = function () {
+      var minX = null;
+      var minY = null;
+      var maxX = null;
+      var maxY = null;
+      switch (this.type) {
+        case "polygon":
+        case "polyline":
+          var points = this.get('points');
+
+          for (var i = 0; i < points.length; i++) {
+            if (typeof (minX) == undefined) {
+              minX = points[i].x;
+            } else if (points[i].x < minX) {
+              minX = points[i].x;
+            }
+            if (typeof (minY) == undefined) {
+              minY = points[i].y;
+            } else if (points[i].y < minY) {
+              minY = points[i].y;
+            }
+            if (typeof (maxX) == undefined) {
+              maxX = points[i].x;
+            } else if (points[i].x > maxX) {
+              maxX = points[i].x;
+            }
+            if (typeof (maxY) == undefined) {
+              maxY = points[i].y;
+            } else if (points[i].y > maxY) {
+              maxY = points[i].y;
+            }
+          }
+          break;
+        default:
+          minX = this.left;
+          minY = this.top;
+          maxX = this.left + this.width;
+          maxY = this.top + this.height;
+      }
+      return {
+        topLeft: new fabric.Point(minX, minY),
+        bottomRight: new fabric.Point(maxX, maxY),
+        width: maxX - minX,
+        height: maxY - minY
+      }
+    }
+  }
+
   static setActiveRevisionId(revisionId: string) {
     ActiveCanvas.drawingId = revisionId;
   }
@@ -531,7 +639,7 @@ export default class CanvasManager {
   }
 
   static setRunValid(valid: boolean) {
-    ActiveRun.valid = valid;  
+    ActiveRun.valid = valid;
   }
 
   static lockCanvas(state: boolean) {
@@ -552,8 +660,9 @@ export default class CanvasManager {
   }
 
   static setInitialDimensions() {
-    if (ActiveCanvas.canvas.backgroundImage && ActiveCanvas.canvas.backgroundImage instanceof Image) {
-      ActiveCanvas.canvas.setDimensions({ width: ActiveCanvas.canvas.backgroundImage.width as number, height: ActiveCanvas.canvas.backgroundImage.height as number });
+    let backgroundAsAny = ActiveCanvas.canvas.backgroundImage as any;
+    if (backgroundAsAny) {
+      ActiveCanvas.canvas.setDimensions({ width: backgroundAsAny.width as number, height: backgroundAsAny.height as number });
       ActiveCanvas.canvas.calcOffset();
       ActiveCanvas.canvas.requestRenderAll();
       CallbackHandler.invoke({
@@ -596,22 +705,24 @@ export default class CanvasManager {
     let imgRotation: number = 0;
     let imgAbsRotation: number = 0;
 
-    if (ActiveCanvas.canvas.backgroundImage && ActiveCanvas.canvas.backgroundImage instanceof Image
-      && ActiveCanvas.canvas.backgroundImage.angle
-      && ActiveCanvas.canvas.backgroundImage.width
-      && ActiveCanvas.canvas.backgroundImage.height) {
+    let backgroundImgAsAny = ActiveCanvas.canvas.backgroundImage as any;
 
-      imgRotation = ActiveCanvas.canvas.backgroundImage.angle;
+    if (backgroundImgAsAny
+      && backgroundImgAsAny.angle
+      && backgroundImgAsAny.width
+      && backgroundImgAsAny.height) {
+
+      imgRotation = backgroundImgAsAny.angle;
       imgAbsRotation = Math.abs(imgRotation);
 
       // use derived values for img width and height in case image has rotation value
-      derivedImgWidth = ActiveCanvas.canvas.backgroundImage.width;
-      derivedImgHeight = ActiveCanvas.canvas.backgroundImage.height;
+      derivedImgWidth = backgroundImgAsAny.width;
+      derivedImgHeight = backgroundImgAsAny.height;
       // looking for values like 90, 270, 450, 630, etc
       if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0) {
         // transpose width and height
-        derivedImgWidth = ActiveCanvas.canvas.backgroundImage.height;
-        derivedImgHeight = ActiveCanvas.canvas.backgroundImage.width;
+        derivedImgWidth = backgroundImgAsAny.height;
+        derivedImgHeight = backgroundImgAsAny.width;
       }
       const isPortraitOrientation = derivedImgHeight > derivedImgWidth;
       zoom = CanvasManager.determineZoom(isPortraitOrientation, derivedImgHeight, derivedImgWidth, viewport, zoom);
@@ -630,8 +741,8 @@ export default class CanvasManager {
       // https://stackoverflow.com/questions/32207966/how-to-zoom-in-and-center-on-an-object-with-fabricjs
 
       // passing true argument returns absolute coordinates (aCoords)
-
-      const imgCoordinates = ActiveCanvas.canvas.backgroundImage && ActiveCanvas.canvas.backgroundImage instanceof Image ? ActiveCanvas.canvas.backgroundImage.calcCoords(true): null;
+      let backgroundAsAny = ActiveCanvas.canvas.backgroundImage as any;
+      const imgCoordinates = backgroundAsAny ? backgroundAsAny.calcCoords(true) : null;
 
       // top-left of the drawing is actually found in different location names depending on rotation
       const imgTopLeftPosition = this.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
@@ -654,225 +765,259 @@ export default class CanvasManager {
   }
 
   static determineZoom(isPortraitOrientation: boolean, derivedImgHeight: number, derivedImgWidth: number, viewport: any, zoom: number) {
-  if (isPortraitOrientation) {
-    // portrait image, using height comparison should result in safe reduction/enlargement to display on monitor
-    zoom = viewport.height / derivedImgHeight;
-  }
-  else {
-    // landscape image, compare width first
-    zoom = viewport.width / derivedImgWidth;
-    let newHeight = derivedImgHeight * zoom;
-    if (newHeight > viewport.height) {
+    if (isPortraitOrientation) {
+      // portrait image, using height comparison should result in safe reduction/enlargement to display on monitor
       zoom = viewport.height / derivedImgHeight;
     }
+    else {
+      // landscape image, compare width first
+      zoom = viewport.width / derivedImgWidth;
+      let newHeight = derivedImgHeight * zoom;
+      if (newHeight > viewport.height) {
+        zoom = viewport.height / derivedImgHeight;
+      }
+    }
+    return zoom;
   }
-  return zoom;
-}
 
-static determineTopLeft(imgCoordinates: any, imgRotation: any, imgAbsRotation: any) {
-  // if rotated 0 or 360, top left is top left
-  if (imgRotation === 0 || imgAbsRotation % 360 === 0) {
+  static determineTopLeft(imgCoordinates: any, imgRotation: any, imgAbsRotation: any) {
+    // if rotated 0 or 360, top left is top left
+    if (imgRotation === 0 || imgAbsRotation % 360 === 0) {
+      return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
+    }
+    // if rotated 180, top left value found in bottom right
+    if (imgAbsRotation % 180 === 0) {
+      return { x: imgCoordinates.br.x, y: imgCoordinates.br.y };
+    }
+    // if rotated 90 or -270, top left value found in bottom left
+    let rotatedValues = [90, 450, 810, 1170, -270, -630, -990, -1350];
+    if (rotatedValues.includes(imgRotation)) {
+      return { x: imgCoordinates.bl.x, y: imgCoordinates.bl.y };
+    }
+    // if rotated -90 or 270, top left value found in top right
+    let negatedValues = rotatedValues.map(val => -val);
+    if (negatedValues.includes(imgRotation)) {
+      return { x: imgCoordinates.tr.x, y: imgCoordinates.tr.y };
+    }
+    // default
     return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
   }
-  // if rotated 180, top left value found in bottom right
-  if (imgAbsRotation % 180 === 0) {
-    return { x: imgCoordinates.br.x, y: imgCoordinates.br.y };
-  }
-  // if rotated 90 or -270, top left value found in bottom left
-  let rotatedValues = [90, 450, 810, 1170, -270, -630, -990, -1350];
-  if (rotatedValues.includes(imgRotation)) {
-    return { x: imgCoordinates.bl.x, y: imgCoordinates.bl.y };
-  }
-  // if rotated -90 or 270, top left value found in top right
-  let negatedValues = rotatedValues.map(val => -val);
-  if (negatedValues.includes(imgRotation)) {
-    return { x: imgCoordinates.tr.x, y: imgCoordinates.tr.y };
-  }
-  // default
-  return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
-}
 
-static loadDrawing(drawing: any) {
-  if (drawing) {
+  static loadDrawing(drawing: any) {
+    if (drawing) {
+      if (!drawing.rotation) drawing.rotation = 0;
+      this.setBackgroundImage(drawing.imagePath, drawing.rotation);
+      this.setActiveRevisionId(drawing.id);
+      this.setActiveRevisionName(drawing.name);
+      if (drawing.scale) this.setDrawingScale(drawing.scale);
+    }
+  }
+
+  static loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
+    if (annotations) {
+      ActiveCanvas.processEvent.select = false;
+      ActiveCanvas.canvas.loadFromJSON(annotations, () => { }, undefined);
+      CanvasManager.updateAnnotationVersion();
+      ActiveCanvas.processEvent.select = true;
+      ActiveCanvas.activeSelectionGroupId = '';
+      CanvasManager.bindConnectedObjects();
+      CanvasManager.bindObjectDecorations();
+      this.toggleShadows(Config.renderShadows);
+
+      if (defaultSelectedId) {
+        var groupId = Selector.getObjectGroupIdById(defaultSelectedId);
+        this.selectObjectsByGroupId(groupId, false);
+      }
+
+      if (ActiveCanvas.detached) {
+        //lock all takeoff if user is running in detached mode (no signaLR)
+        this.disableAllTakeoff(false);
+        this.disableByGroupType("linkedView", false);
+      }
+
+      //   drawTestShape();
+    }
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.annotationsLoadedCallback,
+      type: "notify",
+      data: { notifyConnectedClient: true }
+    });
+  }
+
+  static rotateDrawing(drawing: any) {
     if (!drawing.rotation) drawing.rotation = 0;
     this.setBackgroundImage(drawing.imagePath, drawing.rotation);
-    this.setActiveRevisionId(drawing.id);
-    this.setActiveRevisionName(drawing.name);
-    if (drawing.scale) this.setDrawingScale(drawing.scale);
-  }
-}
-
-static loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
-  if (annotations) {
-    ActiveCanvas.processEvent.select = false;
-    ActiveCanvas.canvas.loadFromJSON(annotations, ()=>{}, undefined);
-    CanvasManager.updateAnnotationVersion();
-    ActiveCanvas.processEvent.select = true;
-    ActiveCanvas.activeSelectionGroupId = '';
-    CanvasManager.bindConnectedObjects();
-    CanvasManager.bindObjectDecorations();
-    this.toggleShadows(Config.renderShadows);
-
-    if (defaultSelectedId) {
-      var groupId = Selector.getObjectGroupIdById(defaultSelectedId);
-      this.selectObjectsByGroupId(groupId, false);
-    }
-
-    if (ActiveCanvas.detached) {
-      //lock all takeoff if user is running in detached mode (no signaLR)
-      this.disableAllTakeoff(false);
-      this.disableByGroupType("linkedView", false);
-    }
-
-    //   drawTestShape();
   }
 
-  CallbackHandler.invoke({
-    name: Constants.CALLBACK.annotationsLoadedCallback,
-    type: "notify",
-    data: { notifyConnectedClient: true }
-  });
-}
-
-static rotateDrawing(drawing: any) {
-  if (!drawing.rotation) drawing.rotation = 0;
-  this.setBackgroundImage(drawing.imagePath, drawing.rotation);
-}
-
-static toggleShadows(state: boolean) {
-  Config.renderShadows = state;
-  var objects = ActiveCanvas.canvas.getObjects();
-
-  for (var obj in objects) {
-    if (objects.hasOwnProperty(obj)) {
-      Utilities.setObjectSpecialStyle(objects[obj]);
-    }
-  }
-  ActiveCanvas.canvas.requestRenderAll();
-}
-
-static clearAnnotations() {
-  ActiveCanvas.processEvent.select = false;
-  ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects().concat());
-  ActiveCanvas.canvas.clear();
-  ActiveCanvas.canvas.setZoom(1);
-  ActiveCanvas.canvas.setDimensions({ width: 300, height: 150 });
-  ActiveCanvas.canvas.requestRenderAll();
-  ActiveCanvas.processEvent.select = true;
-  CallbackHandler.invoke({
-    name: Constants.CALLBACK.unloadAnnotationsCallback,
-    type: "notify",
-    data: { notifyConnectedClient: false }
-  });
-}
-
-static changeTool(tool: any) {
-  this.changeMode({ name: 'Select' });
-  if (tool.style) {
-    this.changeToolProperties(tool.style);
-  }
-
-  if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
-    this.cancelRun(true);
-  }
-
-  ActiveTool.tool = tool;
-  if (tool.name === "connectedLine" || tool.name === "pointGroup" || tool.name === "linkedView") {
-    ActiveRun.inProgress = true;
-  }
-  if (tool !== "") {
-    ActiveCanvas.canvas.isDrawingMode = false;
-    Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
-    ActiveRun.inProgress = true;
-    this.disableAll();
-  } else {
-    Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.hover);
-    ActiveRun.inProgress = false;
-    this.enableAll();
-  }
-
-  if (ActiveRun.inProgress) {
-    ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
-  }
-}
-
-static changeMode(mode: any) {
-  ActiveCanvas.canvas.fire(Constants.EVENTS.toggleCrosshair);
-
-  ActiveCanvas.canvas.fire('pan:cancelled');
-
-  if (ActiveMode.mode.name === mode.name) {
-    ActiveMode.mode.name = Constants.MODES.select;
-  } else {
-    ActiveMode.mode.name = mode.name;
-  }
-
-  if (ActiveMode.mode.name === "Auto Count" || ActiveMode.mode.name.toLowerCase() === "reviewondrawing") {
-    this.filterSearchResults();
-  } else {
-    this.showAnnotations();
-  }
-
-  if (ActiveMode.mode.name === Constants.MODES.pan || ActiveMode.mode.name === "Align" || ActiveMode.mode.name === "Auto Count") {
-    this.disableAll();
-    Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.default);
-  } else if (ActiveMode.mode.name === Constants.MODES.select && ActiveRun.inProgress) {
-    Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
-  } else {
-    this.enableAll();
-  }
-
-
-}
-
-static changeToolProperties(properties: any) {
-  ActiveTool.properties.baseFill = ActiveTool.properties.fill = properties.fill;
-  ActiveTool.properties.baseStroke = ActiveTool.properties.stroke = properties.stroke;
-  ActiveTool.properties.baseVertexStroke = ActiveTool.properties.vertexStroke = properties.vertexStroke;
-}
-
-static updateAnnotationReview(object: any, properties: any) {
-  if (object !== null && object !== undefined) {
-    object.set({
-      baseStroke: properties.stroke,
-      baseVertexStroke: properties.vertexStroke,
-      baseFill: properties.fill,
-      strokeDashArray: properties.linePattern.strokeDashArray,
-      baseStrokeDashArray: properties.linePattern.strokeDashArray,
-      linePattern: properties.linePattern,
-      strokeWidth: properties.strokeWidth,
-      label: properties.label,
-      text: properties.label,
-      selectable: properties.selectable,
-      fontSize: properties.fontSize,
-      fontWeight: properties.fontWeight,
-      fontFamily: properties.fontFamily,
-      apprentice: properties.apprentice,
-      counted: properties.counted,
-      elevation: properties.elevation,
-      adder: properties.adder,
-      isoLength: properties.isoLength,
-      detailScale: properties.detailScale,
-      lineEnding: properties.lineEnding,
-      version: ActiveCanvas.annotationVersion,
-      type: "circleReview"
-    });
-
-    Utilities.setObjectSpecialStyle(object);
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-}
-
-static updateAnnotationTakeoffId(object: any, takeoffId: string) {
-  var objectsToSave = [];
-  if ((object.groupId !== "" || object.groupId !== undefined) && ActiveCanvas.groupMode === true) {
-    var objects = ActiveCanvas.canvas.getObjects() as any;
+  static toggleShadows(state: boolean) {
+    Config.renderShadows = state;
+    var objects = ActiveCanvas.canvas.getObjects();
 
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].groupId === object.groupId) {
+        Utilities.setObjectSpecialStyle(objects[obj]);
+      }
+    }
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  static clearAnnotations() {
+    ActiveCanvas.processEvent.select = false;
+    ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects().concat());
+    ActiveCanvas.canvas.clear();
+    ActiveCanvas.canvas.setZoom(1);
+    ActiveCanvas.canvas.setDimensions({ width: 300, height: 150 });
+    ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.processEvent.select = true;
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.unloadAnnotationsCallback,
+      type: "notify",
+      data: { notifyConnectedClient: false }
+    });
+  }
+
+  static changeTool(tool: any) {
+    this.changeMode({ name: 'Select' });
+    if (tool.style) {
+      this.changeToolProperties(tool.style);
+    }
+
+    if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
+      this.cancelRun(true);
+    }
+
+    ActiveTool.tool = tool;
+    if (tool.name === "connectedLine" || tool.name === "pointGroup" || tool.name === "linkedView") {
+      ActiveRun.inProgress = true;
+    }
+    if (tool !== "") {
+      ActiveCanvas.canvas.isDrawingMode = false;
+      Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
+      ActiveRun.inProgress = true;
+      this.disableAll();
+    } else {
+      Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.hover);
+      ActiveRun.inProgress = false;
+      this.enableAll();
+    }
+
+    if (ActiveRun.inProgress) {
+      ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
+    }
+  }
+
+  static changeMode(mode: any) {
+    ActiveCanvas.canvas.fire(Constants.EVENTS.toggleCrosshair);
+
+    ActiveCanvas.canvas.fire('pan:cancelled');
+
+    if (ActiveMode.mode.name === mode.name) {
+      ActiveMode.mode.name = Constants.MODES.select;
+    } else {
+      ActiveMode.mode.name = mode.name;
+    }
+
+    if (ActiveMode.mode.name === "Auto Count" || ActiveMode.mode.name.toLowerCase() === "reviewondrawing") {
+      this.filterSearchResults();
+    } else {
+      this.showAnnotations();
+    }
+
+    if (ActiveMode.mode.name === Constants.MODES.pan || ActiveMode.mode.name === "Align" || ActiveMode.mode.name === "Auto Count") {
+      this.disableAll();
+      Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.default);
+    } else if (ActiveMode.mode.name === Constants.MODES.select && ActiveRun.inProgress) {
+      Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
+    } else {
+      this.enableAll();
+    }
+
+
+  }
+
+  static changeToolProperties(properties: any) {
+    ActiveTool.properties.baseFill = ActiveTool.properties.fill = properties.fill;
+    ActiveTool.properties.baseStroke = ActiveTool.properties.stroke = properties.stroke;
+    ActiveTool.properties.baseVertexStroke = ActiveTool.properties.vertexStroke = properties.vertexStroke;
+  }
+
+  static updateAnnotationReview(object: any, properties: any) {
+    if (object !== null && object !== undefined) {
+      object.set({
+        baseStroke: properties.stroke,
+        baseVertexStroke: properties.vertexStroke,
+        baseFill: properties.fill,
+        strokeDashArray: properties.linePattern.strokeDashArray,
+        baseStrokeDashArray: properties.linePattern.strokeDashArray,
+        linePattern: properties.linePattern,
+        strokeWidth: properties.strokeWidth,
+        label: properties.label,
+        text: properties.label,
+        selectable: properties.selectable,
+        fontSize: properties.fontSize,
+        fontWeight: properties.fontWeight,
+        fontFamily: properties.fontFamily,
+        apprentice: properties.apprentice,
+        counted: properties.counted,
+        elevation: properties.elevation,
+        adder: properties.adder,
+        isoLength: properties.isoLength,
+        detailScale: properties.detailScale,
+        lineEnding: properties.lineEnding,
+        version: ActiveCanvas.annotationVersion,
+        type: "circleReview"
+      });
+
+      Utilities.setObjectSpecialStyle(object);
+      ActiveCanvas.canvas.requestRenderAll();
+    }
+  }
+
+  static updateAnnotationTakeoffId(object: any, takeoffId: string) {
+    var objectsToSave = [];
+    if ((object.groupId !== "" || object.groupId !== undefined) && ActiveCanvas.groupMode === true) {
+      var objects = ActiveCanvas.canvas.getObjects() as any;
+
+      for (var obj in objects) {
+        if (objects.hasOwnProperty(obj)) {
+          if (objects[obj].groupId === object.groupId) {
+            objects[obj].set({
+              takeoffId: takeoffId
+            });
+
+            Utilities.setObjectSpecialStyle(objects[obj]);
+
+            objectsToSave.push(objects[obj]);
+          }
+        }
+      }
+    } else {
+      object.set({
+        takeoffId: takeoffId
+      });
+
+      Utilities.setObjectSpecialStyle(object);
+
+      objectsToSave.push(object);
+    }
+    ActiveCanvas.canvas.requestRenderAll();
+    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
+  }
+
+  static clearAnnotationTakeoffId(takeoffId: string, groupId: string) {
+    var objects = Selector.getObjectsByTakeoffId(takeoffId);
+
+    var objectsToSave = [];
+
+    for (var obj in objects) {
+      if (objects.hasOwnProperty(obj)) {
+        if (groupId === undefined || groupId.toLowerCase() === objects[obj].groupId.toLowerCase() || groupId === "") {
           objects[obj].set({
-            takeoffId: takeoffId
+            takeoffId: "",
+            locked: false
           });
 
           Utilities.setObjectSpecialStyle(objects[obj]);
@@ -881,679 +1026,719 @@ static updateAnnotationTakeoffId(object: any, takeoffId: string) {
         }
       }
     }
-  } else {
-    object.set({
-      takeoffId: takeoffId
-    });
 
-    Utilities.setObjectSpecialStyle(object);
-
-    objectsToSave.push(object);
-  }
-  ActiveCanvas.canvas.requestRenderAll();
-  DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
-  this.bindObjectDecorations();
-  objectsToSave.length = 0;
-}
-
-static clearAnnotationTakeoffId(takeoffId: string, groupId: string) {
-  var objects = Selector.getObjectsByTakeoffId(takeoffId);
-
-  var objectsToSave = [];
-
-  for (var obj in objects) {
-    if (objects.hasOwnProperty(obj)) {
-      if (groupId === undefined || groupId.toLowerCase() === objects[obj].groupId.toLowerCase() || groupId === "") {
-        objects[obj].set({
-          takeoffId: "",
-          locked: false
-        });
-
-        Utilities.setObjectSpecialStyle(objects[obj]);
-
-        objectsToSave.push(objects[obj]);
-      }
-    }
+    ActiveCanvas.canvas.requestRenderAll();
+    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
   }
 
-  ActiveCanvas.canvas.requestRenderAll();
-  DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
-  this.bindObjectDecorations();
-  objectsToSave.length = 0;
-}
+  static updateAnnotationCountedByGroupId(groupId: string, isCounted: boolean) {
+    var objectsToSave = [];
 
-static updateAnnotationCountedByGroupId(groupId: string, isCounted: boolean) {
-  var objectsToSave = [];
-
-  var objects = ActiveCanvas.canvas.getObjects() as any;
-
-  for (var obj in objects) {
-    if (objects.hasOwnProperty(obj)) {
-      if (objects[obj].groupId.toLowerCase() === groupId.toLowerCase()) {
-        objects[obj].set({
-          counted: isCounted
-        });
-
-        Utilities.setObjectSpecialStyle(objects[obj]);
-
-        objectsToSave.push(objects[obj]);
-      }
-    }
-  }
-
-  ActiveCanvas.canvas.requestRenderAll();
-  DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
-  this.bindObjectDecorations();
-  objectsToSave.length = 0;
-}
-
-static updateObjectStyle(properties: any) {
-  var objectGroup;
-  var objectsToSave = [];
-  if (properties.groupId) {
-    objectGroup = Selector.getObjectGroup(properties.groupId);
-  }
-  for (var obj in objectGroup) {
-    if (objectGroup.hasOwnProperty(obj)) {
-      objectGroup[obj as any].set({
-        baseStroke: properties.baseStroke,
-        baseVertexStroke: properties.baseVertexStroke,
-        baseFill: properties.baseFill,
-        strokeDashArray: properties.baseStrokeDashArray,
-        baseStrokeDashArray: properties.baseStrokeDashArray,
-        strokeWidth: properties.strokeWidth,
-        styleId: properties.styleId,
-        layerId: properties.layerId
-      });
-
-      Utilities.setObjectSpecialStyle(objectGroup[obj as any]);
-
-      objectGroup[obj as any].dirty = true;
-
-      objectsToSave.push(objectGroup[obj as any]);
-    }
-  }
-
-  ActiveCanvas.canvas.requestRenderAll();
-  DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
-  this.bindObjectDecorations();
-  objectsToSave.length = 0;
-}
-
-static updateObjectText(properties: any) {
-  var objectGroup;
-  var objectsToSave = [];
-  if (properties.groupId) {
-    objectGroup = Selector.getObjectGroup(properties.groupId);
-  }
-  for (var obj in objectGroup) {
-    if (objectGroup.hasOwnProperty(obj)) {
-      objectGroup[obj as any].set({
-        fontSize: properties.fontSize,
-        fontFamily: properties.fontFamily,
-        text: properties.text
-      });
-
-      Utilities.setObjectSpecialStyle(objectGroup[obj as any]);
-
-      objectGroup[obj as any].dirty = true;
-
-      objectsToSave.push(objectGroup[obj as any]);
-    }
-  }
-
-  ActiveCanvas.canvas.requestRenderAll();
-  DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
-  this.bindObjectDecorations();
-  objectsToSave.length = 0;
-}
-
-static updateObjectTakeoff(properties: any) {
-  var object;
-  var objectsToSave = [];
-  if (properties.targetId) {
-    object = Selector.getAnnotationById(properties.targetId);
-  }
-
-  if (object) {
-    object.set({
-      takeoffItem: properties.takeoffItem,
-      counted: properties.counted,
-      adder: properties.adder,
-      elevation: properties.elevation,
-      length: properties.length,
-      isIsometric: properties.isIsometric
-    });
-    Utilities.setObjectSpecialStyle(object);
-
-    object.dirty = true;
-    objectsToSave.push(object);
-  }
-
-  ActiveCanvas.canvas.requestRenderAll();
-  DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
-  this.bindObjectDecorations();
-  objectsToSave.length = 0;
-}
-
-static convertSVGStringToObject(svgString: any) {
-  fabric.loadSVGFromString(svgString, function (objects, options) {
-    var obj = fabric.util.groupSVGElements(objects, options);
-    ActiveCanvas.canvas.add(obj).requestRenderAll();
-  });
-}
-
-static changeReviewAnnotationZOrder(objects: any) {
-  for (var obj in objects) {
-    if (objects.hasOwnProperty(obj)) {
-      ActiveCanvas.canvas.bringToFront(objects[obj]);
-    }
-  }
-}
-
-//TODO: update with utils and better get by group
-static changeAnnotationZOrder(object: any, direction: any) {
-  // direction = 'forward, backward, front, back'
-  // move the annotation up or down depending on the supplied direction
-
-  // if object belongs to a group, get each object in the group and update it with the same z-order.
-  // resave the object(s) to the database TODO: save doesn't appear to persist, I think fabric gives them new zorders when theyre rendered from the json
-  var objectsToSave = [];
-  if (object.groupId !== "" && object.groupId !== undefined && object.groupId !== "") {
     var objects = ActiveCanvas.canvas.getObjects() as any;
 
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].groupId === object.groupId) {
-          switch (direction) {
-            case "forward":
-              ActiveCanvas.canvas.bringForward(objects[obj]);
-              break;
-            case "backward":
-              ActiveCanvas.canvas.sendBackwards(objects[obj]);
-              break;
-            case "front":
-              ActiveCanvas.canvas.bringToFront(objects[obj]);
-              break;
-            case "back":
-              ActiveCanvas.canvas.sendToBack(objects[obj]);
-              break;
-            default:
-              return; // do nothing if no direction supplied
-          }
+        if (objects[obj].groupId.toLowerCase() === groupId.toLowerCase()) {
+          objects[obj].set({
+            counted: isCounted
+          });
+
+          Utilities.setObjectSpecialStyle(objects[obj]);
+
           objectsToSave.push(objects[obj]);
         }
       }
     }
-  } else {
-    // move zorder
-    switch (direction) {
-      case "forward":
-        ActiveCanvas.canvas.bringForward(object);
-        break;
-      case "backward":
-        ActiveCanvas.canvas.sendBackwards(object);
-        break;
-      case "front":
-        ActiveCanvas.canvas.bringToFront(object);
-        break;
-      case "back":
-        ActiveCanvas.canvas.sendToBack(object);
-        break;
-      default:
-        return; // do nothing if no direction supplied
-    }
-    objectsToSave.push(object);
+
+    ActiveCanvas.canvas.requestRenderAll();
+    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
   }
 
-  DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: false, context: null });
-
-  objectsToSave.length = 0;
-}
-
-static hideAnnotations() {
-  var objects = ActiveCanvas.canvas.getObjects() as any;
-  for (var obj in objects) {
-    if (objects.hasOwnProperty(obj)) {
-      objects[obj].set({ visible: false });
-      if (objects[obj].decorations) objects[obj].showDecorations(false);
+  static updateObjectStyle(properties: any) {
+    var objectGroup;
+    var objectsToSave = [];
+    if (properties.groupId) {
+      objectGroup = Selector.getObjectGroup(properties.groupId);
     }
-  }
-  ActiveCanvas.canvas.requestRenderAll();
-}
-
-static hideAnnotationsByTakeoffId(takeoffIds: any) {
-  var resultsToSave: any[] = [];
-  var objects = ActiveCanvas.canvas.getObjects() as any;
-  for (var obj in objects) {
-    if (objects.hasOwnProperty(obj)) {
-      if (objects[obj].takeoffId) {
-        _.filter(objects, function (c) {
-          if (c) {
-            if (takeoffIds.indexOf(c.takeoffId) !== -1) {
-              c.set({ visible: false, hidden: true });
-              if (c.decorations) c.showDecorations(false);
-              resultsToSave.push(c);
-            }
-          }
+    for (var obj in objectGroup) {
+      if (objectGroup.hasOwnProperty(obj)) {
+        objectGroup[obj as any].set({
+          baseStroke: properties.baseStroke,
+          baseVertexStroke: properties.baseVertexStroke,
+          baseFill: properties.baseFill,
+          strokeDashArray: properties.baseStrokeDashArray,
+          baseStrokeDashArray: properties.baseStrokeDashArray,
+          strokeWidth: properties.strokeWidth,
+          styleId: properties.styleId,
+          layerId: properties.layerId
         });
+
+        Utilities.setObjectSpecialStyle(objectGroup[obj as any]);
+
+        objectGroup[obj as any].dirty = true;
+
+        objectsToSave.push(objectGroup[obj as any]);
+      }
+    }
+
+    ActiveCanvas.canvas.requestRenderAll();
+    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
+  }
+
+  static updateObjectText(properties: any) {
+    var objectGroup;
+    var objectsToSave = [];
+    if (properties.groupId) {
+      objectGroup = Selector.getObjectGroup(properties.groupId);
+    }
+    for (var obj in objectGroup) {
+      if (objectGroup.hasOwnProperty(obj)) {
+        objectGroup[obj as any].set({
+          fontSize: properties.fontSize,
+          fontFamily: properties.fontFamily,
+          text: properties.text
+        });
+
+        Utilities.setObjectSpecialStyle(objectGroup[obj as any]);
+
+        objectGroup[obj as any].dirty = true;
+
+        objectsToSave.push(objectGroup[obj as any]);
+      }
+    }
+
+    ActiveCanvas.canvas.requestRenderAll();
+    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
+  }
+
+  static updateObjectTakeoff(properties: any) {
+    var object;
+    var objectsToSave = [];
+    if (properties.targetId) {
+      object = Selector.getAnnotationById(properties.targetId);
+    }
+
+    if (object) {
+      object.set({
+        takeoffItem: properties.takeoffItem,
+        counted: properties.counted,
+        adder: properties.adder,
+        elevation: properties.elevation,
+        length: properties.length,
+        isIsometric: properties.isIsometric
+      });
+      Utilities.setObjectSpecialStyle(object);
+
+      object.dirty = true;
+      objectsToSave.push(object);
+    }
+
+    ActiveCanvas.canvas.requestRenderAll();
+    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
+  }
+
+  static convertSVGStringToObject(svgString: any) {
+    fabric.loadSVGFromString(svgString, function (objects, options) {
+      var obj = fabric.util.groupSVGElements(objects, options);
+      ActiveCanvas.canvas.add(obj).requestRenderAll();
+    });
+  }
+
+  static changeReviewAnnotationZOrder(objects: any) {
+    for (var obj in objects) {
+      if (objects.hasOwnProperty(obj)) {
+        ActiveCanvas.canvas.bringToFront(objects[obj]);
       }
     }
   }
-  DataSerializer.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
-  ActiveCanvas.canvas.requestRenderAll();
-}
 
-static showAnnotationsByTakeoffId(takeoffIds: any) {
-  var resultsToSave = [];
-  var objects = ActiveCanvas.canvas.getObjects() as any;
-  for (var obj in objects) {
-    if (objects.hasOwnProperty(obj)) {
-      if (_.includes(takeoffIds, objects[obj].takeoffId)) {
-        objects[obj].set({ visible: true, hidden: false });
-        if (objects[obj].decorations) objects[obj].showDecorations(true);
-        resultsToSave.push(objects[obj]);
+  //TODO: update with utils and better get by group
+  static changeAnnotationZOrder(object: any, direction: any) {
+    // direction = 'forward, backward, front, back'
+    // move the annotation up or down depending on the supplied direction
+
+    // if object belongs to a group, get each object in the group and update it with the same z-order.
+    // resave the object(s) to the database TODO: save doesn't appear to persist, I think fabric gives them new zorders when theyre rendered from the json
+    var objectsToSave = [];
+    if (object.groupId !== "" && object.groupId !== undefined && object.groupId !== "") {
+      var objects = ActiveCanvas.canvas.getObjects() as any;
+
+      for (var obj in objects) {
+        if (objects.hasOwnProperty(obj)) {
+          if (objects[obj].groupId === object.groupId) {
+            switch (direction) {
+              case "forward":
+                ActiveCanvas.canvas.bringForward(objects[obj]);
+                break;
+              case "backward":
+                ActiveCanvas.canvas.sendBackwards(objects[obj]);
+                break;
+              case "front":
+                ActiveCanvas.canvas.bringToFront(objects[obj]);
+                break;
+              case "back":
+                ActiveCanvas.canvas.sendToBack(objects[obj]);
+                break;
+              default:
+                return; // do nothing if no direction supplied
+            }
+            objectsToSave.push(objects[obj]);
+          }
+        }
       }
-    }
-  }
-  DataSerializer.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
-  ActiveCanvas.canvas.requestRenderAll();
-}
-
-static filterCanvas(filter: any) {
-  if (filter) {
-    Filter.filterByProperty(filter.property, [filter.key], true);
-  }
-  else {
-    Filter.showAll();
-  }
-
-
-}
-
-static filterSearchResults() {
-  var objects = ActiveCanvas.canvas.getObjects() as any;
-  for (var obj in objects) {
-    if (objects.hasOwnProperty(obj)) {
-      if (objects[obj].groupType !== "searchResults" && objects[obj].type !== "rectangleWorkspace") {
-        objects[obj].set({ visible: false });
+    } else {
+      // move zorder
+      switch (direction) {
+        case "forward":
+          ActiveCanvas.canvas.bringForward(object);
+          break;
+        case "backward":
+          ActiveCanvas.canvas.sendBackwards(object);
+          break;
+        case "front":
+          ActiveCanvas.canvas.bringToFront(object);
+          break;
+        case "back":
+          ActiveCanvas.canvas.sendToBack(object);
+          break;
+        default:
+          return; // do nothing if no direction supplied
       }
+      objectsToSave.push(object);
     }
-  }
-  ActiveCanvas.canvas.requestRenderAll();
-}
 
-static hideTakeoff() {
-  var objects = ActiveCanvas.canvas.getObjects() as any;
-  for (var obj in objects) {
-    if (objects.hasOwnProperty(obj)) {
-      if (objects[obj].type !== "rectangleWorkspace") {
+    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: false, context: null });
+
+    objectsToSave.length = 0;
+  }
+
+  static hideAnnotations() {
+    var objects = ActiveCanvas.canvas.getObjects() as any;
+    for (var obj in objects) {
+      if (objects.hasOwnProperty(obj)) {
         objects[obj].set({ visible: false });
         if (objects[obj].decorations) objects[obj].showDecorations(false);
       }
     }
+    ActiveCanvas.canvas.requestRenderAll();
   }
-  ActiveCanvas.canvas.requestRenderAll();
-}
 
-static showAnnotations() {
-  if (!ActiveRun.reviewOnDrawingInProgress) {
+  static hideAnnotationsByTakeoffId(takeoffIds: any) {
+    var resultsToSave: any[] = [];
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].hidden !== true) {
-          objects[obj].set({ visible: true });
-          if (objects[obj].decorations) objects[obj].showDecorations(true);
+        if (objects[obj].takeoffId) {
+          _.filter(objects, function (c) {
+            if (c) {
+              if (takeoffIds.indexOf(c.takeoffId) !== -1) {
+                c.set({ visible: false, hidden: true });
+                if (c.decorations) c.showDecorations(false);
+                resultsToSave.push(c);
+              }
+            }
+          });
         }
-        if (objects[obj].groupType === "searchBox") {
-          ActiveCanvas.canvas.remove(objects[obj]);
+      }
+    }
+    DataSerializer.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  static showAnnotationsByTakeoffId(takeoffIds: any) {
+    var resultsToSave = [];
+    var objects = ActiveCanvas.canvas.getObjects() as any;
+    for (var obj in objects) {
+      if (objects.hasOwnProperty(obj)) {
+        if (_.includes(takeoffIds, objects[obj].takeoffId)) {
+          objects[obj].set({ visible: true, hidden: false });
+          if (objects[obj].decorations) objects[obj].showDecorations(true);
+          resultsToSave.push(objects[obj]);
+        }
+      }
+    }
+    DataSerializer.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  static filterCanvas(filter: any) {
+    if (filter) {
+      Filter.filterByProperty(filter.property, [filter.key], true);
+    }
+    else {
+      Filter.showAll();
+    }
+
+
+  }
+
+  static filterSearchResults() {
+    var objects = ActiveCanvas.canvas.getObjects() as any;
+    for (var obj in objects) {
+      if (objects.hasOwnProperty(obj)) {
+        if (objects[obj].groupType !== "searchResults" && objects[obj].type !== "rectangleWorkspace") {
+          objects[obj].set({ visible: false });
         }
       }
     }
     ActiveCanvas.canvas.requestRenderAll();
   }
-}
 
-static disableAll() {
-  ActiveCanvas.canvas.selection = false;
-  ActiveCanvas.readOnly = true;
-  ActiveCanvas.selection = false;
-  var objects = ActiveCanvas.canvas.getObjects();
-  for (var obj in objects) {
-    if (objects.hasOwnProperty(obj)) {
-      objects[obj].set({
-        selectable: false,
-        hasControls: false,
-        hasBorders: false
-      });
+  static hideTakeoff() {
+    var objects = ActiveCanvas.canvas.getObjects() as any;
+    for (var obj in objects) {
+      if (objects.hasOwnProperty(obj)) {
+        if (objects[obj].type !== "rectangleWorkspace") {
+          objects[obj].set({ visible: false });
+          if (objects[obj].decorations) objects[obj].showDecorations(false);
+        }
+      }
+    }
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  static showAnnotations() {
+    if (!ActiveRun.reviewOnDrawingInProgress) {
+      var objects = ActiveCanvas.canvas.getObjects() as any;
+      for (var obj in objects) {
+        if (objects.hasOwnProperty(obj)) {
+          if (objects[obj].hidden !== true) {
+            objects[obj].set({ visible: true });
+            if (objects[obj].decorations) objects[obj].showDecorations(true);
+          }
+          if (objects[obj].groupType === "searchBox") {
+            ActiveCanvas.canvas.remove(objects[obj]);
+          }
+        }
+      }
+      ActiveCanvas.canvas.requestRenderAll();
     }
   }
-  ActiveCanvas.canvas.requestRenderAll();
-}
 
-static disableByGroupType(groupType: any, renderCanvas: any) {
-  var objects = ActiveCanvas.canvas.getObjects() as any;
-  for (var obj in objects) {
-    if (objects.hasOwnProperty(obj)) {
-      if (objects[obj].groupType === groupType) {
+  static disableAll() {
+    ActiveCanvas.canvas.selection = false;
+    ActiveCanvas.readOnly = true;
+    ActiveCanvas.selection = false;
+    var objects = ActiveCanvas.canvas.getObjects();
+    for (var obj in objects) {
+      if (objects.hasOwnProperty(obj)) {
         objects[obj].set({
           selectable: false,
           hasControls: false,
-          hasBorders: false,
-          locked: true
+          hasBorders: false
         });
       }
     }
+    ActiveCanvas.canvas.requestRenderAll();
   }
-  if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
-}
 
-static disableAllTakeoff(renderCanvas: any) {
-  var objects = ActiveCanvas.canvas.getObjects() as any;
-  for (var obj in objects) {
-    if (objects.hasOwnProperty(obj)) {
-      if (objects[obj].takeoffId !== "" && objects[obj].takeoffId !== null) {
-        objects[obj].set({
-          selectable: false,
-          hasControls: false,
-          hasBorders: false,
-          locked: true
+  static disableByGroupType(groupType: any, renderCanvas: any) {
+    var objects = ActiveCanvas.canvas.getObjects() as any;
+    for (var obj in objects) {
+      if (objects.hasOwnProperty(obj)) {
+        if (objects[obj].groupType === groupType) {
+          objects[obj].set({
+            selectable: false,
+            hasControls: false,
+            hasBorders: false,
+            locked: true
+          });
+        }
+      }
+    }
+    if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  static disableAllTakeoff(renderCanvas: any) {
+    var objects = ActiveCanvas.canvas.getObjects() as any;
+    for (var obj in objects) {
+      if (objects.hasOwnProperty(obj)) {
+        if (objects[obj].takeoffId !== "" && objects[obj].takeoffId !== null) {
+          objects[obj].set({
+            selectable: false,
+            hasControls: false,
+            hasBorders: false,
+            locked: true
+          });
+        }
+      }
+    }
+    if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  static enableAllTakeoff() {
+    var objects = ActiveCanvas.canvas.getObjects() as any;
+    for (var obj in objects) {
+      if (objects.hasOwnProperty(obj)) {
+        if (objects[obj].takeoffId !== "" && objects[obj].takeoffId !== null) {
+          objects[obj].set({
+            locked: false
+          });
+          Utilities.setObjectSelectionBehavior(objects[obj]);
+        }
+      }
+    }
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  static disableAllExcept(groupId: string) {
+    ActiveCanvas.selection = false;
+    var objects = ActiveCanvas.canvas.getObjects() as any;
+    for (var obj in objects) {
+      if (objects.hasOwnProperty(obj)) {
+        if (objects[obj].groupId && objects[obj].groupId.toLowerCase() !== groupId.toLowerCase()) {
+          objects[obj].set({
+            selectable: false,
+            hasControls: false,
+            hasBorders: false,
+            locked: true
+          });
+        }
+      }
+    }
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  static enableAll() {
+    Utilities.enableAll();
+  }
+
+  static clearSelection() {
+    Utilities.clearSelection();
+  }
+
+  static resetTools() {
+    Utilities.resetActiveTool();
+  }
+
+  static resetZoom() {
+    ActiveCanvas.canvas.setZoom(1);
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  static changeZoom(step: number) {
+    var zoom;
+    if (step > 0) {
+      zoom = ActiveCanvas.canvas.getZoom() * step;
+    } else {
+      zoom = ActiveCanvas.canvas.getZoom() / step;
+    }
+
+    if (step == 0) {
+      zoom = 1;
+    }
+
+
+    zoom = Math.abs(zoom);
+
+    if (zoom > 5) zoom = 5;
+    if (zoom < 0.1) zoom = 0.1;
+    let width = ActiveCanvas.canvas.width ? ActiveCanvas.canvas.width / 2 : 0;
+    let height = ActiveCanvas.canvas.height ? ActiveCanvas.canvas.height / 2 : 0;
+    let point = new fabric.Point(width, height);
+
+    ActiveCanvas.canvas.zoomToPoint(point, zoom);
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+  //todo maybe use the step value?
+  static zoomOut(step: number) {
+    ActiveCanvas.canvas.setZoom(1);
+  }
+
+  static setPosition(settings: any) {
+    if (settings.scale !== ActiveCanvas.canvasSettings.scale || !settings.loaded) ActiveCanvas.canvas.setZoom(settings.scale);
+
+    var delta = new fabric.Point(-settings.x, -settings.y);
+    ActiveCanvas.canvas.absolutePan(delta);
+
+    ActiveCanvas.canvasSettings = {
+      width: settings.width,
+      height: settings.height,
+      scale: settings.scale,
+      x: settings.x,
+      y: settings.y,
+      xr: settings.xr,
+      xy: settings.yr
+    };
+
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+  //what do?
+  static setCrosshairMode(active: boolean) {
+    //  self.crosshairMode = active;
+  }
+
+  static setIsoMode(isIsoMode: boolean) {
+    ActiveCanvas.isIsoMode = isIsoMode;
+  }
+
+  static setPolarMode(active: boolean) {
+    ActiveCanvas.polarMode = active;
+  }
+
+  static getCurrentRun() {
+    return ActiveRun.run;
+  }
+
+  static endCurrentRun(continueRun: boolean) {
+    this.changeMode({ name: 'Select' });
+    ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
+  }
+
+  static sendElevationChange(elevation: number) {
+    ActiveCanvas.canvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
+  }
+
+  static deleteAnnotation(deleteObject: any, removeGroup: boolean) {
+    DataSerializer.deleteObject(deleteObject, { removeGroup: removeGroup });
+  }
+
+  static removeReviewAnnotations(reviewGroupId: string) {
+    ActiveRun.reviewOnDrawingInProgress = false;
+    DataSerializer.deleteTemporaryObjects(reviewGroupId);
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  static deleteAnnotationById(annotationId: string) {
+    var anno = Selector.getAnnotationById(annotationId);
+    if (anno) this.deleteAnnotation(anno, true);
+  }
+
+  static deleteByTakeoffId(takeoffId: string) {
+    var takeoff = Selector.getObjectsByTakeoffId(takeoffId);
+    if (takeoff.length > 0) this.deleteAnnotation(takeoff[0], true);
+  }
+
+  static cancelRun(isExternal: boolean) {
+    CallbackHandler.invoke({ name: Constants.CALLBACK.closeContextMenuCallBack, type: "notify", data: {} });
+    ActiveCanvas.canvas.fire(Constants.EVENTS.cancelRun, isExternal);
+  }
+
+  static setUoMList(uomList: any) {
+    ActiveCanvas.uomList = uomList;
+  }
+
+  static calibrateScaleMode(knownLength: any) {
+    ActiveCanvas.knownLength = knownLength;
+    ActiveCanvas.calibratingScale = true;
+  }
+
+  static setCalibrateKnownLength(knownLength: any) {
+    ActiveCanvas.knownLength = knownLength;
+    ActiveCanvas.canvas.fire(Constants.EVENTS.calculateCalibration);
+  }
+
+  static cleanupCalibration() {
+    ActiveCanvas.canvas.fire(Constants.EVENTS.cleanupCalibration);
+  }
+
+  static setDrawingScale(scale: any) {
+    if (scale) {
+      Config.SCALEMULTIPLIER = Calculate.scaleMultiplier(scale);
+      Config.DRAWINGSCALE = scale;
+    }
+  }
+
+  static setDrawingRotation(rotation: number) {
+    let backgroundAsAny = ActiveCanvas.canvas.backgroundImage as any;
+    if (rotation && backgroundAsAny) {
+      backgroundAsAny.setAngle(rotation);
+    }
+  }
+
+  static setGroupMode(groupMode: boolean) {
+    ActiveCanvas.groupMode = groupMode;
+  }
+
+  static selectObjectsByGroupId(groupId: string, isExternal: boolean) {
+    ActiveCanvas.canvas.discardActiveObject();
+    var group = Utilities.selectObjectsByGroup(groupId);
+
+    ActiveCanvas.canvas.requestRenderAll();
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.objectsSelectedCallBack,
+      type: "notify",
+      data: { group: group, isExternal: isExternal }
+    });
+  }
+
+  static selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {
+    ActiveCanvas.canvas.discardActiveObject();
+    var group = Utilities.selectObjectsByTakeoff(takeoffId);
+
+    ActiveCanvas.canvas.requestRenderAll();
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.objectsSelectedCallBack,
+      type: "notify",
+      data: { group: group, isExternal: isExternal }
+    });
+  }
+
+  static selectAllObjectsByTakeoffId(takeoffIds: any[], isExternal: boolean) {
+    ActiveCanvas.canvas.discardActiveObject();
+    var allTakeoff: any[] = [];
+    for (var i = 0; i < takeoffIds.length; i++) {
+      var group = Utilities.selectObjectsByTakeoff(takeoffIds[i]);
+
+      allTakeoff = allTakeoff.concat(group);
+    }
+    ActiveCanvas.canvas.requestRenderAll();
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.objectsSelectedCallBack,
+      type: "notify",
+      data: { group: allTakeoff, isExternal: isExternal }
+    });
+  }
+
+  static getObjectsByTakeoffId(takeoffId: string) {
+    return Selector.getObjectsByTakeoffId(takeoffId);
+  }
+
+  static getAllCountedTakeoffByGroupType(type: any) {
+    return Selector.getAllCountedTakeoffByGroupTypes(type);
+  }
+
+  static setBackgroundImage(imageUrl: string, rotation: number) {
+    var center = ActiveCanvas.canvas.getCenter();
+
+    ActiveCanvas.canvas.setBackgroundImage(imageUrl, this.setInitialDimensions.bind(ActiveCanvas.viewport), {
+      top: center.top,
+      left: center.left,
+      stroke: "red",
+      originX: "center",
+      originY: "center",
+      angle: rotation
+    });
+    ActiveCanvas.canvas.calcOffset();
+  }
+
+  static drawTestShape(testShapes: any) {
+    ActiveCanvas.canvas.loadFromJSON(testShapes, ActiveCanvas.canvas.renderAll.bind(ActiveCanvas.canvas));
+    CallbackHandler.invoke({
+      name: "annotationsLoadedCallback",
+      type: "notify",
+      data: { notifyConnectedClient: false }
+    });
+  }
+
+  static drawPaths(paths: any) {
+    for (var obj in paths) {
+      if (paths.hasOwnProperty(obj)) {
+        var newPath = new fabric.Path(paths[obj].Data, {
+          fill: "red",
+          stroke: "red",
+          strokeWidth: 5
+          //  transformMatrix: paths[obj].Transform no longer exists on type options
         });
+
+        ActiveCanvas.canvas.add(newPath);
+      }
+    }
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  static drawSearchResults(results: any, shape: any, options: any, searchId: string) {
+    options.searchId = searchId;
+    options.groupId = Utilities.generateGuid();
+    options.groupType = "searchResults";
+    options.baseFill = options.fill;
+    options.baseStroke = options.stroke;
+    options.baseVertexStroke = options.stroke;
+    options.vertexStroke = options.stroke;
+    options.ordinal = 0;
+    options.version = ActiveCanvas.annotationVersion;
+    var resultsToSave = [];
+
+    for (var obj in results) {
+      if (results.hasOwnProperty(obj)) {
+        // compute x and y from results x and y offset
+
+        if (options.ignoreCounted && results[obj].hasExisting) {
+          //do nothing
+        } else if (results[obj].selected === true) {
+          var x, y;
+
+          //if this is a secondary change x and y to parent
+          if (results[obj].parentCenterX !== 0.0 && results[obj].parentCenterY !== 0.0) {
+            x = results[obj].parentCenterX;
+            y = results[obj].parentCenterY;
+          } else {
+            x = results[obj].centerX;
+            y = results[obj].centerY;
+          }
+
+          var coord = Calculate.originOffsetFlipY(x, y);
+          options.left = coord.x;
+          options.top = coord.y;
+          options.width = 15;
+          options.height = 15;
+          options.radius = 3;
+          options.ordinal += 1;
+          // build a new shape and add to canvas for each object in results
+          var newShape = getShape(shape, options);
+          Utilities.setObjectSpecialStyle(newShape);
+          ActiveCanvas.canvas.add(newShape);
+          resultsToSave.push(newShape);
+        }
+      }
+    }
+
+    ActiveCanvas.canvas.requestRenderAll();
+
+    if (resultsToSave.length > 0) DataSerializer.saveObjects(resultsToSave, { isNew: true, unCount: false, notify: true, context: null });
+
+    resultsToSave.length = 0;
+
+    function getShape(shape: any, options: any) {
+      switch (shape.name) {
+        case "circle":
+        case "Circle":
+          return ObjectFactory.buildCircle(options, options.left, options.top);
+        case "rectangle":
+        case "Rectangle":
+          return ObjectFactory.buildRectangle(options, options.top, options.left, options.width, options.height);
+        default:
+          return ObjectFactory.buildCircle(options, options.left, options.top);
       }
     }
   }
-  if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
-}
 
-static enableAllTakeoff() {
-  var objects = ActiveCanvas.canvas.getObjects() as any;
-  for (var obj in objects) {
-    if (objects.hasOwnProperty(obj)) {
-      if (objects[obj].takeoffId !== "" && objects[obj].takeoffId !== null) {
-        objects[obj].set({
-          locked: false
-        });
-        Utilities.setObjectSelectionBehavior(objects[obj]);
-      }
-    }
-  }
-  ActiveCanvas.canvas.requestRenderAll();
-}
+  static drawReviewResults(results: any, shape: any, options: any, searchId: string) {
+    ActiveRun.reviewOnDrawingInProgress = true;
+    options.searchId = searchId;
+    options.groupId = searchId; //for use downstream
+    options.groupType = "searchResults";
+    options.baseStroke = null;
+    options.baseVertexStroke = null;
+    options.stroke = "rgba(0,0,0,0.4)";
+    options.vertexStroke = "rgba(0,0,0,0.4)";
+    options.ordinal = 0;
+    options.version = ActiveCanvas.annotationVersion;
 
-static disableAllExcept(groupId: string) {
-  ActiveCanvas.selection = false;
-  var objects = ActiveCanvas.canvas.getObjects() as any;
-  for (var obj in objects) {
-    if (objects.hasOwnProperty(obj)) {
-      if (objects[obj].groupId && objects[obj].groupId.toLowerCase() !== groupId.toLowerCase()) {
-        objects[obj].set({
-          selectable: false,
-          hasControls: false,
-          hasBorders: false,
-          locked: true
-        });
-      }
-    }
-  }
-  ActiveCanvas.canvas.requestRenderAll();
-}
-
-static enableAll() {
-  Utilities.enableAll();
-}
-
-static clearSelection() {
-  Utilities.clearSelection();
-}
-
-static resetTools() {
-  Utilities.resetActiveTool();
-}
-
-static resetZoom() {
-  ActiveCanvas.canvas.setZoom(1);
-  ActiveCanvas.canvas.requestRenderAll();
-}
-
-static changeZoom(step: number) {
-  var zoom;
-  if (step > 0) {
-    zoom = ActiveCanvas.canvas.getZoom() * step;
-  } else {
-    zoom = ActiveCanvas.canvas.getZoom() / step;
-  }
-
-  if (step == 0) {
-    zoom = 1;
-  }
-
-
-  zoom = Math.abs(zoom);
-
-  if (zoom > 5) zoom = 5;
-  if (zoom < 0.1) zoom = 0.1;
-  let width = ActiveCanvas.canvas.width ? ActiveCanvas.canvas.width /2: 0;
-  let height = ActiveCanvas.canvas.height ? ActiveCanvas.canvas.height / 2 : 0; 
-  let point = new fabric.Point(width, height);
-
-  ActiveCanvas.canvas.zoomToPoint(point, zoom);
-  ActiveCanvas.canvas.requestRenderAll();
-}
-//todo maybe use the step value?
-static zoomOut(step: number) {
-  ActiveCanvas.canvas.setZoom(1);
-}
-
-static setPosition(settings: any) {
-  if (settings.scale !== ActiveCanvas.canvasSettings.scale || !settings.loaded) ActiveCanvas.canvas.setZoom(settings.scale);
-
-  var delta = new fabric.Point(-settings.x, -settings.y);
-  ActiveCanvas.canvas.absolutePan(delta);
-
-  ActiveCanvas.canvasSettings = {
-    width: settings.width,
-    height: settings.height,
-    scale: settings.scale,
-    x: settings.x,
-    y: settings.y,
-    xr: settings.xr,
-    xy: settings.yr
-  };
-
-  ActiveCanvas.canvas.requestRenderAll();
-}
-//what do?
-static setCrosshairMode(active: boolean) {
-  //  self.crosshairMode = active;
-}
-
-static setIsoMode(isIsoMode: boolean) {
-  ActiveCanvas.isIsoMode = isIsoMode;
-}
-
-static setPolarMode(active: boolean) {
-  ActiveCanvas.polarMode = active;
-}
-
-static getCurrentRun() {
-  return ActiveRun.run;
-}
-
-static endCurrentRun(continueRun: boolean) {
-  this.changeMode({ name: 'Select' });
-  ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
-}
-
-static sendElevationChange(elevation: number) {
-  ActiveCanvas.canvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
-}
-
-static deleteAnnotation(deleteObject: any, removeGroup: boolean) {
-  DataSerializer.deleteObject(deleteObject, { removeGroup: removeGroup });
-}
-
-static removeReviewAnnotations(reviewGroupId: string) {
-  ActiveRun.reviewOnDrawingInProgress = false;
-  DataSerializer.deleteTemporaryObjects(reviewGroupId);
-  ActiveCanvas.canvas.requestRenderAll();
-}
-
-static deleteAnnotationById(annotationId: string) {
-  var anno = Selector.getAnnotationById(annotationId);
-  if (anno) this.deleteAnnotation(anno, true);
-}
-
-static deleteByTakeoffId(takeoffId: string) {
-  var takeoff = Selector.getObjectsByTakeoffId(takeoffId);
-  if (takeoff.length > 0) this.deleteAnnotation(takeoff[0], true);
-}
-
-static cancelRun(isExternal: boolean) {
-  CallbackHandler.invoke({ name: Constants.CALLBACK.closeContextMenuCallBack, type: "notify", data: {} });
-  ActiveCanvas.canvas.fire(Constants.EVENTS.cancelRun, isExternal);
-}
-
-static setUoMList(uomList: any) {
-  ActiveCanvas.uomList = uomList;
-}
-
-static calibrateScaleMode(knownLength: any) {
-  ActiveCanvas.knownLength = knownLength;
-  ActiveCanvas.calibratingScale = true;
-}
-
-static setCalibrateKnownLength(knownLength: any) {
-  ActiveCanvas.knownLength = knownLength;
-  ActiveCanvas.canvas.fire(Constants.EVENTS.calculateCalibration);
-}
-
-static cleanupCalibration() {
-  ActiveCanvas.canvas.fire(Constants.EVENTS.cleanupCalibration);
-}
-
-static setDrawingScale(scale: any) {
-  if (scale) {
-    Config.SCALEMULTIPLIER = Calculate.scaleMultiplier(scale);
-    Config.DRAWINGSCALE = scale;
-  }
-}
-
-static setDrawingRotation(rotation: number) {
-  if (rotation && ActiveCanvas.canvas.backgroundImage && ActiveCanvas.canvas.backgroundImage instanceof Image) {
-    ActiveCanvas.canvas.backgroundImage.setAngle(rotation);
-  }
-}
-
-static setGroupMode(groupMode: boolean) {
-  ActiveCanvas.groupMode = groupMode;
-}
-
-static selectObjectsByGroupId(groupId: string, isExternal: boolean) {
-  ActiveCanvas.canvas.discardActiveObject();
-  var group = Utilities.selectObjectsByGroup(groupId);
-
-  ActiveCanvas.canvas.requestRenderAll();
-  CallbackHandler.invoke({
-    name: Constants.CALLBACK.objectsSelectedCallBack,
-    type: "notify",
-    data: { group: group, isExternal: isExternal }
-  });
-}
-
-static selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {
-  ActiveCanvas.canvas.discardActiveObject();
-  var group = Utilities.selectObjectsByTakeoff(takeoffId);
-
-  ActiveCanvas.canvas.requestRenderAll();
-  CallbackHandler.invoke({
-    name: Constants.CALLBACK.objectsSelectedCallBack,
-    type: "notify",
-    data: { group: group, isExternal: isExternal }
-  });
-}
-
-static selectAllObjectsByTakeoffId(takeoffIds: any[], isExternal: boolean) {
-  ActiveCanvas.canvas.discardActiveObject();
-  var allTakeoff: any[] = [];
-  for (var i = 0; i < takeoffIds.length; i++) {
-    var group = Utilities.selectObjectsByTakeoff(takeoffIds[i]);
-
-    allTakeoff = allTakeoff.concat(group);
-  }
-  ActiveCanvas.canvas.requestRenderAll();
-  CallbackHandler.invoke({
-    name: Constants.CALLBACK.objectsSelectedCallBack,
-    type: "notify",
-    data: { group: allTakeoff, isExternal: isExternal }
-  });
-}
-
-static getObjectsByTakeoffId(takeoffId: string) {
-  return Selector.getObjectsByTakeoffId(takeoffId);
-}
-
-static getAllCountedTakeoffByGroupType(type: any) {
-  return Selector.getAllCountedTakeoffByGroupTypes(type);
-}
-
-static setBackgroundImage(imageUrl: string, rotation: number) {
-  var center = ActiveCanvas.canvas.getCenter();
-
-  ActiveCanvas.canvas.setBackgroundImage(imageUrl, this.setInitialDimensions.bind(ActiveCanvas.viewport), {
-    top: center.top,
-    left: center.left,
-    stroke: "red",
-    originX: "center",
-    originY: "center",
-    angle: rotation
-  });
-  ActiveCanvas.canvas.calcOffset();
-}
-
-static drawTestShape(testShapes: any) {
-  ActiveCanvas.canvas.loadFromJSON(testShapes, ActiveCanvas.canvas.renderAll.bind(ActiveCanvas.canvas));
-  CallbackHandler.invoke({
-    name: "annotationsLoadedCallback",
-    type: "notify",
-    data: { notifyConnectedClient: false }
-  });
-}
-
-static drawPaths(paths: any) {
-  for (var obj in paths) {
-    if (paths.hasOwnProperty(obj)) {
-      var newPath = new fabric.Path(paths[obj].Data, {
-        fill: "red",
-        stroke: "red",
-        strokeWidth: 5
-      //  transformMatrix: paths[obj].Transform no longer exists on type options
-      });
-
-      ActiveCanvas.canvas.add(newPath);
-    }
-  }
-  ActiveCanvas.canvas.requestRenderAll();
-}
-
-static drawSearchResults(results: any, shape: any, options: any, searchId: string) {
-  options.searchId = searchId;
-  options.groupId = Utilities.generateGuid();
-  options.groupType = "searchResults";
-  options.baseFill = options.fill;
-  options.baseStroke = options.stroke;
-  options.baseVertexStroke = options.stroke;
-  options.vertexStroke = options.stroke;
-  options.ordinal = 0;
-  options.version = ActiveCanvas.annotationVersion;
-  var resultsToSave = [];
-
-  for (var obj in results) {
-    if (results.hasOwnProperty(obj)) {
-      // compute x and y from results x and y offset
-
-      if (options.ignoreCounted && results[obj].hasExisting) {
-        //do nothing
-      } else if (results[obj].selected === true) {
+    var reviewAnnotations = [];
+    for (var obj in results) {
+      if (results.hasOwnProperty(obj)) {
+        if (options.ignoreCounted && results[obj].hasExisting) {
+          options.baseFill = "rgba(255,255,0,0.4)"; //yellow
+          options.selected = false;
+        } else if (results[obj].selected === true) {
+          options.baseFill = "rgba(0,255,0,0.4)"; //green
+          options.selected = true;
+        } else {
+          // color red
+          options.baseFill = "rgba(255,0,0,0.4)"; //red
+          options.selected = false;
+        }
         var x, y;
 
         //if this is a secondary change x and y to parent
@@ -1568,118 +1753,45 @@ static drawSearchResults(results: any, shape: any, options: any, searchId: strin
         var coord = Calculate.originOffsetFlipY(x, y);
         options.left = coord.x;
         options.top = coord.y;
-        options.width = 15;
-        options.height = 15;
-        options.radius = 3;
+        options.width = results[obj].width;
+        options.height = results[obj].height;
+        options.radius = options.height > options.width ? options.height : options.width;
         options.ordinal += 1;
         // build a new shape and add to canvas for each object in results
-        var newShape = getShape(shape, options);
+        var newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
+        newShape.reviewCircle = true;
         Utilities.setObjectSpecialStyle(newShape);
+        Utilities.setObjectSelectionBehavior(newShape);
         ActiveCanvas.canvas.add(newShape);
-        resultsToSave.push(newShape);
+        newShape.className = results[obj].className;
+        reviewAnnotations.push(newShape);
       }
     }
+    this.changeReviewAnnotationZOrder(reviewAnnotations);
+    ActiveCanvas.canvas.requestRenderAll();
+
+    CallbackHandler.invoke({ name: Constants.CALLBACK.reviewAnnotationsDrawnCallback, type: "notify", data: { reviewAnnotations: reviewAnnotations } });
   }
 
-  ActiveCanvas.canvas.requestRenderAll();
-
-  if (resultsToSave.length > 0) DataSerializer.saveObjects(resultsToSave, { isNew: true, unCount: false, notify: true, context: null });
-
-  resultsToSave.length = 0;
-
-  function getShape(shape: any, options: any) {
-    switch (shape.name) {
-      case "circle":
-      case "Circle":
-        return ObjectFactory.buildCircle(options, options.left, options.top);
-      case "rectangle":
-      case "Rectangle":
-        return ObjectFactory.buildRectangle(options, options.top, options.left, options.width, options.height);
-      default:
-        return ObjectFactory.buildCircle(options, options.left, options.top);
-    }
+  static getObjectsByGroupId(groupId: any) {
+    return Selector.getObjectGroup(groupId);
   }
-}
 
-static drawReviewResults(results: any, shape: any, options: any, searchId: string) {
-  ActiveRun.reviewOnDrawingInProgress = true;
-  options.searchId = searchId;
-  options.groupId = searchId; //for use downstream
-  options.groupType = "searchResults";
-  options.baseStroke = null;
-  options.baseVertexStroke = null;
-  options.stroke = "rgba(0,0,0,0.4)";
-  options.vertexStroke = "rgba(0,0,0,0.4)";
-  options.ordinal = 0;
-  options.version = ActiveCanvas.annotationVersion;
-
-  var reviewAnnotations = [];
-  for (var obj in results) {
-    if (results.hasOwnProperty(obj)) {
-      if (options.ignoreCounted && results[obj].hasExisting) {
-        options.baseFill = "rgba(255,255,0,0.4)"; //yellow
-        options.selected = false;
-      } else if (results[obj].selected === true) {
-        options.baseFill = "rgba(0,255,0,0.4)"; //green
-        options.selected = true;
-      } else {
-        // color red
-        options.baseFill = "rgba(255,0,0,0.4)"; //red
-        options.selected = false;
-      }
-      var x, y;
-
-      //if this is a secondary change x and y to parent
-      if (results[obj].parentCenterX !== 0.0 && results[obj].parentCenterY !== 0.0) {
-        x = results[obj].parentCenterX;
-        y = results[obj].parentCenterY;
-      } else {
-        x = results[obj].centerX;
-        y = results[obj].centerY;
+  static svgExport() {
+    const objects = ActiveCanvas.canvas.getObjects();
+    Utilities.cloneObjects(objects).then(clones => {
+      if (!Array.isArray(clones) || clones.length < 1) {
+        return;
       }
 
-      var coord = Calculate.originOffsetFlipY(x, y);
-      options.left = coord.x;
-      options.top = coord.y;
-      options.width = results[obj].width;
-      options.height = results[obj].height;
-      options.radius = options.height > options.width ? options.height : options.width;
-      options.ordinal += 1;
-      // build a new shape and add to canvas for each object in results
-      var newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
-      newShape.reviewCircle = true;
-      Utilities.setObjectSpecialStyle(newShape);
-      Utilities.setObjectSelectionBehavior(newShape);
-      ActiveCanvas.canvas.add(newShape);
-      newShape.className = results[obj].className;
-      reviewAnnotations.push(newShape);
-    }
-  }
-  this.changeReviewAnnotationZOrder(reviewAnnotations);
-  ActiveCanvas.canvas.requestRenderAll();
+      const group = new fabric.Group(clones);
+      const svg = group.toSVG();
 
-  CallbackHandler.invoke({ name: Constants.CALLBACK.reviewAnnotationsDrawnCallback, type: "notify", data: { reviewAnnotations: reviewAnnotations } });
-}
-
-static getObjectsByGroupId(groupId: any) {
-  return Selector.getObjectGroup(groupId);
-}
-
-static svgExport() {
-  const objects = ActiveCanvas.canvas.getObjects();
-  Utilities.cloneObjects(objects).then(clones => {
-    if (!Array.isArray(clones) || clones.length < 1) {
-      return;
-    }
-
-    const group = new fabric.Group(clones);
-    const svg = group.toSVG();
-
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.svgExportedCallback,
-      type: 'notify',
-      data: { svg },
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.svgExportedCallback,
+        type: 'notify',
+        data: { svg },
+      });
     });
-  });
-}
+  }
 }
