@@ -1,4 +1,4 @@
-import fabric from "fabric/fabric-impl";
+import { fabric } from "fabric";
 import Config from "../config/config";
 import Calculate from "./calculate";
 import ActiveCanvas from "../+state/active-canvas";

@@ -1,5 +1,6 @@
-import fabric, { Object } from "fabric/fabric-impl";
-
+import { fabric } from "fabric";
+import {Object} from "fabric/fabric-impl";
+import * as $ from 'jquery';
 import ActiveCanvas from "../+state/active-canvas";
 import ActiveTool from "../+state/active-tool";
 import ActiveUser from "../+state/active-user";
@@ -22,6 +23,15 @@ declare global {
     }
     class StickyNote {
       constructor(properties: any)
+    }
+    interface Image {
+      angle: any;
+      calcCoords: any;
+      setAngle: any;
+    }
+    interface Object {
+      resizeToScale();
+      getBoundingBox();
     }
 }
 }

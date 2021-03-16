@@ -1,4 +1,4 @@
-export interface CanvasUser{
+export interface CanvasUser {
     id: string;
     name: string;
     role: string;
@@ -6,5 +6,10 @@ export interface CanvasUser{
 }
 
 export default class ActiveUser {
-    static user: CanvasUser;
+    static user: CanvasUser = {
+        id: '',
+        name: '',
+        role: '',
+        admin: false
+    };
 }
