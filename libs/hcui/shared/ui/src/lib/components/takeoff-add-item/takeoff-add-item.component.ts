@@ -12,7 +12,13 @@ import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('itemQuantity', { static: false }) itemQuantity;
 
-  @Input() estimateLineItem: EstimateLineItem;
+  _estimateLineItem: EstimateLineItem;
+  @Input() set estimateLineItem(estimateLineitem: EstimateLineItem) {
+    this._estimateLineItem = estimateLineitem;
+  }
+  get estimateLineItem() {
+    return this._estimateLineItem;
+  }
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
   @Input() forceQuantityReadonly: boolean;
@@ -47,7 +53,6 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   ngOnChanges() {
     if (this.estimateLineItem) {
       this.updateLaborAndPrice();
-      //when quantity on model is null, reset the displayed value of quantity input
       if (!this.estimateLineItem.quantity) {
         this.itemQuantity?.clearQuantityInput(false);
       }
@@ -55,6 +60,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onQuantityEdited(quantity: number) {
+
     const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
     this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
   }
