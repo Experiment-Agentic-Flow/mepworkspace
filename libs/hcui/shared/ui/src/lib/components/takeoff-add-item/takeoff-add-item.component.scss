@@ -50,6 +50,7 @@
   }
 
   .assembly-details{
-    height: 290px;
+    max-height: 260px;
+    overflow-y: auto;
   }
 }
