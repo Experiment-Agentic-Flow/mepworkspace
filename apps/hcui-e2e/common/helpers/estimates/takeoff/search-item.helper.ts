@@ -34,7 +34,7 @@ export class SearchItemHelper {
         await this.SearchText(searchKey, true);
         await new SearchPage().grid.selectRow(selectRowNumber);
         await this.ClickTakeoffItemButton();
-        await browser.sleep(2000);
+        await browser.sleep(5000);
         await new TakeoffItemSliderPage().EnterQuantity(quantity);
     }   
 }

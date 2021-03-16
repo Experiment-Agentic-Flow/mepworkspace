@@ -31,24 +31,24 @@ export const SearchItemUK = {
   };
 
   export const SearchItemUS = {
-    CatalogNumber: 'GAR144C',
-    ItemDescription: 'Ground Connector 1 Copper Cable Parallel or Perpendicular to Pipe or Rod',
-    Size: '3/4 - #8 to #4',
+    CatalogNumber: '089008',
+    ItemDescription: 'Connector - ENT Snap-In to Threaded Blue',
+    Size: '1',
     Quantity: '5.00',
-    Price: '77.72',
+    Price: '805.49',
     DiscountMultiplier: '1.000',
-    NetPrice: '77.72',
-    Labor: '0.250',
-    PriceLaborUnit: '1 E',
-    TotalPrice: '388.60', //price * quantity
-    TotalLabor: '1.250',
+    NetPrice: '805.49',
+    Labor: '5.200',
+    PriceLaborUnit: '100 C',
+    TotalPrice: '40.27', //price * quantity
+    TotalLabor: '0.260',
     PriceTabPricePerLaborUnit: '1 E',
     LaborTabPricePerLaborUnit: '1 E'
   };
 
 export const searchData = {
     "keywords": {
-        "validKeyword": "Ground Connector 1 Copper Cable Parallel or Perpendicular to Pipe or Rod",
+        "validKeyword": "SES 06630201000 Parallel Connector Blue",
         "invalidKeyword": "testaaa",
     },
     "defaultTextMessages": {
