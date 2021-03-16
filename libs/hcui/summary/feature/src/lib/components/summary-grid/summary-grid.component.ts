@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, takeWhile, tap } from 'rxjs/operators';
+import { filter, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
@@ -102,12 +102,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       });
 
     this.summaryFacade.priceUpdateEstimateLineItems$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((priceUpdateItems) => {
-        if (priceUpdateItems?.length > 0) {
-          this.priceUpdateItems = priceUpdateItems.map((item) => item.itemId);
-          this.mepGrid.dxGrid?.instance.repaint();
-        }
+      .pipe(
+        takeWhile(() => this.isAlive),
+        withLatestFrom(this.summaryFacade.priceUpdateEstimateLineItemsLoaded$),
+        filter(([_, isLoaded]) => isLoaded)
+      )
+      .subscribe(([priceUpdateItems, _]) => {
+        this.priceUpdateItems = (priceUpdateItems || []).map((item) => item.itemId);
+        this.mepGrid.dxGrid?.instance.repaint();
       });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
