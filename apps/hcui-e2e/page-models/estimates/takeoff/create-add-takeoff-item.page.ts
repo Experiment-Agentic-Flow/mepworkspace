@@ -28,8 +28,10 @@ export class CreateAndAddTakeoffItemPage {
     eventHandler: EventHandler;
 
     itemDescriptionInputBox = element(by.id('txtItemDescription'));
+    descriptionClearButton = element(by.id('txtItemDescriptionClearBtn'));
     catalogNumberInputBox = element(by.id('txtCatalogNumber'));
     quantityInputBox = element(by.id('quantityInput'));
+    quantityClearButton = element(by.id('quantityInputClearBtn'));
     itemIsDropDown = element(by.id('measureTypeSelect'));
 
     createAndCommitButton = element(by.id('submitQuantityForm'));
@@ -102,7 +104,8 @@ export class CreateAndAddTakeoffItemPage {
 
     async enterPrice(price: string): Promise<void> {
         await this.eventHandler.Click(this.priceGridCell);
-        await this.eventHandler.sendKeys(price, this.priceInputBox);
+        await browser.sleep(2500);
+        await this.eventHandler.sendKeys(price+protractor.Key.ENTER, this.priceInputBox);
     }
 
     async enterPriceLaborUnitPriceTab(priceLaborUnit: string): Promise<void> {
@@ -112,6 +115,7 @@ export class CreateAndAddTakeoffItemPage {
 
     async enterLabor(labor: string): Promise<void> {
         await this.eventHandler.Click(this.laborGridCell);
+        await browser.sleep(2500);
         await this.eventHandler.sendKeys(labor+protractor.Key.ENTER, this.laborInputBox);
     }
 
@@ -126,5 +130,17 @@ export class CreateAndAddTakeoffItemPage {
 
     async getQuantityWarningMessage(): Promise<string> {
         return await (await this.quantityWarningMessage.getText()).trim();
+    }
+
+    async clickQuantityClearButton(): Promise<void> {
+        await this.eventHandler.Click(this.quantityClearButton);
+    }
+
+    async clickDescriptionClearButton(): Promise<void> {
+        await this.eventHandler.Click(this.descriptionClearButton);
+    }
+
+    async clickCreateAndCommitButtonForValidation(): Promise<void> {
+        await this.eventHandler.Click(this.createAndCommitButton);
     }
 }
