@@ -625,7 +625,13 @@
       "cancel": "Annuler"
     },
     "upload": "Télécharger",
-    "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
+    "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
+    "deleteTakeoff":{
+      "title":"Supprimer la sélection",
+      "deleteButton":"Supprimer",
+      "cancelButton": "Annuler",
+      "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
+    }
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -1382,8 +1388,10 @@
     "pricingAndLabor": "Prix et Main-d'œuvre",
     "price": "Prix",
     "priceLaborUnit": "Unité Main d'œuvre / Prix",
+    "pricePerUnit": "Prix par unité",
     "totalPrice": "Prix total",
     "labor": "Main d'oeuvre",
+    "laborPerUnit": "Main d'œuvre par unité",
     "totalLabor": "Total de la main d'œuvre",
     "hrs": "hrs",
     "noData": "Pas de données",

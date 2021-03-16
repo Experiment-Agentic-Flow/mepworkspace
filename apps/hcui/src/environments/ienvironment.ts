@@ -11,7 +11,6 @@ export interface IEnvironment {
     readonly consumerKey: string;
     readonly productId: string;
     readonly aptrinsicKey: string;
-    readonly topazDB: string;
     readonly productSKUs: Array<Product>;
     readonly trialproductSKUs: Array<Product>;
     readonly regionLocales: LocalesRecord;
@@ -70,7 +69,6 @@ export class IEnvironmentTest implements IEnvironment {
     consumerKey = null;
     productId = null;
     aptrinsicKey = null;
-    topazDB = null;
     productSKUs = null;
     trialproductSKUs = null;
     regionLocales = null;
