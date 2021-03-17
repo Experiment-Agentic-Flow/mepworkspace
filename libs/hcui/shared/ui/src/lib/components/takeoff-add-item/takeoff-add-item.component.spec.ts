@@ -47,9 +47,9 @@ describe('TakeoffAddItemComponent', () => {
   };
 
   @Directive({ selector: '[cdkTrapFocus]' })
-class CdkTrapFocusStubDirective {
-  @Input() cdkTrapFocus;
-}
+  class CdkTrapFocusStubDirective {
+    @Input() cdkTrapFocus;
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -294,5 +294,32 @@ class CdkTrapFocusStubDirective {
 
     // Assert
     expect(assemblyDetailsComponent.assemblyQuantity).toEqual(100);
+  });
+
+  it('should show a medium spinner when configured as busy', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.showBusy = true;
+
+    fixture.detectChanges();
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+
+    expect(sliderPanel.showMepBusy).toBeTruthy();
+    expect(sliderPanel.mepBusySize).toEqual('medium');
+  });
+
+  it('should NOT show a spinner when configured as not being busy', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.showBusy = false;
+
+    fixture.detectChanges();
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+
+    expect(sliderPanel.showMepBusy).toBeFalsy();
   });
 });

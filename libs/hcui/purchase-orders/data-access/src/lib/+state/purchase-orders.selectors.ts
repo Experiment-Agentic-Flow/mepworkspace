@@ -9,8 +9,11 @@ const getLoadedPurchaseOrdersStatus = createSelector(getPurchaseOrdersState, (st
 
 const getBusySpinnerStatus = createSelector(getPurchaseOrdersState, (state) => state.isBusy);
 
+const getStatusPanel = createSelector(getPurchaseOrdersState, (state) => state.isPanelOpen);
+
 export const purchaseOrdersQuery = {
   getPurchaseOrders,
   getLoadedPurchaseOrdersStatus,
   getBusySpinnerStatus,
+  getStatusPanel,
 };

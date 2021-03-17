@@ -25,7 +25,7 @@ export class MEPCellNotificationDirective implements OnChanges {
   }
 
   private showNoticationElement() {
-    if (this.hostElement) {
+    if (this.hostElement && this.notificationOption?.visible) {
       const row = this.renderer.createElement('div') as HTMLDivElement;
       row.className = 'row no-gutters flex-nowrap';
       const cellText = this.renderer.createElement('div') as HTMLDivElement;
@@ -33,28 +33,26 @@ export class MEPCellNotificationDirective implements OnChanges {
       cellText.innerHTML = this.hostElement.innerText;
       row.append(cellText);
 
-      if (this.notificationOption?.visible) {
-        row.classList.add(this.notificationOption.notificationCssClass);
-        const noticationIcon = this.renderer.createElement('div') as HTMLDivElement;
-        noticationIcon.className = 'col-auto';
+      row.classList.add(this.notificationOption.notificationCssClass);
+      const noticationIcon = this.renderer.createElement('div') as HTMLDivElement;
+      noticationIcon.className = 'col-auto';
 
-        if (this.notificationOption.iconMode === 'image') {
-          const iconElement = this.renderer.createElement('img');
-          iconElement.setAttribute('src', `${this.notificationOption.iconImageUrl}`);
-          noticationIcon.append(iconElement);
-        } else {
-          const iconElement = this.renderer.createElement('i');
-          iconElement.className = this.notificationOption.iconCssClass;
-          noticationIcon.append(iconElement);
-        }
+      if (this.notificationOption.iconMode === 'image') {
+        const iconElement = this.renderer.createElement('img');
+        iconElement.setAttribute('src', `${this.notificationOption.iconImageUrl}`);
+        noticationIcon.append(iconElement);
+      } else {
+        const iconElement = this.renderer.createElement('i');
+        iconElement.className = this.notificationOption.iconCssClass;
+        noticationIcon.append(iconElement);
+      }
 
-        if (this.notificationOption.iconPosition === 'left') {
-          noticationIcon.classList.add('mr-2');
-          row.insertAdjacentElement('afterbegin', noticationIcon);
-        } else {
-          noticationIcon.classList.add('ml-2');
-          row.insertAdjacentElement('beforeend', noticationIcon);
-        }
+      if (this.notificationOption.iconPosition === 'left') {
+        noticationIcon.classList.add('mr-2');
+        row.insertAdjacentElement('afterbegin', noticationIcon);
+      } else {
+        noticationIcon.classList.add('ml-2');
+        row.insertAdjacentElement('beforeend', noticationIcon);
       }
 
       this.hostElement.replaceChild(row, this.hostElement.childNodes[0]);
