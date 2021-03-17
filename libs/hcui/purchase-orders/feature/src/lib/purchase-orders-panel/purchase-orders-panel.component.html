@@ -8,14 +8,21 @@
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
   (open)="onOpenPanel()"
-  (close)="this.closePanel()"
- >
+  (close)="this.onClosePanel()"
+>
   <ng-template #headerTitleTemplate *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
     <h2 class="title">{{ isEdit ? t('panelTitleEdit') : t('panelTitleCreate') }}</h2>
   </ng-template>
   <ng-template #panelContent *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
     <div class="panel-content">
-      <form [formGroup]="purchaseOrderForm" id="poForm" (ngSubmit)="onSubmit()" >
+      <form
+        [mepSpinner]="isSpinnerVisible"
+        mepSpinnerSize="medium"
+        mepSpinnerPosition="center"
+        [formGroup]="purchaseOrderForm"
+        id="poForm"
+        (ngSubmit)="onSubmit()"
+      >
         <div class="form-group">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('purchaseOrderNumber') }}</label>
           <input
@@ -72,15 +79,15 @@
     </div>
     <div class="panel-footer">
       <div class="panel-footer-left">
-        <button type="button" class="theme-button-delete" *ngIf="isEdit">
-          <i class="ticons ticons-delete"></i>{{ t('deleteButton') }}
+        <button type="button" class="theme-button-danger" *ngIf="isEdit" id="deletePurchaseOrder" (click)="onDelete()">
+          <i class="ticons ticons-trash_outline"></i>
         </button>
       </div>
       <div class="panel-footer-right">
-        <button class="theme-button-secondary" id="cancelCreateNewPurchaseOrder" (click)="closePanel()">
+        <button class="theme-button-secondary" id="cancelCreateNewPurchaseOrder" (click)="onClosePanel()">
           {{ t('cancelButton') }}
         </button>
-        <button class="theme-button-primary" id="createNewPurchaseOrderPanel"  form="poForm" type="submit">
+        <button class="theme-button-primary" id="createNewPurchaseOrderPanel" form="poForm" type="submit">
           {{ isEdit ? t('saveButton') : t('createButton') }}
         </button>
       </div>

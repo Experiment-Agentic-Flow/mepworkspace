@@ -22,27 +22,13 @@ class WrapperComponent {
   isGroupingApplied: boolean;
 }
 
-let notificationOption: MEPCellNotificationOptions;
-
-@Directive({
-  selector: '[mepCellNotification]',
-  exportAs: 'mepCellNotification',
-})
-export class MEPCellNotificationDirective {
-  @Input() set notificationOption(value: MEPCellNotificationOptions) {
-    notificationOption = value;
-  }
-}
-
 describe('CommonCellTemplatesComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
-        declarations: [WrapperComponent, CommonCellTemplatesComponent, MEPCellNotificationDirective],
+        declarations: [WrapperComponent, CommonCellTemplatesComponent],
       }).compileComponents();
-
-      notificationOption = undefined;
     })
   );
 
@@ -53,26 +39,6 @@ describe('CommonCellTemplatesComponent', () => {
   });
 
   describe('defaultCell', () => {
-    it('should provide appropriate option for showing notification', fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = [
-        {
-          itemDescription: 'itemDescription',
-        },
-      ];
-      component.columns = [
-        {
-          dataField: 'itemDescription',
-          cellTemplate: 'defaultCell',
-        },
-      ];
-      fixture.detectChanges();
-      tick(100);
-
-      expect(notificationOption).toBeUndefined();
-    }));
-
     it('should have data test tags for default cell template', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
@@ -215,11 +181,10 @@ describe('CommonCellTemplatesComponent', () => {
     });
   });
 
-  describe('precisionTwoCell', () => {
-    it('should provide appropriate option for showing notification', fakeAsync(() => {
+  describe('precisionOneCell', () => {
+    it('should have data test tags for precision cell template', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
-      component.extensionMethods = { showCellNotification: () => greenCellNotificationOption };
       component.dataSource = [
         {
           unitPrice: 1.1234,
@@ -228,15 +193,138 @@ describe('CommonCellTemplatesComponent', () => {
       component.columns = [
         {
           dataField: 'unitPrice',
-          cellTemplate: 'precisionTwoCell',
+          cellTemplate: 'precisionOneCell',
         },
       ];
       fixture.detectChanges();
       tick(100);
 
-      expect(notificationOption).toEqual(greenCellNotificationOption);
+      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+      expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0');
+      expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('unitPrice');
     }));
 
+    it('should show cell text tooltip for precision cell template', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = [
+        {
+          unitPrice: 1.12,
+        },
+      ];
+      component.columns = [
+        {
+          dataField: 'unitPrice',
+          cellTemplate: 'precisionOneCell',
+        },
+      ];
+      fixture.detectChanges();
+      tick(100);
+
+      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+      expect(cellTemplate.title).toEqual('1.1');
+    }));
+
+    it('should show cell text with one decimal place', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = [
+        {
+          unitPrice: 1.1234,
+        },
+      ];
+      component.columns = [
+        {
+          dataField: 'unitPrice',
+          cellTemplate: 'precisionOneCell',
+        },
+      ];
+      fixture.detectChanges();
+      tick(100);
+
+      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+      expect(cellTemplate.innerText).toEqual('1.1');
+    }));
+
+    describe('isCellManuallyChanged', () => {
+      it('should add cell manually changed class if cell value manually changed and grouping not applied', fakeAsync(() => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const component = fixture.componentInstance;
+        component.dataSource = [
+          {
+            unitPrice: 1.1234,
+          },
+        ];
+        component.columns = [
+          {
+            dataField: 'unitPrice',
+            cellTemplate: 'precisionOneCell',
+          },
+        ];
+        component.extensionMethods = { isCellManuallyChanged: () => true };
+        component.isGroupingApplied = false;
+        fixture.detectChanges();
+        tick(100);
+
+        const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+        expect(cellTemplate.classList).toContain('cell-value-manually-changed');
+      }));
+
+      it('should add not cell manually changed class if grouping applied eventhough cell value manually changed', fakeAsync(() => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const component = fixture.componentInstance;
+        component.dataSource = [
+          {
+            unitPrice: 1.1234,
+          },
+        ];
+        component.columns = [
+          {
+            dataField: 'unitPrice',
+            cellTemplate: 'precisionOneCell',
+          },
+        ];
+        component.extensionMethods = { isCellManuallyChanged: () => true };
+        component.isGroupingApplied = true;
+        fixture.detectChanges();
+        tick(100);
+
+        const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+        expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
+      }));
+
+      it('should add not cell manually changed class if cell value is not manually changed', fakeAsync(() => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const component = fixture.componentInstance;
+        component.dataSource = [
+          {
+            unitPrice: 1.1234,
+          },
+        ];
+        component.columns = [
+          {
+            dataField: 'unitPrice',
+            cellTemplate: 'precisionOneCell',
+          },
+        ];
+        component.extensionMethods = { isCellManuallyChanged: () => false };
+        component.isGroupingApplied = false;
+        fixture.detectChanges();
+        tick(100);
+
+        const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+        expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
+      }));
+    });
+  });
+
+  describe('precisionTwoCell', () => {
     it('should have data test tags for precision cell template', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
@@ -380,27 +468,6 @@ describe('CommonCellTemplatesComponent', () => {
   });
 
   describe('precisionThreeCell', () => {
-    it('should provide appropriate option for showing notification', fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      component.extensionMethods = { showCellNotification: () => amberCellNotificationOption };
-      component.dataSource = [
-        {
-          labor: 1.1234,
-        },
-      ];
-      component.columns = [
-        {
-          dataField: 'labor',
-          cellTemplate: 'precisionThreeCell',
-        },
-      ];
-      fixture.detectChanges();
-      tick(100);
-
-      expect(notificationOption).toEqual(amberCellNotificationOption);
-    }));
-
     it('should have data test tags for precision cell template', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;

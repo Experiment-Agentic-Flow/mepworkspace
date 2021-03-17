@@ -1,3 +1,4 @@
+import { HttpResponse } from '@angular/common/http';
 import { TestBed, inject } from '@angular/core/testing';
 import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -41,6 +42,7 @@ describe('PurchaseOrdersEffects', () => {
           useValue: {
             getPurchaseOrders: jasmine.createSpy(),
             savePurchaseOrder: jasmine.createSpy(),
+            deletePurchaseOrder: jasmine.createSpy(),
           },
         },
         { provide: PurchaseOrdersFacade, useFactory: () => purchaseOrdersFacadeStub },
@@ -218,7 +220,88 @@ describe('PurchaseOrdersEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       actions$ = hot('-a', { a: PurchaseOrdersActions.savePurchaseOrder({ payload: purchaseOrder }) });
-      expect(effects.savePurchaseOrder$).toBeObservable(cold('--b', { b: PurchaseOrdersActions.savePurchaseOrderFailure() }));
+      expect(effects.savePurchaseOrder$).toBeObservable(
+        cold('--b', { b: PurchaseOrdersActions.savePurchaseOrderFailure() })
+      );
+
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('deletePurchaseOrder$', () => {
+    it('should dispatch a delete purchase order success action when service returns observable of purchase order', () => {
+      effects = TestBed.inject(PurchaseOrdersEffects);
+      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
+      const purchaseOrderId = 'id';
+      const action = PurchaseOrdersActions.deletePurchaseOrder({ payload: purchaseOrderId });
+      const outcome = PurchaseOrdersActions.deletePurchaseOrderSuccess({ payload: purchaseOrderId });
+      actions$ = hot('-a', { a: action });
+      const response = cold('-a|', new HttpResponse({ status: 204, statusText: 'No Content' }));
+      const expected = cold('--b', { b: outcome });
+
+      purchaseOrdersService.deletePurchaseOrder.and.returnValue(response);
+
+      expect(effects.deletePurchaseOrder$).toBeObservable(expected);
+      expect(purchaseOrdersService.deletePurchaseOrder).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch a delete purchase order failure action when service returns an error and notify the user', () => {
+      effects = TestBed.inject(PurchaseOrdersEffects);
+      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
+      const error = 'Not Found';
+      const action = PurchaseOrdersActions.deletePurchaseOrder({ payload: 'id' });
+      const outcome = PurchaseOrdersActions.deletePurchaseOrderFailure();
+
+      actions$ = hot('-a', { a: action });
+      const response = cold('-#|', {}, error);
+      purchaseOrdersService.deletePurchaseOrder.and.returnValue(response);
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      const expected = cold('--b', { b: outcome });
+      expect(effects.deletePurchaseOrder$).toBeObservable(expected);
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch a delete purchase order failure action when service returns an error', () => {
+      effects = TestBed.inject(PurchaseOrdersEffects);
+      const purchaseOrderId = 'id';
+      const error = 'Network communication error';
+
+      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
+      purchaseOrdersService.deletePurchaseOrder.and.returnValue(cold('-#|', {}, error));
+
+      actions$ = hot('-a', { a: PurchaseOrdersActions.deletePurchaseOrder({ payload: purchaseOrderId }) });
+      const expected = cold('--b', { b: PurchaseOrdersActions.deletePurchaseOrderFailure() });
+
+      expect(effects.deletePurchaseOrder$).toBeObservable(expected);
+      expect(purchaseOrdersService.deletePurchaseOrder).toHaveBeenCalledTimes(1);
+    });
+
+    it('should show a red toaster to notify the user that delete has failed when the service returns an error', () => {
+      effects = TestBed.inject(PurchaseOrdersEffects);
+      const error = 'Network communication error';
+      const purchaseOrderId = 'id';
+
+      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
+      purchaseOrdersService.deletePurchaseOrder.and.returnValue(cold('-#|', {}, error));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      actions$ = hot('-a', { a: PurchaseOrdersActions.deletePurchaseOrder({ payload: purchaseOrderId }) });
+      expect(effects.deletePurchaseOrder$).toBeObservable(
+        cold('--b', { b: PurchaseOrdersActions.deletePurchaseOrderFailure() })
+      );
 
       expect(toastSpy).toHaveBeenCalledTimes(1);
       expect(translocoSpy).toHaveBeenCalledTimes(1);

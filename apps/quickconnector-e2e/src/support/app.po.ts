@@ -74,13 +74,6 @@ export class AppPage {
     return this.getCancelButton().getText();
   }
 
-  getConnectButtonDisabledProperty() {
-    return this.getConnectButton().getAttribute('ng-reflect-disabled');
-  }
-
- getCancelButtonDisabledProperty() {
-    return this.getCancelButton().getAttribute('ng-reflect-disabled');
-  }
 
   getConnectionDetailContainer() {
     return element(by.className('solution-details')).element(
