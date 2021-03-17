@@ -3,7 +3,7 @@ import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcwor
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
-import { concat, forkJoin, Observable, throwError} from 'rxjs';
+import { concat, EMPTY, forkJoin, Observable, throwError} from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
@@ -50,37 +50,48 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
 
-  commitTakeoff() : Observable<any> {
-    const saveEstimateLineItem$ =  this.estimateTakeoffFacade.getSelectedEstimateLineItem$.pipe(
-     take(1),
-     switchMap(item => this.estimateLineItemService.createEstimateLineItem(item).pipe(
-       retry(3),
-       map(estimateItem => estimateItem),
-       tap((estimateItem) => {
-        this.toastService.success(
-          this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription: estimateItem.itemDescription  })
-        )
+  commitTakeoff(): Observable<any> {
+    const saveEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$.pipe(
+    take(1),
+    switchMap(item => this.estimateLineItemService.createEstimateLineItem(item).pipe(
+      map(estimateItem => {
+        console.log(estimateItem);
+        return estimateItem;
+      }),
+      tap((estimateItem) => {
+      this.toastService.success(
+      this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription: estimateItem.itemDescription  })
+      )
       }),
       catchError((error) => {
         this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
         return throwError(error);
-      })
-     ))
+      }))
+    ),
+    retry(3),
    );
 
-    const saveAnnotation$ =   this.annotationsFacade.currentAnnotation$.pipe(
+    const saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
       take(1),
       switchMap( item => this.annotationsService.saveAnnotationGroup(item).pipe(
-        retry(3),
-        map(_ => this.annotationsFacade.persistAnnotation(item))
-      ))
+        map(_ => this.annotationsFacade.persistAnnotation(item)),
+        catchError((error) => {
+          this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.saveAnnotationsFailed'));
+          return throwError(error);
+        })
+      )),
+      retry(3),
     );
 
-    return forkJoin([concat(saveEstimateLineItem$, saveAnnotation$)]);
+    return forkJoin([concat(saveEstimateLineItem$, saveAnnotation$)]).pipe(
+      catchError(x => {
+        this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
+        return EMPTY;
+    }));
   };
 
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
-  createEstimateLineItem = (itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
+  createEstimateLineItem = (itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
       itemId,
       estimateId,
       contentProvider,
@@ -96,18 +107,30 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
-  updateAnnotationsOnScaleChange = (drawingId: string, scaleMultiplierRatio: number): Observable<any> => {
+  updateAnnotationsAndEstimateItemsForScaleChange = (drawingId: string, scaleMultiplierRatio: number): Observable<any> => {
     const updateAnnotation$ =  this.annotationsService.updateAnnotationsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
       take(1),
+      catchError(error => {
+        this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeLengthUpdateOnAnnotations'));
+        return throwError(error)
+      }),
       retry(3),
     );
 
     const updateEstimateLineItem$ = this.estimateLineItemService.updateEstimateItemsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
       take(1),
-      retry(3),
+      catchError(error => {
+        this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'));
+        return throwError(error)
+      }),
+      retry(3)
     );
 
-    return forkJoin([concat(updateAnnotation$, updateEstimateLineItem$)]);
+    return forkJoin([concat(updateAnnotation$, updateEstimateLineItem$)]).pipe(
+      catchError(x => {
+        this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
+        return EMPTY;
+      }));
   }
   updateCurrentAnnotationGroup = (shapes: CanvasObject[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
   updateSelectedEstimateLineItemMeasureType = (measureType: string) => this.estimateTakeoffFacade.setSelectedEstimateLineItemMeasureType(measureType);

@@ -277,7 +277,7 @@ describe('GraphicalTakeoffComponent', () => {
         setScale(scale, drawing) {},
         toggleAddTakeoffItemSlider: () => {},
         unloadTakeoff() {},
-        updateAnnotationsOnScaleChange(drawingId, scaleMultiplier){ return of();},
+        updateAnnotationsAndEstimateItemsForScaleChange(drawingId, scaleMultiplier){ return of();},
         updateCurrentAnnotationGroup(shapes: CanvasObject[]){},
         updateNewRunQuantity(quantity: number, isUkLicense: boolean){},
         updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){},
@@ -930,9 +930,9 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateAnnotationsAndEstimateItemsForScaleChangeSpy).toHaveBeenCalledWith(  {id: 'test-scale-1'},  {id: 'test-scale-2'}, mockDrawingId);
       });
 
-      it('updateAnnotationsAndEstimateItemsForScaleChange() calculates the scale multiplier and calls updateAnnotationsOnScaleChange() on the state service when there are active annotations', () => {
+      it('updateAnnotationsAndEstimateItemsForScaleChange() calculates the scale multiplier and calls updateAnnotationsAndEstimateItemsForScaleChange() on the state service when there are active annotations', () => {
         const stateService = TestBed.inject(StateService);
-        const updateAnnotationsOnScaleChangeSpy = spyOn(stateService, 'updateAnnotationsOnScaleChange').and.returnValue(of());
+        const updateAnnotationsAndEstimateItemsForScaleChangeSpy = spyOn(stateService, 'updateAnnotationsAndEstimateItemsForScaleChange').and.returnValue(of());
         const mockActiveAnnotations = {objects: [  {
             "id": "ba9490ce-7db0-4231-8973-473920afaab1",
             "angle": 0,
@@ -1004,7 +1004,7 @@ describe('GraphicalTakeoffComponent', () => {
         component.activeAnnotations = mockActiveAnnotations;
         component.activeDrawing = <any>{ id: mockDrawingId };
         component.onScaleChanged(mockScale);
-        expect(updateAnnotationsOnScaleChangeSpy).toHaveBeenCalledWith(mockDrawingId, 0.5);
+        expect(updateAnnotationsAndEstimateItemsForScaleChangeSpy).toHaveBeenCalledWith(mockDrawingId, 0.5);
       });
 
       it('calculateScaleMultiplierRatio should get the scale multipliers and return the ratio', () => {
