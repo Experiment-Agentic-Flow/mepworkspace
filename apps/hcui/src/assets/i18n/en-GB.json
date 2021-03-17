@@ -258,7 +258,10 @@
       "missingLaborMessage": "item(s) without labour",
       "missingPriceHeading": "Missing Price",
       "missingPriceMessage": "item(s) without price",
-      "updatePricingTitle": "Update Prices"
+      "updatePricingTitle": "Update Prices",
+      "view": "View",
+      "showAllRows": "Show All Rows",
+      "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -627,7 +630,13 @@
       "saveAnnotationsFailed": "Failed to save the annotations"
     },
     "upload": "Upload",
-    "uploadYourDrawingsModalTitle": "Upload your drawings"
+    "uploadYourDrawingsModalTitle": "Upload your drawings",
+    "deleteTakeoff":{
+      "title":"Delete Takeoff",
+      "deleteButton":"Delete",
+      "cancelButton": "Cancel",
+      "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
+    }
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Takeoff",
@@ -690,7 +699,7 @@
       "commit": "Create and Commit"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} successfully deleted from Audit Trail"
+      "successDelete": "{{itemDescription}} was successfully deleted from your estimate"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -728,7 +737,7 @@
       "navigate": "Navigate",
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
-      "unableToRotate": "Unable to rotate after annotations added",
+      "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -1384,8 +1393,10 @@
     "pricingAndLabor": "Pricing and Labour",
     "price": "Price",
     "priceLaborUnit": "Price / Labour Unit",
+    "pricePerUnit": "Price per Unit",
     "totalPrice": "Total Price",
     "labor": "Labour",
+    "laborPerUnit": "Labour per Unit",
     "totalLabor": "Total Labour",
     "hrs": "Hrs",
     "noData": "No data",
@@ -1486,7 +1497,12 @@
       },
       "creationDate":"Creation Date"
     },
+    "cancelButton": "Cancel",
+    "deleteButton": "Delete",
+    "deletePurchaseOrder": "Delete Purchase Order",
+    "warningDelete": "Are you sure you want to delete this purchase order?",
     "failedSavePurchaseOrder": "Failed to save purchase order",
-    "failedLoadPurchaseOrders": "Failed to load purchase orders"
+    "failedLoadPurchaseOrders": "Failed to load purchase orders",
+    "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   }
 }

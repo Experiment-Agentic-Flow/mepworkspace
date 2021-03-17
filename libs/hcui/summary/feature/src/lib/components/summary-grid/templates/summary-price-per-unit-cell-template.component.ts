@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
@@ -12,6 +12,7 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
       {{ formatPricePerUnit(cell.data[cell.column.dataField]) }}
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SummaryPricePerUnitCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

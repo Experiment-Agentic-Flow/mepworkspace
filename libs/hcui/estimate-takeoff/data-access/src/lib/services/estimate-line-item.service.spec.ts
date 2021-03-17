@@ -468,6 +468,34 @@ describe('EstimateLineItemService', () => {
     expect(request.request.method).toEqual('POST');
   });
 
+  it('should delete the EstimateLineItem', () => {
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    subject.deleteEstimateLineItem("123456").subscribe();
+
+    const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
+    expect(request.request.method).toEqual('DELETE');
+  });
+
+  describe('reloadItems', () => {
+    it('should call reload on the auditTrail Datasource if not null', () => {
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      service.auditTrailDataSource = <any>{
+        reload(){}
+      };
+
+      const reloadSpy = spyOn(service.auditTrailDataSource, 'reload');
+
+      service.reloadItems();
+
+      expect(reloadSpy).toHaveBeenCalled();
+    });
+  });
+
   it('should update the EstimateLineItem when the scale is changed', () => {
     const mockDrawingId = 'mock-drawing-id';
     const mockScaleMultiplier = 10;

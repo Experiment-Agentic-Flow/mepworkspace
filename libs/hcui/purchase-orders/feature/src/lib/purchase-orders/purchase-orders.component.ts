@@ -1,3 +1,4 @@
+import { custom } from 'devextreme/ui/dialog';
 import { Component, OnInit } from '@angular/core';
 import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -14,7 +15,7 @@ export class PurchaseOrdersComponent implements OnInit {
   purchaseOrders$: Observable<PurchaseOrder[]>;
   localizationLanguage = 'en-US';
   dateFns: dateFnsType = { isValid, parse, toDate };
-  isPurchaseOrdersPanelOpen: boolean;
+  isPanelOpen$: Observable<boolean>;
   isBusy$: Observable<boolean>;
   selectedPurchaseOrder: PurchaseOrder;
 
@@ -37,6 +38,7 @@ export class PurchaseOrdersComponent implements OnInit {
     this.localizationLanguage = this.translocoService.getActiveLang();
     this.isBusy$ = this.purchaseOrdersFacade.busySpinnerStatus$;
     this.translateStatus = this.translateStatus.bind(this);
+    this.isPanelOpen$ = this.purchaseOrdersFacade.isPanelOpen$;
   }
 
   translateStatus(status) {
@@ -54,11 +56,11 @@ export class PurchaseOrdersComponent implements OnInit {
       creationDate: null,
       internalNotes: '',
     };
-    this.isPurchaseOrdersPanelOpen = true;
+    this.purchaseOrdersFacade.openSliderPanel();
   }
 
   closePurchaseOrdersPanel() {
-    this.isPurchaseOrdersPanelOpen = false;
+    this.purchaseOrdersFacade.closeSliderPanel();
   }
 
   onSavePurchaseOrder(purchaseOrder: PurchaseOrder) {
@@ -67,6 +69,52 @@ export class PurchaseOrdersComponent implements OnInit {
 
   openPurchaseOrdersPanelForEdit(tableData) {
     this.selectedPurchaseOrder = tableData.data;
-    this.isPurchaseOrdersPanelOpen = true;
+    this.purchaseOrdersFacade.openSliderPanel();
+  }
+
+  onDeletePurchaseOrder(purchaseOrderId: string) {
+    const result = this.customDialog(
+      'purchaseOrders.deletePurchaseOrder',
+      'purchaseOrders.warningDelete',
+      'purchaseOrders.cancelButton',
+      'purchaseOrders.deleteButton',
+      'modal-delete-button'
+    );
+
+    result.then((dialogResult: any) => {
+      if (dialogResult) {
+        this.purchaseOrdersFacade.deletePurchaseOrder(purchaseOrderId);
+      }
+    });
+  }
+
+  private customDialog(
+    title: string,
+    message: string,
+    firstButtonText: string,
+    secondButtonText: string,
+    cssClasssecondButton: string
+  ): any {
+    const result = custom({
+      title: this.translocoService.translate(title),
+      messageHtml: this.translocoService.translate(message),
+      buttons: [
+        {
+          text: this.translocoService.translate(firstButtonText),
+          onClick: (e) => {
+            return false;
+          },
+        },
+        {
+          text: this.translocoService.translate(secondButtonText),
+          elementAttr: { class: cssClasssecondButton },
+          onClick: (e) => {
+            return true;
+          },
+        },
+      ],
+      showTitle: true,
+    }).show();
+    return result;
   }
 }

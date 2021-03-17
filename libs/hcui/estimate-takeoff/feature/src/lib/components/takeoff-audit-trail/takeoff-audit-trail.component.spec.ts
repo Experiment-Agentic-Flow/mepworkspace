@@ -80,4 +80,22 @@ describe('TakeoffAuditTrailComponent', () => {
     };
     expect(loadItemsSpy).toHaveBeenCalledWith(component.auditTrail, accessToken, expectedRequestOptions);
   });
+
+  describe('onRemoveRow', () => {
+    it('should emit removeRow event with the estimateLineitem', () => {        
+      const eventMock = <any>{
+        id: "123456",
+        itemDescription: "Test description"       
+      };
+
+      const removeRowSpy = spyOn(component.removeRow, 'emit');
+      component.onRemoveRow(eventMock);
+
+      fixture.detectChanges();
+
+      expect(removeRowSpy).toHaveBeenCalledWith(eventMock);
+    });
+  });
+  
+
 });
