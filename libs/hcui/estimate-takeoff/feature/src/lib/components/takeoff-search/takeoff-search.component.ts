@@ -14,6 +14,7 @@ import { StateService } from '../../application-services/state.service';
 })
 export class TakeoffSearchComponent implements OnInit, OnDestroy {
   alive = true;
+  isAddTakeoffBusy = false;
   estimateLineItem: EstimateLineItem;
 
   viewType$ = this.stateService.contentViewType$;
@@ -55,6 +56,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
       if (selectedItem) {
+        this.isAddTakeoffBusy = false;
         this.estimateLineItem = selectedItem;
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
       }
@@ -62,9 +64,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   }
 
   onEstimateLineItemSubmitted(estimateLineItem: EstimateLineItem) {
+    this.isAddTakeoffBusy = true;
     this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
-    this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
-    this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
   }
 
   onCancelForm() {
