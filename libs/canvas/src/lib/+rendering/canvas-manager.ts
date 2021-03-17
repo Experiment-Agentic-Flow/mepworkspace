@@ -53,119 +53,7 @@ import SVGPointGroupTool from "./tools/SVG-point-group";
 * 
 */
 export default class CanvasManager {
-  // toggles to turn event processing on or off
-  // self.processEvent = {
-  //   select: true,
-  //   added: true,
-  //   moving: true
-  // };
-  //activemode
-  // ActiveMode.mode = {
-  //   name: "Select"
-  // };
-  // self.annotationVersion = 1;
-  // ActiveCanvas.canvasVersion = 1;
-  // self.activeIndustry = "";
-  // self.activeLayer = "";
-  // self.activeLayerId = "";
-  //  self.hasTarget = false; //active mouse over target
-  // self.tool = {
-  //   name: "",
-  //   selectMode: false,
-  //   takeoffId: null
-  // };
-  // self.runValid = false;
-  // moved to state.tool
-  // ActiveTool.properties = {
-  //   id: null,
-  //   stroke: "#084a91",
-  //   baseStroke: "#084a91",
-  //   strokeStyle: "#000",
-  //   strokeWidth: 3,
-  //   vertexStroke: "#084a91",
-  //   baseVertexStroke: "#084a91",
-  //   radius: 3,
-  //   smallRadius: 3,
-  //   tinyRadius: 2,
-  //   opacity: 1,
-  //   fill: "#084a91",
-  //   baseFill: "#084a91",
-  //   label: "My Workspace",
-  //   apprentice: false,
-  //   counted: true,
-  //   adder: 0,
-  //   elevation: 0,
-  //   isoLength: 0,
-  //   calcLength: 0,
-  //   detailScale: null,
-  //   linePattern: { name: "Solid", strokeDashArray: null }
-  // };
-
-
-  //moved to active canvas
-  // self.adderValue = 0;
-  // self.adderMode = false;
-  // self.readOnly = false;
-  // self.groupMode = true;
-  // self.contextOpen = false;
-  // self.tempObjects = [];
-
-  //move to config
-  //self.renderShadows = false;
-
-  //moved to active canvas
-  //self.activeSelectionGroupId = null;
-
-
-
-  //moved to active-keys
-  // self.keys = {
-  //   pressedKeys: [],
-  //   active: null,
-  //   activeCode: null,
-  //   shift: false,
-  //   ctrl: false,
-  //   alt: false
-  // };
-
-  //self.scale = 1; //always 1
-
-  //moved to active canvas
-  //self.calibratingScale = false;
-  //ActiveCanvas.isIsoMode = false;
-  //ActiveCanvas.polarMode = false;
-  //self.knownLength = { value: "", uom: "" };
-
-  // activecanvas self.viewport = null;
-  //active run self.currentRun = [];
-  //active run ActiveRun.inProgress = false;
-  //active run self.reviewOnDrawingInProgress = false;
-
-
-  //ActiveCanvas.canvasSettings = { width: 0, height: 0, scale: 1, x: 0, y: 0 };
-
-  //moved to canvas state ActiveCanvas.locked
-  //ActiveCanvas.canvasLock = false;
-  //ActiveCanvas.detached = false;
-
-  //moved to activeKeys
-  // static sendKeyboardInfo(event: any, keyData: any) {
-  //   var keys: any[] = [];
-
-  //   var info = {
-  //     category: keyData.category,
-  //     event: event,
-  //     keys: keys,
-  //     isCapturing: keyData.isCapturing,
-  //     capture: keyData.capture
-  //   };
-  //   CallbackHandler.invoke({
-  //     name: "inputModeCallback",
-  //     type: "input",
-  //     data: { info: info }
-  //   });
-  // }
-
+  
   static bindConnectedObjects() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
 
@@ -212,7 +100,6 @@ export default class CanvasManager {
     var elevationChanged = false;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        //clean up old decorations if existing
 
         if (currentGroupId !== objects[obj].groupId) {
           currentGroupId = objects[obj].groupId;
@@ -322,95 +209,12 @@ export default class CanvasManager {
         object.counted = true;
         Utilities.setObjectSpecialStyle(object);
       }
+      //TODO add logic to update line1id/line2id to follow new connection model
 
       object.version = ActiveCanvas.annotationVersion;
       return object;
     }
   };
-
-  // Public API
-  // self.init = init;
-  // self.setActiveRevisionId = setActiveRevisionId;
-  // self.setActiveRevisionName = setActiveRevisionName;
-  // self.setBackgroundImage = setBackgroundImage;
-  // self.setRunValid = setRunValid;
-  // self.loadAnnotations = loadAnnotations;
-  // self.loadDrawing = loadDrawing;
-  // self.rotateDrawing = rotateDrawing;
-  // self.clearAnnotations = clearAnnotations;
-  // self.changeTool = changeTool;
-  // self.changeMode = changeMode;
-  // self.changeToolProperties = changeToolProperties;
-  // self.updateAnnotationReview = updateAnnotationReview;
-  // self.updateAnnotationTakeoffId = updateAnnotationTakeoffId;
-  // self.updateAnnotationCountedByGroupId = updateAnnotationCountedByGroupId;
-  // self.changeAnnotationZOrder = changeAnnotationZOrder;
-  // self.hideAnnotations = hideAnnotations;
-  // self.hideAnnotationsByTakeoffId = hideAnnotationsByTakeoffId;
-  // self.hideTakeoff = hideTakeoff;
-  // self.filterSearchResults = filterSearchResults;
-  // self.showAnnotations = showAnnotations;
-  // self.showAnnotationsByTakeoffId = showAnnotationsByTakeoffId;
-  // self.disableAll = disableAll;
-  // self.disableAllExcept = disableAllExcept;
-  // self.enableAll = enableAll;
-  // self.enableAllTakeoff = enableAllTakeoff;
-  // self.disableAllTakeoff = disableAllTakeoff;
-  // self.clearSelection = clearSelection;
-  // self.resetTools = resetTools;
-  // self.changeZoom = changeZoom;
-  // self.zoomOut = zoomOut;
-  // self.resetZoom = resetZoom;
-  // self.setPosition = setPosition;
-  // self.setCrosshairMode = setCrosshairMode;
-  // self.setIsoMode = setIsoMode;
-  // self.setPolarMode = setPolarMode;
-  // self.getCurrentRun = getCurrentRun;
-  // self.endRun = endRun;
-  // self.cancelRun = cancelRun;
-  // self.setElevation = setElevation;
-  // self.sendElevationChange = sendElevationChange;
-  // self.deleteAnnotation = deleteAnnotation;
-  // self.setUoMList = setUoMList;
-  // self.calibrateScaleMode = calibrateScaleMode;
-  // self.setDrawingScale = setDrawingScale;
-  // self.setDrawingRotation = setDrawingRotation;
-  // self.setGroupMode = setGroupMode;
-  // self.selectObjectsByGroupId = selectObjectsByGroupId;
-  // self.selectObjectsByTakeoffId = selectObjectsByTakeoffId;
-  // self.selectAllObjectsByTakeoffId = selectAllObjectsByTakeoffId;
-  // self.getObjectsByTakeoffId = getObjectsByTakeoffId;
-  // self.clearAnnotationTakeoffId = clearAnnotationTakeoffId;
-  // self.drawTestShape = drawTestShape;
-  // self.drawPaths = drawPaths;
-  // self.drawSearchResults = drawSearchResults;
-  // self.getAllCountedTakeoffByGroupType = getAllCountedTakeoffByGroupType;
-  // self.toggleShadows = toggleShadows;
-  // self.setCalibrateKnownLength = setCalibrateKnownLength;
-  // self.cleanupCalibration = cleanupCalibration;
-  // self.setActiveIndustry = setActiveIndustry;
-  // self.setActiveLayer = setActiveLayer;
-  // self.lockCanvas = lockCanvas;
-  // self.setAdder = setAdder;
-  // self.toggleAdderMode = toggleAdderMode;
-  // self.setNextLinkedView = setNextLinkedView;
-  // self.deleteAnnotationById = deleteAnnotationById;
-  // self.deleteByTakeoffId = deleteByTakeoffId;
-  // self.setViewport = setViewport;
-  // self.setDrawingDPI = setDrawingDPI;
-  // self.drawReviewResults = drawReviewResults;
-  // self.removeReviewAnnotations = removeReviewAnnotations;
-  // self.getObjectsByGroupId = getObjectsByGroupId;
-  // self.svgExport = svgExport;
-  // self.extractBackground = extractBackground;
-  // self.filterCanvas = filterCanvas;
-
-  // // simple canvas commands
-  // self.updateObjectStyle = updateObjectStyle;
-  // self.updateObjectText = updateObjectText;
-  // self.updateObjectTakeoff = updateObjectTakeoff;
-
-  // self.convertSVGStringToObject = convertSVGStringToObject;
 
   static init(options: any) {
     for (var i = 0; i < 256; i++) ActiveKeys.keys.pressedKeys[i] = 0;
@@ -508,6 +312,7 @@ export default class CanvasManager {
     CanvasManager.endCurrentRun(false);
   }
 
+  // TODO move this to it's own protoype class or collection of classes
   static addPrototypes() {
     fabric.Object.prototype.originX = fabric.Object.prototype.originY = 'center';
 
@@ -524,6 +329,8 @@ export default class CanvasManager {
         return toObject.apply(this, [propertiesToInclude]);
       };
     })(fabric.Object.prototype.toObject);
+    //A new property was added (strokeUniform) that when set to true makes this below prototype redundant
+    //TODO add strokeUniform default object props in object builder and remove this prototype
     fabric.Object.prototype.resizeToScale = function () {
       // resizes an object that has been scaled (e.g. by manipulating the handles), setting scale to 1 and recalculating bounding box where necessary
       switch (this.type) {
