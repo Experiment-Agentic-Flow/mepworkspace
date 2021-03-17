@@ -8,6 +8,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
+import { of } from 'rxjs';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -132,22 +133,25 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
   updateAnnotationsAndEstimateItemsForScaleChange = (drawingId: string, scaleMultiplierRatio: number): Observable<any> => {
-    const updateAnnotation$ =  this.annotationsService.updateAnnotationsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
+    const inputs$ = of({ drawingId, scaleMultiplierRatio });
+    const updateAnnotation$ = inputs$.pipe(
       take(1),
-      catchError(error => {
-        this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeLengthUpdateOnAnnotations'));
-        return throwError(error)
-      }),
-      retry(3),
+      switchMap(({ drawingId, scaleMultiplierRatio }) => this.annotationsService.updateAnnotationsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
+        catchError(error => {
+          this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeLengthUpdateOnAnnotations'));
+          return throwError(error)
+        }))),
+      retry(3)
     );
 
-    const updateEstimateLineItem$ = this.estimateLineItemService.updateEstimateItemsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
+    const updateEstimateLineItem$ = inputs$.pipe(
       take(1),
-      catchError(error => {
-        this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'));
-        return throwError(error)
-      }),
-      retry(3)
+      switchMap(({drawingId, scaleMultiplierRatio}) =>this.estimateLineItemService.updateEstimateItemsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
+        catchError(error => {
+          this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'));
+          return throwError(error)
+        }))),
+        retry(3),
     );
 
     return forkJoin([concat(updateAnnotation$, updateEstimateLineItem$)]).pipe(
