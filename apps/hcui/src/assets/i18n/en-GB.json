@@ -624,7 +624,13 @@
       "cancel": "Cancel"
     },
     "upload": "Upload",
-    "uploadYourDrawingsModalTitle": "Upload your drawings"
+    "uploadYourDrawingsModalTitle": "Upload your drawings",
+    "deleteTakeoff":{
+      "title":"Delete Takeoff",
+      "deleteButton":"Delete",
+      "cancelButton": "Cancel",
+      "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
+    }
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Takeoff",
@@ -687,7 +693,7 @@
       "commit": "Create and Commit"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} successfully deleted from Audit Trail"
+      "successDelete": "{{itemDescription}} was successfully deleted from your estimate"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -725,7 +731,7 @@
       "navigate": "Navigate",
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
-      "unableToRotate": "Unable to rotate after annotations added",
+      "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -1485,7 +1491,12 @@
       },
       "creationDate":"Creation Date"
     },
+    "cancelButton": "Cancel",
+    "deleteButton": "Delete",
+    "deletePurchaseOrder": "Delete Purchase Order",
+    "warningDelete": "Are you sure you want to delete this purchase order?",
     "failedSavePurchaseOrder": "Failed to save purchase order",
-    "failedLoadPurchaseOrders": "Failed to load purchase orders"
+    "failedLoadPurchaseOrders": "Failed to load purchase orders",
+    "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   }
 }

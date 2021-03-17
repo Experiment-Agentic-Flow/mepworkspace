@@ -3023,7 +3023,8 @@
             "scripts": [],
             "assets": [],
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": "testreports/quickconnector"
         }
       }
     },
@@ -5113,7 +5114,8 @@
             "main": "libs/teklamep/quickconnector/shell/src/test.ts",
             "tsConfig": "libs/teklamep/quickconnector/shell/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/quickconnector/shell/karma.conf.js"
-          }
+          },
+          "outputs": "testreports/teklamep-quickconnector-shell"
         }
       },
       "schematics": {

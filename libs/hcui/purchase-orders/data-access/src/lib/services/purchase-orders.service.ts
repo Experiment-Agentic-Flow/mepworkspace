@@ -12,6 +12,10 @@ export class PurchaseOrdersService {
 
   constructor(@Inject(PurchaseOrdersConfig) private env: PurchaseOrdersConfig, private httpClient: HttpClient) {}
 
+  deletePurchaseOrder(purchaseOrdersId: string) {
+    return this.httpClient.delete(`${this.env.purchaseOrdersURI}/${purchaseOrdersId}`, this.headers);
+  }
+
   getPurchaseOrders(): Observable<PurchaseOrder[]> {
     return this.httpClient.get<PurchaseOrder[]>(this.env.purchaseOrdersURI, this.headers);
   }
