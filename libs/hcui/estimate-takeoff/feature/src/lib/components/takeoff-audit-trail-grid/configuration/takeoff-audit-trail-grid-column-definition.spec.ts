@@ -95,15 +95,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          allowEditing: true,
-          editorOptions: { format: '#0.000', step: 0 },
-          validationRules: [
-            {
-              type: 'range',
-              min: 0.0,
-              message: 'caption',
-            },
-          ],
+          cssClass: 'read-only-cell'
         },
       },
       {
