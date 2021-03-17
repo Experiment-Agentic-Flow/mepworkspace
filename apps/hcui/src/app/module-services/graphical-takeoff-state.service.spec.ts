@@ -1,6 +1,6 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { CanvasCommand, Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, ContentProvider, EstimateLineItem} from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService} from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
@@ -9,7 +9,7 @@ import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { EMPTY, of, throwError } from 'rxjs';
+import { EMPTY, of, throwError} from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -43,7 +43,8 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const estimateLineItemService = {
-      createEstimateLineItem(item){},
+      createEstimateLineItem(item){ return of()},
+      createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null){},
       updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier){}
 
     };
@@ -232,6 +233,171 @@ describe('GraphicalTakeoffStateService', () => {
     });
   });
 
+  describe('commitTakeoff', () => {
+    it('should retry 3 times when Estimate Line Item service fails', fakeAsync(() => {
+      //arrange
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+
+      estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
+      annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
+
+      spyOn(annotationsFacade, 'persistAnnotation');
+
+      const mockEstimateItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(mockEstimateItemService, 'createEstimateLineItem').and.returnValues(throwError('error'), throwError('error'), throwError('error'), of(<any>{}));
+
+      const mockAnnotationsService = TestBed.inject(AnnotationsService);
+      spyOn(mockAnnotationsService, 'saveAnnotationGroup').and.returnValue(of(<any>{}));
+
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      let result = [];
+
+      service.commitTakeoff().subscribe( x => result.push(x));
+      flush();
+
+      expect(mockEstimateItemService.createEstimateLineItem).toHaveBeenCalledTimes(1 + 3);
+      expect(mockAnnotationsService.saveAnnotationGroup).toHaveBeenCalledTimes(1);
+      expect(annotationsFacade.persistAnnotation).toHaveBeenCalledTimes(1);
+
+    }));
+    it('should retry 3 times when Annotation service fails', fakeAsync(() => {
+      //arrange
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+
+      estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
+      annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
+
+      spyOn(annotationsFacade, 'persistAnnotation');
+
+      const mockEstimateItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(mockEstimateItemService, 'createEstimateLineItem').and.returnValue(of(<any>{}));
+
+      const mockAnnotationsService = TestBed.inject(AnnotationsService);
+      spyOn(mockAnnotationsService, 'saveAnnotationGroup').and.returnValues(throwError('error'), throwError('error'), throwError('error'), of(<any>{}));
+
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      let result = [];
+
+      service.commitTakeoff().subscribe( x => result.push(x));
+      flush();
+
+      expect(mockEstimateItemService.createEstimateLineItem).toHaveBeenCalledTimes(1 );
+      expect(mockAnnotationsService.saveAnnotationGroup).toHaveBeenCalledTimes(1 + 3);
+      expect(annotationsFacade.persistAnnotation).toHaveBeenCalledTimes(1);
+
+    }));
+    it('should not call the annotation service is saving estimate item fails', fakeAsync(() => {
+      //arrange
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+
+      estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
+      annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
+
+      spyOn(annotationsFacade, 'persistAnnotation');
+
+      const mockEstimateItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(mockEstimateItemService, 'createEstimateLineItem').and.returnValues(throwError('error'), throwError('error'), throwError('error'));
+
+      const mockAnnotationsService = TestBed.inject(AnnotationsService);
+      spyOn(mockAnnotationsService, 'saveAnnotationGroup').and.returnValue(of(<any>{}));
+
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      let result = [];
+
+      service.commitTakeoff().subscribe( x => result.push(x));
+
+      flush();
+
+      expect(mockEstimateItemService.createEstimateLineItem).toHaveBeenCalledTimes(1 + 3 );
+      expect(mockAnnotationsService.saveAnnotationGroup).not.toHaveBeenCalled();
+      expect(annotationsFacade.persistAnnotation).not.toHaveBeenCalled();
+    }));
+  });
+
+  describe('updateAnnotationsAndEstimateItemsForScaleChange', () => {
+    it('should retry 3 times when Annotations service fails', fakeAsync(() => {
+      const mockAnnotationsService = TestBed.inject(AnnotationsService);
+      spyOn(mockAnnotationsService, 'updateAnnotationsOnScaleChange').and.returnValues(throwError('error'), throwError('error'), throwError('error'), throwError('error'));
+
+      const mockEstimateItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(mockEstimateItemService, 'updateEstimateItemsOnScaleChange').and.returnValue(of(<any>{}));
+
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      let result = [];
+
+      service.updateAnnotationsAndEstimateItemsForScaleChange('drawing-id', 0.75).subscribe( x => result.push(x));
+      flush();
+
+      expect(mockAnnotationsService.updateAnnotationsOnScaleChange).toHaveBeenCalledTimes(1 + 3);
+      expect(mockEstimateItemService.updateEstimateItemsOnScaleChange).not.toHaveBeenCalled();
+    }));
+    it('should retry 3 times when estimate line item service fails', fakeAsync(() => {
+      const mockAnnotationsService = TestBed.inject(AnnotationsService);
+      spyOn(mockAnnotationsService, 'updateAnnotationsOnScaleChange').and.returnValue(of(<any>{}));
+
+      const mockEstimateItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(mockEstimateItemService, 'updateEstimateItemsOnScaleChange').and.returnValues(throwError('error'), throwError('error'), throwError('error'), throwError('error'), of(<any>{}));
+
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      let result = [];
+
+      service.updateAnnotationsAndEstimateItemsForScaleChange('drawing-id', 0.75).subscribe( x => result.push(x));
+      flush();
+
+      expect(mockEstimateItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledTimes(1 + 3);
+      expect(mockAnnotationsService.updateAnnotationsOnScaleChange).toHaveBeenCalledTimes(1);
+    }));
+    it('should not call the estimate item service when saving annotations fails', fakeAsync(() => {
+      //arrange
+      const mockAnnotationsService = TestBed.inject(AnnotationsService);
+      spyOn(mockAnnotationsService, 'updateAnnotationsOnScaleChange').and.returnValues(throwError('error'), throwError('error'), throwError('error'), throwError('error'),);
+
+      const mockEstimateItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(mockEstimateItemService, 'updateEstimateItemsOnScaleChange').and.returnValue( of(<any>{}));
+
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      let result = [];
+
+      service.updateAnnotationsAndEstimateItemsForScaleChange('drawing-id', 0.75).subscribe( x => result.push(x));
+      flush();
+
+      expect(mockAnnotationsService.updateAnnotationsOnScaleChange).toHaveBeenCalledTimes(1 + 3);
+      expect(mockEstimateItemService.updateEstimateItemsOnScaleChange).not.toHaveBeenCalled();
+    }));
+  });
+
+  it('should call createEstimateLineItem on the estimate-line-item service when createEstimateLineItem() on the state service is called', fakeAsync(() => {
+    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+    spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const mockItemId = '123';
+    const mockEstimateId = 'estimate-id';
+    const mockContentProvider = <any> {};
+    const mockDrawingId = 'drawing-id';
+
+    service.createEstimateLineItem(mockItemId, mockEstimateId, mockContentProvider, mockDrawingId);
+
+    expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(mockItemId, mockEstimateId, mockContentProvider, mockDrawingId);
+  }));
+
+  it('should call createEstimateLineItem on the estimate-line-item service when createEstimateLineItem() without drawing id on the state service is called', fakeAsync(() => {
+    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+    spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const mockItemId = '123';
+    const mockEstimateId = 'estimate-id';
+    const mockContentProvider = <any> {};
+
+    service.createEstimateLineItem(mockItemId, mockEstimateId, mockContentProvider);
+
+    expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(mockItemId, mockEstimateId, mockContentProvider, null);
+  }));
+
   it('should call estimate-line-item service and annotations service to when committing a line item', fakeAsync(() => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -250,28 +416,11 @@ describe('GraphicalTakeoffStateService', () => {
     service.commitTakeoff().subscribe((res) => result.push(res));
 
     flush();
+    expect(result.length).toEqual(1);
+    expect(result[0]).toBeTruthy();
     expect(estimateLineItemService.createEstimateLineItem).toHaveBeenCalled();
     expect(annotationsService.saveAnnotationGroup).toHaveBeenCalled();
     expect(annotationsFacade.persistAnnotation).toHaveBeenCalled();
-  }));
-
-  it('should call annotations service and estimate-line-item service when updateAnnotationsOnScaleChange() is called', fakeAsync(() => {
-    const annotationsService = TestBed.inject(AnnotationsService);
-    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-    spyOn(estimateLineItemService, 'updateEstimateItemsOnScaleChange').and.returnValue(of());
-    spyOn(annotationsService, 'updateAnnotationsOnScaleChange').and.returnValue(of());
-
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-    const result = [];
-    const mockDrawingId = 'drawing-id';
-    const mockScaleMultiplier = 10;
-    service.updateAnnotationsOnScaleChange(mockDrawingId, mockScaleMultiplier).subscribe((res) => result.push(res));
-
-    flush();
-
-    expect(annotationsService.updateAnnotationsOnScaleChange).toHaveBeenCalledWith(mockDrawingId, mockScaleMultiplier);
-    expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledWith(mockDrawingId, mockScaleMultiplier);
   }));
 
   it('should toast a success message when the line item has been saved', () => {

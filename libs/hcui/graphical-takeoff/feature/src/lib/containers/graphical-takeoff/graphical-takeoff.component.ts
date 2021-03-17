@@ -468,7 +468,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   updateAnnotationsAndEstimateItemsForScaleChange(oldScale, newScale, drawingId) {
     if (this.activeAnnotations?.objects.length > 0) {
      const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
-     this.stateService.updateAnnotationsOnScaleChange(drawingId, scaleMultiplier).pipe(take(1))
+     this.stateService.updateAnnotationsAndEstimateItemsForScaleChange(drawingId, scaleMultiplier).pipe(take(1))
        .subscribe(success => this.stateService.loadAnnotationsForDrawing(drawingId));
     }
   }
