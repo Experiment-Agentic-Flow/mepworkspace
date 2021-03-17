@@ -47,7 +47,9 @@ export class SummaryPage {
   getNotificationFilterPopUp(popUp: NotificationsFilterPopup): ElementFinder { return browser.element(by.cssContainingText('a',''+popUp))}
 
   async clickNotificationsFilterPopUp(popUp: NotificationsFilterPopup): Promise<void> {
+    //await browser.sleep(2000)
     await browser.actions().mouseMove(this.getNotificationFilterPopUp(popUp)).perform();
+    await browser.sleep(1500)
     await this.getNotificationFilterPopUp(popUp).click();
   }
 
@@ -72,6 +74,7 @@ export class SummaryPage {
   }
 
   async clickViewMissingLaborButton(): Promise<void> {
+    await browser.sleep(1500);
     await browser.actions().mouseMove(this.viewMissingLaborButton).perform();
     await new EventHandler().Click(this.viewMissingLaborButton);
   }
