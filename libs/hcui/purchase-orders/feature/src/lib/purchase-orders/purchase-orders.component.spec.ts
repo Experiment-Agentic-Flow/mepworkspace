@@ -18,7 +18,7 @@ describe('PurchaseOrdersComponent', () => {
   class PurchaseOrdersPanelStub {
     @Input() isPanelOpen = false;
     @Input() isPanelOpen$;
-    @Input() isSpinnerVisible$;
+    @Input() isSpinnerVisible;
     @Input() selectedPurchaseOrder = null;
     @Input() sites;
   }
@@ -425,7 +425,7 @@ describe('PurchaseOrdersComponent', () => {
       expect(deleteButtonResult).toBeTruthy();
     }));
   });
-  
+
   it('should load sites if sites feature flag is present', () => {
     const purchaseOrdersStateService = TestBed.inject(StateService);
     const purchaseOrdersFacade = TestBed.inject(PurchaseOrdersFacade);
@@ -466,7 +466,7 @@ describe('PurchaseOrdersComponent', () => {
   it('should set sites$ if sites feature flag is present', () => {
     const purchaseOrdersStateService = TestBed.inject(StateService);
     purchaseOrdersStateService.isFeatureSites$ = of(true);
-    
+
     fixture = TestBed.createComponent(PurchaseOrdersComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

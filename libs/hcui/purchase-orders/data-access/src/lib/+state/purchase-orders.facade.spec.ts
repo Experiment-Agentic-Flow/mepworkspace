@@ -176,7 +176,7 @@ describe('PurchaseOrdersFacade', () => {
 
     expect(action).toEqual(PurchaseOrdersAction.closePanel());
   });
-  
+
   it('loadSites() should dispatch a LoadSites action', () => {
     const dispatchSpy = spyOn(store, 'dispatch');
     const facade = new PurchaseOrdersFacade(store);
@@ -184,6 +184,6 @@ describe('PurchaseOrdersFacade', () => {
     facade.loadSites();
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(loadSites());
+    expect(action).toEqual(PurchaseOrdersAction.loadSites());
   });
 });
