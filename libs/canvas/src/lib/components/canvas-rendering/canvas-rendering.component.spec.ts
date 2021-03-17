@@ -122,8 +122,8 @@ describe('CanvasRenderingComponent', () => {
     component.masterContainerElement = {};
 
     canvas = TestBed.inject(MEPCanvas);
-    initSpy = spyOn(canvas, 'init').and.returnValue(true);
-    resizeSpy = spyOn(canvas,'setViewport');
+    initSpy = spyOn(CanvasManager, 'init').and.returnValue();
+    resizeSpy = spyOn(CanvasManager,'setViewport');
     canvasResizedSpy = spyOn(component, 'canvasResized');
     calcCanvasSizeSpy = spyOn(component, 'calculateCanvasSize');
     spyOn(component.dataChangedEvent, 'emit');
