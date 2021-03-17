@@ -17,13 +17,7 @@ import {
   LoadFinalPricingError,
   Estimate,
 } from '@hcworkspace/hcui/estimates/data-access';
-import {
-  ApiErrorCloseout,
-  CloseoutService,
-  LoadTotalLabor,
-  LoadTotalLaborV1,
-  LoadTotalLaborV2,
-} from '@hcworkspace/hcui/closeout/data-access';
+import { ApiErrorCloseout, CloseoutService, LoadTotalLabor } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/takeoff/data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
@@ -38,6 +32,8 @@ import {
 } from '@hcworkspace/hcui/summary/data-access';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/hcui/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { using } from 'jasmine-test-cases';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -490,71 +486,43 @@ describe('Orchestration effects', () => {
     });
   });
 
-  describe('loadTotalLabor$', () => {
-    it('should dispatch LoadTotalLaborV2 on CloseoutActionTypes.LoadTotalLabor when estimate version is 2', () => {
-      const estimate = <Estimate>{
-        name: 'estimateName',
-        id: 'estimateId',
-        region: 'UK',
-        industry: 'Electrical',
-        version: 2,
-      };
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(estimate);
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: new LoadTotalLabor() });
-      expect(subject.loadTotalLabor$).toBeObservable(hot('a', { a: new LoadTotalLaborV2(estimate.id) }));
-    });
-
-    it('should dispatch LoadTotalLaborV1 on CloseoutActionTypes.LoadTotalLabor when estimate version is not 2', () => {
-      const estimate = <Estimate>{
-        name: 'estimateName',
-        id: 'estimateId',
-        region: 'UK',
-        industry: 'Electrical',
-        version: 1,
-      };
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(estimate);
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: new LoadTotalLabor() });
-      expect(subject.loadTotalLabor$).toBeObservable(hot('a', { a: new LoadTotalLaborV1(estimate.id) }));
-    });
+  describe('hideTakeoffItemSliderAndTakeoffButton$', () => {
+    using
+      .cases('/estimate-takeoff/search', '/graphical-takeoff')
+      .it(
+        'should dispatch resetSelectedEstimateLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
+        (urlValue) => {
+          const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+          const routerNavigatedAction = {
+            type: ROUTER_NAVIGATED,
+            payload: {
+              routerState: {
+                url: urlValue,
+              },
+            },
+          };
+          actions$ = hot('-a', { a: routerNavigatedAction });
+          expect(subject.hideTakeoffItemSliderAndTakeoffButton$).toBeObservable(
+            hot('-(abc)', {
+              a: EstimateTakeoffActions.resetSelectedEstimateLineItem(),
+              b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
+              c: ContentSearchActions.clearSearchResultsKeys(),
+            })
+          );
+        }
+      );
   });
 
-  describe('loadTotalLabor$', () => {
-    it('should dispatch LoadTotalLaborV2 on CloseoutActionTypes.LoadTotalLabor when estimate version is 2', () => {
-      const estimate = <Estimate>{
-        name: 'estimateName',
-        id: 'estimateId',
-        region: 'UK',
-        industry: 'Electrical',
-        version: 2,
-      };
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(estimate);
-
+  describe('clearSearchResultsKeys$', () => {
+    it('should dispatch clearSearchResultsKeys on createEstimateLineItemSuccess action', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: new LoadTotalLabor() });
-      expect(subject.loadTotalLabor$).toBeObservable(hot('a', { a: new LoadTotalLaborV2(estimate.id) }));
-    });
+      const estimateLineItem: EstimateLineItem = <any>{};
 
-    it('should dispatch LoadTotalLaborV1 on CloseoutActionTypes.LoadTotalLabor when estimate version is not 2', () => {
-      const estimate = <Estimate>{
-        name: 'estimateName',
-        id: 'estimateId',
-        region: 'UK',
-        industry: 'Electrical',
-        version: 1,
-      };
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(estimate);
+      actions$ = hot('a', { a: EstimateTakeoffActions.createEstimateLineItemSuccess({ item: estimateLineItem }) });
 
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: new LoadTotalLabor() });
-      expect(subject.loadTotalLabor$).toBeObservable(hot('a', { a: new LoadTotalLaborV1(estimate.id) }));
+      expect(subject.clearSearchResultsKeys$).toBeObservable(
+        hot('a', { a: ContentSearchActions.clearSearchResultsKeys() })
+      );
     });
   });
 });

@@ -34,17 +34,50 @@ export const resetCurrentTakeoff = createAction(
 )
 
 export const saveAnnotationGroup = createAction(
-  '[Annotations] Save Annotations',
+  '[Annotations] Save Annotations'
+)
+
+//we might not need this
+export const saveAnnotationGroupSuccess = createAction(
+  '[Annotations] Save Annotations Group Success',
   (payload: AnnotationGroup) => ({payload})
 )
 
-export const saveAnnotationGroupSuccess = createAction(
-  '[Annotations] Save Annotations Success',
-  (payload: AnnotationGroup) => ({payload})
+export const saveAnnotationSuccess = createAction(
+    '[Annotations] Save Annotations Success',
+    (payload: AnnotationGroup) => ({payload})
 )
 
 export const annotationsError = createAction(
   '[Annotations] Annotations Error'
+)
+
+export const loadDrawingAnnotations = createAction(
+  '[Annotations] Load Drawing Annotations',
+  (payload: string) => ({payload})
+)
+
+export const loadDrawingAnnotationsSuccess = createAction(
+  '[Annotations] Load Drawing Annotations Success',
+  (payload: AnnotationGroup[]) => ({payload})
+)
+
+export const loadDrawingAnnotationsError = createAction(
+  '[Annotations] Load Drawing Annotations Error'
+)
+
+export const deleteAnnotationGroupByEstimateLineItemId = createAction(
+  '[Annotations] Delete Annotation Group By Estimate Line Item',
+  (payload: string) => ({payload})
+)
+
+export const deleteAnnotationGroupByEstimateLineItemIdSuccess = createAction(
+  '[Annotations] Delete Annotation Group By Estimate Line Item Success',
+  (payload: string) => ({payload})
+)
+
+export const deleteAnnotationGroupByEstimateLineItemIdError = createAction(
+  '[Annotations] Delete Annotation Group By Estimate Line Item Error'
 )
 
 const allAnnotationActions = union({
@@ -56,8 +89,15 @@ const allAnnotationActions = union({
   cancelTakeoff,
   resetCurrentTakeoff,
   saveAnnotationGroup,
+  saveAnnotationSuccess,
   saveAnnotationGroupSuccess,
-  annotationsError
+  annotationsError,
+  loadDrawingAnnotations,
+  loadDrawingAnnotationsSuccess,
+  loadDrawingAnnotationsError,
+  deleteAnnotationGroupByEstimateLineItemId,
+  deleteAnnotationGroupByEstimateLineItemIdSuccess,
+  deleteAnnotationGroupByEstimateLineItemIdError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

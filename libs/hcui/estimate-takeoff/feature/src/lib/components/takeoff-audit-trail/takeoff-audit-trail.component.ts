@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { RequestOptions, EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
@@ -17,6 +17,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   auditTrail: DataSource;
   filter: FilterOptions;
 
+  @Input() hasGraphicalTakeoff: boolean;
+  
+  @Output() removeRow = new EventEmitter<any>();
+
   constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
 
   ngOnInit() {
@@ -33,6 +37,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         };
         this.auditTrail = this.estimateLineItemService.loadItems(this.auditTrail, accessToken, requestOptions);
       });
+  }
+
+  onRemoveRow(estimateLineItem){
+    this.removeRow.emit(estimateLineItem);
   }
 
   ngOnDestroy() {

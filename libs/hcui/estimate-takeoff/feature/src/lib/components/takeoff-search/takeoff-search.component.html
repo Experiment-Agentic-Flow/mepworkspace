@@ -5,8 +5,8 @@
     [viewType]="viewType$ | async"
     [currencySymbol]="currencySymbol$ | async"
     [isSliderOpened]="isSliderOpened$ | async"
-    [assemblyItems]="selectedAssemblyItems$ | async"
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
     (formCanceled)="onCancelForm()"
+    [showBusy]="isAddTakeoffBusy"
   ></mep-takeoff-add-item>
 </div>

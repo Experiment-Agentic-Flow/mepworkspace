@@ -8,7 +8,7 @@ export const UKCustomItem1 = {
   NetPrice: '10.00', //price *
   Price: '10.00',
   PriceTabPricePerLaborUnit: '1',
-  Quantity: '5.00',
+  Quantity: '5',
   SizeOne: '1',
   SizeTwo: '2',
   SizeThree: '3',
@@ -26,7 +26,7 @@ export const SwissCustomItem1 = {
   NetPrice: '10.00', //price *
   Price: '10.00',
   PriceTabPricePerLaborUnit: '1',
-  Quantity: '5.00',
+  Quantity: '5',
   Supplier: '',
   Labor: '2.000',
   LaborTabPricePerLaborUnit: '1',
@@ -43,7 +43,7 @@ export const USCustomItem1 = {
     NetPrice: '10.00', //price *
     Price: '10.00',
     PriceTabPricePerLaborUnit: '1',
-    Quantity: '5.00',
+    Quantity: '5',
     SizeOne: '1',
     SizeTwo: '2',
     SizeThree: '3',

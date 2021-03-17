@@ -1,1 +1,7 @@
-<mep-grid id="takeoffGrid" class="mep-grid mep-grid-compact" [gridOptions]="gridOptions" (selectedRowEvent)="onCustomItemSelected($event)"></mep-grid>
+<div class="custom-item-grid-container mep-grid mep-grid-compact">
+  <mep-grid
+    id="takeoffGrid"
+    [gridOptions]="gridOptions"
+    (selectedRowEvent)="onCustomItemSelected($event)"
+  ></mep-grid>
+</div>

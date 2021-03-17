@@ -18,6 +18,10 @@ import {
   LoadSummaryNotification,
   PriceUpdateEstimateLineItemsLoaded,
   CheckingPriceUpdateForEstimateLineItems,
+  ApplyPricingUpdateforEstimateLineItems,
+  FilterSummaryPricingUpdateItems,
+  FilterSummaryMissingPriceItems,
+  FilterSummaryMissingLaborItems,
 } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 
@@ -29,7 +33,7 @@ describe('SummaryFacade', () => {
       select(selector: any) {
         return EMPTY;
       },
-      dispatch(action: any) {},
+      dispatch(action: any) { },
     };
   });
 
@@ -304,5 +308,45 @@ describe('SummaryFacade', () => {
         ])
       );
     });
+  });
+
+  it('applyEstimateLineItemsPricingUpdate should dispatch a summary ApplyPricingUpdateforEstimateLineItems action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.applyEstimateLineItemsPricingUpdate();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new ApplyPricingUpdateforEstimateLineItems());
+  });
+
+  it('filterSummaryPricingUpdateItems should dispatch a summary FilterSummaryPricingUpdateItems action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.filterSummaryPricingUpdateItems(true);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new FilterSummaryPricingUpdateItems(true));
+  });
+
+  it('filterSummaryMissingPriceItems should dispatch a summary FilterSummaryMissingPriceItems action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.filterSummaryMissingPriceItems(true);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new FilterSummaryMissingPriceItems(true));
+  });
+
+  it('filterSummaryMissingLaborItems should dispatch a summary FilterSummaryMissingLaborItems action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.filterSummaryMissingLaborItems(true);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new FilterSummaryMissingLaborItems(true));
   });
 });

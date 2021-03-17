@@ -1,5 +1,9 @@
-import {Directive, Input} from '@angular/core';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { Directive, Input } from '@angular/core';
+import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { BusyDirective } from '@hcworkspace/utils-common';
+import { MockDirective } from 'ng-mocks';
 import { SliderPanelComponent } from './slider-panel.component';
 
 @Directive({ selector: '[cdkTrapFocus]' })
@@ -11,11 +15,10 @@ describe('SliderPanelComponent', () => {
   let component: SliderPanelComponent;
   let fixture: ComponentFixture<SliderPanelComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ SliderPanelComponent, CdkTrapFocusStubDirective ],
-    })
-    .compileComponents();
+      declarations: [SliderPanelComponent, CdkTrapFocusStubDirective, MockDirective(SpinnerDirective)],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -96,5 +99,41 @@ describe('SliderPanelComponent', () => {
     component.closePanel();
 
     expect(component.close.emit).toHaveBeenCalledWith(true);
+  });
+
+  describe('busy spinner', () => {
+    it('should show a spinner when configured as busy', fakeAsync(() => {
+      const testFixture = TestBed.createComponent(SliderPanelComponent);
+      const component = testFixture.componentInstance;
+      component.showMepBusy = true;
+      testFixture.detectChanges();
+      
+      const spinner = testFixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+  
+      expect(spinner.mepSpinner).toBeTruthy();
+    }));
+
+    it('should show a spinner of the configured size ', () => {
+      const testFixture = TestBed.createComponent(SliderPanelComponent);
+      const component = testFixture.componentInstance;
+      component.mepBusySize = 'large';
+      testFixture.detectChanges();
+      
+      const spinner = testFixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+  
+      expect(spinner.mepSpinnerSize).toEqual('large');
+    });
+
+    it('should show a spinner at the the configured position', () => {
+      const testFixture = TestBed.createComponent(SliderPanelComponent);
+      const component = testFixture.componentInstance;
+      component.mepBusyPosition = 'top';
+      testFixture.detectChanges();
+      
+      const spinner = testFixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+  
+      expect(spinner.mepSpinnerPosition).toEqual('top');
+    });
+
   });
 });

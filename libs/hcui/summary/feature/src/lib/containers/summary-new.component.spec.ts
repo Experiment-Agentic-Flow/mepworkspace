@@ -1,12 +1,11 @@
-import { async, TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { RouterTestingModule } from '@angular/router/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ContentViewType, MepEstimateFooterComponent, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType, MepEstimateFooterComponent } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { SendQuoteComponent } from '../components/send-quote/send-quote.component';
@@ -20,20 +19,17 @@ describe('SummaryNewComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const summaryFacadeStub = {
-        loadSummaryNotifications() {},
-        loadEstimateLineItemsForPriceUpdate() {},
-        updatedPriceEstimateLineItems() {},
+        loadSummaryNotifications() { },
+        loadEstimateLineItemsForPriceUpdate() { },
+        updatedPriceEstimateLineItems() { },
       };
       const stateServiceStub = <any>{
         sessionToken$: of({ name: 'test', email: 'test@test.test' }),
         contentViewType$: EMPTY,
         selectedEstimateId$: EMPTY,
       };
-      const summaryLineItemServiceStub = {
-        createAndSendQuote: () => of()
-      };
       const priceUpdateServiceStub = {
-        checkForPriceUpdate() {},
+        checkForPriceUpdate() { },
       };
       TestBed.configureTestingModule({
         declarations: [
@@ -49,7 +45,7 @@ describe('SummaryNewComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
           { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: EstimateLineItemSummaryService, useFactory: () => summaryLineItemServiceStub },
+          { provide: EstimateLineItemSummaryService, useFactory: () => MockService(EstimateLineItemSummaryService) },
           { provide: PriceUpdateService, useFactory: () => priceUpdateServiceStub },
         ],
       }).compileComponents();
@@ -222,7 +218,7 @@ describe('SummaryNewComponent', () => {
       let quoteComponent = fixture.debugElement
         .query(By.directive(SendQuoteComponent))
         ?.injector.get(SendQuoteComponent);
-      quoteComponent.sendQuotePanel.emit({ vendors:[] });
+      quoteComponent.sendQuotePanel.emit({ vendors: [] });
       fixture.detectChanges();
 
       quoteComponent = fixture.debugElement.query(By.directive(SendQuoteComponent))?.injector.get(SendQuoteComponent);
@@ -436,6 +432,33 @@ describe('SummaryNewComponent', () => {
           })
         );
       });
+
+      it('should reload the summary grid after the quote has been sent so that the quote information is displayed', () => {
+        const lineItemService = TestBed.inject(EstimateLineItemSummaryService);
+        lineItemService.createAndSendQuote = jasmine.createSpy('createAndSendQuote').and.returnValue(of(<any>{}));
+        lineItemService.reloadGridData = jasmine.createSpy('reloadGridData');
+
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimate$ = of(<any>{});
+        stateService.selectedCustomer$ = of(<any>{});
+
+        const fixture = TestBed.createComponent(SummaryNewComponent);
+        fixture.componentInstance.isQuotePanelVisible = true;
+        fixture.componentInstance.newQuoteModel = <any>{};
+        fixture.componentInstance.selectedItemIds = [
+          ['selected-id-1', 'selected-id-2'],
+        ];
+        fixture.detectChanges();
+
+        const quoteComponent = fixture.debugElement
+          .query(By.directive(SendQuoteComponent))
+          .injector.get(SendQuoteComponent);
+
+        quoteComponent.sendQuotePanel.emit({ vendors: [] });
+        fixture.detectChanges();
+
+        expect(lineItemService.reloadGridData).toHaveBeenCalled();
+      });
     });
 
     describe('price update notifications', () => {
@@ -445,23 +468,23 @@ describe('SummaryNewComponent', () => {
         stateService.selectedEstimateId$ = of('EstimateId-1');
         const priceUpdateService = TestBed.inject(PriceUpdateService);
         spyOn(priceUpdateService, 'checkForPriceUpdate');
-  
+
         const fixture = TestBed.createComponent(SummaryNewComponent);
         fixture.detectChanges();
-  
+
         expect(priceUpdateService.checkForPriceUpdate).toHaveBeenCalledWith('EstimateId-1', [Catalog.Luckins]);
       });
-  
+
       it('should load luckins igh catalog estimate line items for price update', () => {
         const stateService = TestBed.inject(StateService);
         stateService.contentViewType$ = of(ContentViewType.Swiss);
         stateService.selectedEstimateId$ = of('EstimateId-1');
         const priceUpdateService = TestBed.inject(PriceUpdateService);
         spyOn(priceUpdateService, 'checkForPriceUpdate');
-  
+
         const fixture = TestBed.createComponent(SummaryNewComponent);
         fixture.detectChanges();
-  
+
         expect(priceUpdateService.checkForPriceUpdate).toHaveBeenCalledWith('EstimateId-1', [Catalog.LuckinsIGH]);
       });
     });

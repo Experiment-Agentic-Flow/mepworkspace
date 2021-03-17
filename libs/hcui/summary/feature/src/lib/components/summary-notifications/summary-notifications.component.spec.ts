@@ -1,7 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NotificationBoxComponent } from '@hcworkspace/hcui/shared/ui';
-import { TranslocoService } from '@ngneat/transloco';
+import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
@@ -9,35 +10,63 @@ import { NotificationService } from '../../services/notification.service';
 import { SummaryNotificationsComponent } from './summary-notifications.component';
 
 describe('SummaryNotificationsComponent', () => {
-  beforeEach(async(() => {
-    const translocoServceStub = {
-      translate() { },
-      config: {
-        reRenderOnLangChange: false
-      },
-    };
+  beforeEach(
+    waitForAsync(() => {
+      const notificationServiceStub = {
+        notifications$: new Subject().asObservable(),
+        priceUpdateNotification$: new Subject().asObservable(),
+        missingPriceNotification$: new Subject().asObservable(),
+        missingLaborNotification$: new Subject().asObservable(),
+      };
 
-    const notificationServiceStub = {
-      notifications$: new Subject().asObservable(),
-      priceUpdateNotification$: new Subject().asObservable(),
-      missingPriceNotification$: new Subject().asObservable(),
-      missingLaborNotification$: new Subject().asObservable(),
-    }
+      const summaryFacadeStub = {
+        applyEstimateLineItemsPricingUpdate() { },
+        isPriceUpdateForEstimateLineItemsInProgress$: of(false),
+        arePricingUpdateItemsFiltered$: of(false),
+        areMissingPriceItemsFiltered$: of(false),
+        areMissingLaborItemsFiltered$: of(false),
+        filterSummaryPricingUpdateItems() { },
+        filterSummaryMissingPriceItems() { },
+        filterSummaryMissingLaborItems() { },
+      };
 
-    TestBed.configureTestingModule({
-      imports: [],
-      declarations: [SummaryNotificationsComponent, MockComponent(NotificationBoxComponent)],
-      providers: [
-        { provide: TranslocoService, useFactory: () => translocoServceStub },
-        { provide: NotificationService, useFactory: () => notificationServiceStub }
-      ]
-    }).compileComponents();
-  }));
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule],
+        declarations: [SummaryNotificationsComponent, MockComponent(NotificationBoxComponent)],
+        providers: [
+          { provide: NotificationService, useFactory: () => notificationServiceStub },
+          { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   it('should create', () => {
     const fixture = TestBed.createComponent(SummaryNotificationsComponent);
     fixture.detectChanges();
     expect(fixture.componentInstance).toBeDefined();
+  });
+
+  it('should set popup styling via onContentReady()', () => {
+    const notificationService = TestBed.inject(NotificationService);
+    notificationService.notifications$ = of([
+      {
+        heading: 'general heading',
+        message: 'general message 1',
+        type: 'info',
+        priority: 1,
+        key: 'missingPrice',
+      } as SummaryNotificationModel,
+    ]);
+
+    const event = <any>{ component: { content() { } } };
+    const contentSpy = spyOn(event.component, 'content').and.returnValue({ style: {} });
+
+    const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.onContentReady(event);
+
+    expect(contentSpy).toHaveBeenCalled();
   });
 
   it('should display a title heading', () => {
@@ -46,7 +75,7 @@ describe('SummaryNotificationsComponent', () => {
     const fixture = TestBed.createComponent(SummaryNotificationsComponent);
     fixture.detectChanges();
 
-    const titleHeading = fixture.debugElement.query(By.css('.notifications-heading')).nativeElement as HTMLElement
+    const titleHeading = fixture.debugElement.query(By.css('.notifications-heading')).nativeElement as HTMLElement;
     expect(titleHeading.innerText).toEqual('Notifications');
   });
 
@@ -57,14 +86,16 @@ describe('SummaryNotificationsComponent', () => {
         heading: 'general heading',
         message: 'general message 1',
         type: 'info',
-        priority: 1
+        priority: 1,
+        key: 'missingPrice',
       } as SummaryNotificationModel,
       {
         heading: 'general heading',
         message: 'general message 2',
         type: 'warning',
-        priority: 2
-      } as SummaryNotificationModel
+        priority: 2,
+        key: 'missingLabor',
+      } as SummaryNotificationModel,
     ]);
 
     const fixture = TestBed.createComponent(SummaryNotificationsComponent);
@@ -82,14 +113,16 @@ describe('SummaryNotificationsComponent', () => {
           heading: 'Price Update Heading',
           message: 'Price Update Message',
           type: 'info',
-          priority: 1
-        } as SummaryNotificationModel
+          priority: 1,
+          key: 'pricingUpdate',
+        } as SummaryNotificationModel,
       ]);
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification).toBeTruthy();
     });
 
@@ -111,14 +144,16 @@ describe('SummaryNotificationsComponent', () => {
           heading: 'Price Update Heading',
           message: 'Price Update Message',
           type: 'info',
-          priority: 1
-        } as SummaryNotificationModel
+          priority: 1,
+          key: 'pricingUpdate',
+        } as SummaryNotificationModel,
       ]);
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification.heading).toEqual('Price Update Heading');
     });
 
@@ -129,14 +164,16 @@ describe('SummaryNotificationsComponent', () => {
           heading: 'Price Update Heading',
           message: 'Price Update Message',
           type: 'info',
-          priority: 1
-        } as SummaryNotificationModel
+          priority: 1,
+          key: 'pricingUpdate',
+        } as SummaryNotificationModel,
       ]);
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification.message).toEqual('Price Update Message');
     });
 
@@ -147,13 +184,15 @@ describe('SummaryNotificationsComponent', () => {
           heading: 'Price Update Heading',
           message: 'Price Update Message',
           type: 'info',
-          priority: 1
-        } as SummaryNotificationModel
+          priority: 1,
+          key: 'pricingUpdate',
+        } as SummaryNotificationModel,
       ]);
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification.boxType).toEqual('info');
     });
 
@@ -164,14 +203,50 @@ describe('SummaryNotificationsComponent', () => {
           heading: 'Price Update Heading',
           message: 'Price Update Message',
           type: 'info',
-          priority: 1
-        } as SummaryNotificationModel
+          priority: 1,
+          key: 'pricingUpdate',
+        } as SummaryNotificationModel,
       ]);
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notifications = fixture.debugElement.queryAll(By.directive(NotificationBoxComponent)).map(e => e.componentInstance as NotificationBoxComponent);
+      const notifications = fixture.debugElement
+        .queryAll(By.directive(NotificationBoxComponent))
+        .map((e) => e.componentInstance as NotificationBoxComponent);
       expect(notifications[0].boxType).toEqual('info'); // price update = 'info', price missing = 'warning'
+    });
+  });
+
+  describe('pricing update', () => {
+    it('should display the price update notification when BuildingData has a price update', () => {
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = of([
+        {
+          heading: 'Price Update Heading',
+          message: 'Price Update Message',
+          type: 'info',
+          priority: 1,
+          key: 'pricingUpdate',
+        } as SummaryNotificationModel,
+      ]);
+
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      fixture.detectChanges();
+
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
+      expect(notification).toBeTruthy();
+    });
+
+    it('should invoke applyEstimateLineItemsPricingUpdate when use click on Update prices', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      spyOn(summaryFacade, 'applyEstimateLineItemsPricingUpdate');
+
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      fixture.detectChanges();
+
+      fixture.componentInstance.onUpdateAll();
+      expect(summaryFacade.applyEstimateLineItemsPricingUpdate).toHaveBeenCalled();
     });
   });
 
@@ -183,14 +258,16 @@ describe('SummaryNotificationsComponent', () => {
           heading: 'Price Missing Heading',
           message: 'Price Missing Message',
           type: 'warning',
-          priority: 2
-        } as SummaryNotificationModel
+          priority: 2,
+          key: 'pricingUpdate',
+        } as SummaryNotificationModel,
       ]);
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification.heading).toEqual('Price Missing Heading');
     });
 
@@ -201,14 +278,16 @@ describe('SummaryNotificationsComponent', () => {
           heading: 'Price Missing Heading',
           message: 'Price Missing Message',
           type: 'warning',
-          priority: 2
-        } as SummaryNotificationModel
+          priority: 2,
+          key: 'pricingUpdate',
+        } as SummaryNotificationModel,
       ]);
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification.message).toEqual('Price Missing Message');
     });
 
@@ -219,14 +298,16 @@ describe('SummaryNotificationsComponent', () => {
           heading: 'Price Missing Heading',
           message: 'Price Missing Message',
           type: 'warning',
-          priority: 2
-        } as SummaryNotificationModel
+          priority: 2,
+          key: 'pricingUpdate',
+        } as SummaryNotificationModel,
       ]);
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
+        .componentInstance as NotificationBoxComponent;
       expect(notification.boxType).toEqual('warning');
     });
 
@@ -239,6 +320,119 @@ describe('SummaryNotificationsComponent', () => {
 
       const notifications = fixture.debugElement.queryAll(By.directive(NotificationBoxComponent));
       expect(notifications.length).toEqual(0);
+    });
+  });
+
+  describe('View Button Menu', () => {
+    it('should build pricing update view menu correctly when filtering pricing update items', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(true);
+
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.pricingUpdateViewMenuItems[0].text).toContain('showAllRows');
+    });
+
+    it('should build pricing update view menu correctly when NOT filtering pricing update items', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
+
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.pricingUpdateViewMenuItems[0].text).toContain('showOnlyRowsWithThisNotification');
+    });
+
+    it('should build missing prices view menu correctly when filtering missing price items', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(true);
+
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.missingPriceViewMenuItems[0].text).toContain('showAllRows');
+    });
+
+    it('should build missing prices view menu correctly when NOT filtering missing price items', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
+
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.missingPriceViewMenuItems[0].text).toContain('showOnlyRowsWithThisNotification');
+    });
+
+    it('should build missing labor view menu correctly when filtering missing labor items', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(true);
+
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.missingLaborViewMenuItems[0].text).toContain('showAllRows');
+    });
+
+    it('should build missing labor view menu correctly when NOT filtering missing labor items', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.missingLaborViewMenuItems[0].text).toContain('showOnlyRowsWithThisNotification');
+    });
+
+    it('should apply or clear the pricing update items filter when the pricing update view menu item is clicked', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const filterSummaryPricingUpdateItemsSpy = spyOn(summaryFacade, 'filterSummaryPricingUpdateItems');
+
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.arePricingUpdateItemsFiltered = false;
+      component.onPricingUpdateViewMenuItemClick(0);
+      expect(filterSummaryPricingUpdateItemsSpy).toHaveBeenCalledWith(true);
+
+      component.arePricingUpdateItemsFiltered = true;
+      component.onPricingUpdateViewMenuItemClick(0);
+      expect(filterSummaryPricingUpdateItemsSpy).toHaveBeenCalledWith(false);
+    });
+
+    it('should apply or clear the missing price items filter when the missing prices view menu item is clicked', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const filterSummaryMissingPriceItemsSpy = spyOn(summaryFacade, 'filterSummaryMissingPriceItems');
+
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.areMissingPriceItemsFiltered = false;
+      component.onMissingPriceViewMenuItemClick(0);
+      expect(filterSummaryMissingPriceItemsSpy).toHaveBeenCalledWith(true);
+
+      component.areMissingPriceItemsFiltered = true;
+      component.onMissingPriceViewMenuItemClick(0);
+      expect(filterSummaryMissingPriceItemsSpy).toHaveBeenCalledWith(false);
+    });
+
+    it('should apply or clear the missing labor items filter when the missing labor view menu item is clicked', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const filterSummaryMissingLaborItemsSpy = spyOn(summaryFacade, 'filterSummaryMissingLaborItems');
+
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.areMissingLaborItemsFiltered = false;
+      component.onMissingLaborViewMenuItemClick(0);
+      expect(filterSummaryMissingLaborItemsSpy).toHaveBeenCalledWith(true);
+
+      component.areMissingLaborItemsFiltered = true;
+      component.onMissingLaborViewMenuItemClick(0);
+      expect(filterSummaryMissingLaborItemsSpy).toHaveBeenCalledWith(false);
     });
   });
 });

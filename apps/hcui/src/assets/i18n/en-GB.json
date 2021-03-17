@@ -138,6 +138,7 @@
       "manufacturer": "Manufacturer",
       "vendor": "Supplier",
       "supplier": "Supplier",
+      "quoteRequest": "Quote Request",
       "quantity": "Quantity",
       "price": "Price",
       "discount": "Discount",
@@ -197,10 +198,6 @@
       "cancel": "Cancel",
       "sendQuote": "Send Quote",
       "noMessageError": "Please enter a message for your supplier",
-      "vendorCompanyRequired": "Supplier company is required",
-      "vendorEmailRequired": "Supplier email is required",
-      "vendorEmailInvalid": "Supplier email must be a valid email address",
-      "addAnotherVendor": "Add another supplier",
       "selectedForQuote": "selected for quote",
       "vendorQuote": "Supplier Quote",
       "multipleQuotes": "Multiple Quotes",
@@ -260,7 +257,11 @@
       "missingLaborHeading": "Missing Labour",
       "missingLaborMessage": "item(s) without labour",
       "missingPriceHeading": "Missing Price",
-      "missingPriceMessage": "item(s) without price"
+      "missingPriceMessage": "item(s) without price",
+      "updatePricingTitle": "Update Prices",
+      "view": "View",
+      "showAllRows": "Show All Rows",
+      "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -280,10 +281,6 @@
       "cancel": "Cancel",
       "sendQuote": "Send Quote",
       "noMessageError": "Please enter a message for your supplier",
-      "vendorCompanyRequired": "Supplier company is required",
-      "vendorEmailRequired": "Supplier email is required",
-      "vendorEmailInvalid": "Supplier email must be a valid email address",
-      "addAnotherVendor": "Add another supplier",
       "selectedForQuote": "selected for quote",
       "vendorQuote": "Supplier Quote",
       "multipleQuotes": "Multiple Quotes",
@@ -622,8 +619,18 @@
     "drawingScale": {
       "noScaleSet": "No Scale Set"
     },
+    "contextMenu": {
+      "commit": "Commit",
+      "cancel": "Cancel"
+    },
     "upload": "Upload",
-    "uploadYourDrawingsModalTitle": "Upload your drawings"
+    "uploadYourDrawingsModalTitle": "Upload your drawings",
+    "deleteTakeoff":{
+      "title":"Delete Takeoff",
+      "deleteButton":"Delete",
+      "cancelButton": "Cancel",
+      "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
+    }
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Takeoff",
@@ -686,7 +693,7 @@
       "commit": "Create and Commit"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} successfully deleted from Audit Trail"
+      "successDelete": "{{itemDescription}} was successfully deleted from your estimate"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -724,7 +731,7 @@
       "navigate": "Navigate",
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
-      "unableToRotate": "Unable to rotate after annotations added",
+      "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
@@ -918,9 +925,9 @@
     "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab.",
     "trialExpiredHeaderMessage": "We would hate to see you go!",
-    "trialExpiredTruEstMessage": "Your free trial has expired, but don't let your time with TruEst come to an end! Click the button below to get an annual subscription to TruEst.",
+    "trialExpiredTruEstMessage": "Your free trial has expired, but don't let your time with Estimation MEP come to an end! Click the button below to get an annual subscription.",
     "trialExpiredMetricsMessage": "Your free trial has expired, but don't let your time with Metrics MEP come to an end! Click the button below to get an annual subscription to Metrics MEP.",
-    "subscribeTruEstMessage": "Subscribe to TruEst",
+    "subscribeTruEstMessage": "Subscribe to Estimation MEP",
     "subscribeMetricsMessage": "Subscribe to Metrics MEP"
   },
   "customer": {
@@ -1380,8 +1387,10 @@
     "pricingAndLabor": "Pricing and Labour",
     "price": "Price",
     "priceLaborUnit": "Price / Labour Unit",
+    "pricePerUnit": "Price per Unit",
     "totalPrice": "Total Price",
     "labor": "Labour",
+    "laborPerUnit": "Labour per Unit",
     "totalLabor": "Total Labour",
     "hrs": "Hrs",
     "noData": "No data",
@@ -1482,7 +1491,12 @@
       },
       "creationDate":"Creation Date"
     },
+    "cancelButton": "Cancel",
+    "deleteButton": "Delete",
+    "deletePurchaseOrder": "Delete Purchase Order",
+    "warningDelete": "Are you sure you want to delete this purchase order?",
     "failedSavePurchaseOrder": "Failed to save purchase order",
-    "failedLoadPurchaseOrders": "Failed to load purchase orders"
+    "failedLoadPurchaseOrders": "Failed to load purchase orders",
+    "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   }
 }

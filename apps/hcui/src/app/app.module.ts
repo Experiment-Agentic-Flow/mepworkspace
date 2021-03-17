@@ -71,8 +71,6 @@ import { closeoutConfig } from './module-configs/closeout.config';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared/contacts/feature';
-import { StateService as ContactsStateServiceInterface } from '@hcworkspace/shared/contacts/feature';
-import { ContactsStateService } from './module-services/contacts-state.service';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateTakeoffDataAccessModule } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -161,7 +159,6 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
-    { provide: ContactsStateServiceInterface, useExisting: ContactsStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: ItemManagerStateServiceInterface, useExisting: ItemManagerApiService },
     { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },

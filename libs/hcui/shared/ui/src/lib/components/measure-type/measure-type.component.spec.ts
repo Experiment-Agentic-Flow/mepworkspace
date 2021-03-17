@@ -32,14 +32,6 @@ describe('MeasureTypeComponent', () => {
 
     expect(component.selectedMeasureType).toBe('count');
   });
-  
-  it('should default selectedMeasureType to count provided value isnt available', () => {
-    component.selectedMeasureType = 'test';
-
-    component.ngOnInit();
-
-    expect(component.selectedMeasureType).toBe('count');
-  });
 
   it('should set selectedMeasureType to count if count provided', () => {
     component.selectedMeasureType = 'count';

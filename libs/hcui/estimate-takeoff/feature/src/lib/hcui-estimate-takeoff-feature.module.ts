@@ -114,7 +114,7 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAuditTrailGridComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
-  exports: [TakeoffAuditTrailGridComponent]
+  exports: [TakeoffAuditTrailComponent, CustomItemGridComponent]
 })
 export class HcuiEstimateTakeoffFeatureModule {
   static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders<HcuiEstimateTakeoffFeatureModule> {

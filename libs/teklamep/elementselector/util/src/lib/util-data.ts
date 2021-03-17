@@ -32,8 +32,8 @@ export const emptyString = '';
 /**
  *  translation keys are needed in categoriesMap
  */
-export const incomingDiameterTranslateKey = 'incomingDiameter';
-export const outgoingDiameterTranslateKey = 'outgoingDiameter';
+export const incomingDiameterTranslateKey = 'incomingDiameterES';
+export const outgoingDiameterTranslateKey = 'outgoingDiameterES';
 export const diameterTranslateKey = 'diameter';
 export const typeTranslateKey = 'type';
 export const branchTranslateKey = 'branchDiameter';

@@ -10,6 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { By } from '@angular/platform-browser';
 
 describe('TakeoffSearchComponent', () => {
   let component: TakeoffSearchComponent;
@@ -37,6 +38,7 @@ describe('TakeoffSearchComponent', () => {
     unitPrice: 1,
     quantity: 0,
     wbsMetadata: null,
+    isAssembly: false,
   };
 
   const contentSearchServiceStub = {
@@ -160,23 +162,6 @@ describe('TakeoffSearchComponent', () => {
     expect(toggleSpy).toHaveBeenCalled();
   });
 
-  it('should close the slider when the form is submitted', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
-    const createSpy = spyOn(estimateTakeoffFacade, 'createEstimateLineItem').and.callFake(() => {});
-
-    const fixture = TestBed.createComponent(TakeoffSearchComponent);
-    const component = fixture.componentInstance;
-    component.estimateLineItem = estimateLineItem;
-    fixture.detectChanges();
-
-    component.onEstimateLineItemSubmitted(estimateLineItem);
-
-    expect(component.estimateLineItem).toEqual(estimateLineItem);
-    expect(toggleSpy).toHaveBeenCalledWith(false);
-    expect(createSpy).toHaveBeenCalledWith(estimateLineItem);
-  });
-
   it('should close the slider when the form is canceled', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
@@ -271,5 +256,40 @@ describe('TakeoffSearchComponent', () => {
     fixture.detectChanges();
 
     expect(contentSearchService.options.actions.addSearchItem.text).toEqual('add-takeoff-button');
+  });
+
+  it('should busy the add takeoff panel after a line item is submitted', () => {
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    component.isAddTakeoffBusy = false;
+    fixture.detectChanges();
+
+    component.onEstimateLineItemSubmitted(<any>{});
+    fixture.detectChanges();
+
+    const addTakeoffPanel = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(addTakeoffPanel.showBusy).toBeTruthy();
+  });
+
+  it('should unbusy the add takeoff panel when a line item is loaded', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const selectedEstimateSubject = new Subject<EstimateLineItem>();
+    estimateTakeoffFacade.getSelectedEstimateLineItem$ = selectedEstimateSubject.asObservable();
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    component.isAddTakeoffBusy = true;
+    fixture.detectChanges();
+
+    selectedEstimateSubject.next(<any>{});
+    fixture.detectChanges();
+
+    const addTakeoffPanel = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(addTakeoffPanel.showBusy).toBeFalsy();
   });
 });

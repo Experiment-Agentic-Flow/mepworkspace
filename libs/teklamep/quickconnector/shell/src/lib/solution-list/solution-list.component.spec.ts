@@ -1,0 +1,136 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DxDataGridModule, DxLoadPanelModule } from 'devextreme-angular';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { of } from 'rxjs';
+import { provideMockStore } from '@ngrx/store/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+
+import { SolutionListComponent } from './solution-list.component';
+import { SolutionListMocks } from './solution-list.mocks';
+
+const initialState = {
+  Solutions: {
+    solutions: [],
+    selectedSolution: null,
+    showSolutionsLoadingScreen: false,
+    error: null
+  }
+};
+
+describe('SolutionListComponent', () => {
+  let component: SolutionListComponent;
+  let fixture: ComponentFixture<SolutionListComponent>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      declarations: [SolutionListComponent],
+      imports: [
+        DxDataGridModule,
+        DxLoadPanelModule,
+        HttpClientTestingModule,
+        TranslocoTestingModule,
+        EffectsModule.forRoot([]),
+        StoreModule.forRoot({})
+      ],
+      providers: [
+        {
+          provide: 'msdsApiUrl',
+          useValue: ''
+        },
+        {
+          provide: 'nsApiUrl',
+          useValue: ''
+        },
+        provideMockStore({ initialState }),
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
+        }
+      ]
+    }).compileComponents();
+    fixture = TestBed.createComponent(SolutionListComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('ngOnInit method', () => {
+    spyOn((component as any).solutionsStore, 'dispatch').and.callFake(() => {});
+    (component as any).solutionsStore = {
+      pipe() {
+        return of(SolutionListMocks.solutionsList);
+      },
+      dispatch() {}
+    };
+
+    component.ngOnInit();
+    expect(component.solutions.length).toEqual(2);
+  });
+
+  it('selectItem when rowElement equals selectedRowItem', () => {
+    const list = document.getElementById('gridContainer').classList;
+    component.selectedRowItem = { classList: list };
+    const event = {
+      rowElement: component.selectedRowItem
+    };
+    spyOn((component as any).solutionsStore, 'dispatch').and.callFake(() => {});
+
+    component.selectItem(event);
+
+    expect((component as any).solutionsStore.dispatch).toHaveBeenCalledTimes(1);
+    expect(component.selectedRowItem).toBeUndefined();
+  });
+
+  it('selectItem when rowElement not equal with selectedRowItem', () => {
+    const list = document.getElementById('gridContainer').classList;
+
+    component.selectedRowItem = { classList: list };
+    list.add('dx-row');
+    const event = {
+      rowElement: { classList: list }
+    };
+    spyOn((component as any).solutionsStore, 'dispatch').and.callFake(() => {});
+    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
+    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
+
+    component.selectItem(event);
+
+    expect((component as any).solutionsStore.dispatch).toHaveBeenCalledTimes(1);
+    expect(component.selectedRowItem.classList.remove).toHaveBeenCalledTimes(1);
+    expect(component.selectedRowItem.classList.add).toHaveBeenCalledTimes(1);
+  });
+
+  it('selectItem with selectedRowItem null', () => {
+    component.selectedRowItem = null;
+    const list = document.getElementById('gridContainer').classList;
+    const event = {
+      rowElement: {
+        classList: list
+      }
+    };
+    spyOn((component as any).solutionsStore, 'dispatch').and.callFake(() => {});
+
+    component.selectItem(event);
+
+    expect((component as any).solutionsStore.dispatch).toHaveBeenCalledTimes(1);
+    expect(component.selectedRowItem.classList).toEqual(
+      event.rowElement.classList
+    );
+  });
+});
