@@ -1208,6 +1208,43 @@ describe('ContactDetailsComponent', () => {
 
       result.then((value) => expect(value).toBeTruthy());
     }));
+
+    it('should return false when press Cancel on discard changes', () => {
+      spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+      fixture = TestBed.createComponent(ContactDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.contactForm.patchValue({
+        firstName: '__Test__',
+      });
+      fixture.detectChanges();
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      component.canDeactivate();
+
+      const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
+      expect(cancelButtonResult).toBeFalsy();
+    });
+
+    it('should return true when press OK to discard changes ', () => {
+      spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+      fixture = TestBed.createComponent(ContactDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.contactForm.patchValue({
+        firstName: '__Test__',
+      });
+      fixture.detectChanges();
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      component.canDeactivate();
+
+      const okButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[1].onClick({});
+
+      expect(okButtonResult).toBeTruthy();
+    });
   });
 
   describe('onDelete', () => {
@@ -1437,6 +1474,118 @@ describe('ContactDetailsComponent', () => {
 
       expect(component.safeForDeactivate).toBeTruthy();
     }));
+
+    it('should return false when press Cancel button on delete action', () => {
+      const contacts: Contact[] = [
+        {
+          id: '1',
+          firstName: 'Alin',
+          lastName: 'Mihai',
+          email: 'alin.mihai@yahoo.com',
+          company: 'dev-rot',
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
+        {
+          id: '2',
+          firstName: 'Vlad',
+          lastName: 'Alex',
+          email: 'vlad.alex@yahoo.com',
+          company: 'dev-x2s',
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
+        {
+          id: '3',
+          firstName: 'Ana',
+          lastName: 'Roman',
+          email: 'ana.roman@yahoo.com',
+          company: 'dev-alt',
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
+      ];
+      spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+      spyOn(contactsFacadeStub, 'deleteContact');
+      fixture = TestBed.createComponent(ContactDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      component.deleteContact();
+
+      const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
+      expect(cancelButtonResult).toBeFalsy();
+    });
+
+    it('should return true when press OK button on delete action', () => {
+      const contacts: Contact[] = [
+        {
+          id: '1',
+          firstName: 'Alin',
+          lastName: 'Mihai',
+          email: 'alin.mihai@yahoo.com',
+          company: 'dev-rot',
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
+        {
+          id: '2',
+          firstName: 'Vlad',
+          lastName: 'Alex',
+          email: 'vlad.alex@yahoo.com',
+          company: 'dev-x2s',
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
+        {
+          id: '3',
+          firstName: 'Ana',
+          lastName: 'Roman',
+          email: 'ana.roman@yahoo.com',
+          company: 'dev-alt',
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
+      ];
+      spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+      spyOn(contactsFacadeStub, 'deleteContact');
+      fixture = TestBed.createComponent(ContactDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      component.deleteContact();
+
+      const okButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[1].onClick({});
+      expect(okButtonResult).toBeTruthy();
+    });
   });
 
   describe('onSubmit', () => {

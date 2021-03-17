@@ -1,14 +1,16 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
+  selector: 'mep-summary-discount-multiplier-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'summaryDiscountMultiplierTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
       [ngClass]="{
-        'cell-value-manually-changed': isCellManuallyChanged(cell)
+        'cell-value-manually-changed': isCellManuallyChanged(cell),
+        'read-only-cell': !(cell.data.unitPrice > 0)
       }"
     >
       <span *ngIf="cell.data.unitPrice > 0">
@@ -16,6 +18,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcu
       </span>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SummaryDiscountMultiplierCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

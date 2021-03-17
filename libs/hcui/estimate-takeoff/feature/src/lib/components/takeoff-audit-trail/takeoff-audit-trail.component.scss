@@ -15,6 +15,9 @@
     margin: 0;
   }
   ::ng-deep.dx-datagrid {
+    .dx-datagrid-rowsview {
+      border-bottom: 0;
+    }
     .dx-column-indicators {
       margin-top: 10px;
       padding: 5px;

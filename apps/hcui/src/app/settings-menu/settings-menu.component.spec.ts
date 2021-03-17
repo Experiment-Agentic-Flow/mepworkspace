@@ -215,7 +215,7 @@ describe('SettingsMenuComponent', () => {
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
 
-    component.featureToggleData$ = <Observable<FeatureToggleData>>of({
+    component.featureToggleData$ = <Observable<FeatureToggleData>>of(<any>{
       TruEst_MCAA_Labor: true,
       TruEst_Contacts: true,
       TruEst_Sites: true,

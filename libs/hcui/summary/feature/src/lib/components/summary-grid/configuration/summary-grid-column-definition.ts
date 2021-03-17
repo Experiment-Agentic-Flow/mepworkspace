@@ -3,6 +3,8 @@ import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/sum
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
+import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 export class SummaryGridColumnDefinition {
   currencySymbol = '';
 
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
   get itemType(): MEPColumnOptions {
     return createColumnOptions({
@@ -27,7 +29,7 @@ export class SummaryGridColumnDefinition {
     return createColumnOptions({
       dataField: 'catalogNumber',
       caption: this.translocoService.translate('summary.grid.catalogueNumber'),
-      allowFiltering: true      
+      allowFiltering: true,
     });
   }
 
@@ -38,7 +40,7 @@ export class SummaryGridColumnDefinition {
       width: 300,
       sortIndex: 1,
       sortOrder: 'asc',
-      allowFiltering: true
+      allowFiltering: true,
     });
   }
 
@@ -46,7 +48,7 @@ export class SummaryGridColumnDefinition {
     return createColumnOptions({
       dataField: 'sizeString',
       caption: this.translocoService.translate('summary.grid.size'),
-      allowFiltering: true
+      allowFiltering: true,
     });
   }
 
@@ -55,7 +57,7 @@ export class SummaryGridColumnDefinition {
       dataField: 'manufacturer',
       caption: this.translocoService.translate('summary.grid.manufacturer'),
       allowGrouping: true,
-      allowFiltering: true
+      allowFiltering: true,
     });
   }
 
@@ -65,7 +67,15 @@ export class SummaryGridColumnDefinition {
       caption: this.translocoService.translate('summary.grid.supplier'),
       allowEditing: true,
       allowGrouping: true,
-      allowFiltering: true
+      allowFiltering: true,
+    });
+  }
+
+  get quotes(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'quotes',
+      caption: this.translocoService.translate('summary.grid.quoteRequest'),
+      width: 200,
     });
   }
 
@@ -75,7 +85,7 @@ export class SummaryGridColumnDefinition {
       dataField: 'quantity',
       caption: this.translocoService.translate('summary.grid.quantity'),
       cellTemplate: 'precisionTwoCell',
-      allowFiltering: true
+      allowFiltering: true,
     });
   }
 
@@ -83,9 +93,14 @@ export class SummaryGridColumnDefinition {
     return createColumnOptions({
       alignment: 'right',
       dataField: 'unitPrice',
+      customCellTemplate: {
+        templateName: 'summaryNotificationTemplate',
+        component: SummaryNotficationCellTemplateComponent,
+      },
+      customizeText: (cellInfo: {value:number}) => this.localizeNumber(cellInfo.value, 2, 2),
       caption: `${this.translocoService.translate('summary.grid.price')} (${this.currencySymbol})`,
-      cellTemplate: 'precisionTwoCell',
-      allowFiltering: true
+      allowFiltering: true,
+      minWidth: 80,
     });
   }
 
@@ -106,7 +121,7 @@ export class SummaryGridColumnDefinition {
           message: this.translocoService.translate('summary.discountMultiplierGreater'),
         }),
       ],
-      allowFiltering: true
+      allowFiltering: true,
     });
   }
 
@@ -114,8 +129,12 @@ export class SummaryGridColumnDefinition {
     return createColumnOptions({
       alignment: 'right',
       dataField: 'netPrice',
+      customCellTemplate: {
+        templateName: 'summaryNotificationTemplate',
+        component: SummaryNotficationCellTemplateComponent,
+      },
+      customizeText: (cellInfo: {value:number}) => this.localizeNumber(cellInfo.value, 2, 2),
       caption: `${this.translocoService.translate('summary.grid.netPrice')} (${this.currencySymbol})`,
-      cellTemplate: 'precisionTwoCell',
       allowEditing: true,
       editorOptions: { format: '#0.00', step: 0 },
       validationRules: [
@@ -125,7 +144,8 @@ export class SummaryGridColumnDefinition {
           message: this.translocoService.translate('summary.netPrice'),
         }),
       ],
-      allowFiltering: true
+      allowFiltering: true,
+      minWidth: 80,
     });
   }
 
@@ -136,7 +156,11 @@ export class SummaryGridColumnDefinition {
       caption: `${this.translocoService.translate('summary.grid.labor')} (${this.translocoService.translate(
         'summary.grid.hrs'
       )})`,
-      cellTemplate: 'precisionThreeCell',
+      customCellTemplate: {
+        templateName: 'summaryNotificationTemplate',
+        component: SummaryNotficationCellTemplateComponent,
+      },
+      customizeText: (cellInfo: {value:number}) => this.localizeNumber(cellInfo.value, 3, 3),
       allowEditing: true,
       editorOptions: { format: '#0.000', step: 0 },
       validationRules: [
@@ -145,7 +169,8 @@ export class SummaryGridColumnDefinition {
           message: this.translocoService.translate('summary.laborGreater'),
         }),
       ],
-      allowFiltering: true
+      allowFiltering: true,
+      minWidth: 80,
     });
   }
 
@@ -158,7 +183,7 @@ export class SummaryGridColumnDefinition {
         templateName: 'summaryPricePerUnitTemplate',
         component: SummaryPricePerUnitCellTemplateComponent,
       },
-      allowFiltering: true
+      allowFiltering: true,
     });
   }
 
@@ -168,7 +193,7 @@ export class SummaryGridColumnDefinition {
       dataField: 'priceTotal',
       caption: `${this.translocoService.translate('summary.grid.totalPrice')} (${this.currencySymbol})`,
       cellTemplate: 'precisionTwoCell',
-      allowFiltering: true
+      allowFiltering: true,
     });
   }
 
@@ -180,7 +205,10 @@ export class SummaryGridColumnDefinition {
         'summary.grid.hrs'
       )})`,
       cellTemplate: 'precisionThreeCell',
-      allowFiltering: true
+      allowFiltering: true,
     });
   }
+
+  localizeNumber = (value:number, minimumFractionDigits: number, maximumFractionDigits:number) =>
+    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {minimumFractionDigits, maximumFractionDigits})
 }

@@ -14,7 +14,7 @@
       <div id='settings-cog-popover' class="settings-popover" [hidden]="!settingsPopupVisible">
         <div class="settings-menu">
           <a id="companySettingsMenuLink" [routerLink]="['/companysettings']" (click)="closeSettingsPopover()" >{{ t('companySettings') }}</a>
-          <ng-container *featureToggle="'TruEst_Contacts'">
+          <ng-container>
             <a id="contactsMenuLink" (click)="clickLink($event, 'contacts')">{{ t('contacts') }}</a>
           </ng-container>
           <ng-container *featureToggle="'TruEst_Sites'">

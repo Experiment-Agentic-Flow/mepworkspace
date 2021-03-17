@@ -3,7 +3,7 @@ import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, catchError } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, catchError, mergeMap } from 'rxjs/operators';
 
 import {
   EstimatesActionTypes,
@@ -13,12 +13,7 @@ import {
   EstimateFinalPricingLoaded,
   LoadFinalPricingError,
 } from '@hcworkspace/hcui/estimates/data-access';
-import {
-  CloseoutActionTypes,
-  CloseoutService,
-  LoadTotalLaborV1,
-  LoadTotalLaborV2,
-} from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
   TakeoffActionTypes,
@@ -141,19 +136,6 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  loadTotalLabor$ = this.actions$.pipe(
-    ofType(CloseoutActionTypes.LoadTotalLabor),
-    withLatestFrom(this.estimatesFacade.selectedEstimate$),
-    map(([action, selectedEstimate]) => {
-      if (selectedEstimate.version === 2) {
-        return new LoadTotalLaborV2(selectedEstimate.id);
-      }
-
-      return new LoadTotalLaborV1(selectedEstimate.id);
-    })
-  );
-
-  @Effect()
   deactivateEstimateTakeoff$ = this.actions$.pipe(
     ofType(ROUTER_REQUEST),
     map((r: RouterNavigationAction) => ({
@@ -204,6 +186,30 @@ export class OrchestrationEffects {
           return of(new LoadFinalPricingError(error, action.payload));
         })
       );
+    })
+  );
+
+  @Effect()
+  hideTakeoffItemSliderAndTakeoffButton$ = this.actions$.pipe(
+    ofType(ROUTER_NAVIGATED),
+    map((r: RouterNavigationAction) => ({
+      url: r.payload.routerState.url,
+    })),
+    filter(({ url }) => {
+      return url.startsWith('/estimate-takeoff/search') || url.startsWith('/graphical-takeoff');
+    }),
+    mergeMap(() => [
+      EstimateTakeoffActions.resetSelectedEstimateLineItem(),
+      EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
+      ContentSearchActions.clearSearchResultsKeys()
+    ])
+  );
+
+  @Effect()
+  clearSearchResultsKeys$ = this.actions$.pipe(
+    ofType(EstimateTakeoffActions.createEstimateLineItemSuccess),
+    map(() => {
+      return ContentSearchActions.clearSearchResultsKeys();
     })
   );
 

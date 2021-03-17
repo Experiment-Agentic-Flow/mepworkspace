@@ -79,20 +79,7 @@ describe('EstimateTakeoffFacade', () => {
     subject.setSelectedEstimateLineItem(estimateItem);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.setSelectedEstimateLineItem({ item: estimateItem, children: undefined })
-    );
-  });
-
-  it('setSelectedEstimateLineItem() should dispatch a setSelectedEstimateLineItem() action to set estimateLineItem and children in state', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(EstimateTakeoffFacade);
-
-    const estimateItem: EstimateLineItem = <any>{};
-    subject.setSelectedEstimateLineItem(estimateItem, [estimateItem, estimateItem]);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.setSelectedEstimateLineItem({ item: estimateItem, children: [estimateItem, estimateItem] })
+      EstimateTakeoffActions.setSelectedEstimateLineItem({ item: estimateItem })
     );
   });
 
@@ -105,7 +92,7 @@ describe('EstimateTakeoffFacade', () => {
     subject.setSelectedEstimateLineItemMeasureType(mockMeasureType);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-        EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType({ measureType: mockMeasureType })
+      EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType({ measureType: mockMeasureType })
     );
   });
 

@@ -89,10 +89,17 @@ const getTakeoffCanvasCommands = createSelector(
 );
 
 const getActiveCanvasCommand = createSelector(
-  getTakeoffState,
+  getTakeoffState,  
   getLoaded,
   (state: TakeoffState, isLoaded) => {
     return isLoaded ? state.activeCommand : null;
+  }
+);
+
+const getActiveCanvasCommandNewGraphical = createSelector(
+  getTakeoffState,
+  (state: TakeoffState) => {
+    return state.activeCommand;
   }
 );
 
@@ -148,6 +155,7 @@ export const takeoffQuery = {
   getSelectedTakeoff,
   getTakeoffCanvasCommands,
   getActiveCanvasCommand,
+  getActiveCanvasCommandNewGraphical,
   getFooterPriceTotal,
   getFooterLaborTotal,
   getCanvasMetrics,

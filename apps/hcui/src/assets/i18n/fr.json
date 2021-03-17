@@ -138,6 +138,7 @@
       "manufacturer": "Fabricant",
       "vendor": "Fournisseur",
       "supplier": "Fournisseur",
+      "quoteRequest": "Demande d'offre",
       "quantity": "Quantité",
       "price": "Prix",
       "discount": "Rabais",
@@ -197,10 +198,6 @@
       "cancel": "Annuler",
       "sendQuote": "Envoyer l'offre",
       "noMessageError": "Veuillez saisir un message pour votre fournisseur",
-      "vendorCompanyRequired": "Le nom de la société du fournisseur est requis",
-      "vendorEmailRequired": "L'e-mail du fournisseur est requis",
-      "vendorEmailInvalid": "L'e-mail du fournisseur doit être une adresse e-mail valide",
-      "addAnotherVendor": "Ajouter un autre fournisseur",
       "selectedForQuote": "sélectionné(s) pour l'offre",
       "vendorQuote": "Offre du fournisseur",
       "multipleQuotes": "Plusieurs offres",
@@ -261,7 +258,11 @@
       "missingLaborHeading": "Main d'œuvre manquante",
       "missingLaborMessage": "article(s) sans main d'œuvre",
       "missingPriceHeading": "Prix manquant",
-      "missingPriceMessage": "article(s) sans prix"
+      "missingPriceMessage": "article(s) sans prix",
+      "updatePricingTitle": "Mettre à jour les prix",
+      "view": "Voir",
+      "showAllRows": "Afficher toutes les lignes",
+      "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -281,10 +282,6 @@
       "cancel": "Annuler",
       "sendQuote": "Envoyer l'offre",
       "noMessageError": "Veuillez saisir un message pour votre fournisseur",
-      "vendorCompanyRequired": "Le nom de la société du fournisseur est requis",
-      "vendorEmailRequired": "L'e-mail du fournisseur est requis",
-      "vendorEmailInvalid": "L'e-mail du fournisseur doit être une adresse e-mail valide",
-      "addAnotherVendor": "Ajouter un autre fournisseur",
       "selectedForQuote": "sélectionné(s) pour l'offre",
       "vendorQuote": "Offre du fournisseur",
       "multipleQuotes": "Plusieurs offres",
@@ -623,8 +620,18 @@
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie"
     },
+    "contextMenu": {
+      "commit": "Valider",
+      "cancel": "Annuler"
+    },
     "upload": "Télécharger",
-    "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
+    "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
+    "deleteTakeoff":{
+      "title":"Supprimer la sélection",
+      "deleteButton":"Supprimer",
+      "cancelButton": "Annuler",
+      "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
+    }
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -687,7 +694,7 @@
       "commit": "Créer et valider"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} a bien été supprimé du saisie"
+      "successDelete": "{{itemDescription}} a bien été supprimé de votre offre"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
@@ -725,7 +732,7 @@
       "navigate": "Naviguer",
       "annotate": "Annoter",
       "nextSummary": "Suivant : Aperçu",
-      "unableToRotate": "Impossible de pivoter après avoir ajouté des annotations",
+      "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
       "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
@@ -919,9 +926,9 @@
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
     "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet.",
     "trialExpiredHeaderMessage": "Nous détesterions vous voir partir!",
-    "trialExpiredTruEstMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez TruEst! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à TruEst.",
+    "trialExpiredTruEstMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Estimation MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel.",
     "trialExpiredMetricsMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Metrics MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à Metrics MEP.",
-    "subscribeTruEstMessage": "S'abonner à TruEst",
+    "subscribeTruEstMessage": "S'abonner à Estimation MEP",
     "subscribeMetricsMessage": "S'abonner à Metrics MEP"
   },
   "customer": {
@@ -1381,8 +1388,10 @@
     "pricingAndLabor": "Prix et Main-d'œuvre",
     "price": "Prix",
     "priceLaborUnit": "Unité Main d'œuvre / Prix",
+    "pricePerUnit": "Prix par unité",
     "totalPrice": "Prix total",
     "labor": "Main d'oeuvre",
+    "laborPerUnit": "Main d'œuvre par unité",
     "totalLabor": "Total de la main d'œuvre",
     "hrs": "hrs",
     "noData": "Pas de données",
@@ -1471,7 +1480,7 @@
       "createButton": "Créer",
       "deleteButton": "Supprimer",
       "purchaseOrderNumber": "Numéro de bon de commande",
-      "purchaseOrderNumberPlaceholder": "Entrer le numéro du bon de commande",
+      "purchaseOrderNumberPlaceholder": "Entrer le numéro",
       "purchaseOrderDescription": "Description",
       "purchaseOrderDescriptionPlaceholder": "Entrer une description",
       "purchaseOrderStatus": "Statut",
@@ -1483,7 +1492,12 @@
       },
       "creationDate":"Date de création"
     },
+    "cancelButton": "Annuler",
+    "deleteButton": "Supprimer",
+    "deletePurchaseOrder": "Supprimer le bon de commande",
+    "warningDelete": "Voulez-vous vraiment supprimer ce bon de commande?",
     "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
-    "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande"
+    "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande",
+    "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
   }
 }

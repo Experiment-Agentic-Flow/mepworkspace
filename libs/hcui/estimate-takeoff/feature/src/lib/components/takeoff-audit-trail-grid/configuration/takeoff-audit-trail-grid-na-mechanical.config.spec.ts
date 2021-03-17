@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
-import { of, ReplaySubject } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-grid-na-mechanical.config';
@@ -40,8 +40,8 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
     const dataFields = [
       'catalogNumber',
       'itemDescription',
-      'wbsTags',
       'sizeString',
+      'wbsTags',
       'quantity',
       'unitPrice',
       'discountMultiplier',

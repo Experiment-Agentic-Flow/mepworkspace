@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy, SimpleChanges } from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy, ViewChild } from '@angular/core';
 
 import { PriceDataSource } from './../../models/price-data-source';
 import { LaborDataSource } from '../../models/labor-data-source';
@@ -14,12 +15,16 @@ export class PricingLaborComponent implements OnInit {
   @Input() currencySymbol: string;
   @Input() editable = false;
   @Input() priceLaborQuantity: PriceLaborQuantity;
+  @Input() showPriceLaborUnitColumn: boolean = true;
 
   @Output() priceLaborQuantityEvent = new EventEmitter<PriceLaborQuantity>();
 
+  @ViewChild('takeoffPricingGrid') pricingGrid: DxDataGridComponent;
+  @ViewChild('takeoffLaborGrid') laborGrid: DxDataGridComponent;
+
   priceDataSource: PriceDataSource[];
   laborDataSource: LaborDataSource[];
-  constructor() {}
+  constructor() { }
 
   ngOnInit() {
     this.updateDatasources();
@@ -29,16 +34,24 @@ export class PricingLaborComponent implements OnInit {
     this.updateDatasources();
   }
 
-  calculateTotal(price: number, quantity: number, priceLaborUnit: number): number {
-    return (price * quantity) / priceLaborUnit;
+  calculateTotal(unit: number, quantity: number, priceLaborUnit: number): number {
+    return unit && priceLaborUnit ? ((unit * quantity) / priceLaborUnit) : 0;
   }
 
-  onPriceLaborChanged(dataSource: any, newData: number): void {
-    dataSource.setValue(newData);
+  onPriceChanged(newData: number): void {
+    this.priceLaborQuantity.price.price = newData;
+    this.priceDataSource[0].price = newData;
+    this.pricingGrid.instance.closeEditCell();
+  }
+
+  onLaborChanged(newData: number): void {
+    this.priceLaborQuantity.labor.labor = newData;
+    this.laborDataSource[0].labor = newData;
+    this.laborGrid.instance.closeEditCell();
   }
 
   onPricePerLaborUnitChanged(dataSource: any, newData: any, changeToId: string): void {
-    this.onPriceLaborChanged(dataSource, newData);
+    dataSource.setValue(newData);
     if (newData <= 0 || isNaN(newData)) {
       return;
     }
@@ -80,12 +93,13 @@ export class PricingLaborComponent implements OnInit {
 
   private updateDatasources() {
 
-    const priceValue = this.priceLaborQuantity.price.price === undefined ? 0 : this.priceLaborQuantity.price.price;
+    const priceValue = this.priceLaborQuantity.price.price || 0;
     this.priceDataSource = [
-      { price: priceValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit },
+      { price: priceValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit || 0 },
     ];
+    const laborValue = this.priceLaborQuantity.labor.labor || 0;
     this.laborDataSource = [
-      { labor: this.priceLaborQuantity.labor.labor, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit },
+      { labor: laborValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit || 0 },
     ];
 
     if (!this.editable) {
