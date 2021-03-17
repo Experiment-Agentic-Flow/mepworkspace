@@ -12,7 +12,6 @@
   [ngClass]="{
     'cell-value-manually-changed': isCellManuallyChanged(cell)
   }"
-  mepCellNotification [notificationOption]="showCellNotification(cell)"
 >
   {{ cell.text }}
 </div>
@@ -25,7 +24,6 @@
   [ngClass]="{
     'cell-value-manually-changed': isCellManuallyChanged(cell)
   }"
-  mepCellNotification [notificationOption]="showCellNotification(cell)"
 >
   {{ cell.text | translocoDecimal: { minimumFractionDigits: 1, maximumFractionDigits: 1 } }}
 </div>
@@ -39,7 +37,6 @@
   [ngClass]="{
     'cell-value-manually-changed': isCellManuallyChanged(cell)
   }"
-  mepCellNotification [notificationOption]="showCellNotification(cell)"
 >
   {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
 </div>
@@ -52,7 +49,6 @@
   [ngClass]="{
     'cell-value-manually-changed': isCellManuallyChanged(cell)
   }"
-  mepCellNotification [notificationOption]="showCellNotification(cell)"
 >
   {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
 </div>

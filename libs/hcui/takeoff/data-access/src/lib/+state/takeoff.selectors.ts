@@ -89,7 +89,7 @@ const getTakeoffCanvasCommands = createSelector(
 );
 
 const getActiveCanvasCommand = createSelector(
-  getTakeoffState,
+  getTakeoffState,  
   getLoaded,
   (state: TakeoffState, isLoaded) => {
     return isLoaded ? state.activeCommand : null;

@@ -25,6 +25,7 @@ export class TakeoffBottomPanelComponent implements OnInit {
 
   @Output() public close = new EventEmitter<boolean>();
   @Output() customItemSelected = new EventEmitter<boolean>();
+  @Output() removeRowFromAuditTrail = new EventEmitter<any>();
 
   ngOnInit() {
     const options = this.contentSearchService.options;
@@ -40,6 +41,10 @@ export class TakeoffBottomPanelComponent implements OnInit {
   closePanel() {
     this.isPanelOpen = false;
     this.close.emit(true);
+  }
+
+  onRemoveRow(estimateLineItem){
+    this.removeRowFromAuditTrail.emit(estimateLineItem);
   }
 
   ngOnDestroy() {

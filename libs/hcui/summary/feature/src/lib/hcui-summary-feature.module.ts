@@ -48,6 +48,7 @@ import { NotificationService } from './services/notification.service';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SummaryHeaderComponent } from './components/summary-header/summary-header.component';
 import { BrowserModule } from '@angular/platform-browser';
+import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -107,6 +108,7 @@ export const summaryRoutes: Route[] = [
     SummaryHeaderComponent,
     SummaryDiscountMultiplierCellTemplateComponent,
     SummaryPricePerUnitCellTemplateComponent,
+    SummaryNotficationCellTemplateComponent
   ],
   exports: [
     SummaryComponent,
@@ -115,6 +117,7 @@ export const summaryRoutes: Route[] = [
     ApplyDiscountComponent,
     SummaryDiscountMultiplierCellTemplateComponent,
     SummaryPricePerUnitCellTemplateComponent,
+    SummaryNotficationCellTemplateComponent
   ],
   providers: [SummaryResolverService, PricedItemsOrderService, NotificationService],
 })

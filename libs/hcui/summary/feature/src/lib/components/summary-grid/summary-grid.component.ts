@@ -32,7 +32,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   isAlive = true;
   gridOptions: MEPGridOptions;
   groupByColumns$;
-  private priceUpdateItems: string[] = [];
+  private priceUpdateItems: { [key: string]: boolean } = {};
   @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
   @Output() recordsCountChanged: EventEmitter<any> = new EventEmitter();
   @Output() selectedItems: EventEmitter<any> = new EventEmitter();
@@ -108,7 +108,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         filter(([_, isLoaded]) => isLoaded)
       )
       .subscribe(([priceUpdateItems, _]) => {
-        this.priceUpdateItems = (priceUpdateItems || []).map((item) => item.itemId);
+        this.priceUpdateItems = {};
+        (priceUpdateItems || []).forEach((priceUpdateItem) => {
+          this.priceUpdateItems[priceUpdateItem.itemId] = true;
+        });
         this.mepGrid.dxGrid?.instance.repaint();
       });
 
@@ -173,13 +176,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private showPricingUpdateCellNotification = (cell) => {
-    var notification = greenCellNotificationOption;
-    notification.visible = this.priceUpdateItems.indexOf(cell.data.itemId) > -1;
+    const notification = greenCellNotificationOption;
+    notification.visible = this.priceUpdateItems[cell.data.itemId];
     return notification;
   };
 
   private showMissingValueCellNotification = (cell) => {
-    var notification = amberCellNotificationOption;
+    const notification = amberCellNotificationOption;
     notification.visible = !(cell.data[cell.column.dataField] > 0);
     return notification;
   };

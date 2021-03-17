@@ -25,6 +25,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
+  @Input() showBusy;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
@@ -33,7 +34,6 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
 
   alive = true;
   priceLaborQuantity: PriceLaborQuantity;
-
   constructor() { }
 
   ngOnInit() {   
@@ -58,7 +58,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
     this.estimateLineItem.quantity = quantity;
     this.updateEstimateLineItemPriceLabor();
 
-    this.estimateLineItemSubmitted.emit(this.estimateLineItem);
+    this.estimateLineItemSubmitted.emit(this.estimateLineItem)
   }
 
   onQuantityCleared() {
