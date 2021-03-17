@@ -66,7 +66,9 @@ var MEPCanvas = (function(self) {
         layerId: self.activeLayerId,
         styleId: self.toolProperties.id,
         version: self.annotationVersion,
-        supportHover: false
+        supportHover: false,
+        notifyOnDelete: false
+
       };
       return defaults;
     },

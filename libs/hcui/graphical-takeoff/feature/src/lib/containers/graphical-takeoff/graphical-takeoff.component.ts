@@ -31,6 +31,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
+  @ViewChild('deleteTakeoffDialog') deleteTakeoffPopup: DxPopupComponent;
 
   //All needed to for the custom item panel.
   //Still need to initialise in later story
@@ -70,6 +71,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   displayContext = false;
   displaySelectedObjectBar = false;
   drawingToDelete = null;
+  takeoffIdToDelete = null;
   drawings$: Observable<any>;
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject("");
@@ -88,10 +90,12 @@ export class GraphicalTakeoffComponent implements OnInit {
   isCalibratePaneVisible = false;
   isCalibrationSet = false;
   isDeleteDialogVisible = false;
+  isDeleteTakeoffDialogVisible
   isEUContent: boolean;
   isMetric = false;
   isRemoveDialogVisible = false;
   isScaleSet = false;
+  isAddTakeoffBusy = false;
   measureType = 'count';
   keybindings;
   knownLength = {
@@ -258,6 +262,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
       if (selectedItem) {
+        this.isAddTakeoffBusy = false;
         this.estimateLineItem = selectedItem;
         this.stateService.toggleAddTakeoffItemSlider(true);
         this.formCancelled = false;
@@ -329,6 +334,10 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.stateService.updateCurrentAnnotationGroup(rawShapes)
         }
         break;
+        case CANVAS_CALLBACK.deleteAnnotationCallBack:
+          this.takeoffIdToDelete = event.data?.takeoffId;
+          this.isDeleteTakeoffDialogVisible = true;
+          break;
     }
   }
 
@@ -354,7 +363,9 @@ export class GraphicalTakeoffComponent implements OnInit {
   extractRawShape(objects) {
     const rawShapes: CanvasObject[] = [];
     for (const obj of objects) {
-      rawShapes.push(JSON.parse(obj.rawShape));
+      const parsedObject = JSON.parse(obj.rawShape);
+      parsedObject.takeoffId = this.estimateLineItem.id;
+      rawShapes.push(parsedObject);
     }
     //for every click rawShapes returns all the shapes in the group
     return rawShapes;
@@ -437,6 +448,26 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.isRemoveDialogVisible = true;
       this.isDeleteDialogVisible = false;
     }
+  }
+
+  onDeleteTakeoffDialogHidden(){
+    this.isDeleteTakeoffDialogVisible = false;
+  }
+
+  deleteTakeoff(estimateLineItemId, estimateLineItemDescription){
+    if (estimateLineItemId) {
+      this.isDeleteTakeoffDialogVisible = false;
+      this.takeoffIdToDelete = null;      
+      this.stateService.deleteTakeoff(estimateLineItemId,estimateLineItemDescription).pipe(take(1))
+        .subscribe(() => {
+          const command = this.toolsService.buildDeleteTakeoffCommand(estimateLineItemId);
+          this.stateService.addCanvasCommand(command);
+        });
+    }   
+  }
+
+  onRemoveRowFromAuditTrail(estimateLineItem){
+    this.deleteTakeoff(estimateLineItem.id,estimateLineItem.itemDescription);
   }
 
   onDeleteDialogHidden($event) {
@@ -677,6 +708,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   onCommit() {
+    this.isAddTakeoffBusy = true;
     this.formSubmitted = true;
     this.stateService.commitTakeoff().pipe(take(1))
       .subscribe(
@@ -687,6 +719,9 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.formCancelled = true;
           this.isBottomPanelOpen = true;
         },
+        () => {
+          this.isAddTakeoffBusy = false;
+        }
       );
   }
 }
