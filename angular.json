@@ -3023,12 +3023,14 @@
             "scripts": [],
             "assets": [],
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/quickconnector"]
         }
       }
     },
     "quickconnector-e2e": {
       "root": "apps/quickconnector-e2e",
+      "sourceRoot": "apps/quickconnector-e2e/src",
       "projectType": "application",
       "architect": {
         "e2e": {
@@ -5112,7 +5114,8 @@
             "main": "libs/teklamep/quickconnector/shell/src/test.ts",
             "tsConfig": "libs/teklamep/quickconnector/shell/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/quickconnector/shell/karma.conf.js"
-          }
+          },
+          "outputs": "testreports/teklamep-quickconnector-shell"
         }
       },
       "schematics": {
