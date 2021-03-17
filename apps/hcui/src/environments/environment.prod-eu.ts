@@ -11,7 +11,6 @@ export const environment: IEnvironment = {
   consumerKey: 'usiJoNbIc8_CnT7S98KyIvd5Fska',
   productId: '425c7ca5-3b90-424e-920a-db835b6a2005',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
-  topazDB: 'pocbd',
   productSKUs: [
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
   ],
@@ -42,6 +41,7 @@ export const environment: IEnvironment = {
   itemManagerPartURI: 'https://euservices.trimbleplatform.com/inventories/part',
   licenseURI: 'https://services.trimbleplatform.com/licenses',
   licenseURIv2: 'https://services.trimbleplatform.com/licenses/v2',
+  lmpURI: 'https://meplicensing.trimble.com',
   loggerURI: '',
   logoutUrl:
     'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fmetrics.trimble.com%3A%2Flogin',
@@ -59,7 +59,7 @@ export const environment: IEnvironment = {
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
-  topazURI: 'https://topaz-dev.mepdevops.com/v2.0',
+  topazURI: "https://prod-topaz.trimbleplatform.net/consumer/v3",
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
   wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata'

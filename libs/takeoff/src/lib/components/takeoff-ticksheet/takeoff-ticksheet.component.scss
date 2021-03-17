@@ -436,3 +436,7 @@ label.quantity-label {
   overflow: hidden;
   position: relative;
 }
+
+#ticksheetGridView {
+  height: calc(100vh - 350px);
+}

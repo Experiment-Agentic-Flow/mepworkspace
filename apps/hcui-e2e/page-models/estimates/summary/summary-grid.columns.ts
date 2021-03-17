@@ -69,6 +69,7 @@ export const SummaryGridUSElectricalColumns: SummaryGridColumns = {
     ItemDescription: 'itemDescription',
     Size: 'sizeString',
     Manufacturer: 'manufacturer',
+    Supplier: 'supplier',
     Quantity: 'quantity',
     Price: 'unitPrice',
     DiscountMultiplier: 'discountMultiplier',

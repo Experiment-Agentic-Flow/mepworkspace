@@ -4,8 +4,9 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { Observable, of } from 'rxjs';
-import { catchError, mapTo } from 'rxjs/operators';
+import { combineLatest, Observable, of } from 'rxjs';
+import { catchError, map, mapTo, take } from 'rxjs/operators';
+import { SummaryFacade } from '../+state/summary.facade';
 import { SummaryDataAccessConfig } from '../config/summary.config';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
@@ -19,12 +20,14 @@ export class EstimateLineItemSummaryService {
   private rollUpKeys = ['itemId', 'sizeString'];
   private groupKeys = [];
   private gridDataSourceConfig: { store: CustomStore; dataSource: DataSource };
-  
+  private estimateFilter = [];
+
   constructor(
     private httpClient: HttpClient,
     private summaryConfig: SummaryDataAccessConfig,
-    private logsFacade: LogsFacade
-  ) {}
+    private logsFacade: LogsFacade,
+    private summaryFacade: SummaryFacade
+  ) { }
 
   getDataSourceConfiguration(estimateId: string, accessToken: string): { store: CustomStore; dataSource: DataSource } {
     const options: Options = {
@@ -37,14 +40,57 @@ export class EstimateLineItemSummaryService {
 
     const store = createStore(options);
 
+    this.estimateFilter = [['estimateId', '=', estimateId]];
     const dataSource = new DataSource({
       store: store,
       reshapeOnPush: true,
-      filter: [['estimateId', '=', estimateId]],
+      filter: [...this.estimateFilter],
     });
 
     this.gridDataSourceConfig = { store, dataSource };
     return this.gridDataSourceConfig;
+  }
+
+  applySummaryItemsFilter() {
+    combineLatest([
+      this.summaryFacade.arePricingUpdateItemsFiltered$,
+      this.summaryFacade.areMissingPriceItemsFiltered$,
+      this.summaryFacade.areMissingLaborItemsFiltered$,
+      this.summaryFacade.priceUpdateEstimateLineItems$
+    ]).pipe(
+      take(1),
+      map(([arePricingUpdateItemsFiltered, areMissingPriceItemsFiltered, areMissingLaborItemsFiltered, priceUpdateEstimateLineItems]) => {
+        const filter = [...this.estimateFilter];
+
+        if (arePricingUpdateItemsFiltered) {
+          filter.push('and');
+          const itemsFilter = [];
+          priceUpdateEstimateLineItems.forEach((item, i) => {
+            if (i > 0) {
+              itemsFilter.push('or');
+            }
+            itemsFilter.push(['itemId', '=', item.itemId]);
+          });
+          filter.push(itemsFilter);
+        }
+
+        if (areMissingPriceItemsFiltered) {
+          filter.push('and');
+          filter.push(['netPrice', '=', 0]);
+        }
+
+        if (areMissingLaborItemsFiltered) {
+          filter.push('and');
+          filter.push(['labor', '=', 0]);
+        }
+
+        return filter;
+      })
+    )
+      .subscribe(filter => {
+        this.gridDataSourceConfig.dataSource.filter(filter);
+        this.reloadGridData();
+      })
   }
 
   reloadGridData() {
@@ -54,8 +100,8 @@ export class EstimateLineItemSummaryService {
   getNotifications(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
       this.summaryConfig.estimateLineItemURI +
-        '/estimatelineitem/records/summary/notifications?estimateID=' +
-        estimateId,
+      '/estimatelineitem/records/summary/notifications?estimateID=' +
+      estimateId,
       { headers: { 'No-Toast-On-Error': 'true' } }
     );
   }
@@ -64,10 +110,10 @@ export class EstimateLineItemSummaryService {
     return this.httpClient
       .get<QuoteGetModel>(
         this.summaryConfig.estimateLineItemURI +
-          '/quote/records?estimateID=' +
-          estimateId +
-          '&quoteName=' +
-          encodeURIComponent(quoteName),
+        '/quote/records?estimateID=' +
+        estimateId +
+        '&quoteName=' +
+        encodeURIComponent(quoteName),
         { headers: { 'No-Toast-On-Error': 'true' } }
       )
       .pipe(
@@ -87,8 +133,7 @@ export class EstimateLineItemSummaryService {
     catalogs: string[]
   ): Observable<EstimateLineItemPriceUpdate[]> {
     return this.httpClient.get<EstimateLineItemPriceUpdate[]>(
-      `${
-        this.summaryConfig.estimateLineItemURI
+      `${this.summaryConfig.estimateLineItemURI
       }/estimatelineitem/records/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(catalogs)}`,
       { headers: { 'No-Toast-On-Error': 'true' } }
     );
@@ -123,5 +168,9 @@ export class EstimateLineItemSummaryService {
 
   private onErrorHandler(error: Error) {
     this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
+  }
+
+  getSummary(estimateId: string) {
+    return this.httpClient.get<any>(this.summaryConfig.estimateLineItemURI + '/estimatelineitem/records/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`);
   }
 }
