@@ -4,7 +4,6 @@ import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
-import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -13,6 +12,8 @@ export class EstimateTakeoffFacade {
   activated$ = this.store.select(estimateTakeoffQuery.getEstimateTakeoffActivated);
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
   getSelectedEstimateLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedEstimateLineItem);
+  isEstimateItemCreated$ = this.store.select(estimateTakeoffQuery.getIsEstimateItemCreated);
+  isEstimateItemError$ = this.store.select(estimateTakeoffQuery.getIsEstimateItemError);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) { }
 

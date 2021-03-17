@@ -1,8 +1,8 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import * as WbsActions from './wbs.actions';
-import { WbsNode } from '../models/wbs-node';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 export const WBS_FEATURE_KEY = 'workBreakdownStructures';
 
