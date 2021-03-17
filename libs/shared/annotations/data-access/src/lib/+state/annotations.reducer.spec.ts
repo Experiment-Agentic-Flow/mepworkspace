@@ -17,7 +17,7 @@ describe('EstimateTakeoff Reducer', () => {
 
   describe('loadAnnotationsTemplateSuccess$', () => {
     it('should set annotationsTemplate in state if loadAnnotationsTemplateSuccess action is executed', () => {
-      const template = {
+      const template = <any>{
         id: '',
         linePattern: '',
         stroke: '',
@@ -75,28 +75,28 @@ describe('EstimateTakeoff Reducer', () => {
 
   describe('updateCurrentAnnotationGroup', () => {
     it('should update the current annotation in state', () => {
-      const mockPayload: Annotation[] = [
+      const mockPayload: Annotation[] = <any>[
         {
           id: '',
           type: '',
-          left: '',
-          top: '',
+          left: 0,
+          top: 0,
           linePattern: '',
           fill: '',
           stroke: '',
-          version: '',
+          version: null,
           width: 10,
           height: 15
         },
         {
           id: '',
           type: '',
-          left: '',
-          top: '',
+          left: null,
+          top: null,
           linePattern: '',
           fill: '',
           stroke: '',
-          version: '',
+          version: null,
           width: 30,
           height: 65
         }
@@ -110,7 +110,7 @@ describe('EstimateTakeoff Reducer', () => {
 
   describe('cancelTakeoff', () => {
     it('should remove the current annotation from state', () => {
-      const mockPayload: Annotation = {
+      const mockPayload: Annotation = <any>{
         id: '',
         type: '',
         left: '',
@@ -174,4 +174,40 @@ describe('EstimateTakeoff Reducer', () => {
       expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
     })
   })
+
+  describe('deleteAnnotationGroupByEstimateLineItemIdSuccess', () => {
+    it('should remove the deleted annotation group with the passed in id when deleteAnnotationGroupByEstimateLineItemIdSuccess action is executed', () => {
+      
+      const state = {...initialState, annotationGroups: [{
+        id: '111',
+        annotations:[],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: '999',
+        measureType: 'count'
+      },
+      {
+        id: '156',
+        annotations:[],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: '123456',
+        measureType: 'count'
+      }
+    ]};
+      
+
+      const action = annotationsActions.deleteAnnotationGroupByEstimateLineItemIdSuccess("123456");
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups).toEqual([{
+        id: '111',
+        annotations:[],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: '999',
+        measureType: 'count'
+      }]);
+    });
+  });
 });

@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
@@ -26,6 +26,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   selectedItemKeys: any[] = [];
 
   @Input() dataSource: DataSource;
+  @Input() hasGraphicalTakeoff: boolean;
+  
+  @Output() removeRow = new EventEmitter<any>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -139,7 +142,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   deleteSelectedRow() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
-    dxGridInstance.deleteRow(selectedRowIndex);
+
+    //Let Graphical takeoff handle deleteing the row
+    if (this.hasGraphicalTakeoff){
+      const selectedRowsData = dxGridInstance.getSelectedRowsData();
+      this.removeRow.emit(selectedRowsData[0]); 
+      this.showDeleteButtonSource.next(false);
+    }
+    else{
+      dxGridInstance.deleteRow(selectedRowIndex);
+    }
     this.selectedItemKeys = [];
   }
 
@@ -151,7 +163,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   onRowRemoved(e) {
     const itemDescription = e.data.itemDescription;
-    this.toastService.createToast(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
+
+    if (!this.hasGraphicalTakeoff)
+    {
+      this.toastService.createToast(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
+    }
+    
     this.showDeleteButtonSource.next(false);
   }
 
