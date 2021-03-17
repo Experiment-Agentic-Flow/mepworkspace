@@ -6,9 +6,6 @@
   [class]="slideDirectionClassCss"
   [class.open]="isOpen"
   [cdkTrapFocus]="isOpen && canTrapFocus"
-  [mepBusy]="showMepBusy"
-  mepBusySize="mepBusySize"
-  mepBusyPosition="mepBusyPosition"
 >
   <!-- mepFocusTrap [canActivate]="isOpen && canTrapFocus" [initialFocus]="this.initialFocusOn"-->
   <div class="header" [hidden]="isHeaderHidden">
@@ -19,7 +16,10 @@
       </button>
     </div>
   </div>
-  <div class="panel-content">
+  <div class="panel-content" 
+    [mepSpinner]="showMepBusy"
+    [mepSpinnerSize]="mepBusySize"
+    [mepSpinnerPosition]="mepBusyPosition">
     <ng-template [ngTemplateOutlet]="panelContent"></ng-template>
   </div>
 
