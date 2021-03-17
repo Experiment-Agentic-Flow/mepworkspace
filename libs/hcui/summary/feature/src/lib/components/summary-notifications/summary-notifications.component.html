@@ -25,7 +25,7 @@
     <dx-popup id="pricingUpdateViewMenuPopup" class="view-menu-popup"
       [width]="'auto'" [height]="'auto'" [showTitle]="false" [dragEnabled]="false" [shading]="false"
       [closeOnOutsideClick]="true" [showCloseButton]="false" [(visible)]="showPricingUpdateViewMenu"
-      (onContentReady)="onContentReady($event)" (onHidden)="showPricingUpdateViewMenu = false">
+      (onContentReady)="onContentReady($event)">
       <dxo-position my="top left" at="left bottom" of="#pricingUpdateViewBtn"></dxo-position>
       <div *dxTemplate="let data of 'content'">
         <div class="view-menu" *ngFor="let menuItem of pricingUpdateViewMenuItems; let i = index">
@@ -48,7 +48,7 @@
     <dx-popup id="missingPriceViewMenuPopup" class="view-menu-popup"
       [width]="'auto'" [height]="'auto'" [showTitle]="false" [dragEnabled]="false" [shading]="false"
       [closeOnOutsideClick]="true" [showCloseButton]="false" [(visible)]="showMissingPriceViewMenu"
-      (onContentReady)="onContentReady($event)" (onHidden)="showMissingPriceViewMenu = false">
+      (onContentReady)="onContentReady($event)">
       <dxo-position my="top left" at="left bottom" of="#missingPriceViewBtn"></dxo-position>
       <div *dxTemplate="let data of 'content'">
         <div class="view-menu" *ngFor="let menuItem of missingPriceViewMenuItems; let i = index">
@@ -69,7 +69,7 @@
     <dx-popup id="missingLaborViewMenuPopup" class="view-menu-popup"
       [width]="'auto'" [height]="'auto'" [showTitle]="false" [dragEnabled]="false" [shading]="false"
       [closeOnOutsideClick]="true" [showCloseButton]="false" [(visible)]="showMissingLaborViewMenu"
-      (onContentReady)="onContentReady($event)" (onHidden)="showMissingLaborViewMenu = false">
+      (onContentReady)="onContentReady($event)">
       <dxo-position my="top left" at="left bottom" of="#missingLaborViewBtn"></dxo-position>
       <div *dxTemplate="let data of 'content'">
         <div class="view-menu" *ngFor="let menuItem of missingLaborViewMenuItems; let i = index">

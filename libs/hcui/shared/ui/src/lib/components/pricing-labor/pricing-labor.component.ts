@@ -34,8 +34,8 @@ export class PricingLaborComponent implements OnInit {
     this.updateDatasources();
   }
 
-  calculateTotal(price: number, quantity: number, priceLaborUnit: number): number {
-    return (price * quantity) / priceLaborUnit;
+  calculateTotal(unit: number, quantity: number, priceLaborUnit: number): number {
+    return unit && priceLaborUnit ? ((unit * quantity) / priceLaborUnit) : 0;
   }
 
   onPriceChanged(newData: number): void {
@@ -93,12 +93,13 @@ export class PricingLaborComponent implements OnInit {
 
   private updateDatasources() {
 
-    const priceValue = this.priceLaborQuantity.price.price === undefined ? 0 : this.priceLaborQuantity.price.price;
+    const priceValue = this.priceLaborQuantity.price.price || 0;
     this.priceDataSource = [
-      { price: priceValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit },
+      { price: priceValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit || 0 },
     ];
+    const laborValue = this.priceLaborQuantity.labor.labor || 0;
     this.laborDataSource = [
-      { labor: this.priceLaborQuantity.labor.labor, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit },
+      { labor: laborValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit || 0 },
     ];
 
     if (!this.editable) {
