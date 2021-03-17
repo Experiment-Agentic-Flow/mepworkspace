@@ -55,6 +55,29 @@ describe('PurchaseOrders Reducer', () => {
     });
   });
 
+  it('DeletePurchaseOrderSuccess - should not update the purchase orders list when then purchase order id is not been successfuly deleted', () => {
+    const purchaseOrder: PurchaseOrder = {
+      id: '111',
+      poNumber: '1234',
+      status: 'draft',
+      supplier: 'Supplier',
+      description: 'Description of the Purchase Order',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+    };
+
+    const initialPurchaseOrders: PurchaseOrder[] = [purchaseOrder];
+    const purchaseOrdersAfterDelete = [purchaseOrder];
+    initialState.isBusy = true;
+    initialState.isPanelOpen = true;
+    initialState.purchaseOrders = initialPurchaseOrders;
+
+    const newState = purchaseOrdersReducer(initialState, deletePurchaseOrderSuccess({ payload: purchaseOrder.id + 1 }));
+
+    expect(newState).toEqual(undefined);
+  });
+
   it('DeletePurchaseOrder - should update status to panel open', () => {
     const deletePurchaseOrderAction = createAction(PurchaseOrdersActionTypes.DeletePurchaseOrder);
     initialState.isPanelOpen = false;
