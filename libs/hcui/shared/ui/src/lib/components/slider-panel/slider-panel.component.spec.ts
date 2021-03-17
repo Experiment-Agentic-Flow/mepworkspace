@@ -1,5 +1,7 @@
 import { Directive, Input } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { MockDirective } from 'ng-mocks';
 import { SliderPanelComponent } from './slider-panel.component';
@@ -15,7 +17,7 @@ describe('SliderPanelComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [SliderPanelComponent, CdkTrapFocusStubDirective, MockDirective(BusyDirective)],
+      declarations: [SliderPanelComponent, CdkTrapFocusStubDirective, MockDirective(SpinnerDirective)],
     }).compileComponents();
   }));
 
@@ -97,5 +99,41 @@ describe('SliderPanelComponent', () => {
     component.closePanel();
 
     expect(component.close.emit).toHaveBeenCalledWith(true);
+  });
+
+  describe('busy spinner', () => {
+    it('should show a spinner when configured as busy', fakeAsync(() => {
+      const testFixture = TestBed.createComponent(SliderPanelComponent);
+      const component = testFixture.componentInstance;
+      component.showMepBusy = true;
+      testFixture.detectChanges();
+      
+      const spinner = testFixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+  
+      expect(spinner.mepSpinner).toBeTruthy();
+    }));
+
+    it('should show a spinner of the configured size ', () => {
+      const testFixture = TestBed.createComponent(SliderPanelComponent);
+      const component = testFixture.componentInstance;
+      component.mepBusySize = 'large';
+      testFixture.detectChanges();
+      
+      const spinner = testFixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+  
+      expect(spinner.mepSpinnerSize).toEqual('large');
+    });
+
+    it('should show a spinner at the the configured position', () => {
+      const testFixture = TestBed.createComponent(SliderPanelComponent);
+      const component = testFixture.componentInstance;
+      component.mepBusyPosition = 'top';
+      testFixture.detectChanges();
+      
+      const spinner = testFixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+  
+      expect(spinner.mepSpinnerPosition).toEqual('top');
+    });
+
   });
 });
