@@ -23,10 +23,8 @@ export abstract class StateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedEstimateLineItem$:  Observable<EstimateLineItem>;// = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
   abstract userId$: Observable<string>;
-
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
-
   abstract addCanvasCommand(command: CanvasCommand);
   abstract cancelCurrentTakeoff();
   abstract canDeleteDrawing(id: string): Observable<boolean>;

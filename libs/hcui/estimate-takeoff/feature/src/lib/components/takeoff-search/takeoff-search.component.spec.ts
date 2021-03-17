@@ -263,7 +263,8 @@ describe('TakeoffSearchComponent', () => {
   it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(true);
-    stateService.customerWbsNodes$ = of(<WbsNode[]>{});
+    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
+    stateService.customerWbsNodes$ = of(<WbsNode[]>[wbsNode]);
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -272,7 +273,7 @@ describe('TakeoffSearchComponent', () => {
     const emit = [];
     component.wbsNodes$.subscribe((result) => emit.push(result));
 
-    expect(emit[0]).toEqual(<WbsNode[]>{});
+    expect(emit[0]).toEqual(<WbsNode[]>[wbsNode]);
   });
 
   it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
@@ -289,15 +290,12 @@ describe('TakeoffSearchComponent', () => {
   it('onEstimateLineItemSubmitted() should call addEstimateItem()', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
-
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
     const estimateItem = <EstimateLineItem>{};
-
     const eventOject = { estimateItem: estimateItem, node: selectedNode };
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
-
     fixture.detectChanges();
 
     component.onEstimateLineItemSubmitted(eventOject);
