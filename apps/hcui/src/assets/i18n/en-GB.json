@@ -258,7 +258,10 @@
       "missingLaborMessage": "item(s) without labour",
       "missingPriceHeading": "Missing Price",
       "missingPriceMessage": "item(s) without price",
-      "updatePricingTitle": "Update Prices"
+      "updatePricingTitle": "Update Prices",
+      "view": "View",
+      "showAllRows": "Show All Rows",
+      "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -690,7 +693,7 @@
       "commit": "Create and Commit"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} successfully deleted from Audit Trail"
+      "successDelete": "{{itemDescription}} was successfully deleted from your estimate"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -728,7 +731,7 @@
       "navigate": "Navigate",
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
-      "unableToRotate": "Unable to rotate after annotations added",
+      "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",

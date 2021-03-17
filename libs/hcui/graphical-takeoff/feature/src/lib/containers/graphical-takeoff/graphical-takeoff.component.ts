@@ -95,6 +95,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   isMetric = false;
   isRemoveDialogVisible = false;
   isScaleSet = false;
+  isAddTakeoffBusy = false;
   measureType = 'count';
   keybindings;
   knownLength = {
@@ -261,6 +262,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
       if (selectedItem) {
+        this.isAddTakeoffBusy = false;
         this.estimateLineItem = selectedItem;
         this.stateService.toggleAddTakeoffItemSlider(true);
         this.formCancelled = false;
@@ -460,16 +462,20 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.isDeleteTakeoffDialogVisible = false;
   }
 
-  deleteTakeoff(estimateLineItemId){
+  deleteTakeoff(estimateLineItemId, estimateLineItemDescription){
     if (estimateLineItemId) {
       this.isDeleteTakeoffDialogVisible = false;
       this.takeoffIdToDelete = null;      
-      this.stateService.deleteTakeoff(estimateLineItemId).pipe(take(1))
+      this.stateService.deleteTakeoff(estimateLineItemId,estimateLineItemDescription).pipe(take(1))
         .subscribe(() => {
           const command = this.toolsService.buildDeleteTakeoffCommand(estimateLineItemId);
           this.stateService.addCanvasCommand(command);
         });
     }   
+  }
+
+  onRemoveRowFromAuditTrail(estimateLineItem){
+    this.deleteTakeoff(estimateLineItem.id,estimateLineItem.itemDescription);
   }
 
   onDeleteDialogHidden($event) {
@@ -710,6 +716,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   onCommit() {
+    this.isAddTakeoffBusy = true;
     this.formSubmitted = true;
     this.stateService.commitTakeoff().pipe(take(1))
       .subscribe(
@@ -720,6 +727,9 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.formCancelled = true;
           this.isBottomPanelOpen = true;
         },
+        () => {
+          this.isAddTakeoffBusy = false;
+        }
       );
   }
 }

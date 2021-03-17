@@ -259,7 +259,10 @@
       "missingLaborMessage": "Artikel ohne Arbeitsleistung",
       "missingPriceHeading": "Fehlender Preis",
       "missingPriceMessage": "Artikel ohne Preis",
-      "updatePricingTitle": "Preise aktualisieren"
+      "updatePricingTitle": "Preise aktualisieren",
+      "view": "Ansicht",
+      "showAllRows": "Alle Zeilen anzeigen",
+      "showOnlyRowsWithThisNotification": "Nur Zeilen mit dieser Benachrichtigung anzeigen"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -691,7 +694,7 @@
       "commit": "Erstellen und festlegen"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} erfolgreich von Stückliste gelöscht"
+      "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
@@ -729,7 +732,7 @@
       "navigate": "Navigieren",
       "annotate": "Kommentieren",
       "nextSummary": "Weiter: Zusammenfassung",
-      "unableToRotate": "Nach den hinzugefügten Anmerkungen kann nicht gedreht werden",
+      "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rectangle": "Rechteck",
       "circle": "Zirkel",
       "arrow": "Pfeil",

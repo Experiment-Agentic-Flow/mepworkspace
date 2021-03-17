@@ -13,9 +13,8 @@
   </div>
   <div class="notification-message">{{ message }}</div>
   <div class="notification-footer">
-    <ng-container *ngTemplateOutlet="customActionPanel ? customActionPanel : defaultActionPanel">
-    </ng-container>
-    <ng-template #defaultActionPanel>  
+    <ng-container *ngTemplateOutlet="notificationActions ? notificationActions : defaultActionPanel"></ng-container>
+    <ng-template #defaultActionPanel>
       <!-- this is default/empty action panel -->
     </ng-template>
   </div>

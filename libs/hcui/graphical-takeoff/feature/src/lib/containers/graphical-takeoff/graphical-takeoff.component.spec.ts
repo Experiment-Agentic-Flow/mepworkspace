@@ -19,7 +19,7 @@ import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { EMPTY, Observable, of, Subject } from 'rxjs';
+import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { HotkeysService } from 'angular2-hotkeys';
@@ -31,6 +31,7 @@ import { ContentSearchService } from '@hcworkspace/shared/content-search/feature
 import { MockComponent } from 'ng-mocks';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { By } from '@angular/platform-browser';
+import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -60,23 +61,6 @@ describe('GraphicalTakeoffComponent', () => {
     @Input() defaultActiveItem: string;
 
     resetActiveElement() {}
-  }
-
-  @Component({ selector: 'mep-takeoff-add-item', template: '' })
-  class MockTakeoffAddItemComponent {
-    @Input() forceQuantityReadonly: boolean;
-    @Input() estimateLineItem;
-    @Input() viewType;
-    @Input() currencySymbol: string;
-    @Input() isSliderOpened: boolean;
-    @Input() alwaysShowClearButtonOnQuantity: boolean;
-    @Input() assemblyItems;
-    @Input('panelHeight') public panelHeight: string = null;
-    @Input('panelTopPosition') public panelTopPosition: string = null;
-
-    @Output() estimateLineItemSubmitted = new EventEmitter();
-    @Output() formCanceled = new EventEmitter();
-    @Output() estimateLineItemQuantityCleared = new EventEmitter();
   }
 
   @Component({ selector: 'mep-takeoff-add-custom-item', template: '' })
@@ -383,7 +367,7 @@ describe('GraphicalTakeoffComponent', () => {
           DrawingRotationComponent,
           MockDrawingTabComponent,
           MockTakeoffToolbarComponent,
-          MockTakeoffAddItemComponent,
+          MockComponent(TakeoffAddItemComponent),
           MockComponent(TakeoffBottomPanelComponent),
           MockSliderPanelComponent,
           DxTemplateTestDoubleDirective,
@@ -861,11 +845,11 @@ describe('GraphicalTakeoffComponent', () => {
         component.takeoffIdToDelete = "123456";
         spyOn(stateService, 'deleteTakeoff').and.returnValue(of({ }));
 
-        component.deleteTakeoff("123456");
+        component.deleteTakeoff("123456", null);
         
         expect(component.isDeleteTakeoffDialogVisible).toBe(false);
         expect(component.takeoffIdToDelete).toBe(null);
-        expect(stateService.deleteTakeoff).toHaveBeenCalledWith("123456")
+        expect(stateService.deleteTakeoff).toHaveBeenCalledWith("123456",null);
 
       });
 
@@ -875,7 +859,7 @@ describe('GraphicalTakeoffComponent', () => {
         component.takeoffIdToDelete = "123456";
         spyOn(stateService, 'deleteTakeoff').and.returnValue(of({ }));
 
-        component.deleteTakeoff(null);
+        component.deleteTakeoff(null,null);
         
         expect(component.isDeleteTakeoffDialogVisible).toBe(true);
         expect(component.takeoffIdToDelete).toBe("123456");
@@ -891,10 +875,27 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(stateService, 'addCanvasCommand');
 
 
-        component.deleteTakeoff("123456");       
+        component.deleteTakeoff("123456",null);       
         
-        expect(toolsService.buildDeleteTakeoffCommand).toHaveBeenCalledWith("123456")
+        expect(toolsService.buildDeleteTakeoffCommand).toHaveBeenCalledWith("123456");
         expect(stateService.addCanvasCommand).toHaveBeenCalledWith({id: "test"})
+      });
+    });
+
+    describe('delete button clicked', () => {
+      it('should call deleteTakeoff with the estimateLIneItemId when delete is clicked', () => {        
+        component.takeoffIdToDelete = "123456";
+        const buttonElement = fixture.debugElement.query(By.css('#deleteTakeoffItemDialog'));
+
+        spyOn(component, 'deleteTakeoff').and.returnValue();
+           
+        buttonElement.triggerEventHandler('click', null);
+        fixture.detectChanges();
+    
+        fixture.whenStable().then(() => {
+          expect(component.deleteTakeoff).toHaveBeenCalledWith("123456", null);
+         
+        });
       });
     });
 
@@ -1131,6 +1132,24 @@ describe('GraphicalTakeoffComponent', () => {
         expect(processCommandRequestSpy).toHaveBeenCalledWith(eventMock.itemData.command);
       });
     });
+
+    describe('RemoveRowFromAuditTrail event', () => {
+      it('should call deleteTakeOff passing in the estimate line item id and description', () => {        
+        const eventMock = <any>{
+          id: "123456",
+          itemDescription: "Test description"       
+        };
+
+        const deleteTakeoffSpy = spyOn(component, 'deleteTakeoff');
+        const takeoffPanelComponent: TakeoffBottomPanelComponent = fixture.debugElement.query(By.directive(TakeoffBottomPanelComponent)).componentInstance;
+        
+        takeoffPanelComponent.removeRowFromAuditTrail.emit(eventMock);  
+        fixture.detectChanges();
+
+        expect(deleteTakeoffSpy).toHaveBeenCalledWith("123456","Test description");
+      });
+    });
+
 
     describe('processCommandRequest', () => {
       it('should call onCancelForm when Command is cancelRun', () => {        
@@ -1779,6 +1798,64 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.formCancelled).toBe(true);
       expect(component.isBottomPanelOpen).toBe(true)
     }))
+
+    it('should busy the add takeoff panel after a line item is submitted', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'commitTakeoff').and.returnValue(of({ }));
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.isAddTakeoffBusy = false;
+      fixture.detectChanges();
+      
+      component.onCommit()
+      fixture.detectChanges();
+  
+      const addTakeoffPanel = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+  
+      expect(addTakeoffPanel.showBusy).toBeTruthy();
+    });
+  
+    it('should unbusy the add takeoff panel when a line item failed to be saved', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'commitTakeoff').and.returnValue(throwError(''));
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.isAddTakeoffBusy = true;
+      fixture.detectChanges();
+      
+      component.onCommit()
+      fixture.detectChanges();
+  
+      const addTakeoffPanel = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+  
+      expect(addTakeoffPanel.showBusy).toBeFalsy();
+    });
+
+    it('should unbusy the add takeoff panel when a line item is loaded', () => {
+      const stateService = TestBed.inject(StateService);
+      const selectItemSubject = new Subject<EstimateLineItem>();
+      stateService.selectedEstimateLineItem$ = selectItemSubject.asObservable();
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.isAddTakeoffBusy = true;
+      fixture.detectChanges();
+      
+      selectItemSubject.next(<any>{ name: 'newItem' });
+      fixture.detectChanges();
+  
+      const addTakeoffPanel = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+  
+      expect(addTakeoffPanel.showBusy).toBeFalsy();
+    });
   });
 
   it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
