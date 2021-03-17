@@ -43,4 +43,8 @@ export class AnnotationsFacade {
   loadAnnotationsForDrawing(drawingId: string) {
     this.store.dispatch(AnnotationActions.loadDrawingAnnotations(drawingId));
   }
+
+  deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
+    this.store.dispatch(AnnotationActions.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId));
+  }
 }

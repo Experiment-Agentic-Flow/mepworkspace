@@ -90,6 +90,30 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     }));
   };
 
+  deleteTakeoff(estimateLineItemId: string, itemDescription: string): Observable<any> {
+    const deleteAnnotationGroup$ = this.annotationsFacade.flattenedAnnotations$.pipe(
+      take(1)
+    );
+    
+    const deleteEstimateLineItem$ =  this.estimateLineItemService.deleteEstimateLineItem(estimateLineItemId).pipe(
+       take(1),
+       retry(3),
+       map((complete) => complete)
+     );
+
+   this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId);
+
+   return forkJoin([concat(deleteEstimateLineItem$, deleteAnnotationGroup$)]).pipe(
+      take(1),
+      tap(_ => {
+        this.estimateLineItemService.reloadItems();
+        if (itemDescription){
+          this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
+        }
+      }),
+    );
+  };
+
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
   createEstimateLineItem = (itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
       itemId,
@@ -227,4 +251,9 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
     return snapAngles;
   }
+
+  reloadAuditTrail(){
+    this.estimateLineItemService.reloadItems();
+  }
+
 }

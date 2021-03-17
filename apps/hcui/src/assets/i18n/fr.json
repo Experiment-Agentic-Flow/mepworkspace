@@ -259,7 +259,10 @@
       "missingLaborMessage": "article(s) sans main d'œuvre",
       "missingPriceHeading": "Prix manquant",
       "missingPriceMessage": "article(s) sans prix",
-      "updatePricingTitle": "Mettre à jour les prix"
+      "updatePricingTitle": "Mettre à jour les prix",
+      "view": "Voir",
+      "showAllRows": "Afficher toutes les lignes",
+      "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -628,7 +631,13 @@
       "saveAnnotationsFailed": "Failed to save the annotations"
     },
     "upload": "Télécharger",
-    "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
+    "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
+    "deleteTakeoff":{
+      "title":"Supprimer la sélection",
+      "deleteButton":"Supprimer",
+      "cancelButton": "Annuler",
+      "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
+    }
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -691,7 +700,7 @@
       "commit": "Créer et valider"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} a bien été supprimé du saisie"
+      "successDelete": "{{itemDescription}} a bien été supprimé de votre offre"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
@@ -729,7 +738,7 @@
       "navigate": "Naviguer",
       "annotate": "Annoter",
       "nextSummary": "Suivant : Aperçu",
-      "unableToRotate": "Impossible de pivoter après avoir ajouté des annotations",
+      "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
       "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
@@ -1385,8 +1394,10 @@
     "pricingAndLabor": "Prix et Main-d'œuvre",
     "price": "Prix",
     "priceLaborUnit": "Unité Main d'œuvre / Prix",
+    "pricePerUnit": "Prix par unité",
     "totalPrice": "Prix total",
     "labor": "Main d'oeuvre",
+    "laborPerUnit": "Main d'œuvre par unité",
     "totalLabor": "Total de la main d'œuvre",
     "hrs": "hrs",
     "noData": "Pas de données",
@@ -1487,7 +1498,12 @@
       },
       "creationDate":"Date de création"
     },
+    "cancelButton": "Annuler",
+    "deleteButton": "Supprimer",
+    "deletePurchaseOrder": "Supprimer le bon de commande",
+    "warningDelete": "Voulez-vous vraiment supprimer ce bon de commande?",
     "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
-    "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande"
+    "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande",
+    "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
   }
 }

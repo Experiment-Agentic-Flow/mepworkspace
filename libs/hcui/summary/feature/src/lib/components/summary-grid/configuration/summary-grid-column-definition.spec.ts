@@ -4,6 +4,7 @@ import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-p
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
@@ -112,7 +113,10 @@ describe('SummaryGridColumnDefinition', () => {
         expected: {
           dataField: 'unitPrice',
           alignment: 'right',
-          cellTemplate: 'precisionTwoCell',
+          customCellTemplate: {
+            templateName: 'summaryNotificationTemplate',
+            component: SummaryNotficationCellTemplateComponent,
+          },
           allowSorting: true,
           allowFiltering: true,
           minWidth: 80,
@@ -146,7 +150,10 @@ describe('SummaryGridColumnDefinition', () => {
         expected: {
           dataField: 'netPrice',
           alignment: 'right',
-          cellTemplate: 'precisionTwoCell',
+          customCellTemplate: {
+            templateName: 'summaryNotificationTemplate',
+            component: SummaryNotficationCellTemplateComponent,
+          },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowEditing: true,
@@ -168,7 +175,10 @@ describe('SummaryGridColumnDefinition', () => {
         expected: {
           dataField: 'labor',
           alignment: 'right',
-          cellTemplate: 'precisionThreeCell',
+          customCellTemplate: {
+            templateName: 'summaryNotificationTemplate',
+            component: SummaryNotficationCellTemplateComponent,
+          },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowEditing: true,
@@ -234,6 +244,26 @@ describe('SummaryGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+  });
+
+  describe('Customize Text', () => {
+    it('should have two decimal places for unit price column value', () => {
+      const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+
+      expect(summaryGridColumnDefinition.unitPrice.customizeText({ value: 1.1234 })).toEqual('1.12');
+    });
+
+    it('should have two decimal places for net price column value', () => {
+      const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+
+      expect(summaryGridColumnDefinition.netPrice.customizeText({ value: 1.1234 })).toEqual('1.12');
+    });
+
+    it('should have three decimal places for labor column value', () => {
+      const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+
+      expect(summaryGridColumnDefinition.labor.customizeText({ value: 1.1234 })).toEqual('1.123');
     });
   });
 });

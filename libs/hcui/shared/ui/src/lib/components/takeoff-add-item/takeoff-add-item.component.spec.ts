@@ -47,9 +47,9 @@ describe('TakeoffAddItemComponent', () => {
   };
 
   @Directive({ selector: '[cdkTrapFocus]' })
-class CdkTrapFocusStubDirective {
-  @Input() cdkTrapFocus;
-}
+  class CdkTrapFocusStubDirective {
+    @Input() cdkTrapFocus;
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -271,5 +271,55 @@ class CdkTrapFocusStubDirective {
       .injector.get(AssemblyDetailsComponent);
     expect(assemblyDetailsComponent).not.toBeNull();
     expect(assemblyDetailsComponent.assemblyItems).toEqual(<any>[{ id: '1' }]);
+  });
+
+  it('should update the assembly details as the assembly quantity is changed', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.estimateLineItem = <any>{
+      isAssembly: true,
+      children: <any>[{ id: '1' }],
+    };
+    component.isSliderOpened = true;
+    component.priceLaborQuantity = <any>{ quantity: 10 };
+    fixture.detectChanges();
+
+    // Act
+    component.onQuantityEdited(100);
+    fixture.detectChanges();
+
+    const assemblyDetailsComponent = fixture.debugElement
+      .query(By.directive(AssemblyDetailsComponent))
+      .injector.get(AssemblyDetailsComponent);
+
+    // Assert
+    expect(assemblyDetailsComponent.assemblyQuantity).toEqual(100);
+  });
+
+  it('should show a medium spinner when configured as busy', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.showBusy = true;
+
+    fixture.detectChanges();
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+
+    expect(sliderPanel.showMepBusy).toBeTruthy();
+    expect(sliderPanel.mepBusySize).toEqual('medium');
+  });
+
+  it('should NOT show a spinner when configured as not being busy', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.showBusy = false;
+
+    fixture.detectChanges();
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+
+    expect(sliderPanel.showMepBusy).toBeFalsy();
   });
 });

@@ -1,4 +1,4 @@
-import { by, element } from 'protractor/built';
+import { browser, by, element } from 'protractor/built';
 import { EventHandler } from '../../../common/handlers/event-handler';
 import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
 
@@ -25,6 +25,7 @@ export class DrawingsPage {
   NextSelectSystemsButton = element(by.id('btnNextSystems'));
   ContinueWithoutDrawingsLink = element(by.id('btnNavigateSystems'));
   NextScheduleItemsButton = element(by.id('select-systems-button'));
+  NextBeginTakeoffButton = element(by.id('nextTakeOffButton'));
 
   public async UploadFile(filePath: string): Promise<any> {
     await this.SelectFilesButton.sendKeys(await require('path').resolve('common_e2e_files/pdfs', filePath));
@@ -79,4 +80,11 @@ export class DrawingsPage {
     await _browserWaitHelper.BrowserWaitUntilVisibilityOf(this.NextScheduleItemsButton);
     await this.NextScheduleItemsButton.click();
   }
+
+  public async ClickNextBeginTakeoffButton() {
+    await browser.sleep(2000);
+    await _browserWaitHelper.BrowserWaitUntilVisibilityOf(this.NextBeginTakeoffButton);
+    await this.NextBeginTakeoffButton.click();
+  }
+
 } // end UploadDrawingsPage
