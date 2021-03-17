@@ -1,13 +1,14 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { MEPExtensionMethods } from '../../extensions/extension-methods';
 import { BaseCellTemplateComponent } from './base-cell-template.component';
 
-export type MEPCellTemplate = 'defaultCell' | 'precisionTwoCell' | 'precisionThreeCell';
+export type MEPCellTemplate = 'defaultCell' | 'precisionOneCell' | 'precisionTwoCell' | 'precisionThreeCell';
 
 @Component({
   selector: 'mep-common-cell-templates',
   templateUrl: './common-cell-templates.component.html',
-  styleUrls: ['./common-cell-templates.component.scss']
+  styleUrls: ['./common-cell-templates.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CommonCellTemplatesComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

@@ -1,4 +1,4 @@
-import { Component, Input, EventEmitter, Output, TemplateRef, OnInit } from '@angular/core';
+import { Component, ContentChild, Input, TemplateRef } from '@angular/core';
 
 @Component({
   selector: 'mep-notification-box',
@@ -6,13 +6,13 @@ import { Component, Input, EventEmitter, Output, TemplateRef, OnInit } from '@an
   styleUrls: ['./notification-box.component.scss']
 })
 export class NotificationBoxComponent {
-  @Input() visible: boolean = true;
+  @Input() visible = true;
   @Input() heading: string;
   @Input() message: string;
   @Input() boxType: 'info' | 'warning' | 'error' = 'info';
   @Input() height = '100px';
   @Input() width = '280px';
-  @Input() customActionPanel: TemplateRef<any>;
+  @ContentChild('notificationActions') notificationActions: TemplateRef<any>;
 
   constructor() { }
 }
