@@ -36,6 +36,6 @@ export class PurchaseOrdersFacade {
   }
   
   loadSites() {
-    this.store.dispatch(loadSites());
+    this.store.dispatch(PurchaseOrdersAction.loadSites());
   }
 }
