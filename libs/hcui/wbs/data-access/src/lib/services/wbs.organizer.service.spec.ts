@@ -14,8 +14,8 @@ import {
 } from 'trimble-connect-sdk';
 import { LogsFacade } from '@hcworkspace/logger';
 import { using } from 'jasmine-test-cases';
-import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { from } from 'rxjs';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 describe('WbsOrganizerService', () => {
   const wbsConfig: WbsConfig = <any>{

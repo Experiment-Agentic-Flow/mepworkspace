@@ -254,46 +254,6 @@ describe('EstimateLineItemService', () => {
     expect(result.filter()).toEqual(expectedFilterOptions);
   });
 
-  it('loadItems should call the errorHandler when an error happens', async () => {
-    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
-
-    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
-      );
-
-      return deferred.promise();
-    });
-
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: 'Luckins',
-        estimateId: 'testEstimateId',
-      },
-    };
-
-    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const spinnerSpy = spyOn(service, 'updateCustomItemSpinnerSource');
-    const submittedSpy = spyOn(service, 'updateCustomItemSubmittedSource');
-
-    const resultDataSource: DataSource = service.loadItems(null, 'test', requestOptions);
-
-    try {
-      //trigger one insert call, so the beforeSend() method is also called
-      await resultDataSource
-        .store()
-        .insert(null)
-        .then(function (value) {
-          expect(value).toBeDefined();
-        });
-    } catch (error) {
-      expect(spinnerSpy).toHaveBeenCalledWith(false);
-      expect(submittedSpy).toHaveBeenCalledWith(false);
-    } finally {
-      expect(resultDataSource).toBeDefined();
-    }
-  });
 
   it('loadItems should call mapWbsTags() on postProcess', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
