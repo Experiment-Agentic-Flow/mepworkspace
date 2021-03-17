@@ -137,7 +137,7 @@
           <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteTakeoffDialogHidden($event)">
             {{ 'cancel' | transloco }}
           </button>
-          <button id="button-delete" class="t-button danger-button" (click)="deleteTakeoff(takeoffIdToDelete)">
+          <button id="button-delete" class="t-button danger-button" (click)="deleteTakeoff(takeoffIdToDelete,null)">
             {{ d('deleteButton') }}
           </button>
         </div>
@@ -192,6 +192,7 @@
   (close)="closeActiveBottomPanel()"
   [customItemsDataSource]="customItemsDataSource"
   [deselectCustomItemRow]="shouldDeselectCustomItemRow"
+  (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
 >
 </takeoff-bottom-panel>
 
@@ -201,6 +202,7 @@
   [viewType]="viewType$ | async"
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isSliderOpened$ | async"
+  [showBusy]="isAddTakeoffBusy"
   [alwaysShowClearButtonOnQuantity]="true"
   (formCanceled)="onCancelForm()"
   [panelTopPosition]="'48px'"

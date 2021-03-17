@@ -282,13 +282,48 @@ describe('GraphicalTakeoffStateService', () => {
   
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
       const result = [];
-      service.deleteTakeoff("123").subscribe((res) => result.push(res));
+      service.deleteTakeoff("123","").subscribe((res) => result.push(res));
   
       flush();
       expect(estimateLineItemService.deleteEstimateLineItem).toHaveBeenCalled();
       expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalled();      
       expect(estimateLineItemService.reloadItems).toHaveBeenCalled();
     }));
+
+    it('should toast a success message when the line item has been deleted and the Item description is not null', () => {
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);   
+      const toastService = TestBed.inject(ToastService);
+     
+  
+      annotationsFacade.flattenedAnnotations$ = of({objects:[{id: "1234"}]});
+      spyOn(estimateLineItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
+      spyOn(estimateLineItemService, 'reloadItems');
+      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      const toastSuccessSpy = spyOn(toastService, 'success');
+  
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      service.deleteTakeoff("123","Test description").subscribe();
+      
+      expect(toastSuccessSpy).toHaveBeenCalled();
+    });
+
+    it('should not toast a success message when the line item has been deleted and the Item description is null', () => {
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);   
+      const toastService = TestBed.inject(ToastService);
+     
+  
+      annotationsFacade.flattenedAnnotations$ = of({objects:[{id: "1234"}]});
+      spyOn(estimateLineItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
+      spyOn(estimateLineItemService, 'reloadItems');
+      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      const toastSuccessSpy = spyOn(toastService, 'success');
+  
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      service.deleteTakeoff("123","").subscribe();
+      expect(toastSuccessSpy).not.toHaveBeenCalled();
+    });
   
   });
 

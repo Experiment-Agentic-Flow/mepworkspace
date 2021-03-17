@@ -10,6 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { By } from '@angular/platform-browser';
 
 describe('TakeoffSearchComponent', () => {
   let component: TakeoffSearchComponent;
@@ -258,6 +259,41 @@ describe('TakeoffSearchComponent', () => {
     fixture.detectChanges();
 
     expect(contentSearchService.options.actions.addSearchItem.text).toEqual('add-takeoff-button');
+  });
+
+  it('should busy the add takeoff panel after a line item is submitted', () => {
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    component.isAddTakeoffBusy = false;
+    fixture.detectChanges();
+
+    component.onEstimateLineItemSubmitted(<any>{});
+    fixture.detectChanges();
+
+    const addTakeoffPanel = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(addTakeoffPanel.showBusy).toBeTruthy();
+  });
+
+  it('should unbusy the add takeoff panel when a line item is loaded', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const selectedEstimateSubject = new Subject<EstimateLineItem>();
+    estimateTakeoffFacade.getSelectedEstimateLineItem$ = selectedEstimateSubject.asObservable();
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    component.isAddTakeoffBusy = true;
+    fixture.detectChanges();
+
+    selectedEstimateSubject.next(<any>{});
+    fixture.detectChanges();
+
+    const addTakeoffPanel = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(addTakeoffPanel.showBusy).toBeFalsy();
   });
 
   it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {

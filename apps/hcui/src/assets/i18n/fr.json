@@ -259,7 +259,10 @@
       "missingLaborMessage": "article(s) sans main d'œuvre",
       "missingPriceHeading": "Prix manquant",
       "missingPriceMessage": "article(s) sans prix",
-      "updatePricingTitle": "Mettre à jour les prix"
+      "updatePricingTitle": "Mettre à jour les prix",
+      "view": "Voir",
+      "showAllRows": "Afficher toutes les lignes",
+      "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -691,7 +694,7 @@
       "commit": "Créer et valider"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} a bien été supprimé du saisie"
+      "successDelete": "{{itemDescription}} a bien été supprimé de votre offre"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
@@ -729,7 +732,7 @@
       "navigate": "Naviguer",
       "annotate": "Annoter",
       "nextSummary": "Suivant : Aperçu",
-      "unableToRotate": "Impossible de pivoter après avoir ajouté des annotations",
+      "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
       "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",

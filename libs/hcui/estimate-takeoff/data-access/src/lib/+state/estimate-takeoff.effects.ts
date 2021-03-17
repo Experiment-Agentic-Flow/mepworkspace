@@ -20,7 +20,6 @@ export class EstimateTakeoffEffects {
   createEstimateLineItem$ = createEffect(() => 
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createEstimateLineItem),
-      tap(()=> { console.log("effect recieved create line item") }),
       concatMap((action) => 
         this.estimateItemService.createEstimateLineItem(action.item).pipe(
           map((item) => {

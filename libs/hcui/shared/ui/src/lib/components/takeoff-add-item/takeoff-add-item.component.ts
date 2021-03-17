@@ -29,6 +29,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
 
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
+  @Input() showBusy;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
@@ -37,7 +38,6 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
 
   alive = true;
   priceLaborQuantity: PriceLaborQuantity;
-
   itemForm: FormGroup;
 
   constructor(private formBuilder: FormBuilder) {}
