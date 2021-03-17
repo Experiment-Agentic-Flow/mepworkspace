@@ -1,5 +1,6 @@
-import { browser, by } from 'protractor';
+import { browser, by, ElementFinder } from 'protractor';
 import { EventHandler } from '../../../common/handlers/event-handler';
+import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
 import { CommonGridsPage } from '../../common/common-grids.page';
 
 import {
@@ -9,6 +10,10 @@ import {
   SummaryGridUSElectricalColumns,
 } from './summary-grid.columns';
 
+export enum NotificationsFilterPopup {
+  ShowAllRows = 'Show All Rows ',
+  ShowFilteredRows = 'Show Only Rows With This Notification '
+}
 export class SummaryGrid extends CommonGridsPage {
   constructor(gridId: string, columns: {}) {
     super(gridId, columns);
@@ -34,8 +39,45 @@ export class SummaryPage {
 
   summaryGrid = browser.element(by.id('summaryGrid'));
   sendForQuoteButton = browser.element(by.id("send-quote-button-action"));
+  notificationsToolbarIcon = browser.element(by.id('summaryNoticationsToolbarItem'));
+  allNotificationBoxes = browser.element(by.tagName('mep-summary-notifications')).all(by.tagName('mep-notification-box'));
+  viewMissingLaborButton = browser.element(by.id('missingLaborViewBtn'));
+  viewMissingPriceButton = browser.element(by.id('missingPriceViewBtn'));
+  viewMenuPopUP = browser.element(by.cssContainingText('a','Show Only Rows With This Notification '));
+  getNotificationFilterPopUp(popUp: NotificationsFilterPopup): ElementFinder { return browser.element(by.cssContainingText('a',''+popUp))}
 
+  async clickNotificationsFilterPopUp(popUp: NotificationsFilterPopup): Promise<void> {
+    await browser.actions().mouseMove(this.getNotificationFilterPopUp(popUp)).perform();
+    await this.getNotificationFilterPopUp(popUp).click();
+  }
+
+  async clickNotificationsToolbarIcon(): Promise<void> {
+    await new BrowserWaitHelper().BrowserWaitForElementToBeClickable(this.notificationsToolbarIcon, 10000);
+    await new EventHandler().Click(this.notificationsToolbarIcon);
+  }
+
+  async getAllNotifications(): Promise<any[]> {
+    const allNotifications = [];
+    const noOfAllNotifications = await this.allNotificationBoxes.count();
+
+    for(let i=0; i< noOfAllNotifications; i++){
+      const notification = await this.allNotificationBoxes.get(i).getText();
+      allNotifications.push(notification);
+    }
+
+    return allNotifications;
+  }
   async clickSendForQuoteButton(): Promise<void> {
     await new EventHandler().Click(this.sendForQuoteButton);
+  }
+
+  async clickViewMissingLaborButton(): Promise<void> {
+    await browser.actions().mouseMove(this.viewMissingLaborButton).perform();
+    await new EventHandler().Click(this.viewMissingLaborButton);
+  }
+
+  async clickViewMissingPriceButton(): Promise<void> {
+    await browser.actions().mouseMove(this.viewMissingPriceButton).perform();
+    await new EventHandler().Click(this.viewMissingPriceButton);
   }
 }
