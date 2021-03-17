@@ -119,6 +119,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await browser.sleep(1500);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Labor);
             await new EstimateTakeoffPage().clickNextSummaryButton();
@@ -130,15 +131,15 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
                 'Missing Labor\n1 item(s) without labor\nView']));
         })
 
-        it('should display correct number of rows when rows with missing labor are filtered', async () => {
-            await new SummaryPage().clickViewMissingLaborButton();
+        it('should display correct number of rows when rows with missing price are filtered', async () => {
+            await new SummaryPage().clickViewMissingPriceButton();
             await new SummaryPage().clickNotificationsFilterPopUp(NotificationsFilterPopup.ShowFilteredRows);
             await browser.sleep(2000);
             await new SummaryPage().gridUK.clickFreespaceRow();
             expect(await new SummaryPage().gridUK.getNumberOfAllDataRows()).toEqual(1);
         })
 
-        it('should display correct rows rows with missing labor are filtered', async () => {
+        it('should display correct rows when rows with missing price are filtered', async () => {
             await browser.sleep(1000);
             expect(await new SummaryPage().gridUK.getAllCellValuesForRow(1)).toEqual([
                 UKCustomItemWith0Price.ItemType,
@@ -230,7 +231,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
                 'Missing Labor\n1 item(s) without labor\nView']));
         })
 
-        it('should display correct number of rows when rows with missing labor are filtered', async () => {
+        it('should display correct number of rows when rows with missing price are filtered', async () => {
             await browser.sleep(1500);
             await new SummaryPage().clickViewMissingPriceButton();
             await new SummaryPage().clickNotificationsFilterPopUp(NotificationsFilterPopup.ShowFilteredRows);
@@ -239,7 +240,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
             expect(await new SummaryPage().gridUSElectrical.getNumberOfAllDataRows()).toEqual(1);
         })
 
-        it('should display correct rows rows with missing labor are filtered', async () => {
+        it('should display correct rows rows with missing price are filtered', async () => {
             await browser.sleep(1000);
             expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(1)).toEqual([
                 USCustomItemWith0Price.ItemType,

@@ -169,5 +169,26 @@ export const USCustomItem1 = {
         TotalPrice: '50.00', //price * quantity
         TotalLabor: '0.000',
       };
+      export const UKCustomItemWith0Price0Labor = {
+        CatalogNumber: 'ABC123',
+        QuoteReqest:'',
+        DiscountMultiplier: '',
+        ItemDescription: 'UKCustomItemMissingPriceAndLabor',
+        ItemType: 'Elbow',
+        Manufacturer: 'Siemens',
+        Material: 'Copper',
+        NetPrice: '0.00', //price *
+        Price: '0.00',
+        PriceTabPricePerLaborUnit: '1',
+        Quantity: '5.00',
+        SizeOne: '1',
+        SizeTwo: '2',
+        SizeThree: '3',
+        Supplier: '',
+        Labor: '0.000',
+        LaborTabPricePerLaborUnit: '1',
+        TotalPrice: '0.00', //price * quantity
+        TotalLabor: '0.000',
+      };
     
   

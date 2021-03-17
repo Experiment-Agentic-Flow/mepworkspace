@@ -43,11 +43,11 @@ export class SummaryPage {
   allNotificationBoxes = browser.element(by.tagName('mep-summary-notifications')).all(by.tagName('mep-notification-box'));
   viewMissingLaborButton = browser.element(by.id('missingLaborViewBtn'));
   viewMissingPriceButton = browser.element(by.id('missingPriceViewBtn'));
+  viewPriceUpdateButton = browser.element(by.id('pricingUpdateViewBtn'));
   viewMenuPopUP = browser.element(by.cssContainingText('a','Show Only Rows With This Notification '));
   getNotificationFilterPopUp(popUp: NotificationsFilterPopup): ElementFinder { return browser.element(by.cssContainingText('a',''+popUp))}
 
   async clickNotificationsFilterPopUp(popUp: NotificationsFilterPopup): Promise<void> {
-    //await browser.sleep(2000)
     await browser.actions().mouseMove(this.getNotificationFilterPopUp(popUp)).perform();
     await browser.sleep(1500)
     await this.getNotificationFilterPopUp(popUp).click();
@@ -80,7 +80,14 @@ export class SummaryPage {
   }
 
   async clickViewMissingPriceButton(): Promise<void> {
+    await browser.sleep(1500);
     await browser.actions().mouseMove(this.viewMissingPriceButton).perform();
     await new EventHandler().Click(this.viewMissingPriceButton);
+  }
+
+  async clickViewPriceUpdateButton(): Promise<void> {
+    await browser.sleep(1500);
+    await browser.actions().mouseMove(this.viewPriceUpdateButton).perform();
+    await new EventHandler().Click(this.viewPriceUpdateButton);
   }
 }
