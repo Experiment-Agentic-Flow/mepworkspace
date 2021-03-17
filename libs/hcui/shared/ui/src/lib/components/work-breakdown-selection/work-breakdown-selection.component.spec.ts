@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { WorkBreakdownSelectionComponent } from './work-breakdown-selection.component';
-import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('WorkBreakdownSelectionComponent', () => {
   let component: WorkBreakdownSelectionComponent;

@@ -1,10 +1,10 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { combineLatest, EMPTY, Observable } from 'rxjs';
+import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -21,6 +21,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
+  featureWbs: boolean;
+  wbsNodes$: Observable<WbsNode[]>;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -61,11 +63,20 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
       }
     });
+
+    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
+      this.featureWbs = featureWBS;
+      if (featureWBS) {
+        this.wbsNodes$ = this.stateService.customerWbsNodes$;
+      } else {
+        this.wbsNodes$ = EMPTY;
+      }
+    });
   }
 
-  onEstimateLineItemSubmitted(estimateLineItem: EstimateLineItem) {
+  onEstimateLineItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.isAddTakeoffBusy = true;
-    this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
+    this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
   }
 
   onCancelForm() {
