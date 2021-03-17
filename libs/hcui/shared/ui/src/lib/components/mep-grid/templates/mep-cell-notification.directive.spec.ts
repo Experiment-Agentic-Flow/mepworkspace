@@ -39,25 +39,9 @@ describe('MEPCellNotificationDirective', () => {
       });
       fixture.detectChanges();
 
-      const notificationIcon = fixture.debugElement.query(By.css('img'));
+      const notificationElement = fixture.debugElement.query(By.css('.row'));
 
-      expect(notificationIcon).toBeNull();
-    });
-
-    it('should not set the notification class if notification option visible is false', () => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.notificationOption = createMEPCellNotification({
-        iconMode: 'image',
-        notificationCssClass: 'amber-notification',
-      });
-      fixture.detectChanges();
-
-      const notificationRow = fixture.debugElement.query(By.css('.row')).nativeElement as HTMLDivElement;
-
-      expect(notificationRow.classList).not.toContain('amber-notification');
+      expect(notificationElement).toBeNull();
     });
 
     it('should not show icon if noticationOption is undefined', () => {
@@ -68,9 +52,9 @@ describe('MEPCellNotificationDirective', () => {
       component.notificationOption = undefined;
       fixture.detectChanges();
 
-      const notificationIcon = fixture.debugElement.query(By.css('.row'));
+      const notificationElement = fixture.debugElement.query(By.css('.row'));
 
-      expect(notificationIcon.children.length).toEqual(1);
+      expect(notificationElement).toBeNull();
     });
 
     it('should show icon if notication option visible is true', () => {

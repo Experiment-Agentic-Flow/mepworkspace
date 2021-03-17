@@ -24,7 +24,7 @@ export class NotificationService {
               )}`,
               type: 'info',
               priority: 1,
-              isPricingUpdate: true
+              key: 'pricingUpdate',
             } as SummaryNotificationModel,
           ];
         }
@@ -44,7 +44,7 @@ export class NotificationService {
             )}`,
             type: 'warning',
             priority: 2,
-            isPricingUpdate: false
+            key: 'missingPrice',
           } as SummaryNotificationModel,
         ]
         : [];
@@ -63,7 +63,7 @@ export class NotificationService {
             )}`,
             type: 'warning',
             priority: 2,
-            isPricingUpdate: false
+            key: 'missingLabor',
           } as SummaryNotificationModel,
         ]
         : [];

@@ -21,6 +21,9 @@ import {
   ApplyPricingUpdateforEstimateLineItems,
   ApplyPricingUpdateforEstimateLineItemsSuccess,
   ApplyPricingUpdateforEstimateLineItemsError,
+  FilterSummaryPricingUpdateItems,
+  FilterSummaryMissingPriceItems,
+  FilterSummaryMissingLaborItems,
 } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
@@ -628,6 +631,92 @@ describe('Summary Reducer', () => {
       const result = summaryReducer(previousState, action);
 
       expect(result.priceUpdateEstimateLineItemsInProgress).toBeFalsy();
+    });
+  });
+
+  describe('Summary items filters', () => {
+    it('should set appropriate filter flags when applying the Pricing Update filter', () => {
+      const previousState = <any>{
+        filterPricingUpdateItems: false,
+        filterMissingPriceItems: true,
+        filterMissingLaborItems: false,
+      };
+      const action = new FilterSummaryPricingUpdateItems(true);
+      const result = summaryReducer(previousState, action);
+
+      expect(result.filterPricingUpdateItems).toBeTruthy();
+      expect(result.filterMissingPriceItems).toBeFalsy();
+      expect(result.filterMissingLaborItems).toBeFalsy();
+    });
+
+    it('should set appropriate filter flags when clearing the Pricing Update filter', () => {
+      const previousState = <any>{
+        filterPricingUpdateItems: false,
+        filterMissingPriceItems: true,
+        filterMissingLaborItems: false,
+      };
+      const action = new FilterSummaryPricingUpdateItems(false);
+      const result = summaryReducer(previousState, action);
+
+      expect(result.filterPricingUpdateItems).toBeFalsy();
+      expect(result.filterMissingPriceItems).toBeFalsy();
+      expect(result.filterMissingLaborItems).toBeFalsy();
+    });
+
+    it('should set appropriate filter flags when applying the Missing Price filter', () => {
+      const previousState = <any>{
+        filterPricingUpdateItems: true,
+        filterMissingPriceItems: false,
+        filterMissingLaborItems: false,
+      };
+      const action = new FilterSummaryMissingPriceItems(true);
+      const result = summaryReducer(previousState, action);
+
+      expect(result.filterPricingUpdateItems).toBeFalsy();
+      expect(result.filterMissingPriceItems).toBeTruthy();
+      expect(result.filterMissingLaborItems).toBeFalsy();
+    });
+
+    it('should set appropriate filter flags when clearing the Missing Price filter', () => {
+      const previousState = <any>{
+        filterPricingUpdateItems: false,
+        filterMissingPriceItems: true,
+        filterMissingLaborItems: false,
+      };
+      const action = new FilterSummaryMissingPriceItems(false);
+      const result = summaryReducer(previousState, action);
+
+      expect(result.filterPricingUpdateItems).toBeFalsy();
+      expect(result.filterMissingPriceItems).toBeFalsy();
+      expect(result.filterMissingLaborItems).toBeFalsy();
+    });
+
+    it('should set appropriate filter flags when applying the Missing Labor filter', () => {
+      const previousState = <any>{
+        filterPricingUpdateItems: true,
+        filterMissingPriceItems: false,
+        filterMissingLaborItems: false,
+      };
+      const action = new FilterSummaryMissingLaborItems(true);
+      const result = summaryReducer(previousState, action);
+
+      expect(result.filterPricingUpdateItems).toBeFalsy();
+      expect(result.filterMissingPriceItems).toBeFalsy();
+      expect(result.filterMissingLaborItems).toBeTruthy();
+    });
+
+    it('should set appropriate filter flags when clearing the Missing Labor filter', () => {
+      const previousState = <any>{
+        filterPricingUpdateItems: false,
+        filterMissingPriceItems: false,
+        filterMissingLaborItems: true,
+      };
+      const action = new FilterSummaryMissingLaborItems(false);
+      const result = summaryReducer(previousState, action);
+
+      expect(result.filterPricingUpdateItems).toBeFalsy();
+      expect(result.filterMissingPriceItems).toBeFalsy();
+      expect(result.filterMissingLaborItems).toBeFalsy();
     });
   });
 });
