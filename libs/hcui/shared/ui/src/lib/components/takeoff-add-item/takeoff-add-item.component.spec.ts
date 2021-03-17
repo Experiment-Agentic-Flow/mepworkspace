@@ -67,7 +67,6 @@ class CdkTrapFocusStubDirective {
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
       ],
       providers: [
-        FormBuilder,
         { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
