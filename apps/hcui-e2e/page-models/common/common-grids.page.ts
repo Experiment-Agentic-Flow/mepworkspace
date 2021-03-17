@@ -26,10 +26,12 @@ export class CommonGridsPage {
         return this.grid.all(by.css('[data-test-field="' + column + '"]')).get(rowIndex);
     }
 
-    getFreespaceRow(): ElementFinder { return this.grid.element(by.css('tr[class^="dx-row dx-freespace-row"]')) }
-
     public getAllDataRowsInGrid(): ElementArrayFinder {
         return this.grid.all(by.css('tr[class^="dx-row dx-data-row"]'));
+    }
+
+    public getFreespaceRow(): ElementFinder{
+        return this.grid.element(by.css('tr[class^="dx-row dx-freespace-row"]')); 
     }
 
     private getRequiredRow(rowNumber: number): ElementFinder {
@@ -39,6 +41,11 @@ export class CommonGridsPage {
     private getColumnIndex(column: string): number {
         return Object.keys(this.columns).map(key => this.columns[key]).indexOf(column);
     }
+
+    private getSizeColumn(): ElementFinder {
+        return this.grid.all(by.css('[data-test-field="sizeString"]')).first();
+    }
+
     private getGridCellInputBox(rowNumber: number, column): ElementFinder {
         const columnNumber = this.getColumnIndex(column);
         return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(columnNumber).element(by.css('[class^="dx-show-invalid-badge"]')).element(by.css('input[class="dx-texteditor-input"]'));
@@ -73,7 +80,6 @@ export class CommonGridsPage {
         if (gridInputBoxDisplayed === false) {
             await this.clickGridCell(rowNumber, column);
         }
-        //await this.eventHandler.sendKeys(value.replace(',','')+keyToAccept, this.getGridCellInputBox(rowNumber, column));
         await this.getGridCellInputBox(rowNumber, column).sendKeys(value.replace(',','')+keyToAccept);
     }
 
@@ -83,15 +89,15 @@ export class CommonGridsPage {
     }
 
     async tabToNextCell(rowNumber: number, column): Promise<void> {
-        await this.eventHandler.sendKeys(protractor.Key.TAB,this.getGridCellInputBox(rowNumber, column));
+        await this.eventHandler.sendKeys(protractor.Key.TAB, this.getGridCellInputBox(rowNumber, column));
     }
 
     async acceptNewGridValueUsingEnterKey(rowNumber: number, column): Promise<void> {
-        await this.eventHandler.sendKeys(protractor.Key.ENTER,this.getGridCellInputBox(rowNumber, column));
+        await this.eventHandler.sendKeys(protractor.Key.ENTER, this.getGridCellInputBox(rowNumber, column));
     }
-    
+
     async enterNewVaueInMultipleGridCells(rowNumber: number, columns: string[], values: string[]): Promise<void> {
-        for (let i = 0; i <= columns.length-1; i++) {
+        for (let i = 0; i <= columns.length - 1; i++) {
             if (i === values.length - 1) {
                 await this.enterNewValueInGridCell(rowNumber, columns[i], values[i], protractor.Key.ENTER);
             } else {
@@ -109,7 +115,7 @@ export class CommonGridsPage {
         await this.eventHandler.Click(this.addButton);
         const keys = Object.keys(this.columns);
 
-        for (let i = 0, colNumber = 0; i <= values.length - 1; i++, colNumber++) { 
+        for (let i = 0, colNumber = 0; i <= values.length - 1; i++, colNumber++) {
             if (i === values.length - 1) {
                 await this.enterNewValueInGridCell(1, this.columns[keys[colNumber]], values[i], protractor.Key.ENTER);
             } else {
@@ -128,10 +134,13 @@ export class CommonGridsPage {
     async selectRows(...rowIndexes): Promise<void> {
         for (let i = 1; i <= rowIndexes.length; i++) {
             const allCheckboxes = await this.getAllSelectRowCheckboxes();
-            await browser.executeScript('arguments[0].scrollIntoView()', allCheckboxes[rowIndexes[i-1]]);
-            await this.eventHandler.Click(allCheckboxes[rowIndexes[i-1]]);
+            await browser.executeScript('arguments[0].scrollIntoView()', allCheckboxes[rowIndexes[i - 1]]);
+            await this.eventHandler.Click(allCheckboxes[rowIndexes[i - 1]]);
         }
     }
+
+
+
 
     //validation functions
     async getNumberOfAllDataRows(): Promise<number> {
@@ -150,6 +159,7 @@ export class CommonGridsPage {
         const allCellValues = [];
         const keys = Object.keys(this.columns);
         for (let i = 0; i <= keys.length - 1; i++) {
+            await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowNumber, this.columns[keys[i]]));
             const cellValue = await this.getGridCell(rowNumber, this.columns[keys[i]]).getText();
             allCellValues.push(cellValue);
         }
