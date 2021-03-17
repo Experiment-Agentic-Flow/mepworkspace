@@ -9,7 +9,7 @@ import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { EMPTY, of, throwError} from 'rxjs';
+import { of, throwError} from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -34,7 +34,7 @@ describe('GraphicalTakeoffStateService', () => {
     const annotationsFacade = {
       currentAnnotation$: of(),
       deleteAnnotationGroupByEstimateLineItemId(item){},
-      get flattenedAnnotations$() { return EMPTY;},
+      get flattenedAnnotations$() { return of({objects:[{id: "1234"}]});},
       persistAnnotation(item){},
     };
 
@@ -434,7 +434,6 @@ describe('GraphicalTakeoffStateService', () => {
 
       annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
 
-      annotationsFacade.flattenedAnnotations$ = of({objects:[{id: "1234"}]});
       spyOn(estimateLineItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
       spyOn(estimateLineItemService, 'reloadItems');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
@@ -454,8 +453,6 @@ describe('GraphicalTakeoffStateService', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const toastService = TestBed.inject(ToastService);
 
-
-      annotationsFacade.flattenedAnnotations$ = of({objects:[{id: "1234"}]});
       spyOn(estimateLineItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
       spyOn(estimateLineItemService, 'reloadItems');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
@@ -472,8 +469,6 @@ describe('GraphicalTakeoffStateService', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const toastService = TestBed.inject(ToastService);
 
-
-      annotationsFacade.flattenedAnnotations$ = of({objects:[{id: "1234"}]});
       spyOn(estimateLineItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
       spyOn(estimateLineItemService, 'reloadItems');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
