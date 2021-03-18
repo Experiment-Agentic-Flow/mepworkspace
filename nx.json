@@ -358,6 +358,9 @@
     },
     "hcui-procurment-lists-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-procurment-lists-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }
