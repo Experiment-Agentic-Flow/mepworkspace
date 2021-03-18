@@ -14,7 +14,11 @@ export const environment: IEnvironment = {
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
-    <Product>{ sku: 'SUB-TRUEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] }
+    <Product>{ sku: 'SUB-TRUEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-ESTMEP-PRO-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-ESTDEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -44,6 +48,7 @@ export const environment: IEnvironment = {
   itemManagerPartURI: "https://dev-services.trimbleplatform.ninja/inventories/part",
   licenseURI: "https://dev-services.trimbleplatform.ninja/licenses",
   licenseURIv2: "https://dev-services.trimbleplatform.ninja/licenses/v2",
+  lmpURI: 'https://lmp-stg.mepdevelopment.com',
   loggerURI: "",
   logoutUrl: "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fdev-hcui.trimbleplatform.ninja%3A%2Flogin",
   luckinsURI: "https://dev-services.trimbleplatform.ninja/luckinsservice",

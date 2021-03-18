@@ -36,6 +36,7 @@ export interface IEnvironment {
     readonly itemManagerPartURI: string;
     readonly licenseURI: string;
     readonly licenseURIv2: string;
+    readonly lmpURI: string;
     readonly loggerURI: string;
     readonly logoutUrl: string;
     readonly luckinsURI: string;
@@ -95,6 +96,7 @@ export class IEnvironmentTest implements IEnvironment {
     itemManagerPartURI = null;
     licenseURI = null;
     licenseURIv2 = null;
+    lmpURI = null;
     loggerURI = null;
     logoutUrl = null;
     luckinsURI = null;
