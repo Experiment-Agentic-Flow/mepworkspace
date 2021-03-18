@@ -10,9 +10,9 @@ import { Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
 import { WbsService } from '../services/wbs.service';
 import { WbsStateService } from '../application-services/wbs-state.service';
-import { WbsNode } from '../models/wbs-node';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { ServiceResponse } from 'trimble-connect-sdk';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class WbsEffects {
