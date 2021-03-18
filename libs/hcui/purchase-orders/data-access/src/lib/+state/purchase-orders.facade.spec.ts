@@ -6,13 +6,14 @@ import { PurchaseOrdersState } from './purchase-orders.reducer';
 import { PurchaseOrder } from '../models/purchase-order';
 import { purchaseOrdersQuery } from './purchase-orders.selectors';
 import { EMPTY, of } from 'rxjs';
-import { loadPurchaseOrders, savePurchaseOrder } from './purchase-orders.actions';
+import * as PurchaseOrdersAction from './purchase-orders.actions';
 
 describe('PurchaseOrdersFacade', () => {
   const initialState: PurchaseOrdersState = {
     purchaseOrders: [],
     hasLoadedPurchaseOrders: false,
     isBusy: false,
+    isPanelOpen: false,
   };
   let store: MockStore<PurchaseOrdersState>;
 
@@ -107,7 +108,7 @@ describe('PurchaseOrdersFacade', () => {
     facade.loadPurchaseOrders();
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(loadPurchaseOrders());
+    expect(action).toEqual(PurchaseOrdersAction.loadPurchaseOrders());
   });
 
   it('savePurchaseOrder() should dispatch a save purchase order action', () => {
@@ -127,6 +128,62 @@ describe('PurchaseOrdersFacade', () => {
     facade.savePurchaseOrder(purchaseOrder);
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(savePurchaseOrder({ payload: purchaseOrder }));
+    expect(action).toEqual(PurchaseOrdersAction.savePurchaseOrder({ payload: purchaseOrder }));
+  });
+
+  it('deletePurchaseOrder() shoud dispatch a delete purchase order action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new PurchaseOrdersFacade(store);
+    const purchaseOrderId = 'id';
+
+    facade.deletePurchaseOrder(purchaseOrderId);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(PurchaseOrdersAction.deletePurchaseOrder({ payload: purchaseOrderId }));
+  });
+
+  it('isPanelOpen$ should return true if purchase orders panel are open', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === purchaseOrdersQuery.getStatusPanel) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+    const facade = new PurchaseOrdersFacade(store);
+    let expectedPanelOpenStatus = false;
+
+    facade.isPanelOpen$.subscribe((receivedPanelOpenStatus) => (expectedPanelOpenStatus = receivedPanelOpenStatus));
+
+    expect(expectedPanelOpenStatus).toEqual(true);
+  });
+
+  it('openSliderPanel() should dispatch a OpenPanel action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new PurchaseOrdersFacade(store);
+
+    facade.openSliderPanel();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(PurchaseOrdersAction.openPanel());
+  });
+
+  it('closeSliderPanel() should dispatch a OpenPanel action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new PurchaseOrdersFacade(store);
+
+    facade.closeSliderPanel();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(PurchaseOrdersAction.closePanel());
+  });
+
+  it('loadSites() should dispatch a LoadSites action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch');
+    const facade = new PurchaseOrdersFacade(store);
+
+    facade.loadSites();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(PurchaseOrdersAction.loadSites());
   });
 });

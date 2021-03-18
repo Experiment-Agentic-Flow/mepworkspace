@@ -918,7 +918,7 @@ describe('SummaryGridComponent', () => {
         column: { dataField: columnDefinition.unitPrice.dataField },
       });
 
-      expect(result.visible).toEqual(true);
+      expect(result.visible).toBeTruthy();
     });
 
     it('should repaint grid after getting updated price detail for an item', () => {
@@ -955,7 +955,7 @@ describe('SummaryGridComponent', () => {
         column: { dataField: columnDefinition.unitPrice.dataField },
       });
 
-      expect(result.visible).toEqual(false);
+      expect(result.visible).toBeFalsy();
     });
 
     it('should not show the price update notification if checking price update in progress', () => {
@@ -972,7 +972,7 @@ describe('SummaryGridComponent', () => {
         column: { dataField: columnDefinition.unitPrice.dataField },
       });
 
-      expect(result.visible).toEqual(false);
+      expect(result.visible).toBeFalsy();
     });
   });
 

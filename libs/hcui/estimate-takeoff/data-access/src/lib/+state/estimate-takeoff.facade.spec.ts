@@ -118,4 +118,38 @@ describe('EstimateTakeoffFacade', () => {
       EstimateTakeoffActions.createEstimateLineItem({ item: estimateItem })
     );
   });
+
+  it('isEstimateItemCreated$ should return true if estimateLineItem has been created', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getIsEstimateItemCreated) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.isEstimateItemCreated$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toBeTruthy();
+  });
+
+  it('isEstimateItemError$ should return true if an error occurs', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getIsEstimateItemError) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.isEstimateItemError$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toBeTruthy();
+  });
 });
