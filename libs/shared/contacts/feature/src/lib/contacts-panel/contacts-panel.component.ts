@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/shared/contacts/data-access';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -85,5 +84,21 @@ export class ContactsPanelComponent implements OnInit {
     const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
 
     return isWhitespace ? { whitespace: true } : null;
+  }
+
+  public get lastName() {
+    return this.contactForm.get('lastName');
+  }
+
+  public get email() {
+    return this.contactForm.get('email');
+  }
+
+  public get showWarningForInvalidLastName() {
+    return this.lastName.invalid && this.isOnSubmit;
+  }
+
+  public get showWarningForInvalidEmail() {
+    return this.email.invalid && this.isOnSubmit;
   }
 }

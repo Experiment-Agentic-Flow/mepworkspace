@@ -41,7 +41,7 @@
         <label class="theme-input-label theme-input-required-asterisk">{{ t('lastName') }}</label>
         <input
           class="theme-input"
-          [class.invalid] = "contactForm.get('lastName').hasError('whitespace')  && contactForm.invalid && isOnSubmit"
+          [class.invalid] = "showWarningForInvalidLastName"
           name="lastName"
           formControlName="lastName"
           [placeholder]="t('lastNamePlaceholder')"
@@ -50,7 +50,7 @@
         <div>
           <label
             class="theme-input-error-message"
-            *ngIf="contactForm.get('lastName').hasError('whitespace')  && contactForm.invalid && isOnSubmit"
+            *ngIf="showWarningForInvalidLastName"
           >
             {{ t('lastNameRequired') }}
           </label>
@@ -60,7 +60,7 @@
         <label class="theme-input-label">{{ t('email') }}</label>
         <input
           class="theme-input"
-          [class.invalid] = "contactForm.get('email').hasError('email') "
+          [class.invalid] = "showWarningForInvalidEmail"
           name="email"
           formControlName="email"
           [placeholder]="t('emailPlaceholder')"
@@ -69,7 +69,7 @@
         <div>
           <label
             class="theme-input-error-message"
-            *ngIf="contactForm.get('email').hasError('email') "
+            *ngIf="showWarningForInvalidEmail"
           >
             {{ t('emailIsInvalid') }}
           </label>

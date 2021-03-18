@@ -6,6 +6,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 
 import { ContactsPanelComponent } from './contacts-panel.component';
 import { Contact } from '@hcworkspace/shared/contacts/data-access';
+import { using } from 'jasmine-test-cases';
 
 describe('ContactsPanelComponent', () => {
   let component: ContactsPanelComponent;
@@ -118,7 +119,7 @@ describe('ContactsPanelComponent', () => {
   });
 
 
-  it('should not submit contact when the form is invalid', () => {
+  it('should not save contact when the form is invalid', () => {
     spyOn(component.saveContact, 'emit');
     spyOnProperty(component.contactForm,'invalid').and.returnValue(true);
 
@@ -128,7 +129,57 @@ describe('ContactsPanelComponent', () => {
     expect(component.isOnSubmit).toBe(true);
   });
 
+  using
+  .cases([''], [' '], [null], [undefined])
+  .it('should show warning when last name is empty, empty with space, null or undefined and create button is pressed', (lastName) => {   
+    component.lastName.setValue(lastName); 
+    component.isOnSubmit  = true; 
+        
+    expect(component.lastName.errors).toBeDefined();
+    expect(component.showWarningForInvalidLastName).toBe(true);
+  });
 
+  using
+  .cases([''], [' '], [null], [undefined])
+  .it('should not show warning when last name is empty, empty with sapce, null or undefined and create button is not pressed', (lastName) => {   
+    component.lastName.setValue(lastName); 
+        
+    expect(component.lastName.errors).toBeDefined();
+    expect(component.showWarningForInvalidLastName).toBeFalsy();   
+  });
+
+  it('should not show warning when last name is valid and button create is pressed', () => {   
+    component.lastName.setValue('lastName'); 
+    component.isOnSubmit  = true; 
+
+    expect(component.lastName.errors).toBeNull();
+    expect(component.showWarningForInvalidLastName).toBe(false);     
+  });
+
+  it('should show warning when email is not valid and create button is pressed', () => {   
+    component.email.setValue('kevinmark'); 
+    component.isOnSubmit  = true;      
+
+    expect(component.email.errors).toBeDefined();
+    expect(component.showWarningForInvalidEmail).toBe(true);    
+  });
+
+  it('should not show warning when email is valid and create button is pressed', () => {   
+    component.email.setValue('kevinmark@gmail.com'); 
+    component.isOnSubmit  = true;
+   
+    expect(component.email.errors).toBeNull();
+    expect(component.showWarningForInvalidEmail).toBe(false);    
+  });
+
+  it('should not show warning when email is not valid and create button is not pressed', () => {   
+    component.email.setValue('kevinmark');     
+   
+    expect(component.email.errors).toBeDefined();
+    expect(component.showWarningForInvalidEmail).toBeFalsy();    
+  });
+
+  
   it('should set empty on fields that are not completed', fakeAsync(() => {
     spyOn(component.saveContact, 'emit');
     spyOnProperty(component.contactForm,'invalid').and.returnValue(false);
