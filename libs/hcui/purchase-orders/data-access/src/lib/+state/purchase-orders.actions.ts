@@ -16,6 +16,7 @@ export enum PurchaseOrdersActionTypes {
 
   OpenSliderPanel = '[PurchaseOrders] Open Slider Panel',
   CloseSliderPanel = '[PurchaseOrders] Close Slider Panel',
+  LoadSites = '[PurchaseOrders] Load Sites'
 }
 
 export const deletePurchaseOrder = createAction(
@@ -54,3 +55,5 @@ export const savePurchaseOrderFailure = createAction(PurchaseOrdersActionTypes.S
 export const openPanel = createAction(PurchaseOrdersActionTypes.OpenSliderPanel);
 
 export const closePanel = createAction(PurchaseOrdersActionTypes.CloseSliderPanel);
+
+export const loadSites = createAction(PurchaseOrdersActionTypes.LoadSites);
