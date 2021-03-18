@@ -207,6 +207,8 @@
   (formCanceled)="onCancelForm()"
   [panelTopPosition]="'48px'"
   [panelHeight]="'calc(100% - 98px)'"
+  [wbsNodes]="wbsNodes$ | async"
+  [featureWbs]="featureWbs"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
   (estimateLineItemSubmitted)="onCommit()"

@@ -12,7 +12,7 @@ import {
   ListTreesResponse,
   NodeResponse,
 } from 'trimble-connect-sdk';
-import { WbsNode } from '../models/wbs-node';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',

@@ -17,6 +17,7 @@
   </ng-template>
 
   <ng-template #panelContent>
+    <form autocomplete="off" (ngSubmit)="onTakeoffItemSubmitted($event)">
     <ng-container *ngIf="estimateLineItem">
       <div class="row item-details">
         <div class="col-md-6">
@@ -52,11 +53,14 @@
           [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
           (cancelFormEvent)="onCancelForm()"
           (quantityEdited)="onQuantityEdited($event)"
-          (quantitySubmitted)="onQuantitySubmitted($event)"
+          (quantitySubmitted)="onTakeoffItemSubmitted($event)"
           (quantityCleared)="onQuantityCleared()"
           (measureTypeChanged)="onMeasureTypeChanged($event)"
         ></mep-item-quantity>
       </div>
+
+      <mep-work-breakdown-selection *ngIf="featureWbs" #workBreakdownSelection [form]="itemForm" [items]="wbsNodes">
+      </mep-work-breakdown-selection>
 
       <div class="assembly-details" *ngIf="estimateLineItem.isAssembly">
         <mep-assembly-details 
@@ -71,5 +75,6 @@
         [showPriceLaborUnitColumn]="!(estimateLineItem?.isAssembly)"
       ></mep-pricing-labor>
     </ng-container>
+  </form>
   </ng-template>
 </mep-slider-panel>
