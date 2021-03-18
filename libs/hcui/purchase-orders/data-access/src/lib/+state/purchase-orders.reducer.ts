@@ -43,6 +43,11 @@ export const reducer = createReducer(
         isPanelOpen: false,
       };
     }
+    return {
+      ...state,
+      isBusy: false,
+      isPanelOpen: false,
+    };
   }),
   on(PurchaseOrdersAction.loadPurchaseOrdersSuccess, (state, action) => ({
     ...state,

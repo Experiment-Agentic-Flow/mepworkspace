@@ -5,61 +5,62 @@
   [panelHeight]="'calc(100% - 48px)'"
   direction="right"
   [canTrapFocus]="true"
-  [isOpen]="isPanelOpen"
+  [isOpen]= " (isPanelOpen | async)"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
-  (close)="this.closePanel()"
+  (open)= "onOpenPanel()"
+  (close)= "onClosePanel()"
+
 >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'contacts.contactsPanel'">
     <h2 class="title">{{ t('panelTitle') }}</h2>
   </ng-template>
 
   <ng-template #panelContent>
-    <form
+    <form [mepSpinner]="isSpinnerVisible | async"  mepSpinnerSize="medium" mepSpinnerPosition="center"
       [formGroup]="contactForm"
       id="contactForm"
       (ngSubmit)="onSubmit()"
       #submitContactForm="ngForm"
-      [ngClass]="{ submitted: submitContactForm.submitted }"
+
+
       *transloco="let t; read: 'contacts'"
     >
-      <div class="d-flex">
-        <input type="hidden" name="id" formControlName="id" />
-        <div class="form-group">
-          <label class="theme-input-label">{{ t('firstName') }}</label>
-          <input
-            class="theme-input"
-            name="firstName"
-            formControlName="firstName"
-            [placeholder]="t('firstNamePlaceholder')"
-            clearButton
-          />
-        </div>
-        <div class="form-group" style="margin-left: 16px">
-          <label class="theme-input-label theme-input-required-asterisk">{{ t('lastName') }}</label>
-          <input
-            class="theme-input"
-            name="lastName"
-            formControlName="lastName"
-            [placeholder]="t('lastNamePlaceholder')"
-            clearButton
-          />
-          <div>
-            <label
-              class="theme-input-error-message"
-              *ngIf="contactForm.get('lastName').hasError('whitespace') && submitContactForm.submitted"
-            >
-              {{ t('lastNameRequired') }}
-            </label>
-          </div>
+      <div class="form-group">
+        <label class="theme-input-label">{{ t('firstName') }}</label>
+        <input
+          class="theme-input"
+          name="firstName"
+          formControlName="firstName"
+          [placeholder]="t('firstNamePlaceholder')"
+          clearButton
+        />
+      </div>
+      <div class="form-group">
+        <label class="theme-input-label theme-input-required-asterisk">{{ t('lastName') }}</label>
+        <input
+          class="theme-input"
+          [class.invalid] = "showWarningForInvalidLastName"
+          name="lastName"
+          formControlName="lastName"
+          [placeholder]="t('lastNamePlaceholder')"
+          clearButton
+        />
+        <div>
+          <label
+            class="theme-input-error-message"
+            *ngIf="showWarningForInvalidLastName"
+          >
+            {{ t('lastNameRequired') }}
+          </label>
         </div>
       </div>
-
       <div class="form-group">
         <label class="theme-input-label">{{ t('email') }}</label>
         <input
           class="theme-input"
+          [class.invalid] = "showWarningForInvalidEmail"
           name="email"
           formControlName="email"
           [placeholder]="t('emailPlaceholder')"
@@ -68,7 +69,7 @@
         <div>
           <label
             class="theme-input-error-message"
-            *ngIf="contactForm.get('email').hasError('email') && submitContactForm.submitted"
+            *ngIf="showWarningForInvalidEmail"
           >
             {{ t('emailIsInvalid') }}
           </label>
@@ -87,17 +88,17 @@
       </div>
 
       <!--Address-->
-      <mep-address-inputs [form]="contactForm" [isFormSubmitted]="isFormSubmitted"> </mep-address-inputs>
+      <mep-address-inputs [form]="contactForm"> </mep-address-inputs>
     </form>
-  </ng-template>
-  <ng-template #panelFooter *transloco="let t; read: 'contacts.contactsPanel'">
-    <div class="panel-footer-right">
-      <button class="theme-button-secondary" id="cancelCreateNewContact" (click)="closePanel()">
-        {{ t('cancelButton') }}
-      </button>
-      <button class="theme-button-primary" id="createNewContact" (click)="closePanel()">
-        {{ t('createButton') }}
-      </button>
+    <div class="panel-footer" *transloco="let t; read: 'contacts.contactsPanel'">
+      <div class="panel-footer-right">
+        <button class="theme-button-secondary" id="cancelCreateNewContact" (click)="onClosePanel()">
+          {{ t('cancelButton') }}
+        </button>
+        <button class="theme-button-primary" id="createNewContact" form="contactForm" type="submit" >
+          {{ t('createButton') }}
+        </button>
+      </div>
     </div>
   </ng-template>
 </mep-slider-panel>

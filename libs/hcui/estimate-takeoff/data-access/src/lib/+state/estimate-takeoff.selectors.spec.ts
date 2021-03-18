@@ -26,4 +26,18 @@ describe('EstimateTakeoff Selectors', () => {
 
     expect(result).toEqual(item);
   });
+
+  it("getIsEstimateItemCreated() should return the value of 'isEstimateItemCreated'", () => {
+    const storeState = { estimateTakeoff: { isEstimateItemCreated: true } };
+    const result = estimateTakeoffQuery.getIsEstimateItemCreated(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it("getIsEstimateItemError() should return the value of 'isEstimateItemError'", () => {
+    const storeState = { estimateTakeoff: { isEstimateItemError: true } };
+    const result = estimateTakeoffQuery.getIsEstimateItemError(storeState);
+
+    expect(result).toBe(true);
+  });
 });

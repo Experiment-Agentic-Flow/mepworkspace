@@ -1,10 +1,12 @@
 import { Component, Input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { ContactsPanelComponent } from './contacts-panel.component';
+import { Contact } from '@hcworkspace/shared/contacts/data-access';
+import { using } from 'jasmine-test-cases';
 
 describe('ContactsPanelComponent', () => {
   let component: ContactsPanelComponent;
@@ -47,30 +49,206 @@ describe('ContactsPanelComponent', () => {
   it('should emit an event which indicates closing of the contacts side panel', () => {
     spyOn(component.closeContactsPanel, 'emit');
 
-    component.closePanel();
+    component.onClosePanel();
 
     expect(component.closeContactsPanel.emit).toHaveBeenCalledWith('close');
   });
 
-  describe('onSubmit', () => {
-    it('should close the slider when the form is submitted', () => {
-      component.initForm();
-      spyOn(component.closeContactsPanel, 'emit');
-      fixture.detectChanges();
+  it('should have email validator on email form control', fakeAsync(() => {
+    const contact: Contact = {
+      id: '1',
+      firstName: '',
+      lastName: 'Smith',
+      email: 'invalid',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    component.contactForm.patchValue(contact);
+    fixture.detectChanges();
+    tick();
 
-      component.onSubmit();
+    const control = component.contactForm.controls['email'];
+    const emailValidator = control.validator(control);
+    expect(emailValidator).toEqual({ email: true });
+  }));
 
-      expect(component.closeContactsPanel.emit).toHaveBeenCalledWith('close');
-    });
+  it('should have whitespace validator on last name form control', fakeAsync(() => {
+    const contact: Contact = {
+      id: '1',
+      firstName: '',
+      lastName: '',
+      email: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    component.contactForm.patchValue(contact);
+    fixture.detectChanges();
+    tick();
 
-    it('should not submit contact when the form is invalid', () => {
-      component.initForm();
-      spyOn(component.closeContactsPanel, 'emit');
-      spyOnProperty(component.contactForm,'invalid').and.returnValue(true);
+    const control = component.contactForm.controls['lastName'];
+    const lastNameValidator = control.validator(control);
+    expect(lastNameValidator).toEqual({ whitespace: true });
+  }));
 
-      component.onSubmit();
+  it('reset() should clear form', () => {
+    component.reset();
 
-      expect(component.closeContactsPanel.emit).not.toHaveBeenCalled();
-    });
+    expect(component.contactForm.get('firstName').value).toBeNull();
+    expect(component.contactForm.get('lastName').value).toBeNull();
+    expect(component.contactForm.get('email').value).toBeNull();
+    expect(component.contactForm.get('company').value).toBeNull();
+    expect(component.isOnSubmit).toBeFalsy();
   });
+
+  it('onOpenPanel should reset panel', () => {
+    spyOn(component,'reset');
+
+    component.onOpenPanel();
+
+    expect(component.reset).toHaveBeenCalledTimes(1);
+  });
+
+
+  it('should not save contact when the form is invalid', () => {
+    spyOn(component.saveContact, 'emit');
+    spyOnProperty(component.contactForm,'invalid').and.returnValue(true);
+
+    component.onSubmit();
+
+    expect(component.saveContact.emit).not.toHaveBeenCalled();
+    expect(component.isOnSubmit).toBe(true);
+  });
+
+  using
+  .cases([''], [' '], [null], [undefined])
+  .it('should show warning when last name is empty, empty with space, null or undefined and create button is pressed', (lastName) => {   
+    component.lastName.setValue(lastName); 
+    component.isOnSubmit  = true; 
+        
+    expect(component.lastName.errors).toBeDefined();
+    expect(component.showWarningForInvalidLastName).toBe(true);
+  });
+
+  using
+  .cases([''], [' '], [null], [undefined])
+  .it('should not show warning when last name is empty, empty with sapce, null or undefined and create button is not pressed', (lastName) => {   
+    component.lastName.setValue(lastName); 
+        
+    expect(component.lastName.errors).toBeDefined();
+    expect(component.showWarningForInvalidLastName).toBeFalsy();   
+  });
+
+  it('should not show warning when last name is valid and button create is pressed', () => {   
+    component.lastName.setValue('lastName'); 
+    component.isOnSubmit  = true; 
+
+    expect(component.lastName.errors).toBeNull();
+    expect(component.showWarningForInvalidLastName).toBe(false);     
+  });
+
+  it('should show warning when email is not valid and create button is pressed', () => {   
+    component.email.setValue('kevinmark'); 
+    component.isOnSubmit  = true;      
+
+    expect(component.email.errors).toBeDefined();
+    expect(component.showWarningForInvalidEmail).toBe(true);    
+  });
+
+  it('should not show warning when email is valid and create button is pressed', () => {   
+    component.email.setValue('kevinmark@gmail.com'); 
+    component.isOnSubmit  = true;
+   
+    expect(component.email.errors).toBeNull();
+    expect(component.showWarningForInvalidEmail).toBe(false);    
+  });
+
+  it('should not show warning when email is not valid and create button is not pressed', () => {   
+    component.email.setValue('kevinmark');     
+   
+    expect(component.email.errors).toBeDefined();
+    expect(component.showWarningForInvalidEmail).toBeFalsy();    
+  });
+
+  
+  it('should set empty on fields that are not completed', fakeAsync(() => {
+    spyOn(component.saveContact, 'emit');
+    spyOnProperty(component.contactForm,'invalid').and.returnValue(false);
+    const setSpyFirstName = spyOn(component.contactForm.get('firstName'), 'setValue');
+    const setSpyLastName = spyOn(component.contactForm.get('lastName'), 'setValue');
+    const setSpyEmail = spyOn(component.contactForm.get('email'), 'setValue');
+    const setSpyCompany = spyOn(component.contactForm.get('company'), 'setValue');
+    const contact: Contact = {
+      id: '',
+      firstName: null,
+      lastName: null,
+      email: null,
+      company: null,
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    component.contactForm.patchValue(contact);
+    fixture.detectChanges();
+    tick();
+
+    component.onSubmit();
+
+    expect(setSpyFirstName).toHaveBeenCalledWith('');
+    expect(setSpyLastName).toHaveBeenCalledWith('');
+    expect(setSpyEmail).toHaveBeenCalledWith('');
+    expect(setSpyCompany).toHaveBeenCalledWith('');
+
+  }));
+
+  it('should trim values form', fakeAsync(() => {
+    const contact: Contact = {
+      id: '',
+      firstName: "John   ",
+      lastName: "Smith   ",
+      email: "email@email.com    ",
+      company: "Trimble    ",
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    const contactSaved: Contact = {
+      id: '',
+      firstName: "John",
+      lastName: "Smith",
+      email: "email@email.com",
+      company: "Trimble",
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    component.contactForm.patchValue(contact);
+    spyOn(component.saveContact, 'emit');
+    spyOnProperty(component.contactForm,'invalid').and.returnValue(false);
+    fixture.detectChanges();
+    tick();
+
+    component.onSubmit();
+
+    expect(component.saveContact.emit).toHaveBeenCalledWith(contactSaved);
+
+  }));
 });
