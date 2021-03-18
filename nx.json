@@ -355,6 +355,9 @@
     },
     "teklamep-quickconnector-shell": {
       "tags": []
+    },
+    "hcui-procurment-lists-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
     }
   }
 }
