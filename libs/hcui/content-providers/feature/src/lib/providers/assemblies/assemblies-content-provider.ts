@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { take, filter, map } from 'rxjs/operators';
+import { take, filter, map, switchMap } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
@@ -42,25 +42,26 @@ export class AssembliesContentProvider implements ContentProvider {
   }
 
   getContentDetails(assemblyId: string) {
-    const assembly = this.assemblySearchAdapter.cachedSearchResults.find(assembly => assembly.assemblyId === assemblyId)
-    assembly || this.assemblySearchService.searchAssembly(assemblyId);
-    
-    const item: ContentItem = {
-      itemId: assembly.assemblyId,
-      itemDescription: assembly.name,
-      catalogNumber: undefined,
-      children: this.mapAssemblyComponentToContentItem(assembly.components),
-      laborHours: undefined,
-      manufacturerName: undefined,
-      measureType: ItemMeasureType.Count,
-      priceLaborUnit: 0,
-      priceLaborUnitMeasure: '',
-      size: undefined,
-      unitPrice: undefined,
-      catalog: Catalog.Assemblies,
-    };
-
-    return of(item);
+    return of(this.assemblySearchAdapter.cachedSearchResults.find(assembly => assembly.assemblyId === assemblyId)).pipe(
+      switchMap((assembly)=> assembly ? of(assembly) : this.assemblySearchService.searchAssembly(assemblyId)),
+      map(assembly => {
+        const item: ContentItem = {
+          itemId: assembly.assemblyId,
+          itemDescription: assembly.name,
+          catalogNumber: undefined,
+          children: this.mapAssemblyComponentToContentItem(assembly.components),
+          laborHours: undefined,
+          manufacturerName: undefined,
+          measureType: ItemMeasureType.Count,
+          priceLaborUnit: 0,
+          priceLaborUnitMeasure: '',
+          size: undefined,
+          unitPrice: undefined,
+          catalog: Catalog.Assemblies,
+        };
+        return item;
+      })
+    );
   }
 
   private mapAssemblyComponentToContentItem(assemblyComponents: AssemblyComponent[]): ContentItem[] {

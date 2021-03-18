@@ -108,21 +108,29 @@ describe('AssembliesContentProvider', () => {
       const searchService = TestBed.inject(AssemblySearchService);
 
       spyOnProperty(searchAdapter, 'cachedSearchResults').and.returnValue([]);
-      searchService.searchAssembly = jasmine.createSpy('searchAssembly').and.returnValue(of(
-        {
-          assemblyId: '42336',
-          name: '100A 480V SERVICE',
-          components: [
-            <any>{
-              itemDescription: 'Test1',
-              itemId: '99',
-            },
-          ],
-        }
-      ));
-
-      subject.getContentDetails('42336').subscribe();
+      const assemblyDetails: AssemblyDetail = {
+        assemblyId: '42336',
+        name: '100A 480V SERVICE',
+        components: [
+          <any>{
+            itemDescription: 'Test1',
+            itemId: '99',
+          },
+        ],
+      };
+      searchService.searchAssembly = jasmine.createSpy('searchAssembly').and.returnValue(of(assemblyDetails));
+      
+      const emits = [];
+      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
       expect(searchService.searchAssembly).toHaveBeenCalled();
+      expect(emits[0]).toEqual(
+        jasmine.objectContaining({
+          itemId: assemblyDetails.assemblyId,
+          catalog: Catalog.Assemblies,
+          itemDescription: assemblyDetails.name,
+          measureType: ItemMeasureType.Count,
+        })
+      );
     });
 
 
