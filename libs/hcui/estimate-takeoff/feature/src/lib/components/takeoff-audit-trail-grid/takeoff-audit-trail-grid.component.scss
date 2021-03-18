@@ -1,7 +1,7 @@
 @import 'theme.scss';
 
 .audit-trail-grid-container {
-  height: calc(100% - 34px) !important;
+  height: 100%;
 }
 
 :host ::ng-deep #delete-selected-row {

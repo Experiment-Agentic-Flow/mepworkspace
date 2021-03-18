@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { Site } from '@hcworkspace/shared/sites/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -9,20 +10,24 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./purchase-orders-panel.component.scss'],
 })
 export class PurchaseOrdersPanelComponent implements OnInit {
-  private _selectedPurchaseOrder: PurchaseOrder;
+  private currentSelectedPurchaseOrder: PurchaseOrder;
 
-  @Input('isPanelOpen') public isPanelOpen = false;
+  @Input() isSpinnerVisible: boolean;
+  @Input() isPanelOpen: boolean;
+  @Input() sites: Site[];
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
   @Output() public savePurchaseOrder = new EventEmitter<PurchaseOrder>();
+  @Output() public deletePurchaseOrder = new EventEmitter<string>();
 
   @Input('selectedPurchaseOrder') set selectedPurchaseOrder(value: PurchaseOrder) {
-    this._selectedPurchaseOrder = value;
+    this.currentSelectedPurchaseOrder = value;
+
     if (this.isPanelOpen) {
       this.onOpenPanel();
     }
   }
   get selectedPurchaseOrder(): PurchaseOrder {
-    return this._selectedPurchaseOrder;
+    return this.currentSelectedPurchaseOrder;
   }
 
   purchaseOrderForm: FormGroup;
@@ -38,18 +43,22 @@ export class PurchaseOrdersPanelComponent implements OnInit {
 
   onSubmit() {
     const purchaseOrder: PurchaseOrder = {
-      id: this._selectedPurchaseOrder.id,
+      id: this.currentSelectedPurchaseOrder.id,
       poNumber: this.purchaseOrderForm.get('purchaseOrderNumber').value.trim(),
       status: this.currentStatus.type.trim(),
       description: this.purchaseOrderForm.get('description').value.trim(),
-      supplier: this._selectedPurchaseOrder.supplier,
-      dateRequired: this._selectedPurchaseOrder.dateRequired,
-      creationDate: this._selectedPurchaseOrder.id ? this._selectedPurchaseOrder.creationDate : new Date(),
+      supplier: this.currentSelectedPurchaseOrder.supplier,
+      dateRequired: this.currentSelectedPurchaseOrder.dateRequired,
+      creationDate: this.currentSelectedPurchaseOrder.id ? this.currentSelectedPurchaseOrder.creationDate : new Date(),
       internalNotes: this.purchaseOrderForm.get('internalNotes').value.trim(),
     };
 
     this.savePurchaseOrder.emit(purchaseOrder);
-    this.closePanel();
+    this.onClosePanel();
+  }
+
+  onDelete() {
+    this.deletePurchaseOrder.emit(this.currentSelectedPurchaseOrder.id);
   }
 
   initForm() {
@@ -71,7 +80,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   }
 
   get formattedCreationDate() {
-    const creationDate = this._selectedPurchaseOrder.creationDate;
+    const creationDate = this.currentSelectedPurchaseOrder.creationDate;
     if (creationDate) {
       return this.formatter(creationDate);
     } else {
@@ -81,15 +90,17 @@ export class PurchaseOrdersPanelComponent implements OnInit {
 
   onOpenPanel() {
     const newFormValues = {
-      purchaseOrderNumber: this._selectedPurchaseOrder.poNumber,
-      status: this._selectedPurchaseOrder.status,
-      description: this._selectedPurchaseOrder.description,
-      internalNotes: this._selectedPurchaseOrder.internalNotes,
-      creationDate: this._selectedPurchaseOrder.creationDate,
+      purchaseOrderNumber: this.currentSelectedPurchaseOrder.poNumber,
+      status: this.currentSelectedPurchaseOrder.status,
+      description: this.currentSelectedPurchaseOrder.description,
+      internalNotes: this.currentSelectedPurchaseOrder.internalNotes,
+      creationDate: this.currentSelectedPurchaseOrder.creationDate,
     };
     this.purchaseOrderForm.patchValue(newFormValues);
-    if (this._selectedPurchaseOrder.id) {
-      this.currentStatus = this.statuses.filter((status) => status.type === this._selectedPurchaseOrder.status)[0];
+    if (this.currentSelectedPurchaseOrder.id) {
+      this.currentStatus = this.statuses.filter(
+        (status) => status.type === this.currentSelectedPurchaseOrder.status
+      )[0];
       this.isEdit = true;
     } else {
       this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
@@ -97,7 +108,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
     }
   }
 
-  closePanel() {
+  onClosePanel() {
     this.closePurchaseOrdersPanel.emit('close');
   }
 

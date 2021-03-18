@@ -373,4 +373,20 @@ describe('RegionSelectionComponent', () => {
 
     expect(component.companySettingsModel.estimationSettings).toEqual(expectedEstimationSettings);
   });
+
+  it('should set skuRegionMappings', () => {
+    fixture = TestBed.createComponent(RegionSelectionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.skuRegionMappings).toBeDefined();
+    expect(component.skuRegionMappings["SOF-TRIMMET-BR-TRIAL"]).toEqual([ 'UK', 'CH' ]);
+    expect(component.skuRegionMappings["SUB-TRIMMET-BR-12M"]).toEqual([ 'UK', 'CH' ]);
+    expect(component.skuRegionMappings["SOF-TRUEST-TRIAL"]).toEqual([ 'US', 'CA' ]);
+    expect(component.skuRegionMappings["SUB-TRUEST-12M"]).toEqual([ 'US', 'CA' ]);
+    expect(component.skuRegionMappings["SUB-ESTMEP-PRO-D"]).toEqual([ 'US', 'CA' ]);
+    expect(component.skuRegionMappings["SUB-ACEEST-D"]).toEqual([ 'US', 'CA' ]);
+    expect(component.skuRegionMappings["SUB-ABEST-D"]).toEqual([ 'US', 'CA' ]);
+    expect(component.skuRegionMappings["SUB-ESTDEST-D"]).toEqual([ 'US', 'CA' ]);
+  });
 });

@@ -57,11 +57,15 @@
   }
 
   .form-group {
-    position: relative;
+    position:relative;
     margin: 8px 16px 0 16px;
 
     & .theme-input-label {
       margin-bottom: 4px;
     }
+  }
+
+  .theme-input {
+    padding-right: 24px;
   }
 }

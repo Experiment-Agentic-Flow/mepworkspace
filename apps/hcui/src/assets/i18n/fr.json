@@ -259,7 +259,10 @@
       "missingLaborMessage": "article(s) sans main d'œuvre",
       "missingPriceHeading": "Prix manquant",
       "missingPriceMessage": "article(s) sans prix",
-      "updatePricingTitle": "Mettre à jour les prix"
+      "updatePricingTitle": "Mettre à jour les prix",
+      "view": "Voir",
+      "showAllRows": "Afficher toutes les lignes",
+      "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -622,7 +625,13 @@
       "cancel": "Annuler"
     },
     "upload": "Télécharger",
-    "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
+    "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
+    "deleteTakeoff":{
+      "title":"Supprimer la sélection",
+      "deleteButton":"Supprimer",
+      "cancelButton": "Annuler",
+      "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
+    }
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -685,7 +694,7 @@
       "commit": "Créer et valider"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} a bien été supprimé du saisie"
+      "successDelete": "{{itemDescription}} a bien été supprimé de votre offre"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
@@ -723,7 +732,7 @@
       "navigate": "Naviguer",
       "annotate": "Annoter",
       "nextSummary": "Suivant : Aperçu",
-      "unableToRotate": "Impossible de pivoter après avoir ajouté des annotations",
+      "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
       "rectangle": "Rectangle",
       "circle": "Cercle",
       "arrow": "Flèche",
@@ -944,9 +953,9 @@
     "title": "Contacts",
     "createNew": "Créer",
     "person": "Personne",
-    "company": "Société",
+    "company": "Entreprise",
     "name": "Nom",
-    "email": "Courriel",
+    "email": "E-mail",
     "category": "Catégorie",
     "details": "Détails",
     "createNewContact": "Nouveau Contact",
@@ -963,7 +972,7 @@
     "discard": "Ignorer",
     "discardChanges": "Ignorer les modifications",
     "discardChangesWarningMessage": "Voulez-vous vraiment annuler les modifications ?",
-    "noContact": "Il n'y a pas de contacts à afficher. Créez un contact en cliquant sur le bouton \"Créer\".",
+    "noContact": "Il n'y a pas de contacts à afficher. Créez un contact en cliquant sur le bouton \"Créer un contact\".",
     "backToContacts": "Retour aux Contacts",
     "delete": "Supprimer",
     "deleteContact": "Supprimer le Contact",
@@ -1050,7 +1059,7 @@
     "title": "Sites",
     "createNew": "Créer",
     "noSite": "Il n'y a aucun site à afficher. Créez un site en cliquant sur le bouton \"Créer\".",
-    "createNewSite": "Créer un Nouveau Site",
+    "createNewSite": "Créer un nouveau site",
     "siteNameColumn": "Nom",
     "backToSites": "Revenir aux sites",
     "delete": "Supprimer",
@@ -1081,7 +1090,9 @@
     "failedSaveSite": "Erreur lors de l'enregistrement du site",
     "failedDeleteSite": "Erreur lors de la suppression du site",
     "deleteSite": "Supprimer le site",
-    "warningDelete": "Voulez-vous vraiment supprimer ce site?"
+    "warningDelete": "Voulez-vous vraiment supprimer ce site?",
+    "noSitesFound": "Aucun site trouvé",
+    "typeToFilterOrEnter": "Taper pour filtrer"
   },
   "country-select":{
     "countryPlaceholder":"Entrer un pays",
@@ -1379,8 +1390,10 @@
     "pricingAndLabor": "Prix et Main-d'œuvre",
     "price": "Prix",
     "priceLaborUnit": "Unité Main d'œuvre / Prix",
+    "pricePerUnit": "Prix par unité",
     "totalPrice": "Prix total",
     "labor": "Main d'oeuvre",
+    "laborPerUnit": "Main d'œuvre par unité",
     "totalLabor": "Total de la main d'œuvre",
     "hrs": "hrs",
     "noData": "Pas de données",
@@ -1481,7 +1494,12 @@
       },
       "creationDate":"Date de création"
     },
+    "cancelButton": "Annuler",
+    "deleteButton": "Supprimer",
+    "deletePurchaseOrder": "Supprimer le bon de commande",
+    "warningDelete": "Voulez-vous vraiment supprimer ce bon de commande?",
     "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
-    "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande"
+    "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande",
+    "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
   }
 }

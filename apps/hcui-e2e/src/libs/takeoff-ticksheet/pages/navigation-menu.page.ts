@@ -30,7 +30,8 @@ export class NavigationMenuPage {
 
     const takeoffUrl = ExpectedConditions.urlIs(browser.baseUrl + '/takeoff');
     const ticksheetUrl = ExpectedConditions.urlIs(browser.baseUrl + '/ticksheet');
-    await browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 120000);
+    const estimateTakeoffUrl = ExpectedConditions.urlIs(browser.baseUrl + '/estimate-takeoff/search');
+    await browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl, estimateTakeoffUrl), 120000);
   }
 
   async clickSummaryLink(): Promise<void> {
