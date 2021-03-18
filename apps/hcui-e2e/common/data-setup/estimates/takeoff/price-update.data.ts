@@ -46,20 +46,51 @@ export const UKPriceUpdateItem2WithIncorrectPrice = {
     sizeString: "200mm",
     priceLaborUnitDisplayValue: '1',
 }
-//     'Pipe',  //itemType
-//     'EPB110010', //catalogNumber
-//     'Marley EPB110010 10mmx100m Pipe Barrier', //itemDescription
-//     '200mm', //size
-//     'Marley Plumbing & Drainage', //manufacturer
-//     '34.00', //quantity
-//     '', //supplier
-//     '', //quoteRequest
-//     '10.00', //unitPrice
-//     '1.000', //discountMultiplier
-//     '10.00', //netPrice
-//     '1.333', //labor
-//     '1', //priceLaborUnit
-//     '340.00', //totalPrice
-//     '45.322' //totalLabor
-// ]
+export const UKPriceUpdateItem1WithUpdatedPrice = 
+{
+    ItemType: 'Bend',
+    CatalogNumber: 'ACONLED/FBEND',
+    ItemDescription: "Ansell ACONLED/FBEND Flexi Bend 200mm",
+    Size: '200mm',
+    Manufacturer: 'Metsec Cable Management',
+    Quantity: '34.00',
+    Supplier: '',
+    QuoteReqest: '',
+    UnitPrice: '3.80',
+    DiscountMultiplier: '1.000',
+    NetPrice: '3.80',
+    Labor: '0.000',
+    PriceLaborUnit: '1',
+    TotalPrice: '129.20',
+    TotalLabor: '0.000',
+    catalog: "Luckins",
+    itemId: '401468319',
+    material: '',
+    measureType: "count",
+    SizeString: "200mm",
+    PriceLaborUnitDisplayValue: '1',
+}
 
+export const UKPriceUpdateItem2WithUpdatedPrice = {
+    ItemType: "Pipe",
+    CatalogNumber: "EPB110010",
+    ItemDescription: "Marley EPB110010 10mmx100m Pipe Barrier",
+    Size: "200mm",
+    Manufacturer: "Marley Plumbing & Drainage",
+    Quantity: '34.00',
+    Supplier: '',
+    QuoteReqest: '',
+    UnitPrice: '235.92',
+    DiscountMultiplier: '1.000',
+    NetPrice: '235.92',
+    Labor: '20.000',
+    PriceLaborUnit: '100',
+    TotalPrice: '80.21',
+    TotalLabor: '6.800',
+    catalog: "Luckins",
+    itemId: "385617037",
+    material: "PE-X Grey",
+    measureType: "length",
+    sizeString: "200mm",
+    priceLaborUnitDisplayValue: '1',
+}

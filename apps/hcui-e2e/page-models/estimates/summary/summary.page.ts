@@ -50,7 +50,13 @@ export class SummaryPage {
   footerRow = this.summaryGrid.element(by.css('div[class="dx-datagrid-total-footer"]')).element(by.tagName('tbody')).all(by.css('tr[class="dx-row"]')).first();
   footerPriceTotal = this.footerRow.all(by.css('div[class$="overall-total"]')).first();
   footerLaborTotal = this.footerRow.all(by.css('div[class$="overall-total"]')).last();
+  updatePricesButton = element(by.cssContainingText('.theme-button-primary','Update Prices'))
   getNotificationFilterPopUp(popUp: NotificationsFilterPopup): ElementFinder { return browser.element(by.cssContainingText('a',''+popUp))}
+
+  async clickUpdatePricesButton(): Promise<void> {
+    await this.updatePricesButton.click();
+    await browser.sleep(2000);
+  }
 
   async clickNotificationsFilterPopUp(popUp: NotificationsFilterPopup): Promise<void> {
     await browser.actions().mouseMove(this.getNotificationFilterPopUp(popUp)).perform();
