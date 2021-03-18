@@ -355,6 +355,13 @@
     },
     "teklamep-quickconnector-shell": {
       "tags": []
+    },
+    "contentbrowser": {
+      "tags": []
+    },
+    "contentbrowser-e2e": {
+      "tags": [],
+      "implicitDependencies": ["contentbrowser"]
     }
   }
 }
