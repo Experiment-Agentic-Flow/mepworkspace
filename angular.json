@@ -3024,7 +3024,7 @@
             "assets": [],
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           },
-          "outputs": "testreports/quickconnector"
+          "outputs": ["testreports/quickconnector"]
         }
       }
     },

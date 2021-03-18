@@ -1,6 +1,6 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { CanvasCommand, Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService} from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
@@ -15,6 +15,8 @@ import { EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade }
 import { ToastService } from '@hcworkspace/utils-common';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -49,6 +51,13 @@ describe('GraphicalTakeoffStateService', () => {
       reloadItems(){}
     };
 
+    const licenseFacadeStub = <any> {
+      featureWBS$: of(false)
+    }
+
+    const wbsFacadeStub = <any> {
+      customerWbsNodes$: of()
+    }
 
     TestBed.configureTestingModule({
       imports:[
@@ -70,6 +79,8 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: TakeoffFacade, useValue: {} },
         { provide: ToastService, useValue: MockService(ToastService) },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub},
+        { provide: WbsFacade, useFactory: () => wbsFacadeStub }
       ],
     });
   });
@@ -367,5 +378,29 @@ describe('GraphicalTakeoffStateService', () => {
     service.commitTakeoff().subscribe(()=>{}, ()=>{}); // requires error handler other wise test fails intermitently due to not being handled.
 
     expect(toastErrorSpy).toHaveBeenCalled();
+  });
+
+  it('should return featureWBS$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureWBS$ = of(true);
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const emit = [];
+    subject.featureWBS$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should return customerWbsNodes$ from WbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    wbsFacade.customerWbsNodes$ = of(<WbsNode[]>{})
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const emit = [];
+    subject.customerWbsNodes$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(<WbsNode[]>{});
   });
 });
