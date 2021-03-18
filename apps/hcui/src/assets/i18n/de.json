@@ -961,7 +961,7 @@
     "person": "Person",
     "company": "Unternehmen",
     "name": "Name",
-    "email": "Email",
+    "email": "E-Mail",
     "category": "Kategorie",
     "details": "Details",
     "createNewContact": "Neuen Kontakt Erstellen",
@@ -978,7 +978,7 @@
     "discard": "Verwerfen",
     "discardChanges": "Änderungen verwerfen",
     "discardChangesWarningMessage": "Wollen Sie die Änderungen wirklich verwerfen?",
-    "noContact": "Es sind keine Kontakte zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Neu Erstellen\" einen Kontakt an.",
+    "noContact": "Es sind keine Kontakte zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Auftrag erstellen\" einen Kontakt an.",
     "backToContacts": "Zurück zu den Kontakte",
     "delete": "Löschen",
     "deleteContact": "Kontakt Löschen",
@@ -1065,7 +1065,7 @@
     "title": "Standorte",
     "createNew": "Neu Erstellen",
     "noSite": "Es sind keine Baustellen zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Neu Erstellen\" eine Baustelle an.",
-    "createNewSite": "Neuen Standort Anlegen",
+    "createNewSite": "Neuen Standort erstellen",
     "siteNameColumn": "Name",
     "backToSites": "Zurück zu Baustellen",
     "delete": "Löschen",
@@ -1096,7 +1096,9 @@
     "failedSaveSite": "Fehler beim Speichern des Standorts",
     "failedDeleteSite": "Fehler beim Löschen des Standorts",
     "deleteSite": "Baustelle löschen",
-    "warningDelete": "Soll diese Baustelle wirklich gelöscht werden?"
+    "warningDelete": "Soll diese Baustelle wirklich gelöscht werden?",
+    "noSitesFound": "Keine Standorte gefunden",
+    "typeToFilterOrEnter": "Filterbegriff eingeben"
   },
   "country-select":{
     "countryPlaceholder":"Land eingeben",

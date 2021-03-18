@@ -6,7 +6,9 @@ import { catchError, filter, tap } from 'node_modules/rxjs/operators';
 import { concat, EMPTY, forkJoin, Observable, throwError} from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
-import { CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
+import {
+  CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION, WbsNode
+} from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { of } from 'rxjs';
 import { DrawingsStateService } from './drawings-state.service';
@@ -18,6 +20,8 @@ import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService implements OnDestroy {
@@ -43,6 +47,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
   selectedPhysicalDrawingId$: Observable<string>;
   userId$: Observable<string>;
+  featureWBS$: Observable<boolean>;
+  customerWbsNodes$: Observable<WbsNode[]>;
 
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
@@ -95,7 +101,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     const deleteAnnotationGroup$ = this.annotationsFacade.flattenedAnnotations$.pipe(
       take(1)
     );
-    
+
     const deleteEstimateLineItem$ =  this.estimateLineItemService.deleteEstimateLineItem(estimateLineItemId).pipe(
        take(1),
        retry(3),
@@ -178,6 +184,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     private takeoffFacade: TakeoffFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService,
+    private licenseFacade: LicenseFacade,
+    private wbsFacade: WbsFacade
   ) {
     super();
 
@@ -201,6 +209,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     );
 
     this.contentViewType$ = this.contentViewTypeService.viewType$;
+    this.featureWBS$ = this.licenseFacade.featureWBS$;
+    this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
   }
 
   public setScale(scale, activeDrawing): void {

@@ -10,11 +10,16 @@
   </div>
 
   <div *featureToggle="'TruEst_Contacts_Slider'" class="row contacts-header-space">
-    <button class="t-button --small" type="button" id="openSliderPanel" (click)="openContactsPanel()">
+    <button class="t-button --small" type="button" id="openSliderPanel" (click)="onOpenContactsPanel()">
       {{t('sidePanelButton')}}
     </button>
     <div>
-      <mep-contacts-panel [isPanelOpen]="isContactsPanelOpen" (closeContactsPanel)="closeContactsPanel()">
+      <mep-contacts-panel
+      [isPanelOpen]="isPanelOpen$"
+      [isSpinnerVisible]="isSpinnerVisible$"
+      (closeContactsPanel)="onCloseContactsPanel()"
+      (saveContact)="onSaveContact($event)"
+      >
       </mep-contacts-panel>
     </div>
   </div>

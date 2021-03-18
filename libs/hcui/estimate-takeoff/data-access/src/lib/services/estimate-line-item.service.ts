@@ -59,9 +59,7 @@ export class EstimateLineItemService {
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
       loadUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
-      insertUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
-      updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
-      errorHandler: (error) => this.onErrorHandler(error),
+      updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`
     };
 
     if (requestOptions.distinctBy) {
@@ -168,13 +166,6 @@ export class EstimateLineItemService {
       item.mepWbsTags = mepWbsTags;
     });
     return data;
-  }
-
-  private onErrorHandler(error: Error) {
-    //showing error toaster is done on individual actions
-    //on error do not reset custom item form
-    this.updateCustomItemSubmittedSource(false);
-    this.updateCustomItemSpinnerSource(false);
   }
 
   private onBeforeSend(method: any, options: any, accessToken: string): any {

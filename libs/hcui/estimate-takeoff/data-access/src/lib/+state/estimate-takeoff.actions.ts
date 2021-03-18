@@ -49,7 +49,7 @@ const estimateTakeoffActions = union({
   resetSelectedEstimateLineItem,
   fetchLuckinsItemPrice,
   createEstimateLineItem,
-  createEstimateLineItemSuccess,
+  createEstimateLineItemSuccess
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
