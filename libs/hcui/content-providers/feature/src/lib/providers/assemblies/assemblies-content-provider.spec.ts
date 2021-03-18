@@ -72,9 +72,7 @@ describe('AssembliesContentProvider', () => {
   });
 
   describe('getContentDetails', () => {
-
     it('should lookup the details of the selected assembly from cached search results if available', () => {
-      const subject = TestBed.inject(AssembliesContentProvider);
       const searchAdapter = TestBed.inject(AssemblySearchAdapter);
       const assemblyDetails: AssemblyDetail = {
         assemblyId: '42336',
@@ -87,8 +85,9 @@ describe('AssembliesContentProvider', () => {
         ],
       };
 
-      spyOnProperty(searchAdapter, 'cachedSearchResults').and.returnValue(assemblyDetails);
-
+      searchAdapter.cachedSearchResults = [assemblyDetails];
+      const subject = TestBed.inject(AssembliesContentProvider);
+      
       const emits = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
@@ -103,11 +102,10 @@ describe('AssembliesContentProvider', () => {
     });
 
     it('should lookup the details of the selected assembly from the assembly service when no cached result exists', () => {
-      const subject = TestBed.inject(AssembliesContentProvider);
       const searchAdapter = TestBed.inject(AssemblySearchAdapter);
       const searchService = TestBed.inject(AssemblySearchService);
 
-      spyOnProperty(searchAdapter, 'cachedSearchResults').and.returnValue([]);
+      searchAdapter.cachedSearchResults = [];
       const assemblyDetails: AssemblyDetail = {
         assemblyId: '42336',
         name: '100A 480V SERVICE',
@@ -119,9 +117,11 @@ describe('AssembliesContentProvider', () => {
         ],
       };
       searchService.searchAssembly = jasmine.createSpy('searchAssembly').and.returnValue(of(assemblyDetails));
-      
+      const subject = TestBed.inject(AssembliesContentProvider);
+
       const emits = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      
       expect(searchService.searchAssembly).toHaveBeenCalled();
       expect(emits[0]).toEqual(
         jasmine.objectContaining({
@@ -133,9 +133,10 @@ describe('AssembliesContentProvider', () => {
       );
     });
 
-
     it('should map the details of the selected assembly', () => {
-      const subject = TestBed.inject(AssembliesContentProvider);
+      const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+      searchAdapter.cachedSearchResults = [];
+
       const searchService = TestBed.inject(AssemblySearchService);
       searchService.searchAssembly = jasmine.createSpy('searchAssembly').and.returnValue(of(
         {
@@ -149,6 +150,7 @@ describe('AssembliesContentProvider', () => {
           ],
         }
       ));
+      const subject = TestBed.inject(AssembliesContentProvider);
 
       const emits = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -164,6 +166,9 @@ describe('AssembliesContentProvider', () => {
     });
 
     it('should map the details of the selected assembly components', () => {
+      const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+      searchAdapter.cachedSearchResults = [];
+
       const subject = TestBed.inject(AssembliesContentProvider);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
       const assemblyDetails: AssemblyDetail = {
@@ -220,7 +225,9 @@ describe('AssembliesContentProvider', () => {
         { component: { traser: { uom: 'M' } }, expected: { priceLaborUnit: 1000 } },
       ].forEach((testCase: any) => {
         it(`should map the price uom symbol ${testCase.component.traser.uom} to priceLaborUnit ${testCase.expected.priceLaborUnit} for the selected assembly child component`, () => {
-          const subject = TestBed.inject(AssembliesContentProvider);
+          const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+          searchAdapter.cachedSearchResults = [];
+
           const assemblySearchService = TestBed.inject(AssemblySearchService);
           const assemblyDetails: AssemblyDetail = {
             assemblyId: '42336',
@@ -229,6 +236,7 @@ describe('AssembliesContentProvider', () => {
           };
 
           spyOn(assemblySearchService, 'searchAssembly').and.returnValue(of(assemblyDetails));
+          const subject = TestBed.inject(AssembliesContentProvider);
 
           const emits: ContentItem[] = [];
           subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -243,15 +251,17 @@ describe('AssembliesContentProvider', () => {
         { component: { traser: { uom: 'C' }, accubid: undefined }, expected: { priceLaborUnit: 100 } },
       ].forEach((testCase: any) => {
         it(`should map the priceLaborUnit for the selected assembly child component`, () => {
-          const subject = TestBed.inject(AssembliesContentProvider);
+          const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+          searchAdapter.cachedSearchResults = [];
+          
           const assemblySearchService = TestBed.inject(AssemblySearchService);
           const assemblyDetails: AssemblyDetail = {
             assemblyId: '42336',
             name: '100A 480V SERVICE',
             components: [testCase.component],
           };
-
           spyOn(assemblySearchService, 'searchAssembly').and.returnValue(of(assemblyDetails));
+          const subject = TestBed.inject(AssembliesContentProvider);
 
           const emits: ContentItem[] = [];
           subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -275,16 +285,17 @@ describe('AssembliesContentProvider', () => {
         },
       ].forEach((testCase: any) => {
         it(`should maintain a single priceLaborUnit value the selected assembly child component when the price 7 labor uom values differ`, () => {
-          const subject = TestBed.inject(AssembliesContentProvider);
+          const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+          searchAdapter.cachedSearchResults = [];
           const assemblySearchService = TestBed.inject(AssemblySearchService);
           const assemblyDetails: AssemblyDetail = {
             assemblyId: '42336',
             name: '100A 480V SERVICE',
             components: [testCase.component],
           };
-
           spyOn(assemblySearchService, 'searchAssembly').and.returnValue(of(assemblyDetails));
 
+          const subject = TestBed.inject(AssembliesContentProvider);
           const emits: ContentItem[] = [];
           subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
