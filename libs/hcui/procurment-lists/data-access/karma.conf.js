@@ -26,7 +26,7 @@ module.exports = function (config) {
           subdir: 'html'
         }
       },
-      dir: join(__dirname, '../../../../testreports/hcui-procurment-lists-data-access'),
+      dir: join(__dirname, '../../../../testreports/hcui-procurment-lists-data-access/coverage'),
       thresholds: {
         emitWarning: true,
         global: {

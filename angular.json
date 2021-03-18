@@ -5154,6 +5154,37 @@
           "style": "scss"
         }
       }
+    },
+    "hcui-procurment-lists-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/procurment-lists/feature",
+      "sourceRoot": "libs/hcui/procurment-lists/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/procurment-lists/feature/tsconfig.lib.json",
+              "libs/hcui/procurment-lists/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/procurment-lists/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/procurment-lists/feature/src/test.ts",
+            "tsConfig": "libs/hcui/procurment-lists/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/procurment-lists/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
     }
   },
   "cli": {
