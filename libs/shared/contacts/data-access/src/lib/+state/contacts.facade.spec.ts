@@ -17,6 +17,7 @@ describe('ContactsFacade', () => {
     contacts: [],
     loadedContactsStatus: false,
     isBusy: false,
+    isPanelOpen: false,
   };
 
   let store: MockStore<ContactsPartialState>;
@@ -135,7 +136,7 @@ describe('ContactsFacade', () => {
     expect(action).toEqual(ContactsActions.deleteContact({ payload: contactId }));
   });
 
-  it('isBusy$ should return true if status is set on true', () => {
+  it('isBusy$ is updated with the status from the store', () => {
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === contactsQuery.getStatus) {
         return of(true);
@@ -146,5 +147,38 @@ describe('ContactsFacade', () => {
     let isBusy;
     facade.isBusy$.subscribe((receivedStatus) => (isBusy = receivedStatus));
     expect(isBusy).toEqual(true);
+  });
+
+  it('isPanelOpen$ is updated with the panel status from the store', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === contactsQuery.getStatusPanel) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+    const facade = new ContactsFacade(store);
+    let isPanelOpen;
+    facade.isPanelOpen$.subscribe((receivedStatus) => (isPanelOpen = receivedStatus));
+    expect(isPanelOpen).toEqual(true);
+  });
+
+  it('openPanel() shoud dispatch a open panel action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new ContactsFacade(store);
+
+    facade.openPanel();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ContactsActions.openPanel());
+  });
+
+  it('closePanel() shoud dispatch a close panel action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new ContactsFacade(store);
+
+    facade.closePanel();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ContactsActions.closePanel());
   });
 });
