@@ -81,6 +81,7 @@
     </dx-data-grid>
     <div>
       <mep-purchase-orders-panel
+        [sites]="sites$ | async"
         [isPanelOpen]="isPanelOpen$ | async"
         [isSpinnerVisible]="isBusy$ | async"
         [selectedPurchaseOrder]="selectedPurchaseOrder"
