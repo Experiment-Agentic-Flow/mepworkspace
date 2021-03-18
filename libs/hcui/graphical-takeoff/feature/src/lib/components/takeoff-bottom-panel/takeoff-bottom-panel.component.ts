@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -32,10 +32,9 @@ export class TakeoffBottomPanelComponent implements OnInit {
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
 
     // Load search configuration for the content providers (this is necessary to render the search bar)
-    this.stateService.contentProviders$.pipe(takeWhile(() => this.alive)).subscribe(providers => {
-      providers.forEach(provider => this.contentSearchService.addSearchProvider(provider.contentSearchConfig));
+    this.stateService.contentProviders$.pipe(take(1)).subscribe(providers => {
+      this.contentSearchService.addSearchProviders(providers.map(p => p.contentSearchConfig));
     });
-    this.contentSearchService.options.persistSearchState = true;
   }
 
   closePanel() {
