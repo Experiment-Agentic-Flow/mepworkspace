@@ -10,58 +10,14 @@ import { NameHandler } from "../../../common/handlers/name-handler";
 import { SeedDataHelper } from "../../../common/helpers/common/seed-data.helper";
 import { EstimatesPage } from "../../../page-models/estimates/estimates.page";
 import { EstimateTakeoffPage } from "../../../page-models/estimates/takeoff/estimate-takeoff.page";
-import { NotificationsFilterPopup, SummaryPage } from "../../../page-models/estimates/summary/summary.page";
+import { SummaryPage } from "../../../page-models/estimates/summary/summary.page";
 import { CreateCustomItemHelper } from "../../../common/helpers/estimates/takeoff/create-custom-item.helper";
-import { UKCustomItem1, UKCustomItemWith0Labor, UKCustomItemWith0Price, UKCustomItemWith0Price0Labor } from "../../../common/data-setup/estimates/takeoff/custom-item.data";
+import { UKCustomItem1, UKCustomItemWith0Price0Labor } from "../../../common/data-setup/estimates/takeoff/custom-item.data";
 import { UKPriceUpdateItem1WithIncorrectPrice, UKPriceUpdateItem2WithIncorrectPrice } from "../../../common/data-setup/estimates/takeoff/price-update.data";
+import { NotificationsFor, NotificationsHelper } from "../../../common/helpers/estimates/summary/notifications.helper";
 
 describe('Full screen takeoff , Price Update Tests', () => {
-    const dataArray = [
-        {
-            itemType: "Pipe",
-            catalogNumber: "EPB110010",
-            itemDescription: "Marley EPB110010 10mmx100m Pipe Barrier",
-            sizeString: "200mm",
-            manufacturer: "Marley Plumbing & Drainage",
-            supplier: '',
-            quoteReqest: '',
-            quantity: '34.00',
-            unitPrice: 10,
-            discountMultiplier: 1,
-            netPrice: 10,
-            labor: 1.333,
-            priceLaborUnit: 1,
-            priceLaborUnitDisplayValue: 1,
-            totalPrice: 340.00,
-            totalLabor: 45.322,
-            catalog: "Luckins",
-            itemId: "385617037",
-            material: "PE-X Grey",
-            measureType: "length",
-        },
-        {
-            itemType: 'Bend',
-            catalogNumber: 'ACONLED/FBEND',
-            itemDescription: "Ansell ACONLED/FBEND Flexi Bend 200mm",
-            sizeString: "200mm",
-            manufacturer: 'Metsec Cable Management',
-            supplier: '',
-            quoteReqest: '',
-            quantity: 34,
-            unitPrice: 1.10,
-            discountMultiplier: 1.000,
-            netPrice: 1.10,
-            labor: 0.00,
-            priceLaborUnit: 1,
-            priceLaborUnitDisplayValue: 1,
-            totalPrice: 37.40,
-            totalLabor: 0.000,
-            catalog: "Luckins",
-            itemId: '401468319',
-            material: '',
-            measureType: "count",
-        },
-    ]
+    const dataArray = [UKPriceUpdateItem1WithIncorrectPrice, UKPriceUpdateItem2WithIncorrectPrice]
 
     beforeAll(async () => {
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
@@ -79,8 +35,6 @@ describe('Full screen takeoff , Price Update Tests', () => {
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
             await new SeedDataHelper().createEUEstimateWithNoDrawingUploadTakeoff(testEstimate.estimateName, dataArray);
-            await browser.refresh();
-            await browser.sleep(10000);
             await new EstimatesPage().clickOnEstimate(testEstimate.estimateName);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Price0Labor);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem1);
@@ -95,66 +49,28 @@ describe('Full screen takeoff , Price Update Tests', () => {
         })
 
         it('should display correct number of rows when rows with price update notifications are filtered', async () => {
-            await new SummaryPage().clickViewPriceUpdateButton();
-            await browser.sleep(2000);
-            await new SummaryPage().clickNotificationsFilterPopUp(NotificationsFilterPopup.ShowFilteredRows);
-            await browser.sleep(2000);
-            await new SummaryPage().gridUK.clickFreespaceRow();
+            await new NotificationsHelper().showRowsWithNotifications(NotificationsFor.PriceUpdate);
             expect(await new SummaryPage().gridUK.getNumberOfAllDataRows()).toEqual(2);
         })
 
         it('should display correct rows when rows with price update notification are filtered', async () => {
             await browser.sleep(1000);
-            expect(await new SummaryPage().gridUK.getAllCellValuesForRow(1)).toEqual(UKPriceUpdateItem1WithIncorrectPrice);
-            expect(await new SummaryPage().gridUK.getAllCellValuesForRow(2)).toEqual(UKPriceUpdateItem2WithIncorrectPrice);
+            expect(await new SummaryPage().gridUK.getAllCellValuesForRow(1)).toEqual(Object.values(UKPriceUpdateItem1WithIncorrectPrice).slice(0,15));
+            expect(await new SummaryPage().gridUK.getAllCellValuesForRow(2)).toEqual(Object.values(UKPriceUpdateItem2WithIncorrectPrice).slice(0,15));
         })
 
         it('should display correct number of rows when filter is removed', async () => {
-            await new SummaryPage().clickNotificationsToolbarIcon();
-            await new SummaryPage().clickViewPriceUpdateButton();
-            await browser.sleep(2000);
-            await new SummaryPage().clickNotificationsFilterPopUp(NotificationsFilterPopup.ShowAllRows);
-            await browser.sleep(2000);
-            await new SummaryPage().gridUK.clickFreespaceRow();
+            await new NotificationsHelper().showAllRows(NotificationsFor.PriceUpdate);
             expect(await new SummaryPage().gridUK.getNumberOfAllDataRows()).toEqual(4);
         })
 
-        // it('should display correct rows when filter is removed', async () => {
-        //     await browser.sleep(2000);
-        //     expect(await new SummaryPage().gridUK.getAllCellValuesForRow(1)).toEqual([
-        //         UKCustomItemWith0Labor.ItemType,
-        //         UKCustomItemWith0Labor.CatalogNumber,
-        //         UKCustomItemWith0Labor.ItemDescription,
-        //         UKCustomItemWith0Labor.SizeOne + 'x' + UKCustomItemWith0Labor.SizeTwo + 'x' + UKCustomItemWith0Labor.SizeThree,
-        //         UKCustomItemWith0Labor.Manufacturer,
-        //         UKCustomItemWith0Labor.Quantity,
-        //         UKCustomItemWith0Labor.Supplier,
-        //         UKCustomItemWith0Labor.QuoteReqest,
-        //         UKCustomItemWith0Labor.Price,
-        //         UKCustomItemWith0Labor.DiscountMultiplier,
-        //         UKCustomItemWith0Labor.NetPrice,
-        //         UKCustomItemWith0Labor.Labor,
-        //         UKCustomItemWith0Labor.PriceTabPricePerLaborUnit,
-        //         UKCustomItemWith0Labor.TotalPrice,
-        //         UKCustomItemWith0Labor.TotalLabor
-        //     ]);
-        //     expect(await new SummaryPage().gridUK.getAllCellValuesForRow(2)).toEqual([
-        //         UKCustomItemWith0Price.ItemType,
-        //         UKCustomItemWith0Price.CatalogNumber,
-        //         UKCustomItemWith0Price.ItemDescription,
-        //         UKCustomItemWith0Price.SizeOne + 'x' + UKCustomItemWith0Price.SizeTwo + 'x' + UKCustomItemWith0Price.SizeThree,
-        //         UKCustomItemWith0Price.Manufacturer,
-        //         UKCustomItemWith0Price.Quantity,
-        //         UKCustomItemWith0Price.Supplier,
-        //         UKCustomItemWith0Price.QuoteReqest,
-        //         UKCustomItemWith0Price.Price,
-        //         UKCustomItemWith0Price.DiscountMultiplier,
-        //         UKCustomItemWith0Price.NetPrice,
-        //         UKCustomItemWith0Price.Labor,
-        //         UKCustomItemWith0Price.PriceTabPricePerLaborUnit,
-        //         UKCustomItemWith0Price.TotalPrice,
-        //         UKCustomItemWith0Price.TotalLabor]);
-        // })
+        it('should display correct rows when filter is removed', async () => {
+            await browser.sleep(2000);
+            expect(await new SummaryPage().gridUK.getAllCellValuesForRow(1)).toEqual(Object.values(UKPriceUpdateItem1WithIncorrectPrice).slice(0,15));
+            expect(await new SummaryPage().gridUK.getAllCellValuesForRow(2)).toEqual(Object.values(UKCustomItem1).slice(0,15));
+            expect(await new SummaryPage().gridUK.getAllCellValuesForRow(3)).toEqual(Object.values(UKCustomItemWith0Price0Labor).slice(0,15));
+            expect(await new SummaryPage().gridUK.getAllCellValuesForRow(4)).toEqual(Object.values(UKPriceUpdateItem2WithIncorrectPrice).slice(0,15));
+        })
 
         afterAll(async () => {
             await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);

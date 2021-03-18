@@ -37,11 +37,7 @@ switch (process.env.TEST_ENV) {
 
 exports.config = {
   allScriptsTimeout: 90000,
-  specs: [
-    //'./specs/**/custom-item-missing-labor-notifications.e2e-spec.ts',
-    //'./specs/**/custom-item-missing-price-notifications.e2e-spec.ts',
-    './specs/**/price-update.e2e-spec.ts'
-  ],
+  specs: [],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
