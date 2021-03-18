@@ -21,7 +21,7 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
     const result = this.assemblySearchService.search(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, pagedSearchParams.searchTerm).pipe(
-      tap((response) => this.cachedSearchResults.push(...response.items)),
+      tap((response) => this.cachedSearchResults = [...response.items]),
       map((response) => {
         const assemblySearchResults: PagedSearchResults = {
           totalCount: response.totalItems,
