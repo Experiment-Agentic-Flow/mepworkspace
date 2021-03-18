@@ -5149,11 +5149,11 @@
             "scripts": []
           },
           "configurations": {
-            "production": {
+            "dev": {
               "fileReplacements": [
                 {
                   "replace": "apps/contentbrowser/src/environments/environment.ts",
-                  "with": "apps/contentbrowser/src/environments/environment.prod.ts"
+                  "with": "apps/contentbrowser/src/environments/environment.dev.ts"
                 }
               ],
               "optimization": true,
