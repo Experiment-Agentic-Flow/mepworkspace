@@ -10,6 +10,7 @@ export class ContactsFacade {
   contacts$ = this.store.select(contactsQuery.getContacts);
   loadedContactsStatus$ = this.store.select(contactsQuery.getLoadedContactsStatus);
   isBusy$ =  this.store.select(contactsQuery.getStatus);
+  isPanelOpen$ =  this.store.select(contactsQuery.getStatusPanel);
 
   constructor(private store: Store<ContactsPartialState>) { }
 
@@ -23,5 +24,13 @@ export class ContactsFacade {
 
   deleteContact(contactId: string) {
     this.store.dispatch(ContactsActions.deleteContact( {payload: contactId }));
-  } 
+  }
+
+  openPanel() {
+    this.store.dispatch(ContactsActions.openPanel());
+  }
+
+  closePanel() {
+    this.store.dispatch(ContactsActions.closePanel());
+  }
 }

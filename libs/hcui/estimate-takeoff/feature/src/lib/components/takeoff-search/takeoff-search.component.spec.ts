@@ -8,7 +8,7 @@ import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 
@@ -74,6 +74,9 @@ describe('TakeoffSearchComponent', () => {
     get contentProviders$() {
       return of();
     },
+    featureWBS$: of(false),
+    customerWbsNodes$: of(),
+    addEstimateItem() {}
   };
 
   const estimateTakeoffFacadeStub = <any>{
@@ -100,7 +103,7 @@ describe('TakeoffSearchComponent', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
         { provide: StateService, useFactory: () => estimateTakeoffStateServiceStub },
-        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub }
       ],
     }).compileComponents();
   });
@@ -291,5 +294,48 @@ describe('TakeoffSearchComponent', () => {
       .injector.get(TakeoffAddItemComponent);
 
     expect(addTakeoffPanel.showBusy).toBeFalsy();
+  });
+
+  it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
+    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
+    stateService.customerWbsNodes$ = of(<WbsNode[]>[wbsNode]);
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emit = [];
+    component.wbsNodes$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(<WbsNode[]>[wbsNode]);
+  });
+
+  it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(false);
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.wbsNodes$).toBe(EMPTY);
+  });
+
+  it('onEstimateLineItemSubmitted() should call addEstimateItem()', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const estimateItem = <EstimateLineItem>{};
+    const eventOject = { estimateItem: estimateItem, node: selectedNode };
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onEstimateLineItemSubmitted(eventOject);
+
+    expect(addEstimateItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
   });
 });
