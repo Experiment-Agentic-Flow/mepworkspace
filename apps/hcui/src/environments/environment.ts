@@ -169,6 +169,9 @@ export const environment: IEnvironment = {
   get toolsURI() {
     return "";
   },
+  get topazAssemblyURI() {
+    return "https://dev-topaz.mepdevelopment.net"
+  },
   get topazURI() {
     return "https://topaz-dev.mepdevops.com/v2.0";
   },
