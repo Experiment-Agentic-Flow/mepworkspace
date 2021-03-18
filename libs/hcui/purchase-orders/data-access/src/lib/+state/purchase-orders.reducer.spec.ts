@@ -75,7 +75,12 @@ describe('PurchaseOrders Reducer', () => {
 
     const newState = purchaseOrdersReducer(initialState, deletePurchaseOrderSuccess({ payload: purchaseOrder.id + 1 }));
 
-    expect(newState).toEqual(undefined);
+    expect(newState).toEqual({
+      ...initialState,
+      purchaseOrders: purchaseOrdersAfterDelete,
+      isBusy: false,
+      isPanelOpen: false,
+    });
   });
 
   it('DeletePurchaseOrder - should update status to panel open', () => {
