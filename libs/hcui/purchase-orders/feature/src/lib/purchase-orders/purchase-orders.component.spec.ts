@@ -6,6 +6,8 @@ import { BehaviorSubject, of } from 'rxjs';
 import { PurchaseOrdersComponent } from './purchase-orders.component';
 import { DxDataGridModule } from 'devextreme-angular';
 import * as dialog from 'devextreme/ui/dialog';
+import { StateService } from '../application-services/state.service';
+import { Site } from '@hcworkspace/shared/sites/data-access';
 
 describe('PurchaseOrdersComponent', () => {
   let component: PurchaseOrdersComponent;
@@ -16,8 +18,9 @@ describe('PurchaseOrdersComponent', () => {
   class PurchaseOrdersPanelStub {
     @Input() isPanelOpen = false;
     @Input() isPanelOpen$;
-    @Input() isSpinnerVisible$;
+    @Input() isSpinnerVisible;
     @Input() selectedPurchaseOrder = null;
+    @Input() sites;
   }
   @Directive({ selector: '[mepSpinner]' })
   class BusyStubDirective {
@@ -62,6 +65,26 @@ describe('PurchaseOrdersComponent', () => {
       return of();
     },
     deletePurchaseOrder() {},
+    loadSites() {},
+  };
+
+  const sites: Site[] = [
+    {
+      id: '3121',
+      name: 'name example',
+      stateProvince: 'state example',
+      postalCode: 'postal example',
+      country: 'country example',
+      city: 'city example',
+      addressLine1: 'ad1',
+      addressLine2: 'ad2',
+    },
+  ];
+  const stateServiceStub = <any>{
+    get sites$() {
+      return of(sites);
+    },
+    isFeatureSites$: of(false),
   };
 
   beforeEach(async () => {
@@ -71,6 +94,7 @@ describe('PurchaseOrdersComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: PurchaseOrdersFacade, useValue: purchaseOrdersFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
   });
@@ -400,5 +424,58 @@ describe('PurchaseOrdersComponent', () => {
       expect(confirmSpy).toHaveBeenCalled();
       expect(deleteButtonResult).toBeTruthy();
     }));
+  });
+
+  it('should load sites if sites feature flag is present', () => {
+    const purchaseOrdersStateService = TestBed.inject(StateService);
+    const purchaseOrdersFacade = TestBed.inject(PurchaseOrdersFacade);
+    const purchaseOrdersLoadSitesSpy = spyOn(purchaseOrdersFacade, 'loadSites');
+    purchaseOrdersStateService.isFeatureSites$ = of(true);
+
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(purchaseOrdersLoadSitesSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not load sites if sites feature flag is not present', () => {
+    const purchaseOrdersStateService = TestBed.inject(StateService);
+    const purchaseOrdersFacade = TestBed.inject(PurchaseOrdersFacade);
+    const purchaseOrdersLoadSitesSpy = spyOn(purchaseOrdersFacade, 'loadSites');
+    purchaseOrdersStateService.isFeatureSites$ = of(false);
+
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(purchaseOrdersLoadSitesSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it('should not set sites$ if sites feature flag is not present', () => {
+    const purchaseOrdersStateService = TestBed.inject(StateService);
+    purchaseOrdersStateService.isFeatureSites$ = of(false);
+
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.sites$).toBeUndefined();
+  });
+
+  it('should set sites$ if sites feature flag is present', () => {
+    const purchaseOrdersStateService = TestBed.inject(StateService);
+    purchaseOrdersStateService.isFeatureSites$ = of(true);
+
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    let result: Site[];
+    component.sites$.subscribe((data) => {
+      result = data;
+    });
+
+    expect(result).toEqual(sites);
   });
 });

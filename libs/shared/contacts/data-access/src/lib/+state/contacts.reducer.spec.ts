@@ -11,6 +11,7 @@ describe('Contacts Reducer', () => {
       contacts: [],
       loadedContactsStatus: false,
       isBusy: false,
+      isPanelOpen: false
     };
   });
 
@@ -120,7 +121,7 @@ describe('Contacts Reducer', () => {
     );
     initialState.contacts.push(contact);
     initialState.contacts.push(contactNotUpdated);
-    
+
     contact.firstName = '__test__firstName';
     contact.company = '__test__company';
 
@@ -130,12 +131,12 @@ describe('Contacts Reducer', () => {
     expect(newState).toEqual({ ...initialState, contacts: updatedContactsList, isBusy: false });
   });
 
-  it('SaveContact - should update status to busy', () => {
+  it('SaveContact - should update status to busy and panel status to open', () => {
     const saveContactAction = createAction(ContactsActionTypes.SaveContact);
 
     const newState = contactsReducer(initialState, saveContactAction);
 
-    expect(newState).toEqual({ ...initialState, isBusy: true });
+    expect(newState).toEqual({ ...initialState, isBusy: true, isPanelOpen: true });
   });
 
   it('SaveContactFailure - should put the busy status on false', () => {
@@ -144,7 +145,15 @@ describe('Contacts Reducer', () => {
 
     const newState = contactsReducer(initialState, saveContactAction);
 
-    expect(newState).toEqual({ ...initialState, isBusy: false });
+    expect(newState).toEqual({ ...initialState, isBusy: false, isPanelOpen: true });
+  });
+
+  it('SaveContactFailure - should update panel status to open', () => {
+    const saveContactFailureAction = createAction(ContactsActionTypes.SaveContactFailure);
+
+    const newState = contactsReducer(initialState, saveContactFailureAction);
+
+    expect(newState).toEqual({ ...initialState, isBusy:false, isPanelOpen: true });
   });
 
   it('DeleteContactSuccess - should update the contact list when then contact has been successfuly deleted', () => {
@@ -200,4 +209,23 @@ describe('Contacts Reducer', () => {
 
     expect(newState).toEqual({ ...initialState, isBusy: false });
   });
+
+  it('OpenPanel - should put the panel status on true', () => {
+    initialState.isPanelOpen = false;
+    const openPanelAction = createAction(ContactsActionTypes.OpenPanel);
+
+    const newState = contactsReducer(initialState, openPanelAction);
+
+    expect(newState).toEqual({ ...initialState, isPanelOpen: true });
+  });
+
+  it('ClosePanel - should put the panel status on false', () => {
+    initialState.isPanelOpen = true;
+    const closePanelAction = createAction(ContactsActionTypes.ClosePanel);
+
+    const newState = contactsReducer(initialState, closePanelAction);
+
+    expect(newState).toEqual({ ...initialState, isPanelOpen: false });
+  });
+
 });

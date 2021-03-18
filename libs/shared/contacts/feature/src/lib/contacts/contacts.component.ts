@@ -6,16 +6,21 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'mep-contacts',
   templateUrl: './contacts.component.html',
-  styleUrls: ['./contacts.component.scss']
+  styleUrls: ['./contacts.component.scss'],
 })
 export class ContactsComponent implements OnInit {
   contacts$: Observable<Contact[]>;
+  isSpinnerVisible$: Observable<boolean>;
+  isPanelOpen$: Observable<boolean>;
+
   isContactsPanelOpen: boolean;
 
   constructor(private contactsFacade: ContactsFacade, private router: Router) {}
 
   ngOnInit() {
     this.contacts$ = this.contactsFacade.contacts$;
+    this.isSpinnerVisible$ = this.contactsFacade.isBusy$;
+    this.isPanelOpen$ = this.contactsFacade.isPanelOpen$;
   }
 
   calculateName(contact: Contact) {
@@ -30,11 +35,15 @@ export class ContactsComponent implements OnInit {
     this.router.navigate(['contacts/details'], { queryParams: { id: event.data.id } });
   }
 
-  openContactsPanel() {
-    this.isContactsPanelOpen = true;
+  onOpenContactsPanel() {
+    this.contactsFacade.openPanel();
   }
 
-  closeContactsPanel() {
-    this.isContactsPanelOpen = false;
+  onCloseContactsPanel() {
+    this.contactsFacade.closePanel();
+  }
+
+  onSaveContact(contact: Contact) {
+    this.contactsFacade.saveContact(contact);
   }
 }
