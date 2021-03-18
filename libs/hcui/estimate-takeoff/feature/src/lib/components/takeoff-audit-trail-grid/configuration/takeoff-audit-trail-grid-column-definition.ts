@@ -87,15 +87,8 @@ export class TakeoffAuditTrailGridColumnDefinition {
       templateName: 'discountMultiplierTemplate',
       component: DiscountMultiplierCellTemplateComponent,
     },
-    allowEditing: true,
     allowFiltering: true,
-    editorOptions: { format: '#0.000', step: 0 },
-    validationRules: [
-      createRangeRule({
-        min: 0.0,
-        message: this.translocoService.translate('estimateTakeoff.discountMultiplierGreater'),
-      }),
-    ],
+    cssClass: 'read-only-cell',
     allowSorting: false,
   });
 

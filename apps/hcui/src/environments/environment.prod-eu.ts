@@ -41,6 +41,7 @@ export const environment: IEnvironment = {
   itemManagerPartURI: 'https://euservices.trimbleplatform.com/inventories/part',
   licenseURI: 'https://services.trimbleplatform.com/licenses',
   licenseURIv2: 'https://services.trimbleplatform.com/licenses/v2',
+  lmpURI: 'https://meplicensing.trimble.com',
   loggerURI: '',
   logoutUrl:
     'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fmetrics.trimble.com%3A%2Flogin',

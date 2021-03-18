@@ -40,6 +40,7 @@ export class SettingsMenuComponent {
   ampURI = environment.ampURI;
   contractManagementAppURI = environment.contractManagementAppURI;
   private isAlive = true;
+  lmpURI = environment.lmpURI;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
