@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/shared/contacts/data-access';
 
 @Component({
@@ -8,11 +8,13 @@ import { Contact } from '@hcworkspace/shared/contacts/data-access';
   styleUrls: ['./contacts-panel.component.scss'],
 })
 export class ContactsPanelComponent implements OnInit {
-  @Input('isPanelOpen') public isPanelOpen = false;
+  @Input() isSpinnerVisible: boolean;
+  @Input() isPanelOpen: boolean;
   @Output() public closeContactsPanel = new EventEmitter<any>();
+  @Output() public saveContact = new EventEmitter<Contact>();
 
   contactForm: FormGroup;
-  isFormSubmitted = false;
+  isOnSubmit: boolean;
 
   constructor(private formBuilder: FormBuilder) {}
 
@@ -20,45 +22,83 @@ export class ContactsPanelComponent implements OnInit {
     this.initForm();
   }
 
-  initForm() {
-    this.contactForm = this.formBuilder.group({
+  onClosePanel() {
+    this.closeContactsPanel.emit('close');
+  }
+
+  onOpenPanel() {
+    this.reset();
+  }
+
+  reset() {
+    this.isOnSubmit = false;
+    this.contactForm.reset();
+  }
+
+  onSubmit(): void {
+    this.isOnSubmit = true;
+    if (this.contactForm.invalid) {
+      return;
+    }
+    const contact: Contact = {
       id: '',
-      firstName: '',
-      lastName: '',
-      email: '',
-      company: '',
+      firstName: this.contactForm.get('firstName').value
+        ? this.contactForm.get('firstName').value.trim()
+        : this.contactForm.get('firstName').setValue(''),
+      lastName: this.contactForm.get('lastName').value
+        ? this.contactForm.get('lastName').value.trim()
+        : this.contactForm.get('lastName').setValue(''),
+      email: this.contactForm.get('email').value
+        ? this.contactForm.get('email').value.trim()
+        : this.contactForm.get('email').setValue(''),
+      company: this.contactForm.get('company').value
+        ? this.contactForm.get('company').value.trim()
+        : this.contactForm.get('company').setValue(''),
       addressLine1: '',
       addressLine2: '',
       city: '',
       stateProvince: '',
       postalCode: '',
       country: '',
+    };
+    this.saveContact.emit(contact);
+  }
+
+  initForm() {
+    this.contactForm = this.formBuilder.group({
+      id: [],
+      firstName: [],
+      lastName: ['', [this.whitespaceValidator]],
+      email: ['', [Validators.email]],
+      company: [],
+      addressLine1: [],
+      addressLine2: [],
+      city: [],
+      stateProvince: [],
+      postalCode: [],
+      country: [],
     });
   }
 
-  closePanel() {
-    this.closeContactsPanel.emit('close');
+  whitespaceValidator(control: AbstractControl) {
+    const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
+
+    return isWhitespace ? { whitespace: true } : null;
   }
 
-  onSubmit() {
-    if (this.contactForm.invalid) {
-      return;
-    }
-    const contact: Contact = {
-      id: this.contactForm.get('id').value,
-      firstName: this.contactForm.get('firstName').value.trim(),
-      lastName: this.contactForm.get('lastName').value.trim(),
-      email: this.contactForm.get('email').value.trim(),
-      company: this.contactForm.get('company').value.trim(),
-      addressLine1: this.contactForm.get('addressLine1').value.trim(),
-      addressLine2: this.contactForm.get('addressLine2').value.trim(),
-      city: this.contactForm.get('city').value.trim(),
-      stateProvince: this.contactForm.get('stateProvince').value.trim(),
-      postalCode: this.contactForm.get('postalCode').value.trim(),
-      country: this.contactForm.get('country').value.trim(),
-    };
+  public get lastName() {
+    return this.contactForm.get('lastName');
+  }
 
-    this.closeContactsPanel.emit(contact);
-    this.closePanel();
+  public get email() {
+    return this.contactForm.get('email');
+  }
+
+  public get showWarningForInvalidLastName() {
+    return this.lastName.invalid && this.isOnSubmit;
+  }
+
+  public get showWarningForInvalidEmail() {
+    return this.email.invalid && this.isOnSubmit;
   }
 }

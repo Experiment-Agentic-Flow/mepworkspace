@@ -66,8 +66,20 @@ describe('ContactsComponent', () => {
   ];
 
   contactsFacadeStub = <any>{
+    saveContact(contact) {},
+    openPanel() {},
+    closePanel() {},
     get contacts$() {
       return of(contacts);
+    },
+    get loadedContactsStatus$() {
+      return of();
+    },
+    get isBusy$() {
+      return of();
+    },
+    get isPanelOpen$() {
+      return of();
     },
   };
 
@@ -95,6 +107,13 @@ describe('ContactsComponent', () => {
   });
 
   it('should create', () => {
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+    spyOnProperty(contactsFacadeStub, 'isBusy$').and.returnValue(of(false));
+    spyOnProperty(contactsFacadeStub, 'isPanelOpen$').and.returnValue(of(false));
+    fixture = TestBed.createComponent(ContactsComponent);
+
+    component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
 
@@ -138,14 +157,34 @@ describe('ContactsComponent', () => {
   });
 
   it('should open the contacts side panel', () => {
-    component.isContactsPanelOpen = false;
-    component.openContactsPanel();
-    expect(component.isContactsPanelOpen).toBeTruthy();
+    spyOn(contactsFacadeStub, 'openPanel');
+    component.onOpenContactsPanel();
+    expect(contactsFacadeStub.openPanel).toHaveBeenCalledTimes(1);
   });
 
   it('should close the contacts side panel', () => {
-    component.isContactsPanelOpen = true;
-    component.closeContactsPanel();
-    expect(component.isContactsPanelOpen).toBeFalsy();
+    spyOn(contactsFacadeStub, 'closePanel');
+    component.onCloseContactsPanel();
+    expect(contactsFacadeStub.closePanel).toHaveBeenCalledTimes(1);
+  });
+
+  it('should save the contact', () => {
+    const contact: Contact = {
+      id: '123',
+      firstName: 'John',
+      lastName: 'Smith',
+      email: 'email@email.com',
+      company: 'Trimble',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    spyOn(contactsFacadeStub, 'saveContact');
+    component.onSaveContact(contact);
+    expect(contactsFacadeStub.saveContact).toHaveBeenCalledTimes(1);
+    expect(contactsFacadeStub.saveContact).toHaveBeenCalledWith(contact);
   });
 });

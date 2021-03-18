@@ -34,4 +34,8 @@ export class PurchaseOrdersFacade {
   closeSliderPanel() {
     this.store.dispatch(PurchaseOrdersAction.closePanel());
   }
+  
+  loadSites() {
+    this.store.dispatch(PurchaseOrdersAction.loadSites());
+  }
 }
