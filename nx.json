@@ -361,6 +361,9 @@
     },
     "hcui-procurment-lists-feature": {
       "tags": ["scope:hcui", "type:feature"]
+    },
+    "hcui-procurment-lists-ui": {
+      "tags": ["scope:hcui", "type:ui"]
     }
   }
 }
