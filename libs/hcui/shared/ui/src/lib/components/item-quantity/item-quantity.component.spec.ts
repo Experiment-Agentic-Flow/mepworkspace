@@ -1,6 +1,6 @@
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 
 import { ItemQuantityComponent } from './item-quantity.component';
 import {Component, EventEmitter, Input, Output } from '@angular/core';
