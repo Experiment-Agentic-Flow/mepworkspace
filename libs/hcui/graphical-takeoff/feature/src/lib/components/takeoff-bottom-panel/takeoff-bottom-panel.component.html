@@ -12,15 +12,19 @@
   </div>
 
   <div id="customItemGridContainer" *ngIf="activePanel === 'addCustomItem'">
-    <mep-custom-item-grid
-      [dataSource]="customItemsDataSource"
-      (customItemSelectedEvent)="customItemSelected.emit($event)"
-      [deselectRow] = "deselectCustomItemRow">
-    </mep-custom-item-grid>
+    <mep-graphical-takeoff-custom-items-overview
+      [customItemQuantity] = "customItemQuantity"
+      (customItemFormInitialized)="handleCustomItemFormInitialized($event)"
+      (customItemDescriptionChanged)="handleCustomItemDescriptionChanged($event)"
+      (customItemQuantityCleared)="handleCustomItemQuantityCleared()"
+      (customItemMeasureTypeChanged)="handleCustomItemMeasureTypeChanged($event)"
+      (customItemFormSubmitted)="handleCustomItemFormSubmitted($event)"
+    >
+    </mep-graphical-takeoff-custom-items-overview>
   </div>
 
   <div id="auditTrailContainer" *ngIf="activePanel === 'auditTrail'">
-    <hcworkspace-takeoff-audit-trail 
+    <hcworkspace-takeoff-audit-trail
       (removeRow)="onRemoveRow($event)"
       [hasGraphicalTakeoff]="true"
     ></hcworkspace-takeoff-audit-trail>
