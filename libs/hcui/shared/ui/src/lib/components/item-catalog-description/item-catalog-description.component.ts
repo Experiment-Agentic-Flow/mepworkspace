@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -12,6 +12,7 @@ export class ItemCatalogDescriptionComponent implements OnInit {
   @Input() form: FormGroup;
   @Input() isFormSubmitted: boolean;
 
+  @Output() itemDescriptionChanged: EventEmitter<string> = new EventEmitter<string>();
   constructor() {}
 
   ngOnInit() {}
@@ -22,5 +23,9 @@ export class ItemCatalogDescriptionComponent implements OnInit {
 
   public get catalogNumber() {
     return this.form.get('catalogNumber') || null;
+  }
+
+  handleItemDescriptionChanged($event){
+    this.itemDescriptionChanged.emit($event.target.value);
   }
 }
