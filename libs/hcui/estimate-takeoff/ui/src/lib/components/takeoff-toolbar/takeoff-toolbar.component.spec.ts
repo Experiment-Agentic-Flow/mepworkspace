@@ -7,6 +7,8 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { Component } from '@angular/core';
 import { WindowToken } from '../../window';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 @Component({ template: '' })
 class StubComponent {}
@@ -27,18 +29,20 @@ describe('TakeoffToolbarComponent', () => {
         }
       }
     };
+
     TestBed.configureTestingModule({
       declarations: [TakeoffToolbarComponent, StubComponent],
       providers: [
         { provide: WindowToken, useFactory: () => mockWindow },
-        { provide: Window, useFactory: () => mockWindow }
+        { provide: Window, useFactory: () => mockWindow },
       ],
       imports: [
         TranslocoLocaleModule.init(),
         DxToolbarModule,
         TranslocoModule,
         AngularSvgIconModule,
-        HttpClientTestingModule
+        HttpClientTestingModule,
+        RouterTestingModule,
       ]
     }).compileComponents();
   }));
@@ -79,9 +83,19 @@ describe('TakeoffToolbarComponent', () => {
     expect(quickTakeoffButton).toBeNull();
   }));
 
+  describe('ngOnInit', () => {
+    it ('should assign router url value to defaultActiveItem', () =>{
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/test-route');
+      component.ngOnInit();
+      expect(component.defaultActiveItem).toEqual('/test-route');
+    });
+  });
+  
   describe('setDefaultActiveElement', () => {
-    it('should call setActiveElement if defaultActiveItem is quickTakeoff', () => {
-      component.defaultActiveItem = "quickTakeoff";
+    it('should call setActiveElement if route is quick', () => {
+      const ESTIMATE_TAKEOFF_URL = '/estimate-takeoff';
+      component.defaultActiveItem = ESTIMATE_TAKEOFF_URL + "/quick";
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();
@@ -89,8 +103,9 @@ describe('TakeoffToolbarComponent', () => {
       expect(setActiveSpy).toHaveBeenCalled();
     });
 
-    it('should call setActiveElement if defaultActiveItem is search', () => {
-      component.defaultActiveItem = "search";
+    it('should call setActiveElement if route is search', () => {
+      const ESTIMATE_TAKEOFF_URL = '/estimate-takeoff';
+      component.defaultActiveItem = ESTIMATE_TAKEOFF_URL + "/search";
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();
@@ -98,8 +113,9 @@ describe('TakeoffToolbarComponent', () => {
       expect(setActiveSpy).toHaveBeenCalled();
     });
 
-    it('should call setActiveElement if defaultActiveItem is addCustomItem', () => {
-      component.defaultActiveItem = "addCustomItem";
+    it('should call setActiveElement if route is custom-item', () => {
+      const ESTIMATE_TAKEOFF_URL = '/estimate-takeoff';
+      component.defaultActiveItem = ESTIMATE_TAKEOFF_URL + "/custom-item";
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();
@@ -107,8 +123,9 @@ describe('TakeoffToolbarComponent', () => {
       expect(setActiveSpy).toHaveBeenCalled();
     });
 
-    it('should call setActiveElement if defaultActiveItem is auditTrail', () => {
-      component.defaultActiveItem = "auditTrail";
+    it('should call setActiveElement if route is audit-trail', () => {
+      const ESTIMATE_TAKEOFF_URL = '/estimate-takeoff';
+      component.defaultActiveItem = ESTIMATE_TAKEOFF_URL + "/audit-trail";
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();

@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { Router } from '@angular/router';
 import { WindowToken } from '../../window';
 
 @Component({
@@ -11,35 +12,33 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
   @Output() searchClicked = new EventEmitter<any>();
   @Output() addCustomItemClicked = new EventEmitter<any>();
   @Output() auditTrailClicked = new EventEmitter<any>();
-
-  @Input() defaultActiveItem: string;
+  defaultActiveItem: string;
 
   ESTIMATE_TAKEOFF_URL = '/estimate-takeoff';
 
-  constructor(@Inject(WindowToken) private window: Window) {}
+  constructor(@Inject(WindowToken) private window: Window, private router: Router) {}
 
   ngOnInit() {
-
+    this.defaultActiveItem = this.router.url;
   }
 
   ngAfterViewInit() {
     this.setEventHandlers();
-
     this.setDefaultActiveElement();
   }
 
   setDefaultActiveElement() {
     switch(this.defaultActiveItem) {
-      case 'quickTakeoff':
+      case this.ESTIMATE_TAKEOFF_URL+'/quick':
         this.setActiveElement(document.getElementById("quickTakeoff"));
         break;
-      case 'search':
+      case this.ESTIMATE_TAKEOFF_URL+'/search':
         this.setActiveElement(document.getElementById("estimateTakeoffSearch"));
         break;
-      case 'addCustomItem':
+      case this.ESTIMATE_TAKEOFF_URL+'/custom-item':
         this.setActiveElement(document.getElementById("estimateTakeoffCustomItem"));
         break;
-      case 'auditTrail':
+      case this.ESTIMATE_TAKEOFF_URL+'/audit-trail':
         this.setActiveElement(document.getElementById("estimateTakeoffAuditTrail"));
         break;
     }
