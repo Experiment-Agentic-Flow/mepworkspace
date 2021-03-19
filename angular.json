@@ -5217,7 +5217,8 @@
             "styles": [],
             "scripts": [],
             "assets": []
-          }
+          },
+          "outputs": ["testreports/contentbrowser"]
         }
       }
     },
