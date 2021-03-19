@@ -508,14 +508,16 @@ export class GraphicalTakeoffComponent implements OnInit {
     if (this.activeAnnotations?.objects.length > 0) {
      const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
      this.stateService.updateAnnotationsAndEstimateItemsForScaleChange(drawingId, scaleMultiplier).pipe(take(1))
-       .subscribe(success => this.stateService.loadAnnotationsForDrawing(drawingId));
+       .subscribe( _ => this.stateService.loadAnnotationsForDrawing(drawingId));
     }
   }
 
   calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) => this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);
 
   getScaleMultiplier(scale: Scale) {
-    if (!scale) return null;
+    if (!scale) {
+      return null;
+    }
     const scaleMultiplier = scale.drawingLength / scale.screenLength / 96;
     return scale.drawingUoM?.isMetric ? scaleMultiplier * 2.54 : scaleMultiplier;
   }

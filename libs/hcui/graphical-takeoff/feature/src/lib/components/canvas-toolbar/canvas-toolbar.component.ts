@@ -40,7 +40,7 @@ export class CanvasToolbarComponent implements OnInit {
   @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
 
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
-  previousScaleId: string = "";
+  previousScaleId = "";
   previousScale: Scale;
 
   constructor() { }
