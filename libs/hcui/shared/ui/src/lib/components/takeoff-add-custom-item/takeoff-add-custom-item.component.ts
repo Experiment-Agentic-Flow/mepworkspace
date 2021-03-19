@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Catalog, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Guid } from 'guid-typescript';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
@@ -15,8 +16,13 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
 
+  @Output() customItemQuantityCleared = new EventEmitter();
+  @Output() formCanceled = new EventEmitter();
+  @Output() formInitialized = new EventEmitter<string>();
   @Output() formSubmitEvent = new EventEmitter();
+  @Output() itemDescriptionChanged = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
+
 
   @Input() isFormSubmitted$: Observable<boolean>;
   @Input() isSpinnerVisible$: Observable<boolean>;
@@ -31,8 +37,15 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() isSliderOpen: boolean = true;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
-
-
+  @Input() forGraphicalTakeoff: boolean = false;
+  @Input() set quantity(value: number) {
+    this._quantity = value;
+    if (this.priceLaborQuantity) {
+      this.priceLaborQuantity.quantity = this._quantity || 0;
+    }
+  }
+  _quantity;
+  itemId: string;
   itemForm: FormGroup;
   isFormSubmitted: boolean;
   priceLaborQuantity: PriceLaborQuantity;
@@ -44,6 +57,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.initPriceLaborQuantity();
     this.itemForm = this.createFormObject();
+    this.itemId = Guid.create().toString();
+
+    console.log('form initialized - 1', this.itemId);
+    this.formInitialized.emit(this.itemId);
 
     if (this.featureWbs) {
       this.itemForm.addControl('workBreakdown', new FormControl(''));
@@ -65,7 +82,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       labor: {
         labor: 0,
       },
-      quantity: 0,
+      quantity: this.forGraphicalTakeoff ? this.priceLaborQuantity?.quantity : 0,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
@@ -91,6 +108,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.measureTypeChanged.emit($event);
   }
 
+  handleCustomItemDescriptionChanged($event) {
+    this.itemDescriptionChanged.emit($event);
+  }
+
   onFormSubmit() {
     this.isFormSubmitted = true;
 
@@ -108,7 +129,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         itemDescription: this.itemForm.value.description,
         discountMultiplier: discountMultiplier,
         estimateId: this.selectedEstimateId,
-        id: null,
+        id: this.itemId,
         itemId: null,
         itemType: this.itemForm.value.itemType,
         labor: this.priceLaborQuantity.labor.labor,
@@ -133,6 +154,14 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
       this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode });
     }
+  }
+
+  onCancelForm() {
+    this.formCanceled.emit();
+  }
+
+  onQuantityCleared() {
+    this.customItemQuantityCleared.emit();
   }
 
   formatSizes(sizeOne, sizeTwo, sizeThree) {
