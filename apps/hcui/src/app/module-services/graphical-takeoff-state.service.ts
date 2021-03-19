@@ -50,6 +50,19 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   featureWBS$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
 
+  //This observable saves the current annotation from the annotation state and retries 3 times if it fails the first time.
+  private saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
+      take(1),
+      switchMap( item => this.annotationsService.saveAnnotationGroup(item).pipe(
+          map(_ => this.annotationsFacade.persistAnnotation(item)),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.saveAnnotationsFailed'));
+            return throwError(error);
+          })
+      )),
+      retry(3),
+  );
+
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
@@ -78,19 +91,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     retry(3),
    );
 
-    const saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
-      take(1),
-      switchMap( item => this.annotationsService.saveAnnotationGroup(item).pipe(
-        map(_ => this.annotationsFacade.persistAnnotation(item)),
-        catchError((error) => {
-          this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.saveAnnotationsFailed'));
-          return throwError(error);
-        })
-      )),
-      retry(3),
-    );
-
-    return forkJoin([concat(saveEstimateLineItem$, saveAnnotation$)]).pipe(
+    //Save EstimateItem first then if it succeeds proceed to save the annotations.
+    return forkJoin([concat(saveEstimateLineItem$, this.saveAnnotation$)]).pipe(
       catchError(x => {
         this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
         return EMPTY;
@@ -121,6 +123,14 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     );
   };
 
+  commitTakeoffForCustomItem(): Observable<any> {
+    return forkJoin([this.saveAnnotation$]).pipe(
+      catchError(x => {
+        this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
+        return EMPTY;
+      })
+    )
+  }
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
   createEstimateLineItem = (itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
       itemId,
