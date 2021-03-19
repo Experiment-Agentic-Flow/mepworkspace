@@ -13,9 +13,12 @@ export class AssemblySearchService {
   constructor(private config: TopazDataAccessConfig, private httpClient: HttpClient) {}
 
   search(pageNumber: number, pageSize: number, searchWord: string): Observable<SearchResponse<AssemblyDetail>> {
-    // API currently has restriction of max 50 results per page.
+    // API restrictions:
+    // Max 50 results per page.
+    // Must not contain any of the below special characters
     pageSize = pageSize > 50 ? 50 : pageSize;
-    const sanitizedSearchText = new HttpUrlEncodingCodec().encodeKey((searchWord).replace(/[\['"*<>|;:=^,\]]+/g, ''));
+    const sanitizedSearchText = new HttpUrlEncodingCodec().encodeValue((searchWord).replace(/[\['"*<>|;:=^,\]]+/g, ''));
+
     const url = `${this.config.assemblyURI}/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${sanitizedSearchText}`;
     return this.httpClient.get<SearchResponse<AssemblyDetail>>(url);
   }
