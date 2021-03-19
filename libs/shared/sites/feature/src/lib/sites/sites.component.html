@@ -4,9 +4,19 @@
   </div>
 
   <div class="row sites-header-space">
-    <trimble-button className="btn-primary" id="createNewSite" (onClick)="createNewSite()">{{
+    <button class="theme-button-primary" id="createNewSite" (click)="onOpenSitesPanel()">{{
       t('createNew')
-    }}</trimble-button>
+    }}</button>
+  </div>
+
+  <div>
+    <mep-sites-panel
+      [isPanelOpen]="isPanelOpen$"
+      [isSpinnerVisible]="isSpinnerVisible$"
+      (saveSite)="onSaveSite($event)"
+      (closeSitesPanel)="onCloseSitesPanel()"
+    >
+    </mep-sites-panel>
   </div>
 
   <div class="row">
