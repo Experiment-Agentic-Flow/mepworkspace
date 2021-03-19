@@ -55,6 +55,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
     switch (property) {
       case 'netPrice':
       case 'labor':
+      case 'discountMultiplier':
         this.summaryFacade.loadSummaryNotifications();
     }
   }
