@@ -5133,7 +5133,7 @@
       },
       "root": "apps/contentbrowser",
       "sourceRoot": "apps/contentbrowser/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
