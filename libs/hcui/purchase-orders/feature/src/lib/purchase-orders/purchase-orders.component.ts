@@ -1,4 +1,5 @@
-import { custom } from 'devextreme/ui/dialog';
+// import { custom } from 'devextreme/ui/dialog';
+import { SharedConfirmationDialog } from '@hcworkspace/shared/ui';
 import { Component, OnInit } from '@angular/core';
 import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -38,7 +39,8 @@ export class PurchaseOrdersComponent implements OnInit {
   constructor(
     private purchaseOrdersFacade: PurchaseOrdersFacade,
     private translocoService: TranslocoService,
-    private stateService: StateService
+    private stateService: StateService,
+    private sharedDeleteConfirmation: SharedConfirmationDialog
   ) {}
 
   ngOnInit() {
@@ -47,7 +49,7 @@ export class PurchaseOrdersComponent implements OnInit {
     this.isBusy$ = this.purchaseOrdersFacade.busySpinnerStatus$;
     this.translateStatus = this.translateStatus.bind(this);
     this.isPanelOpen$ = this.purchaseOrdersFacade.isPanelOpen$;
-    this.stateService.isFeatureSites$.pipe(take(1)).subscribe(isFeatureSites => {
+    this.stateService.isFeatureSites$.pipe(take(1)).subscribe((isFeatureSites) => {
       if (isFeatureSites) {
         this.purchaseOrdersFacade.loadSites();
         this.sites$ = this.stateService.sites$;
@@ -87,48 +89,12 @@ export class PurchaseOrdersComponent implements OnInit {
   }
 
   onDeletePurchaseOrder(purchaseOrderId: string) {
-    const result = this.customDialog(
-      'purchaseOrders.deletePurchaseOrder',
-      'purchaseOrders.warningDelete',
-      'purchaseOrders.cancelButton',
-      'purchaseOrders.deleteButton',
-      'modal-delete-button'
-    );
+    const deleteDialog = this.sharedDeleteConfirmation.deleteConfirmation();
 
-    result.then((dialogResult: any) => {
+    deleteDialog.then((dialogResult: any) => {
       if (dialogResult) {
         this.purchaseOrdersFacade.deletePurchaseOrder(purchaseOrderId);
       }
     });
-  }
-
-  private customDialog(
-    title: string,
-    message: string,
-    firstButtonText: string,
-    secondButtonText: string,
-    cssClasssecondButton: string
-  ): any {
-    const result = custom({
-      title: this.translocoService.translate(title),
-      messageHtml: this.translocoService.translate(message),
-      buttons: [
-        {
-          text: this.translocoService.translate(firstButtonText),
-          onClick: (e) => {
-            return false;
-          },
-        },
-        {
-          text: this.translocoService.translate(secondButtonText),
-          elementAttr: { class: cssClasssecondButton },
-          onClick: (e) => {
-            return true;
-          },
-        },
-      ],
-      showTitle: true,
-    }).show();
-    return result;
   }
 }
