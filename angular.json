@@ -5092,6 +5092,128 @@
           "style": "scss"
         }
       }
+    },
+    "livecount": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "apps/livecount",
+      "sourceRoot": "apps/livecount/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:browser",
+          "options": {
+            "outputPath": "dist/apps/livecount",
+            "index": "apps/livecount/src/index.html",
+            "main": "apps/livecount/src/main.ts",
+            "polyfills": "apps/livecount/src/polyfills.ts",
+            "tsConfig": "apps/livecount/tsconfig.app.json",
+            "aot": true,
+            "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"],
+            "styles": ["apps/livecount/src/styles.scss"],
+            "scripts": []
+          },
+          "configurations": {
+            "production": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/livecount/src/environments/environment.ts",
+                  "with": "apps/livecount/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "browserTarget": "livecount:build"
+          },
+          "configurations": {
+            "production": {
+              "browserTarget": "livecount:build:production"
+            }
+          }
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "browserTarget": "livecount:build"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "apps/livecount/tsconfig.app.json",
+              "apps/livecount/tsconfig.spec.json",
+              "apps/livecount/tsconfig.editor.json"
+            ],
+            "exclude": ["**/node_modules/**", "!apps/livecount/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "apps/livecount/src/test.ts",
+            "tsConfig": "apps/livecount/tsconfig.spec.json",
+            "karmaConfig": "apps/livecount/karma.conf.js",
+            "polyfills": "apps/livecount/src/polyfills.ts",
+            "styles": [],
+            "scripts": [],
+            "assets": []
+          }
+        }
+      }
+    },
+    "livecount-e2e": {
+      "root": "apps/livecount-e2e",
+      "projectType": "application",
+      "architect": {
+        "e2e": {
+          "builder": "@angular-devkit/build-angular:protractor",
+          "options": {
+            "protractorConfig": "apps/livecount-e2e/protractor.conf.js",
+            "devServerTarget": "livecount:serve"
+          },
+          "configurations": {
+            "production": {
+              "devServerTarget": "livecount:serve:production"
+            }
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["apps/livecount-e2e/tsconfig.e2e.json"],
+            "exclude": ["**/node_modules/**", "!apps/livecount-e2e/**/*"]
+          }
+        }
+      }
     }
   },
   "cli": {
