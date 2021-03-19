@@ -168,7 +168,7 @@ export class EventHandler {
     if (element == null) {
       await browser.actions().sendKeys(value).perform();
     } else {
-      await browser.actions().mouseMove(element).perform();
+      //await browser.actions().mouseMove(element).perform();
       await element.click();
       await element.clear();
       await element.sendKeys(value);

@@ -5,8 +5,10 @@ import { UiCommonModule } from "@hcworkspace/ui-common";
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
+import { By } from '@angular/platform-browser';
+import { MockComponent } from 'ng-mocks';
 
 @Component({ selector: 'mep-content-search', template: '' })
 class MockContentSearchComponent {
@@ -33,11 +35,12 @@ describe('GraphicalPanelBottomComponent', () => {
           addSearchItem: {},
         }
       },
-      addSearchProvider() {}
+      addSearchProvider() {},
+      addSearchProviders() {}
     };
 
     const stateServiceStub = <any>{
-      get contentProviders$() { return of([{}]) }
+      contentProviders$: of()
     }
     const translocoServceStub = {
       translateObject() { },
@@ -49,7 +52,11 @@ describe('GraphicalPanelBottomComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [UiCommonModule],
-      declarations: [ TakeoffBottomPanelComponent, MockContentSearchComponent, SliderPanelStub ],
+      declarations: [ 
+        TakeoffBottomPanelComponent, 
+        MockContentSearchComponent, 
+        SliderPanelStub
+      ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
@@ -87,23 +94,20 @@ describe('GraphicalPanelBottomComponent', () => {
 
   it('should add content search configuration for all content providers', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(<any>[
+    stateService.contentProviders$ = of(<any>[
       { id: '1', contentSearchConfig: { providerKey: 'first' } },
       { id: '2', contentSearchConfig: { providerKey: 'second' } }
-    ]));
-
+    ]);
     const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-    const addSearchProviderSpy = spyOn(contentSearchService, 'addSearchProvider').and.callFake(() => { });
+    const addSearchProvidersSpy = spyOn(contentSearchService, 'addSearchProviders');
 
     fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(addSearchProviderSpy.calls.allArgs()).toEqual([
-      <any>[{ providerKey: 'first' }],
-      <any>[{ providerKey: 'second' }]
-    ]);
+    expect(addSearchProvidersSpy).toHaveBeenCalledWith([{ providerKey: 'first' }, { providerKey: 'second' }]);
   });
+
   it('should add selected button text for takeoff in content search', () => {
     const translocoService = TestBed.inject(TranslocoService) as TranslocoService;
     translocoService.translateObject = () => <any>'add-takeoff-button';
@@ -119,5 +123,21 @@ describe('GraphicalPanelBottomComponent', () => {
 
 
     expect(contentSearchService.options.actions.addSearchItem.text).toEqual('add-takeoff-button');
+  });
+
+  describe('onRemoveRow', () => {
+    it('should emit removeRowFromAuditTrail event with the estimateLineitem', () => {        
+      const eventMock = <any>{
+        id: "123456",
+        itemDescription: "Test description"       
+      };
+
+      const removeRowFromAuditTrailSpy = spyOn(component.removeRowFromAuditTrail, 'emit');
+      component.onRemoveRow(eventMock);
+
+      fixture.detectChanges();
+
+      expect(removeRowFromAuditTrailSpy).toHaveBeenCalledWith(eventMock);
+    });
   });
 });

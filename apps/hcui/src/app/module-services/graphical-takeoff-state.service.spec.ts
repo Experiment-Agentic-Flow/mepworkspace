@@ -1,6 +1,6 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { CanvasCommand, Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService} from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
@@ -15,6 +15,8 @@ import { EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade }
 import { ToastService } from '@hcworkspace/utils-common';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -49,6 +51,13 @@ describe('GraphicalTakeoffStateService', () => {
       reloadItems(){}
     };
 
+    const licenseFacadeStub = <any> {
+      featureWBS$: of(false)
+    }
+
+    const wbsFacadeStub = <any> {
+      customerWbsNodes$: of()
+    }
 
     TestBed.configureTestingModule({
       imports:[
@@ -70,6 +79,8 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: TakeoffFacade, useValue: {} },
         { provide: ToastService, useValue: MockService(ToastService) },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub},
+        { provide: WbsFacade, useFactory: () => wbsFacadeStub }
       ],
     });
   });
@@ -271,13 +282,48 @@ describe('GraphicalTakeoffStateService', () => {
   
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
       const result = [];
-      service.deleteTakeoff("123").subscribe((res) => result.push(res));
+      service.deleteTakeoff("123","").subscribe((res) => result.push(res));
   
       flush();
       expect(estimateLineItemService.deleteEstimateLineItem).toHaveBeenCalled();
       expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalled();      
       expect(estimateLineItemService.reloadItems).toHaveBeenCalled();
     }));
+
+    it('should toast a success message when the line item has been deleted and the Item description is not null', () => {
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);   
+      const toastService = TestBed.inject(ToastService);
+     
+  
+      annotationsFacade.flattenedAnnotations$ = of({objects:[{id: "1234"}]});
+      spyOn(estimateLineItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
+      spyOn(estimateLineItemService, 'reloadItems');
+      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      const toastSuccessSpy = spyOn(toastService, 'success');
+  
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      service.deleteTakeoff("123","Test description").subscribe();
+      
+      expect(toastSuccessSpy).toHaveBeenCalled();
+    });
+
+    it('should not toast a success message when the line item has been deleted and the Item description is null', () => {
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);   
+      const toastService = TestBed.inject(ToastService);
+     
+  
+      annotationsFacade.flattenedAnnotations$ = of({objects:[{id: "1234"}]});
+      spyOn(estimateLineItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
+      spyOn(estimateLineItemService, 'reloadItems');
+      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      const toastSuccessSpy = spyOn(toastService, 'success');
+  
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      service.deleteTakeoff("123","").subscribe();
+      expect(toastSuccessSpy).not.toHaveBeenCalled();
+    });
   
   });
 
@@ -332,5 +378,29 @@ describe('GraphicalTakeoffStateService', () => {
     service.commitTakeoff().subscribe(()=>{}, ()=>{}); // requires error handler other wise test fails intermitently due to not being handled.
 
     expect(toastErrorSpy).toHaveBeenCalled();
+  });
+
+  it('should return featureWBS$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureWBS$ = of(true);
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const emit = [];
+    subject.featureWBS$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should return customerWbsNodes$ from WbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    wbsFacade.customerWbsNodes$ = of(<WbsNode[]>{})
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const emit = [];
+    subject.customerWbsNodes$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(<WbsNode[]>{});
   });
 });

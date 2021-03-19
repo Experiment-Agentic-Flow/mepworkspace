@@ -8,9 +8,10 @@ import { AuditTrailPage } from "./audit-trail/audit-trail.page";
 
 export class TakeoffGrid extends CommonGridsPage {
     constructor(gridId: string, columns: {}) {
-      super(gridId, columns);
+        super(gridId, columns);
     }
-  }
+}
+
 export class EstimateTakeoffPage {
     get grid(): TakeoffGrid {
         return new TakeoffGrid('takeoffGrid', TakeoffGridCommonColumns);
@@ -28,29 +29,35 @@ export class EstimateTakeoffPage {
         return new TakeoffGrid('takeoffGrid', TakeoffGridUSElectricalColumns);
       }
 
-    takeoffCustomItemButton = element(by.id('estimateTakeoffCustomItem'));
-    takeoffSearchButton = element(by.id('estimateTakeoffSearch'));
     nextSummaryButton = element(by.id('nextButton'));
     createAndTakeoffSliderPanel = element(by.id('customItemSidePanel'));
     customItemGrid = element(by.id('mepGrid'));
     auditTrailButton = element(by.id('estimateTakeoffAuditTrail'));
 
-    async clickTakeoffCustomItemButton(): Promise<void> {
-        await new EventHandler().Click(this.takeoffCustomItemButton);
-        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.customItemGrid);
-    }
+    customItemButton = element(by.id('estimateTakeoffCustomItem'));
+    searchButton = element(by.id('estimateTakeoffSearch'));
+    takeoffButton = element(by.id('add-search-item'));
 
-    async clickTakeoffSearchButton(): Promise<void> {
-        await new EventHandler().Click(this.takeoffSearchButton);
+    async clickCustomItemButton(): Promise<void> {
+        await new EventHandler().Click(this.customItemButton);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.customItemGrid);
     }
 
     async clickAuditTrailButton(): Promise<void> {
         await new EventHandler().Click(this.auditTrailButton);
-        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(new AuditTrailPage().grid.getAllDataRowsInGrid().first(),10000);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(new AuditTrailPage().grid.getAllDataRowsInGrid().first(), 10000);
     }
 
     async clickNextSummaryButton(): Promise<void> {
         await new EventHandler().Click(this.nextSummaryButton);
-        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(new SummaryPage().grid.getAllDataRowsInGrid().first(),10000);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(new SummaryPage().grid.getAllDataRowsInGrid().first(), 10000);
+    }
+
+    async clickSearchButton(): Promise<void> {
+        await new EventHandler().Click(this.searchButton);
+    }
+
+    async clickTakeoffButton(): Promise<void> {
+        await new EventHandler().Click(this.takeoffButton);
     }
 }
