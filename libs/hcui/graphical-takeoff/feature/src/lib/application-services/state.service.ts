@@ -33,6 +33,7 @@ export abstract class StateService {
   abstract clearSession();
   abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
   abstract commitTakeoff(): Observable<any>;
+  abstract commitTakeoffForCustomItem(): Observable<any>
   abstract createAnnotationGroup(payload: any);
   abstract createEstimateLineItem(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId?: string);
   abstract deleteTakeoff(estimateLineItemId: string, itemDescription: string): Observable<any>;
