@@ -1,5 +1,5 @@
-<mep-summary-new *ngIf="showNewSummary$ | async"></mep-summary-new>
+<mep-summary-new *ngIf="isNewSummary$ | async"></mep-summary-new>
 
-<div *ngIf="!(showNewSummary$ | async)">
+<div *ngIf="!(isNewSummary$ | async)">
   <router-outlet></router-outlet>
 </div>
