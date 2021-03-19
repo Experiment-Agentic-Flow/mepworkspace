@@ -9,8 +9,9 @@ describe('Contacts Selectors', () => {
         contacts: [],
         loadedContactsStatus: false,
         isBusy: false,
-      },
-    };
+        isPanelOpen: false
+      }
+    }
   });
 
   it('getContacts() should return the current loaded contacts', () => {
@@ -56,6 +57,12 @@ describe('Contacts Selectors', () => {
   it('getStatus should return the current operation status', () => {
     storeState.contacts.isBusy = true;
     const result = contactsQuery.getStatus(storeState);
+    expect(result).toEqual(true);
+  });
+
+  it('getStatusPanel should return the current panel status', () => {
+    storeState.contacts.isPanelOpen = true;
+    const result = contactsQuery.getStatusPanel(storeState);
     expect(result).toEqual(true);
   });
 });

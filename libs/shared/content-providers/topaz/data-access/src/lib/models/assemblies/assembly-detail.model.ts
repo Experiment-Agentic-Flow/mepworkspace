@@ -1,7 +1,7 @@
 import { AssemblyComponent } from "./assembly-component.model";
 
-export interface AssemblyDetails {
-  id: string;
-  assemblyName: string;
+export interface AssemblyDetail {
+  assemblyId: string;
+  name: string;
   components: AssemblyComponent[];
 }

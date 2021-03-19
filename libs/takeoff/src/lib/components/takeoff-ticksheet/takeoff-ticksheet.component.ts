@@ -438,7 +438,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.createJobItem.picklistId = picklistId;
 
     this.contentSearchService.options.searchTerm = itemName;
-    this.contentSearchService.options.searchResultComponent.pageSize = 60;
+    this.contentSearchService.options.searchResultComponent.pageSize = 49; // luckins does not work with figure of 50
     this.isContentSearchVisible = true;
   }
 

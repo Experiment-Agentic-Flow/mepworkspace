@@ -1,7 +1,8 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -14,6 +15,7 @@ import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 describe('TakeoffAddItemComponent', () => {
   let component: TakeoffAddItemComponent;
   let fixture: ComponentFixture<TakeoffAddItemComponent>;
+  const formBuilder: FormBuilder = new FormBuilder();
 
   const estimateLineItem: EstimateLineItem = {
     id: '',
@@ -47,9 +49,9 @@ describe('TakeoffAddItemComponent', () => {
   };
 
   @Directive({ selector: '[cdkTrapFocus]' })
-class CdkTrapFocusStubDirective {
-  @Input() cdkTrapFocus;
-}
+  class CdkTrapFocusStubDirective {
+    @Input() cdkTrapFocus;
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -67,6 +69,7 @@ class CdkTrapFocusStubDirective {
       providers: [
         { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: FormBuilder, useFactory: () => formBuilder },
       ],
     }).compileComponents();
   });
@@ -133,9 +136,14 @@ class CdkTrapFocusStubDirective {
       priceLaborUnitDisplayValue: '2',
     };
     fixture.detectChanges();
+    const expectedNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
+    component.itemForm = new FormBuilder().group({
+      ...estimateLineItem,
+      workBreakdown: expectedNode,
+    });
 
     const quantity = 1;
-    component.onQuantitySubmitted(quantity);
+    component.onTakeoffItemSubmitted(quantity);
 
     expect(component.estimateLineItem.labor).toEqual(component.priceLaborQuantity.labor.labor);
     expect(component.estimateLineItem.unitPrice).toEqual(component.priceLaborQuantity.price.price);
@@ -144,7 +152,43 @@ class CdkTrapFocusStubDirective {
     expect(component.estimateLineItem.priceLaborUnitDisplayValue).toEqual(
       component.priceLaborQuantity.priceLaborUnitDisplayValue
     );
-    expect(estimateLineItemSubmittedSpy).toHaveBeenCalled();
+    expect(estimateLineItemSubmittedSpy).toHaveBeenCalledWith({
+      estimateItem: component.estimateLineItem,
+      node: expectedNode,
+    });
+  });
+
+  it('onTakeoffItemSubmitted() should create null selected node when workbreakdown is null', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    const estimateLineItemSubmittedSpy = spyOn(component.estimateLineItemSubmitted, 'emit');
+
+    component.estimateLineItem = estimateLineItem;
+    component.priceLaborQuantity = {
+      price: {
+        price: 2,
+      },
+      labor: {
+        labor: 2,
+      },
+      quantity: 1,
+      priceLaborUnit: 2,
+      priceLaborUnitDisplayValue: '2',
+    };
+    fixture.detectChanges();
+
+    const expectedNode: WbsNode = { id: null, treeId: null, nodeName: null, forestId: null };
+    component.itemForm = new FormBuilder().group({
+      ...component.estimateLineItem,
+      workBreakdown: null,
+    });
+    const quantity = 1;
+    component.onTakeoffItemSubmitted(quantity);
+
+    expect(estimateLineItemSubmittedSpy).toHaveBeenCalledWith({
+      estimateItem: component.estimateLineItem,
+      node: expectedNode,
+    });
   });
 
   it('should update the labor and price when estimateLineItem changes', () => {
@@ -294,5 +338,52 @@ class CdkTrapFocusStubDirective {
 
     // Assert
     expect(assemblyDetailsComponent.assemblyQuantity).toEqual(100);
+  });
+
+  it('should show a medium spinner when configured as busy', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.showBusy = true;
+
+    fixture.detectChanges();
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+
+    expect(sliderPanel.showMepBusy).toBeTruthy();
+    expect(sliderPanel.mepBusySize).toEqual('medium');
+  });
+
+  it('should NOT show a spinner when configured as not being busy', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.showBusy = false;
+
+    fixture.detectChanges();
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+
+    expect(sliderPanel.showMepBusy).toBeFalsy();
+  });
+
+  it('should add workBreakdown control on form when featureWbs is true', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.featureWbs = true;
+
+    fixture.detectChanges();
+
+    expect(component.itemForm.controls.workBreakdown).toBeTruthy();
+  });
+
+  it('should not add wbs control when featureWbs is false', () => {
+    fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    component = fixture.componentInstance;
+    component.featureWbs = false;
+    fixture.detectChanges();
+
+    expect(component.wbsNodes).toEqual(undefined);
+    expect(component.itemForm.controls.workBreakdown).toBeFalsy();
   });
 });

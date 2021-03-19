@@ -1,10 +1,10 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { combineLatest, EMPTY, Observable } from 'rxjs';
+import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -14,12 +14,15 @@ import { StateService } from '../../application-services/state.service';
 })
 export class TakeoffSearchComponent implements OnInit, OnDestroy {
   alive = true;
+  isAddTakeoffBusy = false;
   estimateLineItem: EstimateLineItem;
 
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
+  featureWbs: boolean;
+  wbsNodes$: Observable<WbsNode[]>;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -32,12 +35,10 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   ngOnInit() {
     const options = this.contentSearchService.options;
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
-    this.stateService.contentProviders$.pipe(takeWhile(() => this.alive)).subscribe((providers) => {
-      providers.forEach((provider) => {
-        this.contentSearchService.addSearchProvider(provider.contentSearchConfig);
-      });
+    // Load search configuration for the content providers (this is necessary to render the search bar)
+    this.stateService.contentProviders$.pipe(take(1)).subscribe(providers => {
+      this.contentSearchService.addSearchProviders(providers.map(p => p.contentSearchConfig));
     });
-    this.contentSearchService.options.persistSearchState = true;
 
     combineLatest([
       this.stateService.selectedEstimateId$,
@@ -55,14 +56,25 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
       if (selectedItem) {
+        this.isAddTakeoffBusy = false;
         this.estimateLineItem = selectedItem;
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
       }
     });
+
+    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
+      this.featureWbs = featureWBS;
+      if (featureWBS) {
+        this.wbsNodes$ = this.stateService.customerWbsNodes$;
+      } else {
+        this.wbsNodes$ = EMPTY;
+      }
+    });
   }
 
-  onEstimateLineItemSubmitted(estimateLineItem: EstimateLineItem) {
-    this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
+  onEstimateLineItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    this.isAddTakeoffBusy = true;
+    this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
   }
 
   onCancelForm() {
