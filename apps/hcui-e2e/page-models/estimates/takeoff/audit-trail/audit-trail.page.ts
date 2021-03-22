@@ -1,4 +1,5 @@
 import { by, element } from 'protractor';
+import { EventHandler } from '../../../../common/handlers/event-handler';
 import { CommonGridsPage } from '../../../common/common-grids.page';
 import {
 AuditTrailGridCommonColumns,
@@ -31,4 +32,10 @@ export class AuditTrailPage {
   }
 
   auditTrailGrid = element(by.id('auditTrailGrid'));
+  deleteButton = element(by.id('delete-selected-row'));
+
+  async deleteItem(rowNumber: number): Promise<void> {
+    await this.grid.selectRow(rowNumber);
+    await new EventHandler().Click(this.deleteButton);
+  }
 }
