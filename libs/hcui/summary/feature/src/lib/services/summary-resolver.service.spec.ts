@@ -6,8 +6,6 @@ import { Store } from '@ngrx/store';
 import { SummaryFacade, SummaryLoaded, SummaryLoadError } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { LogsFacade } from '@hcworkspace/logger';
-import { ToastService } from '@hcworkspace/utils-common';
-import { StateService } from '../application-services/state.service';
 
 describe('Summary Resolver Service', () => {
   let subject: SummaryResolverService;
@@ -28,12 +26,6 @@ describe('Summary Resolver Service', () => {
     const logsFacadeStub = {
       saveLog() {}
     };
-    const toastServiceStub = {
-      error() {}
-    };
-    const stateServiceStub = {
-      isFeatureNewSummary$: EMPTY
-    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -42,8 +34,6 @@ describe('Summary Resolver Service', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
-        { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$)
       ]
     });
@@ -67,37 +57,18 @@ describe('Summary Resolver Service', () => {
     expect(summaryFacadeSpy).toHaveBeenCalled();
   });
 
-  it('should save the log if featureNewSummary$ is false and there is an error loading the summary', () => {
+  it('should save the log if there is an error loading the summary', () => {
     const translocoService = TestBed.inject(TranslocoService);
     const logsFacade = TestBed.inject(LogsFacade);
-    const stateService = TestBed.inject(StateService);
     spyOn(logsFacade, 'saveLog');
     spyOn(translocoService, 'translate')
       .withArgs('summary.loadSummary')
       .and.returnValue('loadSummary');
-    stateService.isFeatureNewSummary$ = of(false);
 
     subject.resolve(<any>{}, <any>{}).subscribe(() => {}, () => {});
 
     actions$.next(new SummaryLoadError(Error('error')));
 
     expect(logsFacade.saveLog).toHaveBeenCalledWith('loadSummary', 'error');
-  });
-
-  it('should display toast if featureNewSummary$ is true and there is an error loading the summary', () => {
-    const translocoService = TestBed.inject(TranslocoService);
-    const toastService = TestBed.inject(ToastService);
-    const stateService = TestBed.inject(StateService);
-    spyOn(toastService, 'error');
-    spyOn(translocoService, 'translate')
-      .withArgs('newSummary.loadSummaryError')
-      .and.returnValue('loadSummaryError');
-    stateService.isFeatureNewSummary$ = of(true);
-
-    subject.resolve(<any>{}, <any>{}).subscribe(() => {}, () => {});
-
-    actions$.next(new SummaryLoadError(Error('error')));
-
-    expect(toastService.error).toHaveBeenCalledWith('loadSummaryError');
   });
 });
