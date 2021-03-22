@@ -28,3 +28,5 @@ export * from './lib/components/mep-grid/validation-rules/range-rule';
 export * from './lib/components/mep-grid/validation-rules/required-rule';
 export * from './lib/components/mep-grid/validation-rules/string-length-rule';
 export * from './lib/components/mep-grid/options/mep-cell-notification-options';
+export * from './lib/directives/auto-focus/auto-focus.directive';
+export * from './lib/directives/scroll-into-view/scroll-into-view.directive';
