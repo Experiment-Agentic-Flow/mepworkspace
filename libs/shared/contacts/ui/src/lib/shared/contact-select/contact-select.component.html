@@ -5,7 +5,7 @@
         class="contact-select"
         [ngClass]="{ 'ng-select-option-marked-white': isMouseOnContactSelectorFooter === true }"
         [items]="contacts$ | async"
-        [addTag]="addCustomEmailOnlyContactTag"
+        [addTag]="addTag"        
         [multiple]="true"
         [searchFn]="searchContactFn"
         [hideSelected]="true"
@@ -14,6 +14,7 @@
         clearAllText=""
         (change)="onSelectionChanged($event)"
         formControlName="selectedContactsFormControl"
+        (add)="onAdd($event)"
       >
         <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
           <div class="contact-option text-truncate" [ngOptionHighlight]="search">
