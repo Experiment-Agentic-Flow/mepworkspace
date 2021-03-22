@@ -235,24 +235,6 @@ describe('ContactSelectComponent', () => {
       expect(result).toEqual(formattedName);
     });
 
-  it('addCustomEmailOnlyContactTag should return a contact object which contains just an id and an email with identical values', () => {
-    const expectedContact: Contact = {
-      id: 'mike.ralph@trimble.com',
-      email: 'mike.ralph@trimble.com',
-      firstName: '',
-      lastName: '',
-      company: '',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-    const emailOnlyContact: Contact = component.addCustomEmailOnlyContactTag('mike.ralph@trimble.com');
-    expect(emailOnlyContact).toEqual(expectedContact);
-  });
-
   describe('hasValidEmail', () => {
     using
       .cases(

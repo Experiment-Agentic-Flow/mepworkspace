@@ -15,3 +15,12 @@
 .form-group {
   position: relative;
 }
+
+:host ::ng-deep #informationForSupplier {
+  .contact-tag {
+    max-width: 228px;
+  }
+  .contact-tooltip .tooltip-content {
+    max-width: 286px;
+  }
+}

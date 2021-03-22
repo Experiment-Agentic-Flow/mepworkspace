@@ -15,6 +15,8 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   alive = true;
   sortedContacts$: Observable<Contact[]>;
   @Input() contacts$: Observable<Contact[]>;
+  @Input() allowMultipleSelection:boolean = false;
+  @Input() addTag:boolean = false;
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
   contactSelectForm: FormGroup;
@@ -147,23 +149,6 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
     }
   }
 
-  addCustomEmailOnlyContactTag = (customEmail: string) => {
-    const contactWithCustomEmail: Contact = {
-      id: customEmail,
-      email: customEmail,
-      firstName: '',
-      lastName: '',
-      company: '',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-    return contactWithCustomEmail;
-  };
-
   hasValidEmail(contact: Contact): boolean {
     if (contact.email.trim().length === 0) {
       return false;
@@ -188,5 +173,12 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
       return { required: true };
     }
     return null;
+  }
+
+  onAdd(event: Contact) {
+    if (!this.allowMultipleSelection) {
+      this.contactSelectForm.reset();
+      this.contactSelectForm.get('selectedContactsFormControl').setValue([event]);  
+    }
   }
 }
