@@ -159,7 +159,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.stateService.selectedEstimateLineItem$;
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
-  TRIMBLE_BLUE_COLOR = '#0D6AA8';
+  TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
 
   constructor(
     private toolsService: ToolsService,

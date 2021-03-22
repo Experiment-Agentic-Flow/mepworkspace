@@ -1637,7 +1637,7 @@ describe('GraphicalTakeoffComponent', () => {
         estimateId: 'test-estimate-id',
         measureType:'count',
         estimateLineItemId: 'estimate-line-item-id',
-        systemColor: '#0D6AA8'
+        systemColor: '#084A91'
       };
 
       flush();
@@ -1672,7 +1672,7 @@ describe('GraphicalTakeoffComponent', () => {
         estimateId: 'test-estimate-id',
         measureType:'count',
         estimateLineItemId: 'estimate-line-item-id',
-        systemColor: '#0D6AA8'
+        systemColor: '#084A91'
       };
 
       flush();
