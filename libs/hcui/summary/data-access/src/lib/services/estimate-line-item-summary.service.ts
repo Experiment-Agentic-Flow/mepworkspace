@@ -35,7 +35,7 @@ export class EstimateLineItemSummaryService {
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
       loadUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records/summary/${estimateId}`,
       updateUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records`,
-      errorHandler: (error) => this.onErrorHandler(error),
+      errorHandler: (error) => this.onErrorHandler(error)
     };
 
     const store = createStore(options);
