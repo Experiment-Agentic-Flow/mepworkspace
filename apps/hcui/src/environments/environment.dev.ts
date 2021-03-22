@@ -66,7 +66,7 @@ export const environment: IEnvironment = {
   termsURI: "https://dev-services.trimbleplatform.ninja/termsofservices",
   toolsURI: "",
   topazAssemblyURI: "https://dev-topaz.mepdevelopment.net",
-  topazURI: "https://stg-topaz.mepdevelopment.net/consumer/v3", // Topaz team suggestion: use their stg for our dev and stg, and use their prod for our prod
+  topazURI: "https://dev-topaz.mepdevelopment.net/consumer/v3",
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata'
 };

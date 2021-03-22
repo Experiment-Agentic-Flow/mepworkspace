@@ -507,6 +507,54 @@ describe('Summary Reducer', () => {
         expect(result.summaryNotificationLoaded).toBe(true);
         expect(result.summaryNotification).toEqual(notification);
       });
+
+      it('should disable the filter missing price items if there is no missing price notifications', () => {
+        const notification: SummaryNotification = <any>{ missingLaborCount: 10, missingNetPriceCount: 0 };
+        const action = new SummaryNotificationLoaded(notification);
+        const state: SummaryState = {
+          ...initialState,
+          filterMissingPriceItems: true,
+        };
+        const result: SummaryState = summaryReducer(state, action);
+
+        expect(result.filterMissingPriceItems).toEqual(false);
+      });
+
+      it('should disable the filter missing labor items if there is no missing labor notifications', () => {
+        const notification: SummaryNotification = <any>{ missingLaborCount: 0, missingNetPriceCount: 10 };
+        const action = new SummaryNotificationLoaded(notification);
+        const state: SummaryState = {
+          ...initialState,
+          filterMissingLaborItems: true,
+        };
+        const result: SummaryState = summaryReducer(state, action);
+
+        expect(result.filterMissingLaborItems).toEqual(false);
+      });
+
+      it('should not disable the filter missing labor items if there is missing labor notifications', () => {
+        const notification: SummaryNotification = <any>{ missingLaborCount: 2, missingNetPriceCount: 20 };
+        const action = new SummaryNotificationLoaded(notification);
+        const state: SummaryState = {
+          ...initialState,
+          filterMissingLaborItems: true,
+        };
+        const result: SummaryState = summaryReducer(state, action);
+
+        expect(result.filterMissingLaborItems).toEqual(true);
+      });
+
+      it('should not disable the filter missing price items if there is missing price notifications', () => {
+        const notification: SummaryNotification = <any>{ missingLaborCount: 10, missingNetPriceCount: 2 };
+        const action = new SummaryNotificationLoaded(notification);
+        const state: SummaryState = {
+          ...initialState,
+          filterMissingPriceItems: true,
+        };
+        const result: SummaryState = summaryReducer(state, action);
+
+        expect(result.filterMissingPriceItems).toEqual(true);
+      });
     });
 
     describe('SummaryNotificationError', () => {
@@ -533,14 +581,16 @@ describe('Summary Reducer', () => {
 
     it('should clear the existing price update estimate line items', () => {
       const previousState = <any>{
-        priceUpdateEstimateLineItems: [{
-          itemId: '1',
-          catalog: 'luckins',
-          unitPrice: 10,
-          labor: 20,
-          priceLaborUnit: 1,
-          priceLaborUnitDisplayValue: '1'
-        }],
+        priceUpdateEstimateLineItems: [
+          {
+            itemId: '1',
+            catalog: 'luckins',
+            unitPrice: 10,
+            labor: 20,
+            priceLaborUnit: 1,
+            priceLaborUnitDisplayValue: '1',
+          },
+        ],
       };
       const action = new CheckingPriceUpdateForEstimateLineItems();
       const result = summaryReducer(previousState, action);
@@ -603,7 +653,7 @@ describe('Summary Reducer', () => {
     it('should set priceUpdateEstimateLineItemsInProgress status as false once update done', () => {
       const previousState = <any>{
         priceUpdateEstimateLineItemsInProgress: true,
-        priceUpdateEstimateLineItemsCompleted: false
+        priceUpdateEstimateLineItemsCompleted: false,
       };
       const action = new ApplyPricingUpdateforEstimateLineItemsSuccess('success');
       const result = summaryReducer(previousState, action);
@@ -614,7 +664,7 @@ describe('Summary Reducer', () => {
     it('should set priceUpdateEstimateLineItemsCompleted status as true once update done', () => {
       const previousState = <any>{
         priceUpdateEstimateLineItemsInProgress: true,
-        priceUpdateEstimateLineItemsCompleted: false
+        priceUpdateEstimateLineItemsCompleted: false,
       };
       const action = new ApplyPricingUpdateforEstimateLineItemsSuccess('success');
       const result = summaryReducer(previousState, action);
@@ -625,12 +675,22 @@ describe('Summary Reducer', () => {
     it('should set priceUpdateEstimateLineItemsInProgress status as false once update has error', () => {
       const previousState = <any>{
         priceUpdateEstimateLineItemsInProgress: true,
-        priceUpdateEstimateLineItemsCompleted: false
+        priceUpdateEstimateLineItemsCompleted: false,
       };
       const action = new ApplyPricingUpdateforEstimateLineItemsError('failed');
       const result = summaryReducer(previousState, action);
 
       expect(result.priceUpdateEstimateLineItemsInProgress).toBeFalsy();
+    });
+
+    it('should disable filterPricingUpdateItems after apply pricing update success', () => {
+      const previousState = <any>{
+        filterPricingUpdateItems: true
+      };
+      const action = new ApplyPricingUpdateforEstimateLineItemsSuccess('success');
+      const result = summaryReducer(previousState, action);
+
+      expect(result.filterPricingUpdateItems).toBeFalsy();
     });
   });
 
