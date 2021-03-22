@@ -28,8 +28,17 @@ describe('SitesComponent', () => {
   ];
 
   sitesFacadeStub = <any>{
+    openPanel() { },
+    closePanel() { },
+    saveSite(site) { },
     get sites$() {
       return of(sites);
+    },
+    get isPanelOpen$() {
+      return of(false);
+    },
+    get isSpinnerVisible$() {
+      return of(false);
     }
   };
 
@@ -214,5 +223,38 @@ describe('SitesComponent', () => {
     };
     component.editSelectedSite(event);
     expect(router.navigate).toHaveBeenCalledWith(['sites/details'], { queryParams: { id: selectedId } });
+  });
+
+  it('onOpenSitesPanel should open the sites panel', () => {
+    spyOn(sitesFacadeStub, 'openPanel');
+
+    component.onOpenSitesPanel();
+
+    expect(sitesFacadeStub.openPanel).toHaveBeenCalledTimes(1);
+  });
+
+  it('onCloseSitesPanel should close the sites panel', () => {
+    spyOn(sitesFacadeStub, 'closePanel');
+
+    component.onCloseSitesPanel();
+
+    expect(sitesFacadeStub.closePanel).toHaveBeenCalledTimes(1);
+  });
+
+  it('should save the site', () => {
+    const site: Site = {
+      id: '123',
+      name: 'test',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'testCountry',
+    };
+    spyOn(sitesFacadeStub, 'saveSite');
+    component.onSaveSite(site);
+    expect(sitesFacadeStub.saveSite).toHaveBeenCalledTimes(1);
+    expect(sitesFacadeStub.saveSite).toHaveBeenCalledWith(site);
   });
 });

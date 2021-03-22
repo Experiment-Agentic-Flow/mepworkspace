@@ -1,4 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component, Input } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
+import { Site } from '@hcworkspace/shared/sites/data-access';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { using } from 'jasmine-test-cases';
 
 import { SitesPanelComponent } from './sites-panel.component';
 
@@ -6,11 +11,26 @@ describe('SitesPanelComponent', () => {
   let component: SitesPanelComponent;
   let fixture: ComponentFixture<SitesPanelComponent>;
 
+  @Component({ selector: 'mep-slider-panel', template: '' })
+  class SliderPanelStub {
+    @Input() canTrapFocus = true;
+    @Input() isOpen = false;
+    @Input() isFooterHidden = false;
+    @Input() isHeaderHidden = false;
+    @Input() showCloseBtn = true;
+    @Input() panelWidth = 320;
+    @Input() panelTopPosition = 48;
+    @Input() panelHeight = 'calc(100% - 48px)';
+    @Input() showMepBusy = false;
+    @Input() mepBusySize = '';
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SitesPanelComponent ]
-    })
-    .compileComponents();
+      declarations: [SitesPanelComponent, SliderPanelStub],
+      imports: [TranslocoTestingModule, ReactiveFormsModule],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -21,5 +41,169 @@ describe('SitesPanelComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should have whitespace validator on name form control', () => {
+    const site: Site = {
+      id: '123',
+      name: '',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'testCountry',
+    };
+    component.siteForm.patchValue(site);
+    fixture.detectChanges();
+
+    const control = component.siteForm.controls['name'];
+    const nameValidator = control.validator(control);
+    expect(nameValidator).toEqual({ whitespace: true });
+  });
+
+  it('onOpenPanel should reset the form', () => {
+    spyOn(component, 'reset');
+
+    component.onOpenPanel();
+
+    expect(component.reset).toHaveBeenCalledTimes(1);
+  });
+
+  it('reset should clear the form an set isOnSubmit to false', () => {
+    component.reset();
+
+    expect(component.siteForm.get('id').value).toBeNull();
+    expect(component.siteForm.get('name').value).toBeNull();
+    expect(component.siteForm.get('addressLine1').value).toBeNull();
+    expect(component.siteForm.get('addressLine2').value).toBeNull();
+    expect(component.siteForm.get('city').value).toBeNull();
+    expect(component.siteForm.get('stateProvince').value).toBeNull();
+    expect(component.siteForm.get('postalCode').value).toBeNull();
+    expect(component.siteForm.get('country').value).toBeNull();
+  });
+
+  it('onClosePanel should emit an event which indicates closing of the side panel', () => {
+    spyOn(component.closeSitesPanel, 'emit');
+
+    component.onClosePanel();
+
+    expect(component.closeSitesPanel.emit).toHaveBeenCalledWith('close');
+  });
+
+  it('onSubmit should set isOnSubmit to true', () => {
+    component.isOnSubmit = false;
+
+    component.onSubmit();
+
+    expect(component.isOnSubmit).toBeTruthy();
+  });
+
+  it('onSubmit should not save site when form is invalid', () => {
+    spyOn(component.saveSite, 'emit');
+    spyOnProperty(component.siteForm, 'invalid').and.returnValue(true);
+
+    component.onSubmit();
+
+    expect(component.saveSite.emit).not.toHaveBeenCalled();
+    expect(component.isOnSubmit).toBeTruthy();
+  });
+
+  it('onSubmit should save site when form is valid', () => {
+    const testSite: Site = {
+      id: '',
+      name: 'testName',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'testCountry',
+    };
+    const expectedsite: Site = {
+      id: '',
+      name: 'testName',
+      addressLine1: 'testAddress1',
+      addressLine2: 'testAddress2',
+      city: 'testCity',
+      stateProvince: 'testStateprovince',
+      postalCode: 'testPostalCode',
+      country: 'testCountry',
+    };
+    component.siteForm.patchValue(testSite);
+    spyOn(component.saveSite, 'emit');
+    spyOnProperty(component.siteForm, 'invalid').and.returnValue(false);
+    fixture.detectChanges();
+
+    component.onSubmit();
+
+    expect(component.saveSite.emit).toHaveBeenCalledWith(expectedsite);
+    expect(component.isOnSubmit).toBeTruthy();
+  });
+
+  it('onSubmit should set empty on fields that are not complete', () => {
+    spyOnProperty(component.siteForm, 'invalid').and.returnValue(false);
+    const setSpyName = spyOn(component.siteForm.get('name'), 'setValue');
+    const setSpyAddressLine1 = spyOn(component.siteForm.get('addressLine1'), 'setValue');
+    const setSpyAddressLine2 = spyOn(component.siteForm.get('addressLine2'), 'setValue');
+    const setSpyCity = spyOn(component.siteForm.get('city'), 'setValue');
+    const setSpyStateProvince = spyOn(component.siteForm.get('stateProvince'), 'setValue');
+    const setSpyPostalCode = spyOn(component.siteForm.get('postalCode'), 'setValue');
+    const setSpyCountry = spyOn(component.siteForm.get('country'), 'setValue');
+    const site: Site = {
+      id: '',
+      name: null,
+      addressLine1: null,
+      addressLine2: null,
+      city: null,
+      stateProvince: null,
+      postalCode: null,
+      country: null,
+    };
+    component.siteForm.patchValue(site);
+    fixture.detectChanges();
+
+    component.onSubmit();
+
+    expect(setSpyName).toHaveBeenCalledWith('');
+    expect(setSpyAddressLine1).toHaveBeenCalledWith('');
+    expect(setSpyAddressLine2).toHaveBeenCalledWith('');
+    expect(setSpyCity).toHaveBeenCalledWith('');
+    expect(setSpyStateProvince).toHaveBeenCalledWith('');
+    expect(setSpyPostalCode).toHaveBeenCalledWith('');
+    expect(setSpyCountry).toHaveBeenCalledWith('');
+  });
+
+  using
+    .cases([''], [' '], [null], [undefined])
+    .it(
+      'should show warning when site name is empty, empty with space, null or undefined and create button is pressed',
+      (name) => {
+        component.siteName.setValue(name);
+        component.isOnSubmit = true;
+
+        expect(component.siteName.errors).toBeDefined();
+        expect(component.showWarningForInvalidSiteName).toBeTruthy();
+      }
+    );
+
+  using
+    .cases([''], [' '], [null], [undefined])
+    .it(
+      'should not show warning when site name is empty, empty with space, null or undefined and create button is not pressed',
+      (name) => {
+        component.siteName.setValue(name);
+
+        expect(component.siteName.errors).toBeDefined();
+        expect(component.showWarningForInvalidSiteName).toBeFalsy();
+      }
+    );
+
+  it('should not show warning when site name is valid and create button is pressed', () => {
+    component.siteName.setValue('test');
+    component.isOnSubmit = true;
+
+    expect(component.siteName.errors).toBeDefined();
+    expect(component.showWarningForInvalidSiteName).toBeFalsy();
   });
 });

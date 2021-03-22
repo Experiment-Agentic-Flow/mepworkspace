@@ -9,6 +9,8 @@
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
+  [showMepBusy]= " (isSpinnerVisible | async)"
+  [mepBusySize]="'medium'"
   (open)= "onOpenPanel()"
   (close)= "onClosePanel()"
 >
@@ -22,7 +24,6 @@
     <form [formGroup]="siteForm" id="siteForm" *transloco="let t; read: 'sites'"
       (ngSubmit)="onSubmit()"
       #submitContactForm="ngForm"
-      [mepSpinner]="isSpinnerVisible | async"  mepSpinnerSize="medium" mepSpinnerPosition="center"
       >
       <div class="form-group">
         <label class="theme-input-label theme-input-required-asterisk">{{ t('siteName') }}</label>

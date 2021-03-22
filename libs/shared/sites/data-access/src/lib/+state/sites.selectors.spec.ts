@@ -8,7 +8,8 @@ describe('Sites Selectors', () => {
       sites: {
         sites: [],
         loadedSitesStatus: false,
-        isBusy: false
+        isBusy: false,
+        isPanelOpen: false
       }
     };
   });
@@ -50,6 +51,12 @@ describe('Sites Selectors', () => {
   it('getStatus should return the current operation status', () => {
     storeState.sites.isBusy = true;
     const result = sitesQuery.getStatus(storeState);
+    expect(result).toEqual(true);
+  });
+
+  it('getStatusPanel should return the current panel status', () => {
+    storeState.sites.isPanelOpen = true;
+    const result = sitesQuery.getStatusPanel(storeState);
     expect(result).toEqual(true);
   });
 });
