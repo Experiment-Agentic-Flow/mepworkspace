@@ -253,6 +253,9 @@ export class GraphicalTakeoffComponent implements OnInit {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
+        this.isAddTakeoffBusy = true;
+        this.stateService.toggleAddTakeoffItemSlider(true);
+      
         this.stateService.createEstimateLineItem(
           addedItem.data.id,
           selectedEstimateId,

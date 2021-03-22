@@ -33,6 +33,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
+    
     const options = this.contentSearchService.options;
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
     this.stateService.contentProviders$.pipe(takeWhile(() => this.alive)).subscribe((providers) => {
@@ -49,6 +50,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
+        this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
+        this.isAddTakeoffBusy = true;
         this.estimateLineItemService.createEstimateLineItemFromCatalog(
           addedItem.data.id,
           selectedEstimateId,
@@ -60,7 +63,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
       if (selectedItem) {
         this.isAddTakeoffBusy = false;
         this.estimateLineItem = selectedItem;
-        this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
+        
       }
     });
 
