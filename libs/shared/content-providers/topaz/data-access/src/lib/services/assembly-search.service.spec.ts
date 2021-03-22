@@ -38,7 +38,7 @@ describe('AssemblySearchService', () => {
       config.assemblyURI = 'https://topaz.com/assembly';
       const pageNumber = 1;
       const pageSize = 50;
-      const searchWord = "2' x 4' 4-Lamp T-Bar (#12/2C)";
+      const searchWord = '2 x 4 4-Lamp + T-Bar (#12/2C)';
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject = TestBed.inject(AssemblySearchService);
@@ -46,9 +46,29 @@ describe('AssemblySearchService', () => {
 
       const expectedUrl = `${
         config.assemblyURI
-      }/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${"2'%20x%204'%204-Lamp%20T-Bar%20(%2312%2F2C)"}`;
+      }/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${'2%20x%204%204-Lamp%20+%20T-Bar%20(%2312/2C)'}`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('GET');
+    });
+
+    ['\'', '"', ':', ';', ',', '^', '*', '|', '[', ']', '<', '>', '='].forEach((testCharacter) => {
+      it(`should strip unsupported character ${testCharacter} from the specified search text`, () => {
+        const config = TestBed.inject(TopazDataAccessConfig);
+        config.assemblyURI = 'https://topaz.com/assembly';
+        const pageNumber = 1;
+        const pageSize = 50;
+        const searchWord = `4-Lamp(${testCharacter})`;
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const subject = TestBed.inject(AssemblySearchService);
+        subject.search(pageNumber, pageSize, searchWord).subscribe();
+
+        const expectedUrl = `${
+          config.assemblyURI
+        }/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${'4-Lamp()'}`;
+        const requestWrapper = httpTestingController.expectOne(expectedUrl);
+        expect(requestWrapper.request.method).toEqual('GET');
+      });
     });
 
     it('should restrict the pagesize to a maximum of 50 as per the API limitation', () => {
@@ -62,7 +82,9 @@ describe('AssemblySearchService', () => {
       const subject = TestBed.inject(AssemblySearchService);
       subject.search(pageNumber, pageSize, searchWord).subscribe();
 
-      const expectedUrl = `${config.assemblyURI}/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${50}&searchText=${searchWord}`;
+      const expectedUrl = `${
+        config.assemblyURI
+      }/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${50}&searchText=${searchWord}`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('GET');
     });
