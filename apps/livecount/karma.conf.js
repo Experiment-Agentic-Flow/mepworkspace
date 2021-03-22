@@ -8,9 +8,35 @@ module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      outputDir: '../../testreports',
+      outputFile: 'livecount.xml',
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null,
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/apps/livecount'),
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html',
+        },
+      },
+      dir: join(__dirname, '../../testreports/livecount/coverage'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 99,
+          branches: 99,
+          functions: 99,
+          lines: 99,
+        },
+      },
     },
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
   });
 };
