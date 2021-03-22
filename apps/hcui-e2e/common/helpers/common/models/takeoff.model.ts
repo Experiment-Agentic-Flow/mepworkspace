@@ -7,6 +7,8 @@ export interface AuditView {
 }
 
 export class Takeoff {
+  supplier? : string;
+  quoteRequest: string;
   sortOrder?: string;
   userQuantityEdit?: boolean;
   discountMultiplierManuallyChanged?: boolean;

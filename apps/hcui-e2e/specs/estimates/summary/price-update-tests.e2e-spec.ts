@@ -11,43 +11,13 @@ import { SeedDataHelper } from "../../../common/helpers/common/seed-data.helper"
 import { EstimatesPage } from "../../../page-models/estimates/estimates.page";
 import { EstimateTakeoffPage } from "../../../page-models/estimates/takeoff/estimate-takeoff.page";
 import { SummaryPage } from "../../../page-models/estimates/summary/summary.page";
+import { CreateCustomItemHelper } from "../../../common/helpers/estimates/takeoff/create-custom-item.helper";
+import { UKCustomItem1, UKCustomItemWith0Price0Labor } from "../../../common/data-setup/estimates/takeoff/custom-item.data";
+import { UKPriceUpdateItem1WithIncorrectPrice, UKPriceUpdateItem1WithUpdatedPrice, UKPriceUpdateItem2WithIncorrectPrice, UKPriceUpdateItem2WithUpdatedPrice } from "../../../common/data-setup/estimates/takeoff/price-update.data";
+import { NotificationsFor, NotificationsHelper } from "../../../common/helpers/estimates/summary/notifications.helper";
 
 describe('Full screen takeoff , Price Update Tests', () => {
-    const dataArray = [
-        {
-            catalog: "Luckins",
-            catalogNumber: "EPB110010",
-            discountMultiplier: 1,
-            itemDescription: "Marley EPB110010 10mmx100m Pipe Barrier",
-            itemId: "385617037",
-            itemType: "Pipe",
-            labor: 1.333,
-            manufacturer: "Marley Plumbing & Drainage",
-            material: "PE-X Grey",
-            measureType: "length",
-            priceLaborUnit: 1,
-            priceLaborUnitDisplayValue: 1,
-            quantity: 34,
-            sizeString: "200mm",
-            unitPrice: 10,
-        },
-        {   
-            catalog: "Luckins",
-            itemDescription: "Ansell ACONLED/FBEND Flexi Bend 200mm",
-            itemId: '401468319',
-            itemType: 'Custom',    
-            manufacturer: 'Metsec Cable Management',
-            material: '',
-            quantity: 34,
-            unitPrice: 1.10,
-            discountMultiplier: 1.000,
-            measureType: "count",
-            labor: 0.450,
-            priceLaborUnit: 1,
-            priceLaborUnitDisplayValue: 1,
-            sizeString: "200mm",
-        },
-    ]
+    const dataArray = [UKPriceUpdateItem1WithIncorrectPrice, UKPriceUpdateItem2WithIncorrectPrice]
 
     beforeAll(async () => {
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
@@ -64,15 +34,18 @@ describe('Full screen takeoff , Price Update Tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'PriceUpdateTests', 'PriceUpdateTestsId');
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
+            await browser.sleep(2500);
             await new SeedDataHelper().createEUEstimateWithNoDrawingUploadTakeoff(testEstimate.estimateName, dataArray);
-            await browser.refresh();
-        })
-
-        it('should display price update notification when item price is not up to date', async () => {
             await new EstimatesPage().clickOnEstimate(testEstimate.estimateName);
             await new EstimateTakeoffPage().clickNextSummaryButton();
+        })
+
+        it('should display correct missing price and labor notifications', async () => {
             await new SummaryPage().clickNotificationsToolbarIcon();
-            expect(await new SummaryPage().getAllNotifications()).toEqual(jasmine.arrayContaining(['Pricing Update\n2 item(s) with an updated price']));
+            await new SummaryPage().clickUpdatePricesButton();
+            await new SummaryPage().gridUK.clickFreespaceRow();
+            expect(await new SummaryPage().gridUK.getAllCellValuesForRow(1)).toEqual(Object.values(UKPriceUpdateItem1WithUpdatedPrice).slice(0,15));
+            expect(await new SummaryPage().gridUK.getAllCellValuesForRow(2)).toEqual(Object.values(UKPriceUpdateItem2WithUpdatedPrice).slice(0,15));
         })
 
         afterAll(async () => {
