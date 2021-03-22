@@ -6,6 +6,7 @@ import { TopazDataAccessConfig } from "../config/topaz-data-access.config";
 import { TopazSearchService } from "../services/topaz-search.service";
 import { TopazDataFilter } from "../models/topaz-data-filter.model";
 import { TopazSearchAdapter } from "./topaz-search.adapter";
+import { SearchParams } from "@hcworkspace/shared/content-search/data-access";
 
 describe('TopazSearchAdapter', () => {
   const config: TopazDataAccessConfig = <any>{ topazURI: "testTopaz" };
@@ -39,24 +40,18 @@ describe('TopazSearchAdapter', () => {
   });
 
 
-  describe('Search', () => {
+  describe('runSearchQuery()', () => {
     it('should perform a keyword search', () => {
-      const mockTopazSearchService = TestBed.inject(TopazSearchService) as TopazSearchService;
-      mockTopazSearchService.search = jasmine
-        .createSpy('search')
-        .withArgs({ searchWords: 'search-term', recordCount: 1000, startRecordIndex: 0 })
-        .and.returnValue(of([{ fittingEntryID: '1' }]));
-      const subject = TestBed.inject(TopazSearchAdapter) as TopazSearchAdapter;
+      const mockTopazSearchService = TestBed.inject(TopazSearchService);
+      const subject = TestBed.inject(TopazSearchAdapter);
+      const searchParams: SearchParams = { searchTerm: 'search-term' };
+      const mappedResults = <any>[{ id: "foo1" }, { id: "foo2" }];
+      const searchSpy = spyOn(mockTopazSearchService, 'search').and.returnValue(of(mappedResults));
 
-      // Act
-      const emits = [];
-      subject
-        .runSearchQuery({ searchTerm: 'search-term' })
-        .subscribe(results => emits.push(results));
-
-      // Assert
-      expect(emits[0]).toEqual({ data: [{ id: '1', fittingEntryID: '1' }] });
-
+      subject.runSearchQuery(searchParams).subscribe(searchResults => {
+        expect(searchSpy).toHaveBeenCalledWith({searchWords: searchParams.searchTerm, pageSize: 1000, pageNumber: 1})
+        expect(searchResults).toEqual({ data: mappedResults });
+      });
     });
   });
 });

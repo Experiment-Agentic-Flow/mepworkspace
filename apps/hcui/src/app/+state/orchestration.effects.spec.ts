@@ -32,6 +32,10 @@ import {
 } from '@hcworkspace/hcui/summary/data-access';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/hcui/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { using } from 'jasmine-test-cases';
+import { loadSites as PurchaseOrdersLoadSitesAction } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { loadSites as SitesLoadSitesAction } from '@hcworkspace/shared/sites/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -423,6 +427,14 @@ describe('Orchestration effects', () => {
     expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
   });
 
+  it('should dispatch [Sites] loadSites action on [PurchaseOrders] loadSites action', () => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: PurchaseOrdersLoadSitesAction() });
+
+    expect(subject.loadSites$).toBeObservable(hot('a', { a: SitesLoadSitesAction() }));
+  });
+
   describe('loadFinalPricing', () => {
     it('should return EstimateFinalPricingLoaded action with true when the footerProjectTotal is > 0', () => {
       const data = { footerProjectTotal: 100 };
@@ -481,6 +493,46 @@ describe('Orchestration effects', () => {
         hot('a', { a: new EstimateFinalPricingLoaded(true, estimateId) })
       );
       expect(setFinalPricingCheckInProgressSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('hideTakeoffItemSliderAndTakeoffButton$', () => {
+    using
+      .cases('/estimate-takeoff/search', '/graphical-takeoff')
+      .it(
+        'should dispatch resetSelectedEstimateLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
+        (urlValue) => {
+          const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+          const routerNavigatedAction = {
+            type: ROUTER_NAVIGATED,
+            payload: {
+              routerState: {
+                url: urlValue,
+              },
+            },
+          };
+          actions$ = hot('-a', { a: routerNavigatedAction });
+          expect(subject.hideTakeoffItemSliderAndTakeoffButton$).toBeObservable(
+            hot('-(abc)', {
+              a: EstimateTakeoffActions.resetSelectedEstimateLineItem(),
+              b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
+              c: ContentSearchActions.clearSearchResultsKeys(),
+            })
+          );
+        }
+      );
+  });
+
+  describe('clearSearchResultsKeys$', () => {
+    it('should dispatch clearSearchResultsKeys on createEstimateLineItemSuccess action', () => {
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const estimateLineItem: EstimateLineItem = <any>{};
+
+      actions$ = hot('a', { a: EstimateTakeoffActions.createEstimateLineItemSuccess({ item: estimateLineItem }) });
+
+      expect(subject.clearSearchResultsKeys$).toBeObservable(
+        hot('a', { a: ContentSearchActions.clearSearchResultsKeys() })
+      );
     });
   });
 });

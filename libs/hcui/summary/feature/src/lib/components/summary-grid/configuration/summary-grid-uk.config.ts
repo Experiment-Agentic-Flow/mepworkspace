@@ -36,6 +36,7 @@ export class SummaryGridUkConfig {
       this.columnDefinitions.sizeString,
       this.columnDefinitions.manufacturer,
       this.columnDefinitions.supplier,
+      this.columnDefinitions.quotes,
       this.columnDefinitions.quantity,
       this.columnDefinitions.unitPrice,
       this.columnDefinitions.discountMultiplier,

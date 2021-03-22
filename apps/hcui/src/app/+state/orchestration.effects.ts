@@ -3,7 +3,7 @@ import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, catchError } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, catchError, mergeMap } from 'rxjs/operators';
 
 import {
   EstimatesActionTypes,
@@ -29,6 +29,8 @@ import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/hcui/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { PurchaseOrdersActionTypes } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { loadSites } from '@hcworkspace/shared/sites/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -168,6 +170,13 @@ export class OrchestrationEffects {
       map(() => ContactsLoadContactsAction())
     )
   );
+  
+  loadSites$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(PurchaseOrdersActionTypes.LoadSites),
+      map(() => loadSites())
+    )
+  );
 
   @Effect()
   loadEstimateFinalPricing$ = this.actions$.pipe(
@@ -186,6 +195,30 @@ export class OrchestrationEffects {
           return of(new LoadFinalPricingError(error, action.payload));
         })
       );
+    })
+  );
+
+  @Effect()
+  hideTakeoffItemSliderAndTakeoffButton$ = this.actions$.pipe(
+    ofType(ROUTER_NAVIGATED),
+    map((r: RouterNavigationAction) => ({
+      url: r.payload.routerState.url,
+    })),
+    filter(({ url }) => {
+      return url.startsWith('/estimate-takeoff/search') || url.startsWith('/graphical-takeoff');
+    }),
+    mergeMap(() => [
+      EstimateTakeoffActions.resetSelectedEstimateLineItem(),
+      EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
+      ContentSearchActions.clearSearchResultsKeys()
+    ])
+  );
+
+  @Effect()
+  clearSearchResultsKeys$ = this.actions$.pipe(
+    ofType(EstimateTakeoffActions.createEstimateLineItemSuccess),
+    map(() => {
+      return ContentSearchActions.clearSearchResultsKeys();
     })
   );
 

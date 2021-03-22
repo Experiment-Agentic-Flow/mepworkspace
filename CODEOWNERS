@@ -3,6 +3,7 @@
 @@@EstimationGroup        matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com raluca_lapusneanu@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com
 @@@QAGroup                ajitkartik_mohanraja@trimble.com hemalatha_rengaramanujam@trimble.com dave_johnson@trimble.com edmund_chua@trimble.com rich_olson@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com shubhada_bhalerao@trimble.com simona_purcaroiu@trimble.com loredana_iosub@trimble.com
 @@@Pulsar                 emanuela_fenechiu@trimble.com george_folea@trimble.com
+@@@Raptor                 alex_muntean@trimble.com cristian_secheli@trimble.com dana_scanteie@trimble.com imola_csiki@trimble.com ionutalexandru_alesandrescu@trimble.com jozsef_kurta@trimble.com victor_vladu@trimble.com
 
 @@@Bizet                  raluca_lapusneanu@trimble.com danut_iarca@trimble.com nicolae_tipeiu@trimble.com luminita_bobu@trimble.com mugurel_cinjauionut@trimble.com dragosmihai_stancioi@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
 @@@Beethoven              marian_stefan@trimble.com alin_popescu@trimble.com sabin_pruna@trimble.com ralucaioana_borcea@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
@@ -90,3 +91,7 @@ libs/hangers/        		   @@Pulsar
 
 apps/constructionxchange                    @@CX
 apps/constructionxchange-e2e                @@CX
+
+apps/quickconnector/           @@Raptor
+apps/quickconnector-e2e/       @@Raptor
+libs/teklamep/quickconnector/  @@Raptor

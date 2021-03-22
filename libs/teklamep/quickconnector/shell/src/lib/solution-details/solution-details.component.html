@@ -1,0 +1,43 @@
+<div class="dx-fieldset list-height details-container" *transloco="let t">
+    <div class="selected-label">
+      <label>{{ t(selectedSolutionLabel) }}</label>
+    </div>
+  
+    <div class="row solution-container">
+      <div *ngIf="selectedSolution" class="selected-solution-div">
+        <div class="container-width">
+          <div class="img-div">
+            <img
+              class="component-view"
+              alt="no image"
+              [src]="selectedSolution.image"
+            />
+          </div>
+        </div>
+  
+        <div class="row no-margin properties-div">
+          <div
+            class="row flex-row"
+            *ngFor="let element of selectedSolution.uniqueArticleData"
+          >
+            <div
+              class="col-sm-12 no-padding-right label-text property-line-height prop-quantity"
+            >
+              {{ element.count }}
+            </div>
+            <div
+              class="col-sm-12 text-overflow property-line-height prop-description"
+              placement="left"
+            >
+              {{ element.descriptionToDisplay }}
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <div *ngIf="!selectedSolution" class="no-selection-container">
+        <span class="no-select-text">{{ t(selectSolutionLabel) }}</span>
+      </div>
+    </div>
+  </div>
+  

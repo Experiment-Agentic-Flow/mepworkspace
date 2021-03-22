@@ -43,7 +43,7 @@ export const defaultMEPGridOptions: MEPGridOptions  = {
   grouping: createGroupingOptions(),
   summary: {},
   wordWrapEnabled: true,
-  columnResizingMode: 'widget'
+  columnResizingMode: 'widget',
 };
 
 /**

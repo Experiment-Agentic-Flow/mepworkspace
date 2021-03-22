@@ -11,7 +11,6 @@ export interface IEnvironment {
     readonly consumerKey: string;
     readonly productId: string;
     readonly aptrinsicKey: string;
-    readonly topazDB: string;
     readonly productSKUs: Array<Product>;
     readonly trialproductSKUs: Array<Product>;
     readonly regionLocales: LocalesRecord;
@@ -37,6 +36,7 @@ export interface IEnvironment {
     readonly itemManagerPartURI: string;
     readonly licenseURI: string;
     readonly licenseURIv2: string;
+    readonly lmpURI: string;
     readonly loggerURI: string;
     readonly logoutUrl: string;
     readonly luckinsURI: string;
@@ -53,6 +53,7 @@ export interface IEnvironment {
     readonly takeoffV2_URI: string;
     readonly termsURI: string;
     readonly toolsURI: string;
+    readonly topazAssemblyURI: string;
     readonly topazURI: string;
     readonly trimbleEcom: string;
     readonly wbsReferenceDataURI: string;
@@ -70,7 +71,6 @@ export class IEnvironmentTest implements IEnvironment {
     consumerKey = null;
     productId = null;
     aptrinsicKey = null;
-    topazDB = null;
     productSKUs = null;
     trialproductSKUs = null;
     regionLocales = null;
@@ -97,6 +97,7 @@ export class IEnvironmentTest implements IEnvironment {
     itemManagerPartURI = null;
     licenseURI = null;
     licenseURIv2 = null;
+    lmpURI = null;
     loggerURI = null;
     logoutUrl = null;
     luckinsURI = null;
@@ -113,6 +114,7 @@ export class IEnvironmentTest implements IEnvironment {
     takeoffV2_URI = null;
     termsURI = null;
     toolsURI = null;
+    topazAssemblyURI = null;
     topazURI = null;
     trimbleEcom = null;
     wbsReferenceDataURI = null;

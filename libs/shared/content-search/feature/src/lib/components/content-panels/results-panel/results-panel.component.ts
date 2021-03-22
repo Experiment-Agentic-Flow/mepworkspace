@@ -67,6 +67,12 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         }
       });
 
+    this.contentSearchFacade.selectedSearchResults$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((selectedSearchResults) => {
+        component.selectedItems = selectedSearchResults.map((result) => result.id);
+      });
+
     const options = this.configurationService.options;
 
     this.searchProviderFacade.selectedSearchProvider$
@@ -98,9 +104,9 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         this.contentSearchFacade.gotoPage(pageParams.pageNumber, pageParams.pageSize);
       });
 
-    component.selectionChanged
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(selectedItemKeys => this.contentSearchFacade.updateSelectedSearchResults(selectedItemKeys));
+    component.selectedItemsChanged.pipe(takeWhile(() => this.isAlive)).subscribe((selectedItemKeys) => {
+      this.contentSearchFacade.updateSelectedSearchResults(selectedItemKeys);
+    });
 
     component.componentBusy.pipe(takeWhile(() => this.isAlive)).subscribe(isComponentBusy => (this.isComponentBusy = isComponentBusy));
   }

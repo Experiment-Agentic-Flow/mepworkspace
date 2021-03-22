@@ -28,7 +28,7 @@ export const initialState: ContentSearchState = {
   selectedProviderId: '',
   isSearching: false,
   searchTerm: '',
-  pageSize: 60,
+  pageSize: 49,
   searchResults: [],
   selectedSearchResultsKeys: [],
   totalResultsCount: 0,
@@ -221,6 +221,14 @@ export function contentSearchReducer(
         ...state,
         selectedProviderId: '',
         searchProviders: [],
+      };
+      break;
+    }
+
+    case ContentSearchActions.clearSearchResultsKeys.type: {
+      state = {
+        ...state,
+        selectedSearchResultsKeys: [],
       };
       break;
     }
