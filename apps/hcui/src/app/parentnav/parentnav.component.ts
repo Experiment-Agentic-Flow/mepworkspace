@@ -17,16 +17,21 @@ export class ParentnavComponent implements OnInit {
 
   constructor(private router: Router,
     private location: Location) {
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe(() => {
-        var curRoute: string = this.router.url;
-        this.currentRouteChanged.emit(curRoute);
-        this.hideEstimates = (curRoute === '/estimates' || curRoute === '/estimates/view');
-      });
   }
 
-  ngOnInit() { }
+  ngOnInit() {
+    if(this.router.url === "/graphical-takeoff") {
+      this.currentRouteChanged.emit(this.router.url);
+    }
+
+    this.router.events
+    .pipe(filter(event => event instanceof NavigationEnd))
+    .subscribe(() => {
+      var curRoute: string = this.router.url;
+      this.currentRouteChanged.emit(curRoute);
+      this.hideEstimates = (curRoute === '/estimates' || curRoute === '/estimates/view');
+    });
+  }
 
   goBack() {
     this.location.back();
