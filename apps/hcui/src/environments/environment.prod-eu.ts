@@ -59,6 +59,7 @@ export const environment: IEnvironment = {
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
+  topazAssemblyURI: "https://prod-topaz.trimbleplatform.net",
   topazURI: "https://prod-topaz.trimbleplatform.net/consumer/v3",
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',

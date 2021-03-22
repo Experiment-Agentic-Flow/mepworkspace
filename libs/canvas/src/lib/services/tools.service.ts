@@ -724,22 +724,23 @@ export class ToolsService {
         hotkey: null,
         order: 15
       },
-      {
-        // Arrow Annotation Tool
-        id: 'canvasToolArrow',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.arrow'),
-        tool: { name: 'arrowLine' },
-        cssIcon: 'ticons ticons-arrow_forward',
-        svgIcon: null,
-        enabled: true,
-        active: false,
-        hotkey: null,
-        order: 16
-      },
+      // Disabled as per HON-7822. Not yet implemented.
+      // {
+      //   // Arrow Annotation Tool
+      //   id: 'canvasToolArrow',
+      //   type: TOOL_TYPE.annotation,
+      //   command: COMMAND.drawAnnotation,
+      //   category: TOOL_CATEGORY.annotations,
+      //   executeImmediately: true,
+      //   name: this.translocoService.translate('takeoff.footer.arrow'),
+      //   tool: { name: 'arrowLine' },
+      //   cssIcon: 'ticons ticons-arrow_forward',
+      //   svgIcon: null,
+      //   enabled: true,
+      //   active: false,
+      //   hotkey: null,
+      //   order: 16
+      // },
       {
         // Note Annotation Tool
         id: 'canvasToolNote',
@@ -756,22 +757,23 @@ export class ToolsService {
         hotkey: null,
         order: 17
       },
-      {
-        // Highlighter Annotation Tool
-        id: 'canvasToolHighlighter',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.highlighter'),
-        tool: { name: 'highlighter' },
-        cssIcon: 'fas fa-highlighter',
-        svgIcon: null,
-        enabled: true,
-        active: false,
-        hotkey: null,
-        order: 18
-      },
+      // Disabled as per HON-7822. Not yet implemented.
+      // {
+      //   // Highlighter Annotation Tool
+      //   id: 'canvasToolHighlighter',
+      //   type: TOOL_TYPE.annotation,
+      //   command: COMMAND.drawAnnotation,
+      //   category: TOOL_CATEGORY.annotations,
+      //   executeImmediately: true,
+      //   name: this.translocoService.translate('takeoff.footer.highlighter'),
+      //   tool: { name: 'highlighter' },
+      //   cssIcon: 'fas fa-highlighter',
+      //   svgIcon: null,
+      //   enabled: true,
+      //   active: false,
+      //   hotkey: null,
+      //   order: 18
+      // },
       {
         // Show/Hide Annotations
         id: 'canvasToolToggleAnnotations',
