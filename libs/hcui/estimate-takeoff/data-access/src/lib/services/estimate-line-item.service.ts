@@ -10,7 +10,7 @@ import { AuditTrailLoadService } from './audit-trail-load.service'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
-import { map } from 'rxjs/operators';
+import { delay, map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -19,11 +19,13 @@ export class EstimateLineItemService {
   headers = { headers: { 'No-Toast-On-Error': 'true' } };
   private customItemSubmittedSource = new BehaviorSubject(false);
   private customItemSpinnerSource = new BehaviorSubject(false);
+  private addItemSpinnerSource = new BehaviorSubject(false);
 
   auditTrailDataSource: DataSource;
 
   isCustomItemSubmitted$: Observable<boolean>;
   isCustomItemSpinnerVisible$: Observable<boolean>;
+  isAddItemSpinnerVisible$: Observable<boolean>;
 
   constructor(
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
@@ -33,6 +35,7 @@ export class EstimateLineItemService {
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
+    this.isAddItemSpinnerVisible$ = this.addItemSpinnerSource.asObservable();
   }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
@@ -100,9 +103,12 @@ export class EstimateLineItemService {
   }
 
   createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider) {
+    this.estimateTakeoffFacade.setSelectedEstimateLineItem(undefined)
+    
     contentProvider
       .getContentDetails(itemId)
       .pipe(
+        delay(1000),
         map((contentItem) => {
           const estimateLineItem = this.mapToEstimateLine(estimateId, contentItem);
           estimateLineItem.children = contentItem.children?.map((component) =>
@@ -112,6 +118,8 @@ export class EstimateLineItemService {
         })
       )
       .subscribe((estimateLineItem) => {
+        
+        // this.estimateTakeoffFacade.loadingEstimateLineItemFromCatalog(false);
         this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem)
       });
   }
