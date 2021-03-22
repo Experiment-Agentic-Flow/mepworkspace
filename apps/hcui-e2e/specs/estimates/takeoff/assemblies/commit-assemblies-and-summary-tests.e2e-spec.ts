@@ -12,10 +12,10 @@ import { CompanySettingsHelper } from "../../../../common/helpers/company-settin
 import { EstimateTakeoffPage } from "../../../../page-models/estimates/takeoff/estimate-takeoff.page";
 import { SearchHelper } from "../../../../common/helpers/estimates/takeoff/search.helper";
 import { SummaryPage } from "../../../../page-models/estimates/summary/summary.page";
-import { CommitAssembliesTest1Data } from "../../../../common/data-setup/estimates/takeoff/assemblies.data";
-import { SearchPage } from "../../../../page-models/estimates/takeoff/search.page";
+import { AssembliesTest1Data } from "../../../../common/data-setup/estimates/takeoff/assemblies.data";
 import { AuditTrailPage } from "../../../../page-models/estimates/takeoff/audit-trail/audit-trail.page";
 import { AuditTrailTest1Data } from "../../../../common/data-setup/estimates/takeoff/audit-trail.data";
+import { deleteEstimate } from "../../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 
 describe('Full screen takeoff, Commit assemblies tests', () => {
     beforeAll(async () => {
@@ -30,14 +30,14 @@ describe('Full screen takeoff, Commit assemblies tests', () => {
     })
 
     describe('US Electrical Company - Commit Assemblies tests', () => {
-        const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'CommitAssembliesSummaryTests', 'CommitAssembliesSummaryTestsId');
+        const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'CommitAssembliesTests', 'CommitAssembliesTestsId');
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
-            await new SearchHelper().selectContentSource(ContentSourceResources.Assemblies);
-            await new SearchHelper().searchAndTakeoffFirstRow('Steel', '10.00');
+            await new SearchHelper().selectSourceAndSearch('Steel Strut 4 x Beam Clamp + Bolt + Washer', ContentSourceResources.Assemblies);
+            await new SearchHelper().selectAndTakeoff('10.00',1);
         })
 
         it('should display correct number of rows in audit trail grid', async () => {
@@ -64,12 +64,12 @@ describe('Full screen takeoff, Commit assemblies tests', () => {
             const row5 = await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(5);
             const row6 = await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(6);
 
-            expect(row1).toEqual(CommitAssembliesTest1Data.SummaryItem1);
-            expect(row2).toEqual(CommitAssembliesTest1Data.SummaryItem2);
-            expect(row3).toEqual(CommitAssembliesTest1Data.SummaryItem3);
-            expect(row4).toEqual(CommitAssembliesTest1Data.SummaryItem4);
-            expect(row5).toEqual(CommitAssembliesTest1Data.SummaryItem5);
-            expect(row6).toEqual(CommitAssembliesTest1Data.SummaryItem6);
+            expect(row1).toEqual(AssembliesTest1Data.SummaryItem1);
+            expect(row2).toEqual(AssembliesTest1Data.SummaryItem2);
+            expect(row3).toEqual(AssembliesTest1Data.SummaryItem3);
+            expect(row4).toEqual(AssembliesTest1Data.SummaryItem4);
+            expect(row5).toEqual(AssembliesTest1Data.SummaryItem5);
+            expect(row6).toEqual(AssembliesTest1Data.SummaryItem6);
         })
 
         it('should display correct total price on the footer of the summary page', async () => {
@@ -82,7 +82,7 @@ describe('Full screen takeoff, Commit assemblies tests', () => {
 
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+           await deleteEstimate([testEstimate.estimateName]);
         })
     })
 })
