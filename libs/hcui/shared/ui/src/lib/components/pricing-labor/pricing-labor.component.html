@@ -42,6 +42,7 @@
           [allowEditing]="editable"
           dataField="priceLaborUnit"
           editCellTemplate="priceLaborUnitEditTemplate"
+          cellTemplate="priceLaborUnitCellTemplate"
           [caption]="t('priceLaborUnit')"
           [visible]="editable && showPriceLaborUnitColumn"
           [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
@@ -56,6 +57,7 @@
         <dxi-column
           width="33%"
           [allowEditing]="editable"
+          cellTemplate="priceLaborUnitCellTemplate"
           dataField="priceLaborUnitDisplayValue"
           cssClass="read-only-cell"
           [caption]="t('priceLaborUnit')"
@@ -86,6 +88,14 @@
           [ngClass]="editable && cell.column.dataField === 'price' ? 'editable-cell' : ''"
         >
           {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+        </div>
+        
+        <div
+          *dxTemplate="let cell of 'priceLaborUnitCellTemplate'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+        >
+         {{cell.text}}
         </div>
 
         <div *dxTemplate="let data of 'priceLaborUnitEditTemplate'">
@@ -152,6 +162,7 @@
           [allowEditing]="editable"
           dataField="priceLaborUnit"
           editCellTemplate="priceLaborUnitEditTemplate"
+          cellTemplate='priceLaborUnitCellTemplate'
           [caption]="t('priceLaborUnit')"
           [visible]="editable && showPriceLaborUnitColumn"
           [cssClass]="'editable-cell'"
@@ -166,6 +177,7 @@
           width="33%"
           [allowEditing]="editable"
           dataField="priceLaborUnitDisplayValue"
+          cellTemplate='priceLaborUnitCellTemplate'
           cssClass="read-only-cell"
           [caption]="t('priceLaborUnit')"
           [visible]="!editable && showPriceLaborUnitColumn"
@@ -201,6 +213,15 @@
           >
           </dx-number-box>
         </div>
+
+        <div
+          *dxTemplate="let cell of 'priceLaborUnitCellTemplate'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+         >
+          {{cell.text}}
+        </div>
+
         <div
           *dxTemplate="let cell of 'precisionThreeCellBold'"
           [attr.data-test-row]="cell.rowIndex"
