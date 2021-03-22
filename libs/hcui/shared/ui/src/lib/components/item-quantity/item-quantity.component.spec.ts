@@ -259,6 +259,17 @@ describe('ItemQuantityComponent', () => {
     expect(emitCurrentQuantitySpy).toHaveBeenCalledTimes(0);
   });
 
+  it('should not emitCurrentQuantity when the quantity value is zero', () => {
+    const fixture = TestBed.createComponent(ItemQuantityComponent);
+    const component = fixture.componentInstance;
+    const emitCurrentQuantitySpy = spyOn(component, 'emitCurrentQuantity');
+
+    component.value = 0;
+    fixture.detectChanges();
+
+    expect(emitCurrentQuantitySpy).toHaveBeenCalledTimes(0);
+  });
+
   it('quantity field should have errors when the value is bigger than 9999999999.999', () => {
     const fixture = TestBed.createComponent(ItemQuantityComponent);
     const component = fixture.componentInstance;

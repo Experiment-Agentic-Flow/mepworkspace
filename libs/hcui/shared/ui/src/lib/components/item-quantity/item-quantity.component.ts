@@ -18,7 +18,7 @@ export class ItemQuantityComponent implements OnInit {
     this.quantity?.setValue(this.localizeNumber(this.quantityNumericRepresentation, 2, 2));
     if (this.quantity?.value){
       this.emitCurrentQuantity();
-    }
+    }    
   }
 
   @Input() submitButtonText: string;
