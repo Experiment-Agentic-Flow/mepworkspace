@@ -14,11 +14,13 @@ export class ItemQuantityComponent implements OnInit {
   @ViewChild('quantityInput') quantityInput: ElementRef;
 
   @Input() set value(value:number) {
-    this.quantityNumericRepresentation = value;
-    this.quantity?.setValue(this.localizeNumber(this.quantityNumericRepresentation, 2, 2));
-    if (this.quantity?.value){
-      this.emitCurrentQuantity();
-    }    
+    if(value !== 0){
+      this.quantityNumericRepresentation = value;
+      this.quantity?.setValue(this.localizeNumber(this.quantityNumericRepresentation, 2, 2));
+      if (this.quantity?.value){
+        this.emitCurrentQuantity();
+      }
+    }
   }
 
   @Input() submitButtonText: string;
