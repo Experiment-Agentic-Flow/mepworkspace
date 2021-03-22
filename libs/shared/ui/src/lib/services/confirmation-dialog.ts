@@ -5,7 +5,7 @@ import { custom } from 'devextreme/ui/dialog';
 @Injectable({
   providedIn: 'root',
 })
-export class SharedConfirmationDialog {
+export class ConfirmationDialog {
   constructor(private translocoService: TranslocoService) {}
 
   deleteConfirmation() {
