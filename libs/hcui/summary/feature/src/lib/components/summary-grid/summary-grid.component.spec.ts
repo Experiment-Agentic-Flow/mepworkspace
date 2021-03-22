@@ -27,7 +27,6 @@ describe('SummaryGridComponent', () => {
   const summaryFacadeStub = {
     priceUpdateEstimateLineItemsLoaded$: EMPTY,
     priceUpdateEstimateLineItems$: EMPTY,
-    isPriceUpdateForEstimateLineItemsCompleted$: of(false),
   };
 
   const estimateLineItemSummaryServiceStub = {
@@ -973,30 +972,6 @@ describe('SummaryGridComponent', () => {
       });
 
       expect(result.visible).toBeFalsy();
-    });
-  });
-
-  describe('pricing update', () => {
-    it('should reload the datasource after pricing update completed', () => {
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      const pricingUpdateCompleted = new BehaviorSubject(false);
-      summaryFacade.isPriceUpdateForEstimateLineItemsCompleted$ = pricingUpdateCompleted.asObservable();
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          getDataSource: () => {},
-        },
-      };
-
-      const reloadfn = <any>{ reload: jasmine.createSpy('reload') };
-      spyOn(component.mepGrid.dxGrid.instance, 'getDataSource').and.returnValue(reloadfn);
-      pricingUpdateCompleted.next(true);
-
-      expect(component.mepGrid.dxGrid.instance.getDataSource().reload).toHaveBeenCalled();
     });
   });
 });
