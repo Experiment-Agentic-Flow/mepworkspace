@@ -8,13 +8,14 @@ export const UKCustomItem1 = {
   NetPrice: '10.00', //price *
   Price: '10.00',
   PriceTabPricePerLaborUnit: '1',
-  Quantity: '5',
+  Quantity: '5.00',
   SizeOne: '1',
   SizeTwo: '2',
   SizeThree: '3',
   Supplier: '',
   Labor: '2.000',
   LaborTabPricePerLaborUnit: '1',
+  PriceLaborUnit: '1',
   TotalPrice: '50.00', //price * quantity
   TotalLabor: '10.000',
 };
@@ -26,10 +27,11 @@ export const SwissCustomItem1 = {
   NetPrice: '10.00', //price *
   Price: '10.00',
   PriceTabPricePerLaborUnit: '1',
-  Quantity: '5',
+  Quantity: '5.00',
   Supplier: '',
   Labor: '2.000',
   LaborTabPricePerLaborUnit: '1',
+  PriceLaborUnit: '1',
   TotalPrice: '50.00', //price * quantity
   TotalLabor: '10.000',
 };
@@ -43,13 +45,14 @@ export const USCustomItem1 = {
     NetPrice: '10.00', //price *
     Price: '10.00',
     PriceTabPricePerLaborUnit: '1',
-    Quantity: '5',
+    Quantity: '5.00',
     SizeOne: '1',
     SizeTwo: '2',
     SizeThree: '3',
     Supplier: '',
     Labor: '2.000',
     LaborTabPricePerLaborUnit: '1',
+    PriceLaborUnit: '1',
     TotalPrice: '50.00', //price * quantity
     TotalLabor: '10.000',
   };
@@ -109,13 +112,13 @@ export const USCustomItem1 = {
     CatalogNumber: 'Text!23',
     ItemDescription: 'Text!23',
     Manufacturer: 'Text!23',
-    Price: '0.00',
+    Price: '50.00',
     PriceTabPricePerLaborUnit: '1',
     Quantity: '10',
-    Labor: '0.000',
+    Labor: '5.000',
     LaborTabPricePerLaborUnit: '1',
-    TotalPrice: '0.00', //price * quantity
-    TotalLabor: '0.000'
+    TotalPrice: '500.00', //price * quantity
+    TotalLabor: '50.000'
   };
   export const USAlphaNumericTexts = {
       CatalogNumber: 'Text!23',

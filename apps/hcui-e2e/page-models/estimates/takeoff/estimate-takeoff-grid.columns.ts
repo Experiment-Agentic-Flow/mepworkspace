@@ -31,19 +31,18 @@ export const TakeoffGridSwissColumns: TakeoffGridColumns = {
     Manufacturer: 'manufacturer',
     Price: 'unitPrice',
     Labor: 'labor',
-    PriceLaborUnit: "priceLaborUnitDisplayValue"
+    PriceLaborUnit: 'priceLaborUnit'
 }
 
 export const TakeoffGridUKColumns: TakeoffGridColumns = {
     ItemDescription: 'itemDescription',
     CatalogNumber: 'catalogNumber',
     Size: 'sizeString',
-    Quantity: 'quantity',
     ItemType: 'itemType',
     Manufacturer: 'manufacturer',
     Price: 'unitPrice',
     Labor: 'labor',
-    PriceLaborUnit: "priceLaborUnitDisplayValue"
+    PriceLaborUnit: 'priceLaborUnit'
 }
 
 export const TakeoffGridUSElectricalColumns: TakeoffGridColumns = {
@@ -52,8 +51,7 @@ export const TakeoffGridUSElectricalColumns: TakeoffGridColumns = {
     Size: 'sizeString',
     ItemType: 'itemType',
     Manufacturer: 'manufacturer',
-    Quantity: 'quantity',
     Price: 'unitPrice',
     Labor: 'labor',
-    PriceLaborUnit: "priceLaborUnitDisplayValue"
+    PriceLaborUnit: 'priceLaborUnit'
 }

@@ -6,18 +6,30 @@ import { NavigationHelper } from '../../../../common/helpers/common/navigation.h
 import { EstimatesHelper } from '../../../../common/helpers/estimates/estimates.helper';
 import { CreateCustomItemHelper } from '../../../../common/helpers/estimates/takeoff/create-custom-item.helper';
 import * as CompanySettingsResources from '../../../../common/resources/company-settings/company-settings.resources.json';
-import * as CustomItemListsResources from '../../../../common/resources/estimates/estimate-setup/item-lists/custom-item-lists.resources.json';
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../../../page-models/common/header.page';
-import { LaborPage } from '../../../../page-models/estimates/closeout/labor/labor.page';
-import { estimateUK, estimateSwissGerman, estimateUS } from '../../../../common/data-setup/estimates/create-estimate.data';
+import {
+  estimateUK,
+  estimateSwissGerman,
+  estimateUS,
+} from '../../../../common/data-setup/estimates/create-estimate.data';
 import { NameHandler } from '../../../../common/handlers/name-handler';
-import { SwissCustomItem1, UKCustomItem1, USCustomItem1, placeHolderTexts, validationTexts, SwissAlphaNumericTexts } from '../../../../common/data-setup/estimates/takeoff/custom-item.data';
+import {
+  SwissCustomItem1,
+  UKCustomItem1,
+  USCustomItem1,
+  placeHolderTexts,
+  validationTexts,
+  SwissAlphaNumericTexts,
+  UKAlphaNumericTexts,
+  USAlphaNumericTexts,
+} from '../../../../common/data-setup/estimates/takeoff/custom-item.data';
 import { SummaryPage } from '../../../../page-models/estimates/summary/summary.page';
 import { EstimateTakeoffPage } from '../../../../page-models/estimates/takeoff/estimate-takeoff.page';
+import { AuditTrailPage } from '../../../../page-models/estimates/takeoff/audit-trail/audit-trail.page';
 import { DrawingsPage } from '../../../../page-models/estimates/estimate-setup/drawings.page';
 import { CompanySettingsHelper } from '../../../../common/helpers/company-settings/company-settings.helper';
-import { CreateAndAddTakeoffItemPage, CustomItemPageDataModel } from "../../../../page-models/estimates/takeoff/create-add-takeoff-item.page";
+import { CreateAndAddTakeoffItemPage } from '../../../../page-models/estimates/takeoff/create-add-takeoff-item.page';
 
 describe('Custom item in full screen takeoff', () => {
   const _customerHelper = new CustomerHelper();
@@ -50,7 +62,7 @@ describe('Custom item in full screen takeoff', () => {
     });
 
     it('verify redirection to /estimate-takeoff/custom-item page on clicking pencil icon', async () => {
-      await new EstimateTakeoffPage().clickTakeoffCustomItemButton();
+      await new EstimateTakeoffPage().clickCustomItemButton();
       expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/custom-item');
       expect(await new EstimateTakeoffPage().createAndTakeoffSliderPanel.isDisplayed()).toBeTruthy();
       expect(await new EstimateTakeoffPage().customItemGrid.isDisplayed()).toBeTruthy();
@@ -62,22 +74,32 @@ describe('Custom item in full screen takeoff', () => {
       expect(await new CreateAndAddTakeoffItemPage().quantityInputBox.isDisplayed()).toBeTruthy();
       expect(await new CreateAndAddTakeoffItemPage().itemIsDropDown.isDisplayed()).toBeTruthy();
       expect(await new CreateAndAddTakeoffItemPage().manufacturerInputBox.isDisplayed()).toBeTruthy();
-      /*expect(await new CreateAndAddTakeoffItemPage().priceInputBox.getText()).toEqual(placeHolderTexts.Price);
-      expect(await new CreateAndAddTakeoffItemPage().priceLaborUnitPriceTabInputBox.getText()).toEqual(placeHolderTexts.PriceTabPricePerLaborUnit);
-      expect(await new CreateAndAddTakeoffItemPage().laborInputBox.getText()).toEqual(placeHolderTexts.Labor);
-      expect(await new CreateAndAddTakeoffItemPage().priceLaborUnitLaborTabInputBox.getText()).toEqual(placeHolderTexts.LaborTabPricePerLaborUnit);*/
+      expect(await new CreateAndAddTakeoffItemPage().priceGridCell.isDisplayed()).toBeTruthy();
+      expect(await new CreateAndAddTakeoffItemPage().laborGridCell.isDisplayed()).toBeTruthy();
     });
 
     it('verify placeholder texts of Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page', async () => {
-      expect(await new CreateAndAddTakeoffItemPage().itemDescriptionInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.ItemDescription);
-      expect(await new CreateAndAddTakeoffItemPage().catalogNumberInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.CatalogNumber);
-      expect(await new CreateAndAddTakeoffItemPage().quantityInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.Quantity);
-      expect(await new CreateAndAddTakeoffItemPage().manufacturerInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.Manufacturer);
+      expect(await new CreateAndAddTakeoffItemPage().itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.ItemDescription
+      );
+      expect(await new CreateAndAddTakeoffItemPage().catalogNumberInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.CatalogNumber
+      );
+      expect(await new CreateAndAddTakeoffItemPage().quantityInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.Quantity
+      );
+      expect(await new CreateAndAddTakeoffItemPage().manufacturerInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.Manufacturer
+      );
+      expect(await new CreateAndAddTakeoffItemPage().priceGridCell.getText()).toEqual(placeHolderTexts.Price);
+      expect(await new CreateAndAddTakeoffItemPage().laborGridCell.getText()).toEqual(placeHolderTexts.Labor);
     });
 
     it('verify Quantity validation message of Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page', async () => {
       await new CreateAndAddTakeoffItemPage().enterQuantity(validationTexts.invalidQuantity);
-      expect(await new CreateAndAddTakeoffItemPage().getQuantityWarningMessage()).toEqual(validationTexts.QuantityWarningMessage);
+      expect(await new CreateAndAddTakeoffItemPage().getQuantityWarningMessage()).toEqual(
+        validationTexts.QuantityWarningMessage
+      );
       await new CreateAndAddTakeoffItemPage().clickQuantityClearButton();
     });
 
@@ -87,32 +109,90 @@ describe('Custom item in full screen takeoff', () => {
       await new CreateAndAddTakeoffItemPage().clickDescriptionClearButton();
     });
 
+    it('verify Item Description mandatory field validation message of Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page', async () => {
+      await new CreateAndAddTakeoffItemPage().enterQuantity(validationTexts.TestQuantity);
+      await new CreateAndAddTakeoffItemPage().clickCreateAndCommitButtonForValidation();
+      expect(await new CreateAndAddTakeoffItemPage().getItemDescriptionWarningMessage()).toEqual(
+        validationTexts.ItemDescriptionWarningMessage
+      );
+    });
+
     it('verify Item Description, Catalogue Number and Size fields in Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page accepts alphanumeric values', async () => {
       await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissAlphaNumericTexts);
-      const cellValuesForRow = await new EstimateTakeoffPage().gridSwiss.getAllCellValuesForRow(1);
+      const cellValuesForRow = await new EstimateTakeoffPage().gridSwiss.getAllCellValuesForRow(0);
       expect(cellValuesForRow).toEqual([
         SwissAlphaNumericTexts.CatalogNumber,
         SwissAlphaNumericTexts.ItemDescription,
         SwissAlphaNumericTexts.Manufacturer,
         SwissAlphaNumericTexts.Price,
         SwissAlphaNumericTexts.Labor,
-        SwissAlphaNumericTexts.PriceTabPricePerLaborUnit
-      ])
+        SwissAlphaNumericTexts.PriceTabPricePerLaborUnit,
+      ]);
     });
 
-    it('verify Item Description mandatory field validation message of Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page', async () => {
-      await new CreateAndAddTakeoffItemPage().enterQuantity(validationTexts.TestQuantity);
-      await new CreateAndAddTakeoffItemPage().clickCreateAndCommitButtonForValidation();
-      expect(await new CreateAndAddTakeoffItemPage().getItemDescriptionWarningMessage()).toEqual(validationTexts.ItemDescriptionWarningMessage);
+    it('verify able to create a custom item and add it to audit trail and custom item grid', async () => {
+      await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItem1);
+      await browser.sleep(3000);
+      const cellValuesForCustomItemRow = await new EstimateTakeoffPage().gridSwiss.getAllCellValuesForRow(0);
+      expect(cellValuesForCustomItemRow).toEqual([
+        SwissCustomItem1.CatalogNumber,
+        SwissCustomItem1.ItemDescription,
+        SwissCustomItem1.Manufacturer,
+        SwissCustomItem1.Price,
+        SwissCustomItem1.Labor,
+        SwissCustomItem1.PriceTabPricePerLaborUnit,
+      ]);
+      await new EstimateTakeoffPage().clickAuditTrailButton();
+      await browser.sleep(3000);
+      const cellValuesForAuditTrailRow = await new AuditTrailPage().gridSwiss.getAllCellValuesForRow(1);
+      expect(cellValuesForAuditTrailRow).toEqual([
+        SwissCustomItem1.CatalogNumber,
+        SwissCustomItem1.ItemDescription,
+        SwissCustomItem1.Quantity,
+        SwissCustomItem1.Price,
+        SwissCustomItem1.DiscountMultiplier,
+        SwissCustomItem1.NetPrice,
+        SwissCustomItem1.Labor,
+        SwissCustomItem1.PriceLaborUnit,
+        SwissCustomItem1.TotalPrice,
+        SwissCustomItem1.TotalLabor,
+      ]);
     });
 
+    it('verify entered input value is not retained when navigated to Audit Trail and comes back to custom-item page', async () => {
+      await new EstimateTakeoffPage().clickAuditTrailButton();
+      await new EstimateTakeoffPage().clickCustomItemButton();
+      expect(await new CreateAndAddTakeoffItemPage().itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.ItemDescription
+      );
+      expect(await new CreateAndAddTakeoffItemPage().catalogNumberInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.CatalogNumber
+      );
+      expect(await new CreateAndAddTakeoffItemPage().quantityInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.Quantity
+      );
+    });
+
+    it('verify entered input value is not retained when navigated to search and comes back to custom-item page', async () => {
+      await new EstimateTakeoffPage().clickSearchButton();
+      await new EstimateTakeoffPage().clickCustomItemButton();
+      expect(await new CreateAndAddTakeoffItemPage().itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.ItemDescription
+      );
+      expect(await new CreateAndAddTakeoffItemPage().catalogNumberInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.CatalogNumber
+      );
+      expect(await new CreateAndAddTakeoffItemPage().quantityInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.Quantity
+      );
+    });
 
     afterAll(async () => {
       await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
     });
   });
 
- /* describe('UK Company - Full screen takeoff - Custom Item page Tests', () => {
+  /*describe('UK Company - Full screen takeoff - Custom Item page Tests', () => {
     const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'CustomItemTests', 'CustomItemsId');
     beforeAll(async () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
@@ -126,7 +206,7 @@ describe('Custom item in full screen takeoff', () => {
     });
 
     it('verify redirection to /estimate-takeoff/custom-item page on clicking pencil icon', async () => {
-      await new EstimateTakeoffPage().clickTakeoffCustomItemButton();
+      await new EstimateTakeoffPage().clickCustomItemButton();
       expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/custom-item');
       expect(await new EstimateTakeoffPage().createAndTakeoffSliderPanel.isDisplayed()).toBeTruthy();
       expect(await new EstimateTakeoffPage().customItemGrid.isDisplayed()).toBeTruthy();
@@ -142,22 +222,44 @@ describe('Custom item in full screen takeoff', () => {
       expect(await new CreateAndAddTakeoffItemPage().sizeThreeInputBox.isDisplayed()).toBeTruthy();
       expect(await new CreateAndAddTakeoffItemPage().itemTypeInputBox.isDisplayed()).toBeTruthy();
       expect(await new CreateAndAddTakeoffItemPage().manufacturerInputBox.isDisplayed()).toBeTruthy();
+      expect(await new CreateAndAddTakeoffItemPage().priceGridCell.isDisplayed()).toBeTruthy();
+      expect(await new CreateAndAddTakeoffItemPage().laborGridCell.isDisplayed()).toBeTruthy();
     });
 
     it('verify placeholder texts of Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page', async () => {
-      expect(await new CreateAndAddTakeoffItemPage().itemDescriptionInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.ItemDescription);
-      expect(await new CreateAndAddTakeoffItemPage().catalogNumberInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.CatalogNumber);
-      expect(await new CreateAndAddTakeoffItemPage().quantityInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.Quantity);
-      expect(await new CreateAndAddTakeoffItemPage().sizeOneInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.SizeOne);
-      expect(await new CreateAndAddTakeoffItemPage().sizeTwoInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.SizeTwo);
-      expect(await new CreateAndAddTakeoffItemPage().sizeThreeInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.SizeThree);
-      expect(await new CreateAndAddTakeoffItemPage().itemTypeInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.ItemType);
-      expect(await new CreateAndAddTakeoffItemPage().manufacturerInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.Manufacturer);
+      expect(await new CreateAndAddTakeoffItemPage().itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.ItemDescription
+      );
+      expect(await new CreateAndAddTakeoffItemPage().catalogNumberInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.CatalogNumber
+      );
+      expect(await new CreateAndAddTakeoffItemPage().quantityInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.Quantity
+      );
+      expect(await new CreateAndAddTakeoffItemPage().sizeOneInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.SizeOne
+      );
+      expect(await new CreateAndAddTakeoffItemPage().sizeTwoInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.SizeTwo
+      );
+      expect(await new CreateAndAddTakeoffItemPage().sizeThreeInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.SizeThree
+      );
+      expect(await new CreateAndAddTakeoffItemPage().itemTypeInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.ItemType
+      );
+      expect(await new CreateAndAddTakeoffItemPage().manufacturerInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.Manufacturer
+      );
+      expect(await new CreateAndAddTakeoffItemPage().priceGridCell.getText()).toEqual(placeHolderTexts.Price);
+      expect(await new CreateAndAddTakeoffItemPage().laborGridCell.getText()).toEqual(placeHolderTexts.Labor);
     });
 
     it('verify Quantity validation message of Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page', async () => {
       await new CreateAndAddTakeoffItemPage().enterQuantity(validationTexts.invalidQuantity);
-      expect(await new CreateAndAddTakeoffItemPage().getQuantityWarningMessage()).toEqual(validationTexts.QuantityWarningMessage);
+      expect(await new CreateAndAddTakeoffItemPage().getQuantityWarningMessage()).toEqual(
+        validationTexts.QuantityWarningMessage
+      );
       await new CreateAndAddTakeoffItemPage().clickQuantityClearButton();
     });
 
@@ -167,28 +269,84 @@ describe('Custom item in full screen takeoff', () => {
       await new CreateAndAddTakeoffItemPage().clickDescriptionClearButton();
     });
 
-    it('verify Item Description, Catalogue Number and Size fields in Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page accepts alphanumeric values', async () => {
-      await new CreateCustomItemHelper().createAndTakeoffCustomItem(validationTexts);
-      const cellValuesForRow = await new EstimateTakeoffPage().gridUK.getAllCellValuesForRow(0);
-      expect(cellValuesForRow).toEqual([
-        validationTexts.ItemType,
-        validationTexts.CatalogNumber,
-        validationTexts.ItemDescription,
-        validationTexts.SizeOne + 'x' + validationTexts.SizeTwo + 'x' + validationTexts.SizeThree,
-        validationTexts.Manufacturer,
-        validationTexts.Quantity,
-        validationTexts.Price,
-        validationTexts.Labor,
-        validationTexts.PriceTabPricePerLaborUnit,
-        validationTexts.TotalPrice,
-        validationTexts.TotalLabor
-      ])
-    });
-
     it('verify Item Description mandatory field validation message of Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page', async () => {
       await new CreateAndAddTakeoffItemPage().enterQuantity(validationTexts.TestQuantity);
       await new CreateAndAddTakeoffItemPage().clickCreateAndCommitButtonForValidation();
-      expect(await new CreateAndAddTakeoffItemPage().getItemDescriptionWarningMessage()).toEqual(validationTexts.ItemDescriptionWarningMessage);
+      expect(await new CreateAndAddTakeoffItemPage().getItemDescriptionWarningMessage()).toEqual(
+        validationTexts.ItemDescriptionWarningMessage
+      );
+    });
+
+    it('verify Item Description, Catalogue Number and Size fields in Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page accepts alphanumeric values', async () => {
+      await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKAlphaNumericTexts);
+      const cellValuesForRow = await new EstimateTakeoffPage().gridUK.getAllCellValuesForRow(0);
+      expect(cellValuesForRow).toEqual([
+        UKAlphaNumericTexts.ItemDescription,
+        UKAlphaNumericTexts.CatalogNumber,
+        UKAlphaNumericTexts.SizeOne + 'x' + UKAlphaNumericTexts.SizeTwo + 'x' + UKAlphaNumericTexts.SizeThree,
+        UKAlphaNumericTexts.ItemType,
+        UKAlphaNumericTexts.Manufacturer,
+        UKAlphaNumericTexts.Price,
+        UKAlphaNumericTexts.Labor,
+        UKAlphaNumericTexts.PriceTabPricePerLaborUnit,
+      ]);
+    });
+
+    it('verify able to create a custom item and add it to audit trail and custom item grid', async () => {
+      await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem1);
+      const cellValuesForCustomItemRow = await new EstimateTakeoffPage().gridUK.getAllCellValuesForRow(0);
+      expect(cellValuesForCustomItemRow).toEqual([
+        UKCustomItem1.ItemDescription,
+        UKCustomItem1.CatalogNumber,
+        UKCustomItem1.SizeOne + 'x' + UKCustomItem1.SizeTwo + 'x' + UKCustomItem1.SizeThree,
+        UKCustomItem1.ItemType,
+        UKCustomItem1.Manufacturer,
+        UKCustomItem1.Price,
+        UKCustomItem1.Labor,
+        UKCustomItem1.PriceTabPricePerLaborUnit,
+      ]);
+      await new EstimateTakeoffPage().clickAuditTrailButton();
+      const cellValuesForAuditTrailRow = await new AuditTrailPage().gridUK.getAllCellValuesForRow(0);
+      expect(cellValuesForAuditTrailRow).toEqual([
+        UKCustomItem1.CatalogNumber,
+        UKCustomItem1.ItemDescription,
+        UKCustomItem1.Quantity,
+        UKCustomItem1.Price,
+        UKCustomItem1.DiscountMultiplier,
+        UKCustomItem1.NetPrice,
+        UKCustomItem1.Labor,
+        UKCustomItem1.PriceLaborUnit,
+        UKCustomItem1.TotalPrice,
+        UKCustomItem1.TotalLabor,
+      ]);
+    });
+
+    it('verify entered input value is not retained when navigated to Audit Trail and comes back to custom-item page', async () => {
+      await new EstimateTakeoffPage().clickAuditTrailButton();
+      await new EstimateTakeoffPage().clickCustomItemButton();
+      expect(await new CreateAndAddTakeoffItemPage().itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.ItemDescription
+      );
+      expect(await new CreateAndAddTakeoffItemPage().catalogNumberInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.CatalogNumber
+      );
+      expect(await new CreateAndAddTakeoffItemPage().quantityInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.Quantity
+      );
+    });
+
+    it('verify entered input value is not retained when navigated to search and comes back to custom-item page', async () => {
+      await new EstimateTakeoffPage().clickSearchButton();
+      await new EstimateTakeoffPage().clickCustomItemButton();
+      expect(await new CreateAndAddTakeoffItemPage().itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.ItemDescription
+      );
+      expect(await new CreateAndAddTakeoffItemPage().catalogNumberInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.CatalogNumber
+      );
+      expect(await new CreateAndAddTakeoffItemPage().quantityInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.Quantity
+      );
     });
 
     afterAll(async () => {
@@ -211,7 +369,7 @@ describe('Custom item in full screen takeoff', () => {
     });
 
     it('verify redirection to /estimate-takeoff/custom-item page on clicking pencil icon', async () => {
-      await new EstimateTakeoffPage().clickTakeoffCustomItemButton();
+      await new EstimateTakeoffPage().clickCustomItemButton();
       expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimate-takeoff/custom-item');
       expect(await new EstimateTakeoffPage().createAndTakeoffSliderPanel.isDisplayed()).toBeTruthy();
       expect(await new EstimateTakeoffPage().customItemGrid.isDisplayed()).toBeTruthy();
@@ -227,22 +385,44 @@ describe('Custom item in full screen takeoff', () => {
       expect(await new CreateAndAddTakeoffItemPage().sizeThreeInputBox.isDisplayed()).toBeTruthy();
       expect(await new CreateAndAddTakeoffItemPage().itemTypeInputBox.isDisplayed()).toBeTruthy();
       expect(await new CreateAndAddTakeoffItemPage().manufacturerInputBox.isDisplayed()).toBeTruthy();
+      expect(await new CreateAndAddTakeoffItemPage().priceGridCell.isDisplayed()).toBeTruthy();
+      expect(await new CreateAndAddTakeoffItemPage().laborGridCell.isDisplayed()).toBeTruthy();
     });
 
     it('verify placeholder texts of Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page', async () => {
-      expect(await new CreateAndAddTakeoffItemPage().itemDescriptionInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.ItemDescription);
-      expect(await new CreateAndAddTakeoffItemPage().catalogNumberInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.CatalogNumber);
-      expect(await new CreateAndAddTakeoffItemPage().quantityInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.Quantity);
-      expect(await new CreateAndAddTakeoffItemPage().sizeOneInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.SizeOne);
-      expect(await new CreateAndAddTakeoffItemPage().sizeTwoInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.SizeTwo);
-      expect(await new CreateAndAddTakeoffItemPage().sizeThreeInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.SizeThree);
-      expect(await new CreateAndAddTakeoffItemPage().itemTypeInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.ItemType);
-      expect(await new CreateAndAddTakeoffItemPage().manufacturerInputBox.getAttribute('placeholder')).toEqual(placeHolderTexts.Manufacturer);
+      expect(await new CreateAndAddTakeoffItemPage().itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.ItemDescription
+      );
+      expect(await new CreateAndAddTakeoffItemPage().catalogNumberInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.CatalogNumber
+      );
+      expect(await new CreateAndAddTakeoffItemPage().quantityInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.Quantity
+      );
+      expect(await new CreateAndAddTakeoffItemPage().sizeOneInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.SizeOne
+      );
+      expect(await new CreateAndAddTakeoffItemPage().sizeTwoInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.SizeTwo
+      );
+      expect(await new CreateAndAddTakeoffItemPage().sizeThreeInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.SizeThree
+      );
+      expect(await new CreateAndAddTakeoffItemPage().itemTypeInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.ItemType
+      );
+      expect(await new CreateAndAddTakeoffItemPage().manufacturerInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.Manufacturer
+      );
+      expect(await new CreateAndAddTakeoffItemPage().priceGridCell.getText()).toEqual(placeHolderTexts.Price);
+      expect(await new CreateAndAddTakeoffItemPage().laborGridCell.getText()).toEqual(placeHolderTexts.Labor);
     });
 
     it('verify Quantity validation message of Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page', async () => {
       await new CreateAndAddTakeoffItemPage().enterQuantity(validationTexts.invalidQuantity);
-      expect(await new CreateAndAddTakeoffItemPage().getQuantityWarningMessage()).toEqual(validationTexts.QuantityWarningMessage);
+      expect(await new CreateAndAddTakeoffItemPage().getQuantityWarningMessage()).toEqual(
+        validationTexts.QuantityWarningMessage
+      );
       await new CreateAndAddTakeoffItemPage().clickQuantityClearButton();
     });
 
@@ -252,225 +432,88 @@ describe('Custom item in full screen takeoff', () => {
       await new CreateAndAddTakeoffItemPage().clickDescriptionClearButton();
     });
 
-    it('verify Item Description, Catalogue Number and Size fields in Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page accepts alphanumeric values', async () => {
-      await new CreateCustomItemHelper().createAndTakeoffCustomItem(validationTexts);
-      const cellValuesForRow = await new EstimateTakeoffPage().gridUSElectrical.getAllCellValuesForRow(0);
-      expect(cellValuesForRow).toEqual([
-        validationTexts.ItemType,
-        validationTexts.CatalogNumber,
-        validationTexts.ItemDescription,
-        validationTexts.SizeOne + 'x' + validationTexts.SizeTwo + 'x' + validationTexts.SizeThree,
-        validationTexts.Manufacturer,
-        validationTexts.Quantity,
-        validationTexts.Price,
-        validationTexts.Labor,
-        validationTexts.PriceTabPricePerLaborUnit,
-        validationTexts.TotalPrice,
-        validationTexts.TotalLabor
-      ])
-    });
-
     it('verify Item Description mandatory field validation message of Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page', async () => {
       await new CreateAndAddTakeoffItemPage().enterQuantity(validationTexts.TestQuantity);
       await new CreateAndAddTakeoffItemPage().clickCreateAndCommitButtonForValidation();
-      expect(await new CreateAndAddTakeoffItemPage().getItemDescriptionWarningMessage()).toEqual(validationTexts.ItemDescriptionWarningMessage);
+      expect(await new CreateAndAddTakeoffItemPage().getItemDescriptionWarningMessage()).toEqual(
+        validationTexts.ItemDescriptionWarningMessage
+      );
+    });
+
+    it('verify Item Description, Catalogue Number and Size fields in Create and Takeoff Item slider panel in /estimate-takeoff/custom-item page accepts alphanumeric values', async () => {
+      await new CreateCustomItemHelper().createAndTakeoffCustomItem(USAlphaNumericTexts);
+      const cellValuesForRow = await new EstimateTakeoffPage().gridUSElectrical.getAllCellValuesForRow(0);
+      expect(cellValuesForRow).toEqual([
+        USAlphaNumericTexts.ItemDescription,
+        USAlphaNumericTexts.CatalogNumber,
+        USAlphaNumericTexts.SizeOne + 'x' + USAlphaNumericTexts.SizeTwo + 'x' + USAlphaNumericTexts.SizeThree,
+        USAlphaNumericTexts.ItemType,
+        USAlphaNumericTexts.Manufacturer,
+        USAlphaNumericTexts.Price,
+        USAlphaNumericTexts.Labor,
+        USAlphaNumericTexts.PriceTabPricePerLaborUnit,
+      ]);
+    });
+
+    it('verify able to create a custom item and add it to audit trail and custom item grid', async () => {
+      await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItem1);
+      const cellValuesForCustomItemRow = await new EstimateTakeoffPage().gridUSElectrical.getAllCellValuesForRow(0);
+      expect(cellValuesForCustomItemRow).toEqual([
+        USCustomItem1.ItemDescription,
+        USCustomItem1.CatalogNumber,
+        USCustomItem1.SizeOne + 'x' + USCustomItem1.SizeTwo + 'x' + USCustomItem1.SizeThree,
+        USCustomItem1.ItemType,
+        USCustomItem1.Manufacturer,
+        USCustomItem1.Price,
+        USCustomItem1.Labor,
+        USCustomItem1.PriceTabPricePerLaborUnit,
+      ]);
+      await new EstimateTakeoffPage().clickAuditTrailButton();
+      const cellValuesForAuditTrailRow = await new AuditTrailPage().gridUSElectrical.getAllCellValuesForRow(0);
+      expect(cellValuesForAuditTrailRow).toEqual([
+        USCustomItem1.CatalogNumber,
+        USCustomItem1.ItemDescription,
+        USCustomItem1.Quantity,
+        USCustomItem1.Price,
+        USCustomItem1.DiscountMultiplier,
+        USCustomItem1.NetPrice,
+        USCustomItem1.Labor,
+        USCustomItem1.PriceLaborUnit,
+        USCustomItem1.TotalPrice,
+        USCustomItem1.TotalLabor,
+      ]);
+    });
+
+    it('verify entered input value is not retained when navigated to Audit Trail and comes back to custom-item page', async () => {
+      await new EstimateTakeoffPage().clickAuditTrailButton();
+      await new EstimateTakeoffPage().clickCustomItemButton();
+      expect(await new CreateAndAddTakeoffItemPage().itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.ItemDescription
+      );
+      expect(await new CreateAndAddTakeoffItemPage().catalogNumberInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.CatalogNumber
+      );
+      expect(await new CreateAndAddTakeoffItemPage().quantityInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.Quantity
+      );
+    });
+
+    it('verify entered input value is not retained when navigated to search and comes back to custom-item page', async () => {
+      await new EstimateTakeoffPage().clickSearchButton();
+      await new EstimateTakeoffPage().clickCustomItemButton();
+      expect(await new CreateAndAddTakeoffItemPage().itemDescriptionInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.ItemDescription
+      );
+      expect(await new CreateAndAddTakeoffItemPage().catalogNumberInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.CatalogNumber
+      );
+      expect(await new CreateAndAddTakeoffItemPage().quantityInputBox.getAttribute('placeholder')).toEqual(
+        placeHolderTexts.Quantity
+      );
     });
 
     afterAll(async () => {
       await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
     });
-  });  */
-
-
-
+  });*/
 });
-
-
-
-
-
-  // Rich
-/* describe('Create custom item in full screen takeoff for United States companies', () => {
-  it('should create custom item in full screen takeoff for US Mechanical company', async () => {
-    await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
-    await browser.sleep(1000);
-    await _itemManagerHelper.FullScreenTakeoffWithCustomItems(
-      CompanySettingsResources.UnitedStatesCompanyMechanical,
-      _estimate
-    );
-    await browser.sleep(1000);
-    await browser.takeScreenshot().then(png => {
-      _screenshotHandler.writeScreenShot(png);
-    });
-
-    // Total Hours
-    expect(await new LaborPage().ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.USMF_TotalHours);
-    // Total Labor Cost
-    expect(await new LaborPage().ReturnTotalLaborCostInFooterValue()).toBe(CustomItemListsResources.USMF_TotalLaborCost);
-    // Total Labor Hours
-    expect(await new LaborPage().ReturnTotalLaborHoursInFooterValue()).toBe(CustomItemListsResources.USMF_TotalLaborHours);
-    // Project Total
-    expect(await new LaborPage().ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.USMF_ProjectTotal);
-  });
-
-  it('should create custom item in full screen takeoff for US Electrical company', async () => {
-    await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
-    await browser.sleep(1000);
-    await _itemManagerHelper.FullScreenTakeoffWithCustomItems(
-      CompanySettingsResources.UnitedStatesCompanyElectrical,
-      _estimate
-    );
-    await browser.sleep(1000);
-    await browser.takeScreenshot().then(png => {
-      _screenshotHandler.writeScreenShot(png);
-    });
-
-    // Total Hours
-    expect(await new LaborPage().ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.USEF_TotalHours);
-    // Total Labor Cost
-    expect(await new LaborPage().ReturnTotalLaborCostInFooterValue()).toBe(CustomItemListsResources.USEF_TotalLaborCost);
-    // Total Labor Hours
-    expect(await new LaborPage().ReturnTotalLaborHoursInFooterValue()).toBe(CustomItemListsResources.USEF_TotalLaborHours);
-    // Project Total
-    expect(await new LaborPage().ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.USEF_ProjectTotal);
-  });
-});
-
-describe('Create custom item in full screen takeoff for Canada companies', () => {
-  it('should create custom item in full screen takeoff for Canada Mechanical company', async () => {
-    await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
-    await browser.sleep(1000);
-    await _itemManagerHelper.FullScreenTakeoffWithCustomItems(
-      CompanySettingsResources.CanadaCompanyMechanical,
-      _estimate
-    );
-    await browser.sleep(1000);
-    await browser.takeScreenshot().then(png => {
-      _screenshotHandler.writeScreenShot(png);
-    });
-
-    // Total Hours
-    expect(await new LaborPage().ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.CAMF_TotalHours);
-    // Total Labor Cost
-    expect(await new LaborPage().ReturnTotalLaborCostInFooterValue()).toBe(CustomItemListsResources.CAMF_TotalLaborCost);
-    // Total Labor Hours
-    expect(await new LaborPage().ReturnTotalLaborHoursInFooterValue()).toBe(CustomItemListsResources.CAMF_TotalLaborHours);
-    // Project Total
-    expect(await new LaborPage().ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.CAMF_ProjectTotal);
-  });
-
-  it('should create custom item in full screen takeoff for Canada Electrical company', async () => {
-    await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
-    await browser.sleep(1000);
-    await _itemManagerHelper.FullScreenTakeoffWithCustomItems(
-      CompanySettingsResources.CanadaCompanyElectrical,
-      _estimate
-    );
-    await browser.sleep(1000);
-    await browser.takeScreenshot().then(png => {
-      _screenshotHandler.writeScreenShot(png);
-    });
-
-    // Total Hours
-    expect(await new LaborPage().ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.CAEF_TotalHours);
-    // Total Labor Cost
-    expect(await new LaborPage().ReturnTotalLaborCostInFooterValue()).toBe(CustomItemListsResources.CAEF_TotalLaborCost);
-    // Total Labor Hours
-    expect(await new LaborPage().ReturnTotalLaborHoursInFooterValue()).toBe(CustomItemListsResources.CAEF_TotalLaborHours);
-    // Project Total
-    expect(await new LaborPage().ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.CAEF_ProjectTotal);
-  });
-});
-
-describe('Create custom item in full screen takeoff for United Kingdom companies', () => {
-  it('should create custom item in full screen takeoff for UK Mechanical company', async () => {
-    await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyMechanical);
-    await browser.sleep(1000);
-    await _itemManagerHelper.FullScreenTakeoffWithCustomItems(
-      CompanySettingsResources.UnitedKingdomCompanyMechanical,
-      _estimate
-    );
-    await browser.sleep(1000);
-    await browser.takeScreenshot().then(png => {
-      _screenshotHandler.writeScreenShot(png);
-    });
-
-    // Total Hours
-    expect(await new LaborPage().ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.UKMF_TotalHours);
-    // Total Labor Cost
-    expect(await new LaborPage().ReturnTotalLaborCostInFooterValue()).toBe(CustomItemListsResources.UKMF_TotalLaborCost);
-    // Total Labor Hours
-    expect(await new LaborPage().ReturnTotalLaborHoursInFooterValue()).toBe(CustomItemListsResources.UKMF_TotalLaborHours);
-    // Project Total
-    expect(await new LaborPage().ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.UKMF_ProjectTotal);
-  });
-
-  it('should create custom item in full screen takeoff for UK Electrical company', async () => {
-    await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyElectrical);
-    await browser.sleep(1000);
-    await _itemManagerHelper.FullScreenTakeoffWithCustomItems(
-      CompanySettingsResources.UnitedKingdomCompanyElectrical,
-      _estimate
-    );
-    await browser.sleep(1000);
-    await browser.takeScreenshot().then(png => {
-      _screenshotHandler.writeScreenShot(png);
-    });
-
-    // Total Hours
-    expect(await new LaborPage().ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.UKEF_TotalHours);
-    // Total Labor Cost
-    expect(await new LaborPage().ReturnTotalLaborCostInFooterValue()).toBe(CustomItemListsResources.UKEF_TotalLaborCost);
-    // Total Labor Hours
-    expect(await new LaborPage().ReturnTotalLaborHoursInFooterValue()).toBe(CustomItemListsResources.UKEF_TotalLaborHours);
-    // Project Total
-    expect(await new LaborPage().ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.UKEF_ProjectTotal);
-  });
-});
-
-describe('Create custom item in full screen takeoff for Switzerland companies', () => {
-  it('should create custom item in full screen takeoff for Switzerland Mechanical company', async () => {
-    await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyMechanical);
-    await browser.sleep(1000);
-    await _itemManagerHelper.FullScreenTakeoffWithCustomItems(
-      CompanySettingsResources.SwitzerlandCompanyMechanical,
-      _estimate
-    );
-    await browser.sleep(1000);
-    await browser.takeScreenshot().then(png => {
-      _screenshotHandler.writeScreenShot(png);
-    });
-
-    // Total Hours
-    expect(await new LaborPage().ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.SWMF_TotalHours);
-    // Total Labor Cost
-    expect(await new LaborPage().ReturnTotalLaborCostInFooterValue()).toBe(CustomItemListsResources.SWMF_TotalLaborCost);
-    // Total Labor Hours
-    expect(await new LaborPage().ReturnTotalLaborHoursInFooterValue()).toBe(CustomItemListsResources.SWMF_TotalLaborHours);
-    // Project Total
-    expect(await new LaborPage().ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.SWMF_ProjectTotal);
-  });
-
-  it('should create custom item in full screen takeoff for Switzerland Electrical company', async () => {
-    await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyElectrical);
-    await browser.sleep(1000);
-    await _itemManagerHelper.FullScreenTakeoffWithCustomItems(
-      CompanySettingsResources.SwitzerlandCompanyElectrical,
-      _estimate
-    );
-    await browser.sleep(1000);
-    await browser.takeScreenshot().then(png => {
-      _screenshotHandler.writeScreenShot(png);
-    });
-
-    // Total Hours
-    expect(await new LaborPage().ReturnTotalHoursInFooterValue()).toBe(CustomItemListsResources.SWEF_TotalHours);
-    // Total Labor Cost
-    expect(await new LaborPage().ReturnTotalLaborCostInFooterValue()).toBe(CustomItemListsResources.SWEF_TotalLaborCost);
-    // Total Labor Hours
-    expect(await new LaborPage().ReturnTotalLaborHoursInFooterValue()).toBe(CustomItemListsResources.SWEF_TotalLaborHours);
-    // Project Total
-    expect(await new LaborPage().ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.SWEF_ProjectTotal);
-  });
-});
-});*/
