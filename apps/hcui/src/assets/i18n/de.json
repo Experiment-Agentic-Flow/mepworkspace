@@ -1501,5 +1501,12 @@
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
     "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden",
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
+  },
+  "procurmentLists": {
+    "createProcurmentListButton": "[Create Procurment List]",
+    "procurmentListsPanel": {
+      "panelTitleCreate": "[Create Procurment List]",
+      "cancelButton": "Abbrechen"
+    }
   }
 }

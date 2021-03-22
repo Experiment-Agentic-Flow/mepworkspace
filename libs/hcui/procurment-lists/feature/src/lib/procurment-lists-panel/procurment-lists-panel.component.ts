@@ -1,15 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-procurment-lists-panel',
+  selector: 'mep-procurment-lists-panel',
   templateUrl: './procurment-lists-panel.component.html',
   styleUrls: ['./procurment-lists-panel.component.scss']
 })
-export class ProcurmentListsPanelComponent implements OnInit {
+export class ProcurmentListsPanelComponent {
+
+  @Input() isPanelOpen: boolean;
+  @Output() public closeProcurmentListsPanel = new EventEmitter<any>();
 
   constructor() { }
 
-  ngOnInit(): void {
+  onClosePanel() {
+    this.closeProcurmentListsPanel.emit('close');
   }
 
 }

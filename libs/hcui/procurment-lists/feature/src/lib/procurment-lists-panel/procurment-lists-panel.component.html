@@ -1,1 +1,24 @@
-<p>procurment-lists-panel works!</p>
+<mep-slider-panel
+  id="procurmentListsPanel"
+  [panelWidth]="320"
+  direction="right"
+  [canTrapFocus]="true"
+  [isOpen]="isPanelOpen"
+  [isFooterHidden]="false"
+  [isHeaderHidden]="false"
+  [showCloseBtn]="true"
+  (close)="onClosePanel()"
+>
+  <ng-template #headerTitleTemplate *transloco="let t; read: 'procurmentLists.procurmentListsPanel'">
+    <h2 class="title">{{ t('panelTitleCreate') }}</h2>
+  </ng-template>
+  <ng-template #panelContent *transloco="let t; read: 'procurmentLists.procurmentListsPanel'">
+    <div class="panel-footer">
+      <div class="panel-footer-right">
+        <button class="theme-button-secondary" id="cancelProcurmentListsPanelButton" (click)="onClosePanel()">
+          {{ t('cancelButton') }}
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</mep-slider-panel>

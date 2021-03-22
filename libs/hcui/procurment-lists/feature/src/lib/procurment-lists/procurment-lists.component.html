@@ -1,1 +1,12 @@
-<p>procurment-lists works!</p>
+<div *transloco="let t; read: 'procurmentLists'">
+  <div class="row procurment-lists-create-button">
+    <button class="t-button --small" type="button" id="createNewProcurmentList" (click)="openProcurmentListsPanel()">
+      {{ t('createProcurmentListButton') }}
+    </button>
+  </div>
+  <mep-procurment-lists-panel
+    [isPanelOpen]="isPanelOpen$ | async"
+    (closeProcurmentListsPanel)="closeProcurmentListsPanel()"
+  >
+  </mep-procurment-lists-panel>
+</div>
