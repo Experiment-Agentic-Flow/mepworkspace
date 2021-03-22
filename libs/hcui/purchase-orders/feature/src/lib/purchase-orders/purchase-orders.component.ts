@@ -1,5 +1,5 @@
 // import { custom } from 'devextreme/ui/dialog';
-import { SharedConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { Component, OnInit } from '@angular/core';
 import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -40,7 +40,7 @@ export class PurchaseOrdersComponent implements OnInit {
     private purchaseOrdersFacade: PurchaseOrdersFacade,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private sharedDeleteConfirmation: SharedConfirmationDialog
+    private sharedDeleteConfirmation: ConfirmationDialog
   ) {}
 
   ngOnInit() {

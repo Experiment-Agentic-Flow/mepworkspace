@@ -1,23 +1,23 @@
 import { TestBed, fakeAsync, flush } from '@angular/core/testing';
 import * as dialog from 'devextreme/ui/dialog';
-import { SharedConfirmationDialog } from './shared-confirmation-dialog';
+import { ConfirmationDialog } from './confirmation-dialog';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('SharedConfirmationDialog', () => {
-  let service: SharedConfirmationDialog;
+  let service: ConfirmationDialog;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
-        SharedConfirmationDialog,
+        ConfirmationDialog,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    service = TestBed.inject(SharedConfirmationDialog);
+    service = TestBed.inject(ConfirmationDialog);
   });
 
   it('should be created', () => {
