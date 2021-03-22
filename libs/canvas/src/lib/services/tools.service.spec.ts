@@ -202,7 +202,7 @@ describe('ToolsService', () => {
 
       const result = toolsService.getCanvasTools(null, detached);
 
-      expect(result.length).toEqual(11);
+      expect(result.length).toEqual(9);
     });
 
     it('should return an filtered list of tools if detached is true', ()=>{
@@ -211,7 +211,7 @@ describe('ToolsService', () => {
 
       const result = toolsService.getCanvasTools(null, detached);
 
-      expect(result.length).toEqual(11);
+      expect(result.length).toEqual(9);
     });
 
   });
