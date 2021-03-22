@@ -10,9 +10,11 @@ import * as CompanySettingsResources from '../../../../common/resources/company-
 import { NameHandler } from "../../../../common/handlers/name-handler";
 import { CompanySettingsHelper } from "../../../../common/helpers/company-settings/company-settings.helper";
 import { SearchHelper } from "../../../../common/helpers/estimates/takeoff/search.helper";
-import { CommitAssembliesTest1Data } from "../../../../common/data-setup/estimates/takeoff/assemblies.data";
+import { AssembliesTest1Data } from "../../../../common/data-setup/estimates/takeoff/assemblies.data";
 import { SearchPage } from "../../../../page-models/estimates/takeoff/search.page";
-import { AddTakeoffItemSliderPage } from "../../../../page-models/estimates/takeoff/add-takeoff-item-slider.page";
+import { AddTakeoffItemSliderPage, AssemblyDetailsGrid } from "../../../../page-models/estimates/takeoff/add-takeoff-item-slider.page";
+import { AssemblyDetailsGridColumns } from "../../../../page-models/estimates/takeoff/assembly-details-grid.columns";
+import { protractor } from "protractor/built/ptor";
 
 describe('Full screen takeoff, Assembly takeoff slider tests', () => {
     beforeAll(async () => {
@@ -33,13 +35,13 @@ describe('Full screen takeoff, Assembly takeoff slider tests', () => {
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
-            await new SearchHelper().selectContentSource(ContentSourceResources.Assemblies);
-            await new SearchHelper().searchAndTakeoffFirstRow('Steel', '10.00');
+            await new SearchHelper().selectSourceAndSearch('Steel Strut 4 x Beam Clamp + Bolt + Washer', ContentSourceResources.Assemblies);
+            await new SearchPage().selectassmbly(1);
             await new SearchPage().ClickTakeoffItemButton();
         })
 
         it('should display correct assembly description in the takeoff assembly slider', async () => {
-            expect(await new AddTakeoffItemSliderPage().getAssemblyName()).toEqual(CommitAssembliesTest1Data.AssemblyName);
+            expect(await new AddTakeoffItemSliderPage().getAssemblyName()).toEqual(AssembliesTest1Data.AssemblyName);
         })
 
         it('should display correct number of rows in the assemby details grid in the takeoff assembly slider', async () => {
@@ -55,13 +57,48 @@ describe('Full screen takeoff, Assembly takeoff slider tests', () => {
             const row6 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(6);
             const row7 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(7);
 
-            expect(row1).toEqual(CommitAssembliesTest1Data.AssemblyDetailsGridItem1);
-            expect(row2).toEqual(CommitAssembliesTest1Data.AssemblyDetailsGridItem2);
-            expect(row3).toEqual(CommitAssembliesTest1Data.AssemblyDetailsGridItem3);
-            expect(row4).toEqual(CommitAssembliesTest1Data.AssemblyDetailsGridItem4);
-            expect(row5).toEqual(CommitAssembliesTest1Data.AssemblyDetailsGridItem5);
-            expect(row6).toEqual(CommitAssembliesTest1Data.AssemblyDetailsGridItem6);
-            expect(row7).toEqual(CommitAssembliesTest1Data.AssemblyDetailsGridItem7);
+            expect(row1).toEqual(Object.values(AssembliesTest1Data.AssemblyDetailsGridItem1).slice(0,3));
+            expect(row2).toEqual(Object.values(AssembliesTest1Data.AssemblyDetailsGridItem2).slice(0,3));
+            expect(row3).toEqual(Object.values(AssembliesTest1Data.AssemblyDetailsGridItem3).slice(0,3));
+            expect(row4).toEqual(Object.values(AssembliesTest1Data.AssemblyDetailsGridItem4).slice(0,3));
+            expect(row5).toEqual(Object.values(AssembliesTest1Data.AssemblyDetailsGridItem5).slice(0,3));
+            expect(row6).toEqual(Object.values(AssembliesTest1Data.AssemblyDetailsGridItem6).slice(0,3));
+            expect(row7).toEqual(Object.values(AssembliesTest1Data.AssemblyDetailsGridItem7).slice(0,3));
+        })
+
+        it('should display correct total is assembly details grid when assembly quantity is entered', async () => {
+            await new AddTakeoffItemSliderPage().enterQuantity('4.00'+protractor.Key.ENTER);
+            
+            const row1 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(1);
+            const row2 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(2);
+            const row3 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(3);
+            const row4 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(4);
+            const row5 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(5);
+            const row6 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(6);
+            const row7 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(7);
+
+            expect(row1).toEqual(Object.values([
+                AssembliesTest1Data.AssemblyDetailsGridItem1.ItemDescription, AssembliesTest1Data.AssemblyDetailsGridItem1.Quantity, AssembliesTest1Data.AssemblyDetailsGridItem1.CalculatedTotal
+            ]));
+            expect(row2).toEqual(Object.values([
+                AssembliesTest1Data.AssemblyDetailsGridItem2.ItemDescription, AssembliesTest1Data.AssemblyDetailsGridItem2.Quantity, AssembliesTest1Data.AssemblyDetailsGridItem2.CalculatedTotal
+            ]));
+            expect(row3).toEqual(Object.values(Object.values([
+                AssembliesTest1Data.AssemblyDetailsGridItem3.ItemDescription, AssembliesTest1Data.AssemblyDetailsGridItem3.Quantity, AssembliesTest1Data.AssemblyDetailsGridItem3.CalculatedTotal
+            ])));
+            expect(row4).toEqual(Object.values(Object.values([
+                AssembliesTest1Data.AssemblyDetailsGridItem4.ItemDescription, AssembliesTest1Data.AssemblyDetailsGridItem4.Quantity, AssembliesTest1Data.AssemblyDetailsGridItem4.CalculatedTotal
+            ])));
+            expect(row5).toEqual(Object.values(Object.values([
+                AssembliesTest1Data.AssemblyDetailsGridItem5.ItemDescription, AssembliesTest1Data.AssemblyDetailsGridItem5.Quantity, AssembliesTest1Data.AssemblyDetailsGridItem5.CalculatedTotal
+            ])));
+            expect(row6).toEqual(Object.values(Object.values([
+                AssembliesTest1Data.AssemblyDetailsGridItem6.ItemDescription, AssembliesTest1Data.AssemblyDetailsGridItem6.Quantity, AssembliesTest1Data.AssemblyDetailsGridItem6.CalculatedTotal
+            ])));
+            expect(row7).toEqual(Object.values(Object.values([
+                AssembliesTest1Data.AssemblyDetailsGridItem7.ItemDescription, AssembliesTest1Data.AssemblyDetailsGridItem7.Quantity, AssembliesTest1Data.AssemblyDetailsGridItem7.CalculatedTotal
+            ])));
+          
         })
 
         afterAll(async () => {

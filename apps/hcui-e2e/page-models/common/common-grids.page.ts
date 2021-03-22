@@ -137,9 +137,6 @@ export class CommonGridsPage {
         }
     }
 
-
-
-
     //validation functions
     async getNumberOfAllDataRows(): Promise<number> {
         return this.getAllDataRowsInGrid().count();
