@@ -1,8 +1,8 @@
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
 import { createAction, props, union } from '@ngrx/store';
 import { WbsReferenceData } from '../models/wbsReferenceData';
-import { WbsNode } from '../models/wbs-node';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 export const checkForCustomerWbsForest = createAction(
   '[Wbs] Check For Customer Wbs Forest',

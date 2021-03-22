@@ -4,15 +4,10 @@
   height: 100%;
 }
 
-:host ::ng-deep #mepGrid .dx-datagrid-content .dx-datagrid-table .dx-row > td,
-.dx-datagrid-content .dx-datagrid-table .dx-row > tr > td {
-  vertical-align: middle;
-  color: $col_trimble_gray;
-}
-
 :host ::ng-deep #mepGrid .dx-datagrid-group-text-content {
-  margin-right: 11px !important;
+  margin-right: 8px;
   color: $col_trimble_gray;
+  padding-right: 0;
 }
 
 :host ::ng-deep #mepGrid .dx-datagrid-total-footer .overall-total {
@@ -24,7 +19,7 @@
 
 :host ::ng-deep #mepGrid .dx-datagrid-total-footer .overall-total-label {
   position: absolute;
-  top: calc(50% - 8px);
+  top: calc(50% - 10px);
   font-size: $font-size-14;
   font-weight: $font-weight-bold;
   color: $col_trimble_gray;

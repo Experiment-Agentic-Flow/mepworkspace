@@ -1,0 +1,161 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { QCEffects } from './quick-connector-shell.effects';
+import { Observable, of } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { NxModule } from '@nrwl/angular';
+import { EffectsModule } from '@ngrx/effects';
+import { provideMockStore } from '@ngrx/store/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { hot, cold } from 'jasmine-marbles';
+
+import { SolutionService } from '../solution-service/solution-service.service';
+import * as actions from '../+state/quick-connector-shell.actions';
+import { StateMocks } from './state.mocks';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MsdsServiceMock } from '../msds-service/msds.service.mock';
+
+describe('QCEffects', () => {
+  let qcEffects: QCEffects;
+  let actions$: Observable<any>;
+
+  const state = {
+    Solutions: {
+      solutions: StateMocks.solutionsWithArticleData,
+      selectedSolution: null,
+      showSolutionsLoadingScreen: true,
+      error: null
+    },
+    Error: {
+      error: null
+    }
+  };
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        HttpClientTestingModule,
+        TranslocoTestingModule,
+        NxModule.forRoot(),
+        EffectsModule.forRoot([])
+      ],
+      providers: [
+        QCEffects,
+        SolutionService,
+        ErrorHandlerService,
+        provideMockStore({ initialState: state }),
+        provideMockActions(() => actions$),
+        {
+          provide: 'msdsApiUrl',
+          useValue: ''
+        },
+        {
+          provide: 'nsApiUrl',
+          useValue: ''
+        }
+      ]
+    });
+    qcEffects = TestBed.inject(QCEffects);
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('loadSolutions', () => {
+    actions$ = hot('-a', {
+      a: actions.loadSolutions()
+    });
+    spyOn((qcEffects as any).solutionService, 'getSolutions').and.returnValue(
+      of(StateMocks.solutions)
+    );
+    expect(qcEffects.loadSolutions$).toBeObservable(
+      hot('-a', {
+        a: actions.loadSuccess({
+          solutions: StateMocks.solutions
+        })
+      })
+    );
+  });
+
+  it('loadSolutions throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.loadSolutions()
+    });
+    spyOn((qcEffects as any).solutionService, 'getSolutions').and.returnValue(
+      cold('#', {}, { message: 'Error', stack: {} })
+    );
+
+    expect(qcEffects.loadSolutions$).toBeObservable(
+      hot('-a', {
+        a: actions.error({ error: { message: 'Error', stack: {} } })
+      })
+    );
+  });
+
+  it('loadEntities', () => {
+    actions$ = hot('-a', {
+      a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData })
+    });
+
+    spyOn((qcEffects as any).msdsService, 'getComponents').and.returnValue(
+      of(MsdsServiceMock.entities)
+    );
+
+    expect(qcEffects.loadEntities$).toBeObservable(
+      hot('-a', {
+        a: actions.loadDescriptions({
+          entities: StateMocks.entities
+        })
+      })
+    );
+  });
+
+  it('loadEntitites throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData })
+    });
+    spyOn((qcEffects as any).msdsService, 'getComponents').and.returnValue(
+      cold('#', {}, { message: 'Error', stack: {} })
+    );
+
+    expect(qcEffects.loadEntities$).toBeObservable(
+      hot('-a', {
+        a: actions.error({ error: { message: 'Error', stack: {} } })
+      })
+    );
+  });
+
+  it('loadDescriptions - with diameters', () => {
+    actions$ = hot('-a', {
+      a: actions.loadDescriptions({ entities: StateMocks.entitiesWithDiameters })
+    });
+
+    expect(qcEffects.loadDescriptions$).toBeObservable(
+      hot('-a', {
+        a: actions.loadDescriptionsSuccess({
+          solutionsWithDescription:
+            StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters
+        })
+      })
+    );
+  });
+
+  it('loadDescriptions - without diameters', () => {
+    actions$ = hot('-a', {
+      a: actions.loadDescriptions({ entities: StateMocks.entitiesWithoutDiameters })
+    });
+
+    expect(qcEffects.loadDescriptions$).toBeObservable(
+      hot('-a', {
+        a: actions.loadDescriptionsSuccess({
+          solutionsWithDescription:
+            StateMocks.solutionsWithArticleDataNewDescriptionWithoutDiameters
+        })
+      })
+    );
+  });
+});

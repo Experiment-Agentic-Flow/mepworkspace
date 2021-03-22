@@ -254,46 +254,6 @@ describe('EstimateLineItemService', () => {
     expect(result.filter()).toEqual(expectedFilterOptions);
   });
 
-  it('loadItems should call the errorHandler when an error happens', async () => {
-    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
-
-    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
-      );
-
-      return deferred.promise();
-    });
-
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: 'Luckins',
-        estimateId: 'testEstimateId',
-      },
-    };
-
-    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const spinnerSpy = spyOn(service, 'updateCustomItemSpinnerSource');
-    const submittedSpy = spyOn(service, 'updateCustomItemSubmittedSource');
-
-    const resultDataSource: DataSource = service.loadItems(null, 'test', requestOptions);
-
-    try {
-      //trigger one insert call, so the beforeSend() method is also called
-      await resultDataSource
-        .store()
-        .insert(null)
-        .then(function (value) {
-          expect(value).toBeDefined();
-        });
-    } catch (error) {
-      expect(spinnerSpy).toHaveBeenCalledWith(false);
-      expect(submittedSpy).toHaveBeenCalledWith(false);
-    } finally {
-      expect(resultDataSource).toBeDefined();
-    }
-  });
 
   it('loadItems should call mapWbsTags() on postProcess', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
@@ -416,5 +376,33 @@ describe('EstimateLineItemService', () => {
 
     const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem');
     expect(request.request.method).toEqual('POST');
+  });
+
+  it('should delete the EstimateLineItem', () => {
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    subject.deleteEstimateLineItem("123456").subscribe();
+
+    const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
+    expect(request.request.method).toEqual('DELETE');
+  });
+
+  describe('reloadItems', () => {
+    it('should call reload on the auditTrail Datasource if not null', () => {
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      service.auditTrailDataSource = <any>{
+        reload(){}
+      };
+
+      const reloadSpy = spyOn(service.auditTrailDataSource, 'reload');
+
+      service.reloadItems();
+     
+      expect(reloadSpy).toHaveBeenCalled();
+    });
   });
 });

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService } from '@ngneat/transloco';
-import { of, ReplaySubject } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridSwissConfig } from './summary-grid-swiss.config';
@@ -9,9 +10,6 @@ describe('SummaryGridSwissConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
   let userIdSubject: ReplaySubject<string>;
   beforeEach(() => {
-    const translocoServiceStub = {
-      translate() { }
-    };
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
 
@@ -20,10 +18,10 @@ describe('SummaryGridSwissConfig', () => {
       userId$: userIdSubject.asObservable()
     };
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         SummaryGridSwissConfig,
         SummaryGridColumnDefinition,
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub }
       ]
     });
@@ -45,6 +43,7 @@ describe('SummaryGridSwissConfig', () => {
       'itemDescription',
       'manufacturer',
       'supplier',
+      'quotes',
       'quantity',
       'unitPrice',
       'discountMultiplier',

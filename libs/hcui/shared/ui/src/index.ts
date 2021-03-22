@@ -27,3 +27,4 @@ export * from './lib/components/mep-grid/validation-rules/pattern-rule';
 export * from './lib/components/mep-grid/validation-rules/range-rule';
 export * from './lib/components/mep-grid/validation-rules/required-rule';
 export * from './lib/components/mep-grid/validation-rules/string-length-rule';
+export * from './lib/components/mep-grid/options/mep-cell-notification-options';

@@ -1,5 +1,4 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-
 import { concatMap, map, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
@@ -20,18 +19,16 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   @ViewChild(SummaryGridComponent, { static: true }) summaryGrid: SummaryGridComponent;
   @ViewChild(SummaryHeaderComponent, { static: true }) header: SummaryHeaderComponent;
 
-  
   selectedItemIds: string[][] = [];
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
   private isAlive = true;
-  
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
     private lineItemSummaryService: EstimateLineItemSummaryService,
     private priceUpdateService: PriceUpdateService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.summaryFacade.loadSummaryNotifications();
@@ -58,6 +55,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
     switch (property) {
       case 'netPrice':
       case 'labor':
+      case 'discountMultiplier':
         this.summaryFacade.loadSummaryNotifications();
     }
   }
@@ -110,15 +108,17 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
             fromName: sendQuoteModel.fromName,
             htmlContent: sendQuoteModel.htmlContent,
             quoteName: sendQuoteModel.subject,
-            suppliers: sendQuoteModel.vendors.map(vendor => ({supplierName: vendor.vendorName, supplierEmail: vendor.vendorEmail})),
+            suppliers: sendQuoteModel.vendors.map(vendor => ({ supplierName: vendor.vendorName, supplierEmail: vendor.vendorEmail })),
           };
           return createQuoteModel;
         }),
         concatMap((quoteCreateRequest) => this.lineItemSummaryService.createAndSendQuote(quoteCreateRequest))
       )
-      .subscribe();
+      .subscribe(() => {
+        this.lineItemSummaryService.reloadGridData();
+      });
 
-      this.isQuotePanelVisible = false;
+    this.isQuotePanelVisible = false;
   }
 
   private initializeNewQuoteModel() {

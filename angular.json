@@ -1483,7 +1483,12 @@
             "assets": [
               "apps/elementselector/src/favicon.ico",
               "apps/elementselector/src/assets",
-              "apps/elementselector/src/index"
+              "apps/elementselector/src/index",
+              {
+                "glob": "*",
+                "input": "libs/teklamep/shared/translations/i18n",
+                "output": "assets/i18n"
+              }
             ],
             "styles": [
               "node_modules/devextreme/dist/css/dx.common.css",
@@ -1787,6 +1792,11 @@
               "apps/productselector/src/favicon.ico",
               "apps/productselector/src/assets",
               "apps/productselector/src/index",
+              {
+                "glob": "*",
+                "input": "libs/teklamep/shared/translations/i18n",
+                "output": "assets/i18n"
+              },
               {
                 "glob": "**/*",
                 "input": "webgl-viewer/images/",
@@ -2468,7 +2478,12 @@
             "assets": [
               "apps/systemmanager/src/favicon.ico",
               "apps/systemmanager/src/assets",
-              "apps/systemmanager/src/index"
+              "apps/systemmanager/src/index",
+              {
+                "glob": "*",
+                "input": "libs/teklamep/shared/translations/i18n",
+                "output": "assets/i18n"
+              }
             ],
             "styles": [
               "apps/systemmanager/src/styles.scss",
@@ -3008,28 +3023,33 @@
             "scripts": [],
             "assets": [],
             "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
-          }
+          },
+          "outputs": ["testreports/quickconnector"]
         }
       }
     },
     "quickconnector-e2e": {
       "root": "apps/quickconnector-e2e",
+      "sourceRoot": "apps/quickconnector-e2e/src",
       "projectType": "application",
       "architect": {
         "e2e": {
           "builder": "@angular-devkit/build-angular:protractor",
           "options": {
-            "protractorConfig": "apps/quickconnector-e2e/protractor.conf.js",
+            "protractorConfig": "apps/quickconnector-e2e/protractor-local.conf.js",
             "devServerTarget": "quickconnector:serve"
           },
           "configurations": {
             "production": {
+              "protractorConfig": "apps/quickconnector-e2e/protractor-prod.conf.js",
               "devServerTarget": "quickconnector:serve:production"
             },
             "dev": {
+              "protractorConfig": "apps/quickconnector-e2e/protractor-dev.conf.js",
               "devServerTarget": "quickconnector:serve:dev"
             },
             "stg": {
+              "protractorConfig": "apps/quickconnector-e2e/protractor-stg.conf.js",
               "devServerTarget": "quickconnector:serve:stg"
             }
           }
@@ -4944,37 +4964,6 @@
         }
       }
     },
-    "hcui-content-providers-assemblies-data-access": {
-      "projectType": "library",
-      "root": "libs/hcui/content-providers/assemblies/data-access",
-      "sourceRoot": "libs/hcui/content-providers/assemblies/data-access/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/hcui/content-providers/assemblies/data-access/tsconfig.lib.json",
-              "libs/hcui/content-providers/assemblies/data-access/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/assemblies/data-access/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/content-providers/assemblies/data-access/src/test.ts",
-            "tsConfig": "libs/hcui/content-providers/assemblies/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/content-providers/assemblies/data-access/karma.conf.js"
-          }
-        }
-      },
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
     "hcui-content-providers-feature": {
       "projectType": "library",
       "root": "libs/hcui/content-providers/feature",
@@ -5069,6 +5058,161 @@
       "schematics": {
         "@schematics/angular:component": {
           "style": "scss"
+        }
+      }
+    },
+    "teklamep-quickconnector-shell": {
+      "projectType": "library",
+      "root": "libs/teklamep/quickconnector/shell",
+      "sourceRoot": "libs/teklamep/quickconnector/shell",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/quickconnector/shell/tsconfig.lib.json",
+              "libs/teklamep/quickconnector/shell/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/quickconnector/shell/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/quickconnector/shell/src/test.ts",
+            "tsConfig": "libs/teklamep/quickconnector/shell/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/quickconnector/shell/karma.conf.js"
+          },
+          "outputs": "testreports/teklamep-quickconnector-shell"
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "contentbrowser": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "apps/contentbrowser",
+      "sourceRoot": "apps/contentbrowser/src",
+      "prefix": "mep",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:browser",
+          "options": {
+            "outputPath": "dist/apps/contentbrowser",
+            "index": "apps/contentbrowser/src/index.html",
+            "main": "apps/contentbrowser/src/main.ts",
+            "polyfills": "apps/contentbrowser/src/polyfills.ts",
+            "tsConfig": "apps/contentbrowser/tsconfig.app.json",
+            "aot": true,
+            "assets": ["apps/contentbrowser/src/favicon.ico", "apps/contentbrowser/src/assets"],
+            "styles": ["apps/contentbrowser/src/styles.scss"],
+            "scripts": []
+          },
+          "configurations": {
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/contentbrowser/src/environments/environment.ts",
+                  "with": "apps/contentbrowser/src/environments/environment.dev.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "browserTarget": "contentbrowser:build"
+          },
+          "configurations": {
+            "production": {
+              "browserTarget": "contentbrowser:build:production"
+            }
+          }
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "browserTarget": "contentbrowser:build"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "apps/contentbrowser/tsconfig.app.json",
+              "apps/contentbrowser/tsconfig.spec.json",
+              "apps/contentbrowser/tsconfig.editor.json"
+            ],
+            "exclude": ["**/node_modules/**", "!apps/contentbrowser/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "apps/contentbrowser/src/test.ts",
+            "tsConfig": "apps/contentbrowser/tsconfig.spec.json",
+            "karmaConfig": "apps/contentbrowser/karma.conf.js",
+            "polyfills": "apps/contentbrowser/src/polyfills.ts",
+            "styles": [],
+            "scripts": [],
+            "assets": []
+          },
+          "outputs": ["testreports/contentbrowser"]
+        }
+      }
+    },
+    "contentbrowser-e2e": {
+      "root": "apps/contentbrowser-e2e",
+      "projectType": "application",
+      "architect": {
+        "e2e": {
+          "builder": "@angular-devkit/build-angular:protractor",
+          "options": {
+            "protractorConfig": "apps/contentbrowser-e2e/protractor.conf.js",
+            "devServerTarget": "contentbrowser:serve"
+          },
+          "configurations": {
+            "production": {
+              "devServerTarget": "contentbrowser:serve:production"
+            }
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["apps/contentbrowser-e2e/tsconfig.e2e.json"],
+            "exclude": ["**/node_modules/**", "!apps/contentbrowser-e2e/**/*"]
+          }
         }
       }
     }

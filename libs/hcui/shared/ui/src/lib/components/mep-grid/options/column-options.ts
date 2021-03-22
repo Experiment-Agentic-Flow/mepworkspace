@@ -47,3 +47,13 @@ export const createColumnOptions = (options: Partial<MEPColumnOptions>): MEPColu
   if (!options.dataField) throw new Error("specified column options missing property 'dataField'");
   return { ...defaultColumnOptions, ...options };
 };
+
+export const addOrRemoveReadOnlyCSS = (canEdit: boolean, className: string) => {
+  const classNameList = (className || '').split(' ').filter((c) => c !== 'read-only-cell');
+
+  if (!canEdit) {
+    classNameList.push('read-only-cell');
+  }
+
+  return classNameList.filter((className) => !!className).join(' ');
+};

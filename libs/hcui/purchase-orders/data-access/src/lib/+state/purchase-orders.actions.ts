@@ -2,6 +2,10 @@ import { createAction, props } from '@ngrx/store';
 import { PurchaseOrder } from '../models/purchase-order';
 
 export enum PurchaseOrdersActionTypes {
+  DeletePurchaseOrder = '[PurchaseOrders] Delete PurchaseOrders',
+  DeletePurchaseOrderSuccess = '[PurchaseOrders] Delete PurchaseOrders Success',
+  DeletePurchaseOrderFailure = '[PurchaseOrders] Delete PurchaseOrders Failure',
+
   LoadPurchaseOrders = '[PurchaseOrders] Load PurchaseOrders',
   LoadPurchaseOrdersSuccess = '[PurchaseOrders] Load PurchaseOrders Success',
   LoadPurchaseOrdersFailure = '[PurchaseOrders] Load PurchaseOrders Failure',
@@ -9,7 +13,23 @@ export enum PurchaseOrdersActionTypes {
   SavePurchaseOrder = '[PurchaseOrders] Save PurchaseOrder',
   SavePurchaseOrderSuccess = '[PurchaseOrders] Save PurchaseOrder Success',
   SavePurchaseOrderFailure = '[PurchaseOrders] Save PurchaseOrder Failure',
+
+  OpenSliderPanel = '[PurchaseOrders] Open Slider Panel',
+  CloseSliderPanel = '[PurchaseOrders] Close Slider Panel',
+  LoadSites = '[PurchaseOrders] Load Sites'
 }
+
+export const deletePurchaseOrder = createAction(
+  PurchaseOrdersActionTypes.DeletePurchaseOrder,
+  props<{ payload: string }>()
+);
+
+export const deletePurchaseOrderSuccess = createAction(
+  PurchaseOrdersActionTypes.DeletePurchaseOrderSuccess,
+  props<{ payload: string }>()
+);
+
+export const deletePurchaseOrderFailure = createAction(PurchaseOrdersActionTypes.DeletePurchaseOrderFailure);
 
 export const loadPurchaseOrders = createAction(PurchaseOrdersActionTypes.LoadPurchaseOrders);
 
@@ -31,3 +51,9 @@ export const savePurchaseOrderSuccess = createAction(
 );
 
 export const savePurchaseOrderFailure = createAction(PurchaseOrdersActionTypes.SavePurchaseOrderFailure);
+
+export const openPanel = createAction(PurchaseOrdersActionTypes.OpenSliderPanel);
+
+export const closePanel = createAction(PurchaseOrdersActionTypes.CloseSliderPanel);
+
+export const loadSites = createAction(PurchaseOrdersActionTypes.LoadSites);

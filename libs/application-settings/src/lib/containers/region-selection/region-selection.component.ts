@@ -35,7 +35,11 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     "SOF-TRIMMET-BR-TRIAL": [ 'UK', 'CH' ],
     "SUB-TRIMMET-BR-12M": [ 'UK', 'CH' ],
     "SOF-TRUEST-TRIAL": [ 'US', 'CA' ],
-    "SUB-TRUEST-12M": [ 'US', 'CA' ]
+    "SUB-TRUEST-12M": [ 'US', 'CA' ],
+    "SUB-ESTMEP-PRO-D": [ 'US', 'CA' ],
+    "SUB-ACEEST-D": [ 'US', 'CA' ],
+    "SUB-ABEST-D": [ 'US', 'CA' ],
+    "SUB-ESTDEST-D": [ 'US', 'CA' ],
   };
 
   regionsRecord: RegionRecord = {

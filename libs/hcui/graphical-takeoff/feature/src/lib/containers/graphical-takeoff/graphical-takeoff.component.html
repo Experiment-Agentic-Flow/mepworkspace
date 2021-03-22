@@ -26,7 +26,7 @@
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible"
-    [canRotate]="true"
+    [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
@@ -113,6 +113,37 @@
       </div>
     </dx-popup>
   </div>
+  <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'graphicalTakeoff.deleteTakeoff'">
+    <dx-popup
+      id="deleteTakeoffItemDialog"
+      #deleteTakeoffDialog
+      class="delete-dialog graphical-takeoff-dialog"
+      [height]="'auto'"
+      [width]="'auto'"
+      [showTitle]="true"
+      title="{{ d('title') }}"
+      [dragEnabled]="false"
+      [shading]="true"
+      [closeOnOutsideClick]="true"
+      [showCloseButton]="false"
+      [(visible)]="isDeleteTakeoffDialogVisible"
+      (onHidden)="onDeleteTakeoffDialogHidden($event)"
+    >
+      <div *dxTemplate="let data of 'content'">
+        <div id="deleteDialogMessage" class="dialog-message">
+          {{ d('deleteMessage')}}
+        </div>
+        <div id="deleteDialogButtons" class="dialog-buttons">
+          <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteTakeoffDialogHidden($event)">
+            {{ 'cancel' | transloco }}
+          </button>
+          <button id="button-delete" class="t-button danger-button" (click)="deleteTakeoff(takeoffIdToDelete,null)">
+            {{ d('deleteButton') }}
+          </button>
+        </div>
+      </div>
+    </dx-popup>
+  </div>
 
   <!-- Canvas -->
   <mep-canvas
@@ -125,6 +156,8 @@
     [runValid]="true"
     [activeAnnotations]="activeAnnotations"
     (notificationEvent)="onNotifyUser($event)"
+    [rotationChange]="currentRotation"
+    [notifyOnDelete]="true"
   >
   </mep-canvas>
 
@@ -159,6 +192,7 @@
   (close)="closeActiveBottomPanel()"
   [customItemsDataSource]="customItemsDataSource"
   [deselectCustomItemRow]="shouldDeselectCustomItemRow"
+  (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
 >
 </takeoff-bottom-panel>
 
@@ -168,10 +202,13 @@
   [viewType]="viewType$ | async"
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isSliderOpened$ | async"
+  [showBusy]="isAddTakeoffBusy"
   [alwaysShowClearButtonOnQuantity]="true"
   (formCanceled)="onCancelForm()"
   [panelTopPosition]="'48px'"
   [panelHeight]="'calc(100% - 98px)'"
+  [wbsNodes]="wbsNodes$ | async"
+  [featureWbs]="featureWbs"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
   (estimateLineItemSubmitted)="onCommit()"

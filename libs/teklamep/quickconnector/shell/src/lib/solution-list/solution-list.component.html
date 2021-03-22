@@ -1,0 +1,53 @@
+<ng-container *transloco="let t">
+    <div class="dx-fieldset list-height">
+      <div class="filter-label">
+        {{ t(labelText) }} {{ '(' + solutions.length + ')' }}
+      </div>
+      <dx-data-grid
+        id="gridContainer"
+        [dataSource]="solutions"
+        [showBorders]="false"
+        [showRowLines]="true"
+        [showColumnHeaders]="false"
+        [noDataText]="t(noDataText)"
+        (onRowClick)="selectItem($event)"
+      >
+        <dxi-column
+          dataField="image"
+          [allowFiltering]="false"
+          [allowSorting]="false"
+          cellTemplate="cellTemplateName"
+          [width]="110"
+        ></dxi-column>
+        <dxi-column
+          dataField="uniqueArticleData"
+          cellTemplate="cellTemplateName2"
+        ></dxi-column>
+  
+        <div *dxTemplate="let data of 'cellTemplateName'" class="image-container">
+          <img [src]="data.value" alt="" />
+        </div>
+  
+        <div *dxTemplate="let data of 'cellTemplateName2'" class="desc-container">
+          <div *ngFor="let element of data.value">
+            {{ element.descriptionToDisplay }}
+          </div>
+        </div>
+  
+        <dxo-load-panel [enabled]="false"></dxo-load-panel>
+        <dxo-scrolling showScrollbar="always" mode="infinite"></dxo-scrolling>
+        <dxo-sorting mode="none"></dxo-sorting>
+      </dx-data-grid>
+    </div>
+    <dx-load-panel
+      shadingColor="rgba(0,0,0,0.4)"
+      [(visible)]="showLoadingScreen"
+      [showIndicator]="true"
+      [showPane]="true"
+      [shading]="true"
+      [closeOnOutsideClick]="false"
+      [message]="t(loadingMessage)"
+    >
+    </dx-load-panel>
+  </ng-container>
+  
