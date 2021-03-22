@@ -273,11 +273,11 @@ describe('ItemQuantityComponent', () => {
   it('quantity field should have errors when the value is bigger than 9999999999.999', () => {
     const fixture = TestBed.createComponent(ItemQuantityComponent);
     const component = fixture.componentInstance;
-    component.ngOnInit();
-    component.quantity.setValue( 99999999999999999999999);
-    component.formatQuantity();
-    expect(component.quantity.errors).not.toBeNull();
-    expect(component.quantity.value).toEqual(1e+23);
 
+    component.ngOnInit();
+    component.quantity.setValue(99999999999999999999999);
+    component.formatQuantity();
+
+    expect(component.quantity.errors).not.toBeNull();
   });
 });
