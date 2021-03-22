@@ -241,7 +241,7 @@ describe('ItemQuantityComponent', () => {
   });
 
   it('should call emitCurrentQuantity when the quantity value changes', () => {
-    const emitCurrentQuantitySpy = spyOn(component, 'emitCurrentQuantity');    
+    const emitCurrentQuantitySpy = spyOn(component, 'emitCurrentQuantity');
 
     component.value = 1;
 
@@ -251,9 +251,20 @@ describe('ItemQuantityComponent', () => {
   it('should not emitCurrentQuantity when the quantity value is not set', () => {
     const fixture = TestBed.createComponent(ItemQuantityComponent);
     const component = fixture.componentInstance;
-    const emitCurrentQuantitySpy = spyOn(component, 'emitCurrentQuantity');    
+    const emitCurrentQuantitySpy = spyOn(component, 'emitCurrentQuantity');
 
     component.value = undefined;
+    fixture.detectChanges();
+
+    expect(emitCurrentQuantitySpy).toHaveBeenCalledTimes(0);
+  });
+
+  it('should not emitCurrentQuantity when the quantity value is zero', () => {
+    const fixture = TestBed.createComponent(ItemQuantityComponent);
+    const component = fixture.componentInstance;
+    const emitCurrentQuantitySpy = spyOn(component, 'emitCurrentQuantity');
+
+    component.value = 0;
     fixture.detectChanges();
 
     expect(emitCurrentQuantitySpy).toHaveBeenCalledTimes(0);
