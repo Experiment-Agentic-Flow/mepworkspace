@@ -25,7 +25,6 @@ import {
 } from './summary.actions';
 import { MantaEmailRequestModel } from '../models/send-quote.model';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
-import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',

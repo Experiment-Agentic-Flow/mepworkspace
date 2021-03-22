@@ -269,6 +269,8 @@ export function summaryReducer(
         ...state,
         summaryNotification: action.payload,
         summaryNotificationLoaded: true,
+        filterMissingLaborItems: state.filterMissingLaborItems && action.payload.missingLaborCount > 0,
+        filterMissingPriceItems: state.filterMissingPriceItems && action.payload.missingNetPriceCount > 0,
       };
       break;
     }
@@ -288,7 +290,7 @@ export function summaryReducer(
         priceUpdateEstimateLineItemsLoaded: false,
         priceUpdateEstimateLineItems: [],
         priceUpdateEstimateLineItemsInProgress: false,
-        priceUpdateEstimateLineItemsCompleted: false
+        priceUpdateEstimateLineItemsCompleted: false,
       };
       break;
     }
@@ -317,6 +319,7 @@ export function summaryReducer(
         priceUpdateEstimateLineItemsInProgress: false,
         priceUpdateEstimateLineItemsCompleted: true,
         priceUpdateEstimateLineItems: [],
+        filterPricingUpdateItems: false,
       };
       break;
     }
@@ -366,6 +369,9 @@ export function summaryReducer(
           ...state,
           priceUpdateStatus: PriceUpdateStatus.Undefined,
           summaryNotificationLoaded: false,
+          filterMissingLaborItems: false,
+          filterMissingPriceItems: false,
+          filterPricingUpdateItems: false,
         };
       }
     }
