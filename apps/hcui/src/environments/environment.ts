@@ -173,8 +173,11 @@ export const environment: IEnvironment = {
   get toolsURI() {
     return "";
   },
+  get topazAssemblyURI() {
+    return "https://dev-topaz.mepdevelopment.net"
+  },
   get topazURI() {
-    return "https://topaz-dev.mepdevops.com/v2.0";
+    return "https://dev-topaz.mepdevelopment.net/consumer/v3";
   },
   get trimbleEcom() {
     return "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja";
