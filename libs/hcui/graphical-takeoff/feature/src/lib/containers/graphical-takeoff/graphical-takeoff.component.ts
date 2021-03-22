@@ -159,6 +159,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.stateService.selectedEstimateLineItem$;
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
+  TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
 
   constructor(
     private toolsService: ToolsService,
@@ -273,7 +274,8 @@ export class GraphicalTakeoffComponent implements OnInit {
           drawingId: this.activeDrawing.id,
           estimateId: this.selectedEstimateId,
           measureType: selectedItem.measureType,
-          estimateLineItemId: selectedItem.id
+          estimateLineItemId: selectedItem.id,
+          systemColor: this.TRIMBLE_BLUE_COLOR
         });
       }
     });
@@ -709,7 +711,8 @@ export class GraphicalTakeoffComponent implements OnInit {
           drawingId: this.activeDrawing.id,
           estimateId: this.selectedEstimateId,
           measureType: this.estimateLineItem.measureType,
-          estimateLineItemId: this.estimateLineItem.id
+          estimateLineItemId: this.estimateLineItem.id,
+          systemColor: this.TRIMBLE_BLUE_COLOR
         });
       });
     }
