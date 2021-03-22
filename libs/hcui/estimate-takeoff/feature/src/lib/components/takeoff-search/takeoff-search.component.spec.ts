@@ -128,16 +128,13 @@ describe('TakeoffSearchComponent', () => {
     );
 
     const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-    const addSearchProviderSpy = spyOn(contentSearchService, 'addSearchProvider').and.callFake(() => {});
+    const addSearchProvidersSpy = spyOn(contentSearchService, 'addSearchProviders').and.callFake(() => {});
 
     fixture = TestBed.createComponent(TakeoffSearchComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(addSearchProviderSpy.calls.allArgs()).toEqual([
-      <any>[{ providerKey: 'first' }],
-      <any>[{ providerKey: 'second' }],
-    ]);
+    expect(addSearchProvidersSpy).toHaveBeenCalledWith([{ providerKey: 'first' }, { providerKey: 'second' }]);
   });
 
   it('should toggle the slider when an item is emitted from search', () => {

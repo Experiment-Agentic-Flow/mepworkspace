@@ -1,17 +1,14 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { take, filter, map } from 'rxjs/operators';
+import { take, filter, map, switchMap } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
-import {
-  AssemblyDetails,
-  AssembliesSearchAdapter,
-  AssembliesSearchService,
-  AssemblyComponent,
-} from '@hcworkspace/hcui/content-providers/assemblies/data-access';
+
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyComponent, AssemblySearchAdapter, AssemblySearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { of } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
@@ -19,8 +16,8 @@ export class AssembliesContentProvider implements ContentProvider {
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
-    private assembliesSearchAdapter: AssembliesSearchAdapter,
-    private assembliesSearchService: AssembliesSearchService,
+    private assemblySearchAdapter: AssemblySearchAdapter,
+    private assemblySearchService: AssemblySearchService,
     private translocoService: TranslocoService
   ) {
     this.translocoService.events$
@@ -32,11 +29,11 @@ export class AssembliesContentProvider implements ContentProvider {
         this.contentSearchConfig = {
           providerName: this.translocoService.translate(`${scopeName}.assemblies.providerName`),
           providerKey: this.providerKey,
-          searchAdapter: this.assembliesSearchAdapter,
+          searchAdapter: this.assemblySearchAdapter,
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(),
+                columnDefinitions: this.getSearchColumnDefinitions(),
               },
             },
           },
@@ -44,14 +41,15 @@ export class AssembliesContentProvider implements ContentProvider {
       });
   }
 
-  getContentDetails(itemId: string) {
-    return this.assembliesSearchService.getAssemblyDetails(itemId).pipe(
-      map((assemblyDetails: AssemblyDetails) => {
+  getContentDetails(assemblyId: string) {
+    return of(this.assemblySearchAdapter.cachedSearchResults.find(assembly => assembly.assemblyId === assemblyId)).pipe(
+      switchMap((assembly)=> assembly ? of(assembly) : this.assemblySearchService.searchAssembly(assemblyId)),
+      map(assembly => {
         const item: ContentItem = {
-          itemId: itemId,
-          itemDescription: assemblyDetails.assemblyName,
+          itemId: assembly.assemblyId,
+          itemDescription: assembly.name,
           catalogNumber: undefined,
-          children: this.mapAssemblyComponentToContentItem(assemblyDetails.components),
+          children: this.mapAssemblyComponentToContentItem(assembly.components),
           laborHours: undefined,
           manufacturerName: undefined,
           measureType: ItemMeasureType.Count,
@@ -66,21 +64,21 @@ export class AssembliesContentProvider implements ContentProvider {
     );
   }
 
-  private mapAssemblyComponentToContentItem(assemblyComponentChildren: AssemblyComponent[]): ContentItem[] {
-    const mappedItems =  assemblyComponentChildren.map(child => <ContentItem>{
-      itemId: child.componentId,
-      itemDescription: child.productName,
-      itemType: child.productClass,
-      manufacturerName: child.manufacturerName,
-      size: child.componentName,
-      catalogNumber: child.catalogNumber,
-      quantity: child.quantity,
-      materialName: child.material,
-      measureType: child.measureType,
-      priceLaborUnit: this.handlePriceLaborUomVariance(child), // This should be set before unit price / labor hour values
+  private mapAssemblyComponentToContentItem(assemblyComponents: AssemblyComponent[]): ContentItem[] {
+    const mappedItems =  assemblyComponents.map(component => <ContentItem>{
+      itemId: component.componentId,
+      itemDescription: component.productName,
+      itemType: component.productClass,
+      manufacturerName: component.manufacturerName,
+      size: component.componentName,
+      catalogNumber: component.catalogNumber,
+      quantity: component.quantity,
+      materialName: component.material,
+      measureType: component.measureType,
+      priceLaborUnit: this.handlePriceLaborUomVariance(component), // This should be set before unit price / labor hour values
       priceLaborUnitMeasure: '',
-      unitPrice: child.traser?.column3Price || 0,
-      laborHours: child.accubid?.labor || 0,
+      unitPrice: component.traser?.column3Price || 0,
+      laborHours: component.accubid?.labor || 0,
       catalog: Catalog.Assemblies,
     });
     return mappedItems;
@@ -134,10 +132,10 @@ export class AssembliesContentProvider implements ContentProvider {
     return priceUoMQuantity;
   }
 
-  private getGridColumns(): GridColumn[] {
+  private getSearchColumnDefinitions(): GridColumn[] {
     return [
       {
-        dataField: 'assemblyName',
+        dataField: 'name',
         caption: this.translocoService.translate(`${scopeName}.assemblies.assemblyDescription`),
       },
     ];
