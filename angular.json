@@ -5241,6 +5241,46 @@
             "scripts": []
           },
           "configurations": {
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/livecount/src/environments/environment.ts",
+                  "with": "apps/livecount/src/environments/environment.dev.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "stg": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "apps/livecount/src/environments/environment.ts",
+                  "with": "apps/livecount/src/environments/environment.stg.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
             "prod": {
               "budgets": [
                 {
@@ -5259,6 +5299,30 @@
               "sourceMap": false,
               "extractCss": true,
               "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "prod-eu": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "apps/livecount/src/environments/environment.ts",
+                  "with": "apps/livecount/src/environments/environment.prod-eu.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
               "extractLicenses": true,
               "vendorChunk": false,
               "buildOptimizer": true
@@ -5271,8 +5335,17 @@
             "browserTarget": "livecount:build"
           },
           "configurations": {
+            "dev": {
+              "browserTarget": "livecount:build:dev"
+            },
+            "stg": {
+              "browserTarget": "livecount:build:stg"
+            },
             "prod": {
               "browserTarget": "livecount:build:prod"
+            },
+            "prod-eu": {
+              "browserTarget": "livecount:build:prod-eu"
             }
           }
         },
