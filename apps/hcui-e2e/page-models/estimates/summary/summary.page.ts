@@ -37,7 +37,7 @@ export class SummaryPage {
   sendForQuoteButton = browser.element(by.id("send-quote-button-action"));
   notificationsToolbarIcon = browser.element(by.id('summaryNoticationsToolbarItem'));
   allNotificationBoxes = browser.element(by.tagName('mep-summary-notifications')).all(by.tagName('mep-notification-box'));
-  sizeColumn = element(by.id('summaryGrid')).element(by.css("div[class='dx-datagrid-headers']")).element(by.css("tr[class^='dx-row dx-column-lines']")).element(by.css('[data-test-header="sizeString"]'));
+  sizeColumn = element(by.id('summaryGrid')).element(by.css("div[class='dx-datagrid-headers']")).all(by.css("tr[class^='dx-row dx-column-lines']")).first().element(by.css('[data-test-header="sizeString"]'));
   takeoffLink = element(by.id('takeoff-link'));
   footerRow = this.summaryGrid.element(by.css('div[class="dx-datagrid-total-footer"]')).element(by.tagName('tbody')).all(by.css('tr[class="dx-row"]')).first();
   footerPriceTotal = this.footerRow.all(by.css('div[class$="overall-total"]')).first();

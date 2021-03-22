@@ -24,7 +24,7 @@ export class SearchPage {
   get gridUSElectrical(): SearchGrid {
     return new SearchGrid('contentSearchResultsGrid', SearchGridUSElectricalColumns);
   }
-  
+
   constructor() {
     this.EventHandler = new EventHandler();
   }
@@ -48,13 +48,12 @@ export class SearchPage {
   TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
   searchButton = element(by.id('estimateTakeoffSearch'));
   beginYourSearchContainer = element(by.id('beginYourSearchContainer'));
-  getContentSourceFromDropDownList(contentSource: string): ElementFinder { return element(by.tagName('ng-dropdown-panel')).element(by.cssContainingText('span.ng-option-label',''+contentSource))}
+  getContentSourceFromDropDownList(contentSource: string): ElementFinder { return element(by.tagName('ng-dropdown-panel')).element(by.cssContainingText('span.ng-option-label', '' + contentSource)) }
   NoResultText = element(by.css('span.dx-datagrid-nodata'));
   ClearButton = element(by.id('btnClear'));
   BeginYourSearch = element(by.id('beginYourSearch'));
   SearchGrid = element(by.id('contentSearchResultsGrid'));
   BusyIndicator = browser.element(by.css('#searchSpinner [data-test="mep-busy-spinner"]'));
-
 
   public async ClickAllItemLibraryCategoryChildSubFoldersByName(categoryChildSubFoldersName) {
     await this.EventHandler.LoopThroughElements(
@@ -114,7 +113,7 @@ export class SearchPage {
   public async ReturnNameOfAnyActiveBreadcrumb() {
     return await this.EventHandler.GetElementText(this.ActiveBreadcrumb);
   }
-  
+
   public async ReturnNameOfAnyInactiveBreadcrumb(inactiveBreadcrumbName) {
     return await this.EventHandler.LoopThroughElements(this.AllInactiveBreadcrumbs, inactiveBreadcrumbName, 'getText');
   }
@@ -130,11 +129,10 @@ export class SearchPage {
   public async selectContentSource(contentSource: string): Promise<void> {
     await this.clickContentSourcesDropdownArrow();
     await this.EventHandler.Click(this.getContentSourceFromDropDownList(contentSource));
-    await this.EventHandler.Click(this.beginYourSearchContainer);
   }
 
   public async enterSearchText(searchText: string) {
-    await this.EventHandler.sendKeys(searchText+protractor.Key.ENTER, this.TypeHereToSearchTextbox);
+    await this.EventHandler.sendKeys(searchText + protractor.Key.ENTER, this.TypeHereToSearchTextbox);
   }
 
   public async ReturnNoResultsText() {
@@ -156,9 +154,13 @@ export class SearchPage {
 
   public async GetSearchInputText(): Promise<string> {
     return await this.TypeHereToSearchTextbox.getAttribute('value');
-}
+  }
 
   public async HasPageLoaded() {
     await this.EventHandler.IsElementPresent(this.BeginYourSearch);
+  }
+
+  async selectassmbly(rowNumber: number): Promise<void> {
+    await new SearchPage().grid.selectRow(rowNumber);
   }
 } // end SearchPage
