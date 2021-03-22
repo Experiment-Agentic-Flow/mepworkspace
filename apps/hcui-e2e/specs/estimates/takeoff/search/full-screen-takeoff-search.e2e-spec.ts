@@ -127,7 +127,7 @@ describe('Full screen takeoff, Search', () => {
       });
 
       it('should the keyword from search be retained when switching to another icon', async () => {
-        await new EstimateTakeoffPage().clickTakeoffSearchButton();
+        await new EstimateTakeoffPage().clickSearchButton();
 
         expect(await new SearchPage().GetSearchInputText()).toContain(searchData.keywords.validKeyword);
       });
@@ -159,7 +159,7 @@ describe('Full screen takeoff, Search', () => {
         );
         await browser.sleep(1000);
         await navigateToFullscreenTakeoffPage();
-        await new EstimateTakeoffPage().clickTakeoffSearchButton();
+        await new EstimateTakeoffPage().clickSearchButton();
 
         await new SearchPage().ClickContentSourcesDropdownArrow();
         await browser.sleep(1000);
@@ -284,7 +284,7 @@ describe('Full screen takeoff, Search', () => {
       });
 
       it('should the keyword from search be retained when switching to another icon', async () => {
-        await new EstimateTakeoffPage().clickTakeoffSearchButton();
+        await new EstimateTakeoffPage().clickSearchButton();
 
         expect(await new SearchPage().GetSearchInputText()).toContain(searchData.keywords.validKeyword);
       });
@@ -316,7 +316,7 @@ describe('Full screen takeoff, Search', () => {
         );
         await browser.sleep(1000);
         await navigateToFullscreenTakeoffPage();
-        await new EstimateTakeoffPage().clickTakeoffSearchButton();
+        await new EstimateTakeoffPage().clickSearchButton();
 
         await new SearchPage().ClickContentSourcesDropdownArrow();
         await browser.sleep(1000);
@@ -442,7 +442,7 @@ describe('Full screen takeoff, Search', () => {
         });
   
         it('should the keyword from search be retained when switching to another icon', async () => {
-          await new EstimateTakeoffPage().clickTakeoffSearchButton();
+          await new EstimateTakeoffPage().clickSearchButton();
   
           expect(await new SearchPage().GetSearchInputText()).toContain(searchData.keywords.validKeyword);
         });
@@ -474,7 +474,7 @@ describe('Full screen takeoff, Search', () => {
           );
           await browser.sleep(1000);
           await navigateToFullscreenTakeoffPage();
-          await new EstimateTakeoffPage().clickTakeoffSearchButton();
+          await new EstimateTakeoffPage().clickSearchButton();
   
           await new SearchPage().ClickContentSourcesDropdownArrow();
           await browser.sleep(1000);

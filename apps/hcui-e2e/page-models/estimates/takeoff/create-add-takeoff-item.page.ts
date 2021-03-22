@@ -104,8 +104,7 @@ export class CreateAndAddTakeoffItemPage {
 
     async enterPrice(price: string): Promise<void> {
         await this.eventHandler.Click(this.priceGridCell);
-        await browser.sleep(2500);
-        await this.eventHandler.sendKeys(price+protractor.Key.ENTER, this.priceInputBox);
+        await this.eventHandler.SendKeys(price, this.priceInputBox);
     }
 
     async enterPriceLaborUnitPriceTab(priceLaborUnit: string): Promise<void> {
@@ -115,8 +114,7 @@ export class CreateAndAddTakeoffItemPage {
 
     async enterLabor(labor: string): Promise<void> {
         await this.eventHandler.Click(this.laborGridCell);
-        await browser.sleep(2500);
-        await this.eventHandler.sendKeys(labor+protractor.Key.ENTER, this.laborInputBox);
+        await this.eventHandler.SendKeys(labor+protractor.Key.ENTER, this.laborInputBox);
     }
 
     async enterPriceLaborUnitLaborTab(priceLaborUnit: string): Promise<void> {
