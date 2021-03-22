@@ -16,6 +16,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedSitesUiModule } from '@hcworkspace/shared/sites/ui';
+import { HcuiPurchaseOrdersUiModule } from '@hcworkspace/hcui/purchase-orders/ui'
 
 export const purchaseOrdersRoutes: Route[] = [
   {
@@ -41,6 +42,7 @@ export const purchaseOrdersRoutes: Route[] = [
     NgOptionHighlightModule,
     DxTextBoxModule,
     HcuiSharedUiModule,
+    HcuiPurchaseOrdersUiModule,
     SharedSitesUiModule
   ],
   declarations: [PurchaseOrdersPanelComponent, PurchaseOrdersComponent],

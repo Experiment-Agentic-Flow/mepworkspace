@@ -2,7 +2,9 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { Site } from '@hcworkspace/shared/sites/data-access';
+import { Contact } from '@hcworkspace/shared/contacts/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-purchase-orders-panel',
@@ -15,6 +17,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   @Input() isSpinnerVisible: boolean;
   @Input() isPanelOpen: boolean;
   @Input() sites: Site[];
+  @Input() contacts$: Observable<Contact[]>;
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
   @Output() public savePurchaseOrder = new EventEmitter<PurchaseOrder>();
   @Output() public deletePurchaseOrder = new EventEmitter<string>();
