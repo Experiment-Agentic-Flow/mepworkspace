@@ -178,6 +178,14 @@ export class OrchestrationEffects {
     )
   );
 
+  loadContactsForPurchaseOrders$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(PurchaseOrdersActionTypes.LoadContacts),
+    map(() => ContactsLoadContactsAction())
+    )
+  );
+
+
   @Effect()
   loadEstimateFinalPricing$ = this.actions$.pipe(
     ofType(EstimatesActionTypes.LoadEstimateFinalPricing),
