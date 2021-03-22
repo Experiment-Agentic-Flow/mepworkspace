@@ -42,7 +42,7 @@ export class FileUploadServerlessComponent implements OnInit {
   selectedConversionId: BehaviorSubject<string> = new BehaviorSubject<string>("");
 
   constructor(
-    private azureSignalRService: AzureSignalRService, 
+    private azureSignalRService: AzureSignalRService,
     private changeDetectorRef: ChangeDetectorRef) { }
 
   async ngOnInit() {
@@ -102,7 +102,7 @@ export class FileUploadServerlessComponent implements OnInit {
 
         conversionResult.pages.push(page);
         conversionResult.pages = this.sortBy("pageNumber", conversionResult.pages);
-        
+
         conversionResult.pageCount++;
         conversionResult.started = new Date(page.uploaded);
         conversionResult.expectedPageCount = page.expectedPages;
@@ -128,12 +128,15 @@ export class FileUploadServerlessComponent implements OnInit {
   }
 
   requestNewUpload() {
-    var uploadRequest: UploadRequest = {
-      files: this.filesToUpload,
-      estimateId: this.estimateId,
-      convertTo: this.selectedConvertType
+
+    if (this.filesToUpload !== null && this.estimateId !== null && this.selectedConvertType !== null) {
+      var uploadRequest: UploadRequest = {
+        files: this.filesToUpload,
+        estimateId: this.estimateId,
+        convertTo: this.selectedConvertType
+      }
+      this.requestUpload.emit(uploadRequest);
     }
-    this.requestUpload.emit(uploadRequest);
   }
 
   queryUploadedDrawing(conversionId: string) {
