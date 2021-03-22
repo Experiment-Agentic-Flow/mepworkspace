@@ -1,15 +1,15 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-:host #workBreakdownSection ::ng-deep .form-group {
+:host .workBreakdownSection ::ng-deep .form-group {
   margin: 16px;
 }
 
-:host #workBreakdownSection ::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder {
+:host .workBreakdownSection ::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder {
   font-style: italic;
   color: $col_gray_5;
 }
 
-:host #workBreakdownSection ::ng-deep .ng-select .ng-select-container .ng-value-container {
+:host .workBreakdownSection ::ng-deep .ng-select .ng-select-container .ng-value-container {
   padding-left: 8px;
 
   .ng-input {
@@ -17,7 +17,7 @@
   }
 }
 
-:host #workBreakdownSection ::ng-deep .wbs-section {
+:host .workBreakdownSection ::ng-deep .wbs-section {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -26,7 +26,7 @@
   background-color: $col_gray_half;
 }
 
-:host #workBreakdownSection ::ng-deep .wbs-title {
+:host .workBreakdownSection ::ng-deep .wbs-title {
   margin: 9.5px 8px;
   width: 117px;
   height: 21px;
