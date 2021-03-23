@@ -1,0 +1,23 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ContentBrowserShellComponent } from './content-browser-shell/content-browser-shell.component';
+import { RouterModule, Routes } from '@angular/router';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button';
+import { DetailsComponent } from './details/details.component';
+import { SelectorComponent } from './selector/selector.component';
+import { NavbarComponent } from './navbar/navbar.component';
+
+const routes: Routes = [
+  { path: '', redirectTo: '/selector', pathMatch: 'full' },
+  { path: 'selector', component: SelectorComponent },
+  { path: 'details', component: DetailsComponent },
+  { path: '**', redirectTo: '/selector' },
+];
+
+@NgModule({
+  imports: [CommonModule, RouterModule.forRoot(routes), TranslocoModule, TeklamepSharedButtonModule],
+  declarations: [ContentBrowserShellComponent, DetailsComponent, SelectorComponent, NavbarComponent],
+  exports: [ContentBrowserShellComponent, RouterModule],
+})
+export class TeklamepContentbrowserShellModule {}
