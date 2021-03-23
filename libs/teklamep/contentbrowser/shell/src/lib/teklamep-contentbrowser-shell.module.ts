@@ -31,4 +31,4 @@ const routes: Routes = [
   ],
   exports: [ContentBrowserShellComponent, RouterModule],
 })
-export class TeklamepContentbrowserShellModule {}
+export class TeklamepContentBrowserShellModule {}
