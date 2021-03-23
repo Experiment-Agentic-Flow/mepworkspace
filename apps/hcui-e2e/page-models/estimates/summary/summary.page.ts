@@ -1,4 +1,4 @@
-import { browser, by, element, protractor } from 'protractor';
+import { browser, by, element, ElementFinder, protractor } from 'protractor';
 import { EventHandler } from '../../../common/handlers/event-handler';
 import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
 import { CommonGridsPage } from '../../common/common-grids.page';
@@ -10,6 +10,10 @@ import {
   SummaryGridUSElectricalColumns,
 } from './summary-grid.columns';
 
+export enum NotificationsFilterPopup {
+  ShowAllRows = 'Show All Rows ',
+  ShowFilteredRows = 'Show Only Rows With This Notification '
+}
 export class SummaryGrid extends CommonGridsPage {
   constructor(gridId: string, columns: {}) {
     super(gridId, columns);
@@ -38,17 +42,26 @@ export class SummaryPage {
   notificationsToolbarIcon = browser.element(by.id('summaryNoticationsToolbarItem'));
   allNotificationBoxes = browser.element(by.tagName('mep-summary-notifications')).all(by.tagName('mep-notification-box'));
   sizeColumn = element(by.id('summaryGrid')).element(by.css("div[class='dx-datagrid-headers']")).all(by.css("tr[class^='dx-row dx-column-lines']")).first().element(by.css('[data-test-header="sizeString"]'));
+  viewMissingLaborButton = browser.element(by.id('missingLaborViewBtn'));
+  viewMissingPriceButton = browser.element(by.id('missingPriceViewBtn'));
+  viewPriceUpdateButton = browser.element(by.id('pricingUpdateViewBtn'));
+  viewMenuPopUP = browser.element(by.cssContainingText('a','Show Only Rows With This Notification '));
   takeoffLink = element(by.id('takeoff-link'));
   footerRow = this.summaryGrid.element(by.css('div[class="dx-datagrid-total-footer"]')).element(by.tagName('tbody')).all(by.css('tr[class="dx-row"]')).first();
   footerPriceTotal = this.footerRow.all(by.css('div[class$="overall-total"]')).first();
   footerLaborTotal = this.footerRow.all(by.css('div[class$="overall-total"]')).last();
+  updatePricesButton = element(by.cssContainingText('.theme-button-primary','Update Prices'))
+  getNotificationFilterPopUp(popUp: NotificationsFilterPopup): ElementFinder { return browser.element(by.cssContainingText('a',''+popUp))}
 
-  async clickTakeoffLink(): Promise<void> {
-    await new EventHandler().Click(this.takeoffLink)
+  async clickUpdatePricesButton(): Promise<void> {
+    await this.updatePricesButton.click();
+    await browser.sleep(2000);
   }
 
-  async clickSendForQuoteButton(): Promise<void> {
-    await new EventHandler().Click(this.sendForQuoteButton);
+  async clickNotificationsFilterPopUp(popUp: NotificationsFilterPopup): Promise<void> {
+    await browser.actions().mouseMove(this.getNotificationFilterPopUp(popUp)).perform();
+    await browser.sleep(1500)
+    await this.getNotificationFilterPopUp(popUp).click();
   }
 
   async clickNotificationsToolbarIcon(): Promise<void> {
@@ -60,12 +73,38 @@ export class SummaryPage {
     const allNotifications = [];
     const noOfAllNotifications = await this.allNotificationBoxes.count();
 
-    for (let i = 0; i < noOfAllNotifications; i++) {
+    for(let i=0; i< noOfAllNotifications; i++){
       const notification = await this.allNotificationBoxes.get(i).getText();
       allNotifications.push(notification);
     }
+     return allNotifications;
+  }
 
-    return allNotifications;
+  
+  async clickTakeoffLink(): Promise<void> {
+    await new EventHandler().Click(this.takeoffLink)
+  }
+  
+  async clickSendForQuoteButton(): Promise<void> {
+    await new EventHandler().Click(this.sendForQuoteButton);
+  }
+
+  async clickViewMissingLaborButton(): Promise<void> {
+    await browser.sleep(1500);
+    await browser.actions().mouseMove(this.viewMissingLaborButton).perform();
+    await new EventHandler().Click(this.viewMissingLaborButton);
+  }
+
+  async clickViewMissingPriceButton(): Promise<void> {
+    await browser.sleep(1500);
+    await browser.actions().mouseMove(this.viewMissingPriceButton).perform();
+    await new EventHandler().Click(this.viewMissingPriceButton);
+  }
+
+  async clickViewPriceUpdateButton(): Promise<void> {
+    await browser.sleep(1500);
+    await browser.actions().mouseMove(this.viewPriceUpdateButton).perform();
+    await new EventHandler().Click(this.viewPriceUpdateButton);
   }
 
   async sortSizeColumn(): Promise<void> {
