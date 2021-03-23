@@ -15,6 +15,7 @@ export abstract class StateService {
   abstract convertingDrawings$: Observable<Drawing[]>;
   abstract drawingAnnotations$: Observable<any>
   abstract currentAnnotation$: Observable<AnnotationGroup>;
+  abstract currentDrawingScale$: Observable<Scale>;
   abstract currentLineItemQuantity$: Observable<number>;
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
@@ -33,7 +34,7 @@ export abstract class StateService {
   abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
   abstract commitTakeoff(): Observable<any>;
   abstract createAnnotationGroup(payload: any);
-  abstract createEstimateLineItem(itemId: string, estimateId: string, contentProvider: ContentProvider);
+  abstract createEstimateLineItem(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId?: string);
   abstract deleteTakeoff(estimateLineItemId: string, itemDescription: string): Observable<any>;
   abstract deleteDrawing(drawingId: string);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
@@ -48,6 +49,7 @@ export abstract class StateService {
   abstract selectDrawingScale(scaleId: string);
   abstract setScale(scale, activeDrawing): void;
   abstract toggleAddTakeoffItemSlider(value: boolean);
+  abstract updateAnnotationsAndEstimateItemsForScaleChange(drawingId: string, scaleMultiplierRatio: number);
   abstract updateCurrentAnnotationGroup(shapes: CanvasObject[]);
   abstract updateSelectedEstimateLineItemMeasureType(measureType: string);
 }
