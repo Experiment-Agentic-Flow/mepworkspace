@@ -173,4 +173,28 @@ describe('Wbs Reducer', () => {
     expect(newState.customerForest).toBeNull();
     expect(newState.customerTrees).toEqual([]);
   });
+
+  it('setLastUsedNode action should set lastUsedNode in state', () => {
+    const initialState: WbsState = <any>{
+      lastUsedNode: null
+    };
+    const expectedNode: WbsNode = <any>{ nodeName: 'testNode' };
+    const action = WbsActions.setLastUsedNode({ lastUsedNode: expectedNode });
+
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.lastUsedNode).toEqual(expectedNode);
+  });
+
+  it('setLastEstimateIdUsed action should set lastEstimateIdUsed in state', () => {
+    const initialState: WbsState = <any>{
+      lastEstimateIdUsed: ''
+    };
+    const expectedEstimateId = 'estimateId';
+    const action = WbsActions.setLastEstimateIdUsed({ lastEstimateIdUsed: expectedEstimateId });
+
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.lastEstimateIdUsed).toEqual(expectedEstimateId);
+  });
 });

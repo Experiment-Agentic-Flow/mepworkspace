@@ -22,6 +22,10 @@ describe('TakeoffAddCustomItemComponent', () => {
     txtItemDescription: '',
   };
 
+  const mockWbsSelectionComponent = {
+    workBreakdownSelection: <any>{},
+  };
+
   const mockItemDetailsComponent = {
     setSizeFieldsDisabled() { },
   };
@@ -44,6 +48,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
+    component.workBreakdownSelection = () => mockWbsSelectionComponent;
 
     fixture.detectChanges();
   });
@@ -65,6 +70,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component = fixture.componentInstance;
     component.isFormSubmitted$ = of(false);
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+    component.workBreakdownSelection = () => mockWbsSelectionComponent;
 
     fixture.detectChanges();
 
@@ -151,6 +157,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
+    component.workBreakdownSelection = () => mockWbsSelectionComponent;
 
     fixture.detectChanges();
 
@@ -164,6 +171,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.isFormSubmitted = true;
     component.itemForm = new FormBuilder().group({});
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
+    component.workBreakdownSelection = () => mockWbsSelectionComponent;
 
     const formSpy = spyOn(component.itemForm, 'reset');
     component.clearForm();
@@ -180,6 +188,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.isFormSubmitted = true;
     component.itemForm = new FormBuilder().group({});
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
+    component.workBreakdownSelection = () => mockWbsSelectionComponent;
     const expectedPriceLaborQuantity = {
       price: {
         price: 0,

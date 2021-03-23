@@ -104,4 +104,12 @@ describe('Wbs Actions', () => {
   it('should return additionalTreesForForestChecked action', () => {
     expect(fromWbs.additionalTreesForForestChecked().type).toBe('[Wbs] Additional Trees For Forest Checked');
   });
+
+  it('should return setLastUsedNode action', () => {
+    expect(fromWbs.setLastUsedNode({ lastUsedNode: <any>{} }).type).toBe('[Wbs] Set Last Used Node');
+  });
+
+  it('should return setLastEstimateIdUsed action', () => {
+    expect(fromWbs.setLastEstimateIdUsed({ lastEstimateIdUsed: '' }).type).toBe('[Wbs] Set Last Estimate Id Used');
+  });
 });
