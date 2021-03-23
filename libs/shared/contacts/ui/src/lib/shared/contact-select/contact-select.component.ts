@@ -17,6 +17,7 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   @Input() contacts$: Observable<Contact[]>;
   @Input() allowMultipleSelection:boolean = false;
   @Input() addTag:boolean = false;
+  @Input() placeholder:string = '';
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
   contactSelectForm: FormGroup;

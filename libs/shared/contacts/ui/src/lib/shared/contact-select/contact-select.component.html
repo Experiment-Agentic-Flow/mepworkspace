@@ -9,7 +9,7 @@
         [multiple]="true"
         [searchFn]="searchContactFn"
         [hideSelected]="true"
-        placeholder="{{ t('typeToFilterOrEnter') }}"
+        [placeholder]= "placeholder"
         notFoundText="{{ t('noContactsFound') }}"
         clearAllText=""
         (change)="onSelectionChanged($event)"
