@@ -20,9 +20,8 @@ export class ParentnavComponent implements OnInit {
   }
 
   ngOnInit() {
-    if(this.router.url === "/graphical-takeoff") {
-      this.currentRouteChanged.emit(this.router.url);
-    }
+    // This sends the url to fix the dropdown menu not appearing under certain circumstances (e.g. refresh)
+    this.currentRouteChanged.emit(this.router.url);
 
     this.router.events
     .pipe(filter(event => event instanceof NavigationEnd))
