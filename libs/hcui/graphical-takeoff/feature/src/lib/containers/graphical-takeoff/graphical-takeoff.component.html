@@ -180,7 +180,7 @@
 <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
   <mep-takeoff-toolbar
     #takeofftoolbar
-    [isCreateDisabled]="!isScaleSet"
+    [isAddTakeoffDisabled]="!isScaleSet"
     [defaultActiveItem]="defaultTakeoffToolbarActiveItem"
     [showNextButton]="true"
     [nextButtonText]="t('nextSummary')"
