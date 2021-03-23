@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GridSelectionListComponent } from './grid-selection-list.component';
@@ -8,9 +12,8 @@ describe('GridSelectionListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ GridSelectionListComponent ]
-    })
-    .compileComponents();
+      declarations: [GridSelectionListComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

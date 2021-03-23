@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ContentBrowserShellComponent } from './content-browser-shell.component';
@@ -8,9 +12,8 @@ describe('ContentBrowserShellComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ContentBrowserShellComponent ]
-    })
-    .compileComponents();
+      declarations: [ContentBrowserShellComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
