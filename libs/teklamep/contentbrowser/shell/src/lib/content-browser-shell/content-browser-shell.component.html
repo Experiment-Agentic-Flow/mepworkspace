@@ -1,0 +1,14 @@
+<ng-container *transloco="let t">
+  <div class="shell-container">
+    <div class="navbar-area">
+      <hcworkspace-navbar></hcworkspace-navbar>
+    </div>
+    <div class="router-area">
+      <router-outlet></router-outlet>
+    </div>
+    <div class="app-buttons-area">
+      <hcworkspace-button [label]="t('place')" [isPrimary]="true" (click)="placeItem()"></hcworkspace-button>
+      <hcworkspace-button [label]="t('close')" [isPrimary]="false" (click)="closeWindow()"></hcworkspace-button>
+    </div>
+  </div>
+</ng-container>

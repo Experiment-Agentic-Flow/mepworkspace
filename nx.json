@@ -359,6 +359,9 @@
     "contentbrowser-e2e": {
       "tags": [],
       "implicitDependencies": ["contentbrowser"]
+    },
+    "teklamep-contentbrowser-shell": {
+      "tags": []
     }
   }
 }
