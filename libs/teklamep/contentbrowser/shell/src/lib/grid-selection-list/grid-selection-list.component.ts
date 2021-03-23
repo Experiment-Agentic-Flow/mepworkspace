@@ -1,15 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-grid-selection-list',
+  selector: 'mep-grid-selection-list',
   templateUrl: './grid-selection-list.component.html',
-  styleUrls: ['./grid-selection-list.component.scss']
+  styleUrls: ['./grid-selection-list.component.scss'],
 })
 export class GridSelectionListComponent implements OnInit {
+  constructor() {}
 
-  constructor() { }
-
-  ngOnInit(): void {
-  }
-
+  ngOnInit(): void {}
 }

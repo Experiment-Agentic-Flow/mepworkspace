@@ -20,7 +20,15 @@ const routes: Routes = [
 
 @NgModule({
   imports: [CommonModule, RouterModule.forRoot(routes), TranslocoModule, TeklamepSharedButtonModule],
-  declarations: [ContentBrowserShellComponent, DetailsComponent, SelectorComponent, NavbarComponent, FiltersComponent, FavoritesComponent, GridSelectionListComponent],
+  declarations: [
+    ContentBrowserShellComponent,
+    DetailsComponent,
+    SelectorComponent,
+    NavbarComponent,
+    FiltersComponent,
+    FavoritesComponent,
+    GridSelectionListComponent,
+  ],
   exports: [ContentBrowserShellComponent, RouterModule],
 })
 export class TeklamepContentbrowserShellModule {}
