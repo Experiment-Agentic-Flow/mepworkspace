@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SelectorComponent } from './selector.component';
@@ -8,9 +12,8 @@ describe('SelectorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SelectorComponent ]
-    })
-    .compileComponents();
+      declarations: [SelectorComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
