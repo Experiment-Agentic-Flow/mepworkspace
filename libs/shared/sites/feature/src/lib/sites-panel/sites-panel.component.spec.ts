@@ -70,7 +70,7 @@ describe('SitesPanelComponent', () => {
     expect(component.reset).toHaveBeenCalledTimes(1);
   });
 
-  it('reset should clear the form an set isOnSubmit to false', () => {
+  it('reset should clear the form', () => {
     component.reset();
 
     expect(component.siteForm.get('id').value).toBeNull();
@@ -81,6 +81,13 @@ describe('SitesPanelComponent', () => {
     expect(component.siteForm.get('stateProvince').value).toBeNull();
     expect(component.siteForm.get('postalCode').value).toBeNull();
     expect(component.siteForm.get('country').value).toBeNull();
+  });
+
+  it('reset should set isOnSubmit to false and selectedCountry to null', () => {
+    component.reset();
+
+    expect(component.isOnSubmit).toBeFalsy();
+    expect(component.selectedCountry).toBeNull();
   });
 
   it('onClosePanel should emit an event which indicates closing of the side panel', () => {
