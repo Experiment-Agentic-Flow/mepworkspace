@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-content-browser-shell',
+  selector: 'mep-content-browser-shell',
   templateUrl: './content-browser-shell.component.html',
   styleUrls: ['./content-browser-shell.component.scss'],
 })
