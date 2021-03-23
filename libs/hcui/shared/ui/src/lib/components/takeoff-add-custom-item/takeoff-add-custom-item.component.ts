@@ -33,7 +33,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
 
-
   itemForm: FormGroup;
   isFormSubmitted: boolean;
   priceLaborQuantity: PriceLaborQuantity;

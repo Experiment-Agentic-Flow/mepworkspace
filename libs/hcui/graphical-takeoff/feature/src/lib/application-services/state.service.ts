@@ -18,10 +18,10 @@ export abstract class StateService {
   abstract currentLineItemQuantity$: Observable<number>;
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
-  abstract isAddTakeoffItemSliderOpened$ : Observable<boolean>;
+  abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
-  abstract selectedEstimateLineItem$:  Observable<EstimateLineItem>;// = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
+  abstract selectedEstimateLineItem$: Observable<EstimateLineItem>;// = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
   abstract userId$: Observable<string>;
 
   abstract addCanvasCommand(command: CanvasCommand);
@@ -49,4 +49,5 @@ export abstract class StateService {
   abstract toggleAddTakeoffItemSlider(value: boolean);
   abstract updateCurrentAnnotationGroup(shapes: CanvasObject[]);
   abstract updateSelectedEstimateLineItemMeasureType(measureType: string);
+  abstract calculateAssemblyPriceLabor(quantity: number, estimateLineItem: EstimateLineItem);
 }

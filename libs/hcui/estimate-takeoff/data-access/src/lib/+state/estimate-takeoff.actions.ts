@@ -1,5 +1,6 @@
 import { createAction, props, union } from '@ngrx/store';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { CalculateAssemblyPriceLaborResponse } from '../models/price-labor-calculation.response';
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
@@ -38,6 +39,20 @@ export const createEstimateLineItemSuccess = createAction(
   props<{ item: EstimateLineItem }>()
 );
 
+export const takeoffQuantityChanged = createAction(
+  '[EstimateTakeoff] Takeoff Quantity Changed',
+  props<{ quantity: number }>()
+);
+
+export const takeoffQuantityChangedCalculationSuccess = createAction(
+  '[EstimateTakeoff] Takeoff Quantity Change Calculation Success',
+  props<{ response: CalculateAssemblyPriceLaborResponse }>()
+);
+
+export const takeoffQuantityChangedCalculationFailed = createAction(
+  '[EstimateTakeoff] Takeoff Quantity Change Calculation Failed'
+);
+
 export const resetSelectedEstimateLineItem = createAction('[EstimateTakeoff] Reset Selected EstimateLineItem');
 
 const estimateTakeoffActions = union({
@@ -50,6 +65,9 @@ const estimateTakeoffActions = union({
   fetchLuckinsItemPrice,
   createEstimateLineItem,
   createEstimateLineItemSuccess,
+  takeoffQuantityChanged,
+  takeoffQuantityChangedCalculationSuccess,
+  takeoffQuantityChangedCalculationFailed,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
