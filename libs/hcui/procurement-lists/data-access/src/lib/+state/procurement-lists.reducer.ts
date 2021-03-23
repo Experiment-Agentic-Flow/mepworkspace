@@ -1,7 +1,7 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ProcurementListsAction from './procurement-lists.actions';
 
-export const PROCURMENT_LISTS_FEATURE_KEY = 'procurementLists';
+export const PROCUREMENT_LISTS_FEATURE_KEY = 'procurementLists';
 
 export interface ProcurementListsState {
   isPanelOpen: boolean;
