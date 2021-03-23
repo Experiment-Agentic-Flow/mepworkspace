@@ -37,7 +37,9 @@ switch (process.env.TEST_ENV) {
 
 exports.config = {
   allScriptsTimeout: 90000,
-  specs: [],
+  specs: [
+    './specs/**/spec05-roll-up-different-assemblies-tests.e2e-spec.ts'
+  ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
