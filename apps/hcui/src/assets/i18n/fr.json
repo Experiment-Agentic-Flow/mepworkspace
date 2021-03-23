@@ -1502,10 +1502,10 @@
     "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande",
     "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
   },
-  "procurmentLists": {
-    "createProcurmentListButton": "[Create Procurment List]",
-    "procurmentListsPanel": {
-      "panelTitleCreate": "[Create Procurment List]",
+  "procurementLists": {
+    "createProcurementListButton": "[Create Procurement List]",
+    "procurementListsPanel": {
+      "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Annuler"
     }
   }

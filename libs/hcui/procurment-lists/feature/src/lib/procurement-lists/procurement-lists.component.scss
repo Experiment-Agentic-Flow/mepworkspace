@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-#procurmentListsTitle {
+#procurementListsTitle {
   line-height: 27px;
   margin-top: 16px;
   color: $col_trimble_gray;
@@ -11,7 +11,7 @@
   margin-right: -24px;
 }
 
-:host ::ng-deep #createNewProcurmentList {
+:host ::ng-deep #createNewProcurementList {
   font-size: 14px;
   margin-left: 16px;
 }

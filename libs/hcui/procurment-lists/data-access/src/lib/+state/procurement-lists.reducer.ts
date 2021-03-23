@@ -1,0 +1,28 @@
+import { Action, createReducer, on } from '@ngrx/store';
+import * as ProcurementListsAction from './procurement-lists.actions';
+
+export const PROCURMENT_LISTS_FEATURE_KEY = 'procurementLists';
+
+export interface ProcurementListsState {
+  isPanelOpen: boolean;
+}
+
+export const initialProcurementListsState: ProcurementListsState = {
+  isPanelOpen: false,
+};
+
+export const reducer = createReducer(
+  initialProcurementListsState,
+  on(ProcurementListsAction.openPanel, (state) => ({
+    ...state,
+    isPanelOpen: true,
+  })),
+  on(ProcurementListsAction.closePanel, (state) => ({
+    ...state,
+    isPanelOpen: false,
+  }))
+);
+
+export function procurementListsReducer(state: ProcurementListsState | undefined, action: Action) {
+  return reducer(state, action);
+}
