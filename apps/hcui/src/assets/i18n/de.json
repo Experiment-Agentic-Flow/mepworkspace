@@ -616,17 +616,23 @@
   },
   "graphicalTakeoff":{
     "addTakeoffButton": "Hinzufügen",
-    "loading": "Laden",
-    "filterList": "Liste filtern",
-    "footer": {
-      "scale": "Massstab"
+    "contextMenu": {
+      "commit": "Übernehmen",
+      "cancel": "Abbrechen"
     },
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt"
     },
-    "contextMenu": {
-      "commit": "Übernehmen",
-      "cancel": "Abbrechen"
+    "filterList": "Liste filtern",
+    "footer": {
+      "scale": "Massstab"
+    },
+    "loading": "Laden",
+    "takeoff": {
+      "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
+      "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update quantities after scale change",
+      "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
+      "saveAnnotationsFailed": "Failed to save the annotations"
     },
     "upload": "Hochladen",
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen",
