@@ -13,17 +13,17 @@
   grid-template-rows: 1fr;
   grid-column-gap: 16px;
   grid-row-gap: 8px;
-  grid-template-areas: 'filters selection-list details';
+  grid-template-areas: 'filters product-list details';
 
   .filters-area {
     padding-top: 8px;
     background-color: blue;
     grid-area: filters;
   }
-  .selection-list-area {
+  .product-list-area {
     padding-top: 8px;
     background-color: blueviolet;
-    grid-area: selection-list;
+    grid-area: product-list;
   }
   .details-area {
     padding-top: 8px;
