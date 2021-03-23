@@ -1,19 +1,19 @@
-import { procurmentListsQuery } from './procurment-lists.selectors';
-describe('ProcurmentLists Selectors', () => {
+import { procurementListsQuery } from './procurement-lists.selectors';
+describe('ProcurementLists Selectors', () => {
   let storeState: any = null;
 
   beforeEach(() => {
     storeState = {
-      procurmentLists: {
+      procurementLists: {
         isPanelOpen: false,
       },
     };
   });
 
   it('getStatusPanel() should return the current status for the panel (opened or closed)', () => {
-    storeState.procurmentLists.isPanelOpen = true;
+    storeState.procurementLists.isPanelOpen = true;
 
-    const result = procurmentListsQuery.getStatusPanel(storeState);
+    const result = procurementListsQuery.getStatusPanel(storeState);
 
     expect(result).toEqual(true);
   });

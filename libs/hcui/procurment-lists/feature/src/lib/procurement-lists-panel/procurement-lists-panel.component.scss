@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-:host ::ng-deep #procurmentListsPanel {
+:host ::ng-deep #procurementListsPanel {
   #sidePanel .title{
     font-size: 18px;
     color: $col_gray_8;
@@ -51,7 +51,7 @@
     margin: 8px;
   }
 
-  #cancelProcurmentListsPanelButton {
+  #cancelProcurementListsPanelButton {
     margin-right: 0;
   }
 }

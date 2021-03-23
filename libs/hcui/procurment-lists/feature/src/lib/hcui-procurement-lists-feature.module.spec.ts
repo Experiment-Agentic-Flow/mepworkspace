@@ -1,10 +1,10 @@
 import { async, TestBed } from '@angular/core/testing';
-import { HcuiProcurmentListsUiModule } from './hcui-procurment-lists-ui.module';
+import { HcuiProcurementListsFeatureModule } from './hcui-procurement-lists-feature.module';
 
-describe('HcuiProcurmentListsUiModule', () => {
+describe('HcuiProcurementListsFeatureModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiProcurmentListsUiModule],
+      imports: [HcuiProcurementListsFeatureModule],
     }).compileComponents();
   }));
 
@@ -13,6 +13,6 @@ describe('HcuiProcurmentListsUiModule', () => {
   // NB: This particular test does not do anything useful.
   //     It does NOT check for correct instantiation of the module.
   it('should have a module definition', () => {
-    expect(HcuiProcurmentListsUiModule).toBeDefined();
+    expect(HcuiProcurementListsFeatureModule).toBeDefined();
   });
 });

@@ -10,7 +10,7 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       outputDir: '../../../../testreports',
-      outputFile: 'hcui-procurment-lists-ui.xml',
+      outputFile: 'hcui-procurement-lists-ui.xml',
       suite: '',
       useBrowserName: false,
       nameFormatter: undefined,
@@ -26,7 +26,7 @@ module.exports = function (config) {
           subdir: 'html'
         }
       },
-      dir: join(__dirname, '../../../../testreports/hcui-procurment-lists-ui/coverage'),
+      dir: join(__dirname, '../../../../testreports/hcui-procurement-lists-ui/coverage'),
       thresholds: {
         emitWarning: true,
         global: {

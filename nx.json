@@ -353,13 +353,13 @@
     "teklamep-quickconnector-shell": {
       "tags": []
     },
-    "hcui-procurment-lists-data-access": {
+    "hcui-procurement-lists-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
-    "hcui-procurment-lists-feature": {
+    "hcui-procurement-lists-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
-    "hcui-procurment-lists-ui": {
+    "hcui-procurement-lists-ui": {
       "tags": ["scope:hcui", "type:ui"]
     },
     "contentbrowser": {

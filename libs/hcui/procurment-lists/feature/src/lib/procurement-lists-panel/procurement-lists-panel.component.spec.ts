@@ -1,12 +1,12 @@
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ProcurmentListsPanelComponent } from './procurment-lists-panel.component';
+import { ProcurementListsPanelComponent } from './procurement-lists-panel.component';
 import { Component, Input } from '@angular/core';
 
-describe('ProcurmentListsPanelComponent', () => {
-  let component: ProcurmentListsPanelComponent;
-  let fixture: ComponentFixture<ProcurmentListsPanelComponent>;
+describe('ProcurementListsPanelComponent', () => {
+  let component: ProcurementListsPanelComponent;
+  let fixture: ComponentFixture<ProcurementListsPanelComponent>;
 
   @Component({ selector: 'mep-slider-panel', template: '' })
   class SliderPanelStub {
@@ -20,14 +20,14 @@ describe('ProcurmentListsPanelComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ProcurmentListsPanelComponent, SliderPanelStub ],
+      declarations: [ ProcurementListsPanelComponent, SliderPanelStub ],
       imports: [TranslocoTestingModule]
     })
     .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ProcurmentListsPanelComponent);
+    fixture = TestBed.createComponent(ProcurementListsPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -36,11 +36,11 @@ describe('ProcurmentListsPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit an event which indicates closing of the procurment lists side panel', () => {
-    spyOn(component.closeProcurmentListsPanel, 'emit');
+  it('should emit an event which indicates closing of the procurement lists side panel', () => {
+    spyOn(component.closeProcurementListsPanel, 'emit');
 
     component.onClosePanel();
 
-    expect(component.closeProcurmentListsPanel.emit).toHaveBeenCalledWith('close');
+    expect(component.closeProcurementListsPanel.emit).toHaveBeenCalledWith('close');
   });
 });

@@ -1,39 +1,39 @@
-import { procurmentListsQuery } from './procurment-lists.selectors';
-import { ProcurmentListsFacade } from './procurment-lists.facade';
+import { procurementListsQuery } from './procurement-lists.selectors';
+import { ProcurementListsFacade } from './procurement-lists.facade';
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ProcurmentListsState } from './procurment-lists.reducer';
+import { ProcurementListsState } from './procurement-lists.reducer';
 import { Store } from '@ngrx/store';
 import { EMPTY, of } from 'rxjs';
-import * as ProcurmentListsAction from './procurment-lists.actions';
+import * as ProcurementListsAction from './procurement-lists.actions';
 
-describe('ProcurmentLists Facade', () => {
-  const initialState: ProcurmentListsState = {
+describe('ProcurementLists Facade', () => {
+  const initialState: ProcurementListsState = {
     isPanelOpen: false,
   };
-  let store: MockStore<ProcurmentListsState>;
+  let store: MockStore<ProcurementListsState>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        ProcurmentListsFacade,
+        ProcurementListsFacade,
         provideMockStore({
           initialState,
         }),
       ],
     });
-    store = TestBed.inject(Store) as MockStore<ProcurmentListsState>;
+    store = TestBed.inject(Store) as MockStore<ProcurementListsState>;
   });
 
   it('isPanelOpen$ should return the status of the panel', () => {
     spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === procurmentListsQuery.getStatusPanel) {
+      if (selector === procurementListsQuery.getStatusPanel) {
         return of(true);
       }
       return EMPTY;
     });
-    const facade = new ProcurmentListsFacade(store);
+    const facade = new ProcurementListsFacade(store);
     let panelIsOpenStatus = false;
 
     facade.isPanelOpen$.subscribe((receivedPanelIsOpenStatus) => (panelIsOpenStatus = receivedPanelIsOpenStatus));
@@ -43,21 +43,21 @@ describe('ProcurmentLists Facade', () => {
 
   it('openSliderPanel() should dispatch a OpenPanel action', () => {
     const dispatchSpy = spyOn(store, 'dispatch');
-    const facade = new ProcurmentListsFacade(store);
+    const facade = new ProcurementListsFacade(store);
 
     facade.openSliderPanel();
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(ProcurmentListsAction.openPanel());
+    expect(action).toEqual(ProcurementListsAction.openPanel());
   });
 
   it('closeSliderPanel() should dispatch a OpenPanel action', () => {
     const dispatchSpy = spyOn(store, 'dispatch');
-    const facade = new ProcurmentListsFacade(store);
+    const facade = new ProcurementListsFacade(store);
 
     facade.closeSliderPanel();
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(ProcurmentListsAction.closePanel());
+    expect(action).toEqual(ProcurementListsAction.closePanel());
   });
 });

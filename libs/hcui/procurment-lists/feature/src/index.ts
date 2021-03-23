@@ -1,3 +1,3 @@
-export * from './lib/hcui-procurment-lists-feature.module';
-export * from './lib/procurment-lists/procurment-lists.component';
-export * from './lib/procurment-lists-panel/procurment-lists-panel.component';
+export * from './lib/hcui-procurement-lists-feature.module';
+export * from './lib/procurement-lists/procurement-lists.component';
+export * from './lib/procurement-lists-panel/procurement-lists-panel.component';

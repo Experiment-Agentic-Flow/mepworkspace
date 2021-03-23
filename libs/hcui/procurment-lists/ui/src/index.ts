@@ -1,1 +1,1 @@
-export * from './lib/hcui-procurment-lists-ui.module';
+export * from './lib/hcui-procurement-lists-ui.module';
