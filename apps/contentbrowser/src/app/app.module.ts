@@ -4,7 +4,7 @@
 
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
-import { TeklamepContentbrowserShellModule } from '@hcworkspace/teklamep/contentbrowser/shell';
+import { TeklamepContentBrowserShellModule } from '@hcworkspace/teklamep/contentbrowser/shell';
 import { AppComponent } from './app.component';
 import { httpLoader } from './transloco.loader';
 import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
@@ -13,7 +13,7 @@ import { HttpClientModule } from '@angular/common/http';
 
 @NgModule({
   declarations: [AppComponent],
-  imports: [BrowserModule, TeklamepContentbrowserShellModule, TranslocoModule, HttpClientModule],
+  imports: [BrowserModule, TeklamepContentBrowserShellModule, TranslocoModule, HttpClientModule],
   providers: [
     httpLoader,
     {
