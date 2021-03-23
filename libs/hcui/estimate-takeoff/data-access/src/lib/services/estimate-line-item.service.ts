@@ -81,9 +81,7 @@ export class EstimateLineItemService {
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
       loadUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
-      insertUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
-      updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
-      errorHandler: (error) => this.onErrorHandler(error),
+      updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`
     };
 
     if (requestOptions.distinctBy) {
@@ -115,6 +113,10 @@ export class EstimateLineItemService {
     }
   }
 
+  updateEstimateItemsOnScaleChange(drawingId: string, scaleMultiplierRatio: number) {
+    return this.httpClient.post(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/change-scale/${drawingId}`, scaleMultiplierRatio);
+  }
+
   updateCustomItemSubmittedSource(shouldClearForm: boolean) {
     this.customItemSubmittedSource.next(shouldClearForm);
   }
@@ -123,14 +125,14 @@ export class EstimateLineItemService {
     this.customItemSpinnerSource.next(showSpinner);
   }
 
-  createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider) {
+  createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null) {
     contentProvider
       .getContentDetails(itemId)
       .pipe(
         map((contentItem) => {
-          const estimateLineItem = this.mapToEstimateLine(estimateId, contentItem);
+          const estimateLineItem = this.mapToEstimateLine(estimateId, contentItem, drawingId);
           estimateLineItem.children = contentItem.children?.map((component) =>
-            this.mapToEstimateLine(estimateId, component)
+            this.mapToEstimateLine(estimateId, component, drawingId)
           );
           return estimateLineItem;
         })
@@ -140,13 +142,14 @@ export class EstimateLineItemService {
       });
   }
 
-  private mapToEstimateLine(estimateId, contentItem: ContentItem) {
+  private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null) {
     const priceLaborUnit = contentItem.priceLaborUnit === undefined ? '' : contentItem.priceLaborUnit.toString() + ' ';
     const estimateLineItem: EstimateLineItem = {
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
       itemDescription: contentItem.itemDescription,
       catalog: contentItem.catalog,
+      drawingId: drawingId,
       discountMultiplier: 1,
       estimateId: estimateId,
       itemType: contentItem.itemType,
@@ -185,13 +188,6 @@ export class EstimateLineItemService {
       item.mepWbsTags = mepWbsTags;
     });
     return data;
-  }
-
-  private onErrorHandler(error: Error) {
-    //showing error toaster is done on individual actions
-    //on error do not reset custom item form
-    this.updateCustomItemSubmittedSource(false);
-    this.updateCustomItemSpinnerSource(false);
   }
 
   private onBeforeSend(method: any, options: any, accessToken: string): any {

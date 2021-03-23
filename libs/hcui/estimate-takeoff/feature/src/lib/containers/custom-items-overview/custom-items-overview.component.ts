@@ -1,16 +1,18 @@
-import { BehaviorSubject } from 'rxjs';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { BehaviorSubject, EMPTY } from 'rxjs';
+import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { RequestOptions, EstimateLineItemService, FilterOptions, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import {
+  RequestOptions,
+  EstimateLineItemService,
+  FilterOptions,
+  EstimateTakeoffFacade,
+} from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
-import { combineLatest, from } from 'rxjs';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { combineLatest } from 'rxjs';
+import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoService } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-custom-items-overview',
@@ -35,13 +37,12 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   viewType$ = this.stateService.contentViewType$;
   isTakeoffItemSliderOpened = false;
   shouldDeselectRow = new BehaviorSubject(false);
+  isCustomFormSubmitted = false;
 
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private toastService: ToastService,
-    private translocoService: TranslocoService
+    private estimateTakeoffFacade: EstimateTakeoffFacade
   ) { }
 
   ngOnInit() {
@@ -60,12 +61,33 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         this.selectedEstimateId = selectedEstimateId;
       });
 
-    this.stateService.featureWBS$.pipe(takeWhile(() => this.isAlive)).subscribe((featureWBS) => {
+    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
       if (featureWBS) {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
+      } else {
+        this.wbsNodes$ = EMPTY;
       }
     });
+
+    this.estimateTakeoffFacade.isEstimateItemCreated$.pipe(takeWhile(() => this.isAlive)).subscribe((isItemCreated) => {
+      //only when a custom item is created reload the grid, clear the form and stop the spinner
+      if (isItemCreated && this.isCustomFormSubmitted) {
+        this.itemsDataSource.reload();
+        this.estimateItemService.updateCustomItemSubmittedSource(true);
+        this.estimateItemService.updateCustomItemSpinnerSource(false);
+      }
+    });
+
+    this.estimateTakeoffFacade.isEstimateItemError$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((isEstimateItemError) => {
+        // only for a custom item, in case of error stop the spinner and do not clear the form
+        if (isEstimateItemError && this.isCustomFormSubmitted) {
+          this.estimateItemService.updateCustomItemSubmittedSource(false);
+          this.estimateItemService.updateCustomItemSpinnerSource(false);
+        }
+      });
 
     this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
     this.isCustomItemSpinnerVisible$ = this.estimateItemService.isCustomItemSpinnerVisible$;
@@ -77,36 +99,12 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.estimateItemService.updateCustomItemSpinnerSource(true);
-    const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
-    const node: WbsNode = eventObject.node;
-
-    if (this.featureWbs) {
-      if (node.id == null && node.nodeName == null) {
-        //no tag has been selected
-        this.addEstimateLineItem(estimateLineItem);
-      } else if (node.id != null) {
-        //the selected tag exists
-        this.buildWbsMetadata(estimateLineItem, node);
-        this.addEstimateLineItem(estimateLineItem);
-      } else {
-        //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
-        this.stateService.prepareWbsNodeCreation(node.nodeName);
-        this.stateService.wbsLastCreatedNode$
-          .pipe(
-            filter((createdNode) => createdNode != null),
-            take(1)
-          )
-          .subscribe((createdNode) => {
-            this.buildWbsMetadata(estimateLineItem, createdNode);
-            this.addEstimateLineItem(estimateLineItem);
-          });
-      }
-    } else {
-      this.addEstimateLineItem(estimateLineItem);
-    }
+    this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
+    this.isCustomFormSubmitted = true;
   }
 
-  onAddTakeoffItemSubmitted(estimateLineItem: EstimateLineItem) {
+  onAddTakeoffItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    this.isCustomFormSubmitted = false;
     const estimateTakeoffItem: EstimateLineItem = {
       id: null,
       catalog: null,
@@ -133,12 +131,15 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       isAssembly: false
     };
 
+    const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
+    const node: WbsNode = eventObject.node;
+
     Object.keys(estimateTakeoffItem).forEach((key) => (estimateTakeoffItem[key] = estimateLineItem[key]));
-    //id and wbsMetadata must be reset for the newly created custom-item
-    estimateTakeoffItem.wbsMetadata = {};
+    //id must be reset for the newly created custom-item
     estimateTakeoffItem.id = null;
 
-    this.estimateTakeoffFacade.createEstimateLineItem(estimateTakeoffItem);
+    this.stateService.addEstimateItem(estimateTakeoffItem, node);
+
     this.isTakeoffItemSliderOpened = false;
     this.shouldDeselectRow.next(true);
   }
@@ -147,6 +148,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.isTakeoffItemSliderOpened = true;
     this.selectedCustomItem = rowEventObject;
     this.selectedCustomItem.quantity = null;
+    this.selectedCustomItem.wbsMetadata = null;
   }
 
   onCancelForm() {
@@ -156,39 +158,5 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.isAlive = false;
-  }
-
-  handleEstimateLineItemQuantityChanged(quantity: number) {
-    this.estimateTakeoffFacade.takeoffQuantityChanged(quantity, this.selectedCustomItem);
-  }
-
-  private addEstimateLineItem(estimateItem: EstimateLineItem) {
-    const newItemRequest$ = from(this.itemsDataSource.store().insert(estimateItem));
-
-    newItemRequest$.pipe(take(1)).subscribe(
-      (result: EstimateLineItem) => {
-        if (result && result.id) {
-          this.itemsDataSource.reload();
-          this.estimateItemService.updateCustomItemSubmittedSource(true);
-          this.estimateItemService.updateCustomItemSpinnerSource(false);
-          const itemDescription = result.itemDescription;
-          this.toastService.success(
-            this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
-          );
-        }
-      },
-      (_error) => {
-        this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
-      }
-    );
-  }
-
-  private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
-    const TREE_KEY: string = 'mepwbsbase';
-    estimateLineItem[`${TREE_KEY}${node.treeId}`] = node.nodeName;
-    estimateLineItem.wbsMetadata[`${TREE_KEY}${node.treeId}`] = {
-      nodeId: node.id,
-      forestId: node.forestId,
-    };
   }
 }

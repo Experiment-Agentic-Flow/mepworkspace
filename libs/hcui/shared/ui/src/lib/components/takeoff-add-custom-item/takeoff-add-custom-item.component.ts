@@ -1,9 +1,8 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Catalog, DiscriminatorIndustry, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { sizeValidator } from '../../validators/size-validator';
 

@@ -12,12 +12,11 @@ import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as TC from 'trimble-connect-sdk';
 import { WbsService } from '../services/wbs.service';
 import { WbsReferenceData } from '../models/wbsReferenceData';
-import { DiscriminatorIndustry, EstimationSettings, Region } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, EstimationSettings, Region, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from './wbs.facade';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { ListNodesResponse, ListTreesResponse, NodeResponse } from 'trimble-connect-sdk';
 import { using } from 'jasmine-test-cases';
-import { WbsNode } from '../models/wbs-node';
 import { LogsFacade } from '@hcworkspace/logger';
 
 describe('WbsEffects', () => {

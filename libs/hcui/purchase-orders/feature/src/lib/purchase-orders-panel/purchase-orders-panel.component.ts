@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { Site } from '@hcworkspace/shared/sites/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -13,6 +14,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
 
   @Input() isSpinnerVisible: boolean;
   @Input() isPanelOpen: boolean;
+  @Input() sites: Site[];
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
   @Output() public savePurchaseOrder = new EventEmitter<PurchaseOrder>();
   @Output() public deletePurchaseOrder = new EventEmitter<string>();

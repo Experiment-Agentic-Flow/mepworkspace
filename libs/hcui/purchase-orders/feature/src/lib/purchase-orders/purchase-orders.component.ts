@@ -4,6 +4,9 @@ import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { parse, toDate, isValid } from 'date-fns';
+import { Site } from '@hcworkspace/shared/sites/data-access';
+import { StateService } from '../application-services/state.service';
+import { take } from 'rxjs/operators';
 
 type dateFnsType = { isValid: Function; parse: Function; toDate: Function };
 @Component({
@@ -18,6 +21,7 @@ export class PurchaseOrdersComponent implements OnInit {
   isPanelOpen$: Observable<boolean>;
   isBusy$: Observable<boolean>;
   selectedPurchaseOrder: PurchaseOrder;
+  sites$: Observable<Site[]>;
 
   dateFormatter = {
     formatter: (date) => {
@@ -31,7 +35,11 @@ export class PurchaseOrdersComponent implements OnInit {
     },
   };
 
-  constructor(private purchaseOrdersFacade: PurchaseOrdersFacade, private translocoService: TranslocoService) {}
+  constructor(
+    private purchaseOrdersFacade: PurchaseOrdersFacade,
+    private translocoService: TranslocoService,
+    private stateService: StateService
+  ) {}
 
   ngOnInit() {
     this.purchaseOrders$ = this.purchaseOrdersFacade.purchaseOrders$;
@@ -39,6 +47,12 @@ export class PurchaseOrdersComponent implements OnInit {
     this.isBusy$ = this.purchaseOrdersFacade.busySpinnerStatus$;
     this.translateStatus = this.translateStatus.bind(this);
     this.isPanelOpen$ = this.purchaseOrdersFacade.isPanelOpen$;
+    this.stateService.isFeatureSites$.pipe(take(1)).subscribe(isFeatureSites => {
+      if (isFeatureSites) {
+        this.purchaseOrdersFacade.loadSites();
+        this.sites$ = this.stateService.sites$;
+      }
+    });
   }
 
   translateStatus(status) {
