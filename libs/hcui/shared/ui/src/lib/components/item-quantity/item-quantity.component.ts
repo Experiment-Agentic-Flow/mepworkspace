@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
@@ -13,12 +13,8 @@ export class ItemQuantityComponent implements OnInit {
 
   @ViewChild('quantityInput') quantityInput: ElementRef;
 
-  @Input() set value(value:number) {
+  @Input() set value(value: number) {
     this.quantityNumericRepresentation = value;
-    this.quantity?.setValue(this.localizeNumber(this.quantityNumericRepresentation, 2, 2));
-    if (this.quantity?.value){
-      this.emitCurrentQuantity();
-    }    
   }
 
   @Input() submitButtonText: string;
@@ -35,7 +31,7 @@ export class ItemQuantityComponent implements OnInit {
   @Output() quantityCleared = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
 
-  constructor(private formBuilder: FormBuilder, private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(private formBuilder: FormBuilder, private translocoLocaleService: TranslocoLocaleService) { }
 
   ngOnInit() {
     this.quantityForm = this.formBuilder.group({
@@ -91,15 +87,15 @@ export class ItemQuantityComponent implements OnInit {
     }
   }
 
-  onClickFormatQuantity(){
+  onClickFormatQuantity() {
     this.quantity.setValue(this.quantityNumericRepresentation);
   }
 
   formatQuantity() {
     this.quantityNumericRepresentation = this.convertFormattedRepresentationToNumber(this.quantity.value);
 
-    if (isNaN( this.quantityNumericRepresentation)) {
-      this.quantityNumericRepresentation= undefined;
+    if (isNaN(this.quantityNumericRepresentation)) {
+      this.quantityNumericRepresentation = undefined;
     }
 
     if (!this.quantity.errors && this.quantityNumericRepresentation !== undefined) {

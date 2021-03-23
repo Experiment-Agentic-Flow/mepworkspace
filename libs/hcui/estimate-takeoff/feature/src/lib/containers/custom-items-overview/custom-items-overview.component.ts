@@ -35,8 +35,14 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   viewType$ = this.stateService.contentViewType$;
   isTakeoffItemSliderOpened = false;
   shouldDeselectRow = new BehaviorSubject(false);
-  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService, private estimateTakeoffFacade: EstimateTakeoffFacade, private toastService: ToastService,
-    private translocoService: TranslocoService) {}
+
+  constructor(
+    private stateService: StateService,
+    private estimateItemService: EstimateLineItemService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private toastService: ToastService,
+    private translocoService: TranslocoService
+  ) { }
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -150,6 +156,10 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.isAlive = false;
+  }
+
+  handleEstimateLineItemQuantityChanged(quantity: number) {
+    this.estimateTakeoffFacade.takeoffQuantityChanged(quantity, this.selectedCustomItem);
   }
 
   private addEstimateLineItem(estimateItem: EstimateLineItem) {

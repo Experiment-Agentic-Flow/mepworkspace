@@ -28,7 +28,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimateLineItemService: EstimateLineItemService,
     private translocoService: TranslocoService
-  ) {}
+  ) { }
 
   ngOnInit() {
     const options = this.contentSearchService.options;
@@ -54,7 +54,9 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         );
       });
 
-    this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
+    this.selectedEstimateLineItem$.pipe(
+      takeWhile(() => this.alive),
+    ).subscribe((selectedItem) => {
       if (selectedItem) {
         this.isAddTakeoffBusy = false;
         this.estimateLineItem = selectedItem;
@@ -75,5 +77,9 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.alive = false;
+  }
+
+  handleEstimateLineItemQuantityChanged(quantity: number) {
+    this.estimateTakeoffFacade.takeoffQuantityChanged(quantity, this.estimateLineItem);
   }
 }

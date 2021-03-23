@@ -4,7 +4,6 @@ import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
-import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -34,5 +33,9 @@ export class EstimateTakeoffFacade {
 
   createEstimateLineItem(item: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.createEstimateLineItem({ item }));
+  }
+
+  takeoffQuantityChanged(quantity: number, item: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.takeoffQuantityChanged({ quantity: quantity }));
   }
 }

@@ -1,6 +1,5 @@
 import { DxDataGridComponent } from 'devextreme-angular';
 import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy, ViewChild } from '@angular/core';
-
 import { PriceDataSource } from './../../models/price-data-source';
 import { LaborDataSource } from '../../models/labor-data-source';
 import { PriceLaborQuantity } from './../../models/price-labor-quantity';
@@ -15,7 +14,8 @@ export class PricingLaborComponent implements OnInit {
   @Input() currencySymbol: string;
   @Input() editable = false;
   @Input() priceLaborQuantity: PriceLaborQuantity;
-  @Input() showPriceLaborUnitColumn: boolean = true;
+  @Input() showPriceLaborUnitColumn = true;
+  @Input() applyTotalsCalculation = true;
 
   @Output() priceLaborQuantityEvent = new EventEmitter<PriceLaborQuantity>();
 
@@ -24,6 +24,7 @@ export class PricingLaborComponent implements OnInit {
 
   priceDataSource: PriceDataSource[];
   laborDataSource: LaborDataSource[];
+
   constructor() { }
 
   ngOnInit() {
@@ -34,8 +35,13 @@ export class PricingLaborComponent implements OnInit {
     this.updateDatasources();
   }
 
-  calculateTotal(unit: number, quantity: number, priceLaborUnit: number): number {
-    return unit && priceLaborUnit ? ((unit * quantity) / priceLaborUnit) : 0;
+  calculateTotal(unit: number, quantity: number, priceLaborUnit: number, decimals: number): number {
+    return unit && priceLaborUnit ? this.roundToDecimals((unit * quantity) / priceLaborUnit, decimals) : 0;
+  }
+
+  roundToDecimals(value: number, decimals: number): number {
+    const p = Math.pow(10, decimals);
+    return Math.round(value * p) / p;
   }
 
   onPriceChanged(newData: number): void {
@@ -66,11 +72,12 @@ export class PricingLaborComponent implements OnInit {
   }
 
   calculateTotalPrice = (rowData: PriceDataSource): number => {
+    if (!this.applyTotalsCalculation) {
+      return this.priceLaborQuantity.price.totalPrice;
+    }
+
     const calculatedTotalPrice = this.calculateTotal(
-      rowData.price,
-      this.priceLaborQuantity.quantity,
-      rowData.priceLaborUnit
-    );
+      rowData.price, this.priceLaborQuantity.quantity, rowData.priceLaborUnit, 2);
 
     this.priceLaborQuantity.price = { price: rowData.price, totalPrice: calculatedTotalPrice };
     this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
@@ -79,11 +86,12 @@ export class PricingLaborComponent implements OnInit {
   };
 
   calculateTotalLabor = (rowData: LaborDataSource): number => {
+    if (!this.applyTotalsCalculation) {
+      return this.priceLaborQuantity.labor.totalLabor;
+    }
+
     const calculatedTotalLabor = this.calculateTotal(
-      rowData.labor,
-      this.priceLaborQuantity.quantity,
-      rowData.priceLaborUnit
-    );
+      rowData.labor, this.priceLaborQuantity.quantity, rowData.priceLaborUnit, 3);
 
     this.priceLaborQuantity.labor = { labor: rowData.labor, totalLabor: calculatedTotalLabor };
     this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
@@ -92,7 +100,6 @@ export class PricingLaborComponent implements OnInit {
   };
 
   private updateDatasources() {
-
     const priceValue = this.priceLaborQuantity.price.price || 0;
     this.priceDataSource = [
       { price: priceValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit || 0 },

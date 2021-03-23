@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild} from '@angular/core';
-import { ToolsService} from '@hcworkspace/canvas';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { ToolsService } from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
   CanvasCommand,
@@ -16,7 +16,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
-import { map, take, takeWhile} from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
@@ -134,7 +134,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   takeoffCanvasContextMenuCommands = [
     {
       id: "commitRunMenuItem",
-      text:  this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
+      text: this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
       command: COMMAND.endRun
     },
     {
@@ -201,7 +201,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       map(([selectedDrawing, allDrawings, searchText]) => {
         let sortedFiltered = [];
         if (allDrawings && allDrawings.length > 0) {
-          if ( searchText === "" ) {
+          if (searchText === "") {
             sortedFiltered = allDrawings;
           }
           else {
@@ -212,7 +212,7 @@ export class GraphicalTakeoffComponent implements OnInit {
           const ndIndex = sortedFiltered.findIndex(drawing => drawing.order === 1000000);
           if (ndIndex > -1) {
             sortedFiltered.unshift(sortedFiltered[ndIndex]);
-            sortedFiltered.splice(ndIndex+1, 1);
+            sortedFiltered.splice(ndIndex + 1, 1);
           }
 
           if (!selectedDrawing) {
@@ -238,7 +238,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       })
     );
 
-    this.stateService.drawingAnnotations$.subscribe(da =>  this.activeAnnotations = {...da});
+    this.stateService.drawingAnnotations$.subscribe(da => this.activeAnnotations = { ...da });
 
     this.stateService.selectedEstimateId$
       .pipe(takeWhile(() => this.alive))
@@ -334,14 +334,14 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.stateService.updateCurrentAnnotationGroup(rawShapes)
         }
         break;
-        case CANVAS_CALLBACK.deleteAnnotationCallBack:
-          this.takeoffIdToDelete = event.data?.takeoffId;
-          this.isDeleteTakeoffDialogVisible = true;
-          break;
+      case CANVAS_CALLBACK.deleteAnnotationCallBack:
+        this.takeoffIdToDelete = event.data?.takeoffId;
+        this.isDeleteTakeoffDialogVisible = true;
+        break;
     }
   }
 
-  onShowing(event){
+  onShowing(event) {
     event.cancel = !this.isActiveTakeoff;
   }
 
@@ -380,7 +380,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   // NOTE: This will need some more logic, take a look at old takeoff.component.ts function of the same name.
   streamActiveScale() {
     this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
-      if (!activeScale){
+      if (!activeScale) {
         const defaultScale = {
           id: 'defaultscale',
           identifier: {},
@@ -450,24 +450,24 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
-  onDeleteTakeoffDialogHidden(){
+  onDeleteTakeoffDialogHidden() {
     this.isDeleteTakeoffDialogVisible = false;
   }
 
-  deleteTakeoff(estimateLineItemId, estimateLineItemDescription){
+  deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
     if (estimateLineItemId) {
       this.isDeleteTakeoffDialogVisible = false;
-      this.takeoffIdToDelete = null;      
-      this.stateService.deleteTakeoff(estimateLineItemId,estimateLineItemDescription).pipe(take(1))
+      this.takeoffIdToDelete = null;
+      this.stateService.deleteTakeoff(estimateLineItemId, estimateLineItemDescription).pipe(take(1))
         .subscribe(() => {
           const command = this.toolsService.buildDeleteTakeoffCommand(estimateLineItemId);
           this.stateService.addCanvasCommand(command);
         });
-    }   
+    }
   }
 
-  onRemoveRowFromAuditTrail(estimateLineItem){
-    this.deleteTakeoff(estimateLineItem.id,estimateLineItem.itemDescription);
+  onRemoveRowFromAuditTrail(estimateLineItem) {
+    this.deleteTakeoff(estimateLineItem.id, estimateLineItem.itemDescription);
   }
 
   onDeleteDialogHidden($event) {
@@ -705,6 +705,10 @@ export class GraphicalTakeoffComponent implements OnInit {
         });
       });
     }
+  }
+
+  handleEstimateLineItemQuantityChanged(quantity: number) {
+    this.stateService.calculateAssemblyPriceLabor(quantity, this.estimateLineItem);
   }
 
   onCommit() {

@@ -1,4 +1,4 @@
-import {EstimateLineItem, ItemMeasureType} from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
@@ -56,7 +56,7 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType.type: {
       state = {
         ...state,
-        selectedEstimateLineItem: {...state.selectedEstimateLineItem, measureType: action.measureType as ItemMeasureType}
+        selectedEstimateLineItem: { ...state.selectedEstimateLineItem, measureType: action.measureType as ItemMeasureType }
       };
       break;
     }
@@ -71,7 +71,30 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.estimateTakeoffError.type: {
       state = {
         ...state,
-        selectedEstimateLineItem: { ... state.selectedEstimateLineItem, quantity: undefined },
+        selectedEstimateLineItem: { ...state.selectedEstimateLineItem, quantity: undefined },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.takeoffQuantityChanged.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          quantity: action.quantity,
+        },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.takeoffQuantityChangedCalculationSuccess.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          unitPrice: action.response.unitPrice,
+          labor: action.response.unitLabor,
+          priceTotal: action.response.totalPrice,
+          laborTotal: action.response.totalLabor,
+        },
       };
       break;
     }
