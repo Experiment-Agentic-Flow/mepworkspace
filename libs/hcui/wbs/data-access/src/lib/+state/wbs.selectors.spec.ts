@@ -1,6 +1,5 @@
-import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsQuery } from './wbs.selectors';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsState } from './wbs.reducer';
 

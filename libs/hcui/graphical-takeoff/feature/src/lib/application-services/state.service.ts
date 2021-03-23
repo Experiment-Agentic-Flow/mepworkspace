@@ -1,7 +1,7 @@
 import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { Observable } from "rxjs";
-import { CanvasCommand, ContentProvider, CanvasObject, EstimateLineItem } from "@hcworkspace/data-models/estimate-models";
+import { CanvasCommand, ContentProvider, CanvasObject, EstimateLineItem, WbsNode } from "@hcworkspace/data-models/estimate-models";
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 export abstract class StateService {
@@ -15,6 +15,7 @@ export abstract class StateService {
   abstract convertingDrawings$: Observable<Drawing[]>;
   abstract drawingAnnotations$: Observable<any>
   abstract currentAnnotation$: Observable<AnnotationGroup>;
+  abstract currentDrawingScale$: Observable<Scale>;
   abstract currentLineItemQuantity$: Observable<number>;
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
@@ -23,7 +24,8 @@ export abstract class StateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedEstimateLineItem$: Observable<EstimateLineItem>;// = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
   abstract userId$: Observable<string>;
-
+  abstract featureWBS$: Observable<boolean>;
+  abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract addCanvasCommand(command: CanvasCommand);
   abstract cancelCurrentTakeoff();
   abstract canDeleteDrawing(id: string): Observable<boolean>;
@@ -32,7 +34,7 @@ export abstract class StateService {
   abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
   abstract commitTakeoff(): Observable<any>;
   abstract createAnnotationGroup(payload: any);
-  abstract createEstimateLineItem(itemId: string, estimateId: string, contentProvider: ContentProvider);
+  abstract createEstimateLineItem(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId?: string);
   abstract deleteTakeoff(estimateLineItemId: string, itemDescription: string): Observable<any>;
   abstract deleteDrawing(drawingId: string);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
@@ -47,6 +49,7 @@ export abstract class StateService {
   abstract selectDrawingScale(scaleId: string);
   abstract setScale(scale, activeDrawing): void;
   abstract toggleAddTakeoffItemSlider(value: boolean);
+  abstract updateAnnotationsAndEstimateItemsForScaleChange(drawingId: string, scaleMultiplierRatio: number);
   abstract updateCurrentAnnotationGroup(shapes: CanvasObject[]);
   abstract updateSelectedEstimateLineItemMeasureType(measureType: string);
   abstract calculateAssemblyPriceLabor(quantity: number, estimateLineItem: EstimateLineItem);

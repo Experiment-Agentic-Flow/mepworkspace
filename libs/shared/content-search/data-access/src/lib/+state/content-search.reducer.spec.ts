@@ -133,7 +133,7 @@ describe('Content Search Reducer', () => {
 
   describe('updatePageSize', () => {
     it('should update the existing page size in the state', () => {
-      const initialState: ContentSearchState = <any>{ pageSize: 60 };
+      const initialState: ContentSearchState = <any>{ pageSize: 49 };
       const action = ContentSearchActions.updatePageSize(10);
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
