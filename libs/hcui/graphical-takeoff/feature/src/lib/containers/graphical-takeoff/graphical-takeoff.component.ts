@@ -122,6 +122,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     overflow: 'visible'
   };
   styles = null;
+  summaryRouterLink = "/summary";
   systems;
   tabs = [
     {
