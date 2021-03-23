@@ -51,5 +51,8 @@ export class SeedDataHelper {
        await this.httpService.postForm(`${this.estimateLineItemUrl}`, {values: JSON.stringify(takeoffItems[i])});
    }
     await Promise.all(resultsArray);
+
+    await browser.refresh();
+    await browser.sleep(10000);
   }
 }
