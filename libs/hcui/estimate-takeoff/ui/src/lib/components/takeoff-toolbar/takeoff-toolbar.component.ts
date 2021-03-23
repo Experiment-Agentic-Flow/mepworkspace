@@ -14,6 +14,9 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
   @Output() addCustomItemClicked = new EventEmitter<any>();
   @Output() auditTrailClicked = new EventEmitter<any>();
   @Input() defaultActiveItem: string;
+  @Input() showNextButton = false;
+  @Input() nextButtonText: string;
+  @Input() nextButtonRouterLink: string;
 
   ESTIMATE_TAKEOFF_URL = '/estimate-takeoff';
 
