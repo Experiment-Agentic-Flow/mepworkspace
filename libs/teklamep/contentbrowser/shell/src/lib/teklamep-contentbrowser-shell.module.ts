@@ -7,6 +7,9 @@ import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button'
 import { DetailsComponent } from './details/details.component';
 import { SelectorComponent } from './selector/selector.component';
 import { NavbarComponent } from './navbar/navbar.component';
+import { FiltersComponent } from './filters/filters.component';
+import { FavoritesComponent } from './favorites/favorites.component';
+import { GridSelectionListComponent } from './grid-selection-list/grid-selection-list.component';
 
 const routes: Routes = [
   { path: '', redirectTo: '/selector', pathMatch: 'full' },
@@ -17,7 +20,7 @@ const routes: Routes = [
 
 @NgModule({
   imports: [CommonModule, RouterModule.forRoot(routes), TranslocoModule, TeklamepSharedButtonModule],
-  declarations: [ContentBrowserShellComponent, DetailsComponent, SelectorComponent, NavbarComponent],
+  declarations: [ContentBrowserShellComponent, DetailsComponent, SelectorComponent, NavbarComponent, FiltersComponent, FavoritesComponent, GridSelectionListComponent],
   exports: [ContentBrowserShellComponent, RouterModule],
 })
 export class TeklamepContentbrowserShellModule {}
