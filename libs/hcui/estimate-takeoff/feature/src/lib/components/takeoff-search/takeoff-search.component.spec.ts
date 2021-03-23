@@ -6,7 +6,7 @@ import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/
 import { ContentSearchComponent, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MockComponent } from 'ng-mocks';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
@@ -56,13 +56,6 @@ describe('TakeoffSearchComponent', () => {
     addSearchProviders() {},
     addSearchProvider() {},
   };
-  const translocoServceStub = {
-    translateObject() {},
-    config: {
-      reRenderOnLangChange: false,
-    },
-    langChanges$: of(),
-  };
 
   const estimateTakeoffStateServiceStub = <any>{
     get contentViewType$() {
@@ -75,8 +68,12 @@ describe('TakeoffSearchComponent', () => {
       return of();
     },
     featureWBS$: of(false),
+    lastUsedNode$: of(),
+    lastEstimateIdUsed$: of(),
     customerWbsNodes$: of(),
-    addEstimateItem() {}
+    addEstimateItem() {},
+    setLastEstimateIdUsed() {},
+    setLastUsedNode() {},
   };
 
   const estimateTakeoffFacadeStub = <any>{
@@ -93,7 +90,7 @@ describe('TakeoffSearchComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiEstimateTakeoffUiModule.forRoot()],
+      imports: [HcuiEstimateTakeoffUiModule.forRoot(), TranslocoTestingModule],
       declarations: [
         TakeoffSearchComponent,
         MockComponent(ContentSearchComponent),
@@ -103,7 +100,8 @@ describe('TakeoffSearchComponent', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
         { provide: StateService, useFactory: () => estimateTakeoffStateServiceStub },
-        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub }
+        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     }).compileComponents();
   });
@@ -263,8 +261,11 @@ describe('TakeoffSearchComponent', () => {
     const component = fixture.componentInstance;
     component.isAddTakeoffBusy = false;
     fixture.detectChanges();
+    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const estimateItem = <EstimateLineItem>{};
+    const eventOject = { estimateItem: estimateItem, node: selectedNode };
 
-    component.onEstimateLineItemSubmitted(<any>{});
+    component.onEstimateLineItemSubmitted(eventOject);
     fixture.detectChanges();
 
     const addTakeoffPanel = fixture.debugElement
@@ -334,5 +335,43 @@ describe('TakeoffSearchComponent', () => {
     component.onEstimateLineItemSubmitted(eventOject);
 
     expect(addEstimateItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
+  });
+
+  it('should set lastUsedNode', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
+    stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.lastUsedNode).toEqual(wbsNode);
+  });
+
+  it('should set lastEstimateIdUsed', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const lastEstimateIdUsed = 'lastEstimateIdUsed';
+    stateService.lastEstimateIdUsed$ = of(lastEstimateIdUsed);
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.lastEstimateIdUsed).toEqual(lastEstimateIdUsed);
+  });
+
+  it('onEstimateLineItemSubmitted() should set lastEstimateIdUsed if we switched to another estimate', () => {
+    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const estimateItem = <EstimateLineItem>{estimateId: 'estimateId'};
+    const eventObject = { estimateItem: estimateItem, node: selectedNode };
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onEstimateLineItemSubmitted(eventObject);
+
+    expect(component.lastEstimateIdUsed).toEqual(estimateItem.estimateId);
   });
 });

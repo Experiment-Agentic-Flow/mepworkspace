@@ -60,7 +60,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
       if (selectedItem) {
         this.isAddTakeoffBusy = false;
         this.estimateLineItem = selectedItem;
-        if( this.lastEstimateIdUsed != null && this.lastEstimateIdUsed !== this.estimateLineItem.estimateId) {
+        if( this.lastEstimateIdUsed !== this.estimateLineItem.estimateId) {
           this.lastUsedNode = null;
         }
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);

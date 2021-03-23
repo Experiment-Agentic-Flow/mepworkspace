@@ -24,6 +24,8 @@ describe('CustomItemsOverviewComponent', () => {
     prepareWbsNodeCreation() {},
     wbsLastCreatedNode$: EMPTY,
     featureWBS$: EMPTY,
+    lastUsedNode$: of(),
+    lastEstimateIdUsed$: of(),
     currencySymbol$: of(),
     get isEUContent$() {
       return of();
@@ -34,7 +36,9 @@ describe('CustomItemsOverviewComponent', () => {
     get isSwissRegion$() {
       return of();
     },
-    addEstimateItem() {}
+    addEstimateItem() {},
+    setLastEstimateIdUsed() {},
+    setLastUsedNode() {},
   };
 
   const estimateLineItemServiceStub: EstimateLineItemService = <any>{
@@ -91,9 +95,11 @@ describe('CustomItemsOverviewComponent', () => {
 
     const stateService: StateService = TestBed.inject(StateService);
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+    const lastEstimateIdUsed = 'lastEstimateIdUsed';
+    stateService.lastEstimateIdUsed$ = of(lastEstimateIdUsed);
 
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
-    const estimateItem = <EstimateLineItem>{};
+    const estimateItem = <EstimateLineItem>{estimateId: lastEstimateIdUsed};
 
     const eventOject = { estimateItem: estimateItem, node: selectedNode };
 
@@ -116,6 +122,7 @@ describe('CustomItemsOverviewComponent', () => {
   it('onAddTakeoffItemSubmitted should set isCustomFormSubmitted on false and submit proper model when an item is submitted', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+    stateService.lastEstimateIdUsed$ = of('');
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -288,5 +295,116 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(false);
     expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should set lastUsedNode to null if we switched to another estimate', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
+    stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
+    const lastEstimateIdUsed = 'lastEstimateIdUsed';
+    stateService.lastEstimateIdUsed$ = of(lastEstimateIdUsed);
+    const estimateId = 'newEstimateId';
+    const accessToken = '979659659-23131-2313';
+    stateService.selectedEstimateId$ = of(estimateId);
+    stateService.accessToken$ = of(accessToken);
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.lastUsedNode).toEqual(null);
+  });
+
+  it('should set lastUsedNode', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
+    stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
+    const lastEstimateIdUsed = 'lastEstimateIdUsed';
+    stateService.lastEstimateIdUsed$ = of(lastEstimateIdUsed);
+    const estimateId = lastEstimateIdUsed;
+    const accessToken = '979659659-23131-2313';
+    stateService.selectedEstimateId$ = of(estimateId);
+    stateService.accessToken$ = of(accessToken);
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.selectedEstimateId = 'lastEstimateIdUsed';
+    fixture.detectChanges();
+
+    expect(component.lastUsedNode).toEqual(wbsNode);
+  });
+
+  it('should set lastEstimateIdUsed', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const lastEstimateIdUsed = 'lastEstimateIdUsed';
+    stateService.lastEstimateIdUsed$ = of(lastEstimateIdUsed);
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.lastEstimateIdUsed).toEqual(lastEstimateIdUsed);
+  });
+
+  it('onCustomItemFormSubmit() should set lastUsedNode() to null when we have no node selected', () => {
+    const selectedNode = <WbsNode>{ id: null, nodeName: null };
+    const estimateItem = <EstimateLineItem>{};
+    const eventObject = { estimateItem: estimateItem, node: selectedNode };
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onCustomItemFormSubmit(eventObject);
+
+    expect(component.lastUsedNode).toEqual(null);
+  });
+
+  it('onCustomItemFormSubmit() should set setLastEstimateIdUsed() to null when we have no node selected', () => {
+    const selectedNode = <WbsNode>{ id: null, nodeName: null };
+    const estimateItem = <EstimateLineItem>{estimateId: 'estimateId1'};
+    const eventObject = { estimateItem: estimateItem, node: selectedNode };
+    const stateService: StateService = TestBed.inject(StateService);
+    const setLastEstimateIdUsedSpy = spyOn(stateService, 'setLastEstimateIdUsed');
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+
+    component.onCustomItemFormSubmit(eventObject);
+
+    expect(component.lastEstimateIdUsed).toEqual(estimateItem.estimateId);
+    expect(setLastEstimateIdUsedSpy).toHaveBeenCalledWith(estimateItem.estimateId);
+    expect(component.lastUsedNode).toEqual(null);
+  });
+
+  it('onAddTakeoffItemSubmitted() should set lastUsedNode() to null when we have no node selected', () => {
+    const selectedNode = <WbsNode>{ id: null, nodeName: null };
+    const estimateItem = <EstimateLineItem>{};
+    const eventObject = { estimateItem: estimateItem, node: selectedNode };
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onAddTakeoffItemSubmitted(eventObject);
+
+    expect(component.lastUsedNode).toEqual(null);
+  });
+
+  it('onAddTakeoffItemSubmitted() should set setLastEstimateIdUsed() to null when we have no node selected', () => {
+    const selectedNode = <WbsNode>{ id: null, nodeName: null };
+    const estimateItem = <EstimateLineItem>{estimateId: 'estimateId1'};
+    const eventObject = { estimateItem: estimateItem, node: selectedNode };
+    const stateService: StateService = TestBed.inject(StateService);
+    const setLastEstimateIdUsedSpy = spyOn(stateService, 'setLastEstimateIdUsed');
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+
+    component.onAddTakeoffItemSubmitted(eventObject);
+
+    expect(component.lastEstimateIdUsed).toEqual(estimateItem.estimateId);
+    expect(setLastEstimateIdUsedSpy).toHaveBeenCalledWith(estimateItem.estimateId);
+    expect(component.lastUsedNode).toEqual(null);
   });
 });
