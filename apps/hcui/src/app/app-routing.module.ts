@@ -201,6 +201,7 @@ const appRoutes: Routes = [
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' }
     },
+    resolve: { EstimateTakeoffResolverService }
   },
   {
     path: 'summary',

@@ -14,6 +14,7 @@ import { sizeValidator } from '../../validators/size-validator';
 export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
+  @ViewChild('workBreakdownSelection') workBreakdownSelection;
 
   @Output() formSubmitEvent = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
@@ -31,7 +32,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() isSliderOpen: boolean = true;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
-
+  @Input() lastUsedNode: WbsNode;
 
   itemForm: FormGroup;
   isFormSubmitted: boolean;
@@ -131,6 +132,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         ? this.itemForm.value.workBreakdown
         : { id: null, treeId: null, nodeName: null, forestId: null };
 
+      this.lastUsedNode = selectedNode;
       this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode });
     }
   }
@@ -156,6 +158,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
       this.itemDetails.setSizeFieldsDisabled();
+      this.workBreakdownSelection.lastUsedNode = this.lastUsedNode;
     });
   }
 

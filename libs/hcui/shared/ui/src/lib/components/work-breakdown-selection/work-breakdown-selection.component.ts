@@ -11,6 +11,8 @@ export class WorkBreakdownSelectionComponent implements OnInit {
   @Input() form: FormGroup;
   @Input() items: WbsNode[];
 
+  @Input() lastUsedNode: WbsNode;
+
   constructor() {}
 
   ngOnInit() {

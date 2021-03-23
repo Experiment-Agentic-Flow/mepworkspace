@@ -17,7 +17,11 @@ export abstract class StateService {
   abstract regionIndustryReferenceTreeId$: Observable<string>;
   abstract customerForest$: Observable<string>;
   abstract nodesLoaded$: Observable<boolean>;
+  abstract lastUsedNode$: Observable<WbsNode>;
+  abstract lastEstimateIdUsed$: Observable<string>;
   abstract prepareWbsNodeCreation(nodeName: string);
   abstract loadNodes(forestId: string, treeId: string);
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode)
+  abstract setLastUsedNode(lastUsedNode: WbsNode);
+  abstract setLastEstimateIdUsed(lastEstimateIdUsed: string);
 }
