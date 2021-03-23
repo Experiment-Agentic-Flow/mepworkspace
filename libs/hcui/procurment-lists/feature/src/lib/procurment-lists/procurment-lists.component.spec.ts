@@ -45,16 +45,6 @@ describe('ProcurmentListsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('isPanelOpen$ should be loaded on component init', () => {
-    spyOnProperty(procurmentListsFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
-
-    fixture.detectChanges();
-    let isPanelOpenResult;
-    component.isPanelOpen$.subscribe((ipo) => (isPanelOpenResult = ipo));
-
-    expect(isPanelOpenResult).toEqual(true);
-  });
-
   it('openProcurmentListsPanel() should open the purchase order side panel', () => {
     spyOn(procurmentListsFacadeStub, 'openSliderPanel');
     component.openProcurmentListsPanel();
