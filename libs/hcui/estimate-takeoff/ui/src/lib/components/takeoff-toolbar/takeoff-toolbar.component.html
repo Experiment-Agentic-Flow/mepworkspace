@@ -7,14 +7,14 @@
     <dxi-item *ngIf="showNextButton" [template]="'nextButtonTemplate'" location="after"></dxi-item>
 
     <div *dxTemplate="let data of 'quickTakeoffTemplate'">
-      <a id="quickTakeoff" class="btn btn-light trimble-icon-anchor"
+      <a id="quickTakeoff" class="btn btn-light trimble-icon-anchor" [class.disabled]="_isCreateDisabled"
          (click)="quickTakeOffClicked.emit()">
         <i class="ticons ticons-star_border"></i>
       </a>
     </div>
 
     <div *dxTemplate="let data of 'searchTemplate'">
-      <a id="estimateTakeoffSearch" class="btn btn-light trimble-icon-anchor"
+      <a id="estimateTakeoffSearch" class="btn btn-light trimble-icon-anchor" [class.disabled]="_isCreateDisabled"
          (click)="searchClicked.emit()">
         <i class="ticons ticons-search"></i>
       </a>
@@ -22,7 +22,7 @@
 
     <div *dxTemplate="let data of 'customItemTemplate'">
       <a id="estimateTakeoffCustomItem"
-        class="btn btn-light trimble-icon-anchor"
+        class="btn btn-light trimble-icon-anchor" [class.disabled]="_isCreateDisabled"
        (click)="addCustomItemClicked.emit()">
         <svg-icon class="svg-icon-toolbar" src="/assets/images/icon-add-custom-item.svg"></svg-icon>
       </a>
