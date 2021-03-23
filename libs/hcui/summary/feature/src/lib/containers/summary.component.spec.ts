@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
@@ -8,20 +8,20 @@ import { SummaryNewComponent } from './summary-new.component';
 import { SummaryComponent } from './summary.component';
 
 describe('SummaryComponent', () => {
-  const stateServiceStub = <any>{
-    isFeatureNewSummary$: EMPTY
+  const stateServiceStub = {
+    selectedEstimate$: EMPTY,
   };
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [SummaryComponent, MockComponent(SummaryNewComponent)],
       providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
-      imports: [RouterTestingModule]
+      imports: [RouterTestingModule],
     }).compileComponents();
   }));
 
-  it('should show the new summary component if featureNewSummary$ is true', () => {
+  it('should show the new summary component estimate version 2', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.isFeatureNewSummary$ = of(true);
+    stateService.selectedEstimate$ = of(<any>{ version: 2 });
 
     const fixture = TestBed.createComponent(SummaryComponent);
     fixture.detectChanges();
@@ -30,9 +30,9 @@ describe('SummaryComponent', () => {
     expect(newSummaryComponent).not.toBeNull();
   });
 
-  it('should not show the new summary component if featureNewSummary$ is false', () => {
+  it('should not show the new summary component if estimate is not version 2', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.isFeatureNewSummary$ = of(false);
+    stateService.selectedEstimate$ = of(<any>{ version: 1 });
 
     const fixture = TestBed.createComponent(SummaryComponent);
     fixture.detectChanges();

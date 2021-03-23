@@ -21,7 +21,7 @@ export class CommonGridsPage {
 
     eventHandler = new EventHandler();
     //element finders
-    private getGridCell(rowNumber: number, column: string): ElementFinder {
+    getGridCell(rowNumber: number, column: string): ElementFinder {
         const rowIndex = rowNumber - 1;
         return this.grid.all(by.css('[data-test-field="' + column + '"]')).get(rowIndex);
     }
@@ -70,20 +70,22 @@ export class CommonGridsPage {
     }
 
     async clickGridCell(rowNumber: number, column): Promise<void> {
-        await this.eventHandler.Click(this.getGridCell(rowNumber, column));
+        //await this.eventHandler.Click(this.getGridCell(rowNumber, column));
+        await this.getGridCell(rowNumber, column).click();
     }
 
-    async clickFreespaceRow(): Promise<void> {
-        await this.eventHandler.Click(this.getFreespaceRow());
-    }
-
-    async enterNewValueInGridCell(rowNumber: number, column, value: string, keyToAccept: string): Promise<void> {
+    async enterNewValueInGridCell(rowNumber: number, column, value: string , keyToAccept?: string): Promise<void> {
         const gridInputBoxDisplayed = await this.isGridCellInputBoxDisplayed(rowNumber, column);
 
         if (gridInputBoxDisplayed === false) {
             await this.clickGridCell(rowNumber, column);
         }
-        await this.eventHandler.sendKeys(value.replace(',', '') + keyToAccept, this.getGridCellInputBox(rowNumber, column));
+        await this.getGridCellInputBox(rowNumber, column).sendKeys(value.replace(',','')+keyToAccept);
+    }
+
+    async clickFreespaceRow(): Promise<void> {
+        await browser.actions().mouseMove(this.getFreespaceRow());
+        await new EventHandler().Click(this.getFreespaceRow());
     }
 
     async tabToNextCell(rowNumber: number, column): Promise<void> {
@@ -154,7 +156,6 @@ export class CommonGridsPage {
     }
 
     async getAllCellValuesForRow(rowNumber: number): Promise<string[]> {
-        //await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.getAllDataRowsInGrid().get(rowNumber), 10000);
         const allCellValues = [];
         const keys = Object.keys(this.columns);
         for (let i = 0; i <= keys.length - 1; i++) {
