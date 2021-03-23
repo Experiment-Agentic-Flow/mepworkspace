@@ -18,12 +18,12 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
   @Input() nextButtonText: string;
   @Input() nextButtonRouterLink: string;
   
-  _isCreateDisabled: boolean;
-  @Input() set isCreateDisabled(value: boolean){
+  _isAddTakeoffDisabled: boolean;
+  @Input() set isAddTakeoffDisabled(value: boolean){
     if (value){
       this.resetDisabledIcons();
     }
-    this._isCreateDisabled = value;
+    this._isAddTakeoffDisabled = value;
   } 
 
   ESTIMATE_TAKEOFF_URL = '/estimate-takeoff';

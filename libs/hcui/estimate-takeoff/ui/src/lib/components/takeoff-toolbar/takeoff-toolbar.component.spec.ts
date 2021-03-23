@@ -221,12 +221,12 @@ describe('TakeoffToolbarComponent', () => {
     });
   });
 
-  describe('isCreateDisabled',() => {
-    it('should set the estimateTakeoffSearch to disabled and active to false when isCreateDisabled is true', () => {
+  describe('isAddTakeoffDisabled',() => {
+    it('should set the estimateTakeoffSearch to disabled and active to false when isAddTakeoffDisabled is true', () => {
       let searchElement = document.getElementById('estimateTakeoffSearch');
       component.setActiveElement(searchElement);
 
-      component.isCreateDisabled = true;    
+      component.isAddTakeoffDisabled = true;    
       fixture.detectChanges();
       
       const estimateTakeoffSearch = fixture.debugElement.query(By.css('#estimateTakeoffSearch'));
@@ -236,11 +236,11 @@ describe('TakeoffToolbarComponent', () => {
       expect(estimateTakeoffSearch.nativeNode.classList).toContain("disabled");
     });
   
-    it('should not set the estimateTakeoffSearch to disabled and active to false when isCreateDisabled is false', () => {
+    it('should not set the estimateTakeoffSearch to disabled and active to false when isAddTakeoffDisabled is false', () => {
       let searchElement = document.getElementById('estimateTakeoffSearch');
       component.setActiveElement(searchElement);
       
-      component.isCreateDisabled = false;    
+      component.isAddTakeoffDisabled = false;    
       fixture.detectChanges();
 
       const estimateTakeoffSearch = fixture.debugElement.query(By.css('#estimateTakeoffSearch'));
@@ -250,11 +250,11 @@ describe('TakeoffToolbarComponent', () => {
       expect(searchElement.classList).toContain('active');
     });
 
-    it('should set the estimateTakeoffCustomItem to disabled when isCreateDisabled is true', () => {
+    it('should set the estimateTakeoffCustomItem to disabled when isAddTakeoffDisabled is true', () => {
       let searchElement = document.getElementById('estimateTakeoffCustomItem');
       component.setActiveElement(searchElement);
 
-      component.isCreateDisabled = true;    
+      component.isAddTakeoffDisabled = true;    
       fixture.detectChanges();
       
       const estimateTakeoffCustomItem = fixture.debugElement.query(By.css('#estimateTakeoffCustomItem'));
@@ -264,11 +264,11 @@ describe('TakeoffToolbarComponent', () => {
       expect(estimateTakeoffCustomItem.nativeNode.classList).toContain("disabled");
     });
   
-    it('should not set the estimateTakeoffCustomItem to disabled when isCreateDisabled is false', () => {
+    it('should not set the estimateTakeoffCustomItem to disabled when isAddTakeoffDisabled is false', () => {
       let searchElement = document.getElementById('estimateTakeoffCustomItem');
       component.setActiveElement(searchElement);
       
-      component.isCreateDisabled = false;    
+      component.isAddTakeoffDisabled = false;    
       fixture.detectChanges();
 
       const estimateTakeoffCustomItem = fixture.debugElement.query(By.css('#estimateTakeoffCustomItem'));
@@ -278,11 +278,11 @@ describe('TakeoffToolbarComponent', () => {
       expect(searchElement.classList).toContain('active');
     });
 
-    it('should not set the estimateTakeoffAuditTrail to disabled and active to false when isCreateDisabled is true', () => {
+    it('should not set the estimateTakeoffAuditTrail to disabled and active to false when isAddTakeoffDisabled is true', () => {
       let searchElement = document.getElementById('estimateTakeoffAuditTrail');
       component.setActiveElement(searchElement);
 
-      component.isCreateDisabled = true;    
+      component.isAddTakeoffDisabled = true;    
       fixture.detectChanges();
 
       const estimateTakeoffAuditTrail = fixture.debugElement.query(By.css('#estimateTakeoffAuditTrail'));
@@ -292,17 +292,17 @@ describe('TakeoffToolbarComponent', () => {
       expect(searchElement.classList).toContain('active');
     });
 
-    it('should call resetDisabledIcons if isCreateDisabled is true', () => {
-      component.isCreateDisabled = false;
+    it('should call resetDisabledIcons if isAddTakeoffDisabled is true', () => {
+      component.isAddTakeoffDisabled = false;
       const resetDisabledIconsSpy = spyOn(component, "resetDisabledIcons");
 
-      component.isCreateDisabled = true;
+      component.isAddTakeoffDisabled = true;
 
       expect(resetDisabledIconsSpy).toHaveBeenCalled();
     });
 
-    it('should not call resetDisabledIcons if isCreateDisabled is false', () => {
-      component.isCreateDisabled = false;
+    it('should not call resetDisabledIcons if isAddTakeoffDisabled is false', () => {
+      component.isAddTakeoffDisabled = false;
       const resetDisabledIconsSpy = spyOn(component, "resetDisabledIcons");
 
       expect(resetDisabledIconsSpy).not.toHaveBeenCalled();
