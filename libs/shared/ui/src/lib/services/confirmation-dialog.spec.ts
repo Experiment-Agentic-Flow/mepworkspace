@@ -4,7 +4,7 @@ import { ConfirmationDialog } from './confirmation-dialog';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('SharedConfirmationDialog', () => {
-  let service: ConfirmationDialog;
+  let confirmationDialog: ConfirmationDialog;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -17,33 +17,32 @@ describe('SharedConfirmationDialog', () => {
   });
 
   beforeEach(() => {
-    service = TestBed.inject(ConfirmationDialog);
+    confirmationDialog = TestBed.inject(ConfirmationDialog);
   });
 
   it('should be created', () => {
-    expect(service).toBeTruthy();
+    expect(confirmationDialog).toBeTruthy();
   });
 
-  it('should be created custom dialog with result false', () => {
+  it('should return a promise with <boolean true> when the custom dialog returns promise <boolean true>', () => {
     const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
       show() {
         return Promise.resolve(true);
       },
     });
 
-    service.deleteConfirmation();
+    confirmationDialog.deleteConfirmation();
     expect(confirmSpy).toHaveBeenCalled();
   });
 
-  it('should be created custom dialog with result true', fakeAsync(() => {
+  it('should return a promise with <boolean false> when the custom dialog returns promise <boolean false>', fakeAsync(() => {
     const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
       show() {
-        return Promise.resolve(true);
+        return Promise.resolve(false);
       },
     });
 
-    service.deleteConfirmation();
-    flush();
+    confirmationDialog.deleteConfirmation();
 
     expect(confirmSpy).toHaveBeenCalled();
   }));
@@ -51,22 +50,26 @@ describe('SharedConfirmationDialog', () => {
   it('should ask for confirmation before deleting', fakeAsync(() => {
     const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
-    service.deleteConfirmation();
+    confirmationDialog.deleteConfirmation();
     flush();
 
     expect(confirmSpy).toHaveBeenCalled();
   }));
 
-  it('should delete when click remove from dialog', (done) => {
+  it('should dialog buttons value when click', () => {
     const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
-    service.deleteConfirmation();
+    confirmationDialog.deleteConfirmation();
 
     const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
     expect(confirmSpy).toHaveBeenCalled();
     expect(dialogButtons[0].onClick(null)).toBeFalsy();
     expect(dialogButtons[1].elementAttr).toEqual({ class: 'modal-delete-button' });
     expect(dialogButtons[1].onClick(null)).toBeTruthy();
+  });
+
+  it('should close dialog when click delete from dialog', (done) => {
+    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
     const showFunc = {
       show: (): Promise<boolean> => {
@@ -76,7 +79,7 @@ describe('SharedConfirmationDialog', () => {
     confirmSpy.and.returnValue(showFunc);
     const showSpyOn = spyOn(showFunc, 'show').and.callThrough();
 
-    service.deleteConfirmation();
+    confirmationDialog.deleteConfirmation();
 
     expect(showSpyOn).toHaveBeenCalled();
     showSpyOn.calls.mostRecent().returnValue.then(() => {

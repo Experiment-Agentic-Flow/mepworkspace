@@ -24,7 +24,7 @@ export class ConfirmationDialog {
     message: string,
     firstButtonText: string,
     secondButtonText: string,
-    cssClasssecondButton: string
+    secondButtonCssClass: string
   ): any {
     const result = custom({
       title: this.translocoService.translate(title),
@@ -38,7 +38,7 @@ export class ConfirmationDialog {
         },
         {
           text: this.translocoService.translate(secondButtonText),
-          elementAttr: { class: cssClasssecondButton },
+          elementAttr: { class: secondButtonCssClass },
           onClick: (e) => {
             return true;
           },

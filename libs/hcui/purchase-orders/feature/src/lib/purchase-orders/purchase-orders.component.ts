@@ -1,4 +1,3 @@
-// import { custom } from 'devextreme/ui/dialog';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { Component, OnInit } from '@angular/core';
 import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
@@ -40,7 +39,7 @@ export class PurchaseOrdersComponent implements OnInit {
     private purchaseOrdersFacade: PurchaseOrdersFacade,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private sharedDeleteConfirmation: ConfirmationDialog
+    private confirmationDialog: ConfirmationDialog
   ) {}
 
   ngOnInit() {
@@ -89,7 +88,7 @@ export class PurchaseOrdersComponent implements OnInit {
   }
 
   onDeletePurchaseOrder(purchaseOrderId: string) {
-    const deleteDialog = this.sharedDeleteConfirmation.deleteConfirmation();
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
 
     deleteDialog.then((dialogResult: any) => {
       if (dialogResult) {
