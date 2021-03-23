@@ -59,11 +59,11 @@
         ></mep-item-quantity>
       </div>
 
-      <mep-work-breakdown-selection *ngIf="featureWbs" #workBreakdownSelection [form]="itemForm" [items]="wbsNodes">
+      <mep-work-breakdown-selection *ngIf="featureWbs" #workBreakdownSelection [form]="itemForm" [items]="wbsNodes" [lastUsedNode]="lastUsedNode">
       </mep-work-breakdown-selection>
 
       <div class="assembly-details" *ngIf="estimateLineItem.isAssembly">
-        <mep-assembly-details 
+        <mep-assembly-details
         [assemblyItems]="estimateLineItem.children"
         [assemblyQuantity]="priceLaborQuantity?.quantity">
         </mep-assembly-details>

@@ -38,7 +38,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isTakeoffItemSliderOpened = false;
   shouldDeselectRow = new BehaviorSubject(false);
   isCustomFormSubmitted = false;
-
+  lastEstimateIdUsed: string;
+  lastUsedNode: WbsNode;
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
@@ -57,8 +58,11 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
           filterOptions: filter,
           distinctBy: 'ItemId',
         };
-        this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, requestOptions); 
+        this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, requestOptions);
         this.selectedEstimateId = selectedEstimateId;
+        if( this.lastEstimateIdUsed != null && this.lastEstimateIdUsed !== selectedEstimateId) {
+          this.lastUsedNode = null;
+        }
       });
 
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
@@ -89,6 +93,17 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         }
       });
 
+    this.stateService.lastEstimateIdUsed$.pipe(takeWhile(() => this.isAlive)).subscribe((lastEstimateIdUsed) => {
+      this.lastEstimateIdUsed = lastEstimateIdUsed;
+    });
+
+    this.stateService.lastUsedNode$.pipe(takeWhile(() => this.isAlive)).subscribe((lastUsedNode) => {
+      this.lastUsedNode = lastUsedNode;
+      if( this.lastEstimateIdUsed !== this.selectedEstimateId) {
+        this.lastUsedNode = null;
+      }
+    });
+
     this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
     this.isCustomItemSpinnerVisible$ = this.estimateItemService.isCustomItemSpinnerVisible$;
     this.currencySymbol$ = this.stateService.currencySymbol$;
@@ -98,9 +113,25 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    const selectedNode = eventObject.node as WbsNode;
+    if(selectedNode.nodeName != null) {
+      this.lastUsedNode = selectedNode;
+    }
+    else {
+      this.lastUsedNode = null;
+    }
+    const estimateLineItem = eventObject.estimateItem as EstimateLineItem;
+    if(estimateLineItem.estimateId !== this.lastEstimateIdUsed){
+      this.lastEstimateIdUsed = estimateLineItem.estimateId;
+      this.stateService.setLastEstimateIdUsed(this.lastEstimateIdUsed);
+      this.lastUsedNode = null;
+    }
+
     this.estimateItemService.updateCustomItemSpinnerSource(true);
-    this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
+    this.stateService.addEstimateItem(estimateLineItem, selectedNode);
     this.isCustomFormSubmitted = true;
+
+    this.stateService.setLastUsedNode(this.lastUsedNode);
   }
 
   onAddTakeoffItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
@@ -134,6 +165,12 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
     const node: WbsNode = eventObject.node;
 
+    if(node.nodeName != null) {
+      this.lastUsedNode = node;
+    }
+    else {
+      this.lastUsedNode = null;
+    }
     Object.keys(estimateTakeoffItem).forEach((key) => (estimateTakeoffItem[key] = estimateLineItem[key]));
     //id must be reset for the newly created custom-item
     estimateTakeoffItem.id = null;
@@ -142,6 +179,14 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
     this.isTakeoffItemSliderOpened = false;
     this.shouldDeselectRow.next(true);
+
+    if(estimateLineItem.estimateId !== this.lastEstimateIdUsed){
+      this.lastEstimateIdUsed = estimateLineItem.estimateId;
+      this.stateService.setLastEstimateIdUsed(this.lastEstimateIdUsed);
+      this.lastUsedNode = null;
+    }
+
+    this.stateService.setLastUsedNode(this.lastUsedNode);
   }
 
   onCustomItemSelected(rowEventObject) {

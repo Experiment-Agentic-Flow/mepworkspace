@@ -32,6 +32,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   regionIndustryReferenceTreeId$: Observable<string>;
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
+  lastUsedNode$: Observable<WbsNode>;
+  lastEstimateIdUsed$: Observable<string>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -75,6 +77,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     );
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
+    this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
+    this.lastEstimateIdUsed$ = this.wbsFacade.lastEstimateIdUsed$;
   }
 
   prepareWbsNodeCreation(nodeName: string) {
@@ -91,5 +95,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  setLastUsedNode(selectedNode: WbsNode) {
+    this.wbsFacade.setLastUsedNode(selectedNode);
+  }
+  setLastEstimateIdUsed(lastEstimateIdUsed: string) {
+    this.wbsFacade.setLastEstimateIdUsed(lastEstimateIdUsed);
   }
 }

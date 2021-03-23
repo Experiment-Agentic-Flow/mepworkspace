@@ -26,6 +26,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() featureWbs: boolean;
   @Input() wbsNodes: WbsNode[];
+  @Input() lastUsedNode: WbsNode;
 
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
@@ -75,6 +76,8 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
       nodeName: null,
       forestId: null
     };
+
+    this.lastUsedNode = selectedNode;
 
     this.estimateLineItemSubmitted.emit({estimateItem: this.estimateLineItem, node: selectedNode});
   }

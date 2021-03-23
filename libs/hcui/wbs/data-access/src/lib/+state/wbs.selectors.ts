@@ -32,6 +32,8 @@ const getForestId = createSelector(getWbsState, (state) => state.customerForest)
 const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded);
 
 const getAdditionalTreesToCreate = createSelector(getWbsState, (state) => state.additionalTreesToCreate);
+const getLastUsedNode = createSelector(getWbsState, (state) => state.lastUsedNode);
+const getLastEstimateIdUsed = createSelector(getWbsState, (state) => state.lastEstimateIdUsed);
 
 export const wbsQuery = {
   getAllWbsReferenceData,
@@ -42,4 +44,6 @@ export const wbsQuery = {
   getForestId,
   getNodesLoaded,
   getAdditionalTreesToCreate,
+  getLastUsedNode,
+  getLastEstimateIdUsed,
 };
