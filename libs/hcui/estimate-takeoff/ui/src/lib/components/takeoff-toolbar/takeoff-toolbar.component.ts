@@ -17,6 +17,14 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
   @Input() showNextButton = false;
   @Input() nextButtonText: string;
   @Input() nextButtonRouterLink: string;
+  
+  _isCreateDisabled: boolean;
+  @Input() set isCreateDisabled(value: boolean){
+    if (value){
+      this.resetDisabledIcons();
+    }
+    this._isCreateDisabled = value;
+  } 
 
   ESTIMATE_TAKEOFF_URL = '/estimate-takeoff';
 
@@ -62,6 +70,18 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
       active.classList.remove('active');
     }
     element.classList.add('active');
+  }
+
+  //remove active on disabled icons.
+  resetDisabledIcons(){
+    const active = document.getElementsByClassName('active')[0];
+    if(active) {
+      if(active.id !== "estimateTakeoffAuditTrail") {
+        if(!this.window.location.href.includes(this.ESTIMATE_TAKEOFF_URL)) {
+          active.classList.remove('active');
+        }
+      }
+    }
   }
 
 
