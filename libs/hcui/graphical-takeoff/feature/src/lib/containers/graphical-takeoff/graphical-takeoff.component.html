@@ -177,10 +177,13 @@
 
 </div>
 
-<div id="takeoff-toolbar" [class.disabled]="!isScaleSet">
+<div id="takeoff-toolbar" [class.disabled]="!isScaleSet" *transloco="let t; read: 'takeoff.footer'">
   <mep-takeoff-toolbar
     #takeofftoolbar
     [defaultActiveItem]="defaultTakeoffToolbarActiveItem"
+    [showNextButton]="true"
+    [nextButtonText]="t('nextSummary')"
+    [nextButtonRouterLink]="summaryRouterLink"
     (searchClicked)="onTakeOffToolbarSearch()"
     (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
     (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
