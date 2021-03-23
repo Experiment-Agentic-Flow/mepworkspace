@@ -46,16 +46,16 @@
       </div>
 
       <!--Address-->
-      <mep-address-inputs [form]="siteForm"> </mep-address-inputs>
+      <mep-address-inputs [form]="siteForm" [selectedCountry]="selectedCountry"> </mep-address-inputs>
     </form>
   </ng-template>
 
   <ng-template #panelFooter *transloco="let t; read: 'sites.sitesPanel'">
     <div class="panel-footer-right">
-      <button class="theme-button-secondary" id="cancelCreateNewSite" (click)="onClosePanel()">
+      <button class="theme-button-secondary" id="cancelActionButton" (click)="onClosePanel()">
         {{ t('cancelButton') }}
       </button>
-      <button class="theme-button-primary" id="createNewSite" form="siteForm" type="submit" >
+      <button class="theme-button-primary" id="saveActionButton" form="siteForm" type="submit" >
         {{ t('createButton') }}
       </button>
     </div>

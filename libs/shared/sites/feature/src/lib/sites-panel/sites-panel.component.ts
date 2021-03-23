@@ -14,6 +14,7 @@ export class SitesPanelComponent implements OnInit {
   @Output() public closeSitesPanel = new EventEmitter<any>();
   siteForm: FormGroup;
   isOnSubmit: boolean;
+  selectedCountry: { code: string; name: any };
 
   constructor(private formBuilder: FormBuilder) {}
 
@@ -40,6 +41,7 @@ export class SitesPanelComponent implements OnInit {
 
   reset() {
     this.isOnSubmit = false;
+    this.selectedCountry = null;
     this.siteForm.reset();
   }
 
