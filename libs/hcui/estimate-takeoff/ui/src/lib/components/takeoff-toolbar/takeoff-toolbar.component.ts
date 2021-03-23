@@ -1,5 +1,7 @@
 import { AfterViewInit, Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { Router } from '@angular/router';
 import { WindowToken } from '../../window';
+import { ToolbarOptions } from '../models/toolbar-options';
 
 @Component({
   selector: 'mep-takeoff-toolbar',
@@ -17,30 +19,31 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
 
   ESTIMATE_TAKEOFF_URL = '/estimate-takeoff';
 
-  constructor(@Inject(WindowToken) private window: Window) {}
+  constructor(@Inject(WindowToken) private window: Window, private router: Router) {}
 
   ngOnInit() {
-
+    if(!this.defaultActiveItem) {
+      this.defaultActiveItem = this.router.url.split('/').pop();
+    }
   }
 
   ngAfterViewInit() {
     this.setEventHandlers();
-
     this.setDefaultActiveElement();
   }
 
   setDefaultActiveElement() {
     switch(this.defaultActiveItem) {
-      case 'quickTakeoff':
+      case ToolbarOptions.Quick:
         this.setActiveElement(document.getElementById("quickTakeoff"));
         break;
-      case 'search':
+      case ToolbarOptions.Search:
         this.setActiveElement(document.getElementById("estimateTakeoffSearch"));
         break;
-      case 'addCustomItem':
+      case ToolbarOptions.CustomItem:
         this.setActiveElement(document.getElementById("estimateTakeoffCustomItem"));
         break;
-      case 'auditTrail':
+      case ToolbarOptions.AuditTrail:
         this.setActiveElement(document.getElementById("estimateTakeoffAuditTrail"));
         break;
     }
@@ -73,7 +76,6 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
   }
 
   resetActiveElement() {
-    debugger;
     document.getElementsByClassName('active')[0]?.classList.remove('active');
   }
 }
