@@ -209,7 +209,8 @@
       "singleFileTooLarge": "Datei zu gross: Die maximale Dateigrösse beträgt 10 MB. Diese Datei ist {{fileSizeMB}} MB gross",
       "totalFilesTooLarge": "Die maximal zulässige Grösse für alle Anhänge beträgt 25 MB. Die aktuelle Gesamtgrösse beträgt {{totalFileSizeMB}} MB",
       "tooManyAttachments": "Bitte laden Sie höchstens {{maximum}} Anhänge hoch",
-      "contacts": "Kontakte"
+      "contacts": "Kontakte",
+      "typeToFilterOrEnter": "Filterbegriff oder eine E-Mail-Adresse eingeben"
     },
     "saveSummary": "Zusammenfassende Informationen können nicht gespeichert werden",
     "requestVendorQuote": "Angebotsanfrage gesendet.",
@@ -982,8 +983,7 @@
     "backToContacts": "Zurück zu den Kontakte",
     "delete": "Löschen",
     "deleteContact": "Kontakt Löschen",
-    "warningDelete": "Wollen Sie diesen Kontakt wirklich löschen?",
-    "typeToFilterOrEnter": "Filterbegriff oder eine E-Mail-Adresse eingeben",
+    "warningDelete": "Wollen Sie diesen Kontakt wirklich löschen?",    
     "noContactsFound": "Keine Kontakte gefunden",
     "failedDeleteContact": "Fehler beim Löschen des Kontakts",
     "failedSaveContact": "Fehler beim Speichern des Kontakts",

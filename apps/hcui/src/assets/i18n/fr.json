@@ -209,7 +209,8 @@
       "singleFileTooLarge": "Fichier trop volumineux: la taille maximum du fichier est de 10 MB. La taille de ce fichier est de {{fileSizeMB}} MB",
       "totalFilesTooLarge": "La taille maximum des pièces jointes est de 25 MB. Le total actuel est de {{totalFileSizeMB}} MB",
       "tooManyAttachments": "Veuillez télécharger {{maximum}} ou moins de pièces jointes",
-      "contacts": "Contacts"
+      "contacts": "Contacts",
+      "typeToFilterOrEnter": "Tapez pour filtrer ou entrer une adresse mail"
     },
     "saveSummary": "Les informations du résumé ne peuvent pas être enregistrées",
     "requestVendorQuote": "Demande d'offre envoyée.",
@@ -982,8 +983,7 @@
     "backToContacts": "Retour aux Contacts",
     "delete": "Supprimer",
     "deleteContact": "Supprimer le Contact",
-    "warningDelete": "Êtes-vous sûr de vouloir supprimer ce contact ?",
-    "typeToFilterOrEnter": "Tapez pour filtrer ou entrer une adresse mail",
+    "warningDelete": "Êtes-vous sûr de vouloir supprimer ce contact ?",    
     "noContactsFound": "Aucun contact trouvé",
     "failedDeleteContact": "Échec de la suppression du contact",
     "failedSaveContact": "Échec de l'enregistrement du contact",
