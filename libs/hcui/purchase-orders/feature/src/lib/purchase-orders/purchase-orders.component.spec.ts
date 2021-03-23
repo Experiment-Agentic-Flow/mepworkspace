@@ -8,6 +8,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import * as dialog from 'devextreme/ui/dialog';
 import { StateService } from '../application-services/state.service';
 import { Site } from '@hcworkspace/shared/sites/data-access';
+import { Contact } from '@hcworkspace/shared/contacts/data-access';
 
 describe('PurchaseOrdersComponent', () => {
   let component: PurchaseOrdersComponent;
@@ -16,11 +17,11 @@ describe('PurchaseOrdersComponent', () => {
 
   @Component({ selector: 'mep-purchase-orders-panel', template: '' })
   class PurchaseOrdersPanelStub {
-    @Input() isPanelOpen = false;
-    @Input() isPanelOpen$;
+    @Input() isPanelOpen = false;    
     @Input() isSpinnerVisible;
     @Input() selectedPurchaseOrder = null;
     @Input() sites;
+    @Input() contacts$;
   }
   @Directive({ selector: '[mepSpinner]' })
   class BusyStubDirective {
@@ -40,17 +41,7 @@ describe('PurchaseOrdersComponent', () => {
       internalNotes: 'Notes',
     },
   ];
-  const customPopupTrueDialogResultSub = <any>{
-    show() {
-      return Promise.resolve(true);
-    },
-  };
-
-  const customPopupFalseDialogResultSub = <any>{
-    show() {
-      return Promise.resolve(false);
-    },
-  };
+  
   purchaseOrdersFacadeStub = <any>{
     openSliderPanel() {},
     closeSliderPanel() {},
@@ -66,6 +57,7 @@ describe('PurchaseOrdersComponent', () => {
     },
     deletePurchaseOrder() {},
     loadSites() {},
+    loadContacts() {}
   };
 
   const sites: Site[] = [
@@ -80,11 +72,57 @@ describe('PurchaseOrdersComponent', () => {
       addressLine2: 'ad2',
     },
   ];
+
+  const contacts: Contact[] = [
+    {
+      id: '1',
+      firstName: 'Alin',
+      lastName: 'Mihai',
+      email: 'alin.mihai@yahoo.com',
+      company: 'dev-rot',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    },
+    {
+      id: '2',
+      firstName: 'Vlad',
+      lastName: 'Alex',
+      email: 'vlad.alex@yahoo.com',
+      company: 'dev-x2s',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    },
+    {
+      id: '3',
+      firstName: 'Ana',
+      lastName: 'Roman',
+      email: 'ana.roman@yahoo.com',
+      company: 'dev-alt',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    },
+  ];
+
   const stateServiceStub = <any>{
     get sites$() {
       return of(sites);
     },
     isFeatureSites$: of(false),
+    get contacts$() {
+      return of(contacts);
+    },
   };
 
   beforeEach(async () => {
@@ -478,4 +516,25 @@ describe('PurchaseOrdersComponent', () => {
 
     expect(result).toEqual(sites);
   });
+
+  it('should load contacts', () => {  
+    const purchaseOrdersFacade = TestBed.inject(PurchaseOrdersFacade);
+    const purchaseOrdersLoadContactsSpy = spyOn<any>(purchaseOrdersFacade, 'loadContacts');
+
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(purchaseOrdersLoadContactsSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should set contacts$', () => {  
+    let result: Contact[];
+    component.contacts$.subscribe((data) => {
+      result = data;
+    });
+
+    expect(result).toEqual(contacts);  
+  });
+
 });
