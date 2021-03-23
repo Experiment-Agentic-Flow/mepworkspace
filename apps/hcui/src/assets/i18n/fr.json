@@ -612,17 +612,23 @@
   },
   "graphicalTakeoff":{
     "addTakeoffButton": "Ajouter",
-    "loading": "Chargement",
-    "filterList": "Filtrer la liste",
-    "footer": {
-      "scale": "Échelle"
+    "contextMenu": {
+      "commit": "Valider",
+      "cancel": "Annuler"
     },
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie"
     },
-    "contextMenu": {
-      "commit": "Valider",
-      "cancel": "Annuler"
+    "filterList": "Filtrer la liste",
+    "footer": {
+      "scale": "Échelle"
+    },
+    "loading": "Chargement",
+    "takeoff": {
+      "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
+      "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update quantities after scale change",
+      "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
+      "saveAnnotationsFailed": "Failed to save the annotations"
     },
     "upload": "Télécharger",
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
