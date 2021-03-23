@@ -3,15 +3,12 @@
 .shell-container {
   height: 100%;
   width: 100%;
-  position: absolute;
-  z-index: 1;
   display: grid;
   box-sizing: border-box;
   background: $col_gray_light;
   padding: 16px;
   grid-template-columns: 1fr;
-  grid-template-rows: 50px 1fr 70px;
-  grid-column-gap: 16px;
+  grid-template-rows: 50px 1fr 24px;
   grid-row-gap: 8px;
   grid-template-areas:
     'navbar'
@@ -19,17 +16,16 @@
     'app-buttons';
 
   .navbar-area {
-    padding-top: 8px;
-    background-color: yellow;
+    background-color: lightyellow;
     grid-area: navbar;
   }
   .router-area {
-    background-color: green;
     grid-area: router;
   }
   .app-buttons-area {
-    padding-top: 8px;
     grid-area: app-buttons;
-    background-color: red;
+    .primary-button {
+      margin-right: 8px;
+    }
   }
 }

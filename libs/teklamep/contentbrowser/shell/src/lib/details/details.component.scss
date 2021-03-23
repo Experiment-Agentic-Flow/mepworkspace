@@ -3,31 +3,24 @@
 .details-container {
   height: 100%;
   width: 100%;
-
-  z-index: 1;
   display: grid;
   box-sizing: border-box;
   background: $col_gray_light;
-  padding: 0px;
   grid-template-columns: 250px 1fr 250px;
   grid-template-rows: 1fr;
-  grid-column-gap: 16px;
-  grid-row-gap: 8px;
+  grid-column-gap: 8px;
   grid-template-areas: 'filters product-list details';
 
   .filters-area {
-    padding-top: 8px;
-    background-color: blue;
+    background-color: rgb(154, 154, 231);
     grid-area: filters;
   }
   .product-list-area {
-    padding-top: 8px;
-    background-color: blueviolet;
+    background-color: rgb(183, 120, 241);
     grid-area: product-list;
   }
   .details-area {
-    padding-top: 8px;
     grid-area: details;
-    background-color: orange;
+    background-color: rgb(241, 196, 112);
   }
 }
