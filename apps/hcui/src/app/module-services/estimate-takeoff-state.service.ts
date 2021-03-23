@@ -97,8 +97,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.alive = false;
   }
 
-  setLastUsedNode(selectedNode: WbsNode) {
-    this.wbsFacade.setLastUsedNode(selectedNode);
+  setLastUsedNode(lastUsedNode: WbsNode) {
+    this.wbsFacade.setLastUsedNode(lastUsedNode);
   }
   setLastEstimateIdUsed(lastEstimateIdUsed: string) {
     this.wbsFacade.setLastEstimateIdUsed(lastEstimateIdUsed);

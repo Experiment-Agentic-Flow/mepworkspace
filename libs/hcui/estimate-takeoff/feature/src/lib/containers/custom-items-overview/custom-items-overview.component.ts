@@ -60,9 +60,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         };
         this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, requestOptions);
         this.selectedEstimateId = selectedEstimateId;
-        if( this.lastEstimateIdUsed != null && this.lastEstimateIdUsed !== selectedEstimateId) {
-          this.lastUsedNode = null;
-        }
       });
 
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
