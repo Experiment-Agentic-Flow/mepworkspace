@@ -11,15 +11,17 @@ import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-acces
 export class PurchaseOrdersFeatureStateService extends StateService {
   isFeatureSites$: Observable<boolean>;
   sites$: Observable<Site[]>;
-  isFeaturContacts$: Observable<boolean>;
-  contacts$: Observable<Contact[]>;  
+  contacts$: Observable<Contact[]>;
 
-  constructor(private sitesFacade: SitesFacade, private contactsFacade: ContactsFacade, private licenseFacade: LicenseFacade) {
+  constructor(
+    private sitesFacade: SitesFacade,
+    private contactsFacade: ContactsFacade,
+    private licenseFacade: LicenseFacade
+  ) {
     super();
     this.contacts$ = contactsFacade.contacts$;
-    
+
     this.sites$ = sitesFacade.sites$;
-    this.isFeatureSites$ = licenseFacade.featureSites$;    
-          
+    this.isFeatureSites$ = licenseFacade.featureSites$;
   }
 }
