@@ -273,5 +273,4 @@ describe('AnnotationEffects', () => {
       );
     })
   })
-
 });
