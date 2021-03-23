@@ -24,29 +24,6 @@ describe('SharedConfirmationDialog', () => {
     expect(confirmationDialog).toBeTruthy();
   });
 
-  it('should return a promise with <boolean true> when the custom dialog returns promise <boolean true>', () => {
-    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-      show() {
-        return Promise.resolve(true);
-      },
-    });
-
-    confirmationDialog.deleteConfirmation();
-    expect(confirmSpy).toHaveBeenCalled();
-  });
-
-  it('should return a promise with <boolean false> when the custom dialog returns promise <boolean false>', fakeAsync(() => {
-    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-      show() {
-        return Promise.resolve(false);
-      },
-    });
-
-    confirmationDialog.deleteConfirmation();
-
-    expect(confirmSpy).toHaveBeenCalled();
-  }));
-
   it('should ask for confirmation before deleting', fakeAsync(() => {
     const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
@@ -56,7 +33,7 @@ describe('SharedConfirmationDialog', () => {
     expect(confirmSpy).toHaveBeenCalled();
   }));
 
-  it('should dialog buttons value when click', () => {
+  it('should have a dialog with a cancel and a delete button', () => {
     const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
     confirmationDialog.deleteConfirmation();
@@ -68,12 +45,31 @@ describe('SharedConfirmationDialog', () => {
     expect(dialogButtons[1].onClick(null)).toBeTruthy();
   });
 
-  it('should close dialog when click delete from dialog', (done) => {
+  it('should return a promise of true when clicking on the delete button from dialog', (done) => {
     const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
     const showFunc = {
       show: (): Promise<boolean> => {
         return Promise.resolve(true);
+      },
+    };
+    confirmSpy.and.returnValue(showFunc);
+    const showSpyOn = spyOn(showFunc, 'show').and.callThrough();
+
+    confirmationDialog.deleteConfirmation();
+
+    expect(showSpyOn).toHaveBeenCalled();
+    showSpyOn.calls.mostRecent().returnValue.then(() => {
+      done();
+    });
+  });
+
+  it('should return a promise of false when clicking on the cancel button from dialog', (done) => {
+    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+
+    const showFunc = {
+      show: (): Promise<boolean> => {
+        return Promise.resolve(false);
       },
     };
     confirmSpy.and.returnValue(showFunc);
