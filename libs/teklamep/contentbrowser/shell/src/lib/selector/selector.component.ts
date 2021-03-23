@@ -5,7 +5,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-selector',
+  selector: 'mep-selector',
   templateUrl: './selector.component.html',
   styleUrls: ['./selector.component.scss'],
 })
