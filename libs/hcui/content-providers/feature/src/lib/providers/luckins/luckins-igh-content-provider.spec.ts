@@ -168,7 +168,7 @@ describe('LuckinsIghContentProvider', () => {
         });
       });
 
-      it('should return the correctly mapped content item', () => {
+      it('should return the default value when the value is null or undefined in content item', () => {
         const searchService = TestBed.inject(LuckinsSearchService);
 
         searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of(({
