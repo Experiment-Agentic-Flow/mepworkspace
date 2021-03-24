@@ -201,6 +201,7 @@ describe('GraphicalTakeoffComponent', () => {
         drawingAnnotations$: of(),
         selectDrawingScale(scaleId: string) {},
         loadAnnotationsForDrawing(drawingId: string) {},
+        reloadAuditTrail(){},
         currentAnnotation$: of(),
         currencySymbol$: of(),
         currentLineItemQuantity$: of(),
@@ -1929,6 +1930,57 @@ describe('GraphicalTakeoffComponent', () => {
   
       expect(addTakeoffPanel.showBusy).toBeFalsy();
     });
+  });
+
+  describe('updateAnnotationsAndEstimateItemsForScaleChange', () => {
+    it('should reload the audit trail and annotations for the drawing when the scale change is complete and the drawing has existing annotations', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+     
+      fixture.detectChanges();
+
+      const stateService = TestBed.inject(StateService);
+      
+      spyOn(stateService, 'loadAnnotationsForDrawing');
+      spyOn(stateService, 'reloadAuditTrail');
+      spyOn(stateService, 'updateAnnotationsAndEstimateItemsForScaleChange').and.returnValue(of({}));
+      spyOn(component, 'calculateScaleMultiplierRatio').and.returnValue(25);
+
+      component.activeAnnotations = {
+        objects: [{id: "123456"}]
+      };
+
+      component.updateAnnotationsAndEstimateItemsForScaleChange("test","test2","123456789");
+     
+
+      expect(stateService.reloadAuditTrail).toHaveBeenCalled();
+      expect(stateService.loadAnnotationsForDrawing).toHaveBeenCalled();     
+    });
+
+    it('should not reload the audit trail and annotations for the drawing when the scale change is complete when the drawing has no existing annotations', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+     
+      fixture.detectChanges();
+
+      const stateService = TestBed.inject(StateService);
+      
+      spyOn(stateService, 'loadAnnotationsForDrawing');
+      spyOn(stateService, 'reloadAuditTrail');
+      spyOn(stateService, 'updateAnnotationsAndEstimateItemsForScaleChange').and.returnValue({});
+      spyOn(component, 'calculateScaleMultiplierRatio').and.returnValue(25);
+
+      component.activeAnnotations = {
+        objects: []
+      };
+
+      component.updateAnnotationsAndEstimateItemsForScaleChange("test","test2","123456789");
+     
+
+      expect(stateService.reloadAuditTrail).not.toHaveBeenCalled();
+      expect(stateService.loadAnnotationsForDrawing).not.toHaveBeenCalled();     
+    });
+
   });
 
   it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
