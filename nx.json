@@ -360,6 +360,9 @@
       "tags": [],
       "implicitDependencies": ["contentbrowser"]
     },
+    "teklamep-contentbrowser-shell": {
+      "tags": []
+    },
     "livecount": {
       "tags": []
     },
