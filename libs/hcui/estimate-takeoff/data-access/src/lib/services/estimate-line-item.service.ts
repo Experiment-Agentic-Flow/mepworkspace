@@ -49,10 +49,10 @@ export class EstimateLineItemService {
     const formData = new FormData();
     formData.append('key', estimateLineItemId);
     const httpOptions = {
-      headers: new HttpHeaders({ 'No-Toast-On-Error': 'true' }), 
+      headers: new HttpHeaders({ 'No-Toast-On-Error': 'true' }),
       body: formData
   };
-    
+
     return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, httpOptions );
   }
 
@@ -82,7 +82,7 @@ export class EstimateLineItemService {
       reshapeOnPush: true,
       postProcess: (data) => this.mapWbsTags(data),
     });
-    
+
     this.auditTrailDataSource = datasource;
 
     return datasource;
@@ -94,6 +94,10 @@ export class EstimateLineItemService {
     }
   }
 
+  updateEstimateItemsOnScaleChange(drawingId: string, scaleMultiplierRatio: number) {
+    return this.httpClient.post(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/change-scale/${drawingId}`, scaleMultiplierRatio);
+  }
+
   updateCustomItemSubmittedSource(shouldClearForm: boolean) {
     this.customItemSubmittedSource.next(shouldClearForm);
   }
@@ -102,17 +106,15 @@ export class EstimateLineItemService {
     this.customItemSpinnerSource.next(showSpinner);
   }
 
-  createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider) {
-    this.estimateTakeoffFacade.setSelectedEstimateLineItem(undefined)
-    
+  createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null) {
     contentProvider
       .getContentDetails(itemId)
       .pipe(
         delay(1000),
         map((contentItem) => {
-          const estimateLineItem = this.mapToEstimateLine(estimateId, contentItem);
+          const estimateLineItem = this.mapToEstimateLine(estimateId, contentItem, drawingId);
           estimateLineItem.children = contentItem.children?.map((component) =>
-            this.mapToEstimateLine(estimateId, component)
+            this.mapToEstimateLine(estimateId, component, drawingId)
           );
           return estimateLineItem;
         })
@@ -124,13 +126,14 @@ export class EstimateLineItemService {
       });
   }
 
-  private mapToEstimateLine(estimateId, contentItem: ContentItem) {
+  private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null) {
     const priceLaborUnit = contentItem.priceLaborUnit === undefined ? '' : contentItem.priceLaborUnit.toString() + ' ';
     const estimateLineItem: EstimateLineItem = {
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
       itemDescription: contentItem.itemDescription,
       catalog: contentItem.catalog,
+      drawingId: drawingId,
       discountMultiplier: 1,
       estimateId: estimateId,
       itemType: contentItem.itemType,

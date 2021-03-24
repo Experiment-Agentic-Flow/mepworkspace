@@ -40,6 +40,35 @@ New extensions will need to be discussed before being added into the Monorepo.
 
 With the project on the Monorepo, you will need to work with DevOps to reconfigure how the app gets built and deployed.
 
+## About code owners
+
+Code reviews are a valuable tool to share know-how and prevent bugs in successful projects. But finding the right reviewers can be a hassle. Code Owners to the rescue!
+
+Code Owners are engineers who:
+
+ - are experts in a specific code area 
+ - can give valuable feedback to other team members
+ - are interested that the code quality stays great
+
+You can use a CODEOWNERS file to specify users or shared groups that are responsible for specific files and directories in the monorepo.
+
+Code owners are automatically requested for review when someone opens a pull request that modifies code that they own. Code owners are not automatically requested to review draft pull requests. 
+
+To define groups you have to add @@@{GroupName} followed by the users emails like in the example below:
+
+`@@@GroupName @user1@test.com @user2@test.com`
+
+Much like a .gitignore file, each line of this file specifies a file pattern and one or more teams or individuals that “own” those files. Here’s an abbreviated example:
+
+```markdown
+*.ts          @@ts-experts
+/build/logs/  @user1-logs-owner@example.com
+docs/*        @@tehnical-writers-group
+apps/         @@owners
+```
+
+If any line in your CODEOWNERS file contains invalid syntax, the file will not be detected and will not be used to request reviews.
+
 ## Other Info
 
 The Monorepo uses [NgRx](https://ngrx.io/) as a way of managing state between the apps. While they don’t have it as a requirement to be on the Monorepo, it is very strongly recommended.

@@ -29,6 +29,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
+
 @NgModule({
   imports: [
     CommonModule,
@@ -50,6 +51,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
   ],
   declarations: [
     CanvasComponent,
+
     ToolbarComponent,
     ContextMenuComponent,
     EditObjectComponent,
@@ -64,6 +66,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
   ],
   exports: [
     CanvasComponent,
+
     ToolbarComponent,
     ContextMenuComponent,
     EditObjectComponent,
