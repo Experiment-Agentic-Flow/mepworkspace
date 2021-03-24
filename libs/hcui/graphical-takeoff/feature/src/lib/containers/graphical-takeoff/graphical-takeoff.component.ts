@@ -450,6 +450,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   deleteDrawing(drawing: DrawingListModel) {
+    this.activeAnnotations = null;
     this.stateService.deleteDrawing(drawing.id);
     this.isDeleteDialogVisible = false;
     this.drawingToDelete = null;
