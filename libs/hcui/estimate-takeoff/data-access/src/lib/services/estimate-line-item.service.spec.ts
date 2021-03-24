@@ -1,11 +1,11 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Guid } from 'guid-typescript';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { EstimateLineItemService } from './estimate-line-item.service';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { Catalog, ContentItem, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, EstimateLineItem, ItemMeasureType, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
@@ -14,7 +14,9 @@ import { RequestOptions } from '../models/request-options';
 
 describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
-  const estimateTakeoffFacadeStub = {};
+  const estimateTakeoffFacadeStub = {setSelectedEstimateLineItem(){}};
+  
+  
 
   beforeEach(() => {
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
@@ -146,6 +148,19 @@ describe('EstimateLineItemService', () => {
         isAssembly: true
       })
     );
+  });
+
+  it('estimate line item should be clear', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+    // spyOn(estimateTakeoffFacade, 'setSelectedEstimateLineItem');
+
+   const contentProvider = <any>{getContentDetails(){return EMPTY}}
+   const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+   service.createEstimateLineItemFromCatalog('itemId','estimateId',contentProvider);
+
+   expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(undefined);
+
   });
 
   it('loadItems should check the value of the data source', () => {
