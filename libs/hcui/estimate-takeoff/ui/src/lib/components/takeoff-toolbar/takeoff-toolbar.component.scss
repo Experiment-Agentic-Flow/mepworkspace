@@ -39,6 +39,7 @@
     margin-right: 7px;
     border-radius: 2px;
     padding: 4px 8px 4px 8px;
+    cursor: pointer;
 
     &:hover > i:before {
       color: $col_blue;
@@ -47,6 +48,15 @@
 
   #quickTakeoff {
     margin-left: 5px;
+    cursor: pointer;
+  }
+
+  #estimateTakeoffCustomItem {
+    cursor: pointer;
+  }
+
+  #estimateTakeoffSearch {
+    cursor: pointer;
   }
 
   .trimble-icon-anchor {
