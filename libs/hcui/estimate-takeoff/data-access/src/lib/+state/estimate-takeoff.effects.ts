@@ -1,4 +1,4 @@
-import { concatMap, filter, withLatestFrom, switchMap, tap } from 'rxjs/operators';
+import { concatMap, filter, withLatestFrom, switchMap } from 'rxjs/operators';
 import { catchError, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -17,7 +17,7 @@ export class EstimateTakeoffEffects {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService
-  ) {}
+  ) { }
 
   createEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
