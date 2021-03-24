@@ -611,17 +611,23 @@
   },
   "graphicalTakeoff":{
     "addTakeoffButton": "Takeoff",
-    "loading": "Loading",
-    "filterList": "Filter list",
-    "footer": {
-      "scale": "Scale"
+    "contextMenu": {
+      "commit": "Commit",
+      "cancel": "Cancel"
     },
     "drawingScale": {
       "noScaleSet": "No Scale Set"
     },
-    "contextMenu": {
-      "commit": "Commit",
-      "cancel": "Cancel"
+    "filterList": "Filter list",
+    "footer": {
+      "scale": "Scale"
+    },
+    "loading": "Loading",
+    "takeoff": {
+      "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
+      "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update quantities after scale change",
+      "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
+      "saveAnnotationsFailed": "Failed to save the annotations"
     },
     "upload": "Upload",
     "uploadYourDrawingsModalTitle": "Upload your drawings",

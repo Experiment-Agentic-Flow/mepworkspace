@@ -67,6 +67,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   calculatedScale = null;
   contextInfo = null;
   currentRotation = 0;
+  currentScale = null;
   defaultTakeoffToolbarActiveItem = '';
   displayContext = false;
   displaySelectedObjectBar = false;
@@ -121,6 +122,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     overflow: 'visible'
   };
   styles = null;
+  summaryRouterLink = "/summary";
   systems;
   tabs = [
     {
@@ -159,6 +161,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.stateService.selectedEstimateLineItem$;
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
+  TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
 
   constructor(
     private toolsService: ToolsService,
@@ -257,6 +260,7 @@ export class GraphicalTakeoffComponent implements OnInit {
           addedItem.data.id,
           selectedEstimateId,
           contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
+          this.activeDrawing?.id
         );
       });
 
@@ -273,7 +277,8 @@ export class GraphicalTakeoffComponent implements OnInit {
           drawingId: this.activeDrawing.id,
           estimateId: this.selectedEstimateId,
           measureType: selectedItem.measureType,
-          estimateLineItemId: selectedItem.id
+          estimateLineItemId: selectedItem.id,
+          systemColor: this.TRIMBLE_BLUE_COLOR
         });
       }
     });
@@ -293,6 +298,9 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.wbsNodes$ = EMPTY;
       }
     });
+
+    //scale may be null for the first time.
+    this.stateService.currentDrawingScale$?.pipe(takeWhile(() => this.alive)).subscribe(scale => this.currentScale = scale);
 
     // used to clear out any lingering takeoffs if cancelation was interrupted (throws console error without timeout)
     setTimeout(() => {
@@ -492,10 +500,33 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   //canvas toolbar related
-  onScaleChanged = (selectedScale) => {
-    this.stateService.setScale(selectedScale, this.activeDrawing);
+  onScaleChanged = (scaleData) => {
+    this.stateService.setScale(scaleData.newScale, this.activeDrawing);
+    this.updateAnnotationsAndEstimateItemsForScaleChange(scaleData.previousScale, scaleData.newScale, this.activeDrawing?.id);
+
     this.isScaleSet = true;
   };
+
+  updateAnnotationsAndEstimateItemsForScaleChange(oldScale, newScale, drawingId) {
+    if (this.activeAnnotations?.objects.length > 0) {
+     const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
+     this.stateService.updateAnnotationsAndEstimateItemsForScaleChange(drawingId, scaleMultiplier).pipe(take(1))
+       .subscribe( _ => {
+         this.stateService.loadAnnotationsForDrawing(drawingId);
+         this.stateService.reloadAuditTrail();
+       });
+    }
+  }
+
+  calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) => this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);
+
+  getScaleMultiplier(scale: Scale) {
+    if (!scale) {
+      return null;
+    }
+    const scaleMultiplier = scale.drawingLength / scale.screenLength / 96;
+    return scale.drawingUoM?.isMetric ? scaleMultiplier * 2.54 : scaleMultiplier;
+  }
 
   onselectedDrawingChanged = (selectedDrawing) => {
     this.activeAnnotations = null;
@@ -586,6 +617,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
       this.calculatedScale.id = Guid.create().toString();
       this.calculatedScale.drawingId = this.activeDrawing.id;
+      this.updateAnnotationsAndEstimateItemsForScaleChange(this.currentScale, this.calculatedScale, this.activeDrawing.id);
       this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
       this.stateService.editDrawingScale(this.activeDrawing.id, this.calculatedScale, this.activeDrawing.scaleId);
 
@@ -709,7 +741,8 @@ export class GraphicalTakeoffComponent implements OnInit {
           drawingId: this.activeDrawing.id,
           estimateId: this.selectedEstimateId,
           measureType: this.estimateLineItem.measureType,
-          estimateLineItemId: this.estimateLineItem.id
+          estimateLineItemId: this.estimateLineItem.id,
+          systemColor: this.TRIMBLE_BLUE_COLOR
         });
       });
     }

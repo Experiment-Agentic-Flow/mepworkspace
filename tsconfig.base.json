@@ -134,7 +134,8 @@
       "@hcworkspace/teklamep/quickconnector/shell": ["libs/teklamep/quickconnector/shell/src/index.ts"],
       "@hcworkspace/hcui/procurement-lists/data-access": ["libs/hcui/procurement-lists/data-access/src/index.ts"],
       "@hcworkspace/hcui/procurement-lists/feature": ["libs/hcui/procurement-lists/feature/src/index.ts"],
-      "@hcworkspace/hcui/procurement-lists/ui": ["libs/hcui/procurement-lists/ui/src/index.ts"]
+      "@hcworkspace/hcui/procurement-lists/ui": ["libs/hcui/procurement-lists/ui/src/index.ts"],
+      "@hcworkspace/teklamep/contentbrowser/shell": ["libs/teklamep/contentbrowser/shell/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
