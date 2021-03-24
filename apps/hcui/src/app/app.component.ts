@@ -196,7 +196,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   hideMenu(route: string) {
     // Show menu only on takeoff and ticksheet pages
-    return !(route === '/takeoff' || route === '/ticksheet' || route.startsWith('/estimate-takeoff'));
+    return !(route === '/takeoff' || route === '/ticksheet' || route.startsWith('/estimate-takeoff') || route === '/graphical-takeoff');
   }
 
   loadDxMessages() {

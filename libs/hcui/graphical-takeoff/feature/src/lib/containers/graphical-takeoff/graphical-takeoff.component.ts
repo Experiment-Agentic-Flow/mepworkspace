@@ -123,6 +123,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     overflow: 'visible'
   };
   styles = null;
+  summaryRouterLink = "/summary";
   systems;
   tabs = [
     {
@@ -512,7 +513,10 @@ export class GraphicalTakeoffComponent implements OnInit {
     if (this.activeAnnotations?.objects.length > 0) {
      const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
      this.stateService.updateAnnotationsAndEstimateItemsForScaleChange(drawingId, scaleMultiplier).pipe(take(1))
-       .subscribe( _ => this.stateService.loadAnnotationsForDrawing(drawingId));
+       .subscribe( _ => {
+         this.stateService.loadAnnotationsForDrawing(drawingId);
+         this.stateService.reloadAuditTrail();
+       });
     }
   }
 
