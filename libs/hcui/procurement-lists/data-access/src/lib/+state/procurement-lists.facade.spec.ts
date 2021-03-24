@@ -51,7 +51,7 @@ describe('ProcurementLists Facade', () => {
     expect(action).toEqual(ProcurementListsAction.openPanel());
   });
 
-  it('closeSliderPanel() should dispatch a OpenPanel action', () => {
+  it('closeSliderPanel() should dispatch a ClosePanel action', () => {
     const dispatchSpy = spyOn(store, 'dispatch');
     const facade = new ProcurementListsFacade(store);
 
