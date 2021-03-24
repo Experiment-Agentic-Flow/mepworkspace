@@ -47,7 +47,7 @@ export class LuckinsContentProvider implements ContentProvider {
           itemDescription: luckinsFitting.basicDetails.shortDescription,
           size: luckinsFitting.sizesString[0],
           measureType: luckinsFitting.sizes[0]?.priceUnit === 'M' ? ItemMeasureType.Length : ItemMeasureType.Count,
-          priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity || 0,
+          priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity || 1,
           priceLaborUnitMeasure: luckinsFitting.sizes[0]?.priceUnit,
           manufacturerName: luckinsFitting.manufacturerName,
           catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
