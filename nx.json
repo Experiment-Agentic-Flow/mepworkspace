@@ -359,6 +359,13 @@
     "contentbrowser-e2e": {
       "tags": [],
       "implicitDependencies": ["contentbrowser"]
+    },
+    "livecount": {
+      "tags": []
+    },
+    "livecount-e2e": {
+      "tags": [],
+      "implicitDependencies": ["livecount"]
     }
   }
 }
