@@ -109,4 +109,8 @@ export class AnnotationsService {
     return this.httpClient.delete(this.annotationsConfig.annotationsURI + '/annotations/line-item/' + estimateLineItemId);
   }
 
+  updateAnnotationsOnScaleChange(drawingId: string, scaleMultiplierRatio: number) {
+    return this.httpClient.post( `${this.annotationsConfig.annotationsURI}/annotations/change-scale/${drawingId}`, scaleMultiplierRatio);
+  }
+
 }
