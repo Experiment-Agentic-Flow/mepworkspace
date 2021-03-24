@@ -1,0 +1,12 @@
+<div *transloco="let t; read: 'procurementLists'">
+  <div class="row procurement-lists-create-button">
+    <button class="t-button --small" type="button" id="createNewProcurementList" (click)="openProcurementListsPanel()">
+      {{ t('createProcurementListButton') }}
+    </button>
+  </div>
+  <mep-procurement-lists-panel
+    [isPanelOpen]="isPanelOpen$ | async"
+    (closeProcurementListsPanel)="closeProcurementListsPanel()"
+  >
+  </mep-procurement-lists-panel>
+</div>
