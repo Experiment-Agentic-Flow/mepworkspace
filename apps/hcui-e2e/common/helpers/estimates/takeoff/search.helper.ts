@@ -35,5 +35,6 @@ export class SearchHelper {
         await browser.sleep(1500);
         await new AddTakeoffItemSliderPage().enterQuantity(quantity);
         await new AddTakeoffItemSliderPage().clickCommitButton();
+        await browser.sleep(2500);
     }
 }

@@ -16,6 +16,7 @@ import { AssembliesTest1Data } from "../../../../common/data-setup/estimates/tak
 import { AuditTrailPage } from "../../../../page-models/estimates/takeoff/audit-trail/audit-trail.page";
 import { AuditTrailTest1Data } from "../../../../common/data-setup/estimates/takeoff/audit-trail.data";
 import { deleteEstimate } from "../../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
+import { TakeoffHelper } from "../../../../common/helpers/estimates/takeoff/takeoff-helper";
 
 describe('Full screen takeoff, Commit assemblies and roll up items tests', () => {
     beforeAll(async () => {
@@ -33,14 +34,11 @@ describe('Full screen takeoff, Commit assemblies and roll up items tests', () =>
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'CommitAssembliesRollUpTests', 'CommitAssembliesRollUpTestsId');
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await browser.sleep(1500);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
-            await new SearchHelper().selectSourceAndSearch('Steel Strut 4 x Beam Clamp + Bolt + Washer', ContentSourceResources.Assemblies);
-            await new SearchHelper().selectAndTakeoff('10.00');
-            await browser.sleep(1500);
-            await new SearchHelper().selectAndTakeoff('5.00');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '5.00');
         })
 
         it('should display correct number of rows in audit trail grid', async () => {
@@ -85,7 +83,7 @@ describe('Full screen takeoff, Commit assemblies and roll up items tests', () =>
         })
 
         afterAll(async () => {
-            await deleteEstimate([testEstimate.estimateName]);
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 })
