@@ -45,7 +45,7 @@ describe('SharedConfirmationDialog', () => {
     expect(dialogButtons[1].onClick(null)).toBeTruthy();
   });
 
-  it('should return a promise of true when clicking on the delete button from dialog', (done) => {
+  it('should call the dialog method when a promise of false is used for showing', (done) => {
     const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
     const showFunc = {
@@ -64,7 +64,7 @@ describe('SharedConfirmationDialog', () => {
     });
   });
 
-  it('should call the dialog method when use an promise false for show', (done) => {
+  it('should call the dialog method when a promise of false is used for showing', (done) => {
     const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
     const showFunc = {
