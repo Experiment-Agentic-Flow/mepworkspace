@@ -57,7 +57,7 @@ export class ContentProviderFactory {
           contentProviders.push(this.buildingDataProvider);
         }
   
-        if (isAssembliesEnabled && selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
+        if (isAssembliesEnabled && selectedEstimate.industry === DiscriminatorIndustry.Electrical && !(isUKLicense || isCHLicense)) {
           contentProviders.push(this.assembliesProvider);
         }
         contentProviders.push(this.itemLibraryProvider);
