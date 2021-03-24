@@ -208,7 +208,7 @@ export class OrchestrationEffects {
       return url.startsWith('/estimate-takeoff/search') || url.startsWith('/graphical-takeoff');
     }),
     mergeMap(() => [
-      EstimateTakeoffActions.resetSelectedEstimateLineItem(),
+      EstimateTakeoffActions.clearSelectedEstimateLineItem(),
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
       ContentSearchActions.clearSearchResultsKeys()
     ])

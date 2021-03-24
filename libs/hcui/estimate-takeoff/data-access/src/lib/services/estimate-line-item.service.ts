@@ -10,9 +10,9 @@ import { AuditTrailLoadService } from './audit-trail-load.service'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
-import { map, take } from 'rxjs/operators';
-import { CalculateAssemblyPriceLaborRequest } from '../models/price-labor-calculation.request';
-import { CalculateAssemblyPriceLaborResponse } from '../models/price-labor-calculation.response';
+import { map } from 'rxjs/operators';
+import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
+import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 
 @Injectable({
   providedIn: 'root',
@@ -44,11 +44,7 @@ export class EstimateLineItemService {
     return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`, formData, this.headers);
   }
 
-  calculateAssemblyPriceLabor(assemblyQuantity: number, estimateLineItem: EstimateLineItem): Observable<CalculateAssemblyPriceLaborResponse> {
-    if (!estimateLineItem.isAssembly) {
-      return EMPTY;
-    }
-
+  calculateAssemblyPriceLabor(assemblyQuantity: number, estimateLineItem: EstimateLineItem): Observable<AssemblyPriceLabor> {
     const request: CalculateAssemblyPriceLaborRequest = {
       assemblyQuantity: assemblyQuantity,
       assemblyContents: <any>estimateLineItem.children.map(child => <any>{
@@ -61,7 +57,7 @@ export class EstimateLineItemService {
     };
 
     const url = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/calculateassemblypricelabor`;
-    return this.httpClient.post<CalculateAssemblyPriceLaborResponse>(url, request, this.headers);
+    return this.httpClient.post<AssemblyPriceLabor>(url, request, this.headers);
   }
 
   deleteEstimateLineItem(estimateLineItemId: string) {

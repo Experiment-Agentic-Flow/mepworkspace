@@ -43,7 +43,7 @@ export abstract class StateService {
   abstract loadAnnotationsForDrawing(drawingId: string);
   abstract reloadAuditTrail();
   abstract resetCurrentTakeoff();
-  abstract resetSelectedEstimateLineItem();
+  abstract clearSelectedEstimateLineItem();
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract selectDrawing(drawing: any): any;
   abstract selectDrawingScale(scaleId: string);
@@ -52,5 +52,5 @@ export abstract class StateService {
   abstract updateAnnotationsAndEstimateItemsForScaleChange(drawingId: string, scaleMultiplierRatio: number);
   abstract updateCurrentAnnotationGroup(shapes: CanvasObject[]);
   abstract updateSelectedEstimateLineItemMeasureType(measureType: string);
-  abstract calculateAssemblyPriceLabor(quantity: number, estimateLineItem: EstimateLineItem);
+  abstract takeoffQuantityChanged(quantity: number);
 }

@@ -1,4 +1,4 @@
-import { concatMap, withLatestFrom } from 'rxjs/operators';
+import { concatMap, filter, withLatestFrom, switchMap, tap } from 'rxjs/operators';
 import { catchError, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -8,7 +8,6 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -18,7 +17,7 @@ export class EstimateTakeoffEffects {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService
-  ) { }
+  ) {}
 
   createEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
@@ -30,32 +29,33 @@ export class EstimateTakeoffEffects {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
             );
-            return EstimateTakeoffActions.createEstimateLineItemSuccess({ item })
+            return EstimateTakeoffActions.createEstimateLineItemSuccess({ item });
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
-        ),
-      ),
+        )
+      )
     )
   );
 
-  takeoffQuantityChanged$ = createEffect(() =>
+  takeoffAssemblyQuantityChanged$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.takeoffQuantityChanged),
-      withLatestFrom(this.estimateTakeoffFacade.getSelectedEstimateLineItem$),
-      concatMap(([action, selectedEstimateLineItem]) =>
-        this.estimateItemService.calculateAssemblyPriceLabor(action.quantity, selectedEstimateLineItem).pipe(
+      withLatestFrom(this.estimateTakeoffFacade.selectedEstimateLineItem$),
+      filter(([action, selectedEstimateLineItem]) => action.quantity && selectedEstimateLineItem.isAssembly),
+      switchMap(([action, selectedEstimateLineItem]) => {
+        return this.estimateItemService.calculateAssemblyPriceLabor(action.quantity, selectedEstimateLineItem).pipe(
           map((response) => {
-            return EstimateTakeoffActions.takeoffQuantityChangedCalculationSuccess({ response: response });
+            return EstimateTakeoffActions.assemblyQuantityChangedCalculationSuccess({ calculated: response });
           }),
           catchError(() => {
-            this.toastService.error('Unable to calculate assembly totals'); // Translation required
-            return of(EstimateTakeoffActions.takeoffQuantityChangedCalculationFailed());
+            this.toastService.error('Assembly price and labor information could not be calculated');
+            return of(EstimateTakeoffActions.assemblyQuantityChangedCalculationFailed());
           })
-        ),
-      ),
+        );
+      })
     )
   );
 }

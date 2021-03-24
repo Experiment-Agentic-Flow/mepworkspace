@@ -8,6 +8,8 @@ import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
+import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
+import { MockService } from 'ng-mocks';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$ = new ReplaySubject(1);
@@ -32,6 +34,7 @@ describe('EstimateTakeoffEffects', () => {
         { provide: EstimateLineItemService, useFactory: () => estimateItemService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: EstimateTakeoffFacade, useValue: MockService(EstimateTakeoffFacade) },
         provideMockActions(() => actions$),
       ],
     });
@@ -82,6 +85,45 @@ describe('EstimateTakeoffEffects', () => {
         expect(createToastSpy).toHaveBeenCalledTimes(1);
         expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
+    });
+  });
+
+  describe('takeAssemblyQuantityChanged$', () => {
+    it('should calculate assembly price labor information for the selected assembly when the quantity is changed', () => {
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
+
+      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor');
+      lineItemfacade.selectedEstimateLineItem$ = of(<any>{
+
+      });
+
+      actions$.next(EstimateTakeoffActions.takeoffQuantityChanged({ quantity: 3 }));
+      effect = TestBed.inject(EstimateTakeoffEffects);
+
+      effect.takeoffAssemblyQuantityChanged$.subscribe();
+
+      expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalledWith(3, {});
+    });
+
+    it('should NOT calculate assembly price labor information when a non-assembly line item quantity is changed', () => {
+
+    });
+
+    it('should NOT calculate assembly price labor information when the quantity is 0', () => {
+
+    });
+
+    it('should dispatch the calculated price labor information when the calculation succeeded', () => {
+
+    });
+
+    it('should provide a notification when the calculation failed', () => {
+
+    });
+
+    it('should dispatch a failure action when the calculation failed', () => {
+
     });
   });
 });

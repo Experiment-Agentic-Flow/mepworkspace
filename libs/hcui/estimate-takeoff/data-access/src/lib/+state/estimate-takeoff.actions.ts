@@ -1,6 +1,6 @@
 import { createAction, props, union } from '@ngrx/store';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { CalculateAssemblyPriceLaborResponse } from '../models/price-labor-calculation.response';
+import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
@@ -44,16 +44,16 @@ export const takeoffQuantityChanged = createAction(
   props<{ quantity: number }>()
 );
 
-export const takeoffQuantityChangedCalculationSuccess = createAction(
-  '[EstimateTakeoff] Takeoff Quantity Change Calculation Success',
-  props<{ response: CalculateAssemblyPriceLaborResponse }>()
+export const assemblyQuantityChangedCalculationSuccess = createAction(
+  '[EstimateTakeoff] Assembly Quantity Changed Calculation Success',
+  props<{ calculated: AssemblyPriceLabor }>()
 );
 
-export const takeoffQuantityChangedCalculationFailed = createAction(
-  '[EstimateTakeoff] Takeoff Quantity Change Calculation Failed'
+export const assemblyQuantityChangedCalculationFailed = createAction(
+  '[EstimateTakeoff] Assembly Quantity Changed Calculation Failed'
 );
 
-export const resetSelectedEstimateLineItem = createAction('[EstimateTakeoff] Reset Selected EstimateLineItem');
+export const clearSelectedEstimateLineItem = createAction('[EstimateTakeoff] Clear Selected EstimateLineItem');
 
 const estimateTakeoffActions = union({
   setActivateTakeoff,
@@ -61,13 +61,13 @@ const estimateTakeoffActions = union({
   setSelectedEstimateLineItem,
   setSelectedEstimateLineItemMeasureType,
   estimateTakeoffError,
-  resetSelectedEstimateLineItem,
+  clearSelectedEstimateLineItem,
   fetchLuckinsItemPrice,
   createEstimateLineItem,
   createEstimateLineItemSuccess,
   takeoffQuantityChanged,
-  takeoffQuantityChangedCalculationSuccess,
-  takeoffQuantityChangedCalculationFailed,
+  assemblyQuantityChangedCalculationSuccess,
+  assemblyQuantityChangedCalculationFailed,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

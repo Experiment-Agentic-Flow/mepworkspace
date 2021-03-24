@@ -53,16 +53,12 @@ export class TakeoffAddItemComponent implements OnChanges {
 
   ngOnChanges() {
     if (this.estimateLineItem) {
-      this.updateLaborAndPrice();
-      if (!this.estimateLineItem.quantity) {
-        this.itemQuantity?.clearQuantityInput(false);
-      }
+      this.updateLaborAndPriceModel();
     }
   }
 
   onQuantityEdited(quantity: number) {
     this.estimateLineItemQuantityChanged.emit(quantity);
-    this.priceLaborQuantity.quantity = quantity;
   }
 
   onTakeoffItemSubmitted(quantity: number) {
@@ -95,7 +91,7 @@ export class TakeoffAddItemComponent implements OnChanges {
     return ContentViewType;
   }
 
-  private updateLaborAndPrice() {
+  private updateLaborAndPriceModel() {
     this.priceLaborQuantity = {
       price: {
         price: this.estimateLineItem.unitPrice,
