@@ -1,4 +1,4 @@
-import { by, element } from 'protractor';
+import { browser, by, element } from 'protractor';
 import { EventHandler } from '../../../../common/handlers/event-handler';
 import { CommonGridsPage } from '../../../common/common-grids.page';
 import {
@@ -35,7 +35,9 @@ export class AuditTrailPage {
   deleteButton = element(by.id('delete-selected-row'));
 
   async deleteItem(rowNumber: number): Promise<void> {
+    await browser.sleep(1500);
     await this.grid.selectRow(rowNumber);
     await new EventHandler().Click(this.deleteButton);
+    await browser.sleep(5000);
   }
 }

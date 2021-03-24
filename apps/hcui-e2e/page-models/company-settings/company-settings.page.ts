@@ -127,7 +127,6 @@ export class CompanySettingsPage {
   }
 
   async getSelectedIndustry(): Promise<string> {
-    await new EventHandler().Click(this.industryContainer);
     return await this.selectedIndustry.getText();
   }
 } // end CompanySettingsPage

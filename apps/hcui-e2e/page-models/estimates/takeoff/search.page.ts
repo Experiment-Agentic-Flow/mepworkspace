@@ -133,6 +133,7 @@ export class SearchPage {
 
   public async enterSearchText(searchText: string) {
     await this.EventHandler.sendKeys(searchText + protractor.Key.ENTER, this.TypeHereToSearchTextbox);
+    await browser.sleep(2500);
   }
 
   public async ReturnNoResultsText() {

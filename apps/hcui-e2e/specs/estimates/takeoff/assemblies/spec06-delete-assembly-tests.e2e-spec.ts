@@ -16,6 +16,8 @@ import { AuditTrailPage } from "../../../../page-models/estimates/takeoff/audit-
 import { AuditTrailTest1Data } from "../../../../common/data-setup/estimates/takeoff/audit-trail.data";
 import { AssembliesTest1Data } from "../../../../common/data-setup/estimates/takeoff/assemblies.data";
 import { deleteEstimate } from "../../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
+import { SearchPage } from "../../../../page-models/estimates/takeoff/search.page";
+import { TakeoffHelper } from "../../../../common/helpers/estimates/takeoff/takeoff-helper";
 
 describe('Full screen takeoff, Delete assemblies tests', () => {
     beforeAll(async () => {
@@ -34,17 +36,20 @@ describe('Full screen takeoff, Delete assemblies tests', () => {
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
+
             await new EstimatesHelper().createNewEstimate(testEstimate);
+
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
-            await new SearchHelper().selectSourceAndSearch('Steel Strut 4 x Beam Clamp + Bolt + Washer', ContentSourceResources.Assemblies);
-            await new SearchHelper().selectAndTakeoff('10.00');
-            await browser.sleep(2500);
-            await new SearchHelper().selectAndTakeoff('5.00');
-            await new SearchHelper().selectSourceAndSearch('BH-502',ContentSourceResources.TradeService);
-            await new SearchHelper().selectAndTakeoff('10.00',1);
+
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '5.00');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel 4 x Beam Clamp + Bolt + Washer', '2.00');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'BH-502', '10.00');
+
             await new EstimateTakeoffPage().clickAuditTrailButton();
+
+            await new AuditTrailPage().deleteItem(3);
             await new AuditTrailPage().deleteItem(2);
-            await browser.sleep(2500);
         })
 
         it('should display correct number of rows in audit trail grid after assembly is deleted', async () => {
@@ -79,8 +84,16 @@ describe('Full screen takeoff, Delete assemblies tests', () => {
             expect(row6).toEqual(AssembliesTest1Data.SummaryItem6);
         })
 
+        it('should display correct total price on the footer of the summary page', async () => {
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$879.02');
+        })
+
+        it('should display correct total labor on the footer of the summary page', async () => {
+            expect(await new SummaryPage().getFooterLaborTotal()).toEqual('14.400');
+        })
+
         afterAll(async () => {
-            await deleteEstimate(testEstimate.estimateName);
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 })

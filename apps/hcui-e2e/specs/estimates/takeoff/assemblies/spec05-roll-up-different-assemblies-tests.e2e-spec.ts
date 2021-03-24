@@ -10,13 +10,12 @@ import * as CompanySettingsResources from '../../../../common/resources/company-
 import { NameHandler } from "../../../../common/handlers/name-handler";
 import { CompanySettingsHelper } from "../../../../common/helpers/company-settings/company-settings.helper";
 import { EstimateTakeoffPage } from "../../../../page-models/estimates/takeoff/estimate-takeoff.page";
-import { SearchHelper } from "../../../../common/helpers/estimates/takeoff/search.helper";
 import { SummaryPage } from "../../../../page-models/estimates/summary/summary.page";
 import { AssembliesTest1Data } from "../../../../common/data-setup/estimates/takeoff/assemblies.data";
 import { AuditTrailPage } from "../../../../page-models/estimates/takeoff/audit-trail/audit-trail.page";
 import { AuditTrailTest1Data } from "../../../../common/data-setup/estimates/takeoff/audit-trail.data";
 import { deleteEstimate } from "../../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
-import { SearchPage } from "../../../../page-models/estimates/takeoff/search.page";
+import { TakeoffHelper } from "../../../../common/helpers/estimates/takeoff/takeoff-helper";
 
 describe('Full screen takeoff, Roll up common items from different assemblies tests', () => {
     beforeAll(async () => {
@@ -34,16 +33,11 @@ describe('Full screen takeoff, Roll up common items from different assemblies te
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'RollUpDifferentAssembliesTests', 'RollUpDifferentAssembliesId');
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-            await browser.sleep(1500);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
-            await new SearchHelper().selectSourceAndSearch('Steel Strut 4 x Beam Clamp + Bolt + Washer', ContentSourceResources.Assemblies);
-            await new SearchHelper().selectAndTakeoff('10.00');
-            await new SearchPage().enterSearchText('Steel 4 x Beam Clamp + Bolt + Washer');
-            await browser.sleep(2500);
-            await new SearchHelper().selectAndTakeoff('2.00');
-            await browser.sleep(2500);
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel 4 x Beam Clamp + Bolt + Washer', '2.00');
         })
 
         it('should display correct number of rows in audit trail grid', async () => {
@@ -79,16 +73,16 @@ describe('Full screen takeoff, Roll up common items from different assemblies te
             expect(row6).toEqual(AssembliesTest1Data.DifferentAssembliesRolledUpItem6);
         })
 
-        // it('should display correct total price on the footer of the summary page', async () => {
-        //     expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$1,159.28');
-        // })
+        it('should display correct total price on the footer of the summary page', async () => {
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$859.00');
+        })
 
-        // it('should display correct total labor on the footer of the summary page', async () => {
-        //     expect(await new SummaryPage().getFooterLaborTotal()).toEqual('20.400');
-        // })
+        it('should display correct total labor on the footer of the summary page', async () => {
+            expect(await new SummaryPage().getFooterLaborTotal()).toEqual('14.704');
+        })
 
         afterAll(async () => {
-            await deleteEstimate([testEstimate.estimateName]);
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })
 })
