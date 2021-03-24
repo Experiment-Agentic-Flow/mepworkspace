@@ -125,8 +125,9 @@ describe('EstimateLineItemService', () => {
     Guid.create = jasmine.createSpy('create').and.returnValue('1');
 
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const mockDrawingId = 'drawingId'
-    subject.createEstimateLineItemFromCatalog('1', '1', contentProvider, mockDrawingId);
+    const mockDrawingId = 'drawingId';
+    const mockDrawingName = 'drawingName';
+    subject.createEstimateLineItemFromCatalog('1', '1', contentProvider, mockDrawingId, mockDrawingName);
 
     const mappedEstimateItem: EstimateLineItem = <EstimateLineItem>{};
     Object.assign(mappedEstimateItem);
@@ -134,7 +135,8 @@ describe('EstimateLineItemService', () => {
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
       jasmine.objectContaining(
         {
-          drawingId: mockDrawingId
+          drawingId: mockDrawingId,
+          drawingName: mockDrawingName
         })
     );
   });

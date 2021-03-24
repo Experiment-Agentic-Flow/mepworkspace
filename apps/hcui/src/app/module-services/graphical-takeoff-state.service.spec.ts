@@ -47,7 +47,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const estimateLineItemService = {
       createEstimateLineItem(item){ return of()},
-      createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null){},
+      createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null, drawingName: string = null){},
       deleteEstimateLineItem(lineItemId){},
       reloadItems(){},
       updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier){}
@@ -392,10 +392,11 @@ describe('GraphicalTakeoffStateService', () => {
     const mockEstimateId = 'estimate-id';
     const mockContentProvider = <any> {};
     const mockDrawingId = 'drawing-id';
+    const mockDrawingName = 'drawing-name';
 
-    service.createEstimateLineItem(mockItemId, mockEstimateId, mockContentProvider, mockDrawingId);
+    service.createEstimateLineItem(mockItemId, mockEstimateId, mockContentProvider, mockDrawingId, mockDrawingName);
 
-    expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(mockItemId, mockEstimateId, mockContentProvider, mockDrawingId);
+    expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(mockItemId, mockEstimateId, mockContentProvider, mockDrawingId, mockDrawingName);
   }));
 
   it('should call createEstimateLineItem on the estimate-line-item service when createEstimateLineItem() without drawing id on the state service is called', fakeAsync(() => {
@@ -409,7 +410,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     service.createEstimateLineItem(mockItemId, mockEstimateId, mockContentProvider);
 
-    expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(mockItemId, mockEstimateId, mockContentProvider, null);
+    expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(mockItemId, mockEstimateId, mockContentProvider, null, null);
   }));
 
   it('should call estimate-line-item service and annotations service to when committing a line item', fakeAsync(() => {

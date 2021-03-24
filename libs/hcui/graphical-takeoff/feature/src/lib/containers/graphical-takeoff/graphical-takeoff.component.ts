@@ -260,7 +260,8 @@ export class GraphicalTakeoffComponent implements OnInit {
           addedItem.data.id,
           selectedEstimateId,
           contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
-          this.activeDrawing?.id
+          this.activeDrawing?.id,
+          this.activeDrawing?.name
         );
       });
 
@@ -473,13 +474,13 @@ export class GraphicalTakeoffComponent implements OnInit {
   deleteTakeoff(estimateLineItemId, estimateLineItemDescription){
     if (estimateLineItemId) {
       this.isDeleteTakeoffDialogVisible = false;
-      this.takeoffIdToDelete = null;      
+      this.takeoffIdToDelete = null;
       this.stateService.deleteTakeoff(estimateLineItemId,estimateLineItemDescription).pipe(take(1))
         .subscribe(() => {
           const command = this.toolsService.buildDeleteTakeoffCommand(estimateLineItemId);
           this.stateService.addCanvasCommand(command);
         });
-    }   
+    }
   }
 
   onRemoveRowFromAuditTrail(estimateLineItem){

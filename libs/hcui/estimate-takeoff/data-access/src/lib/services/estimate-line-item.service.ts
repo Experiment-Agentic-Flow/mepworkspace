@@ -103,14 +103,14 @@ export class EstimateLineItemService {
     this.customItemSpinnerSource.next(showSpinner);
   }
 
-  createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null) {
+  createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null, drawingName: string = null) {
     contentProvider
       .getContentDetails(itemId)
       .pipe(
         map((contentItem) => {
-          const estimateLineItem = this.mapToEstimateLine(estimateId, contentItem, drawingId);
+          const estimateLineItem = this.mapToEstimateLine(estimateId, contentItem, drawingId, drawingName);
           estimateLineItem.children = contentItem.children?.map((component) =>
-            this.mapToEstimateLine(estimateId, component, drawingId)
+            this.mapToEstimateLine(estimateId, component, drawingId, drawingName)
           );
           return estimateLineItem;
         })
@@ -120,15 +120,16 @@ export class EstimateLineItemService {
       });
   }
 
-  private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null) {
+  private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null) {
     const priceLaborUnit = contentItem.priceLaborUnit === undefined ? '' : contentItem.priceLaborUnit.toString() + ' ';
     const estimateLineItem: EstimateLineItem = {
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
       itemDescription: contentItem.itemDescription,
       catalog: contentItem.catalog,
-      drawingId: drawingId,
       discountMultiplier: 1,
+      drawingId: drawingId,
+      drawingName: drawingName,
       estimateId: estimateId,
       itemType: contentItem.itemType,
       labor: contentItem.laborHours,

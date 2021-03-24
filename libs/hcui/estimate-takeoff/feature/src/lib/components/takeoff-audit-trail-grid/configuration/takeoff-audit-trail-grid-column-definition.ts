@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
+  QuantityCellTemplateComponent,
   WorkBreakdownCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/hcui/shared/ui';
@@ -54,7 +55,10 @@ export class TakeoffAuditTrailGridColumnDefinition {
     alignment: 'right',
     dataField: 'quantity',
     caption: this.translocoService.translate('estimateTakeoff.grid.quantity'),
-    cellTemplate: 'precisionTwoCell',
+    customCellTemplate: {
+      templateName: 'quantityTemplate',
+      component: QuantityCellTemplateComponent,
+    },
     allowEditing: true,
     allowFiltering: true,
     editorOptions: { format: '#0.00', step: 0 },
@@ -65,7 +69,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
         message: this.translocoService.translate('estimateTakeoff.quantityMessage'),
       }),
     ],
-    allowSorting: false,
+    allowSorting: false
   });
 
   price = createColumnOptions({
