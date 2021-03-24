@@ -11,7 +11,7 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 export class EstimateTakeoffFacade {
   activated$ = this.store.select(estimateTakeoffQuery.getEstimateTakeoffActivated);
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
-  getSelectedEstimateLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedEstimateLineItem);
+  selectedEstimateLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedEstimateLineItem);
   isEstimateItemCreated$ = this.store.select(estimateTakeoffQuery.getIsEstimateItemCreated);
   isEstimateItemError$ = this.store.select(estimateTakeoffQuery.getIsEstimateItemError);
 
@@ -29,8 +29,8 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType({ measureType }));
   }
 
-  resetSelectedEstimateLineItem() {
-    this.store.dispatch(EstimateTakeoffActions.resetSelectedEstimateLineItem());
+  clearSelectedEstimateLineItem() {
+    this.store.dispatch(EstimateTakeoffActions.clearSelectedEstimateLineItem());
   }
 
   createEstimateLineItem(item: EstimateLineItem) {

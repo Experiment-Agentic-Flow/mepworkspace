@@ -255,7 +255,7 @@ describe('GraphicalTakeoffComponent', () => {
         loadAll(selectedDrawingId: any) {},
         loadAllScales() {},
         resetCurrentTakeoff(){},
-        resetSelectedEstimateLineItem: () => {},
+        clearSelectedEstimateLineItem: () => {},
         saveCalibratedDrawingScale() {},
         saveTakeoff(takeoffModel: TakeoffViewModel, counts: any){},
         selectDrawing(drawing: any) {},
@@ -1671,14 +1671,14 @@ describe('GraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
 
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
-      spyOn(stateService, 'resetSelectedEstimateLineItem');
+      spyOn(stateService, 'clearSelectedEstimateLineItem');
       spyOn(stateService, 'cancelCurrentTakeoff');
 
       component.onCancelForm();
       fixture.detectChanges();
 
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalled();
-      expect(stateService.resetSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(stateService.clearSelectedEstimateLineItem).toHaveBeenCalled();
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       expect(component.isBottomPanelOpen).toEqual(true);
     });
@@ -1853,7 +1853,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       const stateService: StateService = TestBed.inject(StateService);
 
-      spyOn(stateService, 'resetSelectedEstimateLineItem');
+      spyOn(stateService, 'clearSelectedEstimateLineItem');
       spyOn(stateService, 'cancelCurrentTakeoff');
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
       spyOn(stateService, 'commitTakeoff').and.returnValue(of({ }));
@@ -1864,7 +1864,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       flush();
 
-      expect(stateService.resetSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(stateService.clearSelectedEstimateLineItem).toHaveBeenCalled();
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
 
@@ -1955,5 +1955,9 @@ describe('GraphicalTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(component.wbsNodes$).toBe(EMPTY);
+  });
+
+  it('should update state when the takeoff quantity is updated by the user typing a quantity', () => {
+
   });
 });

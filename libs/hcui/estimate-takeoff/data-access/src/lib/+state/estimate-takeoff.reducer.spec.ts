@@ -60,8 +60,8 @@ describe('EstimateTakeoff Reducer', () => {
     expect(result).toBe(initialState);
   });
 
-  it('should reset the selectedEstimateLineItem and selectedEstimateLineItemChildren when resetSelectedEstimateLineItem()', () => {
-    const action = EstimateTakeoffActions.resetSelectedEstimateLineItem();
+  it('should clear the selectedEstimateLineItem and selectedEstimateLineItemChildren when clearSelectedEstimateLineItem()', () => {
+    const action = EstimateTakeoffActions.clearSelectedEstimateLineItem();
     const item = <EstimateLineItem>{
       id: 'test123',
       itemDescription: 'description',
@@ -157,5 +157,18 @@ describe('EstimateTakeoff Reducer', () => {
     expect(result).toBeDefined();
     expect(result.isEstimateItemCreated).toBe(false);
     expect(result.isEstimateItemError).toBe(false);
+  });
+
+  describe('takeoffQuantityChanged', () => {
+    it('should set the specified quantity on the currently selected line item', () => {
+    });
+
+    it('should clear the price labor information when the quantity is changed to 0', () => {
+    });
+  });
+
+  describe('assemblyQuantityChangedCalculationSuccess', () => {
+    it('should update the price labor information with the specified values', () => {
+    });
   });
 });

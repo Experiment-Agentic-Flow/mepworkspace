@@ -44,7 +44,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isBusy$: Observable<boolean>;
   selectedDrawing$: any;
   selectedEstimateId$: Observable<string>;
-  selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
+  selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedEstimateLineItem$;
   selectedPhysicalDrawingId$: Observable<string>;
   userId$: Observable<string>;
   featureWBS$: Observable<boolean>;
@@ -58,11 +58,10 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
 
   commitTakeoff(): Observable<any> {
-    const saveEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$.pipe(
+    const saveEstimateLineItem$ = this.estimateTakeoffFacade.selectedEstimateLineItem$.pipe(
       take(1),
       switchMap(item => this.estimateLineItemService.createEstimateLineItem(item).pipe(
         map(estimateItem => {
-          console.log(estimateItem);
           return estimateItem;
         }),
         tap((estimateItem) => {
@@ -133,7 +132,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
-  resetSelectedEstimateLineItem = () => this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
+  clearSelectedEstimateLineItem = () => this.estimateTakeoffFacade.clearSelectedEstimateLineItem();
   saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
@@ -168,7 +167,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   }
   updateCurrentAnnotationGroup = (shapes: CanvasObject[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
   updateSelectedEstimateLineItemMeasureType = (measureType: string) => this.estimateTakeoffFacade.setSelectedEstimateLineItemMeasureType(measureType);
-  calculateAssemblyPriceLabor = (quantity: number) => this.estimateTakeoffFacade.takeoffQuantityChanged(quantity);
+  takeoffQuantityChanged = (quantity: number) => this.estimateTakeoffFacade.takeoffQuantityChanged(quantity);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

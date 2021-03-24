@@ -18,7 +18,7 @@ describe('EstimateLineItemService', () => {
 
   beforeEach(() => {
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
-      getLoadFunction() { },
+      getLoadFunction() {},
     };
 
     TestBed.configureTestingModule({
@@ -27,9 +27,9 @@ describe('EstimateLineItemService', () => {
         EstimateLineItemService,
         { provide: EstimateTakeoffConfig, useFactory: () => config },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub }
+        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
       ],
-    })
+    });
   });
 
   it('should be created', () => {
@@ -37,331 +37,330 @@ describe('EstimateLineItemService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should create an estimate line item from details retrieved from content provider', () => {
-    const assemblyItem = <ContentItem>{
-      itemId: 'itemId',
-      itemDescription: 'itemDescription',
-      catalog: Catalog.Assemblies,
-      manufacturerName: 'manufacturerName',
-      materialName: 'material',
-      priceLaborUnit: 1,
-      priceLaborUnitMeasure: 'M',
-      size: 'size',
-      unitPrice: 100,
-      laborHours: 10,
-      itemType: 'itemType',
-      catalogNumber: 'catalogNumber',
-      measureType: ItemMeasureType.Count,
-      children: [
-        <ContentItem>{
-          itemId: 'child1',
-          itemDescription: 'childDesc',
-        },
-      ]
-    }
-
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
-    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
-
-    const contentProvider = <any>{
-      providerKey: 'assemblies',
-      getContentDetails() {
-        return of(assemblyItem);
-      },
-    };
-
-    Guid.create = jasmine.createSpy('create').and.returnValue('1');
-
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
-
-    const mappedEstimateItem: EstimateLineItem = <EstimateLineItem>{};
-    Object.assign(mappedEstimateItem);
-
-    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
-      jasmine.objectContaining(
-      {
-        id: '1',
+  describe('createEstimateLineItemFromCatalog', () => {
+    it('should create an estimate line item from details retrieved from content provider', () => {
+      const assemblyItem = <ContentItem>{
         itemId: 'itemId',
         itemDescription: 'itemDescription',
-        catalog: 'Assemblies',
-      })
-    );
-  });
+        catalog: Catalog.Assemblies,
+        manufacturerName: 'manufacturerName',
+        materialName: 'material',
+        priceLaborUnit: 1,
+        priceLaborUnitMeasure: 'M',
+        size: 'size',
+        unitPrice: 100,
+        laborHours: 10,
+        itemType: 'itemType',
+        catalogNumber: 'catalogNumber',
+        measureType: ItemMeasureType.Count,
+        children: [
+          <ContentItem>{
+            itemId: 'child1',
+            itemDescription: 'childDesc',
+          },
+        ],
+      };
 
-  it('should create an estimate line item from details with drawingId retrieved from content provider', () => {
-    const assemblyItem = <ContentItem>{
-      itemId: 'itemId',
-      itemDescription: 'itemDescription',
-      catalog: Catalog.Assemblies,
-      manufacturerName: 'manufacturerName',
-      materialName: 'material',
-      priceLaborUnit: 1,
-      priceLaborUnitMeasure: 'M',
-      size: 'size',
-      unitPrice: 100,
-      laborHours: 10,
-      itemType: 'itemType',
-      catalogNumber: 'catalogNumber',
-      measureType: ItemMeasureType.Count,
-      children: [
-        <ContentItem>{
-          itemId: 'child1',
-          itemDescription: 'childDesc',
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+      estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+
+      const contentProvider = <any>{
+        providerKey: 'assemblies',
+        getContentDetails() {
+          return of(assemblyItem);
         },
-      ]
-    }
+      };
 
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
-    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+      Guid.create = jasmine.createSpy('create').and.returnValue('1');
 
-    const contentProvider = <any>{
-      providerKey: 'assemblies',
-      getContentDetails() {
-        return of(assemblyItem);
-      },
-    };
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
 
-    Guid.create = jasmine.createSpy('create').and.returnValue('1');
+      const mappedEstimateItem: EstimateLineItem = <EstimateLineItem>{};
+      Object.assign(mappedEstimateItem);
 
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const mockDrawingId = 'drawingId'
-    subject.createEstimateLineItemFromCatalog('1', '1', contentProvider, mockDrawingId);
-
-    const mappedEstimateItem: EstimateLineItem = <EstimateLineItem>{};
-    Object.assign(mappedEstimateItem);
-
-    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
-      jasmine.objectContaining(
-        {
-          drawingId: mockDrawingId
+      expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          id: '1',
+          itemId: 'itemId',
+          itemDescription: 'itemDescription',
+          catalog: 'Assemblies',
         })
-    );
-  });
+      );
+    });
 
-  it('should create an estimate line item with an empty priceLaborUnit display value when the priceLaborUnit is not specified', () => {
-    const assemblyItem = <ContentItem>{
-      itemId: 'assembly-id',
-      priceLaborUnit: 0
-    }
+    it('should create an estimate line item from details with drawingId retrieved from content provider', () => {
+      const assemblyItem = <ContentItem>{
+        itemId: 'itemId',
+        itemDescription: 'itemDescription',
+        catalog: Catalog.Assemblies,
+        manufacturerName: 'manufacturerName',
+        materialName: 'material',
+        priceLaborUnit: 1,
+        priceLaborUnitMeasure: 'M',
+        size: 'size',
+        unitPrice: 100,
+        laborHours: 10,
+        itemType: 'itemType',
+        catalogNumber: 'catalogNumber',
+        measureType: ItemMeasureType.Count,
+        children: [
+          <ContentItem>{
+            itemId: 'child1',
+            itemDescription: 'childDesc',
+          },
+        ],
+      };
 
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
-    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+      estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
 
-    const contentProvider = <any>{
-      providerKey: 'assemblies',
-      getContentDetails() {
-        return of(assemblyItem);
-      },
-    };
-
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
-
-    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
-      jasmine.objectContaining(
-      {
-        priceLaborUnitDisplayValue: ''
-      })
-    );
-  });
-
-  it('should create an estimate line item as an assembly when the content contains children', () => {
-    const assemblyItem = <ContentItem>{
-      itemId: 'assembly-id',
-      children: [
-        <ContentItem>{
-          itemId: 'component-id',
-          itemDescription: 'component-description',
+      const contentProvider = <any>{
+        providerKey: 'assemblies',
+        getContentDetails() {
+          return of(assemblyItem);
         },
-      ]
-    }
+      };
 
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
-    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+      Guid.create = jasmine.createSpy('create').and.returnValue('1');
 
-    const contentProvider = <any>{
-      providerKey: 'assemblies',
-      getContentDetails() {
-        return of(assemblyItem);
-      },
-    };
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const mockDrawingId = 'drawingId';
+      subject.createEstimateLineItemFromCatalog('1', '1', contentProvider, mockDrawingId);
 
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
+      const mappedEstimateItem: EstimateLineItem = <EstimateLineItem>{};
+      Object.assign(mappedEstimateItem);
 
-    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
-      jasmine.objectContaining(
-      {
-        isAssembly: true
-      })
-    );
-  });
-
-  it('loadItems should check the value of the data source', () => {
-    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
-
-    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
+      expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          drawingId: mockDrawingId,
+        })
       );
-
-      return deferred.promise();
     });
 
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: 'Custom',
-        estimateId: 'testEstimateId',
-      },
-    };
+    it('should create an estimate line item with an empty priceLaborUnit display value when the priceLaborUnit is not specified', () => {
+      const assemblyItem = <ContentItem>{
+        itemId: 'assembly-id',
+        priceLaborUnit: 0,
+      };
 
-    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(null, 'test', requestOptions);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+      estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
 
-    expect(result).toBeDefined();
-    expect(result.key()).toEqual('id');
-    result.load().done((result) => expect(result[0].id).toEqual(123));
-  });
+      const contentProvider = <any>{
+        providerKey: 'assemblies',
+        getContentDetails() {
+          return of(assemblyItem);
+        },
+      };
 
-  it('loadItems should not set loadFunction when is undefined', () => {
-    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
 
-    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(undefined);
-
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: 'Custom',
-        estimateId: '123',
-      },
-    };
-
-    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(null, 'test', requestOptions);
-
-    expect(result).toBeDefined();
-
-    result.load().done((result) => expect(result).toBeUndefined());
-  });
-
-  it('loadItems should set the filter with estimateId and catalog', () => {
-    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
-
-    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
+      expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          priceLaborUnitDisplayValue: '',
+        })
       );
-
-      return deferred.promise();
     });
 
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: 'Custom',
-        estimateId: 'testEstimateId',
-      },
-    };
+    it('should create an estimate line item as an assembly when the content contains children', () => {
+      const assemblyItem = <ContentItem>{
+        itemId: 'assembly-id',
+        children: [
+          <ContentItem>{
+            itemId: 'component-id',
+            itemDescription: 'component-description',
+          },
+        ],
+      };
 
-    const expectedFilterOptions = [
-      ['estimateId', '=', requestOptions.filterOptions.estimateId],
-      ['catalog', '=', requestOptions.filterOptions.catalog],
-    ];
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+      estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
 
-    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(null, 'test', requestOptions);
+      const contentProvider = <any>{
+        providerKey: 'assemblies',
+        getContentDetails() {
+          return of(assemblyItem);
+        },
+      };
 
-    expect(result).toBeDefined();
-    expect(result.filter()).toEqual(expectedFilterOptions);
-  });
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      subject.createEstimateLineItemFromCatalog('1', '1', contentProvider);
 
-  it('loadItems should set the filter only with estimateId when catalog is undefined', () => {
-    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
-
-    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
+      expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          isAssembly: true,
+        })
       );
-
-      return deferred.promise();
-    });
-
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: undefined,
-        estimateId: 'testEstimateId',
-      },
-    };
-
-    const expectedFilterOptions = [['estimateId', '=', requestOptions.filterOptions.estimateId]];
-
-    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(null, 'test', requestOptions);
-
-    expect(result).toBeDefined();
-    expect(result.filter()).toEqual(expectedFilterOptions);
-  });
-
-
-  it('loadItems should call mapWbsTags() on postProcess', () => {
-    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
-    const wbsTags = <any>{
-      key: 'mepwbsbase1234',
-      value: 'Level 1',
-    };
-
-    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) =>
-        resolve([{ id: 123, itemName: 'widget', mepwbsbase1234: wbsTags.value }])
-      ).then((value) => deferred.resolve(value));
-
-      return deferred.promise();
-    });
-
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: 'Custom',
-        estimateId: 'testEstimateId',
-      },
-    };
-
-    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(<any>{}, 'test', requestOptions);
-
-    expect(result).toBeDefined();
-    expect(result.key()).toEqual('id');
-    result.load().done((result) => {
-      expect(result[0].mepWbsTags[wbsTags.key]).toEqual(wbsTags.value);
     });
   });
 
-  it('loadItems should set DataSource when requestOptions is defined', () => {
-    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+  describe('loadItems', () => {
+    it('should check the value of the data source', () => {
+      const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
-    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'test item' }])).then((value) =>
-        deferred.resolve(value)
-      );
+      spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
+        const deferred = $.Deferred();
+        const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
+          deferred.resolve(value)
+        );
 
-      return deferred.promise();
+        return deferred.promise();
+      });
+
+      const requestOptions: RequestOptions = {
+        filterOptions: <FilterOptions>{
+          catalog: 'Custom',
+          estimateId: 'testEstimateId',
+        },
+      };
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const result = service.loadItems(null, 'test', requestOptions);
+
+      expect(result).toBeDefined();
+      expect(result.key()).toEqual('id');
+      result.load().done((result) => expect(result[0].id).toEqual(123));
     });
 
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: 'Custom',
-        estimateId: '5558-9666',
-      },
-      distinctBy: 'ItemId',
-    };
+    it('should not set loadFunction when is undefined', () => {
+      const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
-    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.loadItems(null, 'test', requestOptions);
+      spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(undefined);
 
-    expect(result).toBeDefined();
+      const requestOptions: RequestOptions = {
+        filterOptions: <FilterOptions>{
+          catalog: 'Custom',
+          estimateId: '123',
+        },
+      };
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const result = service.loadItems(null, 'test', requestOptions);
+
+      expect(result).toBeDefined();
+
+      result.load().done((result) => expect(result).toBeUndefined());
+    });
+
+    it('should set the filter with estimateId and catalog', () => {
+      const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+
+      spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
+        const deferred = $.Deferred();
+        const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
+          deferred.resolve(value)
+        );
+
+        return deferred.promise();
+      });
+
+      const requestOptions: RequestOptions = {
+        filterOptions: <FilterOptions>{
+          catalog: 'Custom',
+          estimateId: 'testEstimateId',
+        },
+      };
+
+      const expectedFilterOptions = [
+        ['estimateId', '=', requestOptions.filterOptions.estimateId],
+        ['catalog', '=', requestOptions.filterOptions.catalog],
+      ];
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const result = service.loadItems(null, 'test', requestOptions);
+
+      expect(result).toBeDefined();
+      expect(result.filter()).toEqual(expectedFilterOptions);
+    });
+
+    it('should set the filter only with estimateId when catalog is undefined', () => {
+      const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+
+      spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
+        const deferred = $.Deferred();
+        const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
+          deferred.resolve(value)
+        );
+
+        return deferred.promise();
+      });
+
+      const requestOptions: RequestOptions = {
+        filterOptions: <FilterOptions>{
+          catalog: undefined,
+          estimateId: 'testEstimateId',
+        },
+      };
+
+      const expectedFilterOptions = [['estimateId', '=', requestOptions.filterOptions.estimateId]];
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const result = service.loadItems(null, 'test', requestOptions);
+
+      expect(result).toBeDefined();
+      expect(result.filter()).toEqual(expectedFilterOptions);
+    });
+
+    it('should call mapWbsTags() on postProcess', () => {
+      const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+      const wbsTags = <any>{
+        key: 'mepwbsbase1234',
+        value: 'Level 1',
+      };
+
+      spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
+        const deferred = $.Deferred();
+        const _ = new Promise<any>((resolve, _) =>
+          resolve([{ id: 123, itemName: 'widget', mepwbsbase1234: wbsTags.value }])
+        ).then((value) => deferred.resolve(value));
+
+        return deferred.promise();
+      });
+
+      const requestOptions: RequestOptions = {
+        filterOptions: <FilterOptions>{
+          catalog: 'Custom',
+          estimateId: 'testEstimateId',
+        },
+      };
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const result = service.loadItems(<any>{}, 'test', requestOptions);
+
+      expect(result).toBeDefined();
+      expect(result.key()).toEqual('id');
+      result.load().done((result) => {
+        expect(result[0].mepWbsTags[wbsTags.key]).toEqual(wbsTags.value);
+      });
+    });
+
+    it('should set DataSource when requestOptions is defined', () => {
+      const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+
+      spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
+        const deferred = $.Deferred();
+        const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'test item' }])).then((value) =>
+          deferred.resolve(value)
+        );
+
+        return deferred.promise();
+      });
+
+      const requestOptions: RequestOptions = {
+        filterOptions: <FilterOptions>{
+          catalog: 'Custom',
+          estimateId: '5558-9666',
+        },
+        distinctBy: 'ItemId',
+      };
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const result = service.loadItems(null, 'test', requestOptions);
+
+      expect(result).toBeDefined();
+    });
   });
 
   describe('updateCustomItemSubmittedSource', () => {
@@ -390,62 +389,66 @@ describe('EstimateLineItemService', () => {
     });
   });
 
-  it('should save the EstimateLineItem', () => {
-    const estimateLineItem: EstimateLineItem = {
-      id: null,
-      catalog: Catalog.Luckins,
-      catalogNumber: '12345',
-      discountMultiplier: 1,
-      estimateId: '1',
-      itemId: '1',
-      itemDescription: 'Test description',
-      itemType: 'itemType',
-      labor: 0,
-      laborTotal: 0,
-      manufacturer: 'test manufacturer',
-      material: ' ',
-      netPrice: 0,
-      priceTotal: 0,
-      priceLaborUnit: 100,
-      priceLaborUnitDisplayValue: '100',
-      sizeString: 'No Size',
-      sizes: [],
-      unitPrice: 123.89,
-      quantity: 0,
-      wbsMetadata: {},
-      isAssembly: false
-    };
+  describe('createEstimateLineItem', () => {
+    it('should request to save the specified EstimateLineItem', () => {
+      const estimateLineItem: EstimateLineItem = {
+        id: null,
+        catalog: Catalog.Luckins,
+        catalogNumber: '12345',
+        discountMultiplier: 1,
+        estimateId: '1',
+        itemId: '1',
+        itemDescription: 'Test description',
+        itemType: 'itemType',
+        labor: 0,
+        laborTotal: 0,
+        manufacturer: 'test manufacturer',
+        material: ' ',
+        netPrice: 0,
+        priceTotal: 0,
+        priceLaborUnit: 100,
+        priceLaborUnitDisplayValue: '100',
+        sizeString: 'No Size',
+        sizes: [],
+        unitPrice: 123.89,
+        quantity: 0,
+        wbsMetadata: {},
+        isAssembly: false,
+      };
 
-    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
 
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
-    subject.createEstimateLineItem(estimateLineItem).subscribe();
+      subject.createEstimateLineItem(estimateLineItem).subscribe();
 
-    const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem');
-    expect(request.request.method).toEqual('POST');
+      const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem');
+      expect(request.request.method).toEqual('POST');
+    });
   });
 
-  it('should delete the EstimateLineItem', () => {
-    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
+  describe('deleteEstimateLineItem', () => {
+    it('should request to delete the specified EstimateLineItem', () => {
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
 
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
-    subject.deleteEstimateLineItem("123456").subscribe();
+      subject.deleteEstimateLineItem('123456').subscribe();
 
-    const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
-    expect(request.request.method).toEqual('DELETE');
+      const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
+      expect(request.request.method).toEqual('DELETE');
+    });
   });
 
   describe('reloadItems', () => {
     it('should call reload on the auditTrail Datasource if not null', () => {
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       service.auditTrailDataSource = <any>{
-        reload(){}
+        reload() {},
       };
 
       const reloadSpy = spyOn(service.auditTrailDataSource, 'reload');
@@ -456,21 +459,34 @@ describe('EstimateLineItemService', () => {
     });
   });
 
-  it('should update the EstimateLineItem when the scale is changed', () => {
-    const mockDrawingId = 'mock-drawing-id';
-    const mockScaleMultiplier = 10;
+  describe('updateEstimateItemsOnScaleChange', () => {
+    it('should update the EstimateLineItem when the scale is changed', () => {
+      const mockDrawingId = 'mock-drawing-id';
+      const mockScaleMultiplier = 10;
 
-    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
 
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
-    subject.updateEstimateItemsOnScaleChange(mockDrawingId, mockScaleMultiplier).subscribe();
+      subject.updateEstimateItemsOnScaleChange(mockDrawingId, mockScaleMultiplier).subscribe();
 
-    const request = httpTestingController.expectOne(`http://estimatelineitem.service/estimatelineitem/change-scale/${mockDrawingId}`);
-    expect(request.request.method).toEqual('POST');
-    expect(request.request.body).toEqual(mockScaleMultiplier);
+      const request = httpTestingController.expectOne(
+        `http://estimatelineitem.service/estimatelineitem/change-scale/${mockDrawingId}`
+      );
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toEqual(mockScaleMultiplier);
+    });
   });
 
+  describe('calculateAssemblyPriceLabor', () => {
+    it('should make an API request to calculate price-labor information with the specified assembly line item details', () => {
+      
+    });
+
+    it('should return the calculated price-labor information for the specified assembly line item', () => {
+      
+    });
+  });
 });

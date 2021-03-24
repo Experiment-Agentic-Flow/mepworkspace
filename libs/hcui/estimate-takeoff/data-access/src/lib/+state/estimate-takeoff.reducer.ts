@@ -50,7 +50,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.resetSelectedEstimateLineItem.type: {
+    case EstimateTakeoffActions.clearSelectedEstimateLineItem.type: {
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
@@ -94,20 +94,26 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
-          quantity: action.quantity,
+          quantity: action.quantity
         },
       };
+      if(action.quantity === 0) {
+        state.selectedEstimateLineItem.unitPrice = 0;
+        state.selectedEstimateLineItem.labor = 0;
+        state.selectedEstimateLineItem.priceTotal = 0;
+        state.selectedEstimateLineItem.laborTotal = 0;
+      }
       break;
     }
-    case EstimateTakeoffActions.takeoffQuantityChangedCalculationSuccess.type: {
+    case EstimateTakeoffActions.assemblyQuantityChangedCalculationSuccess.type: {
       state = {
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
-          unitPrice: action.response.unitPrice,
-          labor: action.response.unitLabor,
-          priceTotal: action.response.totalPrice,
-          laborTotal: action.response.totalLabor,
+          unitPrice: action.calculated.unitPrice,
+          labor: action.calculated.unitLabor,
+          priceTotal: action.calculated.totalPrice,
+          laborTotal: action.calculated.totalLabor,
         },
       };
       break;

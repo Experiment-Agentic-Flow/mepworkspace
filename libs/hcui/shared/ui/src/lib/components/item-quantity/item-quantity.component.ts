@@ -5,16 +5,23 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 @Component({
   selector: 'mep-item-quantity',
   templateUrl: './item-quantity.component.html',
-  styleUrls: ['./item-quantity.component.scss']
+  styleUrls: ['./item-quantity.component.scss'],
 })
 export class ItemQuantityComponent implements OnInit {
   quantityForm: FormGroup;
   quantityNumericRepresentation: number;
-
+  isQuantityInputFocused = false;
   @ViewChild('quantityInput') quantityInput: ElementRef;
 
   @Input() set value(value: number) {
+    if (value === 0) return;
+
     this.quantityNumericRepresentation = value;
+    if (!this.isQuantityInputFocused) {
+      this.quantity?.setValue(this.localizeNumber(this.quantityNumericRepresentation, 2, 2));
+    } else {
+      this.quantity?.setValue(value);
+    } 
   }
 
   @Input() submitButtonText: string;
@@ -31,11 +38,11 @@ export class ItemQuantityComponent implements OnInit {
   @Output() quantityCleared = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
 
-  constructor(private formBuilder: FormBuilder, private translocoLocaleService: TranslocoLocaleService) { }
+  constructor(private formBuilder: FormBuilder, private translocoLocaleService: TranslocoLocaleService) {}
 
   ngOnInit() {
     this.quantityForm = this.formBuilder.group({
-      quantity: [this.quantityNumericRepresentation, [Validators.min(-9999999999.999), Validators.max(9999999999.999)]]
+      quantity: [this.quantityNumericRepresentation, [Validators.min(-9999999999.999), Validators.max(9999999999.999)]],
     });
   }
 
@@ -49,9 +56,9 @@ export class ItemQuantityComponent implements OnInit {
 
     if (this.quantityForm.valid) {
       this.quantitySubmitted.emit(this.quantityForm.value.quantity);
+      this.quantityForm.reset();
+      this.quantityNumericRepresentation = undefined;
     }
-
-    this.clearQuantityInput();
   }
 
   // this is used to send intermediate values when the user types in order to update the pricing section on the fly
@@ -68,7 +75,6 @@ export class ItemQuantityComponent implements OnInit {
 
   cancelForm() {
     this.cancelFormEvent.emit();
-    this.clearQuantityInput();
   }
 
   clearQuantityInput(emitClearEvent = true) {
@@ -109,16 +115,19 @@ export class ItemQuantityComponent implements OnInit {
     }
   }
 
+  onQuantityFocusChanged = (isFocused) => {
+    this.isQuantityInputFocused = isFocused;
+  }
+
   private localizeNumber = (value: any, minimumFractionDigits: number, maximumFractionDigits) =>
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
       minimumFractionDigits,
       maximumFractionDigits,
     });
 
-
   private convertFormattedRepresentationToNumber(formattedQuantity: string): number {
     let priceString: string = (formattedQuantity || '').toString().replace(/,/g, '');
-    priceString = (priceString).toString().replace(/'/g, '');
+    priceString = priceString.toString().replace(/'/g, '');
     return Number.parseFloat(priceString);
   }
 

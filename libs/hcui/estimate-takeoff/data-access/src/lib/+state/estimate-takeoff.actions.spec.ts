@@ -30,8 +30,8 @@ describe('EstimateTakeoff Actions', () => {
     );
   });
 
-  it('should return resetSelectedEstimateLineItem action', () => {
-    expect(EstimateTakeoffActions.resetSelectedEstimateLineItem().type).toBe(
+  it('should return clearSelectedEstimateLineItem action', () => {
+    expect(EstimateTakeoffActions.clearSelectedEstimateLineItem().type).toBe(
       '[EstimateTakeoff] Reset Selected EstimateLineItem'
     );
   });
