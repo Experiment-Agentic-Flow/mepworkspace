@@ -79,5 +79,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_EditItem: false,
   TruEst_Contacts_Slider: false,
   TruEst_LMP: false,
-  TruEst_NewApplicationNavigation: false,
+  TruEst_NewApplicationNavigation: false
 };
