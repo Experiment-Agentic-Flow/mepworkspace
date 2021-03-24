@@ -24,8 +24,8 @@ describe('Full screen takeoff, Search', () => {
     beforeAll(async () => {
         if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
             await new NavigationHelper().LogonToSite(
-                browser.params.regionLogin.email,
-                browser.params.regionLogin.password
+                browser.params.login.username,
+                browser.params.login.password
             );
         } else {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
