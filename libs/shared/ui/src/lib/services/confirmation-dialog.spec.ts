@@ -64,7 +64,7 @@ describe('SharedConfirmationDialog', () => {
     });
   });
 
-  it('should return a promise of false when clicking on the cancel button from dialog', (done) => {
+  it('should call the dialog method when use an promise false for show', (done) => {
     const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
     const showFunc = {
