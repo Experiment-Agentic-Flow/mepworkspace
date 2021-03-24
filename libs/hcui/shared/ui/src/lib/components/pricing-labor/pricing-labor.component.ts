@@ -24,7 +24,7 @@ export class PricingLaborComponent implements OnInit {
 
   priceDataSource: PriceDataSource[];
   laborDataSource: LaborDataSource[];
-  constructor() { }
+  constructor() {}
 
   ngOnInit() {
     this.updateDatasources();
@@ -35,7 +35,7 @@ export class PricingLaborComponent implements OnInit {
   }
 
   calculateTotal(unit: number, quantity: number, priceLaborUnit: number): number {
-    return unit && priceLaborUnit ? ((unit * quantity) / priceLaborUnit) : 0;
+    return unit && priceLaborUnit ? (unit * quantity) / priceLaborUnit : 0;
   }
 
   onPriceChanged(newData: number): void {
@@ -92,15 +92,10 @@ export class PricingLaborComponent implements OnInit {
   };
 
   private updateDatasources() {
-
     const priceValue = this.priceLaborQuantity.price.price || 0;
-    this.priceDataSource = [
-      { price: priceValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit || 0 },
-    ];
+    this.priceDataSource = [{ price: priceValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit || 0 }];
     const laborValue = this.priceLaborQuantity.labor.labor || 0;
-    this.laborDataSource = [
-      { labor: laborValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit || 0 },
-    ];
+    this.laborDataSource = [{ labor: laborValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit || 0 }];
 
     if (!this.editable) {
       this.priceDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
