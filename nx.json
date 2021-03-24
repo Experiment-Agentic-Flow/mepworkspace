@@ -368,6 +368,16 @@
     "contentbrowser-e2e": {
       "tags": [],
       "implicitDependencies": ["contentbrowser"]
+    },
+    "teklamep-contentbrowser-shell": {
+      "tags": []
+    },
+    "livecount": {
+      "tags": []
+    },
+    "livecount-e2e": {
+      "tags": [],
+      "implicitDependencies": ["livecount"]
     }
   }
 }
