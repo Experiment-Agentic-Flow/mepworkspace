@@ -19,13 +19,13 @@ export class EstimateLineItemService {
   headers = { headers: { 'No-Toast-On-Error': 'true' } };
   private customItemSubmittedSource = new BehaviorSubject(false);
   private customItemSpinnerSource = new BehaviorSubject(false);
-  private addItemSpinnerSource = new BehaviorSubject(false);
+  
 
   auditTrailDataSource: DataSource;
 
   isCustomItemSubmitted$: Observable<boolean>;
   isCustomItemSpinnerVisible$: Observable<boolean>;
-  isAddItemSpinnerVisible$: Observable<boolean>;
+  
 
   constructor(
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
@@ -35,7 +35,7 @@ export class EstimateLineItemService {
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
-    this.isAddItemSpinnerVisible$ = this.addItemSpinnerSource.asObservable();
+   
   }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
