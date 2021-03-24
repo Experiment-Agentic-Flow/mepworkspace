@@ -708,7 +708,8 @@
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
-    }
+    },
+    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin."
   },
   "takeoff": {
     "countBased": "Coût",

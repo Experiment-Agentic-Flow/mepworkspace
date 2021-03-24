@@ -10,6 +10,7 @@ import { DiscountMultiplierCellTemplateComponent } from './components/templates/
 import { PriceLaborUnitCellTemplateComponent } from './components/templates/price-labor-unit-cell-template.component';
 import { windowProvider, WindowToken } from './window';
 import { WorkBreakdownCellTemplateComponent } from './components/templates/work-breakdown-cell-template.component';
+import { QuantityCellTemplateComponent } from './components/templates/quantity-cell-template.component';
 
 @NgModule({
   imports: [
@@ -23,8 +24,20 @@ import { WorkBreakdownCellTemplateComponent } from './components/templates/work-
     TranslocoLocaleModule.init(),
     AngularSvgIconModule,
   ],
-  declarations: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PriceLaborUnitCellTemplateComponent, WorkBreakdownCellTemplateComponent],
-  exports: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PriceLaborUnitCellTemplateComponent, WorkBreakdownCellTemplateComponent],
+  declarations: [
+    TakeoffToolbarComponent,
+    DiscountMultiplierCellTemplateComponent,
+    PriceLaborUnitCellTemplateComponent,
+    WorkBreakdownCellTemplateComponent,
+    QuantityCellTemplateComponent,
+  ],
+  exports: [
+    TakeoffToolbarComponent,
+    DiscountMultiplierCellTemplateComponent,
+    PriceLaborUnitCellTemplateComponent,
+    WorkBreakdownCellTemplateComponent,
+    QuantityCellTemplateComponent,
+  ],
 })
 export class HcuiEstimateTakeoffUiModule {
   public static forRoot(): ModuleWithProviders<HcuiEstimateTakeoffUiModule> {
