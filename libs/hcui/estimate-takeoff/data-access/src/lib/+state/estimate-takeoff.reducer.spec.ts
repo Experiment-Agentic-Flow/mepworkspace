@@ -90,7 +90,7 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.selectedEstimateLineItem).toBeUndefined();
 
     });
-  
+
     it('should flag the add takeoff slider as closed', () => {
       const action = EstimateTakeoffActions.createEstimateLineItemSuccess(<any>{});
       const currentState: EstimateTakeoffState = {
@@ -108,10 +108,10 @@ describe('EstimateTakeoff Reducer', () => {
         id: 'test123',
         itemDescription: 'description',
       };
-  
+
       const action = EstimateTakeoffActions.createEstimateLineItemSuccess({ item: item });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-  
+
       expect(result).toBeDefined();
       expect(result.isEstimateItemCreated).toBe(true);
       expect(result.isEstimateItemError).toBe(false);
