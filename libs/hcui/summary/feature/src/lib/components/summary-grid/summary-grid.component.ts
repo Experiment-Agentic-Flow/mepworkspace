@@ -92,15 +92,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         this.gridOptions.dataSource = dataSourceConfig.dataSource;
       });
 
-    this.summaryFacade.isPriceUpdateForEstimateLineItemsCompleted$
-      .pipe(
-        takeWhile(() => this.isAlive),
-        filter((isCompleted) => isCompleted)
-      )
-      .subscribe(() => {
-        this.mepGrid.dxGrid?.instance.getDataSource().reload();
-      });
-
     this.summaryFacade.priceUpdateEstimateLineItems$
       .pipe(
         takeWhile(() => this.isAlive),
