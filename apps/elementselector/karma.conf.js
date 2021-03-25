@@ -14,7 +14,7 @@ module.exports = function(config) {
     ...baseConfig,
 
     junitReporter: {
-      outputDir: '../../testreports',
+      outputDir: '../../testreports/elementselector',
       outputFile: 'elementselector.xml',
       suite: '',
       useBrowserName: false,

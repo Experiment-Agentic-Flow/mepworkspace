@@ -14,8 +14,7 @@ import {
   DeleteDrawing,
   EditDrawingOrder,
   SaveCalibratedDrawingScale,
-  EditDrawingRotation,
-  UpdateEstimateVersion
+  EditDrawingRotation
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
@@ -118,7 +117,4 @@ export class DrawingsFacade {
     this.store.dispatch(new SaveCalibratedDrawingScale(calibratedScale));
   }
 
-  updateEstimateVersion() {
-    this.store.dispatch(new UpdateEstimateVersion());
-  }
 }

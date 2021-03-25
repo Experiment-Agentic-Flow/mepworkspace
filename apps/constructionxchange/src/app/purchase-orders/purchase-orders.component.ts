@@ -3,7 +3,7 @@ import { Component, OnInit } from '@angular/core';
 @Component({
   selector: 'mep-cx-purchase-orders',
   templateUrl: './purchase-orders.component.html',
-  styleUrls: ['./purchase-orders.component.css']
+  styleUrls: ['./purchase-orders.component.scss']
 })
 export class PurchaseOrdersComponent implements OnInit {
 

@@ -89,6 +89,26 @@ describe('ContactPopupComponent', () => {
 
       result.then(value => expect(value).toBeTruthy());
     }));
+
+    it('should return false when press Cancel on discard changes', () => {
+      component.safeForDeactivate = false;
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      component.canDeactivate();
+
+      const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
+      expect(cancelButtonResult).toBeFalsy();
+    });
+
+    it('should return true when press OK to discard changes ', () => {
+      component.safeForDeactivate = false;
+      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      component.canDeactivate();
+
+      const okButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[1].onClick({});
+      expect(okButtonResult).toBeTruthy();
+    });
   });
 
   it('should close popup',() => {

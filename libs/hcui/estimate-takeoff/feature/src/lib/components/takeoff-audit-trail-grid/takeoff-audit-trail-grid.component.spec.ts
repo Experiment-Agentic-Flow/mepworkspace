@@ -12,7 +12,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { take } from 'rxjs/operators';
 
 describe('TakeoffAuditTrailGridComponent', () => {
-  const stateServiceStub = { 
+  const stateServiceStub = {
     contentViewType$: of(ContentViewType.NAMechanical),
     get featureWBS$() {
       return  of(true);
@@ -26,6 +26,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       scrolling: {
         showScrollbar: undefined,
+      },
+      filterRow: undefined,
+      paging: {
+        pageSize: undefined
       },
       onContentReady: undefined,
       onEditorPreparing: undefined,
@@ -96,13 +100,31 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
     expect(mepGrid).toBeTruthy();
     expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+    expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+    expect(mepGrid.gridOptions.scrolling.mode).toEqual('virtual');
+    expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
     expect(mepGrid.gridOptions.onContentReady).toBeDefined();
     expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
-    expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
     expect(mepGrid.gridOptions.onOptionChanged).toBeDefined();
     expect(mepGrid.gridOptions.onToolbarPreparing).toBeDefined();
     expect(mepGrid.gridOptions.onRowRemoved).toBeDefined();
     expect(mepGrid.gridOptions.onSelectionChanged).toBeDefined();
+    expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
+
+    expect(mepGrid.gridOptions.filterRow.resetOperationText).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.between).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.contains).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.endsWith).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.equal).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.greaterThan).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.greaterThanOrEqual).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.lessThan).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.lessThanOrEqual).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.notContains).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.notEqual).toBeDefined();
+    expect(mepGrid.gridOptions.filterRow.operationDescriptions.startsWith).toBeDefined();
   });
 
   describe('OnContentReady', () => {
@@ -110,6 +132,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
       translateSpy.withArgs('estimateTakeoff.grid.noDataText').and.returnValue('noDataText');
+      translateSpy.and.callThrough();
+
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
@@ -227,66 +251,165 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  it('onRowRemoved() should create the success toast and hide the delete button', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
 
-    const e = <any>{
-      data: <any>{
-        itemDescription: "Item Description"
-      }
-    };
-
-    const createToastSpy = spyOn(toastServiceStub, 'createToast');
-    fixture.detectChanges();
-
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-    mepGrid.gridOptions.onRowRemoved(e);
-
-    expect(createToastSpy).toHaveBeenCalledTimes(1);
-    let showDeleteButton: boolean = false;
-    component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
-    expect(showDeleteButton).toBeFalsy();
-  });
-
-  it('deleteSelectedRow() should  hide the delete button and reset selectedItemKeys', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    component.dataSource = new DataSource({
-      store: {
-        type: 'array',
-        key: 'id',
-        data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
-      },
+  describe('onRowRemoved()', () => {
+    it('should create the success toast and hide the delete button if hasGraphicalTakeoff is false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+  
+      const e = <any>{
+        data: <any>{
+          itemDescription: "Item Description"
+        }
+      };
+  
+      const createToastSpy = spyOn(toastServiceStub, 'createToast');
+      fixture.detectChanges();
+  
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  
+      mepGrid.gridOptions.onRowRemoved(e);
+  
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
+      let showDeleteButton: boolean = false;
+      component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
+      expect(showDeleteButton).toBeFalsy();
     });
-    fixture.detectChanges();
 
-    component.mepGrid.dxGrid = <any>{
-      instance: <any>{
-        getRowIndexByKey: (key: string) => 1,
-        deleteRow: jasmine.createSpy('deleteRow')
-      }
-    }
-    fixture.detectChanges();
-
-    component.selectedItemKeys = ['1'];
-    fixture.detectChanges();
-
-    component.deleteSelectedRow();
-    let showDeleteButton: boolean = false;
-    component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
-
-    expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
-    expect(component.selectedItemKeys.length).toEqual(0);
-    expect(showDeleteButton).toBeFalsy();
+    it('should hide the delete button if hasGraphicalTakeoff is true', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.hasGraphicalTakeoff = true;
+  
+      const e = <any>{
+        data: <any>{
+          itemDescription: "Item Description"
+        }
+      };
+  
+      const createToastSpy = spyOn(toastServiceStub, 'createToast');
+      fixture.detectChanges();
+  
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+  
+      mepGrid.gridOptions.onRowRemoved(e);
+  
+      expect(createToastSpy).not.toHaveBeenCalled();
+      let showDeleteButton = false;
+      component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
+      expect(showDeleteButton).toBeFalsy();
+    });
   });
+
+
+  
+
+  describe('deleteSelectedRow()', () => {
+    it('should hide the delete button and reset selectedItemKeys', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+        },
+      });
+      fixture.detectChanges();
+  
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getRowIndexByKey: (key: string) => 1,
+          deleteRow: jasmine.createSpy('deleteRow')
+        }
+      }
+      fixture.detectChanges();
+  
+      component.selectedItemKeys = ['1'];
+      fixture.detectChanges();
+  
+      component.deleteSelectedRow();
+      let showDeleteButton: boolean = false;
+      component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
+  
+      expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
+      expect(component.selectedItemKeys.length).toEqual(0);
+      expect(showDeleteButton).toBeFalsy();
+    });
+
+    it('should get selected Rows Data and emit a removeRow event if hasGraphicalTakeoff is true', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+        },
+      });
+        
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getRowIndexByKey: (key: string) => 1,
+          deleteRow: jasmine.createSpy('deleteRow'),
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{id: "123456"}])
+        }
+      }
+    
+      component.hasGraphicalTakeoff = true;
+      component.selectedItemKeys = ['1'];
+      const removeRowSpy = spyOn(component.removeRow, 'emit');
+      fixture.detectChanges();
+
+      component.deleteSelectedRow();
+  
+      expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.deleteRow).not.toHaveBeenCalledWith(1);
+      expect(removeRowSpy).toHaveBeenCalledWith({id: "123456"});
+    });
+
+    it('should not get selected Rows Data and emit a removeRow event if hasGraphicalTakeoff is false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+        },
+      });
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getRowIndexByKey: (key: string) => 1,
+          deleteRow: jasmine.createSpy('deleteRow'),
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{id: "123456"}])
+        }
+      }
+        
+      component.selectedItemKeys = ['1'];
+      component.hasGraphicalTakeoff = false;
+      const removeRowSpy = spyOn(component.removeRow, 'emit');
+      fixture.detectChanges();
+
+      component.deleteSelectedRow();
+  
+      expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).not.toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
+      expect(removeRowSpy).not.toHaveBeenCalled();
+    });
+  });
+
+ 
 
   describe('Window Resize', () => {
     it('should prepare no data text on window resize', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
       translateSpy.withArgs('estimateTakeoff.grid.noDataText').and.returnValue('noDataText');
+      translateSpy.and.callThrough();
+
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';

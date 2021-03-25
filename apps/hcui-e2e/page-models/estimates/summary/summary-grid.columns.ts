@@ -16,7 +16,7 @@ export interface SummaryGridColumns {
     TotalPrice
     TotalLabor
     Drawing?
-    Quote?
+    QuoteRequest?
 }
 
 export const SummaryGridCommonColumns: SummaryGridColumns = {
@@ -54,6 +54,8 @@ export const SummaryGridUKColumns: SummaryGridColumns = {
     Size: 'sizeString',
     Manufacturer: 'manufacturer',
     Quantity: 'quantity',
+    Supplier:  'supplier',
+    QuoteRequest: 'quotes',
     Price: 'unitPrice',
     DiscountMultiplier: 'discountMultiplier',
     NetPrice: 'netPrice',
@@ -69,6 +71,8 @@ export const SummaryGridUSElectricalColumns: SummaryGridColumns = {
     ItemDescription: 'itemDescription',
     Size: 'sizeString',
     Manufacturer: 'manufacturer',
+    Supplier: 'supplier',
+    QuoteRequest: 'quotes',
     Quantity: 'quantity',
     Price: 'unitPrice',
     DiscountMultiplier: 'discountMultiplier',

@@ -11,12 +11,14 @@ export const environment: IEnvironment = {
   consumerKey: "Qffim0YJUkMHm0um2xu05CnGi_oa",
   productId: "24f2b8c5-e2d9-4dee-812d-70e5afb9394a",
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
-  topazDB: "pocbd",
-  honeycombProductSKU: "HON-LCC-PROD-D",
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
-    <Product>{ sku: 'SUB-TRUEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] }
+    <Product>{ sku: 'SUB-TRUEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-ESTMEP-PRO-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-ESTDEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -38,7 +40,7 @@ export const environment: IEnvironment = {
   drawingConvertURI: "https://dev-services.trimbleplatform.ninja/conversions",
   drawingScalesURI: "https://dev-services.trimbleplatform.ninja/canvasutilities",
   drawingsURI: "https://dev-services.trimbleplatform.ninja/drawings",
-  estimateLineItemURI: "https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem",
+  estimateLineItemURI: "https://dev-services.trimbleplatform.ninja/estimatelineitem",
   estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate",
   featureFlagURI: "https://dev-services.trimbleplatform.ninja/featureflags",
   ipServiceURI: "https://api.ipify.org?format=json",
@@ -46,6 +48,7 @@ export const environment: IEnvironment = {
   itemManagerPartURI: "https://dev-services.trimbleplatform.ninja/inventories/part",
   licenseURI: "https://dev-services.trimbleplatform.ninja/licenses",
   licenseURIv2: "https://dev-services.trimbleplatform.ninja/licenses/v2",
+  lmpURI: 'https://lmp-stg.mepdevelopment.com',
   loggerURI: "",
   logoutUrl: "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fdev-hcui.trimbleplatform.ninja%3A%2Flogin",
   luckinsURI: "https://dev-services.trimbleplatform.ninja/luckinsservice",
@@ -62,7 +65,8 @@ export const environment: IEnvironment = {
   takeoffV2_URI: "https://dev-services.trimbleplatform.ninja/takeoffs/V2",
   termsURI: "https://dev-services.trimbleplatform.ninja/termsofservices",
   toolsURI: "",
-  topazURI: "https://topaz-dev.mepdevops.com/v2.0",
+  topazAssemblyURI: "https://dev-topaz.mepdevelopment.net",
+  topazURI: "https://dev-topaz.mepdevelopment.net/consumer/v3",
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata'
 };

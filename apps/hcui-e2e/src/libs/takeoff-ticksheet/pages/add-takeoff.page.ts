@@ -14,7 +14,7 @@ export class AddTakeoffPage {
     takeoffListDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).all(by.css('[class^="dx-list-group"]')).first();
     takeoffListSelectCell = browser.element(by.id('addNewTakeoffSystemSelect'));
     itemSelectInputBox = this.itemSelectCell.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
-    sizeDropDownList = browser.element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class^="ng-dropdown-panel ng-select ticksheetItemSelect grid-takeoff"]'));
+    sizeDropDownList = browser.element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class^="ng-dropdown-panel ticksheetItemSelect grid-takeoff"]'));
     sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class^="ng-option"]'));
     itemDropDownListOption = browser.element.all(by.css('.ng-dropdown-panel-items .ng-option'));
     addTakeoffRow = browser.element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class="row add-takeoff-row"]'));

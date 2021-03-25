@@ -11,6 +11,7 @@
     (change)="onSelectionChanged($event)"
     (search)="onSearch($event)"
     [ngModel]="currentCountry"
+    [editableSearchTerm] ="true"
   >
     <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
       <div class="country-dropdown" [ngOptionHighlight]="search">

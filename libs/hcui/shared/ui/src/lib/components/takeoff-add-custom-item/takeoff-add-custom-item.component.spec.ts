@@ -2,8 +2,7 @@ import { of } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
-import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { SliderPanelComponent } from '../slider-panel/slider-panel.component';
@@ -15,7 +14,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
   const mockTxtItemDescription = {
     nativeElement: {
-      focus: () => {},
+      focus: () => { },
     },
   };
 
@@ -24,7 +23,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   };
 
   const mockItemDetailsComponent = {
-    setSizeFieldsDisabled() {},
+    setSizeFieldsDisabled() { },
   };
 
   beforeEach(() => {
@@ -53,6 +52,14 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should emit measureTypeChanged when onMeasureTypeChanged is called', () => {
+    const measureSpy = spyOn(component.measureTypeChanged, 'emit');
+
+    component.onMeasureTypeChanged('test');
+
+    expect(measureSpy).toHaveBeenCalledWith('test');
+  });
+
   it('should call clearForm onOpen', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
@@ -61,7 +68,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     fixture.detectChanges();
 
-    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => {});
+    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => { });
 
     component.onOpen();
 
@@ -100,6 +107,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       unitPrice: 0,
       quantity: 0,
       wbsMetadata: {},
+      isAssembly: false,
     };
 
     const expectedNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
@@ -118,7 +126,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.onFormSubmit();
 
     expect(component.isFormSubmitted).toBeTruthy();
-    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({estimateItem: expectedItem, node: expectedNode});
+    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
   });
 
   it('onFormSubmit() should not emit an event with the estimateLineItem object when form is invalid', () => {
@@ -136,7 +144,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
 
-    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => {});
+    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => { });
     component.isFormSubmitted$ = of(true);
 
     component.alive = true;
@@ -263,6 +271,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       unitPrice: 0,
       quantity: 0,
       wbsMetadata: {},
+      isAssembly: false,
     };
 
     const expectedNode: WbsNode = { id: null, treeId: null, nodeName: null, forestId: null };
@@ -281,7 +290,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.onFormSubmit();
 
     expect(component.isFormSubmitted).toBeTruthy();
-    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({estimateItem: expectedItem, node: expectedNode});
+    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
   });
 
   describe('formatSizes', () => {

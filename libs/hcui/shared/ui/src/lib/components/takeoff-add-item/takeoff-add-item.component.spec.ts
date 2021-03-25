@@ -1,14 +1,22 @@
+import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { FormBuilder } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { BusyDirective } from '@hcworkspace/utils-common';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockPipe } from 'ng-mocks';
+import { MockComponent, MockDirective, MockPipe } from 'ng-mocks';
+import { AssemblyDetailsComponent } from '../assembly-details/assembly-details.component';
+import { SliderPanelComponent } from '../slider-panel/slider-panel.component';
 import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 
 describe('TakeoffAddItemComponent', () => {
   let component: TakeoffAddItemComponent;
   let fixture: ComponentFixture<TakeoffAddItemComponent>;
+  const formBuilder: FormBuilder = new FormBuilder();
 
   const estimateLineItem: EstimateLineItem = {
     id: '',
@@ -32,22 +40,39 @@ describe('TakeoffAddItemComponent', () => {
     unitPrice: 1,
     quantity: 0,
     wbsMetadata: null,
+    isAssembly: false,
   };
 
   const translocoPipeStub = <any>{ transform() {} };
+
+  const mockItemQuantityComponent = {
+    clearQuantityInput() {},
+  };
+
+  @Directive({ selector: '[cdkTrapFocus]' })
+  class CdkTrapFocusStubDirective {
+    @Input() cdkTrapFocus;
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
         TakeoffAddItemComponent,
+        SliderPanelComponent,
+        CdkTrapFocusStubDirective,
+        MockDirective(SpinnerDirective),
+        MockDirective(BusyDirective),
+        MockDirective(SpinnerDirective),
         MockComponent(ItemQuantityComponent),
         MockComponent(PricingLaborComponent),
+        MockComponent(AssemblyDetailsComponent),
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
       ],
       providers: [
         { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: FormBuilder, useFactory: () => formBuilder },
       ],
     }).compileComponents();
   });
@@ -55,6 +80,7 @@ describe('TakeoffAddItemComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffAddItemComponent);
     component = fixture.componentInstance;
+    component.itemQuantity = mockItemQuantityComponent;
     fixture.detectChanges();
   });
 
@@ -63,6 +89,14 @@ describe('TakeoffAddItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('should emit measureTypeChanged when onMeasureTypeChanged is called', () => {
+    const measureSpy = spyOn(component.measureTypeChanged, 'emit');
+
+    component.onMeasureTypeChanged('test');
+
+    expect(measureSpy).toHaveBeenCalledWith('test');
   });
 
   it("should update the price and labor when it's emited", () => {
@@ -105,9 +139,14 @@ describe('TakeoffAddItemComponent', () => {
       priceLaborUnitDisplayValue: '2',
     };
     fixture.detectChanges();
+    const expectedNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
+    component.itemForm = new FormBuilder().group({
+      ...estimateLineItem,
+      workBreakdown: expectedNode,
+    });
 
     const quantity = 1;
-    component.onQuantitySubmitted(quantity);
+    component.onTakeoffItemSubmitted(quantity);
 
     expect(component.estimateLineItem.labor).toEqual(component.priceLaborQuantity.labor.labor);
     expect(component.estimateLineItem.unitPrice).toEqual(component.priceLaborQuantity.price.price);
@@ -116,7 +155,43 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.estimateLineItem.priceLaborUnitDisplayValue).toEqual(
       component.priceLaborQuantity.priceLaborUnitDisplayValue
     );
-    expect(estimateLineItemSubmittedSpy).toHaveBeenCalled();
+    expect(estimateLineItemSubmittedSpy).toHaveBeenCalledWith({
+      estimateItem: component.estimateLineItem,
+      node: expectedNode,
+    });
+  });
+
+  it('onTakeoffItemSubmitted() should create null selected node when workbreakdown is null', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    const estimateLineItemSubmittedSpy = spyOn(component.estimateLineItemSubmitted, 'emit');
+
+    component.estimateLineItem = estimateLineItem;
+    component.priceLaborQuantity = {
+      price: {
+        price: 2,
+      },
+      labor: {
+        labor: 2,
+      },
+      quantity: 1,
+      priceLaborUnit: 2,
+      priceLaborUnitDisplayValue: '2',
+    };
+    fixture.detectChanges();
+
+    const expectedNode: WbsNode = { id: null, treeId: null, nodeName: null, forestId: null };
+    component.itemForm = new FormBuilder().group({
+      ...component.estimateLineItem,
+      workBreakdown: null,
+    });
+    const quantity = 1;
+    component.onTakeoffItemSubmitted(quantity);
+
+    expect(estimateLineItemSubmittedSpy).toHaveBeenCalledWith({
+      estimateItem: component.estimateLineItem,
+      node: expectedNode,
+    });
   });
 
   it('should update the labor and price when estimateLineItem changes', () => {
@@ -142,17 +217,6 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.priceLaborQuantity.quantity).toEqual(10);
   });
 
-  it('should not update the labor and price when estimateLineItem is undefined', () => {
-    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-    const component = fixture.componentInstance;
-
-    component.estimateLineItem = undefined;
-
-    component.ngOnChanges();
-
-    expect(component.priceLaborQuantity).toEqual(undefined);
-  });
-
   it('should close the slider when the form is canceled', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
@@ -172,13 +236,121 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.contentViewType.UK).toEqual(ContentViewType.UK);
   });
 
-  it('should set alive to false when component is destroyed', () => {
+  it('should emit estimateLineItemQuantityCleared event when quantity is cleared', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.ngOnDestroy();
+    spyOn(component.estimateLineItemQuantityCleared, 'emit');
+    component.onQuantityCleared();
+    fixture.detectChanges();
+    expect(component.estimateLineItemQuantityCleared.emit).toHaveBeenCalled();
+  });
 
-    expect(component.alive).toEqual(false);
+  it('should not show assembly details if estimate line item is not assembly item', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.estimateLineItem = {
+      ...estimateLineItem,
+    };
+    component.isSliderOpened = true;
+    fixture.detectChanges();
+
+    const assemblyDetailsComponent = fixture.debugElement.query(By.directive(AssemblyDetailsComponent));
+    expect(assemblyDetailsComponent).toBeNull();
+  });
+
+  it('should show assembly details section if the current estimate line item is an assembly', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.estimateLineItem = {
+      ...estimateLineItem,
+      isAssembly: true,
+      children: <any>[
+        {
+          id: '1',
+        },
+      ],
+    };
+    component.isSliderOpened = true;
+    fixture.detectChanges();
+
+    const assemblyDetailsComponent = fixture.debugElement
+      .query(By.directive(AssemblyDetailsComponent))
+      .injector.get(AssemblyDetailsComponent);
+    expect(assemblyDetailsComponent).not.toBeNull();
+    expect(assemblyDetailsComponent.assemblyItems).toEqual(<any>[{ id: '1' }]);
+  });
+
+  it('should update the assembly details when the assembly line item has been updated with a new quantity', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    const lineItem = <any>{
+      isAssembly: true,
+      quantity: 10,
+      children: <any>[{ id: '1' }],
+    };
+    component.estimateLineItem = lineItem;
+    component.isSliderOpened = true;
+    fixture.detectChanges();
+
+    // Act
+    component.estimateLineItem = { ...lineItem, quantity: 100 };
+    component.ngOnChanges();
+    fixture.detectChanges();
+
+    const assemblyDetailsComponent = fixture.debugElement
+      .query(By.directive(AssemblyDetailsComponent))
+      .injector.get(AssemblyDetailsComponent);
+
+    // Assert
+    expect(assemblyDetailsComponent.assemblyQuantity).toEqual(100);
+  });
+
+  it('should show a medium spinner when configured as busy', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.showBusy = true;
+
+    fixture.detectChanges();
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+
+    expect(sliderPanel.showMepBusy).toBeTruthy();
+    expect(sliderPanel.mepBusySize).toEqual('medium');
+  });
+
+  it('should NOT show a spinner when configured as not being busy', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.showBusy = false;
+
+    fixture.detectChanges();
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+
+    expect(sliderPanel.showMepBusy).toBeFalsy();
+  });
+
+  it('should add workBreakdown control on form when featureWbs is true', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.featureWbs = true;
+
+    fixture.detectChanges();
+
+    expect(component.itemForm.controls.workBreakdown).toBeTruthy();
+  });
+
+  it('should not add wbs control when featureWbs is false', () => {
+    fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    component = fixture.componentInstance;
+    component.featureWbs = false;
+    fixture.detectChanges();
+
+    expect(component.wbsNodes).toEqual(undefined);
+    expect(component.itemForm.controls.workBreakdown).toBeFalsy();
   });
 });

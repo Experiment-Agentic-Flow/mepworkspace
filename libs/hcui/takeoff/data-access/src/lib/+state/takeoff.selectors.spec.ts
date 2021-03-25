@@ -1,5 +1,5 @@
 import { takeoffQuery } from './takeoff.selectors';
-import { UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, COMMAND, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
 describe('Takeoff Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -121,5 +121,55 @@ describe('Takeoff Selectors', () => {
   it('getAuditTrail () should return the auditTrail  list', () => {
     const results = takeoffQuery.getAuditTrail(storeState);
     expect(results).toEqual([]);
+  });
+
+  it('getActiveCanvasCommand() should return null if loaded is false', () => {
+    const updatedState = storeState;
+    updatedState.takeoff.loaded = false;
+    updatedState.takeoff.activeCommand = <CanvasCommand>{
+      command: COMMAND.cancelRun
+    };
+
+    const results = takeoffQuery.getActiveCanvasCommand(updatedState);
+    expect(results).toBeNull();
+  });
+
+  it('getActiveCanvasCommand() should return activeCommand if loaded is true', () => {
+    const updatedState = storeState;
+    updatedState.takeoff.loaded = true;
+
+    const activeCommand = <CanvasCommand>{
+      command: COMMAND.cancelRun
+    };
+    updatedState.takeoff.activeCommand = activeCommand;
+
+    const results = takeoffQuery.getActiveCanvasCommand(updatedState);
+    expect(results).toBe(activeCommand);
+  });
+
+  it('getActiveCanvasCommandNewGraphical() should return activeCommand if loaded is true', () => {
+    const updatedState = storeState;
+    updatedState.takeoff.loaded = true;
+
+    const activeCommand = <CanvasCommand>{
+      command: COMMAND.cancelRun
+    };
+    updatedState.takeoff.activeCommand = activeCommand;
+
+    const results = takeoffQuery.getActiveCanvasCommandNewGraphical(updatedState);
+    expect(results).toBe(activeCommand);
+  });
+
+  it('getActiveCanvasCommandNewGraphical() should return activeCommand if loaded is false', () => {
+    const updatedState = storeState;
+    updatedState.takeoff.loaded = false;
+
+    const activeCommand = <CanvasCommand>{
+      command: COMMAND.cancelRun
+    };
+    updatedState.takeoff.activeCommand = activeCommand;
+
+    const results = takeoffQuery.getActiveCanvasCommandNewGraphical(updatedState);
+    expect(results).toBe(activeCommand);
   });
 });

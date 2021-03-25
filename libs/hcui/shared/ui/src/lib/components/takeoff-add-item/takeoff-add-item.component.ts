@@ -1,74 +1,109 @@
-import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { Component, OnInit, OnDestroy, Input, OnChanges, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnChanges, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { ContentViewType } from '../../models/content-view-type';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-takeoff-add-item',
   templateUrl: './takeoff-add-item.component.html',
   styleUrls: ['./takeoff-add-item.component.scss'],
 })
-export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
+export class TakeoffAddItemComponent implements OnChanges {
+  @ViewChild('itemQuantity', { static: false }) itemQuantity;
+
   @Input() estimateLineItem: EstimateLineItem;
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
+  @Input() forceQuantityReadonly: boolean;
   @Input() isSliderOpened: boolean;
+  @Input() alwaysShowClearButtonOnQuantity = false;
+  @Input() featureWbs: boolean;
+  @Input() wbsNodes: WbsNode[];
 
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
+  @Input() showBusy;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
+  @Output() estimateLineItemQuantityCleared = new EventEmitter();
+  @Output() estimateLineItemQuantityChanged = new EventEmitter<number>();
+  @Output() measureTypeChanged = new EventEmitter();
 
-  alive = true;
   priceLaborQuantity: PriceLaborQuantity;
+  itemForm: FormGroup;
 
-  constructor() {}
+  constructor(private formBuilder: FormBuilder) { }
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.itemForm = this.formBuilder.group({});
 
-  ngOnChanges() {
-    if (this.estimateLineItem) {
-      this.updateLaborAndPrice();
+    if (this.featureWbs) {
+      this.itemForm.addControl('workBreakdown', new FormControl(null));
     }
   }
 
-  onQuantityEdited(quantity: number) {
-    const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
-    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
+  ngOnChanges() {
+    this.updateLaborAndPriceModel();
   }
 
-  onQuantitySubmitted(quantity: number) {
+  onQuantityEdited(quantity: number) {
+    this.estimateLineItemQuantityChanged.emit(quantity);
+  }
+
+  onTakeoffItemSubmitted(quantity: number) {
     this.estimateLineItem.quantity = quantity;
     this.updateEstimateLineItemPriceLabor();
 
-    this.estimateLineItemSubmitted.emit(this.estimateLineItem);
+    const selectedNode: WbsNode = this.itemForm.value?.workBreakdown ?? {
+      id: null,
+      treeId: null,
+      nodeName: null,
+      forestId: null,
+    };
+
+    this.estimateLineItemSubmitted.emit({ estimateItem: this.estimateLineItem, node: selectedNode });
+  }
+
+  onQuantityCleared() {
+    this.estimateLineItemQuantityCleared.emit();
   }
 
   onCancelForm() {
     this.formCanceled.emit();
   }
 
-  ngOnDestroy(): void {
-    this.alive = false;
+  onMeasureTypeChanged($event) {
+    this.measureTypeChanged.emit($event);
   }
 
   get contentViewType(): typeof ContentViewType {
     return ContentViewType;
   }
 
-  private updateLaborAndPrice() {
-    this.priceLaborQuantity = {
-      price: {
-        price: this.estimateLineItem.unitPrice,
-      },
-      labor: {
-        labor: this.estimateLineItem.labor,
-      },
-      quantity: this.estimateLineItem.quantity,
-      priceLaborUnit: this.estimateLineItem.priceLaborUnit,
-      priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
-    };
+  private updateLaborAndPriceModel() {
+    this.priceLaborQuantity = this.estimateLineItem
+      ? {
+        price: {
+          price: this.estimateLineItem.unitPrice,
+          totalPrice: this.estimateLineItem.priceTotal,
+        },
+        labor: {
+          labor: this.estimateLineItem.labor,
+          totalLabor: this.estimateLineItem.laborTotal,
+        },
+        quantity: this.estimateLineItem.quantity,
+        priceLaborUnit: this.estimateLineItem.priceLaborUnit,
+        priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
+      }
+      : {
+        price: { price: 0, totalPrice: 0 },
+        labor: { labor: 0, totalLabor: 0 },
+        quantity: 0,
+        priceLaborUnit: 0,
+        priceLaborUnitDisplayValue: '',
+      };
   }
 
   private updateEstimateLineItemPriceLabor() {
@@ -78,9 +113,5 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
     this.estimateLineItem.laborTotal = this.priceLaborQuantity.labor.totalLabor;
     this.estimateLineItem.priceLaborUnit = this.priceLaborQuantity.priceLaborUnit;
     this.estimateLineItem.priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
-  }
-
-  get catalog(): typeof Catalog {
-    return Catalog;
   }
 }

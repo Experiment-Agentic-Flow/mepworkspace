@@ -51,6 +51,7 @@ import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { purchaseOrdersRoutes } from '@hcworkspace/hcui/purchase-orders/feature';
+import { procurementListsRoutes } from '@hcworkspace/hcui/procurement-lists/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AccessGuard } from './services/guards/access.guard';
 import { EstimateTakeoffResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
@@ -159,9 +160,10 @@ const appRoutes: Routes = [
     ],
     resolve: { TakeoffResolverService },
     data: {
-    estimateV1Guard: { redirectTo: 'estimate-takeoff/search' },
-    estimatesGuard: { redirectTo: 'estimates' },
-    takeoffGuard: { redirectTo: 'ticksheet' } },
+      estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' },
+      estimatesGuard: { redirectTo: 'estimates' },
+      takeoffGuard: { redirectTo: 'ticksheet' }
+    },
   },
   {
     path: 'ticksheet',
@@ -177,27 +179,28 @@ const appRoutes: Routes = [
     resolve: { TakeoffResolverService },
     data: {
        estimatesGuard: { redirectTo: 'estimates' },
-       estimateV1Guard: { redirectTo: 'estimate-takeoff/search' }
+       estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' },
    },
   },
   {
     path: 'estimate-takeoff',
-    children: [...estimateTakeoffRoutes],
+    children: [...estimateTakeoffRoutes, estimateNameRoute, estimateNameMenu],
     canActivate: [FeatureFlagGuard, EstimatesGuard, EstimateV2Guard],
     data: {
-      estimateV2Guard: { redirectTo: 'takeoff' },
       featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
       estimatesGuard: { redirectTo: 'estimates' },
+      estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' }
     },
     resolve: { EstimateTakeoffResolverService }
   },
   {
     path: 'graphical-takeoff',
-    children: [...graphicalTakeoffRoutes],
-    canActivate: [FeatureFlagGuard, EstimatesGuard],
+    children: [...graphicalTakeoffRoutes, estimateNameRoute, estimateNameMenu],
+    canActivate: [FeatureFlagGuard, EstimatesGuard, EstimateV2Guard],
     data: {
-      featureFlagGuard: { name: 'TruEst_NewGraphicalTakeoff', redirectTo: 'takeoff' },
-      estimatesGuard: { redirectTo: 'takeoff' },
+      featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+      estimatesGuard: { redirectTo: 'estimates' },
+      estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' }
     },
   },
   {
@@ -210,11 +213,10 @@ const appRoutes: Routes = [
   {
     path: 'drawings',
     children: [...drawingRoutes, estimateNameRoute],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard,EstimateV1Guard, PhysicalDrawingsGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, PhysicalDrawingsGuard],
     resolve: [DrawingsResolver],
     data: {
-      estimatesGuard: { redirectTo: 'estimates' } ,
-      estimateV1Guard: { redirectTo: 'estimate-takeoff/search' }
+      estimatesGuard: { redirectTo: 'estimates' }
     },
   },
   { path: 'picklist', redirectTo: '/systems' },
@@ -283,6 +285,11 @@ const appRoutes: Routes = [
     children: [...purchaseOrdersRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
   },
+  {
+    path: 'procurementlists',
+    children: [...procurementListsRoutes],
+    canActivate: [MepAuthenticateGuard, AccessGuard]
+  }
 ];
 
 @NgModule({

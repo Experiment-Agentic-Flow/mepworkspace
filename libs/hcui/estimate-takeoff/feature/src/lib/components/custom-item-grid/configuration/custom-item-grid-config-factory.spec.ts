@@ -1,8 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { StateService } from '../../../application-services/state.service';
 import { CustomItemGridConfigFactory } from './custom-item-grid-config-factory';
+import { CustomItemGridNaElectricalConfig } from './custom-item-grid-na-electrical.config';
+import { CustomItemGridNaMechanicalConfig } from './custom-item-grid-na-mechanical.config';
+import { CustomItemGridSwissConfig } from './custom-item-grid-swiss.config';
+import { CustomItemGridUkConfig } from './custom-item-grid-uk.config';
 
 describe('CustomItemGridConfigFactory', () => {
   beforeEach(() => {
@@ -11,53 +14,41 @@ describe('CustomItemGridConfigFactory', () => {
       providers: [
         CustomItemGridConfigFactory,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        StateService
-      ]
+        { provide: CustomItemGridNaMechanicalConfig, useFactory: () => ({ options: { currencySymbol: '$m' } }) },
+        { provide: CustomItemGridNaElectricalConfig, useFactory: () => ({ options: { currencySymbol: '$e' } }) },
+        { provide: CustomItemGridUkConfig, useFactory: () => ({ options: { currencySymbol: '£' } }) },
+        { provide: CustomItemGridSwissConfig, useFactory: () => ({ options: { currencySymbol: 'CHF' } }) },
+      ],
     });
   });
 
   it('should be created', () => {
-    const factory = TestBed.inject(CustomItemGridConfigFactory);
-    expect(factory).toBeTruthy();
+    const gridConfigFactory = TestBed.inject(CustomItemGridConfigFactory);
+    expect(gridConfigFactory).toBeTruthy();
   });
 
-  it('should get NA Mechanical column config', () => {
-    const factory = TestBed.inject(CustomItemGridConfigFactory);
-
-    const config = factory.getGridOptions(ContentViewType.NAMechanical);
-
-    expect(config.columns.length).toEqual(10);
+  it('should show the NA Mechanical grid config options when NA Mechanical Content', () => {
+    const gridConfigFactory = TestBed.inject(CustomItemGridConfigFactory);
+    expect(gridConfigFactory.getGridOptions(ContentViewType.NAMechanical)).toEqual(<any>{ currencySymbol: '$m' });
   });
 
-  it('should get NA Electrical column config', () => {
-    const factory = TestBed.inject(CustomItemGridConfigFactory);
-
-    const config = factory.getGridOptions(ContentViewType.NAElectrical);
-
-    expect(config.columns.length).toEqual(9);
+  it('should show the NA Electrical grid config options when NA Electrical Content', () => {
+    const gridConfigFactory = TestBed.inject(CustomItemGridConfigFactory);
+    expect(gridConfigFactory.getGridOptions(ContentViewType.NAElectrical)).toEqual(<any>{ currencySymbol: '$e' });
   });
 
-  it('should get UK column config', () => {
-    const factory = TestBed.inject(CustomItemGridConfigFactory);
-
-    const config = factory.getGridOptions(ContentViewType.UK);
-
-    expect(config.columns.length).toEqual(9);
+  it('should show the UK grid config options when UK Content', () => {
+    const gridConfigFactory = TestBed.inject(CustomItemGridConfigFactory);
+    expect(gridConfigFactory.getGridOptions(ContentViewType.UK)).toEqual(<any>{ currencySymbol: '£' });
   });
 
-  it('should get Swiss column config', () => {
-    const factory = TestBed.inject(CustomItemGridConfigFactory);
-
-    const config = factory.getGridOptions(ContentViewType.Swiss);
-
-    expect(config.columns.length).toEqual(7);
+  it('should show the Swiss grid config options when Swiss Content', () => {
+    const gridConfigFactory = TestBed.inject(CustomItemGridConfigFactory);
+    expect(gridConfigFactory.getGridOptions(ContentViewType.Swiss)).toEqual(<any>{ currencySymbol: 'CHF' });
   });
 
   it('should not provide configuration if region does not exist', () => {
-    const factory = TestBed.inject(CustomItemGridConfigFactory);
-
-    const config = factory.getGridOptions(undefined);
-
-    expect(config).toBeFalsy();
+    const gridConfigFactory = TestBed.inject(CustomItemGridConfigFactory);
+    expect(gridConfigFactory.getGridOptions(undefined)).toBeFalsy();
   });
 });

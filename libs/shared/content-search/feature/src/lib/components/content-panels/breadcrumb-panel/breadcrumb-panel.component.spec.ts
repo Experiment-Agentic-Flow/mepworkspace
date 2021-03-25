@@ -1,7 +1,7 @@
 import { async, TestBed } from '@angular/core/testing';
 import { of, EMPTY } from 'rxjs';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
-import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { BreadcrumbPanelComponent } from './breadcrumb-panel.component';
 import { IBreadcrumbPanelComponent } from '@hcworkspace/shared/content-search/ui';
@@ -22,8 +22,8 @@ describe('BreadcrumbPanelComponent', () => {
       loadComponent() { return EMPTY; }
     };
 
-    const contentproviderFacadeStub = <any>{
-      selectedContentProvider$: EMPTY
+    const searchproviderFacadeStub = <any>{
+      selectedSearchProvider$: EMPTY
     };
 
     const contentSearchFacadeStub = <any>{
@@ -37,7 +37,7 @@ describe('BreadcrumbPanelComponent', () => {
       declarations: [BreadcrumbPanelComponent, ContentHostDirective, MockDirective(BusyDirective)],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
-        { provide: ContentProviderFacade, useFactory: () => contentproviderFacadeStub },
+        { provide: SearchProviderFacade, useFactory: () => searchproviderFacadeStub },
         { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub }
       ]
     }).compileComponents();
@@ -50,8 +50,8 @@ describe('BreadcrumbPanelComponent', () => {
   });
 
   it('should load the breadcrumb panel component for the currently selected provider', () => {
-    const contentProviderService = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderService.selectedContentProvider$ = of(<any>{ id: '1' });
+    const searchProviderService = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+    searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
 
     const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
     componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(breadcrumbComponentMock));
@@ -70,8 +70,8 @@ describe('BreadcrumbPanelComponent', () => {
 
   describe('Breadcrumb Panel Component Inputs', () => {
     it('should set the breadcrumb list to be a list of selected filter category headings', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(breadcrumbComponentMock);
@@ -90,8 +90,8 @@ describe('BreadcrumbPanelComponent', () => {
 
   describe('Breadcrumb Panel Component Outputs', () => {
     it('should update the selected filters when a filter is expanded to include the expanded filter', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(breadcrumbComponentMock);
@@ -110,8 +110,8 @@ describe('BreadcrumbPanelComponent', () => {
     });
 
     it('should update the selected filters when breadcrumb item is clicked', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(breadcrumbComponentMock);

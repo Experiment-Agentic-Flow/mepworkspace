@@ -28,6 +28,8 @@ import { DrawingsDataAccessStateService } from './module-services/drawings-data-
 import { NavigationService } from './services/navigation.service';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
+import { StateService as PurchaseOrdersStateServiceInterface } from '@hcworkspace/hcui/purchase-orders/feature';
+import { PurchaseOrdersFeatureStateService } from './module-services/purchase-orders-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
@@ -71,8 +73,6 @@ import { closeoutConfig } from './module-configs/closeout.config';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared/contacts/feature';
-import { StateService as ContactsStateServiceInterface } from '@hcworkspace/shared/contacts/feature';
-import { ContactsStateService } from './module-services/contacts-state.service';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateTakeoffDataAccessModule } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -99,6 +99,8 @@ import { sitesConfig } from './module-configs/sites.config';
 import { purchaseOrdersConfig} from './module-configs/purchase-orders.config';
 import { HcuiPurchaseOrdersDataAccessModule } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { HcuiPurchaseOrdersFeatureModule} from '@hcworkspace/hcui/purchase-orders/feature';
+import { HcuiProcurementListsDataAccessModule } from '@hcworkspace/hcui/procurement-lists/data-access';
+import { HcuiProcurementListsFeatureModule} from '@hcworkspace/hcui/procurement-lists/feature';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
@@ -145,11 +147,15 @@ import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-a
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
+import * as fromOrchestration from './+state/orchestration.reducer';
+import { OrchestrationFacade } from './+state/orchestration.facade';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
+    { provide: PurchaseOrdersStateServiceInterface, useExisting: PurchaseOrdersFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
@@ -158,7 +164,6 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
-    { provide: ContactsStateServiceInterface, useExisting: ContactsStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: ItemManagerStateServiceInterface, useExisting: ItemManagerApiService },
     { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
@@ -202,7 +207,8 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
     {
       provide: WbsStateServiceInterface,
       useExisting: WbsStateApiService
-    }
+    },
+    OrchestrationFacade
   ],
   imports: [
     UtilsCommonModule,
@@ -244,7 +250,7 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
         strictActionSerializability: false
       }
     }),
-    EffectsModule.forRoot([OrchestrationEffects]),
+    EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects]),
     GainsightModule.forRoot(gainsightConfig),
     HcuiMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
@@ -261,6 +267,8 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
     SharedSitesDataAccessModule.forRoot(sitesConfig),
     HcuiPurchaseOrdersDataAccessModule.forRoot(purchaseOrdersConfig),
     HcuiPurchaseOrdersFeatureModule,
+    HcuiProcurementListsDataAccessModule,
+    HcuiProcurementListsFeatureModule,
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,
@@ -273,7 +281,8 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
     HcuiContractsFeatureModule,
     HcuiContractsDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig)
+    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer)
   ],
   bootstrap: [AppComponent]
 })

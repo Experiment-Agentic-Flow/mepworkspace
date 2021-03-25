@@ -16,7 +16,6 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { PicklistComponent } from './components/picklist/picklist.component';
 import { PicklistUpdateComponent } from './components/picklist-update/picklist-update.component';
-import { ShareModule } from '@hcworkspace/share';
 import { PicklistPartComponent } from './components/picklist-part/picklist-part.component';
 import { ManagePicklistComponent } from './components/manage-picklist/manage-picklist.component';
 import { ManagePartsComponent } from './components/manage-parts/manage-parts.component';
@@ -43,7 +42,6 @@ export const adminpicklistRoutes: Route[] = [
     DxSelectBoxModule,
     NgSelectModule,
     FormsModule,
-    ShareModule,
     EstimateModelsModule,
     HcuiSharedUiModule
   ],

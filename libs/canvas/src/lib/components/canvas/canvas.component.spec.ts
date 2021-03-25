@@ -15,6 +15,7 @@ describe('CanvasComponent', () => {
   let resizeSpy: any;
   let calcCanvasSizeSpy: any;
   let canvasResizedSpy: any;
+  let clearAnnotationsSpy: any;
 
   MEPCanvasStub = {
     init: (options: any) => true,
@@ -127,7 +128,7 @@ describe('CanvasComponent', () => {
     spyOn(component.dataChangedEvent, 'emit');
     spyOn(component.inputRequiredEvent, 'emit');
     spyOn(component.notificationEvent, 'emit');
-    spyOn(component, 'clearAnnotations').and.callThrough();
+    clearAnnotationsSpy = spyOn(component, 'clearAnnotations').and.callThrough();
     spyOn(component, 'loadAnnotations').and.callThrough();
     spyOn(component, 'processCommand').and.callThrough();
     spyOn(component, 'processStateChange').and.callThrough();
@@ -208,6 +209,55 @@ describe('CanvasComponent', () => {
     expect(component.processDrawingChange).toHaveBeenCalled();
   });
 
+  it('processDrawingChange should call clearAnnotations, update values if tempAnnotations is null and rotation has changed', () => {
+    const mockDrawing = {
+      rotation: 180
+    }
+    component.currentRotation = 90;
+    component.activeAnnotations = [{test: "test"}];
+    component.tempAnnotations = null;
+
+    component.processDrawingChange(mockDrawing);
+
+    expect(component.clearAnnotations).toHaveBeenCalled();
+    expect(component.currentRotation).toEqual(180);
+    expect(component.activeAnnotations).toEqual([]);
+  });
+
+  it('processDrawingChange should call clearAnnotations, update values if tempAnnotations is empty array and rotation has changed', () => {
+    const mockDrawing = {
+      rotation: 180
+    }
+    component.currentRotation = 90;
+    component.activeAnnotations = [{test: "test"}];
+    component.tempAnnotations = [];
+
+    component.processDrawingChange(mockDrawing);
+
+    expect(component.clearAnnotations).toHaveBeenCalled();
+    expect(component.currentRotation).toEqual(180);
+    expect(component.activeAnnotations).toEqual([]);
+  });
+
+  it('processDrawingChange should NOT call clearAnnotations or update values if tempAnnotations has elements and rotation has changed', () => {
+    const mockDrawing = {
+      rotation: 180
+    }
+
+    const mockActiveAnnotations = [{test: "test"}];
+    component.currentRotation = 90;
+    component.activeAnnotations = mockActiveAnnotations;
+    component.tempAnnotations = [{fakeVal: "fakeVal"}];
+
+    clearAnnotationsSpy.calls.reset();
+
+    component.processDrawingChange(mockDrawing);
+
+    expect(component.clearAnnotations).not.toHaveBeenCalled();
+    expect(component.currentRotation).toEqual(90);
+    expect(component.activeAnnotations).toEqual(mockActiveAnnotations);
+  });
+
   it('should handle runValid changes', () => {
     component.runValid = true;
 
@@ -218,18 +268,53 @@ describe('CanvasComponent', () => {
     expect(component.MEPCanvas.setRunValid).toHaveBeenCalled();
   });
 
-  it('ngOnInit() should set options using empty strings as default values', ()=>{
-    component.appSettings = null;
-    component.userSettings = null;
-
-    component.ngOnInit();
-
-    const options = ["drawingId", "drawingName", "jobId", "jobName", "activeUser", "activeIndustry", "activeLayer", "keybindings", "snapAngles"];
-    options.forEach(opt => {
-      expect(component.options[opt]).toEqual("");
-    })
-  });
+  describe('ngOnInit', () => {
+    it(' should set options using empty strings as default values', ()=>{
+      component.appSettings = null;
+      component.userSettings = null;
   
+      component.ngOnInit();
+  
+      const options = ["drawingId", "drawingName", "jobId", "jobName", "activeUser", "activeIndustry", "activeLayer", "keybindings", "snapAngles"];
+      options.forEach(opt => {
+        expect(component.options[opt]).toEqual("");
+      })
+    });
+
+    it(' should set notifyOnDelete Option to the input value notifyOnDelete', ()=>{
+      component.notifyOnDelete = true;      
+      component.ngOnInit();
+     
+      expect(component.options.notifyOnDelete).toBe(true);
+    });
+  
+    it('should call processAnnotationsChange() if activeAnnotations is truthy', ()=>{
+      const fixture1 = TestBed.createComponent(CanvasComponent);
+      const component1 = fixture1.componentInstance;
+  
+      component1.activeAnnotations = true;
+      const processSpy = spyOn(component1, 'processAnnotationsChange');
+  
+      component1.ngOnInit();
+  
+      expect(processSpy).toHaveBeenCalledTimes(1);
+    });
+  
+    it('should not call processAnnotationsChange() if activeAnnotations is falsy', ()=>{
+      const fixture1 = TestBed.createComponent(CanvasComponent);
+      const component1 = fixture1.componentInstance;
+  
+      component1.activeAnnotations = false;
+      const processSpy = spyOn(component1, 'processAnnotationsChange');
+  
+      component1.ngOnInit();
+  
+      expect(processSpy).not.toHaveBeenCalled();
+    });
+  })
+
+ 
+
   it('ngAfterViewInit() should establish the reference container for calculating canvas size', ()=>{
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;

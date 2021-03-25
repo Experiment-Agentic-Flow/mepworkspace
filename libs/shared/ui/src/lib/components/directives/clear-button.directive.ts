@@ -1,5 +1,14 @@
 import { takeWhile } from 'rxjs/operators';
-import { Directive, ElementRef, HostListener, OnInit, Renderer2, Self, OnDestroy, Optional } from '@angular/core';
+import {
+  Directive,
+  ElementRef,
+  HostListener,
+  OnInit,
+  Renderer2,
+  Self,
+  OnDestroy,
+  Optional, Input,
+} from '@angular/core';
 import { NgControl } from '@angular/forms';
 
 @Directive({
@@ -10,6 +19,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
   $clearButton: HTMLElement;
   $hostField: HTMLInputElement | HTMLTextAreaElement;
   isAlive = true;
+  @Input('alwaysShowClearButton') alwaysShowClearButton = false;
 
   @HostListener('input', ['$event.target.value'])
   onValueChanged(value: string) {
@@ -50,6 +60,8 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
       this.ngControl.control.valueChanges.pipe(takeWhile(() => this.isAlive)).subscribe(() => {
         if (!this.ngControl.value || this.ngControl.value.length == 0) {
           this.hideElement();
+        } else if (this.alwaysShowClearButton) {
+          this.showElement();
         }
       });
     }
@@ -62,6 +74,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
     }
     this.renderer.setProperty(this.$hostField, 'value', '');
     this.hideElement();
+    this.$hostField.focus();
   }
 
   showElement() {

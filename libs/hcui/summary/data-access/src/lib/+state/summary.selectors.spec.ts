@@ -4,14 +4,14 @@ import { PriceUpdateStatus } from '../models/price-update-status.enum';
 
 describe('Summary Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getPricedItemById = it => it['id'];
+  const getPricedItemById = (it) => it['id'];
 
   let storeState: { [SUMMARY_FEATURE_KEY]: SummaryState };
 
   beforeEach(() => {
     const createPricedItem = (id: string, name = '') => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
     });
     storeState = {
       summary: {
@@ -23,8 +23,15 @@ describe('Summary Selectors', () => {
         summaryLoaded: true,
         priceUpdateStatus: PriceUpdateStatus.Undefined,
         summaryNotificationLoaded: true,
-        summaryNotification: <any>{ missingLaborCount: 0, missingNetPriceCount: 0 }
-      }
+        summaryNotification: <any>{ missingLaborCount: 0, missingNetPriceCount: 0 },
+        priceUpdateEstimateLineItems: [],
+        priceUpdateEstimateLineItemsLoaded: true,
+        priceUpdateEstimateLineItemsCompleted: false,
+        priceUpdateEstimateLineItemsInProgress: false,
+        filterPricingUpdateItems: false,
+        filterMissingPriceItems: false,
+        filterMissingLaborItems: false,
+      },
     };
   });
 
@@ -40,8 +47,8 @@ describe('Summary Selectors', () => {
     it('getPricedItems() should return an empty array if summary is not loaded', () => {
       const results = summaryQuery.getPricedItems(<any>{
         [SUMMARY_FEATURE_KEY]: {
-          summaryLoaded: false
-        }
+          summaryLoaded: false,
+        },
       });
 
       expect(results).toEqual([]);
@@ -79,14 +86,14 @@ describe('Summary Selectors', () => {
     });
 
     it('getVendors() should return empty list when there is no summary in state', () => {
-      delete(storeState.summary.summary);
+      delete storeState.summary.summary;
       const results = summaryQuery.getVendors(storeState);
 
       expect(results).toEqual([]);
     });
 
     it('getVendors() should return empty list when there are no priced items', () => {
-      delete(storeState.summary.summary.pricedItems);
+      delete storeState.summary.summary.pricedItems;
       const results = summaryQuery.getVendors(storeState);
 
       expect(results).toEqual([]);
@@ -108,8 +115,7 @@ describe('Summary Selectors', () => {
       const result = summaryQuery.getSummary(storeState);
 
       expect(result).toBe(storeState[SUMMARY_FEATURE_KEY].summary);
-    });   
-
+    });
   });
 
   describe('Summary Notification Selectors', () => {
@@ -123,6 +129,53 @@ describe('Summary Selectors', () => {
       const result = summaryQuery.getSummaryNotificationLoaded(storeState);
 
       expect(result).toBe(true);
+    });
+  });
+
+  describe('Pricing Update for Estimate Line Item Selectors', () => {
+    it('getPriceUpdateEstimateLineItemsInProgress should return false', () => {
+      const result = summaryQuery.getPriceUpdateEstimateLineItemsInProgress(storeState);
+
+      expect(result).toBeFalsy();
+    });
+
+    it('getPriceUpdateEstimateLineItemsInProgress should return true', () => {
+      storeState[SUMMARY_FEATURE_KEY].priceUpdateEstimateLineItemsInProgress = true;
+      const result = summaryQuery.getPriceUpdateEstimateLineItemsInProgress(storeState);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('getPriceUpdatedEstimateLineItems', () => {
+    it('should get price update estimate line items', () => {
+      const state = {
+        summary: {
+          priceUpdateEstimateLineItemsLoaded: true,
+          priceUpdateEstimateLineItems: [
+            {
+              itemId: '1',
+              catalog: 'luckins',
+              unitPrice: 10,
+              labor: 20,
+              priceLaborUnit: 1,
+              priceLaborUnitDisplayValue: '1',
+            },
+          ],
+        },
+      };
+
+      const result = summaryQuery.getPriceUpdateEstimateLineItems(state);
+      expect(result).toEqual([
+        {
+          itemId: '1',
+          catalog: 'luckins',
+          unitPrice: 10,
+          labor: 20,
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: '1',
+        },
+      ]);
     });
   });
 });

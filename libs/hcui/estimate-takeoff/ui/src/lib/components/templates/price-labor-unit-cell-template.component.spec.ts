@@ -19,16 +19,27 @@ describe('PriceLaborUnitTemplateComponent', () => {
   }));
 
   describe('formatPriceLaborUnit', () => {
-    it('Should format the number value based on the language', () => {
+    it('should NOT format a non-numeric string value', () => {
       const fixture = TestBed.createComponent(PriceLaborUnitCellTemplateComponent);
       const component = fixture.componentInstance;
 
       const result = component.formatPriceLaborUnit('Meter');
 
-      expect(result).toEqual('Meter');
+      expect(result).toEqual(1);
     });
 
-    it('Should not format the string value', () => {
+    it('should NOT format an empty string value', () => {
+      const fixture = TestBed.createComponent(PriceLaborUnitCellTemplateComponent);
+      const component = fixture.componentInstance;
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      spyOn(translocoLocaleService, 'localizeNumber');
+
+      const result = component.formatPriceLaborUnit('');
+
+      expect(result).toEqual(1);
+    });
+
+    it('should format a number value based on the language', () => {
       const fixture = TestBed.createComponent(PriceLaborUnitCellTemplateComponent);
       const component = fixture.componentInstance;
       const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
@@ -38,5 +49,6 @@ describe('PriceLaborUnitTemplateComponent', () => {
 
       expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(100, 'decimal');
     });
+
   });
 });

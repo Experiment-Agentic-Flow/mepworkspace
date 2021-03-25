@@ -1,78 +1,200 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Drawing, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
-import { Observable } from 'rxjs';
+import { catchError, filter, tap } from 'node_modules/rxjs/operators';
+import { concat, EMPTY, forkJoin, Observable, throwError } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
-  AuditTrailRecord, CanvasCommand,
-  ContentProvider,
-  PhysicalDrawing, TakeoffViewModel,
+  CanvasCommand, CanvasObject, ContentProvider, EstimateLineItem, KEY_BINDING_ACTION, WbsNode
 } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup, AnnotationsFacade, AnnotationsService, Annotation } from '@hcworkspace/shared/annotations/data-access';
+import { of } from 'rxjs';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { map, takeWhile } from 'rxjs/operators';
+import { map, retry, switchMap, take, takeWhile } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService implements OnDestroy {
-  alive = true;
-
-  physicalDrawings$: Observable<PhysicalDrawing[]>;
-  selectedPhysicalDrawingId$: Observable<string>;
-  activeDrawingScale$: Observable<Scale>;
-  auditTrail$ : Observable<AuditTrailRecord[]>;
-  allTakeoffs$: Observable<TakeoffViewModel[]>;
-  runActive$:  Observable<boolean>;
-  allScales$: Observable<Scale[]>
-  allTakeoff$: any;
-  selectedDrawing$: any;
-  allDrawings$: Observable<Drawing[]>;
-  canvasMetrics$: any;
-  selectedEstimateId$: Observable<string>;
   accessToken$: Observable<string>;
-  userId$: Observable<string>;
+  activeDrawingScale$: Observable<Scale>;
+  activeCommand$ = this.takeoffFacade.activeCommandNewGraphical$;
+  alive = true;
+  allDrawings$: Observable<Drawing[]>;
+  allScales$: Observable<Scale[]>
   contentProviders$: Observable<ContentProvider[]>;
-  convertingDrawings$: Observable<Drawing[]>;
   contentViewType$: Observable<ContentViewType>;
+  convertingDrawings$: Observable<Drawing[]>;
+  currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
+  currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
+  currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
+  drawingAnnotations$ = this.annotationsFacade.flattenedAnnotations$;
   currencySymbol$: Observable<string>;
+  drawingsConvertURI = this.config.drawingsConvertURI;
+  isAddTakeoffItemSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
+  isBusy$: Observable<boolean>;
+  selectedDrawing$: any;
+  selectedEstimateId$: Observable<string>;
+  selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedEstimateLineItem$;
+  selectedPhysicalDrawingId$: Observable<string>;
+  userId$: Observable<string>;
+  featureWBS$: Observable<boolean>;
+  customerWbsNodes$: Observable<WbsNode[]>;
 
-  saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
-  editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
-  selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
-  selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
-  loadAll = (drawingId: string) => this.takeoffFacade.loadAll(drawingId);
-  unloadTakeoff = () => this.takeoffFacade.unloadTakeoff();
+  cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
-  convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
+  clearCanvasCommand = (id: string) => this.takeoffFacade.clearCanvasCommand(id)
   clearSession = () => this.mepAuthenticationFacade.clearSession();
+  convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
+
+  commitTakeoff(): Observable<any> {
+    const saveEstimateLineItem$ = this.estimateTakeoffFacade.selectedEstimateLineItem$.pipe(
+      take(1),
+      switchMap(item => this.estimateLineItemService.createEstimateLineItem(item).pipe(
+        map(estimateItem => {
+          return estimateItem;
+        }),
+        tap((estimateItem) => {
+          this.toastService.success(
+            this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription: estimateItem.itemDescription })
+          )
+        }),
+        catchError((error) => {
+          this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+          return throwError(error);
+        }))
+      ),
+      retry(3),
+    );
+
+    const saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
+      take(1),
+      switchMap(item => this.annotationsService.saveAnnotationGroup(item).pipe(
+        map(_ => this.annotationsFacade.persistAnnotation(item)),
+        catchError((error) => {
+          this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.saveAnnotationsFailed'));
+          return throwError(error);
+        })
+      )),
+      retry(3),
+    );
+
+    return forkJoin([concat(saveEstimateLineItem$, saveAnnotation$)]).pipe(
+      catchError(x => {
+        this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
+        return EMPTY;
+      }));
+  };
+
+  deleteTakeoff(estimateLineItemId: string, itemDescription: string): Observable<any> {
+    const deleteAnnotationGroup$ = this.annotationsFacade.flattenedAnnotations$.pipe(
+      take(1)
+    );
+
+    const deleteEstimateLineItem$ = this.estimateLineItemService.deleteEstimateLineItem(estimateLineItemId).pipe(
+      take(1),
+      retry(3),
+      map((complete) => complete)
+    );
+
+    this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId);
+
+    return forkJoin([concat(deleteEstimateLineItem$, deleteAnnotationGroup$)]).pipe(
+      take(1),
+      tap(_ => {
+        this.estimateLineItemService.reloadItems();
+        if (itemDescription) {
+          this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
+        }
+      }),
+    );
+  };
+
+  createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
+  createEstimateLineItem = (itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
+    itemId,
+    estimateId,
+    contentProvider,
+    drawingId
+  );
+  deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
+  editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
-  
+  loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
+  resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
+  clearSelectedEstimateLineItem = () => this.estimateTakeoffFacade.clearSelectedEstimateLineItem();
+  saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  saveNonTakeoffAnnotations = (annotationGroup: AnnotationGroup) => this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
+  selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
+  selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
+  toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
+  updateAnnotationsAndEstimateItemsForScaleChange = (drawingId: string, scaleMultiplierRatio: number): Observable<any> => {
+    const inputs$ = of({ drawingId, scaleMultiplierRatio });
+    const updateAnnotation$ = inputs$.pipe(
+      take(1),
+      switchMap(({ drawingId, scaleMultiplierRatio }) => this.annotationsService.updateAnnotationsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
+        catchError(error => {
+          this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeLengthUpdateOnAnnotations'));
+          return throwError(error)
+        }))),
+      retry(3)
+    );
+
+    const updateEstimateLineItem$ = inputs$.pipe(
+      take(1),
+      switchMap(({ drawingId, scaleMultiplierRatio }) => this.estimateLineItemService.updateEstimateItemsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
+        catchError(error => {
+          this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'));
+          return throwError(error)
+        }))),
+      retry(3),
+    );
+
+    return forkJoin([concat(updateAnnotation$, updateEstimateLineItem$)]).pipe(
+      catchError(x => {
+        this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
+        return EMPTY;
+      }));
+  }
+  updateCurrentAnnotationGroup = (shapes: Annotation[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
+  updateSelectedEstimateLineItemMeasureType = (measureType: string) => this.estimateTakeoffFacade.setSelectedEstimateLineItemMeasureType(measureType);
+  takeoffQuantityChanged = (quantity: number) => this.estimateTakeoffFacade.takeoffQuantityChanged(quantity);
+
   constructor(
-    private estimatesFacade: EstimatesFacade,
+    private annotationsFacade: AnnotationsFacade,
+    private annotationsService: AnnotationsService,
+    private config: DrawingsDataAccessConfig,
+    private contentProviderFactory: ContentProviderFactory,
+    private contentViewTypeService: ContentViewTypeService,
     private drawingsFacade: DrawingsFacade,
     private drawingsStateService: DrawingsStateService,
-    private takeoffFacade: TakeoffFacade,
+    private estimatesFacade: EstimatesFacade,
+    private estimateLineItemService: EstimateLineItemService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private contentProviderFactory: ContentProviderFactory,
-    private contentViewTypeService: ContentViewTypeService
+    private takeoffFacade: TakeoffFacade,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
+    private licenseFacade: LicenseFacade,
+    private wbsFacade: WbsFacade
   ) {
     super();
 
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
     this.allScales$ = this.drawingsFacade.allScales$
-    this.selectedDrawing$ =this.drawingsFacade.selectedDrawing$
+    this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.convertingDrawings$ = this.drawingsFacade.convertingDrawings$;
-
-    this.auditTrail$ = this.takeoffFacade.auditTrail$;
-    this.allTakeoffs$ = this.takeoffFacade.allTakeoff$;
-    this.runActive$ = this.takeoffFacade.runActive$
-    this.canvasMetrics$ = this.takeoffFacade.canvasMetrics$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticationFacade.token$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
@@ -81,21 +203,71 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
+      filter(data => !!data),
       map((data) => {
         return getCurrencySymbol(data.toString(), 'narrow');
       })
     );
 
     this.contentViewType$ = this.contentViewTypeService.viewType$;
+    this.featureWBS$ = this.licenseFacade.featureWBS$;
+    this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
   }
 
   public setScale(scale, activeDrawing): void {
     if (scale && activeDrawing) {
-      this.drawingsFacade.editDrawingScale(activeDrawing?.id, scale, activeDrawing?.scaleId);
+      this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
   }
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  getDefaultKeybindings() {
+    const bindings = {};
+    bindings[KEY_BINDING_ACTION.pan] = 'p';
+    bindings[KEY_BINDING_ACTION.select] = 's';
+    bindings[KEY_BINDING_ACTION.count] = 'c';
+    bindings[KEY_BINDING_ACTION.length] = 'l';
+    bindings[KEY_BINDING_ACTION.polygon] = 'a';
+    bindings[KEY_BINDING_ACTION.search] = 'f';
+    bindings[KEY_BINDING_ACTION.disconnect] = 'g';
+    bindings[KEY_BINDING_ACTION.uncount] = 'Shift';
+    bindings[KEY_BINDING_ACTION.adder] = 'Space';
+    bindings[KEY_BINDING_ACTION.polar] = 'Control';
+    return bindings;
+  }
+
+  getDefaultUserSettings(userId) {
+    const userSettings = {
+      userId: userId,
+      activeIndustry: 0,
+      activeJobid: '',
+      activeDrawingid: '',
+      activeLayerId: '',
+      activeStyleId: '',
+      drawingPosition: '',
+      shadowsEnabled: false,
+      adderValue: 0,
+      showOnDrawing: true,
+      keybindings: this.getDefaultKeybindings(),
+      snapAngles: this.getSnapAngles(45)
+    };
+
+    return userSettings;
+  }
+
+  getSnapAngles(interval) {
+    const snapAngles = [];
+    for (let i = 0; i <= 360; i += interval) {
+      snapAngles.push(i);
+    }
+
+    return snapAngles;
+  }
+
+  reloadAuditTrail() {
+    this.estimateLineItemService.reloadItems();
   }
 }

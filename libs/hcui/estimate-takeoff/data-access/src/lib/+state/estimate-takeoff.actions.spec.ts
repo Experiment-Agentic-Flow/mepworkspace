@@ -17,4 +17,22 @@ describe('EstimateTakeoff Actions', () => {
       '[EstimateTakeoff] Toggle Add to Takeoff Item Slider'
     );
   });
+
+  it('should return createEstimateLineItem action', () => {
+    expect(EstimateTakeoffActions.createEstimateLineItem({ item: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Create EstimateLineItem'
+    );
+  });
+
+  it('should return createEstimateLineItemSuccess action', () => {
+    expect(EstimateTakeoffActions.createEstimateLineItemSuccess({ item: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Create EstimateLineItem Success'
+    );
+  });
+
+  it('should return clearSelectedEstimateLineItem action', () => {
+    expect(EstimateTakeoffActions.clearSelectedEstimateLineItem().type).toBe(
+      '[EstimateTakeoff] Clear Selected EstimateLineItem'
+    );
+  });
 });

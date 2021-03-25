@@ -1,7 +1,9 @@
 import { browser, by, element } from 'protractor/built';
 import { EventHandler } from '../../common/handlers/event-handler';
+import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
 import * as CommonResources from '../../common/resources/common.resources.json';
 import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
+import { BrowserWait } from '../../common/resources/errors/errors.resources.json';
 import { HoneycombIndexPage } from '../../src/app/pages/honeycomb-index.page';
 
 export class CompanySettingsPage {
@@ -24,6 +26,8 @@ export class CompanySettingsPage {
   RegionSelectOptionUS = element(by.id('us'));
   SaveButton = element(by.id('company-settings-save'));
   Title = element(by.id('region-title'));
+  industryContainer = browser.element(by.id('industry-container'));
+  selectedIndustry = browser.element(by.id('industry-select-input')).element(by.css('span[class="ng-value-label"]'));
 
   public async ClickContinueButton() {
     await this.EventHandler.Click(this.ContinueButton);
@@ -120,5 +124,9 @@ export class CompanySettingsPage {
         await this.EventHandler.Click(this.RegionSelectOptionUS);
         break;
     }
+  }
+
+  async getSelectedIndustry(): Promise<string> {
+    return await this.selectedIndustry.getText();
   }
 } // end CompanySettingsPage

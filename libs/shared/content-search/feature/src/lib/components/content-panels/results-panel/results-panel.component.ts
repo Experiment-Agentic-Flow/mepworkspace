@@ -1,10 +1,10 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
 import { takeWhile, map, filter, withLatestFrom } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { ContentSearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchConfigurationService } from '../../../services/content-search-configuration.service';
 
@@ -20,7 +20,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   isComponentBusy = false;
 
   constructor(
-    private contentProviderFacade: ContentProviderFacade,
+    private searchProviderFacade: SearchProviderFacade,
     private contentSearchFacade: ContentSearchFacade,
     private configurationService: ContentSearchConfigurationService,
     componentCreatorService: ComponentCreatorService
@@ -33,7 +33,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   }
 
   ngOnInit() {
-    this.contentProviderFacade.selectedContentProvider$
+    this.searchProviderFacade.selectedSearchProvider$
       .pipe(
         takeWhile(() => this.isAlive),
         map(provider => provider.id)
@@ -57,7 +57,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
     ])
       .pipe(
         takeWhile(() => this.isAlive),
-        withLatestFrom(this.contentProviderFacade.selectedContentProvider$)
+        withLatestFrom(this.searchProviderFacade.selectedSearchProvider$)
       )
       .subscribe(([[pageNumber, totalCount, searchResults], provider]) => {
         if (provider.searchAdapter.paginationMode === 'server') {
@@ -67,9 +67,15 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         }
       });
 
+    this.contentSearchFacade.selectedSearchResults$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((selectedSearchResults) => {
+        component.selectedItems = selectedSearchResults.map((result) => result.id);
+      });
+
     const options = this.configurationService.options;
 
-    this.contentProviderFacade.selectedContentProvider$
+    this.searchProviderFacade.selectedSearchProvider$
       .pipe(
         withLatestFrom(this.contentSearchFacade.pageSize$),
         takeWhile(() => this.isAlive))
@@ -90,7 +96,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
     component.pageChanged
       .pipe(
         takeWhile(() => this.isAlive),
-        withLatestFrom(this.contentProviderFacade.selectedContentProvider$),
+        withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
         filter(([_, provider]) => provider.searchAdapter.paginationMode === 'server'),
         map(([pageParams, _]) => pageParams)
       )
@@ -98,9 +104,9 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         this.contentSearchFacade.gotoPage(pageParams.pageNumber, pageParams.pageSize);
       });
 
-    component.selectionChanged
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(selectedItemKeys => this.contentSearchFacade.updateSelectedSearchResults(selectedItemKeys));
+    component.selectedItemsChanged.pipe(takeWhile(() => this.isAlive)).subscribe((selectedItemKeys) => {
+      this.contentSearchFacade.updateSelectedSearchResults(selectedItemKeys);
+    });
 
     component.componentBusy.pipe(takeWhile(() => this.isAlive)).subscribe(isComponentBusy => (this.isComponentBusy = isComponentBusy));
   }

@@ -1,7 +1,6 @@
 <form id="send-quote-content" #submitQuoteForm="ngForm" name="submitQuoteForm" (keydown.enter)="$event.preventDefault()"
   [ngClass]="{ 'not-shown' : !showSendQuotePanel, 'submitted' : submitQuoteForm.submitted }" (submit)="submitForm(submitQuoteForm)">
- <!-- pencil edit with a default value makes no sense for uniue values on the
-subject, enforcing unuiqueness w/directive-->
+  <!--pencil edit with a default value makes no sense for uniue values on the subject, enforcing uniqueness w/directive-->
   <div #sendQuoteTitle class="send-quote-header" *transloco="let t; read:'summary.sendQuote'">
     <div class="send-quote-title" [hidden]="editingSubject">
       {{sendQuoteModel.subject}}
@@ -9,19 +8,20 @@ subject, enforcing unuiqueness w/directive-->
     </div>
 
     <div [hidden]="!editingSubject" class="send-quote-title-edit-holder">
-      <input id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title" (focusin)="startEditSubject()"
-        (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()" type="text" #sendquotetitleedit="ngModel" [uniqueQuoteName]="sendquotetitleedit" />
-      <div class="t-input-error-message" *ngIf="(sendquotetitleedit.invalid)">
-        <div *ngIf="sendquotetitleedit.errors.required">
+      <input id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title"
+        [placeholder]="t('quoteName')"
+        (focusin)="startEditSubject()" (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()"
+        type="text" #sendQuoteTitleEdit="ngModel" [uniqueQuoteName]="sendQuoteTitleEdit" />
+      <div class="t-input-error-message" *ngIf="(sendQuoteTitleEdit.invalid)">
+        <div *ngIf="sendQuoteTitleEdit.errors.required && (!sendQuoteTitleEdit.pristine || submitQuoteForm.submitted)">
           {{t('quoteNameRequired')}}
         </div>
-        <div *ngIf="!sendquotetitleedit.errors.required && sendquotetitleedit.errors.uniqueName">
+        <div *ngIf="!sendQuoteTitleEdit.errors.required && sendQuoteTitleEdit.errors.nonUniqueName">
           {{t('quoteNameExists')}}
-
         </div>
       </div>
     </div>
-</div>
+  </div>
   <div class="send-quote-scrollable" *transloco="let t; read:'summary.sendQuote'">
     <div class="estimator-info">
       <div class="field-label">{{t('estimatorName')}}</div>
@@ -44,44 +44,7 @@ subject, enforcing unuiqueness w/directive-->
       </div>
     </div>
 
-    <div *featureToggleWhenDisabled="'TruEst_Contacts'" class="vendor-info">
-      <div *ngFor="let vendor of sendQuoteModel.vendors; let i = index; trackBy:indexTracker" class="single-vendor">
-        <div class="single-vendor-fields">
-          <div class="field-label">{{t('vendor')}} {{i + 1}} {{t('company')}}</div>
-          <input id="vendor-name-{{i}}" type="text" class="t-input" [(ngModel)]="vendor.vendorName"
-            required maxlength="255" name="vendor-name-{{i}}" #vendorname="ngModel" />
-          <div class="t-input-error-message" *ngIf="vendorname.invalid && submitQuoteForm.submitted">
-            {{t('vendorCompanyRequired')}}
-          </div>
-
-          <div class="field-label">{{t('vendor')}} {{i + 1}} {{t('email')}}</div>
-          <input id="vendor-email-{{i}}" type="text" class="t-input" [(ngModel)]="vendor.vendorEmail"
-            required email maxlength="255" name="vendor-email-{{i}}" #vendoremail="ngModel" />
-          <div class="t-input-error-message" *ngIf="vendoremail.invalid && submitQuoteForm.submitted">
-            <div *ngIf="vendoremail.errors.required">
-              {{t('vendorEmailRequired')}}
-            </div>
-            <div *ngIf="!vendoremail.errors.required && vendoremail.errors.email">
-              {{t('vendorEmailInvalid')}}
-            </div>
-          </div>
-
-        </div>
-
-        <div *ngIf="sendQuoteModel.vendors.length > 1" class="delete-vendor">
-            <i class="ticons ticons-trash_outline" id="delete-vendor-{{i}}" (click)="deleteVendor(i)"></i>
-        </div>
-      </div>
-
-      <div class="add-vendor">
-        <div class="add-vendor-button" (click)="addVendor()">
-            <i class="ticons ticons-add_circle_outline"></i>
-            {{t('addAnotherVendor')}}
-        </div>
-      </div>
-    </div>
-
-    <div *featureToggle="'TruEst_Contacts'" class="contacts-selector">
+    <div class="contacts-selector">
       <div class="field-label">{{ t('contacts') }}</div>
       <mep-contact-select
         [contacts$]="contacts$"
@@ -141,7 +104,6 @@ subject, enforcing unuiqueness w/directive-->
         {{t('tooManyAttachments', { maximum: maxNumAttachments })}}
       </div>
     </div>
-
   </div>
 
   <div class="send-quote-buttons" *transloco="let t; read:'summary.sendQuote'">

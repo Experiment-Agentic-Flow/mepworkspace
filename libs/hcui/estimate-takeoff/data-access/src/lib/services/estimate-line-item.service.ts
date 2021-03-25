@@ -1,18 +1,18 @@
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
-import { filter, map, take } from 'rxjs/operators';
-import { EstimateLineItem, Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
-import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { EstimateLineItem, ContentProvider, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { FilterOptions } from '../models/filter-options';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
-import { LogsFacade } from '@hcworkspace/logger';
-import { FilterOptions } from '../models/filter-options';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Guid } from 'guid-typescript';
+import { RequestOptions } from '../models/request-options';
+import { map } from 'rxjs/operators';
+import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
+import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 
 @Injectable({
   providedIn: 'root',
@@ -22,6 +22,8 @@ export class EstimateLineItemService {
   private customItemSubmittedSource = new BehaviorSubject(false);
   private customItemSpinnerSource = new BehaviorSubject(false);
 
+  auditTrailDataSource: DataSource;
+
   isCustomItemSubmitted$: Observable<boolean>;
   isCustomItemSpinnerVisible$: Observable<boolean>;
 
@@ -29,10 +31,6 @@ export class EstimateLineItemService {
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
     private auditTrailLoadService: AuditTrailLoadService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private itemLibrarySearchService: ItemLibrarySearchService,
-    private luckinsSearchService: LuckinsSearchService,
-    private topazSearchService: TopazSearchService,
-    private logsFacade: LogsFacade,
     private httpClient: HttpClient
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
@@ -43,18 +41,52 @@ export class EstimateLineItemService {
     const formData = new FormData();
     formData.append('values', JSON.stringify(estimateLineItem));
 
-    return this.httpClient.post(this.takeoffConfig.estimateLineItemURI, formData);
+    return this.httpClient.post<EstimateLineItem>(
+      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
+      formData,
+      this.headers
+    );
   }
 
-  loadItems(datasource: DataSource, accessToken: string, filterOptions: FilterOptions) {
+  calculateAssemblyPriceLabor(assemblyQuantity: number, estimateLineItem: EstimateLineItem): Observable<AssemblyPriceLabor> {
+    const request: CalculateAssemblyPriceLaborRequest = {
+      assemblyQuantity: assemblyQuantity,
+      assemblyContents: <any>estimateLineItem.children.map(child => <any>{
+        discountMultiplier: child.discountMultiplier,
+        quantity: child.quantity,
+        unitPrice: child.unitPrice,
+        priceLaborUnit: child.priceLaborUnit,
+        labor: child.labor,
+      })
+    };
+
+    const url = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/calculate-assembly-pricelabor`;
+    return this.httpClient.post<AssemblyPriceLabor>(url, request, this.headers);
+  }
+
+  deleteEstimateLineItem(estimateLineItemId: string) {
+    const formData = new FormData();
+    formData.append('key', estimateLineItemId);
+    const httpOptions = {
+      headers: new HttpHeaders({ 'No-Toast-On-Error': 'true' }),
+      body: formData,
+    };
+
+    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, httpOptions);
+  }
+
+  loadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
-      loadUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
-      deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
-      insertUrl: `${this.takeoffConfig.estimateLineItemURI}`,
-      errorHandler: (error) => this.onErrorHandler(error),
+      loadUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
+      deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
+      updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
     };
+
+    if (requestOptions.distinctBy) {
+      options.loadParams = { distinctBy: requestOptions.distinctBy };
+    }
 
     const store = AspNetData.createStore(options);
     const loadFunction = this.auditTrailLoadService.getLoadFunction();
@@ -65,12 +97,27 @@ export class EstimateLineItemService {
 
     datasource = new DataSource({
       store: store,
-      filter: this.buildFilter(filterOptions),
+      filter: this.buildFilter(requestOptions.filterOptions),
       reshapeOnPush: true,
       postProcess: (data) => this.mapWbsTags(data),
     });
 
+    this.auditTrailDataSource = datasource;
+
     return datasource;
+  }
+
+  reloadItems() {
+    if (this.auditTrailDataSource) {
+      this.auditTrailDataSource.reload();
+    }
+  }
+
+  updateEstimateItemsOnScaleChange(drawingId: string, scaleMultiplierRatio: number) {
+    return this.httpClient.post(
+      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/change-scale/${drawingId}`,
+      scaleMultiplierRatio
+    );
   }
 
   updateCustomItemSubmittedSource(shouldClearForm: boolean) {
@@ -85,63 +132,59 @@ export class EstimateLineItemService {
     itemId: string,
     estimateId: string,
     contentProvider: ContentProvider,
+    drawingId: string = null
   ) {
-    switch (contentProvider.providerKey) {
-      case 'building-data':
-        this.createBuildingDataItem(itemId, estimateId);
-        break;
-      case 'item-library':
-        this.createItemLibraryItem(itemId, estimateId);
-        break;
-      case 'luckins-uk':
-      case 'luckins-igh':
-        this.createLuckinsItem(itemId, estimateId);
-        break;
-      case 'topaz-electrical-us':
-      case 'topaz-electrical-ca':
-        this.createTopazItem(itemId, estimateId);
-        break;
-      default:
-        contentProvider
-          .getContentDetails(itemId)
-          .subscribe(contentItem => {
-            const estimateLineItem: EstimateLineItem = {
-              id: undefined,
-              itemId: contentItem.itemId,
-              itemDescription: contentItem.itemDescription,
-              catalog: contentItem.catalog,
-              discountMultiplier: 1,
-              estimateId: estimateId,
-              itemType: contentItem.itemType,
-              labor: contentItem.laborHours,
-              laborTotal: 0,
-              manufacturer: contentItem.manufacturerName,
-              unitPrice: contentItem.unitPrice,
-              catalogNumber: undefined,
-              material: contentItem.materialName,
-              netPrice: 0,
-              priceLaborUnit: contentItem.priceLaborUnit,
-              priceLaborUnitDisplayValue: contentItem.priceLaborUnitMeasure,
-              sizeString: contentItem.size,
-              sizes: [],
-              priceTotal: 0,
-              quantity: 0,
-              wbsMetadata: undefined,
-            };
-            this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem);
-          });
-        break;
-    }
+    this.estimateTakeoffFacade.setSelectedEstimateLineItem(undefined);
+
+    contentProvider
+      .getContentDetails(itemId)
+      .pipe(
+        map((contentItem) => {
+          const estimateLineItem = this.mapToEstimateLine(estimateId, contentItem, drawingId);
+          estimateLineItem.children = contentItem.children?.map((component) =>
+            this.mapToEstimateLine(estimateId, component, drawingId)
+          );
+          return estimateLineItem;
+        })
+      )
+      .subscribe((estimateLineItem) => {
+        this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem);
+      });
   }
 
-  createLuckinsItemWithPrice(item: EstimateLineItem): Observable<EstimateLineItem> {
-    return this.luckinsSearchService.getItemPrice(item.itemType).pipe(
-      map((priceViewModel) => {
-        item.unitPrice = priceViewModel.price;
+  private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null) {
+    const priceLaborUnit = contentItem.priceLaborUnit === undefined ? '' : contentItem.priceLaborUnit.toString() + ' ';
+    const estimateLineItem: EstimateLineItem = {
+      id: Guid.create().toString(),
+      itemId: contentItem.itemId,
+      itemDescription: contentItem.itemDescription,
+      catalog: contentItem.catalog,
+      drawingId: drawingId,
+      discountMultiplier: 1,
+      estimateId: estimateId,
+      itemType: contentItem.itemType,
+      labor: contentItem.laborHours,
+      manufacturer: contentItem.manufacturerName,
+      catalogNumber: contentItem.catalogNumber,
+      material: contentItem.materialName,
+      measureType: contentItem.measureType,
+      priceLaborUnit: contentItem.priceLaborUnit,
+      priceLaborUnitDisplayValue: !!contentItem.priceLaborUnit
+        ? `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`
+        : '',
+      quantity: contentItem.quantity ?? 0,
+      sizeString: contentItem.size,
+      sizes: [],
+      unitPrice: contentItem.unitPrice,
+      wbsMetadata: undefined,
+      isAssembly: contentItem.children?.length > 0,
+      // Calculated server side
+      laborTotal: 0,
+      netPrice: 0,
+      priceTotal: 0,
+    };
 
-        return item;
-      })
-    );
+    return estimateLineItem;
   }
 
   //  Method added in order to get the value of datasource dynamic property and store it in another property, `mepWbsTags`.
@@ -159,147 +202,11 @@ export class EstimateLineItemService {
     return data;
   }
 
-  private createBuildingDataItem(itemId: string, estimateId: string) {
-    //TODO: HON-7145
-    return undefined;
-  }
-
-  private createItemLibraryItem(itemId: string, estimateId: string) {
-    this.itemLibrarySearchService
-      .getItemDetails(itemId)
-      .pipe(
-        filter((details) => !!details),
-        map((itemLibraryItem) => {
-          const item = <EstimateLineItem>{
-            id: null,
-            catalog: Catalog.Custom,
-            catalogNumber: itemLibraryItem.catalogNumber,
-            discountMultiplier: 1,
-            estimateId: estimateId,
-            itemId: itemId,
-            itemDescription: itemLibraryItem.description,
-            itemType: itemLibraryItem.itemType,
-            labor: itemLibraryItem.labor,
-            laborTotal: 0,
-            manufacturer: itemLibraryItem.manufacturer,
-            material: itemLibraryItem.material,
-            netPrice: 0,
-            priceTotal: 0,
-            priceLaborUnit: 0,
-            priceLaborUnitDisplayValue: itemLibraryItem.pricePer,
-            sizeString: itemLibraryItem.sizeString,
-            sizes: [],
-            unitPrice: itemLibraryItem.price,
-            quantity: 0,
-          };
-
-          const numericPriceLaborUnit = parseFloat(itemLibraryItem.pricePer);
-          if (numericPriceLaborUnit) {
-            item.priceLaborUnit = numericPriceLaborUnit;
-          }
-
-          return item;
-        })
-      )
-      .subscribe((item) => {
-        this.estimateTakeoffFacade.setSelectedEstimateLineItem(item);
-      });
-  }
-
-  private createLuckinsItem(itemId: string, estimateId: string) {
-    this.luckinsSearchService
-      .getItemDetails(itemId)
-      .pipe(
-        filter((details) => !!details),
-        map((luckinsFitting) => {
-          const item = <EstimateLineItem>{
-            id: null,
-            catalog: Catalog.Luckins,
-            catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
-            discountMultiplier: 1,
-            estimateId: estimateId,
-            itemId: itemId,
-            itemDescription: luckinsFitting.basicDetails.shortDescription,
-            itemType: luckinsFitting.tsiItemCode,
-            labor: luckinsFitting.basicDetails.installationTime,
-            laborTotal: 0,
-            manufacturer: luckinsFitting.manufacturerName,
-            material: luckinsFitting.materialName,
-            netPrice: 0,
-            priceTotal: 0,
-            priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity,
-            priceLaborUnitDisplayValue: `${luckinsFitting.sizes[0]?.priceQuantity} ${luckinsFitting.sizes[0]?.priceUnit}`,
-            sizeString: luckinsFitting.sizesString[0],
-            sizes: [],
-            unitPrice: 0,
-            quantity: 0,
-          };
-
-          return item;
-        })
-      )
-      .subscribe((item) => {
-        this.estimateTakeoffFacade.fetchLuckinsItemPrice(item);
-      });
-  }
-
-  private createTopazItem(itemId: string, estimateId: string) {
-    this.topazSearchService
-      .getItemDetails(itemId)
-      .pipe(
-        filter((details) => !!details),
-        map((topazFitting) => {
-          const item = <EstimateLineItem>{
-            id: null,
-            catalog: Catalog.Topaz,
-            catalogNumber: topazFitting.usCatalogueNumber,
-            discountMultiplier: 1,
-            estimateId: estimateId,
-            itemId: itemId,
-            itemDescription: topazFitting.longDescription,
-            itemType: topazFitting.itemType,
-            labor: 0,
-            laborTotal: 0,
-            manufacturer: topazFitting.manufacturerName,
-            material: topazFitting.materialName,
-            netPrice: 0,
-            priceTotal: 0,
-            priceLaborUnit: 0,
-            priceLaborUnitDisplayValue: topazFitting.laborUnit,
-            sizeString: topazFitting.size,
-            sizes: [],
-            unitPrice: topazFitting.usPrice,
-            quantity: 0,
-          };
-
-          const numericPriceLaborUnit = parseFloat(topazFitting.pricePerUnit);
-          if (numericPriceLaborUnit) {
-            item.priceLaborUnit = numericPriceLaborUnit;
-          }
-
-          const numericLabor = parseFloat(topazFitting.trimbleLabor);
-          if (numericLabor) {
-            item.labor = numericLabor;
-          }
-
-          return item;
-        })
-      )
-      .subscribe((item) => {
-        this.estimateTakeoffFacade.setSelectedEstimateLineItem(item);
-      });
-  }
-
-  private onErrorHandler(error: Error) {
-    this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
-    this.updateCustomItemSubmittedSource(false);
-    this.updateCustomItemSpinnerSource(false);
-  }
-
   private onBeforeSend(method: any, options: any, accessToken: string): any {
     options.headers = {
       Authorization: accessToken,
     };
+
     return options;
   }
 

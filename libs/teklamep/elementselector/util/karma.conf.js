@@ -17,7 +17,7 @@ module.exports = function(config) {
       classNameFormatter: undefined,
       properties: {},
       xmlVersion: null,
-      outputDir: join(__dirname, '../../../../testreports'),
+      outputDir: join(__dirname, '../../../../testreports/teklamep-elementselector-util'),
       outputFile: 'teklamep-elementselector-util.xml'
     },
     reporters: ['progress', 'junit', 'kjhtml', 'verbose'],

@@ -9,7 +9,6 @@ export interface IFeatureToggle {
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_TakeoffListMgmt: boolean;
   TruEst_Application_Settings: boolean;
-  TruEst_Contacts: boolean;
   TruEst_Sites: boolean;
   TruEst_NewTakeoff: boolean;
   TruEst_Dev_SetCountLength: boolean;
@@ -21,6 +20,7 @@ export interface IFeatureToggle {
   TruEst_Assemblies: boolean;
   TruEst_EditItem: boolean;
   TruEst_Contacts_Slider: boolean;
+  TruEst_LMP: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -35,7 +35,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_TakeoffListMgmt: boolean;
   TruEst_Application_Settings: boolean;
-  TruEst_Contacts: boolean;
   TruEst_Sites: boolean;
   TruEst_NewTakeoff: boolean;
   TruEst_NewGraphicalTakeoff: boolean;
@@ -49,6 +48,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Assemblies: boolean;
   TruEst_EditItem: boolean;
   TruEst_Contacts_Slider: boolean;
+  TruEst_LMP:boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -63,7 +63,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Takeoff_FullPricing: false,
   TruEst_TakeoffListMgmt: false,
   TruEst_Application_Settings: false,
-  TruEst_Contacts: false,
   TruEst_Sites: false,
   TruEst_NewTakeoff: false,
   TruEst_NewGraphicalTakeoff: false,
@@ -76,5 +75,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_PurchaseOrders: false,
   TruEst_Assemblies: false,
   TruEst_EditItem: false,
-  TruEst_Contacts_Slider: false
+  TruEst_Contacts_Slider: false,
+  TruEst_LMP: false
 };

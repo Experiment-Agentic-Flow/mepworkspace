@@ -170,15 +170,3 @@ input::-webkit-inner-spin-button {
   justify-content: flex-start;
   max-height: 50px;
 }
-.panel-footer{
-  display: flex;
-  justify-content: flex-end;
-  position: fixed;
-  width: 345px;
-  bottom: 0;
-  margin-left: -1px;
-  padding: 10px;
-  background-color: $col_white;
-  border-left: 1px solid $col_gray_2;
-  min-height: 60px;
-}

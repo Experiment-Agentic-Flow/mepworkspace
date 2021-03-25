@@ -14,7 +14,7 @@
       <div id='settings-cog-popover' class="settings-popover" [hidden]="!settingsPopupVisible">
         <div class="settings-menu">
           <a id="companySettingsMenuLink" [routerLink]="['/companysettings']" (click)="closeSettingsPopover()" >{{ t('companySettings') }}</a>
-          <ng-container *featureToggle="'TruEst_Contacts'">
+          <ng-container>
             <a id="contactsMenuLink" (click)="clickLink($event, 'contacts')">{{ t('contacts') }}</a>
           </ng-container>
           <ng-container *featureToggle="'TruEst_Sites'">
@@ -23,7 +23,8 @@
           <ng-container>
             <a id="itemManagerMenuLink" (click)="clickItemManagerLink($event)">{{ t('myContent') }}</a>
           </ng-container>
-          <a id="ampMenuLink" href={{ampURI}} target="_blank">{{ t('amp') }}</a>
+          <a *ngIf="!(featureToggleData$ | async).TruEst_LMP" id="ampMenuLink" href={{ampURI}} target="_blank">{{ t('amp') }}</a>
+          <a *ngIf="(featureToggleData$ | async).TruEst_LMP" id="lmpMenuLink" href={{lmpURI}} target="_blank">{{ t('amp') }}</a>
         </div>
       </div>
 

@@ -2,6 +2,10 @@
 @import 'trimbleStyles/colors.scss';
 @import 'trimbleStyles/inputs.scss';
 
+.mep-busy-background {
+  position: absolute; // prevent spinner background from bleeding across entire screen.
+}
+
 .vertical-panel {
   opacity: 0;
   width: calc(100% - 48px)!important;
@@ -118,8 +122,8 @@
 .panel-footer {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   position: fixed;
-  width: 100%;
   bottom: 0;
   margin-left: -1px;
   padding: 10px;

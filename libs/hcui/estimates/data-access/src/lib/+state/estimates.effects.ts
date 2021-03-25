@@ -34,8 +34,7 @@ import {
   ReloadEstimate,
   EstimateTransferError,
   EditEstimateStatus,
-  LoadFinalPricingError,
-  DuplicatedUpdateEstimateVersion
+  LoadFinalPricingError
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -179,8 +178,7 @@ export class EstimatesEffects {
       return this.restestimateService.duplicateEstimate(action.payload).pipe(
         mergeMap(data =>
           [
-            new EstimateDuplicated(action.payload, data),
-            new DuplicatedUpdateEstimateVersion()
+            new EstimateDuplicated(action.payload, data)
           ]
         )
       )

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentRegistrationService } from './component-registration.service';
 import {
   SearchBarComponent,
@@ -22,6 +22,7 @@ import { ItemAddedEvent } from '../models/events/item-added-event';
 @Injectable({ providedIn: 'root' })
 export class ContentSearchService {
   private defaultSelected = false;
+
   /**
    * Options to customize the look and functionality of content search.
    *
@@ -50,33 +51,34 @@ export class ContentSearchService {
 
   constructor(
     private eventPublisherService: EventPublisherService,
-    private contentProviderFacade: ContentProviderFacade,
+    private searchProviderFacade: SearchProviderFacade,
     private componentRegistrationService: ComponentRegistrationService,
     private configurationService: ContentSearchConfigurationService
-  ) {}
+  ) { }
 
   addSearchProviders(searchProviderConfigs: ContentSearchProviderConfig[]) {
     this.defaultSelected = false;
-    this.contentProviderFacade.removeContentProviders();
+    this.searchProviderFacade.removeSearchProviders();
     searchProviderConfigs.forEach(provider => this.addSearchProvider(provider));
   }
+
   /**
    * Register search providers that should be available to content search to perform searches against.
    **/
   addSearchProvider(searchProviderConfig: ContentSearchProviderConfig): void {
     this.configurationService.validateProviderConfig(searchProviderConfig);
 
-    combineLatest([this.contentProviderFacade.contentProviders$, this.contentProviderFacade.selectedContentProviderId$])
+    combineLatest([this.searchProviderFacade.searchProviders$, this.searchProviderFacade.selectedSearchProviderId$])
       .pipe(
         take(1),
-        map(([contentProviders, selectedContentProviderId]) => {
-          const existingProvider = contentProviders.find(provider => provider.name === searchProviderConfig.providerName);
+        map(([searchProviders, selectedSearchProviderId]) => {
+          const existingProvider = searchProviders.find(provider => provider.name === searchProviderConfig.providerName);
           if (existingProvider) {
-            if (selectedContentProviderId === '') {
-              this.contentProviderFacade.selectContentProvider(existingProvider.id);
+            if (selectedSearchProviderId === '') {
+              this.searchProviderFacade.selectSearchProvider(existingProvider.id);
             }
           } else {
-            const providerId = this.contentProviderFacade.addContentProvider(
+            const providerId = this.searchProviderFacade.addSearchProvider(
               searchProviderConfig.providerName,
               searchProviderConfig.providerKey,
               searchProviderConfig.searchAdapter
@@ -109,7 +111,7 @@ export class ContentSearchService {
 
             // First content added is selected by default.
             if (!this.defaultSelected) {
-              this.contentProviderFacade.selectContentProvider(providerId);
+              this.searchProviderFacade.selectSearchProvider(providerId);
               this.defaultSelected = true;
             }
           }

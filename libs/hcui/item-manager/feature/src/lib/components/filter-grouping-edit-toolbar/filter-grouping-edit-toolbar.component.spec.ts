@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import { FilterGroupingEditToolbarComponent } from './filter-grouping-edit-toolbar.component';
@@ -39,18 +39,17 @@ describe('FilterGroupingEditComponent', () => {
     });
   });
 
-  it('should call onEditClicked when the edit button is clicked ', () => {
+  it('should call onEditClicked when the edit button is clicked ', fakeAsync(() => {
     component.showEdit = true;
     spyOn(component, 'onEditClicked');
     fixture.detectChanges();
 
     let editButtonElement = fixture.debugElement.query(By.css('#btnEdit'));
     editButtonElement.triggerEventHandler('click', "test");
+    flush();
     
-    fixture.whenStable().then(() => {
-      expect(component.onEditClicked).toHaveBeenCalledWith("test");
-    });
-  });
+    expect(component.onEditClicked).toHaveBeenCalledWith("test");
+  }));
   
   it('OnEditClicked() should emit editItemClicked ', () => {
     spyOn(component.editItemClicked, 'emit');

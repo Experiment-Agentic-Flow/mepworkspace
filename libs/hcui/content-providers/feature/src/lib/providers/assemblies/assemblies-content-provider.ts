@@ -1,16 +1,14 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { take, filter, map } from 'rxjs/operators';
+import { take, filter, map, switchMap } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
-import {
-  AssemblyDetails,
-  AssembliesSearchAdapter,
-  AssembliesSearchService,
-} from '@hcworkspace/hcui/content-providers/assemblies/data-access';
-import { Catalog, ContentItem, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+
+import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyComponent, AssemblySearchAdapter, AssemblySearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { of } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
@@ -18,8 +16,8 @@ export class AssembliesContentProvider implements ContentProvider {
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
-    private assembliesSearchAdapter: AssembliesSearchAdapter,
-    private assembliesSearchSerive: AssembliesSearchService,
+    private assemblySearchAdapter: AssemblySearchAdapter,
+    private assemblySearchService: AssemblySearchService,
     private translocoService: TranslocoService
   ) {
     this.translocoService.events$
@@ -31,11 +29,11 @@ export class AssembliesContentProvider implements ContentProvider {
         this.contentSearchConfig = {
           providerName: this.translocoService.translate(`${scopeName}.assemblies.providerName`),
           providerKey: this.providerKey,
-          searchAdapter: this.assembliesSearchAdapter,
+          searchAdapter: this.assemblySearchAdapter,
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(),
+                columnDefinitions: this.getSearchColumnDefinitions(),
               },
             },
           },
@@ -43,18 +41,20 @@ export class AssembliesContentProvider implements ContentProvider {
       });
   }
 
-  getContentDetails(itemId: string) {
-    return this.assembliesSearchSerive.getAssemblyDetails(itemId).pipe(
-      map((assemblyDetails: AssemblyDetails) => {
+  getContentDetails(assemblyId: string) {
+    return of(this.assemblySearchAdapter.cachedSearchResults.find(assembly => assembly.assemblyId === assemblyId)).pipe(
+      switchMap((assembly)=> assembly ? of(assembly) : this.assemblySearchService.searchAssembly(assemblyId)),
+      map(assembly => {
         const item: ContentItem = {
-          itemId: itemId,
-          itemDescription: assemblyDetails.assemblyName,
+          itemId: assembly.assemblyId,
+          itemDescription: assembly.name,
           catalogNumber: undefined,
+          children: this.mapAssemblyComponentToContentItem(assembly.components),
           laborHours: undefined,
           manufacturerName: undefined,
-          measureType: undefined,
-          priceLaborUnit: undefined,
-          priceLaborUnitMeasure: undefined,
+          measureType: ItemMeasureType.Count,
+          priceLaborUnit: 0,
+          priceLaborUnitMeasure: '',
           size: undefined,
           unitPrice: undefined,
           catalog: Catalog.Assemblies,
@@ -64,10 +64,78 @@ export class AssembliesContentProvider implements ContentProvider {
     );
   }
 
-  private getGridColumns(): GridColumn[] {
+  private mapAssemblyComponentToContentItem(assemblyComponents: AssemblyComponent[]): ContentItem[] {
+    const mappedItems =  assemblyComponents.map(component => <ContentItem>{
+      itemId: component.componentId,
+      itemDescription: component.productName,
+      itemType: component.productClass,
+      manufacturerName: component.manufacturerName,
+      size: component.componentName,
+      catalogNumber: component.catalogNumber,
+      quantity: component.quantity,
+      materialName: component.material,
+      measureType: component.measureType,
+      priceLaborUnit: this.handlePriceLaborUomVariance(component), // This should be set before unit price / labor hour values
+      priceLaborUnitMeasure: '',
+      unitPrice: component.traser?.column3Price || 0,
+      laborHours: component.accubid?.labor || 0,
+      catalog: Catalog.Assemblies,
+    });
+    return mappedItems;
+  }
+
+  /**
+   * The content being returned may or may not include price and labor information for the component.
+   * There may be values present for one, both or neither.
+   * Additionally if both pieces of information are present the unit quantity values may not match. This is
+   * not currently supported as we only maintain a single priceLabourUnit value.
+   * 
+   * This function will try and resolve as best we can the various permutations of the data returned.
+   **/
+  private handlePriceLaborUomVariance(component: AssemblyComponent)
+  {
+    const mapPriceLaborUnit = (uom: string) => {
+      switch (uom) {
+        case 'E':
+          return 1;
+        case 'C':
+          return 100;
+        case 'M':
+          return 1000;
+        default:
+          return 0;
+      }
+    };
+
+    const priceUoMQuantity = mapPriceLaborUnit(component.traser?.uom.trim());
+    const laborUoMQuantity = mapPriceLaborUnit(component.accubid?.uom.trim());
+
+    if(!priceUoMQuantity && !laborUoMQuantity) { 
+      return 1; // No price or labor information, default to 1.
+    }
+    else if(!priceUoMQuantity) {
+      return laborUoMQuantity; // No price information, fallback on labor value.
+    }
+    else if(!laborUoMQuantity) { 
+      return priceUoMQuantity; // No labor information, fallback on price value.
+    }
+    // In the case of a mismatch, multiply up either the price or labor values to maintain a single priceLaborUnit value.
+    else if(priceUoMQuantity < laborUoMQuantity) {
+      component.traser.column3Price = component.traser.column3Price * (laborUoMQuantity / priceUoMQuantity);
+      return laborUoMQuantity;
+    }
+    else if(laborUoMQuantity < priceUoMQuantity) {
+      component.accubid.labor = component.accubid.labor * (priceUoMQuantity / laborUoMQuantity);
+      return priceUoMQuantity;
+    }
+    
+    return priceUoMQuantity;
+  }
+
+  private getSearchColumnDefinitions(): GridColumn[] {
     return [
       {
-        dataField: 'assemblyName',
+        dataField: 'name',
         caption: this.translocoService.translate(`${scopeName}.assemblies.assemblyDescription`),
       },
     ];

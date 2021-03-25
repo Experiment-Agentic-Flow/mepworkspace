@@ -42,8 +42,7 @@ export enum EstimatesActionTypes {
   EditEstimateStatus = "[Estimates] EditEstimateStatus",
   LoadEstimateFinalPricing = '[Estimates] Load Estimate Final Pricing',
   EstimateFinalPricingLoaded = '[Estimates] Estimate Final Pricing Loaded',
-  LoadFinalPricingError = '[Estimates] Load Final Pricing Error',
-  DuplicatedUpdateEstimateVersion= "[Estimates] Duplicated Update Estimate Version",
+  LoadFinalPricingError = '[Estimates] Load Final Pricing Error'
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -223,10 +222,6 @@ export class LoadFinalPricingError implements Action {
   constructor(public error: any, public estimateId: any) { }
 }
 
-export class DuplicatedUpdateEstimateVersion implements Action {
-  readonly type = EstimatesActionTypes.DuplicatedUpdateEstimateVersion;
-}
-
 export type EstimatesAction =
   ApiErrorEstimates
   | LoadEstimates
@@ -261,8 +256,7 @@ export type EstimatesAction =
   | EditEstimateStatus
   | LoadEstimateFinalPricing
   | EstimateFinalPricingLoaded
-  | LoadFinalPricingError
-  | DuplicatedUpdateEstimateVersion;
+  | LoadFinalPricingError;
 
 export const fromEstimatesActions = {
   ApiErrorEstimates,
@@ -297,6 +291,5 @@ export const fromEstimatesActions = {
   EditEstimateStatus,
   LoadEstimateFinalPricing,
   EstimateFinalPricingLoaded,
-  LoadFinalPricingError,
-  DuplicatedUpdateEstimateVersion
+  LoadFinalPricingError
 };

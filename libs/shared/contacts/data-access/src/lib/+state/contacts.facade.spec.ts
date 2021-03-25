@@ -16,7 +16,8 @@ describe('ContactsFacade', () => {
   const initialState: ContactsState = {
     contacts: [],
     loadedContactsStatus: false,
-    isBusy: false
+    isBusy: false,
+    isPanelOpen: false,
   };
 
   let store: MockStore<ContactsPartialState>;
@@ -27,19 +28,43 @@ describe('ContactsFacade', () => {
       providers: [
         ContactsFacade,
         provideMockStore({
-          initialState
-        })
-      ]
+          initialState,
+        }),
+      ],
     });
     store = TestBed.inject(Store) as MockStore<ContactsPartialState>;
   });
 
   it('contacts$ should return the contacts loaded', () => {
     const dummyContacts: Contact[] = [
-      { id: '2000', firstName: 'Errata', lastName: 'Impex', email: 'errataImpex@ei.ro', company: null },
-      { id: '5000', firstName: 'Dummy', lastName: 'Dummy', email: 'dummy.dummy@dummy.dummy', company: 'CovrigiSRL' }
+      {
+        id: '2000',
+        firstName: 'Errata',
+        lastName: 'Impex',
+        email: 'errataImpex@ei.ro',
+        company: null,
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      },
+      {
+        id: '5000',
+        firstName: 'Dummy',
+        lastName: 'Dummy',
+        email: 'dummy.dummy@dummy.dummy',
+        company: 'CovrigiSRL',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      },
     ];
-    spyOn(store, 'select').and.callFake(selector => {
+    spyOn(store, 'select').and.callFake((selector) => {
       if (selector === contactsQuery.getContacts) {
         return of(dummyContacts);
       }
@@ -47,12 +72,12 @@ describe('ContactsFacade', () => {
     });
     const facade = new ContactsFacade(store);
     let contacts = [];
-    facade.contacts$.subscribe(receivedContacts => (contacts = receivedContacts));
+    facade.contacts$.subscribe((receivedContacts) => (contacts = receivedContacts));
     expect(contacts).toEqual(dummyContacts);
   });
 
   it('loadedContacts$ should return true if contacts are loaded', () => {
-    spyOn(store, 'select').and.callFake(selector => {
+    spyOn(store, 'select').and.callFake((selector) => {
       if (selector === contactsQuery.getLoadedContactsStatus) {
         return of(true);
       }
@@ -61,7 +86,7 @@ describe('ContactsFacade', () => {
     const facade = new ContactsFacade(store);
     let loadedContactsStatus;
     facade.loadedContactsStatus$.subscribe(
-      receivedLoadedContactsStatus => (loadedContactsStatus = receivedLoadedContactsStatus)
+      (receivedLoadedContactsStatus) => (loadedContactsStatus = receivedLoadedContactsStatus)
     );
     expect(loadedContactsStatus).toEqual(true);
   });
@@ -85,7 +110,13 @@ describe('ContactsFacade', () => {
       firstName: 'Kon',
       lastName: 'Lay',
       email: 'kon.lay@dcu.com',
-      company: 'Amazon'
+      company: 'Amazon',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
 
     facade.saveContact(contact);
@@ -105,8 +136,8 @@ describe('ContactsFacade', () => {
     expect(action).toEqual(ContactsActions.deleteContact({ payload: contactId }));
   });
 
-  it('isBusy$ should return true if status is set on true', () => {
-    spyOn(store, 'select').and.callFake(selector => {
+  it('isBusy$ is updated with the status from the store', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
       if (selector === contactsQuery.getStatus) {
         return of(true);
       }
@@ -114,7 +145,40 @@ describe('ContactsFacade', () => {
     });
     const facade = new ContactsFacade(store);
     let isBusy;
-    facade.isBusy$.subscribe(receivedStatus => (isBusy = receivedStatus));
+    facade.isBusy$.subscribe((receivedStatus) => (isBusy = receivedStatus));
     expect(isBusy).toEqual(true);
+  });
+
+  it('isPanelOpen$ is updated with the panel status from the store', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === contactsQuery.getStatusPanel) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+    const facade = new ContactsFacade(store);
+    let isPanelOpen;
+    facade.isPanelOpen$.subscribe((receivedStatus) => (isPanelOpen = receivedStatus));
+    expect(isPanelOpen).toEqual(true);
+  });
+
+  it('openPanel() shoud dispatch a open panel action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new ContactsFacade(store);
+
+    facade.openPanel();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ContactsActions.openPanel());
+  });
+
+  it('closePanel() shoud dispatch a close panel action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new ContactsFacade(store);
+
+    facade.closePanel();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ContactsActions.closePanel());
   });
 });

@@ -119,8 +119,7 @@ describe('Priced items component', () => {
       luckinsCancelCheckForPriceUpdate() { },
       applyPriceUpdateForLuckinsItems() { },
       isCHLicense$: of(false),
-      hideSystems$: of(false),
-      isFeatureContacts$: of(false)
+      hideSystems$: of(false)      
     };
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{

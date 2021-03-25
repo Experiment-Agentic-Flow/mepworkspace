@@ -7,7 +7,7 @@ import { SearchPanelComponent } from '../../components/content-panels/search-pan
 import { By } from '@angular/platform-browser';
 import { ActionPanelComponent } from '../../components/content-panels/action-panel/action-panel.component';
 import { ResultsPanelComponent } from '../../components/content-panels/results-panel/results-panel.component';
-import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { ContentSearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchConfigurationService } from '../../services/content-search-configuration.service';
@@ -33,9 +33,9 @@ describe('ContentSearchComponent', () => {
       validateProviderConfig() { }
     };
 
-    const contentProviderFacadeStub = {
-      selectedContentProvider$: of({ searchAdapter: { filterCategoriesSupported: true } }),
-      contentProviders$: of()
+    const searchProviderFacadeStub = {
+      selectedSearchProvider$: of({ searchAdapter: { filterCategoriesSupported: true } }),
+      searchProviders$: of()
     };
 
     const contentSearchFacadeStub = <any>{
@@ -61,7 +61,7 @@ describe('ContentSearchComponent', () => {
         { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub },
         { provide: EventPublisherService, useFactory: () => eventPublisherServiceStub },
         { provide: ContentSearchConfigurationService, useFactory: () => configurationServiceStub },
-        { provide: ContentProviderFacade, useFactory: () => contentProviderFacadeStub }
+        { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -92,8 +92,8 @@ describe('ContentSearchComponent', () => {
       showFilterPanel: true
     });
 
-    const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
+    const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+    searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
@@ -111,8 +111,8 @@ describe('ContentSearchComponent', () => {
       showFilterPanel: true
     });
 
-    const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: false } });
+    const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+    searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: false } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
@@ -130,8 +130,8 @@ describe('ContentSearchComponent', () => {
       showFilterPanel: false
     });
 
-    const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
+    const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+    searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
@@ -149,8 +149,8 @@ describe('ContentSearchComponent', () => {
       showFilterPanel: false
     });
 
-    const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: false } });
+    const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+    searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: false } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
@@ -266,7 +266,7 @@ describe('ContentSearchComponent', () => {
     });
 
     const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-    contentSearchFacade.searchTerm$ =  of('search-term')
+    contentSearchFacade.searchTerm$ = of('search-term')
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
@@ -407,10 +407,10 @@ describe('ContentSearchComponent', () => {
         .injector.get(ActionPanelComponent);
 
       // Act
-      actionPanelComponent.actionClicked.emit({ actionKey: 'addSearchItem', args: { providerKey: 'provider-key',  data: { id: '1' } } });
+      actionPanelComponent.actionClicked.emit({ actionKey: 'addSearchItem', args: { providerKey: 'provider-key', data: { id: '1' } } });
 
       // Assert
-      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', { providerKey: 'provider-key',  data: { id: '1' } });
+      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', { providerKey: 'provider-key', data: { id: '1' } });
     });
 
     it('should ensure all events are completed when the component is destroyed', () => {
@@ -435,8 +435,8 @@ describe('ContentSearchComponent', () => {
         showFilterPanel: true
       });
 
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.selectedFilterCategories$ = <any>of([{ filterHeading: 'test' }]);
@@ -458,8 +458,8 @@ describe('ContentSearchComponent', () => {
         showFilterPanel: false
       });
 
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.selectedFilterCategories$ = <any>of([{ name: 'filter-heading' }]);
@@ -481,8 +481,8 @@ describe('ContentSearchComponent', () => {
         showFilterPanel: true
       });
 
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.selectedFilterCategories$ = <any>of([]);

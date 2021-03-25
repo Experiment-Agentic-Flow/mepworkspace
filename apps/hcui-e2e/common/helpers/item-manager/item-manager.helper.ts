@@ -940,4 +940,31 @@ export class ItemManagerHelper {
     await this.NewGraphicalTakeoffPage.ClickContentSourceToSelect(BranchWiringResources.ItemLibrary);
     await browser.sleep(3000);
   }
+
+  public async RenameFolder(name, revisedName) {
+    await this.NavigateToMyContent();
+    await browser.sleep(3000);
+    await this.CreateFolder(name);
+    await browser.sleep(3000);
+    await this.ItemManagerPage.ClickEditNameButton();
+    await browser.sleep(3000);
+    await this.ModalPage.EnterValueInTextbox(revisedName, true);
+    await browser.sleep(3000);
+    await this.ModalPage.ClickSubmitButton();
+    await browser.sleep(3000);
+  }
+  
+  public async RenameItemList(name, revisedName) {
+    await this.NavigateToMyContent();
+    await browser.sleep(3000);
+    await this.CreateItemList(name);
+    await browser.sleep(3000);
+    await this.ItemManagerPage.ClickEditNameButton();
+    await browser.sleep(3000);
+    await this.ModalPage.EnterValueInTextbox(revisedName, true);
+    await browser.sleep(3000);
+    await this.ModalPage.ClickSubmitButton();
+    await browser.sleep(3000);
+  }
+
 } // end ItemManagerHelper

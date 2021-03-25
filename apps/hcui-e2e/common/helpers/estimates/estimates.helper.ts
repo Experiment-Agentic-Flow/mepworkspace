@@ -181,5 +181,6 @@ export class EstimatesHelper {
     }
 
     await new CreateEstimatePage().ClickCreateEstimateButton();
+    await browser.sleep(2500);
   }
 } // end EstimatesHelper

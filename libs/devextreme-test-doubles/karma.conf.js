@@ -9,7 +9,7 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../testreports',
+      outputDir: '../../testreports/devextreme-test-doubles',
       outputFile: 'devextreme-test-doubles.xml',
       suite: '',
       useBrowserName: false,
