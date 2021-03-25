@@ -12,10 +12,10 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcu
         [title]="cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
         [ngClass]="{
           'cell-value-manually-changed': isCellManuallyChanged(cell),
-          'read-only-cell': cell.data.drawingId !== null && cell.data.drawingId !== undefined
+          'read-only-cell': !!cell.data.drawingId
         }"
       >
-        <ng-container *ngIf="cell.data.drawingId !== null && cell.data.drawingId !== undefined; else unlinkedQuantity">
+        <ng-container *ngIf="!!cell.data.drawingId; else unlinkedQuantity">
           <div class="row">
             <div class="col-auto link-icon-container" title="{{ t('linkedAnnotation') }}">
               <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon

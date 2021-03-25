@@ -7,7 +7,7 @@ import { concat, EMPTY, forkJoin, Observable, throwError} from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
-  CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION, WbsNode
+  CanvasCommand, CanvasObject, ContentProvider, EstimateLineItemCreationConfig, KEY_BINDING_ACTION, WbsNode
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { of } from 'rxjs';
@@ -122,12 +122,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   };
 
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
-  createEstimateLineItem = (itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null, drawingName: string = null) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
-      itemId,
-      estimateId,
-      contentProvider,
-      drawingId,
-      drawingName
+  createEstimateLineItem = (estimateLineItemCreationConfig: EstimateLineItemCreationConfig) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
+    estimateLineItemCreationConfig
   );
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);

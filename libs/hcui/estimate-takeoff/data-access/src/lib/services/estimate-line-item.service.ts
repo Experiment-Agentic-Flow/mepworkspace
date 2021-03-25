@@ -1,6 +1,6 @@
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
-import { EstimateLineItem, ContentProvider, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, ContentProvider, ContentItem, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions } from '../models/filter-options';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
@@ -103,20 +103,30 @@ export class EstimateLineItemService {
     this.customItemSpinnerSource.next(showSpinner);
   }
 
-  createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null, drawingName: string = null) {
-    contentProvider
-      .getContentDetails(itemId)
+  createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
+    estimateLineItemCreationConfig.contentProvider
+      .getContentDetails(estimateLineItemCreationConfig.itemId)
       .pipe(
         map((contentItem) => {
-          const estimateLineItem = this.mapToEstimateLine(estimateId, contentItem, drawingId, drawingName);
+          const estimateLineItem = this.mapToEstimateLine(
+            estimateLineItemCreationConfig.estimateId,
+            contentItem,
+            estimateLineItemCreationConfig.drawingId,
+            estimateLineItemCreationConfig.drawingName
+          );
           estimateLineItem.children = contentItem.children?.map((component) =>
-            this.mapToEstimateLine(estimateId, component, drawingId, drawingName)
+            this.mapToEstimateLine(
+              estimateLineItemCreationConfig.estimateId,
+              component,
+              estimateLineItemCreationConfig.drawingId,
+              estimateLineItemCreationConfig.drawingName
+            )
           );
           return estimateLineItem;
         })
       )
       .subscribe((estimateLineItem) => {
-        this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem)
+        this.estimateTakeoffFacade.setSelectedEstimateLineItem(estimateLineItem);
       });
   }
 
