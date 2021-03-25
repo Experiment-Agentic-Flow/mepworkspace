@@ -10,6 +10,7 @@ import {
 import { Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -352,7 +353,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
           this.activeRun = event.data.currentRun;
-          const rawShapes = this.extractRawShape(this.activeRun);
+          const rawShapes = this.extractRawShapes(this.activeRun, true);
           //Dispatch an action to update the current 'Annotation' object
           this.stateService.updateCurrentAnnotationGroup(rawShapes);
         }
@@ -383,11 +384,13 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
-  extractRawShape(objects) {
-    const rawShapes: CanvasObject[] = [];
+  extractRawShapes(objects, isTakeoffAnnotation) {
+    const rawShapes: Annotation[] = [];
     for (const obj of objects) {
-      const parsedObject = JSON.parse(obj.rawShape);
-      parsedObject.takeoffId = this.estimateLineItem.id;
+      const parsedObject: Annotation = JSON.parse(obj.rawShape);
+      if ( isTakeoffAnnotation ) {
+        parsedObject.takeoffId = this.estimateLineItem.id;
+      }
       rawShapes.push(parsedObject);
     }
     //for every click rawShapes returns all the shapes in the group
@@ -776,5 +779,56 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.isAddTakeoffBusy = false;
         }
       );
+  }
+
+  // Handler for data changes on canvas such as create new rectangle, or edit (move) a takeoff line joint, or delete object
+  onDataChanged(event: any) {
+
+    if (event && event.action !== null) {
+
+      const objects = event?.data?.objects;
+
+      // Save action is used for save and edit, check event.data.options.isNew for false or true
+      switch (event.action) {
+        case 'save': 
+
+          // SAVE AND EDIT NON-TAKEOFF ANNOTATIONS
+          // Note highlighter is not implemented. For one thing it probably needs an event fired in mouseup, eg:
+          // self.canvas.fire(self.EVENTS.newObjectAdded, circle);
+          const isNonTakeoffAnnotation = ( ["rectangle","circle","arrow","stickyNote"].includes(objects[0].groupType) );
+          if ( isNonTakeoffAnnotation ) {
+            const annotations: Annotation[] = this.extractRawShapes(objects, false);
+            const annotationGroup: AnnotationGroup = {
+              id: objects[0].groupId, // can't use estimateLineItemId, this provides consistent value whether insert or update
+              drawingId: this.activeDrawing.id,
+              estimateId: this.selectedEstimateId,
+              measureType: null,
+              estimateLineItemId: null,
+              annotations: annotations
+            }
+            this.stateService.saveNonTakeoffAnnotations(annotationGroup);
+          }
+
+          break;
+
+      /// DELETE NON-TAKEOFF ANNOTATIONS not implemented yet ///
+      /// this code came from takeoff.component.ts onDataChanged, note comments there previously: ///
+
+      // case 'delete':
+
+      //   // deleteId is the id of the first item taken off
+      //   // this is redundant -- takeoff tickshee is firing the delete -- in redux we get
+      //   // double deleteTakeoff actions
+      //   //not really redundant if delete action originates from the canvas
+      //   // added new property to delete callback to indicate a need to delete from facade.
+      //   if (event.data.hardDelete) {
+      //     const deleteId = event.data.objects[0].groupId;
+      //     this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
+      //   }
+      //   break;
+
+      }
+      
+    }
   }
 }
