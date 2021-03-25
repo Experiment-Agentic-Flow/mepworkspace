@@ -776,13 +776,18 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.isRemoveDialogVisible).toBe(false);
       });
 
-      it('should set drawingToDelete to null on calling deleteDrawing', () => {
+      it('should set drawingToDelete to null and activeAnnotations to null on calling deleteDrawing', () => {
         const drawingsFacade = TestBed.inject(DrawingsFacade);
         const drawing = new DrawingListModel({ name: 'test' } as Drawing);
-        component.drawingToDelete = drawing;
         spyOn(drawingsFacade, 'deleteDrawing');
+
+        component.drawingToDelete = drawing;
+        component.activeAnnotations = {id: "123456"};
+
         component.deleteDrawing({ id: 'id' } as DrawingListModel);
+
         expect(component.drawingToDelete).toBe(null);
+        expect(component.activeAnnotations).toBe(null);
       });
 
       it('should set isDeleteDialogVisible to true if canDeleteDrawing is true', async () => {
