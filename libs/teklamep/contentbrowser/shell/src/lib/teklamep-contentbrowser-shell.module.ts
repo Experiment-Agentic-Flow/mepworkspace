@@ -8,6 +8,8 @@ import { ContentBrowserShellComponent } from './content-browser-shell/content-br
 import { RouterModule, Routes } from '@angular/router';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button';
+import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
+import { TeklamepSharedDevextremeImportsModule } from '@hcworkspace/teklamep/shared/devextreme-imports';
 import { DetailsComponent } from './details/details.component';
 import { SelectorComponent } from './selector/selector.component';
 import { NavbarComponent } from './navbar/navbar.component';
@@ -21,13 +23,21 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule.forRoot(routes), TranslocoModule, TeklamepSharedButtonModule],
+  imports: [
+    CommonModule,
+    RouterModule.forRoot(routes),
+    TranslocoModule,
+    TeklamepSharedButtonModule,
+    TeklamepSharedLoadingScreenModule,
+    TeklamepSharedDevextremeImportsModule
+  ],
   declarations: [
     ContentBrowserShellComponent,
     DetailsComponent,
     SelectorComponent,
     NavbarComponent,
-    GridSelectionListComponent,
+    GridSelectionListComponent
+    
   ],
   exports: [ContentBrowserShellComponent, RouterModule],
 })
