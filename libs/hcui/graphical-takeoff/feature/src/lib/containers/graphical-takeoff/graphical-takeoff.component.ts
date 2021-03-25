@@ -7,7 +7,7 @@ import {
   COMMAND,
   EstimateLineItem,
 } from '@hcworkspace/data-models/estimate-models';
-import { DrawingsDataAccessConfig, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
@@ -15,12 +15,11 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { filter, map, take, takeWhile } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
+import { filter, map, take, takeWhile} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -256,6 +255,8 @@ export class GraphicalTakeoffComponent implements OnInit {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
+        this.isAddTakeoffBusy = true;
+        this.stateService.toggleAddTakeoffItemSlider(true);
         this.stateService.createEstimateLineItem(
           addedItem.data.id,
           selectedEstimateId,
@@ -264,22 +265,24 @@ export class GraphicalTakeoffComponent implements OnInit {
         );
       });
 
-    this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
+    this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive),
+      filter((selectedItem) => !!selectedItem?.itemId)
+    )
+    .subscribe((selectedItem) => {
       // Data coming from state should be treated as an immutable object, meaning we will have a new reference when 
       // any property on that object is changed.
       // Added check to verify if we are still dealing with the a new item.
-      if (selectedItem && selectedItem.id !== this.estimateLineItem?.id) { 
+      if (selectedItem && selectedItem.id !== this.estimateLineItem?.id) {
         this.formCancelled = false;
         this.formSubmitted = false;
         this.closeActiveBottomPanel();
         this.isAddTakeoffBusy = false;
-        this.stateService.toggleAddTakeoffItemSlider(true);
-        this.stateService.createAnnotationGroup({ 
+        this.stateService.createAnnotationGroup({
           drawingId: this.activeDrawing.id,
           estimateId: this.selectedEstimateId,
           measureType: selectedItem.measureType,
           estimateLineItemId: selectedItem.id,
-          systemColor: this.TRIMBLE_BLUE_COLOR
+          systemColor: this.TRIMBLE_BLUE_COLOR,
         });
       }
 

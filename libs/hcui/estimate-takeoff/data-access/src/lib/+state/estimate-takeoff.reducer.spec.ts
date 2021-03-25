@@ -186,8 +186,6 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(updatedState.selectedEstimateLineItem.quantity).toBeDefined();
       expect(updatedState.selectedEstimateLineItem.quantity).toEqual(0);
-      expect(updatedState.selectedEstimateLineItem.unitPrice).toEqual(0);
-      expect(updatedState.selectedEstimateLineItem.labor).toEqual(0);
       expect(updatedState.selectedEstimateLineItem.priceTotal).toEqual(0);
       expect(updatedState.selectedEstimateLineItem.laborTotal).toEqual(0);
     });
