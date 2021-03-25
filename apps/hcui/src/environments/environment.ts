@@ -35,7 +35,7 @@ export const environment: IEnvironment = {
   },
   get applicationSettingsURI() {
     return "https://dev-services.trimbleplatform.ninja/applicationsettings";
-    //return "http://localhost:49799/applicationsettings";
+    //return "http://localhost:50009/applicationsettings";
   },
   get authenticationURI() {
     return "https://dev-services.trimbleplatform.ninja/authentications";

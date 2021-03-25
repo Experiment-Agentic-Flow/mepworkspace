@@ -64,6 +64,19 @@ describe('ParentnavComponent', () => {
     tick();
   }));
 
+  it('should emit router.url on ngOnInit', fakeAsync(() => {
+    const routeSpy = spyOn(subject.currentRouteChanged, "emit");
+    const router: Router = TestBed.inject(Router);
+
+    router.navigate(['/estimates']);
+
+    tick();
+
+    subject.ngOnInit();
+
+    expect(routeSpy).toHaveBeenCalledWith(router.url);
+  }));
+
   it('should go back', () => {
     const location = TestBed.inject(Location);
     const backSpy = spyOn(location, 'back');
