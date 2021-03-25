@@ -18,7 +18,7 @@
     <h2 class="title">{{ t('customItemTitle') }}</h2>
   </ng-template>
   <ng-template #panelContent>
-    <form autocomplete="off" [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()">
+    <form autocomplete="off" [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()" (change)="onFormChange($event)">
       <mep-item-catalog-description #itemCatalogDescription [form]="itemForm" [isFormSubmitted]="isFormSubmitted" (itemDescriptionChanged)="handleCustomItemDescriptionChanged($event)">
       </mep-item-catalog-description>
       <div class="quantity-form-container">
@@ -30,8 +30,8 @@
           (measureTypeChanged)="onMeasureTypeChanged($event)"
           ></mep-item-quantity>
         <mep-item-quantity *ngIf="forGraphicalTakeoff"
-          #itemQuantity
           [submitButtonText]="t('commit')"
+          [forceReadonly]="forceQuantityReadonly"
           [showCancelButton]="false"
           [value]="_quantity"
           [alwaysShowClearButton]="true"

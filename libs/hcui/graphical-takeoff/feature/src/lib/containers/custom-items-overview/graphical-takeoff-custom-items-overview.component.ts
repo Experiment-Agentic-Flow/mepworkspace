@@ -1,14 +1,10 @@
-import {Component, OnInit, Output, EventEmitter, Input} from '@angular/core';
-import { DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import {
-  EstimateLineItemService,
-  EstimateTakeoffFacade,
-  FilterOptions, RequestOptions
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import {StateService} from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { StateService } from '../../application-services/state.service';
 import DataSource from 'devextreme/data/data_source';
-import {BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
-import {take, takeWhile} from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
+import { take, takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-graphical-takeoff-custom-items-overview',
@@ -18,13 +14,6 @@ import {take, takeWhile} from 'rxjs/operators';
 export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   itemsDataSource: DataSource;
   isAlive = true;
-  isCustomItemSubmitted$: Observable<boolean>;
-  isCustomItemSpinnerVisible$: Observable<boolean>;
-
-  isSwissRegion$: Observable<boolean>;
-  isEUContent$: Observable<boolean>;
-  estimateIndustry$: Observable<DiscriminatorIndustry>;
-  currencySymbol$: Observable<string>;
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedEstimateId: string;
@@ -34,77 +23,80 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   isTakeoffItemSliderOpened = false;
   shouldDeselectRow = new BehaviorSubject(false);
   isCustomFormSubmitted = false;
+  isCustomFormCleared = false;
+  @Input() customItemQuantity;
+  @Input() forceQuantityReadonly;
 
-  @Input() customItemQuantity = 0;
-  @Output() customItemFormInitialized = new EventEmitter<string>();
-  @Output() customItemFormSubmitted = new EventEmitter<string>();
+  @Input() selectedEstimateId$: Observable<string>;
+  @Input() accessToken$: Observable<string>;
+  @Input() customerWbsNodes$;
+  @Input() featureWBS$;
+  @Input() isEstimateItemCreated$;
+  @Input() isEstimateItemError$;
+  @Input() isCustomItemSubmitted$;
+  @Input() isCustomItemSpinnerVisible$;
+  @Input() currencySymbol$;
+  @Input() isSwissRegion$;
+  @Input() isEUContent$;
+  @Input() estimateIndustry$;
+  @Input() customItemFormCleared;
+
+  @Output() customItemFormUpdated = new EventEmitter<EstimateLineItem>();
+  @Output() customItemFormSubmitted = new EventEmitter<{ estimateItem: EstimateLineItem; node: WbsNode }>();
   @Output() customItemDescriptionChanged = new EventEmitter<string>();
   @Output() customItemQuantityCleared = new EventEmitter<any>();
   @Output() customItemMeasureTypeChanged = new EventEmitter<any>();
 
-  constructor(
-      private stateService: StateService, //Estimate Takeoff State Service
-      private estimateItemService: EstimateLineItemService,
-      private estimateTakeoffFacade: EstimateTakeoffFacade
-  ) {}
+  constructor(private stateService: StateService) {}
 
   ngOnInit() {
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
-        .pipe(takeWhile(() => this.isAlive))
-        .subscribe(([selectedEstimateId, accessToken]) => {
-          const filter: FilterOptions = {
-            estimateId: selectedEstimateId,
-            catalog: 'Custom',
-          };
-          const requestOptions: RequestOptions = {
-            filterOptions: filter,
-            distinctBy: 'ItemId',
-          };
-          this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, requestOptions);
-          this.selectedEstimateId = selectedEstimateId;
-        });
+    combineLatest([this.selectedEstimateId$, this.accessToken$])
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(([selectedEstimateId, accessToken]) => {
+        const filter: FilterOptions = {
+          estimateId: selectedEstimateId,
+          catalog: 'Custom',
+        };
+        const requestOptions: RequestOptions = {
+          filterOptions: filter,
+          distinctBy: 'ItemId',
+        };
+        this.itemsDataSource = this.stateService.estimateItemServiceLoadItems(this.itemsDataSource, accessToken, requestOptions);
+        this.selectedEstimateId = selectedEstimateId;
+      });
 
-    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
+    this.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
       if (featureWBS) {
-        this.wbsNodes$ = this.stateService.customerWbsNodes$;
+        this.wbsNodes$ = this.customerWbsNodes$;
       } else {
         this.wbsNodes$ = EMPTY;
       }
     });
 
-    this.estimateTakeoffFacade.isEstimateItemCreated$.pipe(takeWhile(() => this.isAlive)).subscribe((isItemCreated) => {
+    this.isEstimateItemCreated$.pipe(takeWhile(() => this.isAlive)).subscribe((isItemCreated) => {
       //only when a custom item is created reload the grid, clear the form and stop the spinner
       if (isItemCreated && this.isCustomFormSubmitted) {
         this.itemsDataSource.reload();
-        this.estimateItemService.updateCustomItemSubmittedSource(true);
-        this.estimateItemService.updateCustomItemSpinnerSource(false);
+        this.stateService.updateCustomItemSubmittedSource(true);
+        this.stateService.updateCustomItemSpinnerSource(false);
       }
     });
 
-    this.estimateTakeoffFacade.isEstimateItemError$
-        .pipe(takeWhile(() => this.isAlive))
-        .subscribe((isEstimateItemError) => {
-          // only for a custom item, in case of error stop the spinner and do not clear the form
-          if (isEstimateItemError && this.isCustomFormSubmitted) {
-            this.estimateItemService.updateCustomItemSubmittedSource(false);
-            this.estimateItemService.updateCustomItemSpinnerSource(false);
-          }
-        });
-
-    this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
-    this.isCustomItemSpinnerVisible$ = this.estimateItemService.isCustomItemSpinnerVisible$;
-    this.currencySymbol$ = this.stateService.currencySymbol$;
-    this.isSwissRegion$ = this.stateService.isSwissRegion$;
-    this.isEUContent$ = this.stateService.isEUContent$;
-    this.estimateIndustry$ = this.stateService.estimateIndustry$;
+    this.isEstimateItemError$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((isEstimateItemError) => {
+        // only for a custom item, in case of error stop the spinner and do not clear the form
+        if (isEstimateItemError && this.isCustomFormSubmitted) {
+          this.stateService.updateCustomItemSubmittedSource(false);
+          this.stateService.updateCustomItemSpinnerSource(false);
+        }
+      });
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-    this.estimateItemService.updateCustomItemSpinnerSource(true);
-    this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
     this.isCustomFormSubmitted = true;
-    this.customItemFormSubmitted.emit();
+    this.customItemFormSubmitted.emit(eventObject);
   }
 
   onAddTakeoffItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
@@ -153,6 +145,8 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
     this.selectedCustomItem = rowEventObject;
     this.selectedCustomItem.quantity = null;
     this.selectedCustomItem.wbsMetadata = null;
+
+    //Dispatch an event so the graphical takeoff component knows to start takeoff.
   }
 
   onCancelForm() {
@@ -176,10 +170,14 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
     this.isAlive = false;
   }
 
-  //happens when the custom item form is initialized. It returns the ItemId that will be associated when the custom item is saved.
-  //This will need to be associated with the annotations
-  onCustomItemFormInitialized(itemId: string){
-    console.log('form Initialized - 2 ', itemId);
-    this.customItemFormInitialized.emit(itemId);
+  // //happens when the custom item form is initialized. It returns the ItemId that will be associated when the custom item is saved.
+  // //This will need to be associated with the annotations
+  // onCustomItemFormInitialized(itemId: string){
+  //   console.log('form Initialized - 2 ', itemId);
+  //   this.customItemFormInitialized.emit(itemId);
+  // }
+
+  public onCustomItemFormUpdated(customItem: EstimateLineItem){
+    this.customItemFormUpdated.emit(customItem);
   }
 }

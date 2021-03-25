@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import {EstimateLineItem, WbsNode} from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
@@ -24,11 +25,25 @@ export class TakeoffBottomPanelComponent implements OnInit {
   @Input() deselectCustomItemRow;
   @Input() isPanelOpen = true;
   @Input() customItemQuantity = 0;
+  @Input() forceQuantityReadonly;
+
+  @Input() selectedEstimateId$;
+  @Input() accessToken$;
+  @Input() customerWbsNodes$;
+  @Input() featureWBS$;
+  @Input() isEstimateItemCreated$;
+  @Input() isEstimateItemError$;
+  @Input() isCustomItemSubmitted$;
+  @Input() isCustomItemSpinnerVisible$;
+  @Input() currencySymbol$;
+  @Input() isSwissRegion$;
+  @Input() isEUContent$;
+  @Input() estimateIndustry$;
+  @Input() customItemFormCleared;
 
   @Output() public close = new EventEmitter<boolean>();
-
-  @Output() customItemFormInitialized = new EventEmitter<string>();
-  @Output() customItemFormSubmitted = new EventEmitter<string>();
+  @Output() customItemFormUpdated = new EventEmitter<EstimateLineItem>();
+  @Output() customItemFormSubmitted = new EventEmitter< { estimateItem: EstimateLineItem; node: WbsNode }>();
   @Output() customItemSelected = new EventEmitter<boolean>();
   @Output() removeRowFromAuditTrail = new EventEmitter<any>();
   @Output() customItemChanged = new EventEmitter<{ itemDescription: string; measureType: string }>();
@@ -86,12 +101,12 @@ export class TakeoffBottomPanelComponent implements OnInit {
 
   }
 
-  public handleCustomItemFormInitialized(newCustomItemId: string){
-    console.log('form initialized - 3', newCustomItemId);
-    this.customItemFormInitialized.emit(newCustomItemId);
+  //change 'any' to anonymous type. see whats emitted
+  public handleCustomItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }){
+    this.customItemFormSubmitted.emit(eventObject);
   }
 
-  public handleCustomItemFormSubmitted($event: string){
-    this.customItemFormSubmitted.emit();
+  public handleCustomItemFormUpdated(customItem: EstimateLineItem){
+    this.customItemFormUpdated.emit(customItem);
   }
 }

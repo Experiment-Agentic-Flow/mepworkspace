@@ -1,8 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Catalog, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { Guid } from 'guid-typescript';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { sizeValidator } from '../../validators/size-validator';
@@ -13,16 +12,17 @@ import { sizeValidator } from '../../validators/size-validator';
   styleUrls: ['./takeoff-add-custom-item.component.scss'],
 })
 export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
+  clearFormSubject$ = new BehaviorSubject(false);
+
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
 
   @Output() customItemQuantityCleared = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
-  @Output() formInitialized = new EventEmitter<string>();
+  @Output() formUpdated = new EventEmitter<any>();
   @Output() formSubmitEvent = new EventEmitter();
   @Output() itemDescriptionChanged = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
-
 
   @Input() isFormSubmitted$: Observable<boolean>;
   @Input() isSpinnerVisible$: Observable<boolean>;
@@ -31,6 +31,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() estimateIndustry$: Observable<DiscriminatorIndustry>;
   @Input() currencySymbol$: Observable<string>;
   @Input() featureWbs: boolean;
+  @Input() forceQuantityReadonly = false;
   @Input() wbsNodes$: Observable<WbsNode[]>;
   @Input() selectedEstimateId: string;
   @Input() panelWidth: string;
@@ -45,7 +46,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     }
   }
   _quantity;
-  itemId: string;
   itemForm: FormGroup;
   isFormSubmitted: boolean;
   priceLaborQuantity: PriceLaborQuantity;
@@ -57,10 +57,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.initPriceLaborQuantity();
     this.itemForm = this.createFormObject();
-    this.itemId = Guid.create().toString();
-
-    console.log('form initialized - 1', this.itemId);
-    this.formInitialized.emit(this.itemId);
 
     if (this.featureWbs) {
       this.itemForm.addControl('workBreakdown', new FormControl(''));
@@ -99,13 +95,16 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         itemType: '',
         manufacturer: '',
         material: '',
+        measureType:''
       },
       { validators: sizeValidator }
     );
   }
 
-  onMeasureTypeChanged($event) {
-    this.measureTypeChanged.emit($event);
+  onMeasureTypeChanged(measureType: string) {
+    this.itemForm.get('measureType').setValue(measureType)
+    this.formUpdated.emit(this.mapToEstimateItem(this.itemForm));
+    this.measureTypeChanged.emit(measureType);
   }
 
   handleCustomItemDescriptionChanged($event) {
@@ -116,44 +115,46 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = true;
 
     if (this.itemForm.valid) {
-      const sizesDisplayValue = this.formatSizes(
-        this.itemForm.value.sizeOne,
-        this.itemForm.value.sizeTwo,
-        this.itemForm.value.sizeThree
-      );
-
-      const discountMultiplier = 1.0;
-      const estimateLineItem: EstimateLineItem = {
-        catalog: Catalog.Custom,
-        catalogNumber: this.itemForm.value.catalogNumber,
-        itemDescription: this.itemForm.value.description,
-        discountMultiplier: discountMultiplier,
-        estimateId: this.selectedEstimateId,
-        id: this.itemId,
-        itemId: null,
-        itemType: this.itemForm.value.itemType,
-        labor: this.priceLaborQuantity.labor.labor,
-        laborTotal: this.priceLaborQuantity.labor.totalLabor,
-        manufacturer: this.itemForm.value.manufacturer,
-        material: this.itemForm.value.material,
-        netPrice: this.priceLaborQuantity.price.price * discountMultiplier,
-        priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
-        priceLaborUnitDisplayValue: this.priceLaborQuantity.priceLaborUnitDisplayValue,
-        priceTotal: this.priceLaborQuantity.price.totalPrice,
-        sizeString: sizesDisplayValue,
-        sizes: [this.itemForm.value.sizeOne, this.itemForm.value.sizeTwo, this.itemForm.value.sizeThree],
-        unitPrice: this.priceLaborQuantity.price.price,
-        quantity: this.priceLaborQuantity.quantity,
-        wbsMetadata: {},
-        isAssembly: false
-      };
-
+      const estimateItem = this.mapToEstimateItem(this.itemForm);
       const selectedNode: WbsNode = this.itemForm.value.workBreakdown
         ? this.itemForm.value.workBreakdown
         : { id: null, treeId: null, nodeName: null, forestId: null };
 
-      this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode });
+      this.formSubmitEvent.emit({ estimateItem, node: selectedNode });
     }
+  }
+
+  //Needed to separate logic to emit the estimate line item when the form changes.
+  mapToEstimateItem(itemForm: FormGroup): EstimateLineItem {
+    const { sizeOne, sizeTwo, sizeThree } = this.itemForm.value;
+    const sizesDisplayValue = this.formatSizes(sizeOne, sizeTwo, sizeThree);
+
+    const discountMultiplier = 1.0;
+    return {
+      catalog: Catalog.Custom,
+      catalogNumber: itemForm.value.catalogNumber,
+      itemDescription: itemForm.value.description,
+      discountMultiplier: discountMultiplier,
+      estimateId: this.selectedEstimateId,
+      id: null,
+      itemId: null,
+      itemType: itemForm.value.itemType,
+      labor: this.priceLaborQuantity.labor.labor,
+      laborTotal: this.priceLaborQuantity.labor.totalLabor,
+      manufacturer: itemForm.value.manufacturer,
+      material: itemForm.value.material,
+      measureType: itemForm.value.measureType,
+      netPrice: this.priceLaborQuantity.price.price * discountMultiplier,
+      priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
+      priceLaborUnitDisplayValue: this.priceLaborQuantity.priceLaborUnitDisplayValue,
+      priceTotal: this.priceLaborQuantity.price.totalPrice,
+      sizeString: sizesDisplayValue,
+      sizes: [itemForm.value.sizeOne, itemForm.value.sizeTwo, itemForm.value.sizeThree],
+      unitPrice: this.priceLaborQuantity.price.price,
+      quantity: this.priceLaborQuantity.quantity,
+      wbsMetadata: {},
+      isAssembly: false
+    };
   }
 
   onCancelForm() {
@@ -161,6 +162,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onQuantityCleared() {
+    this.formUpdated.emit(this.mapToEstimateItem(this.itemForm));
     this.customItemQuantityCleared.emit();
   }
 
@@ -199,5 +201,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   onQuantityEdited(quantity: number) {
     const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
     this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
+    this.formUpdated.emit(this.mapToEstimateItem(this.itemForm));
+  }
+
+  public onFormChange(){
+    this.formUpdated.emit(this.mapToEstimateItem(this.itemForm));
   }
 }

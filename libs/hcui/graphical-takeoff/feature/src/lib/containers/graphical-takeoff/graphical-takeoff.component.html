@@ -161,16 +161,16 @@
   >
   </mep-canvas>
 
-  <dx-context-menu 
-    [elementAttr]="{ id: 'context-menu' }"    
-    [dataSource]="takeoffCanvasContextMenuCommands" 
-    [width]="128" 
-    target="#canvas" 
+  <dx-context-menu
+    [elementAttr]="{ id: 'context-menu' }"
+    [dataSource]="takeoffCanvasContextMenuCommands"
+    [width]="128"
+    target="#canvas"
     (onItemClick)="onItemClick($event)"
     (onShowing)="onShowing($event)">
     <div *dxTemplate="let e of 'item'">
       <div class="menu-item">
-        <span id="{{e.id}}">{{e.text}}</span>                   
+        <span id="{{e.id}}">{{e.text}}</span>
       </div>
     </div>
   </dx-context-menu>
@@ -184,14 +184,35 @@
     (searchClicked)="onTakeOffToolbarSearch()"
     (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
     (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
+    (noToolbarButtonsActive)="handleNoToolbarButtonsActive()"
   ></mep-takeoff-toolbar>
 </div>
 <takeoff-bottom-panel
-  [isPanelOpen]="isBottomPanelOpen && isScaleSet"
   [activePanel]="activeBottomPanel"
-  (close)="closeActiveBottomPanel()"
   [customItemsDataSource]="customItemsDataSource"
+  [customItemQuantity] = "this.currentLineItemQuantity$ | async"
   [deselectCustomItemRow]="shouldDeselectCustomItemRow"
+  [forceQuantityReadonly]="isActiveTakeoff"
+  [isPanelOpen]="isBottomPanelOpen && isScaleSet"
+
+  [selectedEstimateId$]="this.stateService.selectedEstimateId$"
+  [accessToken$]="this.stateService.accessToken$"
+  [customerWbsNodes$]="this.stateService.customerWbsNodes$"
+  [featureWBS$]="this.stateService.featureWBS$"
+  [isEstimateItemCreated$]="this.stateService.isEstimateItemCreated$"
+  [isEstimateItemError$]="this.stateService.isEstimateItemError$"
+  [isCustomItemSubmitted$]="this.stateService.isCustomItemSubmitted$"
+  [isCustomItemSpinnerVisible$]="this.stateService.isCustomItemSpinnerVisible$"
+  [currencySymbol$]="this.stateService.currencySymbol$"
+  [isSwissRegion$]="this.stateService.isSwissRegion$"
+  [isEUContent$]="this.stateService.isEUContent$"
+  [estimateIndustry$]="this.stateService.estimateIndustry$"
+  [customItemFormCleared]="isCustomItemFormCleared"
+  (close)="closeActiveBottomPanel()"
+  (customItemChanged)="handleCustomItemChanged($event)"
+  (customItemFormUpdated)="handleCustomItemFormUpdated($event)"
+  (customItemQuantityCleared)="handleCustomItemQuantityCleared($event)"
+  (customItemFormSubmitted)="handleCustomItemFormSubmitted($event)"
   (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
 >
 </takeoff-bottom-panel>
@@ -211,24 +232,5 @@
   [featureWbs]="featureWbs"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
-  (estimateLineItemSubmitted)="onCommit()"
+  (estimateLineItemSubmitted)="commitTakeoff()"
 ></mep-takeoff-add-item>
-
-<mep-takeoff-add-custom-item
-  [isSliderOpen]="addCustomItemSliderOpen && isScaleSet"
-  [isFormSubmitted$]="isCustomItemSubmitted$"
-  [isSpinnerVisible$]="isCustomItemSpinnerVisible$"
-  [isSwissRegion$]="isSwissRegion$"
-  [isEUContent$]="isEUContent$"
-  [estimateIndustry$]="estimateIndustry$"
-  [currencySymbol$]="currencySymbol$"
-  [wbsNodes$]="wbsNodes$"
-  [selectedEstimateId]="selectedEstimateId"
-  [featureWbs]="featureWbs"
-  [panelWidth]="382"
-  [panelHeight]="'calc(100% - 98px)'"
-  [panelTopPosition]="'48px'"
-></mep-takeoff-add-custom-item>
-
-
-<!-- to add to mep-takeoff-add-custom-item element later (formSubmitEvent)="onCustomItemFormSubmit($event)" -->
