@@ -7,7 +7,7 @@
 </div>
 <mep-takeoff-add-custom-item
     (customItemQuantityCleared)="onCustomItemQuantityCleared($event)"
-    (formInitialized)="onCustomItemFormInitialized($event)"
+    (formUpdated)="onCustomItemFormUpdated($event)"
     (formSubmitEvent)="onCustomItemFormSubmit($event)"
     (itemDescriptionChanged)="handleCustomItemDescriptionChange($event)"
     (measureTypeChanged) = "onCustomItemMeasureTypeChanged($event)"
@@ -16,6 +16,7 @@
     [isSwissRegion$]="isSwissRegion$"
     [isEUContent$]="isEUContent$"
     [estimateIndustry$]="estimateIndustry$"
+    [forceQuantityReadonly]="forceQuantityReadonly"
     [currencySymbol$]="currencySymbol$"
     [wbsNodes$]="wbsNodes$"
     [selectedEstimateId]="selectedEstimateId"
