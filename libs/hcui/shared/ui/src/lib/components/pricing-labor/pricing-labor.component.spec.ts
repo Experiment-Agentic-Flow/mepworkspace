@@ -232,10 +232,10 @@ describe('PricingLaborComponent', () => {
     it('should calculate total price and set the new price for priceLaborQuantity', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-  
+
       const rowData = { price: 30, priceLaborUnit: 6 };
       const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
-  
+
       component.priceLaborQuantity = {
         price: { price: 30, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 200 },
@@ -243,9 +243,9 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
-  
+
       component.calculateTotalPrice(rowData);
-  
+
       expect(calculateTotalSpy).toHaveBeenCalled();
       component.priceLaborQuantityEvent.subscribe((data) => {
         expect(data.price.totalPrice).toEqual(20);
@@ -255,10 +255,10 @@ describe('PricingLaborComponent', () => {
     it('should calculate total price of 0 when the price is 0', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-  
+
       const rowData = { price: 30, priceLaborUnit: 6 };
       const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
-  
+
       component.priceLaborQuantity = {
         price: { price: 0, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 200 },
@@ -266,9 +266,9 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
-  
+
       component.calculateTotalPrice(rowData);
-  
+
       expect(calculateTotalSpy).toHaveBeenCalled();
       component.priceLaborQuantityEvent.subscribe((data) => {
         expect(data.price.totalPrice).toEqual(0);
@@ -278,10 +278,10 @@ describe('PricingLaborComponent', () => {
     it('should calculate total price of 0 when the priceLaborUnit is not set', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-  
+
       const rowData = { price: 30, priceLaborUnit: 6 };
       const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
-  
+
       component.priceLaborQuantity = {
         price: { price: 10, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 200 },
@@ -289,24 +289,24 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: undefined,
         priceLaborUnitDisplayValue: '1',
       };
-  
+
       component.calculateTotalPrice(rowData);
-  
+
       expect(calculateTotalSpy).toHaveBeenCalled();
       component.priceLaborQuantityEvent.subscribe((data) => {
         expect(data.price.totalPrice).toEqual(0);
       });
     });
   });
-  
+
   describe('calculateTotalLabor', () => {
     it('should calculate total labor and set the new labor for priceLaborQuantity', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-  
+
       const rowData = { labor: 40, priceLaborUnit: 5 };
       const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
-  
+
       component.priceLaborQuantity = {
         price: { price: 30, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 80 },
@@ -314,9 +314,9 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
-  
+
       component.calculateTotalLabor(rowData);
-  
+
       expect(calculateTotalSpy).toHaveBeenCalled();
       component.priceLaborQuantityEvent.subscribe((data) => {
         expect(data.labor.totalLabor).toEqual(80);
@@ -326,10 +326,10 @@ describe('PricingLaborComponent', () => {
     it('should calculate total labor of 0 when the labor is 0', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-  
+
       const rowData = { labor: 40, priceLaborUnit: 5 };
       const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
-  
+
       component.priceLaborQuantity = {
         price: { price: 30, totalPrice: 20 },
         labor: { labor: 0, totalLabor: 80 },
@@ -337,9 +337,9 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
-  
+
       component.calculateTotalLabor(rowData);
-  
+
       expect(calculateTotalSpy).toHaveBeenCalled();
       component.priceLaborQuantityEvent.subscribe((data) => {
         expect(data.labor.totalLabor).toEqual(0);
@@ -349,10 +349,10 @@ describe('PricingLaborComponent', () => {
     it('should calculate total labor of 0 when the priceLaborUnit is not set', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-  
+
       const rowData = { labor: 40, priceLaborUnit: 5 };
       const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
-  
+
       component.priceLaborQuantity = {
         price: { price: 30, totalPrice: 20 },
         labor: { labor: 10, totalLabor: 80 },
@@ -360,9 +360,9 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: undefined,
         priceLaborUnitDisplayValue: '1',
       };
-  
+
       component.calculateTotalLabor(rowData);
-  
+
       expect(calculateTotalSpy).toHaveBeenCalled();
       component.priceLaborQuantityEvent.subscribe((data) => {
         expect(data.labor.totalLabor).toEqual(0);
@@ -370,7 +370,7 @@ describe('PricingLaborComponent', () => {
     });
   });
 
-  
+
   it('should not set priceLaborUnitDisplayValue for priceDataSource and laborDataSource if the component is editable', async () => {
     const fixture = TestBed.createComponent(PricingLaborComponent);
     const component = fixture.componentInstance;
@@ -387,7 +387,7 @@ describe('PricingLaborComponent', () => {
     expect(component.laborDataSource[0].priceLaborUnitDisplayValue).toBeUndefined();
     expect(component.priceDataSource[0].priceLaborUnitDisplayValue).toBeUndefined();
   });
-  
+
   it('should set price to 0 if the priceLaborQuantity.price is not set', async () => {
     const fixture = TestBed.createComponent(PricingLaborComponent);
     const component = fixture.componentInstance;
@@ -418,19 +418,17 @@ describe('PricingLaborComponent', () => {
   });
 
   const testCases = [
-    { editable: false, showPriceLaborUnitColumn: false, expected: false },
-    { editable: false, showPriceLaborUnitColumn: true, expected: false },
-    { editable: true, showPriceLaborUnitColumn: false, expected: false },
-    { editable: true, showPriceLaborUnitColumn: true, expected: true },
+    { editable: false, expected: 'read-only-cell' },
+    { editable: true,  expected: 'editable-cell' },
   ];
 
   testCases.forEach((testData) => {
-    it(`the priceLaborUnit column should be ${testData.expected ? 'visible' : 'hidden'} if editable is ${testData.editable.toString()} and showPriceLaborUnitedColumn is ${testData.showPriceLaborUnitColumn.toString()}`, () => {
+    it(`the priceLaborUnit column should have the css class ${testData.expected ? 'editable-cell' : 'read-only-cell'} if editable is ${testData.editable.toString()}`, () => {
       let fixture = TestBed.createComponent(PricingLaborComponent);
       let component = fixture.componentInstance;
       component.priceLaborQuantity = { price: { price: 30, totalPrice: 20 }, labor: { labor: 40, totalLabor: 80 }, quantity: 10, priceLaborUnit: 1, priceLaborUnitDisplayValue: '1' };
       component.editable = testData.editable;
-      component.showPriceLaborUnitColumn = testData.showPriceLaborUnitColumn;
+      component.showPriceLaborUnitColumn =true;
 
       fixture.detectChanges();
 
@@ -440,7 +438,7 @@ describe('PricingLaborComponent', () => {
         .map(e => e.injector.get(DxiColumnTestDoubleComponent))
         .find(c => c.dataField == 'priceLaborUnit');
 
-      expect(priceGridColumn.visible).toBe(testData.expected);
+      expect(priceGridColumn.cssClass).toBe(testData.expected);
 
       const laborGridColumn = fixture.debugElement
         .query(By.css('#takeoffLaborGrid'))
@@ -448,42 +446,7 @@ describe('PricingLaborComponent', () => {
         .map(e => e.injector.get(DxiColumnTestDoubleComponent))
         .find(c => c.dataField == 'priceLaborUnit');
 
-      expect(laborGridColumn.visible).toBe(testData.expected);
-    });
-  });
-
-  const testCases2 = [
-    { editable: false, showPriceLaborUnitColumn: false, expected: false },
-    { editable: false, showPriceLaborUnitColumn: true, expected: true },
-    { editable: true, showPriceLaborUnitColumn: false, expected: false },
-    { editable: true, showPriceLaborUnitColumn: true, expected: false },
-  ];
-
-  testCases2.forEach((testData) => {
-    it(`the priceLaborUnitDisplayValue column should be ${testData.expected ? 'visible' : 'hidden'} if editable is ${testData.editable.toString()} and showPriceLaborUnitedColumn is ${testData.showPriceLaborUnitColumn.toString()}`, () => {
-      let fixture = TestBed.createComponent(PricingLaborComponent);
-      let component = fixture.componentInstance;
-      component.priceLaborQuantity = { price: { price: 30, totalPrice: 20 }, labor: { labor: 40, totalLabor: 80 }, quantity: 10, priceLaborUnit: 1, priceLaborUnitDisplayValue: '1' };
-      component.editable = testData.editable;
-      component.showPriceLaborUnitColumn = testData.showPriceLaborUnitColumn;
-
-      fixture.detectChanges();
-
-      const priceGridColumn = fixture.debugElement
-        .query(By.css('#takeoffPricingGrid'))
-        .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map(e => e.injector.get(DxiColumnTestDoubleComponent))
-        .find(c => c.dataField == 'priceLaborUnitDisplayValue');
-
-      expect(priceGridColumn.visible).toBe(testData.expected);
-
-      const laborGridColumn = fixture.debugElement
-        .query(By.css('#takeoffLaborGrid'))
-        .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map(e => e.injector.get(DxiColumnTestDoubleComponent))
-        .find(c => c.dataField == 'priceLaborUnitDisplayValue');
-
-      expect(laborGridColumn.visible).toBe(testData.expected);
+      expect(laborGridColumn.cssClass).toBe(testData.expected);
     });
   });
 
@@ -503,7 +466,6 @@ describe('PricingLaborComponent', () => {
     expect(priceGridColumns[0].width).toBe('33%');
     expect(priceGridColumns[1].width).toBe('33%');
     expect(priceGridColumns[2].width).toBe('33%');
-    expect(priceGridColumns[3].width).toBe('33%');
 
     const laborGridColumns = fixture.debugElement
       .query(By.css('#takeoffLaborGrid'))
@@ -513,7 +475,6 @@ describe('PricingLaborComponent', () => {
     expect(laborGridColumns[0].width).toBe('33%');
     expect(laborGridColumns[1].width).toBe('33%');
     expect(laborGridColumns[2].width).toBe('33%');
-    expect(laborGridColumns[3].width).toBe('33%');
   });
 
   it(`the column width should be 50% if showPriceLaborUnitedColumn is false `, () => {
