@@ -9,6 +9,7 @@ import { annotationsQuery } from "./annotations.selectors";
 @Injectable()
 export class AnnotationsFacade {
 
+  annotationGroups$ = this.store.select(annotationsQuery.getAnnotationGroups);
   annotationsTemplate$ = this.store.select(annotationsQuery.getAnnotationsTemplate);
   currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentLineItemQuantity);
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
@@ -26,6 +27,10 @@ export class AnnotationsFacade {
 
   updateCurrentAnnotationGroup(shapes: CanvasObject[]){
     this.store.dispatch(AnnotationActions.updateCurrentAnnotationGroup(shapes));
+  }
+
+  updateAnnotationGroup(annotationGroup){
+    this.store.dispatch(AnnotationActions.updateAnnotationGroup(annotationGroup));
   }
 
   cancelTakeoff() {

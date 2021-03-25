@@ -10,13 +10,14 @@ import {
 import { DrawingsDataAccessConfig, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { map, take, takeWhile} from 'rxjs/operators';
+import { distinctUntilChanged, map, take, takeWhile} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
@@ -52,6 +53,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   customItemsDataSource: DataSource;
   ///////
 
+  annotationGroups: AnnotationGroup[];
   activeAnnotations = null;
   activeBottomPanel: string;
   activeCommand: CanvasCommand = null;
@@ -172,11 +174,16 @@ export class GraphicalTakeoffComponent implements OnInit {
   ) {
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools('pro', false);
-    this.activeDrawing$ = this.stateService.selectedDrawing$;
+    this.activeDrawing$ = this.stateService.selectedDrawing$.pipe(
+      takeWhile(() => this.alive),
+      distinctUntilChanged());
+      
     this.activeCommand$ = this.stateService.activeCommand$;
 
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
+
+    this.stateService.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe(groups => this.annotationGroups = groups);
   }
 
   ngOnInit() {
@@ -357,8 +364,39 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
+  // canvas component Output() event handlers
+  onDataChanged(event: any) {
+    if (event && event.action !== null) {
+      if (this.activeCommandId) {
+        this.clearActiveCommand(this.activeCommandId);
+      }
+
+      switch (event.action) {
+        case 'save': //fires when an existing object is modified on canvas
+          const options = event.data.options;
+          if (options.runEnded === false && options.isNew === false) {
+            this.updateAnnotationGroup(event.data);
+          } 
+          break;
+        default:
+          
+      }
+    }
+  }
   onShowing(event){
     event.cancel = !this.isActiveTakeoff;
+  }
+
+  updateAnnotationGroup(data){
+    if (data.objects.length > 0 && data.objects[0].takeoffId){
+      const annotationGroup = this.annotationGroups.find(group => group.estimateLineItemId === data.objects[0].takeoffId);
+      const quantity = data.groupCount.countedLength === 0 ? data.groupCount.countedCount : data.groupCount.countedLength;
+
+      if (annotationGroup){
+        annotationGroup.annotations = <any>this.extractRawShape(data.objects);
+        this.stateService.updateAnnotationGroup(annotationGroup,quantity).subscribe();
+      }
+    }
   }
 
   onItemClick(event) {
@@ -379,8 +417,9 @@ export class GraphicalTakeoffComponent implements OnInit {
   extractRawShape(objects) {
     const rawShapes: CanvasObject[] = [];
     for (const obj of objects) {
-      const parsedObject = JSON.parse(obj.rawShape);
-      parsedObject.takeoffId = this.estimateLineItem.id;
+      const parsedObject = JSON.parse(obj.rawShape); 
+      //On update the current estimateLineItem will be null    
+      parsedObject.takeoffId = this.estimateLineItem ? this.estimateLineItem.id : parsedObject.takeoffId;
       rawShapes.push(parsedObject);
     }
     //for every click rawShapes returns all the shapes in the group

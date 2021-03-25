@@ -9,7 +9,7 @@ import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
   CanvasCommand, CanvasObject, ContentProvider, KEY_BINDING_ACTION, WbsNode
 } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup, AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { of } from 'rxjs';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
@@ -46,6 +46,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   selectedEstimateId$: Observable<string>;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
   selectedPhysicalDrawingId$: Observable<string>;
+  annotationGroups$ = this.annotationsFacade.annotationGroups$;
   userId$: Observable<string>;
   featureWBS$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
@@ -166,6 +167,26 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
         return EMPTY;
       }));
   }
+
+  updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number): Observable<any> {
+    const annotationGroups$ = this.annotationsFacade.annotationGroups$.pipe(
+      take(1)
+    );
+
+    const updatedEstimateLineItem$ =  this.estimateLineItemService.updateEstimateLineItemQuantity(annotationGroup.estimateLineItemId, quantity).pipe(
+       take(1),
+       retry(3),
+       map((complete) => complete)
+     );
+
+   this.annotationsFacade.updateAnnotationGroup(annotationGroup);
+
+   return forkJoin([concat(updatedEstimateLineItem$, annotationGroups$)]).pipe(
+      take(1),
+      tap(_ => this.estimateLineItemService.reloadItems()));
+  }
+
+
   updateCurrentAnnotationGroup = (shapes: CanvasObject[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
   updateSelectedEstimateLineItemMeasureType = (measureType: string) => this.estimateTakeoffFacade.setSelectedEstimateLineItemMeasureType(measureType);
 
