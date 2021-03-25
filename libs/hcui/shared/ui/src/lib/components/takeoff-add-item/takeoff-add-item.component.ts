@@ -31,17 +31,10 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Output() estimateLineItemQuantityChanged = new EventEmitter<number>();
   @Output() measureTypeChanged = new EventEmitter();
 
-  alive = true;
-  priceLaborQuantity: PriceLaborQuantity = {
-    price: { price: 0, totalPrice: 0 },
-    labor: { labor: 0, totalLabor: 0 },
-    quantity: 0,
-    priceLaborUnit: 0,
-    priceLaborUnitDisplayValue: '',
-  }
+  priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
 
-  constructor(private formBuilder: FormBuilder) { }
+  constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
     this.itemForm = this.formBuilder.group({});
@@ -52,9 +45,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   }
 
   ngOnChanges() {
-    if (this.estimateLineItem) {
-      this.updateLaborAndPriceModel();
-    }
+    this.updateLaborAndPriceModel();
   }
 
   onQuantityEdited(quantity: number) {
@@ -69,7 +60,7 @@ export class TakeoffAddItemComponent implements OnChanges {
       id: null,
       treeId: null,
       nodeName: null,
-      forestId: null
+      forestId: null,
     };
 
     this.estimateLineItemSubmitted.emit({ estimateItem: this.estimateLineItem, node: selectedNode });
@@ -92,19 +83,27 @@ export class TakeoffAddItemComponent implements OnChanges {
   }
 
   private updateLaborAndPriceModel() {
-    this.priceLaborQuantity = {
-      price: {
-        price: this.estimateLineItem.unitPrice,
-        totalPrice: this.estimateLineItem.priceTotal,
-      },
-      labor: {
-        labor: this.estimateLineItem.labor,
-        totalLabor: this.estimateLineItem.laborTotal,
-      },
-      quantity: this.estimateLineItem.quantity,
-      priceLaborUnit: this.estimateLineItem.priceLaborUnit,
-      priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
-    };
+    this.priceLaborQuantity = this.estimateLineItem
+      ? {
+          price: {
+            price: this.estimateLineItem.unitPrice,
+            totalPrice: this.estimateLineItem.priceTotal,
+          },
+          labor: {
+            labor: this.estimateLineItem.labor,
+            totalLabor: this.estimateLineItem.laborTotal,
+          },
+          quantity: this.estimateLineItem.quantity,
+          priceLaborUnit: this.estimateLineItem.priceLaborUnit,
+          priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
+        }
+      : {
+          price: { price: 0, totalPrice: 0 },
+          labor: { labor: 0, totalLabor: 0 },
+          quantity: 0,
+          priceLaborUnit: 0,
+          priceLaborUnitDisplayValue: '',
+        };
   }
 
   private updateEstimateLineItemPriceLabor() {
@@ -114,9 +113,5 @@ export class TakeoffAddItemComponent implements OnChanges {
     this.estimateLineItem.laborTotal = this.priceLaborQuantity.labor.totalLabor;
     this.estimateLineItem.priceLaborUnit = this.priceLaborQuantity.priceLaborUnit;
     this.estimateLineItem.priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
-  }
-
-  get catalog(): typeof Catalog {
-    return Catalog;
   }
 }

@@ -1,5 +1,5 @@
 import { cold } from '@nrwl/angular/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TakeoffSearchComponent } from './takeoff-search.component';
 import { EMPTY, of, Subject } from 'rxjs';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -13,9 +13,6 @@ import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 
 describe('TakeoffSearchComponent', () => {
-  let component: TakeoffSearchComponent;
-  let fixture: ComponentFixture<TakeoffSearchComponent>;
-
   const estimateLineItem: EstimateLineItem = {
     id: '',
     catalog: Catalog.Luckins,
@@ -56,13 +53,6 @@ describe('TakeoffSearchComponent', () => {
     addSearchProviders() {},
     addSearchProvider() {},
   };
-  const translocoServceStub = {
-    translateObject() {},
-    config: {
-      reRenderOnLangChange: false,
-    },
-    langChanges$: of(),
-  };
 
   const estimateTakeoffStateServiceStub = <any>{
     get contentViewType$() {
@@ -81,7 +71,7 @@ describe('TakeoffSearchComponent', () => {
 
   const estimateTakeoffFacadeStub = <any>{
     isAddTakeoffItemSliderOpened$: of(),
-    getSelectedEstimateLineItem$: of(estimateLineItem),
+    selectedEstimateLineItem$: of(estimateLineItem),
     toggleAddTakeoffItemSlider() {},
     clearSelectedEstimateLineItem() {},
     createEstimateLineItem() {},
@@ -91,7 +81,7 @@ describe('TakeoffSearchComponent', () => {
     createEstimateLineItemFromCatalog() {},
   };
 
-  beforeEach(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HcuiEstimateTakeoffUiModule.forRoot()],
       declarations: [
@@ -106,15 +96,12 @@ describe('TakeoffSearchComponent', () => {
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub }
       ],
     }).compileComponents();
-  });
+  }));
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(TakeoffSearchComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
 
   it('should create', () => {
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
 
@@ -130,8 +117,7 @@ describe('TakeoffSearchComponent', () => {
     const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
     const addSearchProvidersSpy = spyOn(contentSearchService, 'addSearchProviders').and.callFake(() => {});
 
-    fixture = TestBed.createComponent(TakeoffSearchComponent);
-    component = fixture.componentInstance;
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
 
     expect(addSearchProvidersSpy).toHaveBeenCalledWith([{ providerKey: 'first' }, { providerKey: 'second' }]);
@@ -336,11 +322,18 @@ describe('TakeoffSearchComponent', () => {
     expect(addEstimateItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
   });
 
-  it('should update state when the takeoff quantity is updated by the user typing a quantity', () => {
+  it('should update state when the takeoff quantity is updated by the user inputting a quantity', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.takeoffQuantityChanged = jasmine.createSpy('takeoffQuantityChanged');
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    fixture.detectChanges();
 
-  });
+    const addTakeoffPanel = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
 
-  it('should update state when the takeoff quantity is updated by the user drawing annotations', () => {
+      addTakeoffPanel.estimateLineItemQuantityChanged.emit(100);
 
+      expect(estimateTakeoffFacade.takeoffQuantityChanged).toHaveBeenCalledWith(100);
   });
 });
