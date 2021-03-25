@@ -162,6 +162,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   selectedEstimateLineItem$ = this.stateService.selectedEstimateLineItem$;
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
+  isFeatureBaseManageWBS$: Observable<boolean>;
 
   constructor(
     private toolsService: ToolsService,
@@ -177,6 +178,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
+    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
   }
 
   ngOnInit() {

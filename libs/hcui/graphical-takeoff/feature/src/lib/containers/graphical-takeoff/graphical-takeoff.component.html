@@ -216,6 +216,7 @@
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
   (estimateLineItemSubmitted)="onCommit()"
+  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
 ></mep-takeoff-add-item>
 
 <mep-takeoff-add-custom-item
@@ -232,6 +233,7 @@
   [panelWidth]="382"
   [panelHeight]="'calc(100% - 98px)'"
   [panelTopPosition]="'48px'"
+  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
 ></mep-takeoff-add-custom-item>
 
 
