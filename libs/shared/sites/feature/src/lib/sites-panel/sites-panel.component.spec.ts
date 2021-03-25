@@ -59,10 +59,11 @@ describe('SitesPanelComponent', () => {
 
     const control = component.siteForm.controls['name'];
     const nameValidator = control.validator(control);
+
     expect(nameValidator).toEqual({ whitespace: true });
   });
 
-  it('onOpenPanel should reset the form', () => {
+  it('onOpenPanel should call the reset function', () => {
     spyOn(component, 'reset');
 
     component.onOpenPanel();
@@ -150,43 +151,72 @@ describe('SitesPanelComponent', () => {
 
   it('onSubmit should set empty on fields that are not complete', () => {
     spyOnProperty(component.siteForm, 'invalid').and.returnValue(false);
-    const setSpyName = spyOn(component.siteForm.get('name'), 'setValue');
-    const setSpyAddressLine1 = spyOn(component.siteForm.get('addressLine1'), 'setValue');
-    const setSpyAddressLine2 = spyOn(component.siteForm.get('addressLine2'), 'setValue');
-    const setSpyCity = spyOn(component.siteForm.get('city'), 'setValue');
-    const setSpyStateProvince = spyOn(component.siteForm.get('stateProvince'), 'setValue');
-    const setSpyPostalCode = spyOn(component.siteForm.get('postalCode'), 'setValue');
-    const setSpyCountry = spyOn(component.siteForm.get('country'), 'setValue');
-    const site: Site = {
+    spyOn(component.saveSite, 'emit');
+    const testSite: Site = {
       id: '',
-      name: null,
-      addressLine1: null,
-      addressLine2: null,
-      city: null,
-      stateProvince: null,
-      postalCode: null,
-      country: null,
+      name: 'test',
+      addressLine1: 'rest',
+      addressLine2: '',
+      city: '',
+      stateProvince: 'green',
+      postalCode: '',
+      country: '',
     };
-    component.siteForm.patchValue(site);
+    const expectedsite: Site = {
+      id: '',
+      name: 'test',
+      addressLine1: 'rest',
+      addressLine2: '',
+      city: '',
+      stateProvince: 'green',
+      postalCode: '',
+      country: '',
+    };
+    component.siteForm.patchValue(testSite);
     fixture.detectChanges();
 
     component.onSubmit();
 
-    expect(setSpyName).toHaveBeenCalledWith('');
-    expect(setSpyAddressLine1).toHaveBeenCalledWith('');
-    expect(setSpyAddressLine2).toHaveBeenCalledWith('');
-    expect(setSpyCity).toHaveBeenCalledWith('');
-    expect(setSpyStateProvince).toHaveBeenCalledWith('');
-    expect(setSpyPostalCode).toHaveBeenCalledWith('');
-    expect(setSpyCountry).toHaveBeenCalledWith('');
+    expect(component.saveSite.emit).toHaveBeenCalledWith(expectedsite);
+  });
+
+  it('onSubmit should remove whitespaces from form fields', () => {
+    spyOnProperty(component.siteForm, 'invalid').and.returnValue(false);
+    spyOn(component.saveSite, 'emit');
+    const testSite: Site = {
+      id: '',
+      name: 'test   ',
+      addressLine1: '    rest',
+      addressLine2: '',
+      city: '',
+      stateProvince: '    green',
+      postalCode: '',
+      country: 'call    ',
+    };
+    const expectedsite: Site = {
+      id: '',
+      name: 'test',
+      addressLine1: 'rest',
+      addressLine2: '',
+      city: '',
+      stateProvince: 'green',
+      postalCode: '',
+      country: 'call',
+    };
+    component.siteForm.patchValue(testSite);
+    fixture.detectChanges();
+
+    component.onSubmit();
+
+    expect(component.saveSite.emit).toHaveBeenCalledWith(expectedsite);
   });
 
   using
     .cases([''], [' '], [null], [undefined])
     .it(
-      'should show warning when site name is empty, empty with space, null or undefined and create button is pressed',
+      'should show warning when site name is empty, empty with space, null or undefined and isOnSubmit is true',
       (name) => {
-        component.siteName.setValue(name);
+        component.siteForm.get('name').setValue(name);
         component.isOnSubmit = true;
 
         expect(component.siteName.errors).toBeDefined();
@@ -197,20 +227,61 @@ describe('SitesPanelComponent', () => {
   using
     .cases([''], [' '], [null], [undefined])
     .it(
-      'should not show warning when site name is empty, empty with space, null or undefined and create button is not pressed',
+      'should not show warning when site name is empty, empty with space, null or undefined and isOnSubmit is false',
       (name) => {
-        component.siteName.setValue(name);
+        component.siteForm.get('name').setValue(name);
 
         expect(component.siteName.errors).toBeDefined();
         expect(component.showWarningForInvalidSiteName).toBeFalsy();
       }
     );
 
-  it('should not show warning when site name is valid and create button is pressed', () => {
-    component.siteName.setValue('test');
+  it('should not show warning when site name is valid and isOnSubmit is true', () => {
+    component.siteForm.get('name').setValue('test');
     component.isOnSubmit = true;
 
     expect(component.siteName.errors).toBeDefined();
     expect(component.showWarningForInvalidSiteName).toBeFalsy();
+  });
+
+  using
+    .cases([''], [' '], [null], [undefined])
+    .it('getFormValue should return empty string when form value in invalid', (name) => {
+      component.initForm();
+      const site = {
+        id: '',
+        name: name,
+      };
+      component.siteForm.patchValue(site);
+
+      const result = component.getFormValue('name');
+
+      expect(result).toEqual('');
+    });
+
+  it('getFormValue should return the value in the form', () => {
+    component.initForm();
+    const site = {
+      id: '',
+      name: 'test',
+    };
+    component.siteForm.patchValue(site);
+
+    const result = component.getFormValue('name');
+
+    expect(result).toEqual('test');
+  });
+
+  it('getFormValue should trim the value from the form', () => {
+    component.initForm();
+    const site = {
+      id: '',
+      name: 'test         ',
+    };
+    component.siteForm.patchValue(site);
+
+    const result = component.getFormValue('name');
+
+    expect(result).toEqual('test');
   });
 });

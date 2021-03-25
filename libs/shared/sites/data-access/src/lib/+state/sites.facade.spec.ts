@@ -162,8 +162,10 @@ describe('SitesFacade', () => {
       return EMPTY;
     });
     const facade = new SitesFacade(store);
+
     let isPanelOpen;
     facade.isPanelOpen$.subscribe((receivedStatus) => (isPanelOpen = receivedStatus));
+    
     expect(isPanelOpen).toEqual(true);
   });
 });

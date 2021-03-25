@@ -11,8 +11,8 @@
 
   <div>
     <mep-sites-panel
-      [isPanelOpen]="isPanelOpen$"
-      [isSpinnerVisible]="isSpinnerVisible$"
+      [isPanelOpen]="isPanelOpen$ | async"
+      [isSpinnerVisible]="isSpinnerVisible$ | async"
       (saveSite)="onSaveSite($event)"
       (closeSitesPanel)="onCloseSitesPanel()"
     >

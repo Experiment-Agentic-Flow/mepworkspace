@@ -56,7 +56,9 @@ describe('Sites Selectors', () => {
 
   it('getStatusPanel should return the current panel status', () => {
     storeState.sites.isPanelOpen = true;
+
     const result = sitesQuery.getStatusPanel(storeState);
+    
     expect(result).toEqual(true);
   });
 });
