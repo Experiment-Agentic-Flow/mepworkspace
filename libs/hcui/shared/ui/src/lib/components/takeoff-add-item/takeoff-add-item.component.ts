@@ -37,7 +37,17 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Output() measureTypeChanged = new EventEmitter();
 
   alive = true;
-  priceLaborQuantity: PriceLaborQuantity;
+  priceLaborQuantity: PriceLaborQuantity = {
+    price: {
+      price: 0,
+    },
+    labor: {
+      labor: 0,
+    },
+    quantity: 0,
+    priceLaborUnit: 1,
+    priceLaborUnitDisplayValue: '1',
+  };
   itemForm: FormGroup;
 
   constructor(private formBuilder: FormBuilder) {}
@@ -60,7 +70,6 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onQuantityEdited(quantity: number) {
-
     const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
     this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
   }
@@ -73,10 +82,10 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
       id: null,
       treeId: null,
       nodeName: null,
-      forestId: null
+      forestId: null,
     };
 
-    this.estimateLineItemSubmitted.emit({estimateItem: this.estimateLineItem, node: selectedNode});
+    this.estimateLineItemSubmitted.emit({ estimateItem: this.estimateLineItem, node: selectedNode });
   }
 
   onQuantityCleared() {
