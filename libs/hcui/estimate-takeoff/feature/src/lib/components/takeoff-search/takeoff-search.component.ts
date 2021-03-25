@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -47,11 +47,14 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
-        this.estimateLineItemService.createEstimateLineItemFromCatalog(
-          addedItem.data.id,
-          selectedEstimateId,
-          contentProviders.find(provider => provider.providerKey === addedItem.providerKey),
-        );
+        const creationConfig: EstimateLineItemCreationConfig = {
+          itemId: addedItem.data.id,
+          estimateId: selectedEstimateId,
+          contentProvider: contentProviders.find(provider => provider.providerKey === addedItem.providerKey)
+        }
+
+
+        this.estimateLineItemService.createEstimateLineItemFromCatalog(creationConfig);
       });
 
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {

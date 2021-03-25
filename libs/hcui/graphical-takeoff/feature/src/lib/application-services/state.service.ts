@@ -1,7 +1,7 @@
 import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { Observable } from "rxjs";
-import { CanvasCommand, ContentProvider, CanvasObject, EstimateLineItem, WbsNode } from "@hcworkspace/data-models/estimate-models";
+import { CanvasCommand, ContentProvider, CanvasObject, EstimateLineItem, WbsNode, EstimateLineItemCreationConfig } from "@hcworkspace/data-models/estimate-models";
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 export abstract class StateService {
@@ -34,7 +34,7 @@ export abstract class StateService {
   abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
   abstract commitTakeoff(): Observable<any>;
   abstract createAnnotationGroup(payload: any);
-  abstract createEstimateLineItem(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId?: string, drawingName?: string);
+  abstract createEstimateLineItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig);
   abstract deleteTakeoff(estimateLineItemId: string, itemDescription: string): Observable<any>;
   abstract deleteDrawing(drawingId: string);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);

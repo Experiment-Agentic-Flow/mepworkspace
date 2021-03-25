@@ -5,7 +5,8 @@ import {
   CanvasCommand,
   CanvasObject,
   COMMAND,
-  EstimateLineItem
+  EstimateLineItem,
+  EstimateLineItemCreationConfig
 } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsDataAccessConfig, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
@@ -256,13 +257,15 @@ export class GraphicalTakeoffComponent implements OnInit {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
-        this.stateService.createEstimateLineItem(
-          addedItem.data.id,
-          selectedEstimateId,
-          contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
-          this.activeDrawing?.id,
-          this.activeDrawing?.name
-        );
+        const creationConfig: EstimateLineItemCreationConfig = {
+          itemId: addedItem.data.id,
+          estimateId: selectedEstimateId,
+          contentProvider: contentProviders.find(provider => provider.providerKey === addedItem.providerKey),
+          drawingId: this.activeDrawing?.id,
+          drawingName: this.activeDrawing?.name
+        }
+
+        this.stateService.createEstimateLineItem(creationConfig);
       });
 
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
