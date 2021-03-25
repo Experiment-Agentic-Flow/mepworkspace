@@ -367,10 +367,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   // canvas component Output() event handlers
   onDataChanged(event: any) {
     if (event && event.action !== null) {
-      if (this.activeCommandId) {
-        this.clearActiveCommand(this.activeCommandId);
-      }
-
       switch (event.action) {
         case 'save': //fires when an existing object is modified on canvas
           const options = event.data.options;
@@ -383,6 +379,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       }
     }
   }
+  
   onShowing(event){
     event.cancel = !this.isActiveTakeoff;
   }
@@ -460,7 +457,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.isScaleSet = false;
         this.setScale(defaultScale);
       }
-      else if ((this.activeScale?.id !== activeScale.id)) {
+      else {
         this.isScaleSet = true;
         this.setScale(activeScale);
       }
