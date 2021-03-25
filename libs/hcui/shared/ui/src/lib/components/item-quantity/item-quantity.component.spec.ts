@@ -157,7 +157,7 @@ describe('ItemQuantityComponent', () => {
   });
 
   it('onlyNumbers should call prevent default', () => {
-    const event = { key: '+', preventDefault() {} } as KeyboardEvent;
+    const event = { key: '+', preventDefault() { } } as KeyboardEvent;
     const spy = spyOn(event, 'preventDefault');
     component.onlyNumbers(event);
     fixture.detectChanges();
@@ -166,7 +166,7 @@ describe('ItemQuantityComponent', () => {
   });
 
   it('onlyNumbers should not call prevent default', () => {
-    const event = { key: '0', preventDefault() {} } as KeyboardEvent;
+    const event = { key: '0', preventDefault() { } } as KeyboardEvent;
     const spy = spyOn(event, 'preventDefault');
     component.onlyNumbers(event);
 
@@ -273,5 +273,22 @@ describe('ItemQuantityComponent', () => {
     quantityInput = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLInputElement;
 
     expect(quantityInput.value).toEqual('123.00');
+  });
+
+  it('should reset the form and quantity value when the form is cancelled', () => {
+    const fixture = TestBed.createComponent(ItemQuantityComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.value = 123;
+    fixture.detectChanges();
+
+    component.cancelForm();
+    fixture.detectChanges();
+
+    const quantityInput = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLInputElement;
+
+    expect(quantityInput.value).toEqual('');
+    expect(component.quantityNumericRepresentation).toEqual(undefined);
   });
 });

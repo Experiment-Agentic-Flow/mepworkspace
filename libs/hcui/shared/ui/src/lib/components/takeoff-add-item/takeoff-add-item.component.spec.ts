@@ -63,6 +63,7 @@ describe('TakeoffAddItemComponent', () => {
         CdkTrapFocusStubDirective,
         MockDirective(SpinnerDirective),
         MockDirective(BusyDirective),
+        MockDirective(SpinnerDirective),
         MockComponent(ItemQuantityComponent),
         MockComponent(PricingLaborComponent),
         MockComponent(AssemblyDetailsComponent),

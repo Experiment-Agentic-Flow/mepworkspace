@@ -34,7 +34,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(private formBuilder: FormBuilder) { }
 
   ngOnInit() {
     this.itemForm = this.formBuilder.group({});
@@ -85,25 +85,25 @@ export class TakeoffAddItemComponent implements OnChanges {
   private updateLaborAndPriceModel() {
     this.priceLaborQuantity = this.estimateLineItem
       ? {
-          price: {
-            price: this.estimateLineItem.unitPrice,
-            totalPrice: this.estimateLineItem.priceTotal,
-          },
-          labor: {
-            labor: this.estimateLineItem.labor,
-            totalLabor: this.estimateLineItem.laborTotal,
-          },
-          quantity: this.estimateLineItem.quantity,
-          priceLaborUnit: this.estimateLineItem.priceLaborUnit,
-          priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
-        }
+        price: {
+          price: this.estimateLineItem.unitPrice,
+          totalPrice: this.estimateLineItem.priceTotal,
+        },
+        labor: {
+          labor: this.estimateLineItem.labor,
+          totalLabor: this.estimateLineItem.laborTotal,
+        },
+        quantity: this.estimateLineItem.quantity,
+        priceLaborUnit: this.estimateLineItem.priceLaborUnit,
+        priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
+      }
       : {
-          price: { price: 0, totalPrice: 0 },
-          labor: { labor: 0, totalLabor: 0 },
-          quantity: 0,
-          priceLaborUnit: 0,
-          priceLaborUnitDisplayValue: '',
-        };
+        price: { price: 0, totalPrice: 0 },
+        labor: { labor: 0, totalLabor: 0 },
+        quantity: 0,
+        priceLaborUnit: 0,
+        priceLaborUnitDisplayValue: '',
+      };
   }
 
   private updateEstimateLineItemPriceLabor() {

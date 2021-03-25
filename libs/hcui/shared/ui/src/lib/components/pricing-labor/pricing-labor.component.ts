@@ -101,13 +101,9 @@ export class PricingLaborComponent implements OnInit {
 
   private updateDatasources() {
     const priceValue = this.priceLaborQuantity.price.price || 0;
-    this.priceDataSource = [
-      { price: priceValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit || 0 },
-    ];
+    this.priceDataSource = [{ price: priceValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit || 0 }];
     const laborValue = this.priceLaborQuantity.labor.labor || 0;
-    this.laborDataSource = [
-      { labor: laborValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit || 0 },
-    ];
+    this.laborDataSource = [{ labor: laborValue, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit || 0 }];
 
     if (!this.editable) {
       this.priceDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;

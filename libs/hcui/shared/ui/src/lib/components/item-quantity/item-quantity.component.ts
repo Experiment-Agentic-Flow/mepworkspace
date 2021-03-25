@@ -74,6 +74,8 @@ export class ItemQuantityComponent implements OnInit {
   }
 
   cancelForm() {
+    this.quantityForm.reset();
+    this.quantityNumericRepresentation = undefined;
     this.cancelFormEvent.emit();
   }
 
