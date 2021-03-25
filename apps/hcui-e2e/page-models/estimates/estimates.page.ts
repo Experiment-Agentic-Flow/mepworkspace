@@ -32,6 +32,10 @@ export class EstimatesPage {
     await this.EventHandler.Click(this.CreateYourFirstEstimateButton);
   }
 
+  public async CountOfElipsisIcon() {
+    return await this.EventHandler.CountOfElements(this.ElipsisIcon);
+  }
+
   public async EnterValueInFilterEstimatesTextbox(value: string) {
     await this.EventHandler.Click(this.FilterEstimatesTextbox);
     await this.EventHandler.SendKeys(value);

@@ -114,5 +114,6 @@
   "CustomItemManufacturerInitial": "Custom Manufacturer Initial",
   "CustomItemManufacturerUpdated": "Custom Manufacturer Updated",
   "CustomItemQuantityIsInitial": "Length Based",
-  "CustomItemQuantityIsUpdated": "Count Based"
+  "CustomItemQuantityIsUpdated": "Count Based",
+  "DiscountMultiplier": "1.000"
 }

@@ -5,6 +5,7 @@
   "Estimates": "/estimates",
   "EstimateSetup": "/estimate-setup",
   "ItemManager": "/mycontent",
+  "NewGraphicalTakeoff": "/graphical-takeoff",
   "Region": "/region",  
   "Systems": "/systems",
   "Takeoff": "/ticksheet"

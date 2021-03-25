@@ -20,7 +20,7 @@ export class TicksheetPage {
   ItemIsLengthBasedCheckbox = element(by.css('[name="itemType"]'));
   Items = element.all(by.css('[class="ng-option ng-option-child"]'));
   ItemTextbox = element(by.id('addNewTakeoffItemSelect'));
-  NextCloseoutButton = element(by.id('anchorQuotedItems'));
+  NextCloseoutButton = element(by.id('nextButton'));
   NextSummaryButton = element(by.id('btnNavigateSummary'));
   PriceTextbox = element(by.css('[data-dx_placeholder="Enter price"]'));
   Quantity = element(
