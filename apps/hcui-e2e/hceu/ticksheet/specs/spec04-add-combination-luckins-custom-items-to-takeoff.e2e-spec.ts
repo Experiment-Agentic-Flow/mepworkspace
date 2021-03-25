@@ -31,9 +31,9 @@ describe('Add combination of luckins and cutom items to takeoff', () => {
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, countBasedItemData.combinedSearch);
   });
   it('Test02 Verify price displayed for count based item in takeoff and summary', async () => {
-    await takeoffPage.validateTotalPriceLabourInTakeoff('£232.37','0.150');
+    await takeoffPage.validateTotalPriceLabourInTakeoff('£259.09','0.150');
     await tickSheetPage.clickNextSummaryButton();
-    await summaryPage.validateTotalPriceLabourInSummary('£232.37','0.150 hrs');
+    await summaryPage.validateTotalPriceLabourInSummary('£259.09','0.150 hrs');
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test03 Verify ability to add length based item to takeoff', async () => {
@@ -41,9 +41,9 @@ describe('Add combination of luckins and cutom items to takeoff', () => {
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, lengthBasedItemData.combinedSearch);
   });
   it('Test04 Verify price displayed after adding length based item in takeoff and summary', async () => {
-    await takeoffPage.validateTotalPriceLabourInTakeoff('£238.35','0.150');
+    await takeoffPage.validateTotalPriceLabourInTakeoff('£265.07','0.150');
     await tickSheetPage.clickNextSummaryButton();
-    await summaryPage.validateTotalPriceLabourInSummary('£238.35','0.150 hrs');
+    await summaryPage.validateTotalPriceLabourInSummary('£265.07','0.150 hrs');
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test05 Verify ability to add new custom item to takeoff', async () => {
@@ -53,9 +53,9 @@ describe('Add combination of luckins and cutom items to takeoff', () => {
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0,customItemData.combinedSearch);
   });
   it('Test06 Verify price displayed after adding custom item in takeoff and summary', async () => {
-    await takeoffPage.validateTotalPriceLabourInTakeoff('£438.35','400.150');
+    await takeoffPage.validateTotalPriceLabourInTakeoff('£465.07','400.150');
     await tickSheetPage.clickNextSummaryButton();
-    await summaryPage.validateTotalPriceLabourInSummary('£438.35','400.150 hrs');
+    await summaryPage.validateTotalPriceLabourInSummary('£465.07','400.150 hrs');
   });
   it('Test07 Verify grid in summary screen',async()=>{
     await summaryPage.validateSummaryGrid(-1,customItemData.combinedSearch,true);

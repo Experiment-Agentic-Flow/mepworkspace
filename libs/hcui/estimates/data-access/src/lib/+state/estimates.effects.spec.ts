@@ -37,8 +37,7 @@ import {
   EstimateDelete,
   EstimateDeleteError,
   EstimateDuplicated,
-  LoadFinalPricingError,
-  DuplicatedUpdateEstimateVersion
+  LoadFinalPricingError
 } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DuplicateEstimateViewModel, Estimate } from '../models'
@@ -393,12 +392,12 @@ describe('EstimatesEffects', () => {
 
       const restEstimateServiceStub = TestBed.inject(RestEstimateService);
 
-      const duplicateEstimateResponse = cold('-b|', { b: <any>{ id: 'estimate-id' } });
+      const duplicateEstimateResponse = cold('a', { a: <any>{ id: 'estimate-id' } });
       spyOn(restEstimateServiceStub, 'duplicateEstimate').and.returnValue(duplicateEstimateResponse);
 
       actions$ = hot('-a', { a: new DuplicateEstimate(<any>{ id: 'estimate-id' })});
 
-      expect(subject.duplicateEstimate$).toBeObservable(hot('--(ab)', { a: new EstimateDuplicated(<any>{ id: 'estimate-id' }, <any>{ id: 'estimate-id' }) ,b: new DuplicatedUpdateEstimateVersion()} ));
+      expect(subject.duplicateEstimate$).toBeObservable(hot('-a', { a: new EstimateDuplicated(<any>{ id: 'estimate-id' }, <any>{ id: 'estimate-id' }) }));
     });
 
     it('should emit an error action when there has been error duplicating an estimate', () => {

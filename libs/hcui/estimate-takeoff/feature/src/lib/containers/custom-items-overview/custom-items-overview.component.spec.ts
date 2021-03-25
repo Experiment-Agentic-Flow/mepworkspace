@@ -2,13 +2,20 @@ import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { CustomItemsOverviewComponent } from './custom-items-overview.component';
 import { StateService } from '../../application-services/state.service';
-import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import {
+  EstimateLineItemService,
+  EstimateTakeoffConfig,
+  EstimateTakeoffFacade,
+  FilterOptions,
+  RequestOptions,
+} from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent } from 'ng-mocks';
 import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemGridComponent } from '../../components/custom-item-grid/custom-item-grid.component';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('CustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
@@ -27,6 +34,7 @@ describe('CustomItemsOverviewComponent', () => {
     get isSwissRegion$() {
       return of();
     },
+    addEstimateItem() {}
   };
 
   const estimateLineItemServiceStub: EstimateLineItemService = <any>{
@@ -39,17 +47,32 @@ describe('CustomItemsOverviewComponent', () => {
     estimateItemURI: 'http://service/estimateLineItem',
   };
 
+  const estimateTakeoffFacadeStub = <any>{
+    createEstimateLineItem() {},
+    isEstimateItemCreated$: EMPTY,
+    isEstimateItemError$: EMPTY,
+  };
+
+  let toastServiceStub: ToastService = <any>{
+    success(): any {},
+    error(message: string) {},
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [
         CustomItemsOverviewComponent,
         MockComponent(TakeoffAddCustomItemComponent),
-        MockComponent(CustomItemGridComponent)
+        MockComponent(CustomItemGridComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateService },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: EstimateTakeoffConfig, useFactory: () => config },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ToastService, useFactory: () => toastServiceStub },
       ],
     }).compileComponents();
   });
@@ -62,17 +85,12 @@ describe('CustomItemsOverviewComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('onCustomItemFormSubmit() should call only prepareWbsNodeCreation() when wbsLastCreatedNode$ is null and featureWbs is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
-    stateService.featureWBS$ = of(true);
-    stateService.selectedEstimateId$ = of('estimateId');
-    stateService.accessToken$ = of('accesToken');
-    stateService.wbsLastCreatedNode$ = of(null);
-
+  it('onCustomItemFormSubmit() should call updateCustomItemSpinnerSource() with true and addEstimateItem()', () => {
     const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const spinnerSourceSpy = spyOn(estimateItemService, 'updateCustomItemSpinnerSource');
-    const formSubmittedSourceSpy = spyOn(estimateItemService, 'updateCustomItemSubmittedSource');
+
+    const stateService: StateService = TestBed.inject(StateService);
+    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
 
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
     const estimateItem = <EstimateLineItem>{};
@@ -84,194 +102,191 @@ describe('CustomItemsOverviewComponent', () => {
     component.itemsDataSource = <any>{
       store() {},
     };
-    const insertDataSourceSpy = spyOn(component.itemsDataSource, 'store');
 
     fixture.detectChanges();
 
     component.onCustomItemFormSubmit(eventOject);
 
-    expect(prepareWbsNodeCreationSpy).toHaveBeenCalledTimes(1);
-    expect(prepareWbsNodeCreationSpy).toHaveBeenCalledWith(selectedNode.nodeName);
-    expect(insertDataSourceSpy).not.toHaveBeenCalled();
+    expect(spinnerSourceSpy).toHaveBeenCalledTimes(1);
     expect(spinnerSourceSpy).toHaveBeenCalledWith(true);
-    expect(formSubmittedSourceSpy).not.toHaveBeenCalled();
+    expect(addEstimateItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
+    expect(component.isCustomFormSubmitted).toBeTruthy();
   });
 
-  it('onCustomItemFormSubmit() should call prepareWbsNodeCreation() and addEstimateLineItem() when nodeId is null and featureWbs is true', () => {
+  it('onAddTakeoffItemSubmitted should set isCustomFormSubmitted on false and submit proper model when an item is submitted', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('estimateId');
-    stateService.accessToken$ = of('accesToken');
-    const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
-    stateService.featureWBS$ = of(true);
+    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
 
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
-    const createdNode: WbsNode = {
-      id: 'nodeId',
-      nodeName: selectedNode.nodeName,
-      treeId: '44-231-treeId',
-      forestId: 'forestId',
-    };
-    stateService.wbsLastCreatedNode$ = of(createdNode);
 
-    const estimateItem = <EstimateLineItem>{ estimateId: '887', wbsMetadata: {} };
-    const eventOject = { estimateItem: estimateItem, node: selectedNode };
+    const estimateLineItem = <EstimateLineItem>{
+      catalog: Catalog.Luckins,
+      discountMultiplier: 1,
+      estimateId: '',
+      id: null,
+      isAssembly: false,
+      itemDescription: 'Test Description',
+      itemId: '',
+      itemType: 'Test type',
+      labor: 1,
+      laborTotal: 1,
+      manufacturer: 'Test manufacturer',
+      material: 'Material',
+      netPrice: 0,
+      priceLaborUnit: 0,
+      priceLaborUnitDisplayValue: '0',
+      priceTotal: 0,
+      quantity: 1,
+      sizeString: 'Nosize',
+      sizes: [],
+      unitPrice: 0,
+      wbsMetadata: {},
+      catalogNumber: '',
+      measureType: null,
+    };
+    const eventOject = { estimateItem: estimateLineItem, node: selectedNode };
+
+    component.onAddTakeoffItemSubmitted(eventOject);
+
+    expect(addEstimateItemSpy).toHaveBeenCalledWith(estimateLineItem, selectedNode);
+    expect(component.isCustomFormSubmitted).toBeFalsy();
+  });
+
+  it('should set isTakeoffItemSliderOpened on true and reset quantity when a row is selected', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const estimateLineItem = <EstimateLineItem>{
+      id: 'testId',
+      quantity: 6,
+    };
+
+    component.onCustomItemSelected([estimateLineItem]);
+
+    expect(component.isTakeoffItemSliderOpened).toBe(true);
+    expect(component.selectedCustomItem.quantity).toBe(null);
+  });
+
+  it('should set isTakeoffItemSliderOpened on false when cancel button is pressed', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onCancelForm();
+
+    component.shouldDeselectRow.subscribe((response) => {
+      expect(response).toBe(true);
+    });
+    expect(component.isTakeoffItemSliderOpened).toBe(false);
+  });
+
+  it('loadItems() should be called with catalog="Custom" and distinctBy "ItemId"', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const estimateId = '88877434532432';
+    const accessToken = '979659659-23131-2313';
+    stateService.selectedEstimateId$ = of(estimateId);
+    stateService.accessToken$ = of(accessToken);
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    spyOn(estimateLineItemService, 'loadItems').and.returnValue(<DataSource>{
+    const dataSource = <DataSource>{
       store() {},
       reload() {},
-    });
+    };
+    const loadItemsSpy = spyOn(estimateLineItemService, 'loadItems').and.returnValue(dataSource);
 
-    const spinnerSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSpinnerSource');
-    const formSubmittedSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSubmittedSource');
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.itemsDataSource = dataSource;
+    fixture.detectChanges();
+
+    const expectedRequestOptions = <RequestOptions>{
+      filterOptions: <FilterOptions>{
+        estimateId: estimateId,
+        catalog: 'Custom',
+      },
+      distinctBy: 'ItemId',
+    };
+
+    expect(loadItemsSpy).toHaveBeenCalledTimes(1);
+    expect(loadItemsSpy).toHaveBeenCalledWith(dataSource, accessToken, expectedRequestOptions);
+  });
+
+  it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(true);
+    stateService.customerWbsNodes$ = of(<WbsNode[]>{});
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const toReturnItem = estimateItem;
-    toReturnItem.id = '9999';
+    const emit = [];
+    component.wbsNodes$.subscribe((result) => emit.push(result));
 
-    spyOn(component.itemsDataSource, 'store').and.returnValue(<any>{
-      insert() {
-        return of(toReturnItem);
-      },
-    });
-
-    component.onCustomItemFormSubmit(eventOject);
-
-    expect(prepareWbsNodeCreationSpy).toHaveBeenCalledTimes(1);
-    expect(prepareWbsNodeCreationSpy).toHaveBeenCalledWith(selectedNode.nodeName);
-
-    expect(spinnerSourceSpy).toHaveBeenCalledTimes(2);
-    expect(formSubmittedSourceSpy).toHaveBeenCalledWith(true);
+    expect(emit[0]).toEqual(<WbsNode[]>{});
   });
 
-  it('onCustomItemFormSubmit() should call only addEstimateLineItem() when featureWbs is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('test');
-    stateService.accessToken$ = of('accesToken');
-    const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
+  it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
+    const stateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(false);
 
-    const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
-    const eventOject = { estimateItem: estimateItem, node: <any>{} };
-
-    const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    spyOn(estimateLineItemService, 'loadItems').and.returnValue(<DataSource>{
-      store() {},
-      reload() {},
-    });
-    const spinnerSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSpinnerSource');
-    const formSubmittedSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSubmittedSource');
-
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const itemDataSourceStoreSpy = spyOn(component.itemsDataSource, 'store').and.returnValue(<any>{
-      insert() {
-        return of(<EstimateLineItem>{
-          id: '222',
-          estimateId: estimateItem.estimateId,
-          wbsMetadata: estimateItem.wbsMetadata,
-        });
-      },
-    });
-
-    component.onCustomItemFormSubmit(eventOject);
-
-    expect(prepareWbsNodeCreationSpy).not.toHaveBeenCalled();
-    expect(itemDataSourceStoreSpy).toHaveBeenCalled();
-
-    expect(spinnerSourceSpy).toHaveBeenCalledTimes(2);
-    expect(formSubmittedSourceSpy).toHaveBeenCalledWith(true);
+    expect(component.wbsNodes$).toBe(EMPTY);
   });
 
-  it('onCustomItemFormSubmit() should call only addEstimateLineItem() with wbsMetaData built when node exists and featureWbs is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('test');
-    stateService.accessToken$ = of('accesToken');
-    const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
-    stateService.featureWBS$ = of(true);
-
-    const selectedNode = <WbsNode>{ id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' };
-    stateService.wbsLastCreatedNode$ = of(null);
-
-    const estimateItem = <EstimateLineItem>{ estimateId: '887', wbsMetadata: {} };
-    const eventOject = { estimateItem: estimateItem, node: selectedNode };
-
-    const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    spyOn(estimateLineItemService, 'loadItems').and.returnValue(<DataSource>{
-      store() {},
-      reload() {},
-    });
-    const spinnerSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSpinnerSource');
-    const formSubmittedSourceSpy = spyOn(estimateLineItemService, 'updateCustomItemSubmittedSource');
-
-    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const itemDataSourceStoreSpy = spyOn(component.itemsDataSource, 'store').and.returnValue(<any>{
-      insert() {
-        return of(<EstimateLineItem>{
-          id: '888',
-          estimateId: estimateItem.estimateId,
-          wbsMetadata: estimateItem.wbsMetadata,
-        });
-      },
-    });
-
-    component.onCustomItemFormSubmit(eventOject);
-
-    expect(prepareWbsNodeCreationSpy).not.toHaveBeenCalled();
-    expect(itemDataSourceStoreSpy).toHaveBeenCalled();
-
-    expect(spinnerSourceSpy).toHaveBeenCalledTimes(2);
-    expect(formSubmittedSourceSpy).toHaveBeenCalledWith(true);
-  });
-
-  it('onCustomItemFormSubmit() should call only addEstimateLineItem() when featureWbs is true and node id and node name are null', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('test');
-    stateService.accessToken$ = of('accesToken');
-    const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
-    stateService.featureWBS$ = of(true);
-
-    const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
-    const eventOject = { estimateItem: estimateItem, node: <any>{ id: null, name: null } };
-
-    const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    spyOn(estimateLineItemService, 'loadItems').and.returnValue(<any>{
-      store() {},
-      reload() {},
-    });
+  it('should reload the grid, clear the form and stop the spinner only when a custom item is created', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.isEstimateItemCreated$ = of(true);
 
     const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const spinnerSubmittedSourceSpy = spyOn(estimateItemService, 'updateCustomItemSubmittedSource');
     const spinnerSourceSpy = spyOn(estimateItemService, 'updateCustomItemSpinnerSource');
-    const formSubmittedSourceSpy = spyOn(estimateItemService, 'updateCustomItemSubmittedSource');
+
+    const dataSource = <any>{
+      store() {},
+      reload() {},
+    };
+    spyOn(estimateItemService, 'loadItems').and.returnValue(dataSource);
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
+    component.itemsDataSource = dataSource;
+    component.isCustomFormSubmitted = true;
     fixture.detectChanges();
 
-    const itemDataSourceStoreSpy = spyOn(component.itemsDataSource, 'store').and.returnValue(<any>{
-      insert() {
-        return of(<EstimateLineItem>{
-          id: '0101',
-          estimateId: estimateItem.estimateId,
-          wbsMetadata: {},
-        });
-      },
-    });
+    expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(true);
+    expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
+  });
 
-    component.onCustomItemFormSubmit(eventOject);
+  it('should stop the spinner and do not clear the form only for a custom item, in case of error', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.isEstimateItemError$ = of(true);
 
-    expect(prepareWbsNodeCreationSpy).not.toHaveBeenCalled();
-    expect(itemDataSourceStoreSpy).toHaveBeenCalled();
+    const estimateItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const spinnerSubmittedSourceSpy = spyOn(estimateItemService, 'updateCustomItemSubmittedSource');
+    const spinnerSourceSpy = spyOn(estimateItemService, 'updateCustomItemSpinnerSource');
 
-    expect(spinnerSourceSpy).toHaveBeenCalledTimes(2);
-    expect(formSubmittedSourceSpy).toHaveBeenCalledWith(true);
+    const dataSource = <any>{
+      store() {},
+      reload() {},
+    };
+    spyOn(estimateItemService, 'loadItems').and.returnValue(dataSource);
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.itemsDataSource = dataSource;
+    component.isCustomFormSubmitted = true;
+    fixture.detectChanges();
+
+    expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(false);
+    expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
   });
 });

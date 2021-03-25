@@ -36,7 +36,6 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { ShareModule } from '@hcworkspace/share';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
 import { SummaryDiscountMultiplierCellTemplateComponent } from './components/summary-grid/templates/summary-discount-multiplier-cell-template.component';
@@ -47,6 +46,8 @@ import { SummaryNotificationsComponent } from './components/summary-notification
 import { NotificationService } from './services/notification.service';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SummaryHeaderComponent } from './components/summary-header/summary-header.component';
+import { BrowserModule } from '@angular/platform-browser';
+import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -67,7 +68,7 @@ export const summaryRoutes: Route[] = [
     UtilsCommonModule,
     UiCommonModule,
     CommonModule,
-    ShareModule,
+    BrowserModule,
     RouterModule,
     DxDataGridModule,
     DxCheckBoxModule,
@@ -105,6 +106,7 @@ export const summaryRoutes: Route[] = [
     SummaryHeaderComponent,
     SummaryDiscountMultiplierCellTemplateComponent,
     SummaryPricePerUnitCellTemplateComponent,
+    SummaryNotficationCellTemplateComponent
   ],
   exports: [
     SummaryComponent,
@@ -113,6 +115,7 @@ export const summaryRoutes: Route[] = [
     ApplyDiscountComponent,
     SummaryDiscountMultiplierCellTemplateComponent,
     SummaryPricePerUnitCellTemplateComponent,
+    SummaryNotficationCellTemplateComponent
   ],
   providers: [SummaryResolverService, PricedItemsOrderService, NotificationService],
 })

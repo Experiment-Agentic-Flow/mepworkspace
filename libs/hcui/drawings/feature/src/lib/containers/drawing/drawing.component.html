@@ -59,17 +59,16 @@
                 <dx-button
                   id="btnNavigateSystems"
                   class="btn btn-primary"
-                 (click)="onNavigateSystems('/systems')"
                   *ngIf="!(scheduleItemsFeatureFlag$ | async) && !(hideSystems$ | async)"
-
+                  routerLink="/systems"
                 >
                   {{ 'drawings.continue' | transloco }}
                 </dx-button>
                 <dx-button
                   id="btnNavigateTicksheet"
-                  (click)="onNavigateTicksheet('/ticksheet')"
                   class="btn btn-primary"
                   *ngIf="!(scheduleItemsFeatureFlag$ | async) && (hideSystems$ | async)"
+                  routerLink="/ticksheet"
                 >
                   {{ 'drawings.continue' | transloco }}
                 </dx-button>
@@ -107,8 +106,8 @@
         text="{{ 'drawings.nextTakeOff' | transloco }}"
         type="default"
         class="btn btn-primary float-right"
-        (click)="onNavigateTakeOff()"
         id="nextTakeOffButton"
+        [routerLink]="takeoffLink$ | async"
       ></dx-button>
     </ng-template>
   </div>

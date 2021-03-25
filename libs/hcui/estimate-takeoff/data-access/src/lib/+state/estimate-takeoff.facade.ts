@@ -11,9 +11,11 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 export class EstimateTakeoffFacade {
   activated$ = this.store.select(estimateTakeoffQuery.getEstimateTakeoffActivated);
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
-  getSelectedEstimateLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedEstimateLineItem);
+  selectedEstimateLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedEstimateLineItem);
+  isEstimateItemCreated$ = this.store.select(estimateTakeoffQuery.getIsEstimateItemCreated);
+  isEstimateItemError$ = this.store.select(estimateTakeoffQuery.getIsEstimateItemError);
 
-  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
+  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) { }
 
   toggleAddTakeoffItemSlider(opened: boolean) {
     this.store.dispatch(EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened }));
@@ -23,15 +25,19 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.setSelectedEstimateLineItem({ item }));
   }
 
-  resetSelectedEstimateLineItem() {
-    this.store.dispatch(EstimateTakeoffActions.resetSelectedEstimateLineItem());
+  setSelectedEstimateLineItemMeasureType(measureType: string) {
+    this.store.dispatch(EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType({ measureType }));
   }
 
-  fetchLuckinsItemPrice(item: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.fetchLuckinsItemPrice({ item }));
+  clearSelectedEstimateLineItem() {
+    this.store.dispatch(EstimateTakeoffActions.clearSelectedEstimateLineItem());
   }
 
   createEstimateLineItem(item: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.createEstimateLineItem({ item }));
+  }
+
+  takeoffQuantityChanged(quantity: number) {
+    this.store.dispatch(EstimateTakeoffActions.takeoffQuantityChanged({ quantity: quantity }));
   }
 }

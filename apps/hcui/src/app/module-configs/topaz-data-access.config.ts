@@ -3,5 +3,5 @@ import { TopazDataAccessConfig } from "@hcworkspace/shared/content-providers/top
 
 export const topazDataAccessConfig: TopazDataAccessConfig = {
   topazURI: environment.topazURI,
-  topazDB: environment.topazDB
+  assemblyURI: environment.topazAssemblyURI
 }

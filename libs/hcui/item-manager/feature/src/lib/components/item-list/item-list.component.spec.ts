@@ -1033,19 +1033,6 @@ describe('ItemManagerListComponent', () => {
       expect(closePanelspy).not.toHaveBeenCalledWith();
     });
   });
-
-  describe('onOpen', () => {
-    it('should call onOpen() from createCustomItem component', () => {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      component.createCustomItem = TestBed.createComponent(CreateCustomItemComponent).componentInstance;
-      spyOn(component.createCustomItem, "onOpen");
-
-      component.onOpen();
-
-      expect(component.createCustomItem.onOpen).toHaveBeenCalled();
-    });
-  });
   
   describe('ngOnDestroy', () => {
 

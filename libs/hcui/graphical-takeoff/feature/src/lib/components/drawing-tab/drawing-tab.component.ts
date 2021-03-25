@@ -16,6 +16,7 @@ export class DrawingTabComponent {
   @Input() selectedDrawing: any;
   @Input() uploadHeaders;
   @Input() uploadUrl;
+  @Input() isDisabled = false;
   @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();

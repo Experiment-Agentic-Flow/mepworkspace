@@ -9,10 +9,19 @@ export class SummaryHeaderComponent {
   @Input() showDownloadBomButton = false;
   @Input() disableDownloadBomButton = true;
   @Output() downloadBomTriggered: EventEmitter<any> = new EventEmitter();  
+
+  @Input() sendQuoteButtonText: string;
+  @Input() showSendQuoteButton = false;
+  @Input() disableSendQuoteButton = true;
+  @Output() sendQuoteTriggered: EventEmitter<any> = new EventEmitter();  
   
   constructor() { }
 
   onDownloadBom() {
     this.downloadBomTriggered.emit();
+  }
+  
+  onSendQuote() {
+    this.sendQuoteTriggered.emit();
   }
 }

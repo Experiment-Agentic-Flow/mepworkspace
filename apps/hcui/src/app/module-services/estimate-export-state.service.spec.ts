@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { CloseoutFacade, CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { EMPTY, of } from 'rxjs';
-import { PricedItem, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService, SummaryService } from '@hcworkspace/hcui/summary/data-access';
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('EstimateExportStateService', () => {
   const closeoutFacadeStub = <any>{
@@ -12,9 +13,16 @@ describe('EstimateExportStateService', () => {
   const drawingsFacadeStub = <any>{
     allDrawings$: EMPTY,
   };
-  const summarryFacadeStub = <any>{
-    pricedItems$: EMPTY,
-  }
+  const summaryServiceStub = <any>{
+    getSummaryWithDrawings() {
+      return;
+    },
+  };
+  const estimateLineItemSummaryServiceStub = <any>{
+    getSummary() {
+      return;
+    },
+  };
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -28,11 +36,8 @@ describe('EstimateExportStateService', () => {
           provide: CloseoutFacade,
           useFactory: () => closeoutFacadeStub,
         },
-        {
-          provide: SummaryFacade,
-          useFactory: () => summarryFacadeStub,
-
-        },
+        { provide: SummaryService, useFactory: () => summaryServiceStub },
+        { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
       ],
     })
   );
@@ -61,15 +66,32 @@ describe('EstimateExportStateService', () => {
     expect(emit[0]).toEqual(<Drawing[]>{});
   });
 
-  it('should return pricedItems$ from SummaryFacade', () => {
-    const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<PricedItem[]>{});
+  it('should getSummaryWithDrawings on click', () => {
+    const summaryService: SummaryService = TestBed.inject(SummaryService);
+    const getSummaryWithDrawingsSpy = spyOn(summaryService, 'getSummaryWithDrawings');
+
+    const drawingList: Drawing[] = [];
+    const estimate = <Estimate>{};
 
     const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
 
-    const emit = [];
-    subject.pricedItems$.subscribe((result) => emit.push(result));
+    subject.getSummaryWithDrawings(drawingList, estimate);
 
-    expect(emit[0]).toEqual(<PricedItem[]>{});
-  })
+    expect(getSummaryWithDrawingsSpy).toHaveBeenCalled();
+  });
+
+  it('should getSummary on click', () => {
+    const estimateLineItemSummaryService: EstimateLineItemSummaryService = TestBed.inject(
+      EstimateLineItemSummaryService
+    );
+    const getSummarySpy = spyOn(estimateLineItemSummaryService, 'getSummary');
+
+    const estimateId = 'estimateId';
+
+    const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
+
+    subject.getSummary(estimateId);
+
+    expect(getSummarySpy).toHaveBeenCalled();
+  });
 });

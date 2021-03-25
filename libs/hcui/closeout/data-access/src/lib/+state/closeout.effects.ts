@@ -1,9 +1,10 @@
+import { switchMap } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
 import {
-  LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, LoadTotalLabor,
+  LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError,
   LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSub, SubLoaded, SubLoadError,
   LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError,
   CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError,
@@ -11,7 +12,7 @@ import {
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError,
   UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError,
   CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel,
-  CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded
+  CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded, LoadTotalLabor
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
 import { map, concatMap } from 'rxjs/operators';
@@ -23,7 +24,8 @@ import { CloseoutFacade } from './closeout.facade';
 export class CloseoutEffects {
   constructor(private closeoutFacade: CloseoutFacade,
     private dataPersistence: DataPersistence<CloseoutPartialState>,
-    private closeoutService: CloseoutService) { }
+    private closeoutService: CloseoutService
+  ) { }
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
   @Effect()
   loadLabor$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadLabor, {

@@ -5,7 +5,7 @@ import { Title } from '@angular/platform-browser';
 import { environment } from '../../environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ProductSetupService {
   readonly truEst = 'TRUEST';
@@ -19,7 +19,7 @@ export class ProductSetupService {
 
   setFavicon(product: string) {
     if (product === this.truEst) {
-      this.titleService.setTitle('TruEst');
+      this.titleService.setTitle('Estimation MEP');
       this.setFaviconByProduct([this.trimbleProduct, this.trimmetProduct], this.truEstProduct);
     }
     if (product === this.trimmet) {
@@ -31,10 +31,12 @@ export class ProductSetupService {
   getHeaderIcon(product: string, isMenuHidden: boolean): string {
     let logo = './assets/images/trimbleLogo.svg';
     if (product === this.truEst) {
-      logo = isMenuHidden ? '../assets/images/blueMidBkg_hrz.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
+      logo = isMenuHidden ? './assets/images/Estimation-MEP-logo.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
     }
     if (product === this.trimmet) {
-      logo = isMenuHidden ? './assets/images/Logo-Metrics-MEP-RGB-1C-White-Horizontal.svg' : './assets/images/trimmetLogoOnly.svg';
+      logo = isMenuHidden
+        ? './assets/images/Logo-Metrics-MEP-RGB-1C-White-Horizontal.svg'
+        : './assets/images/trimmetLogoOnly.svg';
     }
     return logo;
   }
@@ -43,7 +45,7 @@ export class ProductSetupService {
     let product = '';
     if (sku != null) {
       const allSku: Product[] = environment.productSKUs.concat(environment.trialproductSKUs);
-      const item = allSku.find(item => item.sku === sku);
+      const item = allSku.find((item) => item.sku === sku);
       product = item ? item.product : '';
     }
     return product;
@@ -59,7 +61,7 @@ export class ProductSetupService {
     for (let index = 0; index < items.length; index++) {
       const element = <HTMLElement>items[index];
       let path = element.getAttribute('href');
-      searchProduct.forEach(product => {
+      searchProduct.forEach((product) => {
         if (path.indexOf(product) !== -1) {
           path = path.replace(product, replaceProduct);
           element.setAttribute('href', path);

@@ -5,6 +5,7 @@
     type="default"
     [text]="placeButtonTextName | transloco"
     [focusStateEnabled]="placeButtonEnableState"
+    (onClick)="sendPlaceRequest()"
   >
   </dx-button>
 
@@ -14,6 +15,7 @@
     type="default"
     [text]="cancelButtonTextName | transloco"
     [focusStateEnabled]="cancelButtonEnableState"
+    (onClick)="sendCancelRequest()"
   >
   </dx-button>
   <mep-hangers-spinner></mep-hangers-spinner>

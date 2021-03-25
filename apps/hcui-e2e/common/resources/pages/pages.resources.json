@@ -8,5 +8,6 @@
   "NewGraphicalTakeoff": "/graphical-takeoff",
   "Region": "/region",  
   "Systems": "/systems",
-  "Takeoff": "/ticksheet"
+  "Takeoff": "/ticksheet",
+  "EstimateTakeoff": "/estimate-takeoff"
 }

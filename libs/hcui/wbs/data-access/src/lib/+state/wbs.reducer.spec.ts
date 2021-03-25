@@ -1,22 +1,26 @@
-import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { initialState, wbsReducer, WbsState } from './wbs.reducer';
 import * as WbsActions from './wbs.actions';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsReferenceData } from '../models/wbsReferenceData';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 describe('Wbs Reducer', () => {
-  it('should set customerForest with forestId on createCustomerForestWbsSuccess', () => {
+  it('should set customerForest with forestId and the additionalTreesToCreate on createCustomerForestWbsSuccess', () => {
     const treeResponse: WbsTreeResponse = <any>{
       forestId: 'testForestId',
-      id: 'testTreeId'
+      id: 'testTreeId',
     };
-    const action = WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: treeResponse });
+    const expectedAdditionalTreesToCreate = 'testTree1';
+    const action = WbsActions.createCustomerForestWbsSuccess({
+      wbsTreeResponse: treeResponse,
+      additionalTreesToCreate: [expectedAdditionalTreesToCreate],
+    });
 
     const newState = wbsReducer(initialState, action);
 
     expect(newState.customerForest).toEqual(treeResponse.forestId);
     expect(newState.customerTrees).toEqual([treeResponse]);
+    expect(newState.additionalTreesToCreate).toEqual([expectedAdditionalTreesToCreate]);
   });
 
   it('should load wbsReferenceData with loadReferenceDataSuccess action payload', () => {
@@ -141,7 +145,7 @@ describe('Wbs Reducer', () => {
 
   it('createAdditionalTreesForForestSuccess action should set customerTrees', () => {
     const expectedCustomerTrees = [<any>{ forestId: 'id', treeId: 'tree123' }];
-    const action = WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: expectedCustomerTrees});
+    const action = WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: expectedCustomerTrees });
 
     const newState = wbsReducer(initialState, action);
 
@@ -150,7 +154,7 @@ describe('Wbs Reducer', () => {
 
   it('setCustomerTrees action should set customerTrees', () => {
     const expectedCustomerTrees = [<any>{ forestId: 'id', treeId: 'tree123' }];
-    const action = WbsActions.setCustomerTrees({ customerTrees: expectedCustomerTrees});
+    const action = WbsActions.setCustomerTrees({ customerTrees: expectedCustomerTrees });
 
     const newState = wbsReducer(initialState, action);
 
@@ -158,8 +162,11 @@ describe('Wbs Reducer', () => {
   });
 
   it('checkForCustomerWbsForest action should clear customerForest and customerTrees', () => {
-    const initialState: WbsState = <any>{ customerForest: 'test', customerTrees: [<any>{ forestId: 'id', treeId: 'tree123' }] };
-    const action = WbsActions.checkForCustomerWbsForest({ referenceTreeIdList: []});
+    const initialState: WbsState = <any>{
+      customerForest: 'test',
+      customerTrees: [<any>{ forestId: 'id', treeId: 'tree123' }],
+    };
+    const action = WbsActions.checkForCustomerWbsForest({ referenceTreeIdList: [] });
 
     const newState = wbsReducer(initialState, action);
 

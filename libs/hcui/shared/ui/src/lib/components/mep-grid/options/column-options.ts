@@ -33,6 +33,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
   visible: true,
   allowSorting: true,
   allowResizing: true,
+  allowFiltering: false,
   allowReordering: true,
   allowEditing: false,
   allowGrouping: false,
@@ -45,4 +46,14 @@ export const defaultColumnOptions: MEPColumnOptions = {
 export const createColumnOptions = (options: Partial<MEPColumnOptions>): MEPColumnOptions => {
   if (!options.dataField) throw new Error("specified column options missing property 'dataField'");
   return { ...defaultColumnOptions, ...options };
+};
+
+export const addOrRemoveReadOnlyCSS = (canEdit: boolean, className: string) => {
+  const classNameList = (className || '').split(' ').filter((c) => c !== 'read-only-cell');
+
+  if (!canEdit) {
+    classNameList.push('read-only-cell');
+  }
+
+  return classNameList.filter((className) => !!className).join(' ');
 };

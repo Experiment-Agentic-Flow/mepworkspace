@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
@@ -26,6 +26,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   selectedItemKeys: any[] = [];
 
   @Input() dataSource: DataSource;
+  @Input() hasGraphicalTakeoff: boolean;
+  
+  @Output() removeRow = new EventEmitter<any>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -37,26 +40,51 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
+      this.createGridOptions();
     });
-
-    this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.remoteOperations = true;
-    this.gridOptions.onContentReady = (event) => {
-      this.addNoDataText(event);
-    };
-
-    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
-    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
-    this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
-    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-    this.gridOptions.onRowRemoved = (event) => this.onRowRemoved(event);
 
     window.onresize = () => {
       this.addNoDataText({
         component: this.mepGrid.dxGrid.instance,
       });
     };
+  }
+
+  private createGridOptions() {
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.remoteOperations = true;
+    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.paging.pageSize = 100;
+
+    this.gridOptions.onContentReady = (event) => {
+      this.addNoDataText(event);
+    };
+
+    this.gridOptions.filterRow = {
+      visible: true,
+      resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
+      operationDescriptions: {
+        between: this.translocoService.translate('estimateTakeoff.grid.options.between'),
+        contains: this.translocoService.translate('estimateTakeoff.grid.options.contains'),
+        endsWith: this.translocoService.translate('estimateTakeoff.grid.options.endsWith'),
+        equal: this.translocoService.translate('estimateTakeoff.grid.options.equals'),
+        greaterThan: this.translocoService.translate('estimateTakeoff.grid.options.greaterThan'),
+        greaterThanOrEqual: this.translocoService.translate('estimateTakeoff.grid.options.greaterThanOrEqual'),
+        lessThan: this.translocoService.translate('estimateTakeoff.grid.options.lessThan'),
+        lessThanOrEqual: this.translocoService.translate('estimateTakeoff.grid.options.lessThanOrEqual'),
+        notContains: this.translocoService.translate('estimateTakeoff.grid.options.notContains'),
+        notEqual: this.translocoService.translate('estimateTakeoff.grid.options.notEquals'),
+        startsWith: this.translocoService.translate('estimateTakeoff.grid.options.startsWith')
+      }
+    }
+
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+    this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onRowRemoved = (event) => this.onRowRemoved(event);
   }
 
   ngOnInit() {
@@ -114,19 +142,33 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   deleteSelectedRow() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
-    dxGridInstance.deleteRow(selectedRowIndex);
+
+    //Let Graphical takeoff handle deleteing the row
+    if (this.hasGraphicalTakeoff){
+      const selectedRowsData = dxGridInstance.getSelectedRowsData();
+      this.removeRow.emit(selectedRowsData[0]); 
+      this.showDeleteButtonSource.next(false);
+    }
+    else{
+      dxGridInstance.deleteRow(selectedRowIndex);
+    }
     this.selectedItemKeys = [];
   }
 
   onEditorPreparing(e) {
-    if (e.dataField === 'discountMultiplier' && e.row.data.unitPrice === 0) {
+    if (e.dataField === 'discountMultiplier' && e.row?.data.unitPrice === 0) {
       e.component.cancelEditData();
     }
   }
 
   onRowRemoved(e) {
     const itemDescription = e.data.itemDescription;
-    this.toastService.createToast(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
+
+    if (!this.hasGraphicalTakeoff)
+    {
+      this.toastService.createToast(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
+    }
+    
     this.showDeleteButtonSource.next(false);
   }
 

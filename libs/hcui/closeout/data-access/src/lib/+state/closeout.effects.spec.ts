@@ -35,8 +35,8 @@ import { CloseoutFacade } from './closeout.facade';
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
   let effects: CloseoutEffects;
-  let closeoutServiceStub: CloseoutService;
 
+  let closeoutServiceStub: CloseoutService;
   closeoutServiceStub = <any>{
     initCloseData() {
       return of();

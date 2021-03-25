@@ -1,5 +1,6 @@
 import { createAction, props, union } from '@ngrx/store';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
@@ -18,6 +19,11 @@ export const setSelectedEstimateLineItem = createAction(
   props<{ item: EstimateLineItem }>()
 );
 
+export const setSelectedEstimateLineItemMeasureType = createAction(
+  '[EstimateTakeoff] Set Selected EstimateLineItem Measure Type',
+  props<{ measureType: string }>()
+);
+
 export const fetchLuckinsItemPrice = createAction(
   '[EstimateTakeoff] Fetch the Price for a Luckins Item',
   props<{ item: EstimateLineItem }>()
@@ -33,17 +39,35 @@ export const createEstimateLineItemSuccess = createAction(
   props<{ item: EstimateLineItem }>()
 );
 
-export const resetSelectedEstimateLineItem = createAction('[EstimateTakeoff] Reset Selected EstimateLineItem');
+export const takeoffQuantityChanged = createAction(
+  '[EstimateTakeoff] Takeoff Quantity Changed',
+  props<{ quantity: number }>()
+);
+
+export const assemblyQuantityChangedCalculationSuccess = createAction(
+  '[EstimateTakeoff] Assembly Quantity Changed Calculation Success',
+  props<{ calculated: AssemblyPriceLabor }>()
+);
+
+export const assemblyQuantityChangedCalculationFailed = createAction(
+  '[EstimateTakeoff] Assembly Quantity Changed Calculation Failed'
+);
+
+export const clearSelectedEstimateLineItem = createAction('[EstimateTakeoff] Clear Selected EstimateLineItem');
 
 const estimateTakeoffActions = union({
   setActivateTakeoff,
   toggleAddTakeoffItemSlider,
   setSelectedEstimateLineItem,
+  setSelectedEstimateLineItemMeasureType,
   estimateTakeoffError,
-  resetSelectedEstimateLineItem,
+  clearSelectedEstimateLineItem,
   fetchLuckinsItemPrice,
   createEstimateLineItem,
   createEstimateLineItemSuccess,
+  takeoffQuantityChanged,
+  assemblyQuantityChangedCalculationSuccess,
+  assemblyQuantityChangedCalculationFailed,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

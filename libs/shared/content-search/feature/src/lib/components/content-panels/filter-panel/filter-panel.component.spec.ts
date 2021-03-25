@@ -1,7 +1,7 @@
 import { async, TestBed } from '@angular/core/testing';
 import { of, EMPTY, BehaviorSubject } from 'rxjs';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
-import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { FilterPanelComponent } from './filter-panel.component';
 import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
@@ -27,8 +27,8 @@ describe('FilterPanelComponent', () => {
       loadComponent() { return EMPTY; }
     };
 
-    const contentproviderFacadeStub = <any>{
-      selectedContentProvider$: EMPTY
+    const searchProviderFacadeStub = <any>{
+      selectedSearchProvider$: EMPTY
     };
 
     const contentSearchFacadeStub = <any>{
@@ -43,7 +43,7 @@ describe('FilterPanelComponent', () => {
       declarations: [FilterPanelComponent, ContentHostDirective, MockDirective(SpinnerDirective)],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
-        { provide: ContentProviderFacade, useFactory: () => contentproviderFacadeStub },
+        { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub }
       ]
     }).compileComponents();
@@ -56,8 +56,8 @@ describe('FilterPanelComponent', () => {
   });
 
   it('should load the filter panel component for the currently selected provider', () => {
-    const contentProviderService = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderService.selectedContentProvider$ = of(<any>{ id: '1' });
+    const searchProviderService = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+    searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
 
     const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
     componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(filterComponentMock));
@@ -100,8 +100,8 @@ describe('FilterPanelComponent', () => {
 
   describe('Filter Panel Component Inputs', () => {
     it('should set the filters datasource', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);
@@ -119,8 +119,8 @@ describe('FilterPanelComponent', () => {
     });
 
     it('should set the currently selected filter ids', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);
@@ -138,8 +138,8 @@ describe('FilterPanelComponent', () => {
     });
 
     it('should stop subscriptions after the panel is destroyed', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchAdapter: { paginationMode: 'client' } });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: { paginationMode: 'client' } });
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       const filterSource = new BehaviorSubject([]);
@@ -162,8 +162,8 @@ describe('FilterPanelComponent', () => {
 
   describe('Filter Panel Component Outputs', () => {
     it('should update the selected filters when a filter is expanded to include the expanded filter', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);
@@ -183,8 +183,8 @@ describe('FilterPanelComponent', () => {
     });
 
     it('should update the selected filters to be the parents of the collapsed filter', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);
@@ -205,8 +205,8 @@ describe('FilterPanelComponent', () => {
     });
 
     it('should update the selected filters when a filter selection is changed', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);

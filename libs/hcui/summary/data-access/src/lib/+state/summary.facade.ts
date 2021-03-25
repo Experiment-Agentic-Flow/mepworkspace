@@ -15,12 +15,19 @@ import {
   RequestVendorQuote,
   SaveAndRefreshPage,
   LoadContacts,
-  LoadSummaryNotification
+  LoadSummaryNotification,
+  PriceUpdateEstimateLineItemsLoaded,
+  CheckingPriceUpdateForEstimateLineItems,
+  ApplyPricingUpdateforEstimateLineItems,
+  FilterSummaryPricingUpdateItems,
+  FilterSummaryMissingPriceItems,
+  FilterSummaryMissingLaborItems,
 } from './summary.actions';
 import { MantaEmailRequestModel } from '../models/send-quote.model';
+import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SummaryFacade {
   summary$ = this.store.select(summaryQuery.getSummary);
@@ -34,6 +41,15 @@ export class SummaryFacade {
   totalLaborHours$ = this.store.select(summaryQuery.gettotalLaborHours);
   summaryNotifications$ = this.store.select(summaryQuery.getSummaryNotifications);
   summaryNotificationLoaded$ = this.store.select(summaryQuery.getSummaryNotificationLoaded);
+
+  priceUpdateEstimateLineItems$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItems);
+  priceUpdateEstimateLineItemsLoaded$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsLoaded);
+  isPriceUpdateForEstimateLineItemsInProgress$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsInProgress);
+  isPriceUpdateForEstimateLineItemsCompleted$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsIsCompleted);
+
+  arePricingUpdateItemsFiltered$ = this.store.select(summaryQuery.getArePricingUpdateItemsFiltered);
+  areMissingPriceItemsFiltered$ = this.store.select(summaryQuery.getAreMissingPriceItemsFiltered);
+  areMissingLaborItemsFiltered$ = this.store.select(summaryQuery.getAreMissingLaborItemsFiltered);
 
   constructor(private store: Store<SummaryPartialState>) { }
 
@@ -87,5 +103,29 @@ export class SummaryFacade {
 
   loadContacts() {
     this.store.dispatch(new LoadContacts());
+  }
+
+  checkingPriceUpdateForEstimateLineItems() {
+    this.store.dispatch(new CheckingPriceUpdateForEstimateLineItems());
+  }
+
+  priceUpdateEstimateLineItemsLoaded(lineItems: EstimateLineItemPriceUpdate[]) {
+    this.store.dispatch(new PriceUpdateEstimateLineItemsLoaded(lineItems));
+  }
+
+  applyEstimateLineItemsPricingUpdate() {
+    this.store.dispatch(new ApplyPricingUpdateforEstimateLineItems());
+  }
+
+  filterSummaryPricingUpdateItems(filterItems: boolean) {
+    this.store.dispatch(new FilterSummaryPricingUpdateItems(filterItems));
+  }
+
+  filterSummaryMissingPriceItems(filterItems: boolean) {
+    this.store.dispatch(new FilterSummaryMissingPriceItems(filterItems));
+  }
+
+  filterSummaryMissingLaborItems(filterItems: boolean) {
+    this.store.dispatch(new FilterSummaryMissingLaborItems(filterItems));
   }
 }

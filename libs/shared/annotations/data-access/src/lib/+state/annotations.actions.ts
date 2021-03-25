@@ -1,9 +1,21 @@
 import { createAction, union } from '@ngrx/store';
+import { AnnotationGroup } from '../models/annotation-group.model';
 import { Annotation } from '../models/annotation.model';
+
+export const createAnnotationGroup = createAction(
+  '[Annotations] Create AnnotationGroup',
+  (payload: any) => ({payload})
+);
+
+export const updateCurrentAnnotationGroup = createAction(
+    '[Annotations] Update Current AnnotationGroup',
+    (payload: Annotation[]) => ({payload})
+);
 
 export const loadAnnotationsTemplate = createAction(
   '[Annotations] Load Annotation Templates'
 );
+
 export const loadAnnotationsTemplateSuccess = createAction(
   '[Annotations] Load Annotation Templates Success',
   (payload: Annotation) => ({payload})
@@ -14,10 +26,89 @@ export const loadAnnotationsTemplateError = createAction(
   (payload: any) => ({payload})
 );
 
-const allAnnotationActions = union({  
+export const cancelTakeoff = createAction(
+    '[Annotations] Cancel Takeoff'
+);
+
+export const resetCurrentTakeoff = createAction(
+     '[Annotations] Reset Current Takeoff'
+);
+
+export const saveAnnotationGroup = createAction(
+  '[Annotations] Save Annotations'
+);
+
+export const saveAnnotationGroupSuccess = createAction(
+  '[Annotations] Save Annotations Group Success',
+  (payload: AnnotationGroup) => ({payload})
+);
+
+export const saveNonTakeoffAnnotations = createAction(
+  '[Annotations] Save Non-Takeoff Annotations',
+  (payload: AnnotationGroup) => ({payload})
+)
+
+export const saveNonTakeoffAnnotationsSuccess = createAction(
+  '[Annotations] Save Non-Takeoff Annotations Success',
+  (payload: AnnotationGroup) => ({payload})
+)
+
+export const saveNonTakeoffAnnotationsError = createAction(
+  '[Annotations] Save Non-Takeoff Annotations Error'
+)
+
+export const annotationsError = createAction(
+  '[Annotations] Annotations Error'
+);
+
+export const loadDrawingAnnotations = createAction(
+  '[Annotations] Load Drawing Annotations',
+  (payload: string) => ({payload})
+);
+
+export const loadDrawingAnnotationsSuccess = createAction(
+  '[Annotations] Load Drawing Annotations Success',
+  (payload: AnnotationGroup[]) => ({payload})
+);
+
+export const loadDrawingAnnotationsError = createAction(
+  '[Annotations] Load Drawing Annotations Error'
+);
+
+export const deleteAnnotationGroupByEstimateLineItemId = createAction(
+  '[Annotations] Delete Annotation Group By Estimate Line Item',
+  (payload: string) => ({payload})
+)
+
+export const deleteAnnotationGroupByEstimateLineItemIdSuccess = createAction(
+  '[Annotations] Delete Annotation Group By Estimate Line Item Success',
+  (payload: string) => ({payload})
+)
+
+export const deleteAnnotationGroupByEstimateLineItemIdError = createAction(
+  '[Annotations] Delete Annotation Group By Estimate Line Item Error'
+)
+
+const allAnnotationActions = union({
+  createAnnotationGroup,
+  updateCurrentAnnotationGroup,
   loadAnnotationsTemplate,
   loadAnnotationsTemplateSuccess,
-  loadAnnotationsTemplateError
+  loadAnnotationsTemplateError,
+  cancelTakeoff,
+  resetCurrentTakeoff,
+  saveAnnotationGroup,
+  saveAnnotationGroupSuccess,
+  annotationsError,
+  loadDrawingAnnotations,
+  loadDrawingAnnotationsSuccess,
+  loadDrawingAnnotationsError,
+  deleteAnnotationGroupByEstimateLineItemId,
+  deleteAnnotationGroupByEstimateLineItemIdSuccess,
+  deleteAnnotationGroupByEstimateLineItemIdError,
+  saveNonTakeoffAnnotations,
+  saveNonTakeoffAnnotationsSuccess,
+  saveNonTakeoffAnnotationsError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

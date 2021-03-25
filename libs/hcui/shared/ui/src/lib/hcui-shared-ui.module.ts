@@ -28,6 +28,11 @@ import { A11yModule } from '@angular/cdk/a11y';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
+import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
+import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
+import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
+import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 
 @NgModule({
   imports: [
@@ -65,6 +70,11 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     SliderPanelComponent,
     ColorSelectorComponent,
     TakeoffAddCustomItemComponent,
+    MeasureTypeComponent,
+    AssemblyDetailsComponent,
+    MEPCellNotificationDirective,
+    ScrollIntoViewDirective,
+    AutoFocusDirective
   ],
 
   exports: [
@@ -81,6 +91,10 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     SliderPanelComponent,
     ColorSelectorComponent,
     TakeoffAddCustomItemComponent,
+    AssemblyDetailsComponent,
+    MEPCellNotificationDirective,
+    ScrollIntoViewDirective,
+    AutoFocusDirective
   ],
 })
 export class HcuiSharedUiModule {}

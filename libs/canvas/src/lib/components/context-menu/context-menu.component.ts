@@ -59,9 +59,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
     this.innerCtx = { contextInfo: contextInfo, tools: tools };
     this.supportsAddToRun = this.supportsMulti =
     contextInfo.runType === 'connectedLine' ||
-    contextInfo.runType === 'pointGroup'
-      ? true
-      : false;
+        contextInfo.runType === 'pointGroup';
 
     if (contextInfo.activeRun) {
       this.activeTemplate = 'runActiveTemplate';

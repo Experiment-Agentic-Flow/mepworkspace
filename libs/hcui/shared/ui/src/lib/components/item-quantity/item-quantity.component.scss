@@ -1,6 +1,8 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 #quantityForm {
+  margin-bottom: 16px;
+  
   .quantity-label {
     color: $col_gray_8;
   }
@@ -27,5 +29,9 @@
   #quantityInput {
     padding-left: 8px;
     padding-right: 30px;
+  }
+  .quantity-active {
+    border-bottom: 2px solid $col_trimble_blue;
+    padding-top: 2px;
   }
 }

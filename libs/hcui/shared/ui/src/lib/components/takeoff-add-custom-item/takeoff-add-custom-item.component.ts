@@ -1,9 +1,8 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Catalog, DiscriminatorIndustry, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { sizeValidator } from '../../validators/size-validator';
 
@@ -17,6 +16,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemDetails') itemDetails;
 
   @Output() formSubmitEvent = new EventEmitter();
+  @Output() measureTypeChanged = new EventEmitter();
 
   @Input() isFormSubmitted$: Observable<boolean>;
   @Input() isSpinnerVisible$: Observable<boolean>;
@@ -27,6 +27,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() featureWbs: boolean;
   @Input() wbsNodes$: Observable<WbsNode[]>;
   @Input() selectedEstimateId: string;
+  @Input() panelWidth: string;
+  @Input() isSliderOpen: boolean = true;
+  @Input() panelHeight: string = null;
+  @Input() panelTopPosition: string = null;
 
   itemForm: FormGroup;
   isFormSubmitted: boolean;
@@ -82,6 +86,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     );
   }
 
+  onMeasureTypeChanged($event) {
+    this.measureTypeChanged.emit($event);
+  }
+
   onFormSubmit() {
     this.isFormSubmitted = true;
 
@@ -92,11 +100,12 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         this.itemForm.value.sizeThree
       );
 
+      const discountMultiplier = 1.0;
       const estimateLineItem: EstimateLineItem = {
         catalog: Catalog.Custom,
         catalogNumber: this.itemForm.value.catalogNumber,
         itemDescription: this.itemForm.value.description,
-        discountMultiplier: 1.0,
+        discountMultiplier: discountMultiplier,
         estimateId: this.selectedEstimateId,
         id: null,
         itemId: null,
@@ -105,7 +114,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         laborTotal: this.priceLaborQuantity.labor.totalLabor,
         manufacturer: this.itemForm.value.manufacturer,
         material: this.itemForm.value.material,
-        netPrice: 0,
+        netPrice: this.priceLaborQuantity.price.price * discountMultiplier,
         priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
         priceLaborUnitDisplayValue: this.priceLaborQuantity.priceLaborUnitDisplayValue,
         priceTotal: this.priceLaborQuantity.price.totalPrice,
@@ -114,6 +123,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         unitPrice: this.priceLaborQuantity.price.price,
         quantity: this.priceLaborQuantity.quantity,
         wbsMetadata: {},
+        isAssembly: false
       };
 
       const selectedNode: WbsNode = this.itemForm.value.workBreakdown

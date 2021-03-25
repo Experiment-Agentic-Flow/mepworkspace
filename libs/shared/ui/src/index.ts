@@ -11,3 +11,5 @@ export * from './lib/services/shared-can-deactivate.guard';
 export * from './lib/components/notifications/spinner.directive';
 export * from './lib/components/country-select/country-select.component';
 export * from './lib/components/directives/clear-button.directive';
+
+export * from './lib/components/inputs/address/address.component';

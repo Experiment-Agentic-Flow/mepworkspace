@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { EMPTY, of, BehaviorSubject } from 'rxjs';
 import { ResultsPanelComponent } from './results-panel.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
-import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
 import { EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
@@ -15,15 +15,16 @@ import { ContentSearchConfigurationService } from '../../../services/content-sea
 describe('ResultsPanelComponent', () => {
   let resultsComponentMock: ISearchResultsPanelComponent;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     resultsComponentMock = {
       config: undefined,
-      setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => {},
-      setSearchResults: (results: any[]) => {},
+      selectedItems: [],
+      setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => { },
+      setSearchResults: (results: any[]) => { },
       paginationMode: 'client',
       pageSize: undefined,
       pageChanged: new EventEmitter(),
-      selectionChanged: new EventEmitter(),
+      selectedItemsChanged: new EventEmitter(),
       componentBusy: new EventEmitter(),
       enableColumnFilter: false
     };
@@ -32,8 +33,8 @@ describe('ResultsPanelComponent', () => {
       get options() {
         return new ContentSearchOptions();
       },
-      resetContentSearchOptions() {},
-      validateProviderConfig() {}
+      resetContentSearchOptions() { },
+      validateProviderConfig() { }
     };
 
     const componentCreatorServiceStub = <any>{
@@ -42,25 +43,26 @@ describe('ResultsPanelComponent', () => {
       }
     };
 
-    const contentproviderFacadeStub = <any>{
-      selectedContentProvider$: EMPTY
+    const searchProviderFacadeStub = <any>{
+      selectedSearchProvider$: EMPTY
     };
 
     const contentSearchFacadeStub = <any>{
-      updateSearchTerm() {},
+      updateSearchTerm() { },
       isSearching$: EMPTY,
       pageSize$: EMPTY,
       pageNumber$: EMPTY,
       totalResultsCount$: EMPTY,
       searchResults$: EMPTY,
-      updatePageSize() {}
+      selectedSearchResults$: EMPTY,
+      updatePageSize() { }
     };
 
     TestBed.configureTestingModule({
       declarations: [ResultsPanelComponent, ContentHostDirective, MockComponent(SpinnerDirective)],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
-        { provide: ContentProviderFacade, useFactory: () => contentproviderFacadeStub },
+        { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: ContentSearchConfigurationService, useFactory: () => configurationServiceStub },
         { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub }
       ]
@@ -76,8 +78,8 @@ describe('ResultsPanelComponent', () => {
   });
 
   it('should load the search results component for the currently selected provider', () => {
-    const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+    const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+    searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
     const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
     componentCreatorService.loadComponent = jasmine
@@ -96,8 +98,8 @@ describe('ResultsPanelComponent', () => {
 
   describe('Busy spinner', () => {
     it('should display a busy spinner whilst searching', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ searchAdapter: {} });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: {} });
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.isSearching$ = of(true);
@@ -114,8 +116,8 @@ describe('ResultsPanelComponent', () => {
     });
 
     it('should not display a busy spinner whilst not searching', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ searchAdapter: {} });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: {} });
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.isSearching$ = of(false);
@@ -134,8 +136,8 @@ describe('ResultsPanelComponent', () => {
 
   describe('Results Component Inputs', () => {
     it('should set search results', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
         searchAdapter: { paginationMode: 'client' }
       });
@@ -157,8 +159,8 @@ describe('ResultsPanelComponent', () => {
     });
 
     it('should set paged search results', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
         searchAdapter: { paginationMode: 'server' }
       });
@@ -180,8 +182,8 @@ describe('ResultsPanelComponent', () => {
     });
 
     it('should provide the pagination mode', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
         searchAdapter: { paginationMode: 'client' }
       });
@@ -197,8 +199,8 @@ describe('ResultsPanelComponent', () => {
     });
 
     it('should stop subscriptions after the panel is destroyed', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
         searchAdapter: { paginationMode: 'client' }
       });
@@ -256,8 +258,8 @@ describe('ResultsPanelComponent', () => {
         }
       });
 
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
         searchAdapter: { paginationMode: 'client' }
       });
@@ -287,8 +289,8 @@ describe('ResultsPanelComponent', () => {
         }
       });
 
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
         searchAdapter: { paginationMode: 'client' }
       });
@@ -304,12 +306,31 @@ describe('ResultsPanelComponent', () => {
 
       expect(resultsComponentMock.pageSize).toEqual(10);
     });
+
+    it('should set selected search result keys', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { paginationMode: 'client' },
+      });
+
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade);
+      contentSearchFacade.selectedSearchResults$ = of([{ id: '1' }]);
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      expect(resultsComponentMock.selectedItems).toEqual(['1']);
+    });
   });
 
   describe('Results Component Outputs', () => {
     it('should load paged results when server side paging is configured', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
         searchAdapter: { paginationMode: 'server' }
       });
@@ -331,8 +352,8 @@ describe('ResultsPanelComponent', () => {
     });
 
     it('should NOT load paged results when client side paging is configured', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
         searchAdapter: { paginationMode: 'client' }
       });
@@ -354,8 +375,8 @@ describe('ResultsPanelComponent', () => {
     });
 
     it('should report which search results have been selected', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.searchResults$ = of([]);
@@ -368,14 +389,14 @@ describe('ResultsPanelComponent', () => {
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      resultsComponentMock.selectionChanged.emit(['key-1', 'key-2']);
+      resultsComponentMock.selectedItemsChanged.emit(['key-1', 'key-2']);
 
       expect(contentSearchFacade.updateSelectedSearchResults).toHaveBeenCalledWith(['key-1', 'key-2']);
     });
 
     it('should display a busy spinner if component is busy', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ searchAdapter: {} });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: {} });
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.isSearching$ = of(false);
@@ -399,8 +420,8 @@ describe('ResultsPanelComponent', () => {
     });
 
     it('should not display a busy spinner when component is not busy', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ searchAdapter: {} });
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: {} });
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.isSearching$ = of(false);

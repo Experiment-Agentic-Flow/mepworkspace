@@ -13,17 +13,17 @@ export const countBasedItemData =
     "size": "100-75x50mm",
     "manufacturerName":"Metsec Cable Management",
     "quanValidate":"1.00",
-    "priceValidate": "232.37",
+    "priceValidate": "259.09",
     "discountMultiplier":"1.000",
-    "netPrice":"232.37",
+    "netPrice":"259.09",
     "priceLabourUnit":"1",
     "labourHrs":"0.150",
-    "totalPrice":"232.37",       // (quantity * netPrice * discountMultiplier) in take-off grid
+    "totalPrice":"259.09",       // (quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.150",    // (quantity * labourHrs) in take-off grid
     "totQuantity":"3.00",
-    "totPrice":"697.11",
+    "totPrice":"777.27",
     "totLabour":"0.450",
-    "footerMaterial": "£232.37",
+    "footerMaterial": "£259.09",
     "footerLabour": "0.150"
   },
   "countBasedSearch2": {
@@ -47,7 +47,7 @@ export const countBasedItemData =
     "totQuantity":"3.00", 
     "totPrice":"239.31",
     "totLabour":"0.000",
-    "footerMaterial": "£471.68",
+    "footerMaterial": "£498.40",
     "footerLabour": "0.150"
   },
   "countBasedSearch3": {
@@ -61,14 +61,14 @@ export const countBasedItemData =
     "size": "100-75x50mm",
     "manufacturerName":"Metsec Cable Management",
     "quanValidate":"2.00",
-    "priceValidate": "232.37",
+    "priceValidate": "259.09",
     "discountMultiplier":"1.000",
-    "netPrice":"232.37",
+    "netPrice":"259.09",
     "priceLabourUnit":"1",
     "labourHrs":"0.150",
-    "totalPrice":"464.74",       //(quantity * netPrice * discountMultiplier) in take-off grid
+    "totalPrice":"518.18",       //(quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.300",    // (quantity * labourHrs) in take-off grid
-    "footerMaterial": "£936.42",
+    "footerMaterial": "£1,016.58",
     "footerLabour": "0.450"
   },
   "countBasedSearch4": {
@@ -92,7 +92,7 @@ export const countBasedItemData =
     "totQuantity":"2.00",
     "totPrice":"24.20",
     "totLabour":"0.600",
-    "footerMaterial": "£960.62",
+    "footerMaterial": "£1,040.78",
     "footerLabour": "1.050"
   },
   "combinedSearch": {
@@ -106,15 +106,15 @@ export const countBasedItemData =
     "size": "100-75x50mm",
     "manufacturerName":"Metsec Cable Management",
     "quanValidate":"1.00",
-    "priceValidate": "232.37",
+    "priceValidate": "259.09",
     "discountMultiplier":"1.000",
-    "netPrice":"232.37",
+    "netPrice":"259.09",
     "priceLabourUnit":"1",
     "labourHrs":"0.150",
-    "totalPrice":"232.37",        //(quantity * netPrice * discountMultiplier) in take-off grid
+    "totalPrice":"259.09",        //(quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.150",    // (quantity * labourHrs) in take-off grid
     "totQuantity":"1.00", 
-    "totPrice":"232.37",
+    "totPrice":"259.09",
     "totLabour":"0.150" 
   },
 }

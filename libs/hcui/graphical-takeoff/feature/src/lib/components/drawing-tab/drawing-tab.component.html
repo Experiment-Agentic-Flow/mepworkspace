@@ -6,6 +6,7 @@
       [multiple]="false"
       [clearable]="false"
       placeholder="loading..."
+      [disabled]="isDisabled"
       [ngModel]="selectedDrawing"
       [searchable]="false"
       (change)="onSelectedDrawingChanged($event)"

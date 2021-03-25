@@ -3,7 +3,7 @@ import { Component, OnInit } from '@angular/core';
 @Component({
   selector: 'mep-cx-bom',
   templateUrl: './bom.component.html',
-  styleUrls: ['./bom.component.css']
+  styleUrls: ['./bom.component.scss']
 })
 export class BomComponent implements OnInit {
 

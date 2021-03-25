@@ -19,7 +19,8 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   ApiErrorCloseout,
   UpdateTotals,
   LoadTotalLabor,
-  ResetFinalPricing} from './closeout.actions';
+  ResetFinalPricing
+  } from './closeout.actions';
 import { BehaviorSubject } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
   SubContractorGroup, SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel,
@@ -104,7 +105,6 @@ export class CloseoutFacade {
   loadTotalLabor() {
     this.store.dispatch(new LoadTotalLabor());
   }
-
 
   saveLabor(laborPayloadModel: LaborPayloadModel) {
     this.store.dispatch(new CreateLaborPayloadModel(laborPayloadModel));

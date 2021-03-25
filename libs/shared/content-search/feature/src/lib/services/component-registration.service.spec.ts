@@ -8,8 +8,8 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   clearSearch = new EventEmitter<void>();
   searchText = '';
   contentSourceChanged: EventEmitter<string> = new EventEmitter();
-  contentProviders = new Array<{id:string, name: string}>() ;
-  selectedContentProviderId = '';
+  searchProviders = new Array<{ id: string, name: string }>();
+  selectedSearchProviderId = '';
 }
 
 describe('ComponentRegistrationService', () => {
@@ -46,13 +46,13 @@ describe('ComponentRegistrationService', () => {
   it('should provide the component configuration for the specified key', () => {
     const subject: ComponentRegistrationService = TestBed.inject(ComponentRegistrationService);
     subject.registerComponent('1', 'search-component-key', <any>{}, { config: 'search' });
-    subject.registerComponent('1', 'results-component-key', <any>{}, { config: 'results'});
+    subject.registerComponent('1', 'results-component-key', <any>{}, { config: 'results' });
 
     let registeredComponentConfig = subject.getComponentRegistration('1', 'search-component-key').componentConfig;
     expect(registeredComponentConfig).toEqual({ config: 'search' });
 
     registeredComponentConfig = subject.getComponentRegistration('1', 'results-component-key').componentConfig;
-    expect(registeredComponentConfig).toEqual({ config: 'results'});
+    expect(registeredComponentConfig).toEqual({ config: 'results' });
   });
 
   it('should error if no component has been registered for the specified key', () => {

@@ -27,7 +27,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true,
+          allowSorting: false,
         },
       },
       {
@@ -36,7 +36,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           dataField: 'itemDescription',
           alignment: 'left',
           cellTemplate: 'defaultCell',
-          headerCellTemplate: 'defaultHeaderCell'
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false,
         },
       },
       {
@@ -49,7 +50,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: WorkBreakdownCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true,
+          allowSorting: false,
           allowEditing: false,
         },
       },
@@ -60,7 +61,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true,
+          allowSorting: false,
         },
       },
       {
@@ -70,7 +71,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true,
+          allowSorting: false,
         },
       },
       {
@@ -80,7 +81,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: true,
+          allowSorting: false,
         },
       },
       {
@@ -93,16 +94,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: DiscountMultiplierCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true,
-          allowEditing: true,
-          editorOptions: { format: '#0.000', step: 0 },
-          validationRules: [
-            {
-              type: 'range',
-              min: 0.0,
-              message: 'caption',
-            },
-          ],
+          allowSorting: false,
+          cssClass: 'read-only-cell'
         },
       },
       {
@@ -112,7 +105,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: true
+          allowSorting: false,
         },
       },
       {
@@ -122,19 +115,20 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true
+          allowSorting: false,
         },
       },
       {
         propertyName: 'pricePerUnit',
         expected: {
-          dataField: 'priceLaborUnitDisplayValue',
+          dataField: 'priceLaborUnit',
+          alignment: 'right',
           customCellTemplate: {
             templateName: 'priceLaborUnitTemplate',
             component: PriceLaborUnitCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true,
+          allowSorting: false,
         },
       },
       {
@@ -144,7 +138,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: true,
+          allowSorting: false,
         },
       },
       {
@@ -154,7 +148,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true,
+          allowSorting: false,
         },
       },
     ];

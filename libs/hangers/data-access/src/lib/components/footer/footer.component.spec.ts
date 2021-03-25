@@ -6,9 +6,11 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { hangersReducer, HangersState } from '../../+state/hangers.reducer';
+import { HangersState } from '../../+state/hangers.reducer';
 import { getValidSelection } from '../../+state/hangers.selectors';
 import { FooterComponent } from './footer.component';
+import { DotNetRequestMessageService } from 'web-browser-bridge';
+
 
 const mockedState = {
   accessToken: '',
@@ -55,7 +57,7 @@ describe('FooterComponent', () => {
       imports: [ StoreModule.forRoot({
       })],
       declarations: [FooterComponent],
-      providers: [Store, provideMockStore({ initialState: mockedState })]
+      providers: [Store, provideMockStore({ initialState: mockedState }), DotNetRequestMessageService]
     }).compileComponents();
   }));
 
@@ -95,18 +97,44 @@ describe('FooterComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe("log reporting", () => {    
-    beforeEach(function(){
-      spyOn(window.console, 'log');
-    });
-    it('should print place log message to console', () =>{
-      component.placeMethod();
-      expect(window.console.log).toHaveBeenCalled();
-    })
-    it('should print cancel log message to console', () =>{
-      component.cancelMethod();
-      expect(window.console.log).toHaveBeenCalled();
-    })
+  it('should send place command', () => {
+    const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest');
+
+    component.sendPlaceRequest();
+
+    expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('should send cancel command', () => {
+    const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest');
+
+    component.sendCancelRequest();
+
+    expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should send place command - failed', () => {
+    const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(null);
+    const consoleSpy = spyOn(window.console, 'log');
+
+    component.sendPlaceRequest();
+
+    expect(consoleSpy).toHaveBeenCalled();
+    expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should send cancel command - failed', () => {
+    const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(null);
+    const consoleSpy = spyOn(window.console, 'log');
+    component.sendCancelRequest();
+
+    expect(consoleSpy).toHaveBeenCalled();
+    expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
+  });
+
 
 });

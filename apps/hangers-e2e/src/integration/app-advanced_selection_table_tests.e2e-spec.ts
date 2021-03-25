@@ -1,0 +1,130 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { AppPage } from '../support/app.po';
+import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
+import { browser, logging } from 'protractor';
+
+describe('First Advanced Hanger test: ', () => {
+  const page = new AppPage();
+  const browserWaitHelper = new BrowserWaitHelper();
+  const sleepTime_500ms = 500;
+
+  beforeEach(async () => {
+    await page.navigateTo();
+    browser.manage().window().maximize();
+    await browser.waitForAngular();
+    await browser.driver.sleep(sleepTime_500ms);
+  });
+
+  // 'Select' dropdown menu tests
+
+  it('Check that the "Select" dropdown icon is visible on page and clickable', async () => {
+    const iconSelect = page.getSelectDropDownIcon();
+    await browserWaitHelper.verifyElementVisibility(iconSelect);
+    await browserWaitHelper.waitForElementToBeClickable(iconSelect);
+  });
+
+  // it('Check that the "Select" text is not clickable', async () => {
+  // const selectSelect = page.getSelectText();
+  //   await browserWaitHelper.verifyElementVisibility(selectSelect);
+  //   await browserWaitHelper.verifyElementToBeDisabled(selectSelect);
+  // });
+
+  it('Check that when "Select" icon is clicked repeatedly, the dropdown menu appears/disappears', async () => {
+    const selectSelect = page.getSelectDropDownIcon();
+    const checkSelectDropDown_Visible = page.getSelectDropDownMenu_Visible();
+    const checkSelectDropDown_Invisible = page.getSelectDropDownMenu_Invisible();
+    await browser.driver.sleep(sleepTime_500ms);
+    await browserWaitHelper.verifyElementToNotBePresent(checkSelectDropDown_Visible);
+    await browserWaitHelper.verifyElementToNotBePresent(checkSelectDropDown_Invisible);
+
+    await selectSelect.click();
+    await browser.driver.sleep(sleepTime_500ms);
+    await browserWaitHelper.verifyElementVisibility(checkSelectDropDown_Visible);
+
+    await selectSelect.click();
+    await browser.driver.sleep(sleepTime_500ms);
+    await browserWaitHelper.verifyElementPresence(checkSelectDropDown_Invisible);
+
+    await selectSelect.click();
+    await browser.driver.sleep(sleepTime_500ms);
+    await browserWaitHelper.verifyElementVisibility(checkSelectDropDown_Visible);
+
+    await selectSelect.click();
+    await browser.driver.sleep(sleepTime_500ms);
+    await browserWaitHelper.verifyElementPresence(checkSelectDropDown_Invisible);
+  });
+
+  it('Check that the "Select" dropdown menu has four options', async () => {
+    const selectSelect = page.getSelectDropDownIcon();
+    await selectSelect.click();
+    const countSelectDropDownMenu_Options = page.getSelectDropDownMenu_Options();
+    const index = await countSelectDropDownMenu_Options.count();
+    expect(index).toBe(4);
+
+    const listItems = ['System(s) of selected elements', 'Selected elements', 'Current view', 'Entire model'];
+
+    for (let i = 0; i < index; i++) {
+      await page
+        .getSelectDropDownMenu_Options()
+        .get(i)
+        .getText()
+        .then(function (text) {
+          expect(text).toBe(listItems[i]);
+        });
+    }
+  });
+
+  it('Check that the "Select" dropdown menu does not have empty items', async () => {
+    const selectSelect = page.getSelectDropDownIcon();
+    await selectSelect.click();
+    const index = await page.getSelectDropDownMenu_Options().count();
+
+    for (let i = 0; i < index; i++) {
+      expect(await page.getSelectDropDownMenu_Options().get(i).getText()).not.toEqual(page.stringEmpty);
+    }
+  });
+
+  it('Check that all "Select" dropdown menu options can be selected one by one', async () => {
+    const selectSelect = page.getSelectDropDownIcon();
+    const countSelectDropDownMenu_Options = page.getSelectDropDownMenu_Options();
+
+    await selectSelect.click();
+    await browser.driver.sleep(sleepTime_500ms);
+    await countSelectDropDownMenu_Options.first().click();
+    await browser.driver.sleep(sleepTime_500ms);
+    const checkSelect = page.getSelectText();
+    const check_Select = 'Select';
+    expect(await checkSelect.getText()).toBe(check_Select);
+
+    await selectSelect.click();
+    await browser.driver.sleep(sleepTime_500ms);
+    await countSelectDropDownMenu_Options.get(1).click();
+    await browser.driver.sleep(sleepTime_500ms);
+    expect(await checkSelect.getText()).toBe(check_Select);
+
+    await selectSelect.click();
+    await browser.driver.sleep(sleepTime_500ms);
+    countSelectDropDownMenu_Options.get(2).click();
+    await browser.driver.sleep(sleepTime_500ms);
+    expect(await checkSelect.getText()).toBe(check_Select);
+
+    await selectSelect.click();
+    await browser.driver.sleep(sleepTime_500ms);
+    await countSelectDropDownMenu_Options.last().click();
+    await browser.driver.sleep(sleepTime_500ms);
+    expect(await checkSelect.getText()).toBe(check_Select);
+  });
+
+  afterEach(async () => {
+    // Assert that there are no errors emitted from the browser
+    const logs = await browser.manage().logs().get(logging.Type.BROWSER);
+    expect(logs).not.toContain(
+      jasmine.objectContaining({
+        level: logging.Level.SEVERE,
+      } as logging.Entry)
+    );
+  });
+});

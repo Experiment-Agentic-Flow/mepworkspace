@@ -31,6 +31,7 @@
     "description": "Description de l'article",
     "size": "Dimension",
     "material": "Matériel",
+    "manufacturer": "Fabricant",
     "price": "Prix (£)",
     "pricePer": "Unité Main d'œuvre / Prix"
   },
