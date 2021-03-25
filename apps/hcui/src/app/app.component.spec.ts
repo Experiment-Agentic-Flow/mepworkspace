@@ -228,6 +228,23 @@ describe('AppComponent', () => {
   });
 
   [
+    '/takeoff',
+    '/ticksheet',
+    '/estimate-takeoff',
+    '/graphical-takeoff'
+  ].forEach(route => {
+    it(`should set isMenuHidden to false if route url is ${route}`, () => {
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      subject.onCurrentRouteChanged(route);
+
+      expect(subject.isMenuHidden).toBe(false);
+    });
+  });
+
+  [
     '/drawings',
     '/picklist',
     '/summary',
