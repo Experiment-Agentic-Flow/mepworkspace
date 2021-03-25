@@ -42,20 +42,12 @@ export class CommonGridsPage {
         return Object.keys(this.columns).map(key => this.columns[key]).indexOf(column);
     }
 
-    private getSizeColumn(): ElementFinder {
-        return this.grid.all(by.css('[data-test-field="sizeString"]')).first();
-    }
-
     private getGridCellInputBox(rowNumber: number, column): ElementFinder {
         const columnNumber = this.getColumnIndex(column);
         return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(columnNumber).element(by.css('[class^="dx-show-invalid-badge"]')).element(by.css('input[class="dx-texteditor-input"]'));
     }
     private getDeleteButton(rowNumber: number): ElementFinder {
         return this.getRequiredRow(rowNumber).element(by.id('' + this.deleteButtonId));
-    }
-
-    private getFirstGroupHeaderRow(): ElementFinder {
-        return this.grid.all(by.className("dx-row dx-column-lines dx-group-row")).first();
     }
 
     private getAllSelectRowCheckboxes(): ElementArrayFinder { return this.grid.all(by.css('div[class^="dx-select-checkbox"]')) }
@@ -139,9 +131,6 @@ export class CommonGridsPage {
         }
     }
 
-
-
-
     //validation functions
     async getNumberOfAllDataRows(): Promise<number> {
         return this.getAllDataRowsInGrid().count();
@@ -156,6 +145,8 @@ export class CommonGridsPage {
     }
 
     async getAllCellValuesForRow(rowNumber: number): Promise<string[]> {
+        await browser.sleep(1000);
+        
         const allCellValues = [];
         const keys = Object.keys(this.columns);
         for (let i = 0; i <= keys.length - 1; i++) {
