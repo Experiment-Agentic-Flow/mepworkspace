@@ -1,6 +1,7 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, EMPTY, Observable } from 'rxjs';
@@ -13,6 +14,7 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./takeoff-search.component.scss'],
 })
 export class TakeoffSearchComponent implements OnInit, OnDestroy {
+  @ViewChild('takeoffItemSlider') takeoffItemSlider: TakeoffAddItemComponent;
   alive = true;
   isAddTakeoffBusy = false;
   estimateLineItem: EstimateLineItem;
@@ -62,6 +64,9 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         this.estimateLineItem = selectedItem;
         if( this.lastEstimateIdUsed !== this.estimateLineItem.estimateId) {
           this.lastUsedNode = null;
+          setTimeout(() => {
+            this.takeoffItemSlider.lastUsedNode = this.lastUsedNode;
+          });
         }
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
       }
@@ -78,6 +83,12 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
     this.stateService.lastUsedNode$.pipe(takeWhile(() => this.alive)).subscribe((lastUsedNode) => {
       this.lastUsedNode = lastUsedNode;
+      // if( this.lastEstimateIdUsed !== this.estimateLineItem?.estimateId) {
+      //   this.lastUsedNode = null;
+      // }
+      setTimeout(() => {
+        this.takeoffItemSlider.lastUsedNode = this.lastUsedNode;
+      });
     });
 
     this.stateService.lastEstimateIdUsed$.pipe(takeWhile(() => this.alive)).subscribe((lastEstimateIdUsed) => {
@@ -87,15 +98,14 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   onEstimateLineItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.isAddTakeoffBusy = true;
-    this.lastUsedNode = eventObject.node as WbsNode;
+    const node = eventObject.node as WbsNode;
     const estimateLineItem = eventObject.estimateItem as EstimateLineItem;
-    this.stateService.addEstimateItem(estimateLineItem, this.lastUsedNode);
+    this.stateService.addEstimateItem(estimateLineItem, node);
 
     if(estimateLineItem.estimateId !== this.lastEstimateIdUsed){
       this.lastEstimateIdUsed = estimateLineItem.estimateId;
       this.stateService.setLastEstimateIdUsed(this.lastEstimateIdUsed);
     }
-    this.stateService.setLastUsedNode(this.lastUsedNode);
   }
 
   onCancelForm() {

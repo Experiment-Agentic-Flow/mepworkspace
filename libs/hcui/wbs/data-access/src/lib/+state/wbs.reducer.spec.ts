@@ -123,6 +123,7 @@ describe('Wbs Reducer', () => {
 
     expect(newState.nodes.length).toBe(2);
     expect(newState.lastCreatedNode).toEqual(node);
+    expect(newState.lastUsedNode).toEqual(node);
   });
 
   it('wbsError action should clear lastCreatedNode', () => {

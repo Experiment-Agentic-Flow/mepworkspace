@@ -10,6 +10,7 @@ import { filter, take } from 'rxjs/operators';
 })
 export class EstimateItemHelper {
   featureWbs: boolean;
+  lastUsedNode: WbsNode;
 
   constructor(
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -19,16 +20,23 @@ export class EstimateItemHelper {
     this.licenseFacade.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
     });
+    this.wbsFacade.lastUsedNode$.pipe().subscribe((lastUsedNode) => {
+      this.lastUsedNode = lastUsedNode;
+    });
   }
 
   public addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode) {
     if (this.featureWbs) {
       if (node.id == null && node.nodeName == null) {
         //no tag has been selected
+        this.wbsFacade.setLastUsedNode(null);
         this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
       } else if (node.id != null) {
         //the selected tag exists
         this.buildItemWbsMetadata(estimateLineItem, node);
+        if(this.lastUsedNode == null || this.lastUsedNode.id !== node.id) {
+          this.wbsFacade.setLastUsedNode(node);
+        }
         this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
       } else {
         //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service

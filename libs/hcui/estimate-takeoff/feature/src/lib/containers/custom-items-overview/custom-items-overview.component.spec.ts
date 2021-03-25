@@ -346,21 +346,7 @@ describe('CustomItemsOverviewComponent', () => {
     expect(component.lastEstimateIdUsed).toEqual(lastEstimateIdUsed);
   });
 
-  it('onCustomItemFormSubmit() should set lastUsedNode() to null when we have no node selected', () => {
-    const selectedNode = <WbsNode>{ id: null, nodeName: null };
-    const estimateItem = <EstimateLineItem>{};
-    const eventObject = { estimateItem: estimateItem, node: selectedNode };
-
-    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.onCustomItemFormSubmit(eventObject);
-
-    expect(component.lastUsedNode).toEqual(null);
-  });
-
-  it('onCustomItemFormSubmit() should set setLastEstimateIdUsed() to null when we have no node selected', () => {
+  it('onCustomItemFormSubmit() should set lastEstimateIdUsed if we changed the estimate', () => {
     const selectedNode = <WbsNode>{ id: null, nodeName: null };
     const estimateItem = <EstimateLineItem>{estimateId: 'estimateId1'};
     const eventObject = { estimateItem: estimateItem, node: selectedNode };
@@ -374,24 +360,9 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(component.lastEstimateIdUsed).toEqual(estimateItem.estimateId);
     expect(setLastEstimateIdUsedSpy).toHaveBeenCalledWith(estimateItem.estimateId);
-    expect(component.lastUsedNode).toEqual(null);
   });
 
-  it('onAddTakeoffItemSubmitted() should set lastUsedNode() to null when we have no node selected', () => {
-    const selectedNode = <WbsNode>{ id: null, nodeName: null };
-    const estimateItem = <EstimateLineItem>{};
-    const eventObject = { estimateItem: estimateItem, node: selectedNode };
-
-    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.onAddTakeoffItemSubmitted(eventObject);
-
-    expect(component.lastUsedNode).toEqual(null);
-  });
-
-  it('onAddTakeoffItemSubmitted() should set setLastEstimateIdUsed() to null when we have no node selected', () => {
+  it('onAddTakeoffItemSubmitted() should set lastEstimateIdUsed if we changed the estimate', () => {
     const selectedNode = <WbsNode>{ id: null, nodeName: null };
     const estimateItem = <EstimateLineItem>{estimateId: 'estimateId1'};
     const eventObject = { estimateItem: estimateItem, node: selectedNode };
@@ -405,6 +376,5 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(component.lastEstimateIdUsed).toEqual(estimateItem.estimateId);
     expect(setLastEstimateIdUsedSpy).toHaveBeenCalledWith(estimateItem.estimateId);
-    expect(component.lastUsedNode).toEqual(null);
   });
 });
