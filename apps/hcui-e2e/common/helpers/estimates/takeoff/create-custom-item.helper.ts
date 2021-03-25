@@ -1,5 +1,5 @@
 import { browser } from "protractor";
-import { CreateAndAddTakeoffItemPage, CustomItemPageDataModel } from "../../../../page-models/estimates/takeoff/create-add-takeoff-item.page";
+import { CreateAndAddTakeoffItemPage, CustomItemPageDataModel, TakeoffItemDataModel } from "../../../../page-models/estimates/takeoff/create-add-takeoff-item.page";
 import { EstimateTakeoffPage } from "../../../../page-models/estimates/takeoff/estimate-takeoff.page";
 
 export class CreateCustomItemHelper {
@@ -24,5 +24,10 @@ export class CreateCustomItemHelper {
         // await new CreateAndAddTakeoffItemPage().enterPriceLaborUnitLaborTab(customItem.PriceLaborUnitLaborTab);
 
         await new CreateAndAddTakeoffItemPage().clickCreateAndCommitButton();
+    }
+
+    async takeoffItem(takeoffItem: TakeoffItemDataModel) {
+        await new CreateAndAddTakeoffItemPage().enterTakeOffItemQuantity(takeoffItem.Quantity);
+        await new CreateAndAddTakeoffItemPage().clickTakeoffItemCommitButton();
     }
 }
