@@ -22,7 +22,7 @@ export abstract class StateService {
   abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
-  abstract selectedEstimateLineItem$: Observable<EstimateLineItem>;// = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
+  abstract selectedEstimateLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;

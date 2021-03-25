@@ -206,7 +206,7 @@ describe('GraphicalTakeoffComponent', () => {
         currentAnnotation$: of(),
         currencySymbol$: of(),
         currentLineItemQuantity$: of(),
-        getSelectedEstimateLineItem$: of(),
+        selectedEstimateLineItem$: of(),
         isAddTakeoffItemSliderOpened$: of(false),
         runActive$: of(),
         runValid$: of(),
