@@ -216,7 +216,7 @@ describe('ContentProviderFactory ', () => {
       expect(providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeFalsy();
     });
 
-    it('should NOT be included when the selected estimate industry is Electrical and the region is UK', () => {
+    it('should NOT be included when the region is UK', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
@@ -237,7 +237,7 @@ describe('ContentProviderFactory ', () => {
       expect(providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeFalsy();
     });
 
-    it('should NOT be included when the selected estimate industry is Electrical and the region is CH', () => {
+    it('should NOT be included when the region is CH', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(true);
