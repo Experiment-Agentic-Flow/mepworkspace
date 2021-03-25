@@ -23,6 +23,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
+  isFeatureBaseManageWBS$: Observable<boolean>;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -30,14 +31,16 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimateLineItemService: EstimateLineItemService,
     private translocoService: TranslocoService
-  ) {}
+  ) {
+    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
+  }
 
   ngOnInit() {
     const options = this.contentSearchService.options;
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
     // Load search configuration for the content providers (this is necessary to render the search bar)
-    this.stateService.contentProviders$.pipe(take(1)).subscribe(providers => {
-      this.contentSearchService.addSearchProviders(providers.map(p => p.contentSearchConfig));
+    this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
+      this.contentSearchService.addSearchProviders(providers.map((p) => p.contentSearchConfig));
     });
 
     combineLatest([
@@ -50,7 +53,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         this.estimateLineItemService.createEstimateLineItemFromCatalog(
           addedItem.data.id,
           selectedEstimateId,
-          contentProviders.find(provider => provider.providerKey === addedItem.providerKey),
+          contentProviders.find((provider) => provider.providerKey === addedItem.providerKey)
         );
       });
 
