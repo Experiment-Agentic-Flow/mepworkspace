@@ -428,7 +428,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.isScaleSet = false;
         this.setScale(defaultScale);
       }
-      else if ((this.activeScale?.id !== activeScale.id)) {
+      else {
         this.isScaleSet = true;
         this.setScale(activeScale);
       }
