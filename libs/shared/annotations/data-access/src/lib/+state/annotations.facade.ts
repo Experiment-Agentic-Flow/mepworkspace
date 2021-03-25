@@ -4,6 +4,8 @@ import { Store } from "@ngrx/store";
 import { AnnotationsPartialState } from "./annotations.reducer";
 import * as AnnotationActions from './annotations.actions';
 import { annotationsQuery } from "./annotations.selectors";
+import { AnnotationGroup } from "../models/annotation-group.model";
+import { Annotation } from "../models/annotation.model";
 
 
 @Injectable()
@@ -24,7 +26,7 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.createAnnotationGroup(payload));
   }
 
-  updateCurrentAnnotationGroup(shapes: CanvasObject[]){
+  updateCurrentAnnotationGroup(shapes: Annotation[]){
     this.store.dispatch(AnnotationActions.updateCurrentAnnotationGroup(shapes));
   }
 
@@ -46,5 +48,9 @@ export class AnnotationsFacade {
 
   deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId));
+  }
+
+  saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {
+    this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup))
   }
 }
