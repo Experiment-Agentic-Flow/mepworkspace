@@ -11,6 +11,8 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
 import { map } from 'rxjs/operators';
+import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
+import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 
 @Injectable({
   providedIn: 'root',
@@ -44,6 +46,22 @@ export class EstimateLineItemService {
       formData,
       this.headers
     );
+  }
+
+  calculateAssemblyPriceLabor(assemblyQuantity: number, estimateLineItem: EstimateLineItem): Observable<AssemblyPriceLabor> {
+    const request: CalculateAssemblyPriceLaborRequest = {
+      assemblyQuantity: assemblyQuantity,
+      assemblyContents: <any>estimateLineItem.children.map(child => <any>{
+        discountMultiplier: child.discountMultiplier,
+        quantity: child.quantity,
+        unitPrice: child.unitPrice,
+        priceLaborUnit: child.priceLaborUnit,
+        labor: child.labor,
+      })
+    };
+
+    const url = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/calculate-assembly-pricelabor`;
+    return this.httpClient.post<AssemblyPriceLabor>(url, request, this.headers);
   }
 
   deleteEstimateLineItem(estimateLineItemId: string) {

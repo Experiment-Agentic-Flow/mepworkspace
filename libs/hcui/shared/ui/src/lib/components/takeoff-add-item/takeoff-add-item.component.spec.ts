@@ -61,6 +61,7 @@ describe('TakeoffAddItemComponent', () => {
         TakeoffAddItemComponent,
         SliderPanelComponent,
         CdkTrapFocusStubDirective,
+        MockDirective(SpinnerDirective),
         MockDirective(BusyDirective),
         MockDirective(SpinnerDirective),
         MockComponent(ItemQuantityComponent),
@@ -216,27 +217,6 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.priceLaborQuantity.quantity).toEqual(10);
   });
 
-  it('should not update the labor and price when estimateLineItem is undefined', () => {
-    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-    const component = fixture.componentInstance;
-
-    component.estimateLineItem = undefined;
-
-    component.ngOnChanges();
-
-    expect(component.priceLaborQuantity).toEqual({
-      price: {
-        price: 0,
-      },
-      labor: {
-        labor: 0,
-      },
-      quantity: 0,
-      priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
-    });
-  });
-
   it('should close the slider when the form is canceled', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
@@ -267,33 +247,6 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.estimateLineItemQuantityCleared.emit).toHaveBeenCalled();
   });
 
-  it('should set alive to false when component is destroyed', () => {
-    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.ngOnDestroy();
-
-    expect(component.alive).toEqual(false);
-  });
-
-  it('should call clearQuantityInput() when estimateLineItem changes and quantity is null', () => {
-    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-    const component = fixture.componentInstance;
-    component.itemQuantity = mockItemQuantityComponent;
-
-    const itemQuantitySpy = spyOn(component.itemQuantity, 'clearQuantityInput');
-
-    component.estimateLineItem = {
-      ...estimateLineItem,
-      quantity: null,
-    };
-
-    component.ngOnChanges();
-
-    expect(itemQuantitySpy).toHaveBeenCalledTimes(1);
-  });
-
   it('should not show assembly details if estimate line item is not assembly item', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
@@ -307,7 +260,7 @@ describe('TakeoffAddItemComponent', () => {
     expect(assemblyDetailsComponent).toBeNull();
   });
 
-  it('should show assembly details if estimate line item is assembly item', () => {
+  it('should show assembly details section if the current estimate line item is an assembly', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
     component.estimateLineItem = {
@@ -329,19 +282,21 @@ describe('TakeoffAddItemComponent', () => {
     expect(assemblyDetailsComponent.assemblyItems).toEqual(<any>[{ id: '1' }]);
   });
 
-  it('should update the assembly details as the assembly quantity is changed', () => {
+  it('should update the assembly details when the assembly line item has been updated with a new quantity', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
-    component.estimateLineItem = <any>{
+    const lineItem = <any>{
       isAssembly: true,
+      quantity: 10,
       children: <any>[{ id: '1' }],
     };
+    component.estimateLineItem = lineItem;
     component.isSliderOpened = true;
-    component.priceLaborQuantity = <any>{ quantity: 10 };
     fixture.detectChanges();
 
     // Act
-    component.onQuantityEdited(100);
+    component.estimateLineItem = { ...lineItem, quantity: 100 };
+    component.ngOnChanges();
     fixture.detectChanges();
 
     const assemblyDetailsComponent = fixture.debugElement

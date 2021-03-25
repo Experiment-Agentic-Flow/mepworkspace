@@ -20,7 +20,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
-  selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
+  selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedEstimateLineItem$;
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
 
@@ -30,7 +30,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimateLineItemService: EstimateLineItemService,
     private translocoService: TranslocoService
-  ) {}
+  ) { }
 
   ngOnInit() {
     const options = this.contentSearchService.options;
@@ -81,6 +81,10 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     });
   }
 
+  onEstimateLineItemQuantityChanged(quantity: number) {
+    this.estimateTakeoffFacade.takeoffQuantityChanged(quantity);
+  }
+
   onEstimateLineItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.isAddTakeoffBusy = true;
     this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
@@ -88,7 +92,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   onCancelForm() {
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
-    this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
+    this.estimateTakeoffFacade.clearSelectedEstimateLineItem();
   }
 
   ngOnDestroy(): void {

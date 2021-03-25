@@ -10,7 +10,6 @@ import {
   ContentItem,
   EstimateLineItem,
   ItemMeasureType,
-  ContentProvider,
 } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
@@ -19,11 +18,11 @@ import { RequestOptions } from '../models/request-options';
 
 describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
-  const estimateTakeoffFacadeStub = { setSelectedEstimateLineItem() {} };
+  const estimateTakeoffFacadeStub = { setSelectedEstimateLineItem() { } };
 
   beforeEach(() => {
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
-      getLoadFunction() {},
+      getLoadFunction() { },
     };
 
     TestBed.configureTestingModule({
@@ -461,7 +460,7 @@ describe('EstimateLineItemService', () => {
     it('should call reload on the auditTrail Datasource if not null', () => {
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       service.auditTrailDataSource = <any>{
-        reload() {},
+        reload() { },
       };
 
       const reloadSpy = spyOn(service.auditTrailDataSource, 'reload');
@@ -489,5 +488,50 @@ describe('EstimateLineItemService', () => {
     );
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(mockScaleMultiplier);
+  });
+
+  describe('calculateAssemblyPriceLabor', () => {
+    it('should make an API request to calculate price/labor information with the specified assembly line item details', () => {
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const estimateLineItem: EstimateLineItem = <any>{
+        children: [
+          { discountMultiplier: 1, quantity: 2, unitPrice: 3, priceLaborUnit: 4, laborTotal: 5 },
+          { discountMultiplier: 6, quantity: 7, unitPrice: 8, priceLaborUnit: 9, laborTotal: 10 },
+        ],
+      };
+      subject.calculateAssemblyPriceLabor(3, estimateLineItem).subscribe();
+
+      const request = httpTestingController.expectOne(
+        'http://estimatelineitem.service/estimatelineitem/records/calculate-assembly-pricelabor'
+      );
+      expect(request.request.method).toEqual('POST');
+    });
+
+    it('should return the calculated price/labor information for the specified assembly line item', () => {
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const estimateLineItem: EstimateLineItem = <any>{
+        children: [
+          { discountMultiplier: 1, quantity: 2, unitPrice: 3, priceLaborUnit: 4, laborTotal: 5 },
+          { discountMultiplier: 6, quantity: 7, unitPrice: 8, priceLaborUnit: 9, laborTotal: 10 },
+        ],
+      };
+      subject.calculateAssemblyPriceLabor(3, estimateLineItem).subscribe();
+
+      const request = httpTestingController.expectOne(
+        'http://estimatelineitem.service/estimatelineitem/records/calculate-assembly-pricelabor'
+      );
+      const expectedResult = <any>{};
+      request.flush(expectedResult);
+    });
   });
 });

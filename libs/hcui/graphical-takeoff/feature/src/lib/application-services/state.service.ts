@@ -19,10 +19,10 @@ export abstract class StateService {
   abstract currentLineItemQuantity$: Observable<number>;
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
-  abstract isAddTakeoffItemSliderOpened$ : Observable<boolean>;
+  abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
-  abstract selectedEstimateLineItem$:  Observable<EstimateLineItem>;// = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
+  abstract selectedEstimateLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
@@ -43,7 +43,7 @@ export abstract class StateService {
   abstract loadAnnotationsForDrawing(drawingId: string);
   abstract reloadAuditTrail();
   abstract resetCurrentTakeoff();
-  abstract resetSelectedEstimateLineItem();
+  abstract clearSelectedEstimateLineItem();
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract selectDrawing(drawing: any): any;
   abstract selectDrawingScale(scaleId: string);
@@ -52,4 +52,5 @@ export abstract class StateService {
   abstract updateAnnotationsAndEstimateItemsForScaleChange(drawingId: string, scaleMultiplierRatio: number);
   abstract updateCurrentAnnotationGroup(shapes: CanvasObject[]);
   abstract updateSelectedEstimateLineItemMeasureType(measureType: string);
+  abstract takeoffQuantityChanged(quantity: number);
 }

@@ -9,7 +9,7 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcu
 import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType, TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
-import { cold } from 'jasmine-marbles';
+import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 
 describe('TakeoffSearchComponent', () => {
   const estimateLineItem: EstimateLineItem = {
@@ -37,67 +37,65 @@ describe('TakeoffSearchComponent', () => {
     isAssembly: false,
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      const contentSearchServiceStub = {
-        events: {
-          get searchItemAdded$() {
-            return EMPTY;
-          },
-        },
-        options: {
-          persistSearchState: false,
-          actions: {
-            addSearchItem: {},
-          },
-        },
-        addSearchProviders() {},
-        addSearchProvider() {},
-      };
+  const contentSearchServiceStub = {
+    events: {
+      get searchItemAdded$() {
+        return EMPTY;
+      },
+    },
+    options: {
+      persistSearchState: false,
+      actions: {
+        addSearchItem: {},
+      },
+    },
+    addSearchProviders() { },
+    addSearchProvider() { },
+  };
 
-      const estimateTakeoffStateServiceStub = <any>{
-        get contentViewType$() {
-          return EMPTY;
-        },
-        get selectedEstimateId$() {
-          return EMPTY;
-        },
-        get contentProviders$() {
-          return of();
-        },
-        featureWBS$: of(false),
-        customerWbsNodes$: of(),
-        addEstimateItem() {},
-      };
+  const estimateTakeoffStateServiceStub = <any>{
+    get contentViewType$() {
+      return EMPTY;
+    },
+    get selectedEstimateId$() {
+      return EMPTY;
+    },
+    get contentProviders$() {
+      return of();
+    },
+    featureWBS$: of(false),
+    customerWbsNodes$: of(),
+    addEstimateItem() { }
+  };
 
-      const estimateTakeoffFacadeStub = <any>{
-        isAddTakeoffItemSliderOpened$: of(),
-        getSelectedEstimateLineItem$: of(estimateLineItem),
-        toggleAddTakeoffItemSlider() {},
-        resetSelectedEstimateLineItem() {},
-        createEstimateLineItem() {},
-      };
+  const estimateTakeoffFacadeStub = <any>{
+    isAddTakeoffItemSliderOpened$: of(),
+    selectedEstimateLineItem$: of(estimateLineItem),
+    toggleAddTakeoffItemSlider() { },
+    clearSelectedEstimateLineItem() { },
+    createEstimateLineItem() { },
+  };
 
-      const estimateLineItemServiceStub = <any>{
-        createEstimateLineItemFromCatalog() {},
-      };
+  const estimateLineItemServiceStub = <any>{
+    createEstimateLineItemFromCatalog() { },
+  };
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
-        declarations: [
-          TakeoffSearchComponent,
-          MockComponent(ContentSearchComponent),
-          MockComponent(TakeoffAddItemComponent),
-        ],
-        providers: [
-          { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-          { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
-          { provide: StateService, useFactory: () => estimateTakeoffStateServiceStub },
-          { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [HcuiEstimateTakeoffUiModule.forRoot()],
+      declarations: [
+        TakeoffSearchComponent,
+        MockComponent(ContentSearchComponent),
+        MockComponent(TakeoffAddItemComponent),
+      ],
+      providers: [
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
+        { provide: StateService, useFactory: () => estimateTakeoffStateServiceStub },
+        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub }
+      ],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
@@ -115,7 +113,7 @@ describe('TakeoffSearchComponent', () => {
     );
 
     const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-    const addSearchProvidersSpy = spyOn(contentSearchService, 'addSearchProviders').and.callFake(() => {});
+    const addSearchProvidersSpy = spyOn(contentSearchService, 'addSearchProviders').and.callFake(() => { });
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
@@ -139,8 +137,8 @@ describe('TakeoffSearchComponent', () => {
 
   it('should close the slider when the form is canceled', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
-    const resetSpy = spyOn(estimateTakeoffFacade, 'resetSelectedEstimateLineItem').and.callFake(() => {});
+    const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => { });
+    const resetSpy = spyOn(estimateTakeoffFacade, 'clearSelectedEstimateLineItem').and.callFake(() => { });
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -170,7 +168,7 @@ describe('TakeoffSearchComponent', () => {
     spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => {});
+    const createItemSpy = spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog').and.callFake(() => { });
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
@@ -198,7 +196,7 @@ describe('TakeoffSearchComponent', () => {
     spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
 
     const facade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    facade.getSelectedEstimateLineItem$ = of(undefined);
+    facade.selectedEstimateLineItem$ = of(undefined);
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -291,6 +289,21 @@ describe('TakeoffSearchComponent', () => {
     expect(addEstimateItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
   });
 
+  it('should update state when the takeoff quantity is updated by the user inputting a quantity', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.takeoffQuantityChanged = jasmine.createSpy('takeoffQuantityChanged');
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    fixture.detectChanges();
+
+    const addTakeoffPanel = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    addTakeoffPanel.estimateLineItemQuantityChanged.emit(100);
+
+    expect(estimateTakeoffFacade.takeoffQuantityChanged).toHaveBeenCalledWith(100);
+  });
+
   describe('Show add item slider', () => {
     it('should set add item slider open status as true when select the item from search results', () => {
       const stateService = TestBed.inject(StateService);
@@ -355,7 +368,7 @@ describe('TakeoffSearchComponent', () => {
     it('should not show busy spinner after getting details of selected search result', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const selectedEstimateSubject = new Subject<EstimateLineItem>();
-      estimateTakeoffFacade.getSelectedEstimateLineItem$ = selectedEstimateSubject.asObservable();
+      estimateTakeoffFacade.selectedEstimateLineItem$ = selectedEstimateSubject.asObservable();
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const component = fixture.componentInstance;
       component.isAddTakeoffBusy = true;
