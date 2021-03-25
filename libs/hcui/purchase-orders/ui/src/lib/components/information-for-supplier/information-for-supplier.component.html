@@ -2,24 +2,26 @@
   <h4>Information for Supplier</h4>
   <div class="form-group" [formGroup]="form">
     <label class="theme-input-label">Supplier</label>
-    <mep-contact-select [contacts$]="contacts$" placeholder="Type to filter"></mep-contact-select>
+    <mep-contact-select
+      [contacts$]="contacts$"
+      placeholder="Type to filter"
+      (selectedContactsChange)="onSelectedContactChange($event)"
+    ></mep-contact-select>
   </div>
   <div class="form-group" [formGroup]="form">
     <label class="theme-input-label">Date Required</label>
-    <!-- <dx-date-box [value]="now" type="date"> </dx-date-box> -->
-    <!-- <dxi-item
-     
-    >
-  </dxi-item>   -->
+    <dx-date-box name="dateRequired" formControlName="dateRequired" type="date" placeholder="mm/dd/yyyy"> </dx-date-box>
   </div>
   <div class="form-group" [formGroup]="form">
     <label class="theme-input-label">Delivery Site Address</label>
-    <mep-site-select [sites]="sites"></mep-site-select>
+    <mep-site-select [sites]="sites" (selectedSiteChange)="onSelectedSiteChange($event)"></mep-site-select>
   </div>
   <div class="form-group d-flex information-for-supplier-external-group" [formGroup]="form">
     <label class="theme-input-label">External Notes</label>
     <textarea
       class="information-for-supplier-external-notes theme-input"
+      name="externalNotes"
+      formControlName="externalNotes"
       placeholder="Enter external notes"
       clearButton
     ></textarea>

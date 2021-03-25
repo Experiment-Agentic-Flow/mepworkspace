@@ -85,5 +85,7 @@ export class SiteSelectComponent implements OnInit {
   onAdd(event: Site) {
     this.siteSelectForm.reset();
     this.siteSelectForm.get('selectedSitesFormControl').setValue([event]);
+    const selectedSite = (event || []) as Site[];
+    this.selectedSiteChange.emit(selectedSite);
   }
 }

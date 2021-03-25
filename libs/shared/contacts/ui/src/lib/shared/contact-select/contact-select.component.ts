@@ -9,15 +9,15 @@ import { differenceBy } from 'lodash';
 @Component({
   selector: 'mep-contact-select',
   templateUrl: './contact-select.component.html',
-  styleUrls: ['./contact-select.component.scss'],
+  styleUrls: ['./contact-select.component.scss'], 
 })
 export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit {
   alive = true;
   sortedContacts$: Observable<Contact[]>;
   @Input() contacts$: Observable<Contact[]>;
-  @Input() allowMultipleSelection:boolean = false;
-  @Input() addTag:boolean = false;
-  @Input() placeholder:string = '';
+  @Input() allowMultipleSelection: boolean = false;
+  @Input() addTag: boolean = false;
+  @Input() placeholder: string = '';
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
   contactSelectForm: FormGroup;
@@ -179,7 +179,9 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   onAdd(event: Contact) {
     if (!this.allowMultipleSelection) {
       this.contactSelectForm.reset();
-      this.contactSelectForm.get('selectedContactsFormControl').setValue([event]);  
+      this.contactSelectForm.get('selectedContactsFormControl').setValue([event]);
+      const selectedContact = (event || []) as Contact[];
+      this.selectedContactsChange.emit(selectedContact);
     }
   }
 }
