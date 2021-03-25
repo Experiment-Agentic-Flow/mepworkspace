@@ -83,7 +83,7 @@ describe('TakeoffSearchComponent', () => {
     isAddTakeoffItemSliderOpened$: of(),
     getSelectedEstimateLineItem$: of(estimateLineItem),
     toggleAddTakeoffItemSlider() {},
-    resetSelectedEstimateLineItem() {},
+    clearSelectedEstimateLineItem() {},
     createEstimateLineItem() {},
   };
 
@@ -149,7 +149,7 @@ describe('TakeoffSearchComponent', () => {
     spyOnProperty(estimateTakeoffStateService, 'contentViewType$').and.returnValue(cold('a|', { a: 'UK' }));
 
     const facade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    facade.getSelectedEstimateLineItem$ = of(estimateLineItem);
+    facade.selectedEstimateLineItem$ = of(estimateLineItem);
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -165,7 +165,7 @@ describe('TakeoffSearchComponent', () => {
   it('should close the slider when the form is canceled', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
-    const resetSpy = spyOn(estimateTakeoffFacade, 'resetSelectedEstimateLineItem').and.callFake(() => {});
+    const resetSpy = spyOn(estimateTakeoffFacade, 'clearSelectedEstimateLineItem').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -223,7 +223,7 @@ describe('TakeoffSearchComponent', () => {
     spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
 
     const facade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    facade.getSelectedEstimateLineItem$ = of(undefined);
+    facade.selectedEstimateLineItem$ = of(undefined);
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
@@ -277,7 +277,7 @@ describe('TakeoffSearchComponent', () => {
   it('should unbusy the add takeoff panel when a line item is loaded', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const selectedEstimateSubject = new Subject<EstimateLineItem>();
-    estimateTakeoffFacade.getSelectedEstimateLineItem$ = selectedEstimateSubject.asObservable();
+    estimateTakeoffFacade.selectedEstimateLineItem$ = selectedEstimateSubject.asObservable();
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
     component.isAddTakeoffBusy = true;
@@ -334,5 +334,13 @@ describe('TakeoffSearchComponent', () => {
     component.onEstimateLineItemSubmitted(eventOject);
 
     expect(addEstimateItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
+  });
+
+  it('should update state when the takeoff quantity is updated by the user typing a quantity', () => {
+
+  });
+
+  it('should update state when the takeoff quantity is updated by the user drawing annotations', () => {
+
   });
 });
