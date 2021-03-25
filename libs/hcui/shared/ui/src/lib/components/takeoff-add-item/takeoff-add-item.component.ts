@@ -1,5 +1,5 @@
+import { Component, Input, OnChanges, Output, EventEmitter, ViewChild } from '@angular/core';
 import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { Component, OnInit, OnDestroy, Input, OnChanges, Output, EventEmitter, ViewChild } from '@angular/core';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { ContentViewType } from '../../models/content-view-type';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
@@ -9,16 +9,10 @@ import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
   templateUrl: './takeoff-add-item.component.html',
   styleUrls: ['./takeoff-add-item.component.scss'],
 })
-export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
+export class TakeoffAddItemComponent implements OnChanges {
   @ViewChild('itemQuantity', { static: false }) itemQuantity;
 
-  _estimateLineItem: EstimateLineItem;
-  @Input() set estimateLineItem(estimateLineitem: EstimateLineItem) {
-    this._estimateLineItem = estimateLineitem;
-  }
-  get estimateLineItem() {
-    return this._estimateLineItem;
-  }
+  @Input() estimateLineItem: EstimateLineItem;
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
   @Input() forceQuantityReadonly: boolean;
@@ -34,13 +28,20 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
   @Output() estimateLineItemQuantityCleared = new EventEmitter();
+  @Output() estimateLineItemQuantityChanged = new EventEmitter<number>();
   @Output() measureTypeChanged = new EventEmitter();
 
   alive = true;
-  priceLaborQuantity: PriceLaborQuantity;
+  priceLaborQuantity: PriceLaborQuantity = {
+    price: { price: 0, totalPrice: 0 },
+    labor: { labor: 0, totalLabor: 0 },
+    quantity: 0,
+    priceLaborUnit: 0,
+    priceLaborUnitDisplayValue: '',
+  }
   itemForm: FormGroup;
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(private formBuilder: FormBuilder) { }
 
   ngOnInit() {
     this.itemForm = this.formBuilder.group({});
@@ -52,17 +53,12 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnChanges() {
     if (this.estimateLineItem) {
-      this.updateLaborAndPrice();
-      if (!this.estimateLineItem.quantity) {
-        this.itemQuantity?.clearQuantityInput(false);
-      }
+      this.updateLaborAndPriceModel();
     }
   }
 
   onQuantityEdited(quantity: number) {
-
-    const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
-    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
+    this.estimateLineItemQuantityChanged.emit(quantity);
   }
 
   onTakeoffItemSubmitted(quantity: number) {
@@ -76,7 +72,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
       forestId: null
     };
 
-    this.estimateLineItemSubmitted.emit({estimateItem: this.estimateLineItem, node: selectedNode});
+    this.estimateLineItemSubmitted.emit({ estimateItem: this.estimateLineItem, node: selectedNode });
   }
 
   onQuantityCleared() {
@@ -91,21 +87,19 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
     this.measureTypeChanged.emit($event);
   }
 
-  ngOnDestroy(): void {
-    this.alive = false;
-  }
-
   get contentViewType(): typeof ContentViewType {
     return ContentViewType;
   }
 
-  private updateLaborAndPrice() {
+  private updateLaborAndPriceModel() {
     this.priceLaborQuantity = {
       price: {
         price: this.estimateLineItem.unitPrice,
+        totalPrice: this.estimateLineItem.priceTotal,
       },
       labor: {
         labor: this.estimateLineItem.labor,
+        totalLabor: this.estimateLineItem.laborTotal,
       },
       quantity: this.estimateLineItem.quantity,
       priceLaborUnit: this.estimateLineItem.priceLaborUnit,

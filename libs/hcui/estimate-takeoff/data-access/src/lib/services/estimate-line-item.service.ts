@@ -11,6 +11,8 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
 import { map } from 'rxjs/operators';
+import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
+import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 
 @Injectable({
   providedIn: 'root',
@@ -42,15 +44,31 @@ export class EstimateLineItemService {
     return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`, formData, this.headers);
   }
 
+  calculateAssemblyPriceLabor(assemblyQuantity: number, estimateLineItem: EstimateLineItem): Observable<AssemblyPriceLabor> {
+    const request: CalculateAssemblyPriceLaborRequest = {
+      assemblyQuantity: assemblyQuantity,
+      assemblyContents: <any>estimateLineItem.children.map(child => <any>{
+        discountMultiplier: child.discountMultiplier,
+        quantity: child.quantity,
+        unitPrice: child.unitPrice,
+        priceLaborUnit: child.priceLaborUnit,
+        labor: child.labor,
+      })
+    };
+
+    const url = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/calculate-assembly-pricelabor`;
+    return this.httpClient.post<AssemblyPriceLabor>(url, request, this.headers);
+  }
+
   deleteEstimateLineItem(estimateLineItemId: string) {
     const formData = new FormData();
     formData.append('key', estimateLineItemId);
     const httpOptions = {
       headers: new HttpHeaders({ 'No-Toast-On-Error': 'true' }),
       body: formData
-  };
+    };
 
-    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, httpOptions );
+    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, httpOptions);
   }
 
   loadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {
@@ -85,8 +103,8 @@ export class EstimateLineItemService {
     return datasource;
   }
 
-  reloadItems(){
-    if (this.auditTrailDataSource){
+  reloadItems() {
+    if (this.auditTrailDataSource) {
       this.auditTrailDataSource.reload();
     }
   }
