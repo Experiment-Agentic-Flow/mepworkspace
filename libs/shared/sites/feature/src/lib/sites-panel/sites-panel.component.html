@@ -5,11 +5,11 @@
   [panelHeight]="'calc(100% - 95px)'"
   direction="right"
   [canTrapFocus]="true"
-  [isOpen]= " (isPanelOpen | async)"
+  [isOpen]="isPanelOpen"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
-  [showMepBusy]= " (isSpinnerVisible | async)"
+  [showMepBusy]="isSpinnerVisible"
   [mepBusySize]="'medium'"
   (open)= "onOpenPanel()"
   (close)= "onClosePanel()"
@@ -20,10 +20,9 @@
   </ng-template>
 
   <ng-template #panelContent>
-
     <form [formGroup]="siteForm" id="siteForm" *transloco="let t; read: 'sites'"
       (ngSubmit)="onSubmit()"
-      #submitContactForm="ngForm"
+      #submitSiteForm="ngForm"
       >
       <div class="form-group">
         <label class="theme-input-label theme-input-required-asterisk">{{ t('siteName') }}</label>

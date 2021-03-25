@@ -1056,7 +1056,7 @@
   },
   "sites": {
     "title": "Sites",
-    "createNew": "Create New",
+    "createNew": "Create Site",
     "noSite": "There are no sites to display. Create a site by pressing the \"Create Site\" button.",
     "createNewSite": "Create New Site",
     "siteNameColumn": "Name",

@@ -56,29 +56,19 @@ export class SitesPanelComponent implements OnInit {
     }
     const site: Site = {
       id: '',
-      name: this.siteForm.get('name').value
-        ? this.siteForm.get('name').value.trim()
-        : this.siteForm.get('name').setValue(''),
-      addressLine1: this.siteForm.get('addressLine1').value
-        ? this.siteForm.get('addressLine1').value.trim()
-        : this.siteForm.get('addressLine1').setValue(''),
-      addressLine2: this.siteForm.get('addressLine2').value
-        ? this.siteForm.get('addressLine2').value.trim()
-        : this.siteForm.get('addressLine2').setValue(''),
-      city: this.siteForm.get('city').value
-        ? this.siteForm.get('city').value.trim()
-        : this.siteForm.get('city').setValue(''),
-      stateProvince: this.siteForm.get('stateProvince').value
-        ? this.siteForm.get('stateProvince').value.trim()
-        : this.siteForm.get('stateProvince').setValue(''),
-      postalCode: this.siteForm.get('postalCode').value
-        ? this.siteForm.get('postalCode').value.trim()
-        : this.siteForm.get('postalCode').setValue(''),
-      country: this.siteForm.get('country').value
-        ? this.siteForm.get('country').value.trim()
-        : this.siteForm.get('country').setValue(''),
+      name: this.getFormValue('name'),
+      addressLine1: this.getFormValue('addressLine1'),
+      addressLine2: this.getFormValue('addressLine2'),
+      city: this.getFormValue('city'),
+      stateProvince: this.getFormValue('stateProvince'),
+      postalCode: this.getFormValue('postalCode'),
+      country: this.getFormValue('country'),
     };
     this.saveSite.emit(site);
+  }
+
+  getFormValue(formControl: string): string {
+    return this.siteForm.get(formControl).value ? this.siteForm.get(formControl).value.trim() : '';
   }
 
   whitespaceValidator(control: AbstractControl) {

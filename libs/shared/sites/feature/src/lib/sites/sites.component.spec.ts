@@ -253,7 +253,9 @@ describe('SitesComponent', () => {
       country: 'testCountry',
     };
     spyOn(sitesFacadeStub, 'saveSite');
+
     component.onSaveSite(site);
+    
     expect(sitesFacadeStub.saveSite).toHaveBeenCalledTimes(1);
     expect(sitesFacadeStub.saveSite).toHaveBeenCalledWith(site);
   });
