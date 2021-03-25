@@ -4,7 +4,7 @@ import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import { LoggerConfig, LogsFacade, LoggerService } from '@hcworkspace/logger';
-import { DxTemplateTestDoubleDirective, DxContextMenuDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DxTemplateTestDoubleDirective, DxContextMenuDoubleComponent, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import {
   CanvasCommand,
   COMMAND,
@@ -32,6 +32,7 @@ import { MockComponent } from 'ng-mocks';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { By } from '@angular/platform-browser';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -364,11 +365,12 @@ describe('GraphicalTakeoffComponent', () => {
           FormsModule,
         ],
         declarations: [
+          DxPopupTestDoubleComponent,
           GraphicalTakeoffComponent,
           CanvasToolbarComponent,
           DrawingRotationComponent,
           MockDrawingTabComponent,
-          MockTakeoffToolbarComponent,
+          MockComponent(TakeoffToolbarComponent),
           MockComponent(TakeoffAddItemComponent),
           MockComponent(TakeoffBottomPanelComponent),
           MockSliderPanelComponent,
@@ -547,7 +549,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.ngOnInit();
 
       fixture.detectChanges();
-      console.log(component.activeAnnotations);
       expect(component.activeAnnotations[0].key1).toBe("value1");
     });
 
@@ -593,23 +594,16 @@ describe('GraphicalTakeoffComponent', () => {
     }));
 
     it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item', () =>{
+      const stateService = TestBed.inject(StateService);
+      stateService.takeoffQuantityChanged = jasmine.createSpy('takeoffQuantityChanged');
+
       component.estimateLineItem = <EstimateLineItem> { quantity: 0 };
       component.currentLineItemQuantity$ = of(3);
 
       component.ngOnInit();
       fixture.detectChanges();
 
-      expect(component.estimateLineItem.quantity).toEqual(3);
-    });
-
-    it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item to undefined if quantity is 0 or less', () =>{
-      component.estimateLineItem = <EstimateLineItem> { quantity: 0 };
-      component.currentLineItemQuantity$ = of(0);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(component.estimateLineItem.quantity).toEqual(undefined);
+      expect(stateService.takeoffQuantityChanged).toHaveBeenCalledWith(3);
     });
 
     it('should call convertDrawing on drawingUploadComplete', () => {
@@ -1778,25 +1772,16 @@ describe('GraphicalTakeoffComponent', () => {
 
       fixture.detectChanges();
 
-      const testPayload = {
-        drawingId: 'test-drawing-id',
-        estimateId: 'test-estimate-id',
-        measureType:'count',
-        estimateLineItemId: 'estimate-line-item-id'
-      };
-
       flush();
 
       expect(stateService.resetCurrentTakeoff).not.toHaveBeenCalled();
     }));
 
-
-
-    it('selectedEstimateLineItem$ emit should open the add slider and close search panel', () => {
+    it('selectedEstimateLineItem$ emit should open the add slider and close bottom panel', () => {
       const stateService = TestBed.inject(StateService);
 
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
-      stateService.selectedEstimateLineItem$ = of(<any>{ name: 'newItem' });
+      stateService.selectedEstimateLineItem$ = of(<any>{ id: 'line-item-id', name: 'newItem' });
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -1804,6 +1789,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(component, 'closeActiveBottomPanel');
 
       fixture.detectChanges(); // runs ngOnInit after setting up spies
+
 
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(true);
       expect(component.closeActiveBottomPanel).toHaveBeenCalled();
@@ -1817,7 +1803,7 @@ describe('GraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'createAnnotationGroup');
 
-      component.selectedEstimateLineItem$ = of(<any>{ name: 'newItem' });
+      component.selectedEstimateLineItem$ = of(<any>{ id: 'line-item-id', name: 'newItem' });
 
       component.ngOnInit();
       fixture.detectChanges(); // runs ngOnInit after setting up spies
@@ -1926,7 +1912,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.isAddTakeoffBusy = true;
       fixture.detectChanges();
       
-      selectItemSubject.next(<any>{ name: 'newItem' });
+      selectItemSubject.next(<any>{ id: 'line-item-id', name: 'newItem' });
       fixture.detectChanges();
   
       const addTakeoffPanel = fixture.debugElement
@@ -2012,9 +1998,5 @@ describe('GraphicalTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(component.wbsNodes$).toBe(EMPTY);
-  });
-
-  it('should update state when the takeoff quantity is updated by the user typing a quantity', () => {
-
   });
 });

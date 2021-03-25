@@ -15,7 +15,7 @@ export class PricingLaborComponent implements OnInit {
   @Input() editable = false;
   @Input() priceLaborQuantity: PriceLaborQuantity;
   @Input() showPriceLaborUnitColumn = true;
-  @Input() applyTotalsCalculation = true;
+  @Input() totalsCalculationsEnabled = true;
 
   @Output() priceLaborQuantityEvent = new EventEmitter<PriceLaborQuantity>();
 
@@ -33,15 +33,6 @@ export class PricingLaborComponent implements OnInit {
 
   ngOnChanges() {
     this.updateDatasources();
-  }
-
-  calculateTotal(unit: number, quantity: number, priceLaborUnit: number, decimals: number): number {
-    return unit && priceLaborUnit ? this.roundToDecimals((unit * quantity) / priceLaborUnit, decimals) : 0;
-  }
-
-  roundToDecimals(value: number, decimals: number): number {
-    const p = Math.pow(10, decimals);
-    return Math.round(value * p) / p;
   }
 
   onPriceChanged(newData: number): void {
@@ -72,7 +63,7 @@ export class PricingLaborComponent implements OnInit {
   }
 
   calculateTotalPrice = (rowData: PriceDataSource): number => {
-    if (!this.applyTotalsCalculation) {
+    if (!this.totalsCalculationsEnabled) {
       return this.priceLaborQuantity.price.totalPrice;
     }
 
@@ -86,7 +77,7 @@ export class PricingLaborComponent implements OnInit {
   };
 
   calculateTotalLabor = (rowData: LaborDataSource): number => {
-    if (!this.applyTotalsCalculation) {
+    if (!this.totalsCalculationsEnabled) {
       return this.priceLaborQuantity.labor.totalLabor;
     }
 
@@ -98,6 +89,15 @@ export class PricingLaborComponent implements OnInit {
 
     return calculatedTotalLabor;
   };
+
+  private calculateTotal(unit: number, quantity: number, priceLaborUnit: number, decimals: number): number {
+    return unit && priceLaborUnit ? this.roundToDecimals((unit * quantity) / priceLaborUnit, decimals) : 0;
+  }
+
+  private roundToDecimals(value: number, decimals: number): number {
+    const p = Math.pow(10, decimals);
+    return Math.round(value * p) / p;
+  }
 
   private updateDatasources() {
     const priceValue = this.priceLaborQuantity.price.price || 0;

@@ -72,7 +72,7 @@
         [(priceLaborQuantity)]="priceLaborQuantity"
         [currencySymbol]="currencySymbol"
         [showPriceLaborUnitColumn]="!(estimateLineItem?.isAssembly)"
-        [applyTotalsCalculation]="!(estimateLineItem?.isAssembly)"
+        [totalsCalculationsEnabled]="!(estimateLineItem?.isAssembly)"
       ></mep-pricing-labor>
     </ng-container>
   </form>

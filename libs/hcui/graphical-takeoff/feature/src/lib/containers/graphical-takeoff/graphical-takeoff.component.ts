@@ -265,7 +265,9 @@ export class GraphicalTakeoffComponent implements OnInit {
       });
 
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
-      // Initialize component and create annotation group for a new line item only.
+      // Data coming from state should be treated as an immutable object, meaning we will have a new reference when 
+      // any property on that object is changed.
+      // Added check to verify if we are still dealing with the a new item.
       if (selectedItem && selectedItem.id !== this.estimateLineItem?.id) { 
         this.formCancelled = false;
         this.formSubmitted = false;
@@ -286,7 +288,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
     this.currentLineItemQuantity$.pipe(
       takeWhile(() => this.alive),
-      filter(quantity => quantity != undefined)
+      filter(quantity => quantity !== undefined)
       ).subscribe(quantity => {
         this.stateService.takeoffQuantityChanged(quantity);
     });
