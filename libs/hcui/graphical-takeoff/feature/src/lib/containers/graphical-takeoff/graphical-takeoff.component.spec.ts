@@ -697,7 +697,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' });
       });
 
-      it('should call setScale passing the active scale associated with the drawing from state when the activeScale on the component is truthy but the ids are different ', () => {
+      it('should call setScale passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
         const stateService = TestBed.inject(StateService);
         stateService.activeDrawingScale$ = of({ id: '123' });
         component.activeScale = { id: '456' };
@@ -707,18 +707,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' });
       });
-
-      it('should not call setScale when the active scale associated with the drawing from state and the activescale on tyyhe componment are equal', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.activeDrawingScale$ = of({ id: '123' });
-        component.activeScale = { id: '123' };
-        const setScaleSpy = spyOn(component, 'setScale');
-
-        component.streamActiveScale();
-
-        expect(setScaleSpy).not.toHaveBeenCalled();
-      });
-
+      
       it('should call setScale with the default scale if state activeScale is undefined', () => {
         const stateService = TestBed.inject(StateService);
         stateService.activeDrawingScale$ = of(undefined);
