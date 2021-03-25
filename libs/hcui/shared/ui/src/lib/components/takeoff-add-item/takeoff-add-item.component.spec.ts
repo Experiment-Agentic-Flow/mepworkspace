@@ -4,6 +4,7 @@ import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -61,6 +62,7 @@ describe('TakeoffAddItemComponent', () => {
         SliderPanelComponent,
         CdkTrapFocusStubDirective,
         MockDirective(BusyDirective),
+        MockDirective(SpinnerDirective),
         MockComponent(ItemQuantityComponent),
         MockComponent(PricingLaborComponent),
         MockComponent(AssemblyDetailsComponent),
@@ -222,7 +224,17 @@ describe('TakeoffAddItemComponent', () => {
 
     component.ngOnChanges();
 
-    expect(component.priceLaborQuantity).toEqual(undefined);
+    expect(component.priceLaborQuantity).toEqual({
+      price: {
+        price: 0,
+      },
+      labor: {
+        labor: 0,
+      },
+      quantity: 0,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+    });
   });
 
   it('should close the slider when the form is canceled', () => {
