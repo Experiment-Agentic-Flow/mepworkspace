@@ -71,7 +71,8 @@ export const reducer = createReducer(
   on(WbsActions.createNodeSuccess, (state, action) => ({
     ...state,
     nodes: [...state.nodes, action.node],
-    lastCreatedNode: action.node
+    lastCreatedNode: action.node,
+    lastUsedNode: action.node
   })),
   on(WbsActions.wbsError, (state) => ({
     ...state,

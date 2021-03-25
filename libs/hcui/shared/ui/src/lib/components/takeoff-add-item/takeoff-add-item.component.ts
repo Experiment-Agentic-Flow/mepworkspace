@@ -26,7 +26,6 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() featureWbs: boolean;
   @Input() wbsNodes: WbsNode[];
-  @Input() lastUsedNode: WbsNode;
 
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
@@ -40,6 +39,7 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   alive = true;
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
+  lastUsedNode: WbsNode;
 
   constructor(private formBuilder: FormBuilder) {}
 

@@ -1,6 +1,8 @@
 <div class="col-12 content-search-container px-0" id="contentSearchContainer">
   <mep-content-search data-test="new-content-search"> </mep-content-search>
   <mep-takeoff-add-item
+    id="takeoffItemSlider"
+    #takeoffItemSlider
     [estimateLineItem]="estimateLineItem"
     [viewType]="viewType$ | async"
     [currencySymbol]="currencySymbol$ | async"
@@ -10,6 +12,5 @@
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
     (formCanceled)="onCancelForm()"
     [showBusy]="isAddTakeoffBusy"
-    [lastUsedNode]="lastUsedNode"
   ></mep-takeoff-add-item>
 </div>

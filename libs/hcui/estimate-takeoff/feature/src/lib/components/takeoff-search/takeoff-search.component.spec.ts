@@ -344,6 +344,7 @@ describe('TakeoffSearchComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
+    component.lastEstimateIdUsed = '';
     fixture.detectChanges();
 
     expect(component.lastUsedNode).toEqual(wbsNode);

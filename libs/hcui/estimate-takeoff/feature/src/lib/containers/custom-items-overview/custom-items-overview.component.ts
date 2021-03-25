@@ -1,7 +1,7 @@
 import { BehaviorSubject, EMPTY } from 'rxjs';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import {
   RequestOptions,
   EstimateLineItemService,
@@ -20,6 +20,9 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
   styleUrls: ['./custom-items-overview.component.scss'],
 })
 export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
+  @ViewChild('takeoffItemSlider') takeoffItemSlider;
+  @ViewChild('takeoffAddCustomItem') takeoffAddCustomItem;
+
   itemsDataSource: DataSource;
   isAlive = true;
   isCustomItemSubmitted$: Observable<boolean>;
@@ -99,6 +102,10 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       if( this.lastEstimateIdUsed !== this.selectedEstimateId) {
         this.lastUsedNode = null;
       }
+      setTimeout(() => {
+        this.takeoffAddCustomItem.lastUsedNode = this.lastUsedNode;
+        this.takeoffItemSlider.lastUsedNode = this.lastUsedNode;
+      });
     });
 
     this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
@@ -111,24 +118,15 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     const selectedNode = eventObject.node as WbsNode;
-    if(selectedNode.nodeName != null) {
-      this.lastUsedNode = selectedNode;
-    }
-    else {
-      this.lastUsedNode = null;
-    }
     const estimateLineItem = eventObject.estimateItem as EstimateLineItem;
     if(estimateLineItem.estimateId !== this.lastEstimateIdUsed){
       this.lastEstimateIdUsed = estimateLineItem.estimateId;
       this.stateService.setLastEstimateIdUsed(this.lastEstimateIdUsed);
-      this.lastUsedNode = null;
     }
 
     this.estimateItemService.updateCustomItemSpinnerSource(true);
     this.stateService.addEstimateItem(estimateLineItem, selectedNode);
     this.isCustomFormSubmitted = true;
-
-    this.stateService.setLastUsedNode(this.lastUsedNode);
   }
 
   onAddTakeoffItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
@@ -162,12 +160,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
     const node: WbsNode = eventObject.node;
 
-    if(node.nodeName != null) {
-      this.lastUsedNode = node;
-    }
-    else {
-      this.lastUsedNode = null;
-    }
     Object.keys(estimateTakeoffItem).forEach((key) => (estimateTakeoffItem[key] = estimateLineItem[key]));
     //id must be reset for the newly created custom-item
     estimateTakeoffItem.id = null;
@@ -180,10 +172,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     if(estimateLineItem.estimateId !== this.lastEstimateIdUsed){
       this.lastEstimateIdUsed = estimateLineItem.estimateId;
       this.stateService.setLastEstimateIdUsed(this.lastEstimateIdUsed);
-      this.lastUsedNode = null;
     }
-
-    this.stateService.setLastUsedNode(this.lastUsedNode);
   }
 
   onCustomItemSelected(rowEventObject) {
