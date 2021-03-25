@@ -19,6 +19,14 @@ export const UKCustomItem1 = {
   TotalPrice: '50.00', //price * quantity
   TotalLabor: '10.000',
 };
+export const UKCustomItemTakeoff1 = {
+  Price: '10.00',
+  Quantity: '10.00',
+  Labor: '2.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '100.00', //price * quantity
+  TotalLabor: '20.000',
+};
 export const SwissCustomItem1 = {
   CatalogNumber: 'ABC123',
   DiscountMultiplier: '1.000',
@@ -34,6 +42,14 @@ export const SwissCustomItem1 = {
   PriceLaborUnit: '1',
   TotalPrice: '50.00', //price * quantity
   TotalLabor: '10.000',
+};
+export const SwissCustomItemTakeoff1 = {
+  Price: '10.00',
+  Quantity: '10.00',
+  Labor: '2.000',
+  PriceLaborUnit: '1',
+  TotalPrice: '100.00', //price * quantity
+  TotalLabor: '20.000',
 };
 export const USCustomItem1 = {
     CatalogNumber: 'ABC123',
@@ -55,6 +71,14 @@ export const USCustomItem1 = {
     PriceLaborUnit: '1',
     TotalPrice: '50.00', //price * quantity
     TotalLabor: '10.000',
+  };
+  export const USCustomItemTakeoff1 = {
+    Price: '10.00',
+    Quantity: '10.00',
+    Labor: '2.000',
+    PriceLaborUnit: '1',
+    TotalPrice: '100.00', //price * quantity
+    TotalLabor: '20.000',
   };
   export const placeHolderTexts = {
     ItemDescription: 'Enter Description',
