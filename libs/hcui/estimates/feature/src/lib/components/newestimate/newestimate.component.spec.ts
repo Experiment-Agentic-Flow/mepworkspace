@@ -1898,35 +1898,35 @@ describe('NewestimateComponent', () => {
     expect(result).toEqual(expectedDate);
   });
 
-  it('should return date if date is valid while parsing it', () => {
+  using.cases([new Date(2020, 8, 24, 15, 10, 10)], [new Date(2020, 8, 24)])
+  .it('should return date if date is valid while parsing it', (date) => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
-    const date = new Date(2020, 8, 24, 15, 10, 10); // Thu Sep 24 2020 15:10:10 GMT+0300 (Eastern European Summer Time)
-    const pareseSpy = spyOn(component.dateFns, "parse").and.returnValues(date);
+    const parseSpy = spyOn(component.dateFns, "parse").and.returnValues(date);
     const isValidSpy = spyOn(component.dateFns, "isValid").and.returnValues(true);
     const toDateSpy = spyOn(component.dateFns, "toDate").and.callThrough();
 
     const result = component.dateFormatter.parser(date);
 
     expect(result).toEqual(date);
-    expect(pareseSpy).toHaveBeenCalled();
+    expect(parseSpy).toHaveBeenCalled();
     expect(isValidSpy).toHaveBeenCalled();
     expect(toDateSpy).toHaveBeenCalled();
 
   });
 
-  it('should return empty string if date is not valid while parsing it', () => {
+  using.cases(null, undefined, [''], ['invalid date'])
+  .it('should return empty string if date is not valid while parsing it', (date) => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
-    const date = 'invalid date';
-    const pareseSpy = spyOn(component.dateFns, "parse").and.returnValues(date);
+    const parseSpy = spyOn(component.dateFns, "parse").and.returnValues(date);
     const isValidSpy = spyOn(component.dateFns, "isValid").and.returnValues(false);
     const toDateSpy = spyOn(component.dateFns, "toDate").and.callThrough();
 
     const result = component.dateFormatter.parser(date);
 
     expect(result).toEqual('');
-    expect(pareseSpy).toHaveBeenCalled();
+    expect(parseSpy).toHaveBeenCalled();
     expect(isValidSpy).toHaveBeenCalled();
     expect(toDateSpy).not.toHaveBeenCalled();
   });
