@@ -1,4 +1,4 @@
-import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { EstimateLineItem, ContentProvider, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions } from '../models/filter-options';
@@ -56,7 +56,7 @@ export class EstimateLineItemService {
       })
     };
 
-    const url = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/calculateassemblypricelabor`;
+    const url = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/calculate-assembly-pricelabor`;
     return this.httpClient.post<AssemblyPriceLabor>(url, request, this.headers);
   }
 

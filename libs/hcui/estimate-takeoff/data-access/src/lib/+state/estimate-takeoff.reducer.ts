@@ -84,7 +84,7 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.estimateTakeoffError.type: {
       state = {
         ...state,
-        selectedEstimateLineItem: { ... state.selectedEstimateLineItem, quantity: undefined },
+        selectedEstimateLineItem: { ...state.selectedEstimateLineItem, quantity: undefined },
         isEstimateItemError: true
       };
       break;
@@ -97,7 +97,7 @@ export function estimatesTakeoffReducer(
           quantity: action.quantity
         },
       };
-      if(action.quantity === 0) {
+      if (action.quantity === 0) {
         state.selectedEstimateLineItem.unitPrice = 0;
         state.selectedEstimateLineItem.labor = 0;
         state.selectedEstimateLineItem.priceTotal = 0;

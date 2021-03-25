@@ -5,12 +5,12 @@ import { of } from 'rxjs';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { EstimateLineItemService } from './estimate-line-item.service';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { Catalog, ContentItem, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, EstimateLineItem, ItemMeasureType, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
-import DataSource from 'devextreme/data/data_source';
 import { RequestOptions } from '../models/request-options';
+import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 
 describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
@@ -18,7 +18,7 @@ describe('EstimateLineItemService', () => {
 
   beforeEach(() => {
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
-      getLoadFunction() {},
+      getLoadFunction() { },
     };
 
     TestBed.configureTestingModule({
@@ -448,7 +448,7 @@ describe('EstimateLineItemService', () => {
     it('should call reload on the auditTrail Datasource if not null', () => {
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       service.auditTrailDataSource = <any>{
-        reload() {},
+        reload() { },
       };
 
       const reloadSpy = spyOn(service.auditTrailDataSource, 'reload');
@@ -481,12 +481,47 @@ describe('EstimateLineItemService', () => {
   });
 
   describe('calculateAssemblyPriceLabor', () => {
-    it('should make an API request to calculate price-labor information with the specified assembly line item details', () => {
-      
+    it('should make an API request to calculate price/labor information with the specified assembly line item details', () => {
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const estimateLineItem: EstimateLineItem = <any>{
+        children: [
+          { discountMultiplier: 1, quantity: 2, unitPrice: 3, priceLaborUnit: 4, laborTotal: 5 },
+          { discountMultiplier: 6, quantity: 7, unitPrice: 8, priceLaborUnit: 9, laborTotal: 10 },
+        ],
+      };
+      subject.calculateAssemblyPriceLabor(3, estimateLineItem).subscribe();
+
+      const request = httpTestingController.expectOne(
+        'http://estimatelineitem.service/estimatelineitem/records/calculate-assembly-pricelabor'
+      );
+      expect(request.request.method).toEqual('POST');
     });
 
-    it('should return the calculated price-labor information for the specified assembly line item', () => {
-      
+    it('should return the calculated price/labor information for the specified assembly line item', () => {
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const estimateLineItem: EstimateLineItem = <any>{
+        children: [
+          { discountMultiplier: 1, quantity: 2, unitPrice: 3, priceLaborUnit: 4, laborTotal: 5 },
+          { discountMultiplier: 6, quantity: 7, unitPrice: 8, priceLaborUnit: 9, laborTotal: 10 },
+        ],
+      };
+      subject.calculateAssemblyPriceLabor(3, estimateLineItem).subscribe();
+
+      const request = httpTestingController.expectOne(
+        'http://estimatelineitem.service/estimatelineitem/records/calculate-assembly-pricelabor'
+      );
+      const expectedResult = <any>{};
+      request.flush(expectedResult);
     });
   });
 });
