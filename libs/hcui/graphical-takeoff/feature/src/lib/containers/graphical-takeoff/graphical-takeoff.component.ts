@@ -16,7 +16,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { map, take, takeWhile} from 'rxjs/operators';
+import { filter, map, take, takeWhile} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
@@ -256,6 +256,8 @@ export class GraphicalTakeoffComponent implements OnInit {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
+        this.isAddTakeoffBusy = true;
+        this.stateService.toggleAddTakeoffItemSlider(true);
         this.stateService.createEstimateLineItem(
           addedItem.data.id,
           selectedEstimateId,
@@ -264,11 +266,15 @@ export class GraphicalTakeoffComponent implements OnInit {
         );
       });
 
-    this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
-      if (selectedItem) {
+    this.selectedEstimateLineItem$ .pipe(
+      takeWhile(() => this.alive),
+      /*HON-8259 As we show spinner removed condition in html. 
+      As per this change quantity measure type by default its auto selecting count in which 
+      assigning measure type in selected item eventhough not selected any item search results */
+      filter((selectedItem) => !!selectedItem?.itemId)
+    ).subscribe((selectedItem) => {
         this.isAddTakeoffBusy = false;
         this.estimateLineItem = selectedItem;
-        this.stateService.toggleAddTakeoffItemSlider(true);
         this.formCancelled = false;
         this.formSubmitted = false;
         this.closeActiveBottomPanel();
@@ -280,7 +286,6 @@ export class GraphicalTakeoffComponent implements OnInit {
           estimateLineItemId: selectedItem.id,
           systemColor: this.TRIMBLE_BLUE_COLOR
         });
-      }
     });
 
     this.currentLineItemQuantity$.pipe(takeWhile(() => this.alive)).subscribe(quantity => {
