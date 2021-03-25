@@ -8,7 +8,8 @@ import {
   saveAnnotationGroupSuccess,
   updateCurrentAnnotationGroup,
   loadDrawingAnnotationsSuccess,
-  deleteAnnotationGroupByEstimateLineItemIdSuccess
+  deleteAnnotationGroupByEstimateLineItemIdSuccess,
+  updateAnnotationGroupSuccess
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -83,6 +84,25 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       };
       break;
     }    
+    case deleteAnnotationGroupByEstimateLineItemIdSuccess.type: {
+      const listWithDeletedGroupRemoved = state.annotationGroups.filter(item => item.estimateLineItemId !== action.payload);
+      state = {
+        ...state,
+        annotationGroups: [...listWithDeletedGroupRemoved],
+      };
+      break;
+    } 
+    case updateAnnotationGroupSuccess.type: {
+      const groupIndex = state.annotationGroups.findIndex(x => x.id === action.payload.id);
+      const updatedList = [...state.annotationGroups];
+      updatedList[groupIndex] = action.payload;    
+      
+      state = {
+        ...state,
+        annotationGroups: updatedList,
+      };
+      break;
+    }  
   }
   return state;
 }
