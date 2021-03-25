@@ -56,6 +56,11 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       internalNotes: this.purchaseOrderForm.get('internalNotes').value.trim(),
     };
 
+    console.log(this.purchaseOrderForm.get('dateRequired').value);
+    console.log(this.purchaseOrderForm.get('contact').value);
+    console.log(this.purchaseOrderForm.get('externalNotes').value);
+    console.log(this.purchaseOrderForm.get('site').value);
+
     this.savePurchaseOrder.emit(purchaseOrder);
     this.onClosePanel();
   }
@@ -71,6 +76,10 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       description: '',
       internalNotes: '',
       creationDate: '',
+      contact: null,
+      dateRequired: null,
+      site: null,
+      externalNotes: ''
     });
 
     this.statuses = Object.entries(
@@ -98,6 +107,10 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       description: this.currentSelectedPurchaseOrder.description,
       internalNotes: this.currentSelectedPurchaseOrder.internalNotes,
       creationDate: this.currentSelectedPurchaseOrder.creationDate,
+      contact: null, //TODO: change it when update the model
+      dateRequired: null,
+      site: null,
+      externalNotes: ''
     };
     this.purchaseOrderForm.patchValue(newFormValues);
     if (this.currentSelectedPurchaseOrder.id) {
