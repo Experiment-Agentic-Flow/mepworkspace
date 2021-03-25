@@ -490,85 +490,36 @@ describe('PricingLaborComponent', () => {
     expect(component.laborDataSource[0].labor).toEqual(0);
   });
 
-  [
-    { editable: false, showPriceLaborUnitColumn: false, expected: false },
-    { editable: false, showPriceLaborUnitColumn: true, expected: false },
-    { editable: true, showPriceLaborUnitColumn: false, expected: false },
-    { editable: true, showPriceLaborUnitColumn: true, expected: true },
-  ].forEach((testData) => {
-    it(`the priceLaborUnit column should be ${
-      testData.expected ? 'visible' : 'hidden'
-    } if editable is ${testData.editable.toString()} and showPriceLaborUnitedColumn is ${testData.showPriceLaborUnitColumn.toString()}`, () => {
+  const testCases = [
+    { editable: false, expected: 'read-only-cell' },
+    { editable: true,  expected: 'editable-cell' },
+  ];
+
+  testCases.forEach((testData) => {
+    it(`the priceLaborUnit column should have the css class ${testData.expected ? 'editable-cell' : 'read-only-cell'} if editable is ${testData.editable.toString()}`, () => {
       let fixture = TestBed.createComponent(PricingLaborComponent);
       let component = fixture.componentInstance;
-      component.priceLaborQuantity = {
-        price: { price: 30, totalPrice: 20 },
-        labor: { labor: 40, totalLabor: 80 },
-        quantity: 10,
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-      };
+      component.priceLaborQuantity = { price: { price: 30, totalPrice: 20 }, labor: { labor: 40, totalLabor: 80 }, quantity: 10, priceLaborUnit: 1, priceLaborUnitDisplayValue: '1' };
       component.editable = testData.editable;
-      component.showPriceLaborUnitColumn = testData.showPriceLaborUnitColumn;
+      component.showPriceLaborUnitColumn =true;
 
       fixture.detectChanges();
 
       const priceGridColumn = fixture.debugElement
         .query(By.css('#takeoffPricingGrid'))
         .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map((e) => e.injector.get(DxiColumnTestDoubleComponent))
-        .find((c) => c.dataField == 'priceLaborUnit');
+        .map(e => e.injector.get(DxiColumnTestDoubleComponent))
+        .find(c => c.dataField == 'priceLaborUnit');
 
-      expect(priceGridColumn.visible).toBe(testData.expected);
-
-      const laborGridColumn = fixture.debugElement
-        .query(By.css('#takeoffLaborGrid'))
-        .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map((e) => e.injector.get(DxiColumnTestDoubleComponent))
-        .find((c) => c.dataField == 'priceLaborUnit');
-
-      expect(laborGridColumn.visible).toBe(testData.expected);
-    });
-  });
-
-  [
-    { editable: false, showPriceLaborUnitColumn: false, expected: false },
-    { editable: false, showPriceLaborUnitColumn: true, expected: true },
-    { editable: true, showPriceLaborUnitColumn: false, expected: false },
-    { editable: true, showPriceLaborUnitColumn: true, expected: false },
-  ].forEach((testData) => {
-    it(`the priceLaborUnitDisplayValue column should be ${
-      testData.expected ? 'visible' : 'hidden'
-    } if editable is ${testData.editable.toString()} and showPriceLaborUnitedColumn is ${testData.showPriceLaborUnitColumn.toString()}`, () => {
-      let fixture = TestBed.createComponent(PricingLaborComponent);
-      let component = fixture.componentInstance;
-      component.priceLaborQuantity = {
-        price: { price: 30, totalPrice: 20 },
-        labor: { labor: 40, totalLabor: 80 },
-        quantity: 10,
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-      };
-      component.editable = testData.editable;
-      component.showPriceLaborUnitColumn = testData.showPriceLaborUnitColumn;
-
-      fixture.detectChanges();
-
-      const priceGridColumn = fixture.debugElement
-        .query(By.css('#takeoffPricingGrid'))
-        .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map((e) => e.injector.get(DxiColumnTestDoubleComponent))
-        .find((c) => c.dataField == 'priceLaborUnitDisplayValue');
-
-      expect(priceGridColumn.visible).toBe(testData.expected);
+      expect(priceGridColumn.cssClass).toBe(testData.expected);
 
       const laborGridColumn = fixture.debugElement
         .query(By.css('#takeoffLaborGrid'))
         .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map((e) => e.injector.get(DxiColumnTestDoubleComponent))
-        .find((c) => c.dataField == 'priceLaborUnitDisplayValue');
+        .map(e => e.injector.get(DxiColumnTestDoubleComponent))
+        .find(c => c.dataField == 'priceLaborUnit');
 
-      expect(laborGridColumn.visible).toBe(testData.expected);
+      expect(laborGridColumn.cssClass).toBe(testData.expected);
     });
   });
 
@@ -594,7 +545,6 @@ describe('PricingLaborComponent', () => {
     expect(priceGridColumns[0].width).toBe('33%');
     expect(priceGridColumns[1].width).toBe('33%');
     expect(priceGridColumns[2].width).toBe('33%');
-    expect(priceGridColumns[3].width).toBe('33%');
 
     const laborGridColumns = fixture.debugElement
       .query(By.css('#takeoffLaborGrid'))
@@ -604,7 +554,6 @@ describe('PricingLaborComponent', () => {
     expect(laborGridColumns[0].width).toBe('33%');
     expect(laborGridColumns[1].width).toBe('33%');
     expect(laborGridColumns[2].width).toBe('33%');
-    expect(laborGridColumns[3].width).toBe('33%');
   });
 
   it(`the column width should be 50% if showPriceLaborUnitedColumn is false `, () => {
