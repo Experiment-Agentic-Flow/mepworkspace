@@ -1506,5 +1506,12 @@
     "failedSavePurchaseOrder": "Failed to save purchase order",
     "failedLoadPurchaseOrders": "Failed to load purchase orders",
     "failedDeletePurchaseOrder": "Failed to delete the purchase order"
+  },
+  "procurementLists": {
+    "createProcurementListButton": "[Create Procurement List]",
+    "procurementListsPanel": {
+      "panelTitleCreate": "[Create Procurement List]",
+      "cancelButton": "Cancel"
+    }
   }
 }

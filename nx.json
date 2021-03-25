@@ -353,12 +353,24 @@
     "teklamep-quickconnector-shell": {
       "tags": []
     },
+    "hcui-procurement-lists-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-procurement-lists-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "hcui-procurement-lists-ui": {
+      "tags": ["scope:hcui", "type:ui"]
+    },
     "contentbrowser": {
       "tags": []
     },
     "contentbrowser-e2e": {
       "tags": [],
       "implicitDependencies": ["contentbrowser"]
+    },
+    "teklamep-contentbrowser-shell": {
+      "tags": []
     },
     "livecount": {
       "tags": []
