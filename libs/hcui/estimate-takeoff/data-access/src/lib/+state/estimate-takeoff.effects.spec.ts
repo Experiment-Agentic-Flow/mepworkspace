@@ -85,7 +85,7 @@ describe('EstimateTakeoffEffects', () => {
   });
 
   describe('takeoffAssemblyQuantityChanged$', () => {
-    it('should calculate assembly price labor information for the selected assembly when the quantity is changed', () => {
+    it('should calculate assembly price/labor information for the selected assembly when the quantity is changed', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
@@ -99,7 +99,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalledWith(3, { isAssembly: true });
     });
 
-    it('should NOT calculate assembly price labor information when a non-assembly line item quantity is changed', () => {
+    it('should NOT calculate assembly price/labor information when a non-assembly line item quantity is changed', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
@@ -113,7 +113,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(estimateItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
     });
 
-    it('should NOT calculate assembly price labor information when the quantity is 0', () => {
+    it('should NOT calculate assembly price/labor information when the quantity is 0', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
@@ -127,7 +127,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(estimateItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
     });
 
-    it('should dispatch the calculated price labor information when the calculation succeeded', () => {
+    it('should dispatch the calculated price/labor information when the calculation succeeded', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
