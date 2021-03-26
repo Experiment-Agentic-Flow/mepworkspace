@@ -47,7 +47,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade
-  ) {}
+  ) { }
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
