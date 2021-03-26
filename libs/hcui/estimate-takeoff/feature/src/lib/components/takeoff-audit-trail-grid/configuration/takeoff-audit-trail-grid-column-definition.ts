@@ -116,7 +116,8 @@ export class TakeoffAuditTrailGridColumnDefinition {
   });
 
   pricePerUnit = createColumnOptions({
-    dataField: 'priceLaborUnitDisplayValue',
+    dataField: 'priceLaborUnit',
+    alignment: 'right',
     caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
     customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
     cssClass: 'read-only-cell',

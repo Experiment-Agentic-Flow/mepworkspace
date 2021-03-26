@@ -46,7 +46,7 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
       'discountMultiplier',
       'netPrice',
       'labor',
-      'priceLaborUnitDisplayValue',
+      'priceLaborUnit',
       'priceTotal',
       'laborTotal',
     ];
