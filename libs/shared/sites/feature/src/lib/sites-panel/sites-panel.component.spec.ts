@@ -246,7 +246,7 @@ describe('SitesPanelComponent', () => {
 
   using
     .cases([''], [' '], [null], [undefined])
-    .it('getFormValue should return empty string when form value in invalid', (name) => {
+    .it('getFormValue should return empty string when the value in the form in invalid', (name) => {
       component.initForm();
       const site = {
         id: '',
@@ -259,7 +259,7 @@ describe('SitesPanelComponent', () => {
       expect(result).toEqual('');
     });
 
-  it('getFormValue should return the value in the form', () => {
+  it('getFormValue should return the value in the form when there is a value filled', () => {
     component.initForm();
     const site = {
       id: '',
@@ -272,7 +272,7 @@ describe('SitesPanelComponent', () => {
     expect(result).toEqual('test');
   });
 
-  it('getFormValue should trim the value from the form', () => {
+  it('getFormValue should trim the value from the form when there is a value filled', () => {
     component.initForm();
     const site = {
       id: '',
