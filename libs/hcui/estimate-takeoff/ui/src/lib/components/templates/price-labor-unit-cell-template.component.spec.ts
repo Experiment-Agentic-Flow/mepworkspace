@@ -25,7 +25,7 @@ describe('PriceLaborUnitTemplateComponent', () => {
 
       const result = component.formatPriceLaborUnit('Meter');
 
-      expect(result).toEqual('Meter');
+      expect(result).toEqual(1);
     });
 
     it('should NOT format an empty string value', () => {
@@ -36,7 +36,7 @@ describe('PriceLaborUnitTemplateComponent', () => {
 
       const result = component.formatPriceLaborUnit('');
 
-      expect(result).toEqual('');
+      expect(result).toEqual(1);
     });
 
     it('should format a number value based on the language', () => {
@@ -49,6 +49,6 @@ describe('PriceLaborUnitTemplateComponent', () => {
 
       expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(100, 'decimal');
     });
-    
+
   });
 });

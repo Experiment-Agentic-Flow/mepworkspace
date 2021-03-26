@@ -1,20 +1,25 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Guid } from 'guid-typescript';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { EstimateLineItemService } from './estimate-line-item.service';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { Catalog, ContentItem, EstimateLineItem, ItemMeasureType, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
+import {
+  Catalog,
+  ContentItem,
+  EstimateLineItem,
+  ItemMeasureType,
+  EstimateLineItemCreationConfig
+} from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
-import DataSource from 'devextreme/data/data_source';
 import { RequestOptions } from '../models/request-options';
 
 describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
-  const estimateTakeoffFacadeStub = {};
+  const estimateTakeoffFacadeStub = { setSelectedEstimateLineItem() { } };
 
   beforeEach(() => {
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
@@ -27,9 +32,9 @@ describe('EstimateLineItemService', () => {
         EstimateLineItemService,
         { provide: EstimateTakeoffConfig, useFactory: () => config },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub }
+        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
       ],
-    })
+    });
   });
 
   it('should be created', () => {
@@ -57,8 +62,8 @@ describe('EstimateLineItemService', () => {
           itemId: 'child1',
           itemDescription: 'childDesc',
         },
-      ]
-    }
+      ],
+    };
 
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
     estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
@@ -84,8 +89,7 @@ describe('EstimateLineItemService', () => {
     Object.assign(mappedEstimateItem);
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
-      jasmine.objectContaining(
-      {
+      jasmine.objectContaining({
         id: '1',
         itemId: 'itemId',
         itemDescription: 'itemDescription',
@@ -114,8 +118,8 @@ describe('EstimateLineItemService', () => {
           itemId: 'child1',
           itemDescription: 'childDesc',
         },
-      ]
-    }
+      ],
+    };
 
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
     estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
@@ -154,8 +158,8 @@ describe('EstimateLineItemService', () => {
   it('should create an estimate line item with an empty priceLaborUnit display value when the priceLaborUnit is not specified', () => {
     const assemblyItem = <ContentItem>{
       itemId: 'assembly-id',
-      priceLaborUnit: 0
-    }
+      priceLaborUnit: 0,
+    };
 
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
     estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
@@ -176,9 +180,8 @@ describe('EstimateLineItemService', () => {
     subject.createEstimateLineItemFromCatalog(mockCreationConfig);
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
-      jasmine.objectContaining(
-      {
-        priceLaborUnitDisplayValue: ''
+      jasmine.objectContaining({
+        priceLaborUnitDisplayValue: '',
       })
     );
   });
@@ -191,8 +194,8 @@ describe('EstimateLineItemService', () => {
           itemId: 'component-id',
           itemDescription: 'component-description',
         },
-      ]
-    }
+      ],
+    };
 
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
     estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
@@ -213,11 +216,31 @@ describe('EstimateLineItemService', () => {
     subject.createEstimateLineItemFromCatalog(mockCreationConfig);
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
-      jasmine.objectContaining(
-      {
-        isAssembly: true
+      jasmine.objectContaining({
+        isAssembly: true,
       })
     );
+  });
+
+  it('estimate line item should be clear', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+    // spyOn(estimateTakeoffFacade, 'setSelectedEstimateLineItem');
+
+    const contentProvider = <any>{
+      getContentDetails() {
+        return EMPTY;
+      },
+    };
+    const mockCreationConfig: EstimateLineItemCreationConfig = {
+      itemId: 'itemId',
+      estimateId: 'estimateId',
+      contentProvider: contentProvider,
+    }
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    service.createEstimateLineItemFromCatalog(mockCreationConfig);
+
+    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(undefined);
   });
 
   it('loadItems should check the value of the data source', () => {
@@ -325,7 +348,6 @@ describe('EstimateLineItemService', () => {
     expect(result).toBeDefined();
     expect(result.filter()).toEqual(expectedFilterOptions);
   });
-
 
   it('loadItems should call mapWbsTags() on postProcess', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
@@ -435,7 +457,7 @@ describe('EstimateLineItemService', () => {
       unitPrice: 123.89,
       quantity: 0,
       wbsMetadata: {},
-      isAssembly: false
+      isAssembly: false,
     };
 
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
@@ -457,7 +479,7 @@ describe('EstimateLineItemService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
-    subject.deleteEstimateLineItem("123456").subscribe();
+    subject.deleteEstimateLineItem('123456').subscribe();
 
     const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
     expect(request.request.method).toEqual('DELETE');
@@ -467,7 +489,7 @@ describe('EstimateLineItemService', () => {
     it('should call reload on the auditTrail Datasource if not null', () => {
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       service.auditTrailDataSource = <any>{
-        reload(){}
+        reload() { },
       };
 
       const reloadSpy = spyOn(service.auditTrailDataSource, 'reload');
@@ -490,9 +512,55 @@ describe('EstimateLineItemService', () => {
 
     subject.updateEstimateItemsOnScaleChange(mockDrawingId, mockScaleMultiplier).subscribe();
 
-    const request = httpTestingController.expectOne(`http://estimatelineitem.service/estimatelineitem/change-scale/${mockDrawingId}`);
+    const request = httpTestingController.expectOne(
+      `http://estimatelineitem.service/estimatelineitem/change-scale/${mockDrawingId}`
+    );
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(mockScaleMultiplier);
   });
 
+  describe('calculateAssemblyPriceLabor', () => {
+    it('should make an API request to calculate price/labor information with the specified assembly line item details', () => {
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const estimateLineItem: EstimateLineItem = <any>{
+        children: [
+          { discountMultiplier: 1, quantity: 2, unitPrice: 3, priceLaborUnit: 4, laborTotal: 5 },
+          { discountMultiplier: 6, quantity: 7, unitPrice: 8, priceLaborUnit: 9, laborTotal: 10 },
+        ],
+      };
+      subject.calculateAssemblyPriceLabor(3, estimateLineItem).subscribe();
+
+      const request = httpTestingController.expectOne(
+        'http://estimatelineitem.service/estimatelineitem/records/calculate-assembly-pricelabor'
+      );
+      expect(request.request.method).toEqual('POST');
+    });
+
+    it('should return the calculated price/labor information for the specified assembly line item', () => {
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const estimateLineItem: EstimateLineItem = <any>{
+        children: [
+          { discountMultiplier: 1, quantity: 2, unitPrice: 3, priceLaborUnit: 4, laborTotal: 5 },
+          { discountMultiplier: 6, quantity: 7, unitPrice: 8, priceLaborUnit: 9, laborTotal: 10 },
+        ],
+      };
+      subject.calculateAssemblyPriceLabor(3, estimateLineItem).subscribe();
+
+      const request = httpTestingController.expectOne(
+        'http://estimatelineitem.service/estimatelineitem/records/calculate-assembly-pricelabor'
+      );
+      const expectedResult = <any>{};
+      request.flush(expectedResult);
+    });
+  });
 });

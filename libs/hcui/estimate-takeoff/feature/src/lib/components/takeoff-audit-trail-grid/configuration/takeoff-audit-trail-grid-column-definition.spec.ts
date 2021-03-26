@@ -125,7 +125,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       {
         propertyName: 'pricePerUnit',
         expected: {
-          dataField: 'priceLaborUnitDisplayValue',
+          dataField: 'priceLaborUnit',
+          alignment: 'right',
           customCellTemplate: {
             templateName: 'priceLaborUnitTemplate',
             component: PriceLaborUnitCellTemplateComponent,
