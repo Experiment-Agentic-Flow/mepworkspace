@@ -12,7 +12,7 @@ import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworks
 export class LuckinsIghContentProvider implements ContentProvider {
   providerKey = 'luckins-igh'
   contentSearchConfig: ContentSearchProviderConfig;
-  
+
   constructor(luckinsSearchAdapter: LuckinsIghSearchAdapter, private translocoService: TranslocoService, private luckinsSearchService: LuckinsSearchService) {
     this.translocoService.events$
       .pipe(
@@ -34,7 +34,7 @@ export class LuckinsIghContentProvider implements ContentProvider {
         };
       });
   }
-  
+
   getContentDetails(itemId: string) {
     return this.luckinsSearchService
       .getItemDetails(itemId)
@@ -45,16 +45,16 @@ export class LuckinsIghContentProvider implements ContentProvider {
             itemDescription: luckinsFitting.basicDetails.shortDescription,
             size: luckinsFitting.sizesString[0],
             measureType: luckinsFitting.sizes[0]?.priceUnit === "M" ? ItemMeasureType.Length : ItemMeasureType.Count,
-            priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity || 0,
+            priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity || 1,
             priceLaborUnitMeasure: luckinsFitting.sizes[0]?.priceUnit,
             manufacturerName: luckinsFitting.manufacturerName,
             catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
             materialName: luckinsFitting.materialName,
             laborHours: luckinsFitting.sizes[0]?.stdLaborHours || 0,
-            unitPrice:  luckinsFitting.sizes[0]?.harrisonPriceData || 0, 
+            unitPrice:  luckinsFitting.sizes[0]?.harrisonPriceData || 0,
             catalog: Catalog.LuckinsIGH
           };
-          
+
           return item;
         })
       );

@@ -38,27 +38,27 @@ describe('LuckinsIghContentProvider', () => {
   describe('Content Search Configuration', () => {
     it('should configure the content provider name', () => {
       const subject = TestBed.inject(LuckinsIghContentProvider);
-  
+
       expect(subject.contentSearchConfig.providerName).toBeDefined();
     });
-  
+
     it('should configure the provider key to match that of the provider', () => {
       const subject = TestBed.inject(LuckinsIghContentProvider);
-  
+
       expect(subject.contentSearchConfig.providerKey).toEqual(subject.providerKey);
     });
-  
+
     it('should configure the content search adapter', () => {
       const mockAdapter = TestBed.inject(LuckinsIghSearchAdapter);
       const subject = TestBed.inject(LuckinsIghContentProvider);
-  
+
       expect(subject.contentSearchConfig.searchAdapter).toBe(mockAdapter);
     });
-  
+
     describe('Results Component Configuration', () => {
       it('should display the Catalogue Number column', () => {
         const subject = TestBed.inject(LuckinsIghContentProvider);
-  
+
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
           [{
             dataField: 'catalogueNumber',
@@ -66,10 +66,10 @@ describe('LuckinsIghContentProvider', () => {
           }]
         ));
       });
-  
+
       it('should display the Description column', () => {
         const subject = TestBed.inject(LuckinsIghContentProvider);
-  
+
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
           [{
             dataField: 'description',
@@ -77,10 +77,10 @@ describe('LuckinsIghContentProvider', () => {
           }]
         ));
       });
-  
+
       it('should display the Material column', () => {
         const subject = TestBed.inject(LuckinsIghContentProvider);
-  
+
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
           [{
             dataField: 'finish',
@@ -88,10 +88,10 @@ describe('LuckinsIghContentProvider', () => {
           }]
         ));
       });
-  
+
       it('should display the Manufacturer column', () => {
         const subject = TestBed.inject(LuckinsIghContentProvider);
-  
+
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
           [{
             dataField: 'manufacturer',
@@ -99,10 +99,10 @@ describe('LuckinsIghContentProvider', () => {
           }]
         ));
       });
-  
+
       it('should display the Price column', () => {
         const subject = TestBed.inject(LuckinsIghContentProvider);
-  
+
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
           [{
             dataField: 'price',
@@ -111,10 +111,10 @@ describe('LuckinsIghContentProvider', () => {
           }]
         ));
       });
-  
+
       it('should display the Price Per column', () => {
         const subject = TestBed.inject(LuckinsIghContentProvider);
-  
+
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
           [{
             dataField: 'per',
@@ -127,15 +127,15 @@ describe('LuckinsIghContentProvider', () => {
     describe('Content Details', ()=> {
       it('should return the correctly mapped content item', () => {
         const searchService = TestBed.inject(LuckinsSearchService);
-  
+
         searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of(({
             basicDetails: {
               catalogueNumber: 'catalog-number',
-              shortDescription: 'item-description' 
+              shortDescription: 'item-description'
             },
             sizesString: ['size'],
-            sizes: [{ 
-              priceUnit: 'M', 
+            sizes: [{
+              priceUnit: 'M',
               priceQuantity: 100,
               harrisonPriceData: 200,
               stdLaborHours: 1.5,
@@ -146,12 +146,12 @@ describe('LuckinsIghContentProvider', () => {
             materialName: 'material'
           }))
         );
-  
+
         const subject = TestBed.inject(LuckinsIghContentProvider);
-  
+
         let item: ContentItem;
         subject.getContentDetails('item-id').subscribe(content => item = content);
-        
+
         expect(item).toEqual({
           catalog: Catalog.LuckinsIGH,
           catalogNumber: 'catalog-number',
@@ -165,6 +165,46 @@ describe('LuckinsIghContentProvider', () => {
           priceLaborUnitMeasure: 'M',
           size: 'size',
           unitPrice: 200
+        });
+      });
+
+      it('should return the default value when the value is null or undefined in content item', () => {
+        const searchService = TestBed.inject(LuckinsSearchService);
+
+        searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of(({
+            basicDetails: {
+              catalogueNumber: 'catalog-number',
+              shortDescription: 'item-description'
+            },
+            sizesString: ['size'],
+            sizes: [{
+              priceUnit: 'M1',
+            }],
+            quantityIs: '0',
+            tsiItemCode: 'item-id',
+            manufacturerName: 'manufacturer',
+            materialName: 'material'
+          }))
+        );
+
+        const subject = TestBed.inject(LuckinsIghContentProvider);
+
+        let item: ContentItem;
+        subject.getContentDetails('item-id').subscribe(content => item = content);
+
+        expect(item).toEqual({
+          catalog: Catalog.LuckinsIGH,
+          catalogNumber: 'catalog-number',
+          itemDescription: 'item-description',
+          itemId: 'item-id',
+          laborHours: 0,
+          manufacturerName: 'manufacturer',
+          materialName: 'material',
+          measureType: ItemMeasureType.Count,
+          priceLaborUnit: 1,
+          priceLaborUnitMeasure: 'M1',
+          size: 'size',
+          unitPrice: 0
         });
       });
     })
