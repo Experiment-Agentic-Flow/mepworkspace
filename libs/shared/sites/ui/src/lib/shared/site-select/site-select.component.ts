@@ -70,10 +70,6 @@ export class SiteSelectComponent implements OnInit {
     }
   }
 
-  onSelectionChanged(event) {
-    this.selectedSiteChange.emit(event);
-  }
-
   getCountryTranslation(site: Site) {
     let translatedCountryName = '';
     if (Object.keys(this.translocoService.translateObject('countries')).includes(site.country)) {
@@ -85,7 +81,7 @@ export class SiteSelectComponent implements OnInit {
   onAdd(event: Site) {
     this.siteSelectForm.reset();
     this.siteSelectForm.get('selectedSitesFormControl').setValue([event]);
-    const selectedSite = (event || []) as Site[];
+    const selectedSite = [event] as Site[];
     this.selectedSiteChange.emit(selectedSite);
   }
 }
