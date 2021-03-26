@@ -30,6 +30,7 @@ import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
+import DataSource from 'devextreme/data/data_source';
 import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
@@ -40,7 +41,7 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent } from 'ng-mocks';
-import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import {EstimateTakeoffConfig, RequestOptions} from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { By } from '@angular/platform-browser';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -211,13 +212,10 @@ describe('GraphicalTakeoffComponent', () => {
             isDigitalDrawing: true,
           },
         ]),
-        drawingAnnotations$: of(),
-        selectDrawingScale(scaleId: string) { },
-        loadAnnotationsForDrawing(drawingId: string) { },
-        reloadAuditTrail() { },
         currentAnnotation$: of(),
         currencySymbol$: of(),
         currentLineItemQuantity$: of(),
+        drawingAnnotations$: of(),
         isAddTakeoffItemSliderOpened$: of(false),
         runActive$: of(),
         runValid$: of(),
@@ -252,6 +250,7 @@ describe('GraphicalTakeoffComponent', () => {
         featureWBS$: EMPTY,
 
         addCanvasCommand(command: CanvasCommand) { },
+        addEstimateItem (estimateLineItem: EstimateLineItem, node: WbsNode){},
         cancelCurrentTakeoff() { },
         canDeleteDrawing() { },
         clearCanvasCommand(id: string) { },
@@ -266,25 +265,32 @@ describe('GraphicalTakeoffComponent', () => {
         deleteTakeoff(deleteId: string) { },
         editDrawingScale() { },
         endNewRun(autoRun: boolean, includes?: RunIncludes) { },
+        estimateItemServiceLoadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions){},
         getDefaultUserSettings(userId: any) {
           return { keybindings: {} };
         },
         loadAll(selectedDrawingId: any) { },
         loadAllScales() { },
+        loadAnnotationsForDrawing(drawingId: string) { },
         resetCurrentTakeoff() { },
         clearSelectedEstimateLineItem: () => { },
+        reloadAuditTrail() { },
         resetSelectedEstimateLineItem: () => { },
         saveCalibratedDrawingScale() { },
         saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {},
         saveTakeoff(takeoffModel: TakeoffViewModel, counts: any) { },
         selectDrawing(drawing: any) { },
+        selectDrawingScale(scaleId: string) { },
         setScale(scale, drawing) { },
+        takeoffQuantityChanged(){},
         toggleAddTakeoffItemSlider: () => { },
         unloadTakeoff() { },
 
         updateAnnotationsAndEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
           return of();
         },
+        updateCustomItemSpinnerSource(showSpinner: boolean){},
+        updateCustomItemSubmittedSource(shouldClearForm: boolean){},
         updateCurrentAnnotationGroup(shapes: CanvasObject[]) { },
         updateNewRunQuantity(quantity: number, isUkLicense: boolean) { },
         updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean) { },
@@ -1115,16 +1121,6 @@ describe('GraphicalTakeoffComponent', () => {
         expect(clearSpy).toHaveBeenCalledWith(activeCommandId);
       });
 
-      it('should call onCommit() when called with endRunCallBack', () => {
-        const event = { name: CANVAS_CALLBACK.endRunCallBack };
-        const commitSpy = spyOn(component, 'commitTakeoff');
-
-        component.onNotifyUser(event);
-        fixture.detectChanges();
-
-        expect(commitSpy).toHaveBeenCalled();
-      });
-
       it('should set calculatedScale and NOT call clearActiveCommand with the commandId if called with presentCalibratedScaleCallBack and activeCommandId is null', () => {
         const calculatedScale = 'calculatedScale';
         const activeCommandId = null;
@@ -1731,7 +1727,6 @@ describe('GraphicalTakeoffComponent', () => {
         estimateId: 'test-estimate-id',
         measureType: 'count',
         estimateLineItemId: 'estimate-line-item-id',
-        systemColor: '#084A91',
       };
 
       flush();
@@ -1766,7 +1761,6 @@ describe('GraphicalTakeoffComponent', () => {
         estimateId: 'test-estimate-id',
         measureType: 'count',
         estimateLineItemId: 'estimate-line-item-id',
-        systemColor: '#084A91',
       };
 
       flush();
