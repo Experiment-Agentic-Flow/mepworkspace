@@ -265,4 +265,37 @@ describe('Annotations Reducer', () => {
 
   });
 
+  describe('updateAnnotationGroupSuccess', () => {
+    it('should replace an existing annotation group in annotationGroups', () => {
+      const mockNewAnnotationGroup: AnnotationGroup = {
+        id: 'g1',
+        annotations: <any>[
+          { id: "a1", type: "line", groupType: "arrow", groupId: "g1" },
+          { id: "a2", type: "triangle", groupType: "arrow", groupId: "g1", height: 4242},
+          { id: "a3", type: "circle", groupType: "arrow", groupId: "g1" }
+        ],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        measureType: null
+      }
+
+      const state = <any>{...initialState, annotationGroups: [
+        {
+          ...mockNewAnnotationGroup,
+          annotations: [ { id: "a1", type: "triangle", groupType: "triangle", groupId: "g1", height: 42 } ],
+        },
+        { ...mockNewAnnotationGroup, id: 'g2' },
+      ]};
+
+      const action = annotationsActions.updateAnnotationGroupSuccess(mockNewAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toEqual(2);
+      expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
+    });
+    
+  });
+
 });
