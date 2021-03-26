@@ -23,4 +23,45 @@
   .contact-tooltip .tooltip-content {
     max-width: 286px;
   }
+
+  .dx-texteditor.dx-editor-outlined {
+    @extend .theme-input ;
+    padding: 0;
+    border-radius: 0;
+
+    &.dx-state-hover {
+      border-color: $col_gray_5;
+    }
+
+    &.dx-state-focused {
+      border-bottom: 2px solid $col_trimble_blue;
+    }
+
+    &.dx-invalid {
+      border-bottom: 2px solid $col_red;
+    }
+
+    //collapse the default invalid message
+    &.dx-state-focused.dx-invalid .dx-invalid-message-auto{
+      visibility: collapse;
+    }
+
+    //collapse the red exclamation mark when value is invalid
+    .dx-texteditor-input-container::after {
+      visibility: collapse;
+    }
+
+    &.dx-state-disabled {         
+      border-color: #d3d3d3;
+      background-color: $col_white;
+      opacity: 0.5;
+    }
+
+    .dx-dropdowneditor-input-wrapper {
+      .dx-texteditor-input, .dx-placeholder {
+        font-size: $font-size-14;
+      }
+     
+    }
+  }
 }
