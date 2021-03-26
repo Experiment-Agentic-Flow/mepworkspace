@@ -96,14 +96,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       };
       break;
     }    
-    case deleteAnnotationGroupByEstimateLineItemIdSuccess.type: {
-      const listWithDeletedGroupRemoved = state.annotationGroups.filter(item => item.estimateLineItemId !== action.payload);
-      state = {
-        ...state,
-        annotationGroups: [...listWithDeletedGroupRemoved],
-      };
-      break;
-    } 
+    
     case updateAnnotationGroupSuccess.type: {
       const groupIndex = state.annotationGroups.findIndex(x => x.id === action.payload.id);
       const updatedList = [...state.annotationGroups];
