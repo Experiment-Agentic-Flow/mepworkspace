@@ -7,11 +7,11 @@ export const SearchItemUK = {
   DiscountMultiplier: '1.000',
   NetPrice: '16.62',
   Labor: '0.000',
-  PriceLaborUnit: '100 EACH',
+  PriceLaborUnit: '100',
   TotalPrice: '0.83', //price * quantity
   TotalLabor: '0.000',
-  PriceTabPricePerLaborUnit: '100 EACH',
-  LaborTabPricePerLaborUnit: '100 EACH'
+  PriceTabPricePerLaborUnit: '100',
+  LaborTabPricePerLaborUnit: '100'
 };
 
 export const SearchItemCH = {
@@ -23,11 +23,11 @@ export const SearchItemCH = {
   DiscountMultiplier: '1.000',
   NetPrice: '5.55',
   Labor: '0.170',
-  PriceLaborUnit: '1 EACH',
+  PriceLaborUnit: '1',
   TotalPrice: '27.75', //price * quantity
   TotalLabor: '0.850',
-  PriceTabPricePerLaborUnit: '1 EACH',
-  LaborTabPricePerLaborUnit: '1 EACH'
+  PriceTabPricePerLaborUnit: '1',
+  LaborTabPricePerLaborUnit: '1'
 };
 
 export const SearchItemUSElectrical = {
@@ -40,11 +40,11 @@ export const SearchItemUSElectrical = {
   DiscountMultiplier: '1.000',
   NetPrice: '77.07',
   Labor: '4.000',
-  PriceLaborUnit: '100 C',
+  PriceLaborUnit: '100',
   TotalPrice: '3.85', //price * quantity
   TotalLabor: '0.200',
-  PriceTabPricePerLaborUnit: '100 C',
-  LaborTabPricePerLaborUnit: '100 C'
+  PriceTabPricePerLaborUnit: '100',
+  LaborTabPricePerLaborUnit: '100'
 };
 
 export const searchData = {
