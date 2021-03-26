@@ -802,19 +802,13 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.stateService.updateCustomItemSpinnerSource(true);
     }
 
-    if (this.takeoffMode == TakeoffMode.ContentSearch) {
-      //Required to specifically update the quantity in state which is still within the this.estimatelineitem
-      //NOTE: Willow are doing some work around this area to dispatch an action to update quantity in state, so this may no longer needed once that is implemented.
-      this.stateService.setSelectedEstimateLineItem(this.estimateLineItem);
-    }
-
     this.stateService.commitTakeoff().pipe(take(1))
       .subscribe(
         {
           next: (x) => {
             switch (this.takeoffMode) {
               case TakeoffMode.ContentSearch:
-                this.stateService.resetSelectedEstimateLineItem();
+                this.stateService.clearSelectedEstimateLineItem();
                 this.stateService.cancelCurrentTakeoff();
                 this.isBottomPanelOpen = true;
                 this.estimateLineItem = null;
@@ -853,9 +847,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.newCustomItem.itemDescription = customItem.itemDescription;
     this.newCustomItem.measureType = customItem.measureType;
 
-    console.log('844 - Annotations are cleared - ',new Date().toString());
     this.stateService.createAnnotationGroup({
-
       drawingId: this.activeDrawing.id,
       estimateId: this.selectedEstimateId,
       measureType: this.newCustomItem.measureType,
@@ -867,11 +859,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   public handleCustomItemQuantityCleared(customItem:  { id: string, itemDescription: string; measureType: string }){
     this.handleEstimateLineItemQuantityCleared();
   }
-
-  // //When you click the Custom Item button on the toolbar.
-  // public handleCustomItemFormInitialized(customItemId: string) {
-  //  //this.newCustomItem.id = customItemId
-  // }
 
   //Only when you click the Submit button inside the custom item form.
   handleCustomItemFormSubmitted = (eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) => this.commitTakeoff();

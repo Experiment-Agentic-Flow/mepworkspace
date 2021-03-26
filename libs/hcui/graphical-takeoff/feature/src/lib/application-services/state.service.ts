@@ -2,8 +2,9 @@ import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { Observable } from "rxjs";
-import { CanvasCommand, ContentProvider, CanvasObject, EstimateLineItem, WbsNode } from "@hcworkspace/data-models/estimate-models";
+import { CanvasCommand, ContentProvider, EstimateLineItem, WbsNode } from "@hcworkspace/data-models/estimate-models";
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 export abstract class StateService {
   abstract accessToken$: Observable<string>;

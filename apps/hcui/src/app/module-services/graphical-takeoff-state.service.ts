@@ -76,7 +76,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
 
   commitTakeoff2(): Observable<any> {
-    const saveEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$.pipe(
+    const saveEstimateLineItem$ = this.estimateTakeoffFacade.selectedEstimateLineItem$.pipe(
       take(1),
       switchMap(item => this.estimateLineItemService.createEstimateLineItem(item).pipe(
         map(estimateItem => {
@@ -117,11 +117,11 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   };
 
   commitTakeoff(): Observable<any> {
-    const { getSelectedEstimateLineItem$, isEstimateItemCreated$, isEstimateItemError$ } = this.estimateTakeoffFacade;
+    const { selectedEstimateLineItem$, isEstimateItemCreated$, isEstimateItemError$ } = this.estimateTakeoffFacade;
 
     let itemDescription = '';
 
-    getSelectedEstimateLineItem$.pipe(take(1)).subscribe(item => {
+    selectedEstimateLineItem$.pipe(take(1)).subscribe(item => {
       itemDescription = item.itemDescription;
       this.estimateTakeoffFacade.createEstimateLineItem(item)
     });
