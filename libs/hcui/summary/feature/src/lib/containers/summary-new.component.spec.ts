@@ -128,6 +128,20 @@ describe('SummaryNewComponent', () => {
       expect(loadNotificationsSpy).toHaveBeenCalledTimes(2);
     });
 
+    it('should reload notifications when the discount multiplier value changes from or to 0', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const loadNotificationsSpy = spyOn(summaryFacade, 'loadSummaryNotifications');
+
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+
+      const mockSummaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent))
+        .componentInstance as SummaryGridComponent;
+      mockSummaryGrid.emptyValueChange.emit('discountMultiplier');
+
+      expect(loadNotificationsSpy).toHaveBeenCalledTimes(2);
+    });
+
     it('should NOT reload notifications for properties that have no impact on notifications', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
       const loadNotificationsSpy = spyOn(summaryFacade, 'loadSummaryNotifications');

@@ -12,6 +12,10 @@
   "statusLabel": "Status",
   "ok": "Ok",
   "clear": "Clear",
+  "cancelButton": "Cancel",
+  "deleteButton": "Delete",
+  "deleteItem": "Delete Item?",
+  "warningDelete": "This will permanently delete the item",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -612,17 +616,23 @@
   },
   "graphicalTakeoff":{
     "addTakeoffButton": "Takeoff",
-    "loading": "Loading",
-    "filterList": "Filter list",
-    "footer": {
-      "scale": "Scale"
+    "contextMenu": {
+      "commit": "Commit",
+      "cancel": "Cancel"
     },
     "drawingScale": {
       "noScaleSet": "No Scale Set"
     },
-    "contextMenu": {
-      "commit": "Commit",
-      "cancel": "Cancel"
+    "filterList": "Filter list",
+    "footer": {
+      "scale": "Scale"
+    },
+    "loading": "Loading",
+    "takeoff": {
+      "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
+      "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update item quantities after scale change",
+      "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
+      "saveAnnotationsFailed": "Failed to save the annotations"
     },
     "upload": "Upload",
     "uploadYourDrawingsModalTitle": "Upload your drawings",
@@ -1499,12 +1509,15 @@
       },
       "creationDate":"Creation Date"
     },
-    "cancelButton": "Cancel",
-    "deleteButton": "Delete",
-    "deletePurchaseOrder": "Delete Purchase Order",
-    "warningDelete": "Are you sure you want to delete this purchase order?",
     "failedSavePurchaseOrder": "Failed to save purchase order",
     "failedLoadPurchaseOrders": "Failed to load purchase orders",
     "failedDeletePurchaseOrder": "Failed to delete the purchase order"
+  },
+  "procurementLists": {
+    "createProcurementListButton": "[Create Procurement List]",
+    "procurementListsPanel": {
+      "panelTitleCreate": "[Create Procurement List]",
+      "cancelButton": "Cancel"
+    }
   }
 }

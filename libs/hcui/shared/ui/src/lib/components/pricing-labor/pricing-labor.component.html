@@ -12,7 +12,7 @@
         [showColumnHeaders]="true"
         [showBorders]="true"
         [hoverStateEnabled]="true"
-        [height]="'100%'"        
+        [height]="'100%'"
         [noDataText]="t('noData')"
         [dataSource]="priceDataSource"
         [allowColumnResizing]="true"
@@ -42,8 +42,9 @@
           [allowEditing]="editable"
           dataField="priceLaborUnit"
           editCellTemplate="priceLaborUnitEditTemplate"
+          cellTemplate="priceLaborUnitCellTemplate"
           [caption]="t('priceLaborUnit')"
-          [visible]="editable && showPriceLaborUnitColumn"
+          [visible]="showPriceLaborUnitColumn"
           [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
         >
           <dxi-validation-rule
@@ -51,16 +52,6 @@
             min="0.0000000000001"
             message="{{ t('priceLaborValidationRangeMessage') }}"
           ></dxi-validation-rule>
-        </dxi-column>
-
-        <dxi-column
-          width="33%"
-          [allowEditing]="editable"
-          dataField="priceLaborUnitDisplayValue"
-          cssClass="read-only-cell"
-          [caption]="t('priceLaborUnit')"
-          [visible]="!editable && showPriceLaborUnitColumn"
-        >
         </dxi-column>
         <dxi-column
           [width]="showPriceLaborUnitColumn ? '33%' : '50%'"
@@ -86,6 +77,14 @@
           [ngClass]="editable && cell.column.dataField === 'price' ? 'editable-cell' : ''"
         >
           {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+        </div>
+
+        <div
+          *dxTemplate="let cell of 'priceLaborUnitCellTemplate'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+        >
+         {{cell.text}}
         </div>
 
         <div *dxTemplate="let data of 'priceLaborUnitEditTemplate'">
@@ -152,9 +151,10 @@
           [allowEditing]="editable"
           dataField="priceLaborUnit"
           editCellTemplate="priceLaborUnitEditTemplate"
+          cellTemplate='priceLaborUnitCellTemplate'
           [caption]="t('priceLaborUnit')"
-          [visible]="editable && showPriceLaborUnitColumn"
-          [cssClass]="'editable-cell'"
+          [visible]="showPriceLaborUnitColumn"
+          [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
         >
           <dxi-validation-rule
             type="range"
@@ -162,16 +162,7 @@
             message="{{ t('priceLaborValidationRangeMessage') }}"
           ></dxi-validation-rule>
         </dxi-column>
-        <dxi-column   
-          width="33%"
-          [allowEditing]="editable"
-          dataField="priceLaborUnitDisplayValue"
-          cssClass="read-only-cell"
-          [caption]="t('priceLaborUnit')"
-          [visible]="!editable && showPriceLaborUnitColumn"
-        >
-        </dxi-column>
-        <dxi-column  
+        <dxi-column
           [width]="showPriceLaborUnitColumn ? '33%' : '50%'"
           dataField="totalLabor"
           cellTemplate="precisionThreeCellBold"
@@ -201,6 +192,15 @@
           >
           </dx-number-box>
         </div>
+
+        <div
+          *dxTemplate="let cell of 'priceLaborUnitCellTemplate'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+         >
+          {{cell.text}}
+        </div>
+
         <div
           *dxTemplate="let cell of 'precisionThreeCellBold'"
           [attr.data-test-row]="cell.rowIndex"

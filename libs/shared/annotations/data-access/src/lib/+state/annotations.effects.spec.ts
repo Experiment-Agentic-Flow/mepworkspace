@@ -29,7 +29,8 @@ describe('AnnotationEffects', () => {
     getAnnotationsTemplate() {},
     saveAnnotationGroup(group) {},
     loadAnnotationsForDrawing(drawingId) {},
-    deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId) {}
+    deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId) {},
+    saveNonTakeoffAnnotationGroup() {}
   };
 
   let annotationsFacade = {
@@ -234,6 +235,39 @@ describe('AnnotationEffects', () => {
     });
   });
 
+  describe('saveNonTakeoffAnnotations$', () => {
+    it('should call saveNonTakeoffAnnotationGroup() and dispatch saveNonTakeoffAnnotationsSuccess action when service result is valid', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations:[<any>{id: "test"}]
+      };
+
+      actions$ = hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotations(annotationGroup) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(of(null));
+     
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.saveNonTakeoffAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsSuccess(annotationGroup) }));
+      expect(serviceSpy).toHaveBeenCalledWith(annotationGroup);
+    });
+
+    it('should call saveNonTakeoffAnnotationGroup() and dispatch saveNonTakeoffAnnotationsError when the service errors', () => {
+      actions$ = hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotations(<any>{id: "test"}) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(throwError("save error"));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.saveNonTakeoffAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsError() }));
+      expect(serviceSpy).toHaveBeenCalledWith(<any>{id: "test"});
+    });
+  });
+
   describe('createAnnotationGroup$', () => {
     it('should start the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockStartRunCommand));
@@ -273,5 +307,4 @@ describe('AnnotationEffects', () => {
       );
     })
   })
-
 });
