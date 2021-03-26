@@ -607,7 +607,7 @@ describe('GraphicalTakeoffStateService', () => {
 
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
       const result = [];
-      service.updateAnnotationGroup(<any>{id:"123456", estimateLineItemId: "est12346"},89461.52).subscribe((res) => result.push(res));
+      service.updateAnnotationGroup(<any>{id:"123456", estimateLineItemId: "est12346"},89461.52)
 
       flush();
       expect(estimateLineItemService.updateEstimateLineItemQuantity).toHaveBeenCalledWith("est12346",89461.52);
