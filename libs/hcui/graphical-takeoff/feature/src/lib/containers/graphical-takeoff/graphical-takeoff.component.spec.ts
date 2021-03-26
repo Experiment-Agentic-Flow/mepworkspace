@@ -282,9 +282,7 @@ describe('GraphicalTakeoffComponent', () => {
         setScale(scale, drawing) { },
         toggleAddTakeoffItemSlider: () => { },
         unloadTakeoff() { },
-        updateAnnotationGroup(group,quantity) {
-          return of();
-        },
+        updateAnnotationGroup(group,quantity) {},
         updateAnnotationsAndEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
           return of();
         },
