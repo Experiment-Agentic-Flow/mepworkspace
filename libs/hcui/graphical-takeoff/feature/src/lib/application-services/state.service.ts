@@ -51,7 +51,7 @@ export abstract class StateService {
   abstract selectDrawingScale(scaleId: string);
   abstract setScale(scale, activeDrawing): void;
   abstract toggleAddTakeoffItemSlider(value: boolean);
-  abstract updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number): Observable<any>;
+  abstract updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number);
   abstract updateAnnotationsAndEstimateItemsForScaleChange(drawingId: string, scaleMultiplierRatio: number);
   abstract updateCurrentAnnotationGroup(shapes: Annotation[]);
   abstract updateSelectedEstimateLineItemMeasureType(measureType: string);
