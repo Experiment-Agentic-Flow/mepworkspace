@@ -363,7 +363,7 @@ describe('GraphicalTakeoffStateService', () => {
     expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(mockItemId, mockEstimateId, mockContentProvider, null);
   }));
 
-  it('should call estimate takeoff facade and annotations service when committing a line item', fakeAsync(() => {
+  it('should call estimate takeoff facade and annotations service when committing a line item', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const annotationsService = TestBed.inject(AnnotationsService);
@@ -386,7 +386,7 @@ describe('GraphicalTakeoffStateService', () => {
     expect(estimateTakeoffFacade.createEstimateLineItem).toHaveBeenCalled();
     expect(annotationsService.saveAnnotationGroup).toHaveBeenCalled();
     expect(annotationsFacade.persistAnnotation).toHaveBeenCalled();
-  }));
+  });
 
   describe('deleteTakeoff', () => {
     it('should call estimate-line-item service and annotations facade and call reloadItems on the estimate-line-item service when finished', fakeAsync(() => {
