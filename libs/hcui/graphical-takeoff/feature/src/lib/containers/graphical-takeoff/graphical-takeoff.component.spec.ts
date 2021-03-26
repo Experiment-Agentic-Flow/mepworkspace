@@ -31,7 +31,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import DataSource from 'devextreme/data/data_source';
-import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
+import {EMPTY, NEVER, Observable, of, Subject, throwError} from 'rxjs';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { HotkeysService } from 'angular2-hotkeys';
@@ -1865,14 +1865,14 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should busy the add takeoff panel after a line item is submitted', () => {
       const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'commitTakeoff').and.returnValue(of({}));
+      spyOn(stateService, 'commitTakeoff').and.returnValue(NEVER);
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       component.isAddTakeoffBusy = false;
       fixture.detectChanges();
 
-      component.commitTakeoff()
+      component.commitTakeoff();
       fixture.detectChanges();
 
       const addTakeoffPanel = fixture.debugElement
