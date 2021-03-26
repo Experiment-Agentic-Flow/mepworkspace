@@ -98,8 +98,6 @@ export function estimatesTakeoffReducer(
         },
       };
       if (action.quantity === 0) {
-        state.selectedEstimateLineItem.unitPrice = 0;
-        state.selectedEstimateLineItem.labor = 0;
         state.selectedEstimateLineItem.priceTotal = 0;
         state.selectedEstimateLineItem.laborTotal = 0;
       }

@@ -1,10 +1,11 @@
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder } from '@angular/forms';
+import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { ItemQuantityComponent } from './item-quantity.component';
-import {Component, EventEmitter, Input, Output } from '@angular/core';
-import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { NumberTypes, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { By } from '@angular/platform-browser';
 
 @Component({ selector: 'mep-measure-type', template: '' })
 class MockMeasureTypeComponent {
@@ -21,25 +22,18 @@ describe('ItemQuantityComponent', () => {
   // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder();
 
-  beforeEach(async(() => {
-    const translocoLocaleServiceStub = {
-      localizeNumber() {},
-    };
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [ItemQuantityComponent, MockMeasureTypeComponent],
-      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: TranslocoLocaleService, useFactory: () => translocoLocaleServiceStub }
-      ]
-    }).compileComponents();
-
-    const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-    spyOn(translocoLocaleService, 'localizeNumber').and.callFake(
-      (value: any, type: NumberTypes, locale?: string, options?: Intl.NumberFormatOptions) => {
-        return `${value}.${'0'.padEnd(options.minimumFractionDigits, '0')}`;
-      }
-    );
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FormsModule, ReactiveFormsModule],
+        declarations: [ItemQuantityComponent, MockMeasureTypeComponent],
+        providers: [
+          // FormBuilder,
+          // { provide: FormBuilder, useFactory: () => formBuilder },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemQuantityComponent);
@@ -148,7 +142,6 @@ describe('ItemQuantityComponent', () => {
     expect(quantityClearedSpy).not.toHaveBeenCalled();
   });
 
-
   it('should emit a form canceled event', () => {
     const cancelFormSpy = spyOn(component.cancelFormEvent, 'emit');
 
@@ -164,7 +157,7 @@ describe('ItemQuantityComponent', () => {
   });
 
   it('onlyNumbers should call prevent default', () => {
-    const event = { key: '+', preventDefault() {} } as KeyboardEvent;
+    const event = { key: '+', preventDefault() { } } as KeyboardEvent;
     const spy = spyOn(event, 'preventDefault');
     component.onlyNumbers(event);
     fixture.detectChanges();
@@ -173,7 +166,7 @@ describe('ItemQuantityComponent', () => {
   });
 
   it('onlyNumbers should not call prevent default', () => {
-    const event = { key: '0', preventDefault() {} } as KeyboardEvent;
+    const event = { key: '0', preventDefault() { } } as KeyboardEvent;
     const spy = spyOn(event, 'preventDefault');
     component.onlyNumbers(event);
 
@@ -191,7 +184,7 @@ describe('ItemQuantityComponent', () => {
   });
 
   it('should not set the value of a quantity with errors', () => {
-    component.quantity.setErrors({test: true})
+    component.quantity.setErrors({ test: true });
     const setSpy = spyOn(component.quantity, 'setValue');
     const resetSpy = spyOn(component, 'clearQuantityInput');
 
@@ -240,36 +233,6 @@ describe('ItemQuantityComponent', () => {
     expect(component.quantity.value).toEqual(component.quantityNumericRepresentation);
   });
 
-  it('should call emitCurrentQuantity when the quantity value changes', () => {
-    const emitCurrentQuantitySpy = spyOn(component, 'emitCurrentQuantity');
-
-    component.value = 1;
-
-    expect(emitCurrentQuantitySpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('should not emitCurrentQuantity when the quantity value is not set', () => {
-    const fixture = TestBed.createComponent(ItemQuantityComponent);
-    const component = fixture.componentInstance;
-    const emitCurrentQuantitySpy = spyOn(component, 'emitCurrentQuantity');
-
-    component.value = undefined;
-    fixture.detectChanges();
-
-    expect(emitCurrentQuantitySpy).toHaveBeenCalledTimes(0);
-  });
-
-  it('should not emitCurrentQuantity when the quantity value is zero', () => {
-    const fixture = TestBed.createComponent(ItemQuantityComponent);
-    const component = fixture.componentInstance;
-    const emitCurrentQuantitySpy = spyOn(component, 'emitCurrentQuantity');
-
-    component.value = 0;
-    fixture.detectChanges();
-
-    expect(emitCurrentQuantitySpy).toHaveBeenCalledTimes(0);
-  });
-
   it('quantity field should have errors when the value is bigger than 9999999999.999', () => {
     const fixture = TestBed.createComponent(ItemQuantityComponent);
     const component = fixture.componentInstance;
@@ -279,5 +242,53 @@ describe('ItemQuantityComponent', () => {
     component.formatQuantity();
 
     expect(component.quantity.errors).not.toBeNull();
+  });
+
+  it('should NOT localize incoming quantity value when the user is typing values', () => {
+    const fixture = TestBed.createComponent(ItemQuantityComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    let quantityInput = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLInputElement;
+    quantityInput.dispatchEvent(new Event('focus'));
+
+    component.value = 123;
+    fixture.detectChanges();
+
+    quantityInput = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLInputElement;
+
+    expect(quantityInput.value).toEqual('123');
+  });
+
+  it('should localize incoming quantity values when the quantity field is not being typed into', () => {
+    const fixture = TestBed.createComponent(ItemQuantityComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    let quantityInput = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLInputElement;
+
+    component.value = 123;
+    fixture.detectChanges();
+
+    quantityInput = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLInputElement;
+
+    expect(quantityInput.value).toEqual('123.00');
+  });
+
+  it('should reset the form and quantity value when the form is cancelled', () => {
+    const fixture = TestBed.createComponent(ItemQuantityComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.value = 123;
+    fixture.detectChanges();
+
+    component.cancelForm();
+    fixture.detectChanges();
+
+    const quantityInput = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLInputElement;
+
+    expect(quantityInput.value).toEqual('');
+    expect(component.quantityNumericRepresentation).toEqual(undefined);
   });
 });
