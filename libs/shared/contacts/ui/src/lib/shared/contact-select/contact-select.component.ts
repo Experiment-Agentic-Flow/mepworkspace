@@ -137,7 +137,11 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   onSelectionChanged(event) {
-    this.selectedContactsChange.emit(event);
+    //for single selection the change event will be emited onAdd. 
+    //check allowMultipleSelection to avoid emit twice the same event 
+    if (this.allowMultipleSelection) {
+      this.selectedContactsChange.emit(event);
+    }    
   }
 
   getContactChipTooltipValue(contact: Contact) {
@@ -180,7 +184,7 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
     if (!this.allowMultipleSelection) {
       this.contactSelectForm.reset();
       this.contactSelectForm.get('selectedContactsFormControl').setValue([event]);
-      const selectedContact = (event || []) as Contact[];
+      const selectedContact = [event] as Contact[];
       this.selectedContactsChange.emit(selectedContact);
     }
   }
