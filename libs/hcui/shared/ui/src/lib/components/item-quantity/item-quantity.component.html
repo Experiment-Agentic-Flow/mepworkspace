@@ -34,6 +34,8 @@
         [readonly]="forceReadonly"
         clearButton
         [alwaysShowClearButton]="alwaysShowClearButton"
+        (focus)="onQuantityFocusChanged(true)"
+        (blur)="onQuantityFocusChanged(false)"
       />
       <div
         class="t-input-error-message"

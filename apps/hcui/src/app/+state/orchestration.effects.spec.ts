@@ -509,7 +509,7 @@ describe('Orchestration effects', () => {
     using
       .cases('/estimate-takeoff/search', '/graphical-takeoff')
       .it(
-        'should dispatch resetSelectedEstimateLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
+        'should dispatch clearSelectedEstimateLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
         (urlValue) => {
           const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
           const routerNavigatedAction = {
@@ -523,7 +523,7 @@ describe('Orchestration effects', () => {
           actions$ = hot('-a', { a: routerNavigatedAction });
           expect(subject.hideTakeoffItemSliderAndTakeoffButton$).toBeObservable(
             hot('-(abc)', {
-              a: EstimateTakeoffActions.resetSelectedEstimateLineItem(),
+              a: EstimateTakeoffActions.clearSelectedEstimateLineItem(),
               b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
               c: ContentSearchActions.clearSearchResultsKeys(),
             })

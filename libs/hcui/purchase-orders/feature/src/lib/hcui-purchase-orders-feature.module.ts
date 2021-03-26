@@ -14,7 +14,7 @@ import { PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-acc
 import { PurchaseOrdersResolverService } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { DxDataGridModule } from 'devextreme-angular';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog, SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedSitesUiModule } from '@hcworkspace/shared/sites/ui';
 import { HcuiPurchaseOrdersUiModule } from '@hcworkspace/hcui/purchase-orders/ui'
 
@@ -46,6 +46,6 @@ export const purchaseOrdersRoutes: Route[] = [
     SharedSitesUiModule
   ],
   declarations: [PurchaseOrdersPanelComponent, PurchaseOrdersComponent],
-  providers: [PurchaseOrdersFacade, PurchaseOrdersResolverService],
+  providers: [PurchaseOrdersFacade, PurchaseOrdersResolverService, ConfirmationDialog],
 })
 export class HcuiPurchaseOrdersFeatureModule {}

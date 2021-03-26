@@ -9,7 +9,7 @@ export const createAnnotationGroup = createAction(
 
 export const updateCurrentAnnotationGroup = createAction(
     '[Annotations] Update Current AnnotationGroup',
-    (payload: any) => ({payload})
+    (payload: Annotation[]) => ({payload})
 );
 
 export const loadAnnotationsTemplate = createAction(
@@ -38,16 +38,24 @@ export const saveAnnotationGroup = createAction(
   '[Annotations] Save Annotations'
 );
 
-//we might not need this
 export const saveAnnotationGroupSuccess = createAction(
   '[Annotations] Save Annotations Group Success',
   (payload: AnnotationGroup) => ({payload})
 );
 
-export const saveAnnotationSuccess = createAction(
-    '[Annotations] Save Annotations Success',
-    (payload: AnnotationGroup) => ({payload})
-);
+export const saveNonTakeoffAnnotations = createAction(
+  '[Annotations] Save Non-Takeoff Annotations',
+  (payload: AnnotationGroup) => ({payload})
+)
+
+export const saveNonTakeoffAnnotationsSuccess = createAction(
+  '[Annotations] Save Non-Takeoff Annotations Success',
+  (payload: AnnotationGroup) => ({payload})
+)
+
+export const saveNonTakeoffAnnotationsError = createAction(
+  '[Annotations] Save Non-Takeoff Annotations Error'
+)
 
 export const annotationsError = createAction(
   '[Annotations] Annotations Error'
@@ -90,7 +98,6 @@ const allAnnotationActions = union({
   cancelTakeoff,
   resetCurrentTakeoff,
   saveAnnotationGroup,
-  saveAnnotationSuccess,
   saveAnnotationGroupSuccess,
   annotationsError,
   loadDrawingAnnotations,
@@ -98,7 +105,10 @@ const allAnnotationActions = union({
   loadDrawingAnnotationsError,
   deleteAnnotationGroupByEstimateLineItemId,
   deleteAnnotationGroupByEstimateLineItemIdSuccess,
-  deleteAnnotationGroupByEstimateLineItemIdError
+  deleteAnnotationGroupByEstimateLineItemIdError,
+  saveNonTakeoffAnnotations,
+  saveNonTakeoffAnnotationsSuccess,
+  saveNonTakeoffAnnotationsError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

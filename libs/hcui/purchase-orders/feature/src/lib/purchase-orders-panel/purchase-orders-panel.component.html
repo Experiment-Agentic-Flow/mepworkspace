@@ -88,7 +88,13 @@
     </div>
     <div class="panel-footer">
       <div class="panel-footer-left">
-        <button type="button" class="theme-button-danger" *ngIf="isEdit" id="deletePurchaseOrder" (click)="onDelete()">
+        <button
+          type="button"
+          class="theme-button-delete-icon"
+          *ngIf="isEdit"
+          id="deletePurchaseOrder"
+          (click)="onDelete()"
+        >
           <i class="ticons ticons-trash_outline"></i>
         </button>
       </div>

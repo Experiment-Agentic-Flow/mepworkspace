@@ -53,13 +53,14 @@ export class ContentProviderFactory {
           } else if (region === Discriminator.US) {
             contentProviders.push(this.topazUsElectricalProvider);
           }
+
+          if (isAssembliesEnabled) {
+            contentProviders.push(this.assembliesProvider);
+          }
         } else {
           contentProviders.push(this.buildingDataProvider);
         }
   
-        if (isAssembliesEnabled && selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
-          contentProviders.push(this.assembliesProvider);
-        }
         contentProviders.push(this.itemLibraryProvider);
         return contentProviders;
       })
