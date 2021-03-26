@@ -39,6 +39,7 @@
     margin-right: 7px;
     border-radius: 2px;
     padding: 4px 8px 4px 8px;
+    cursor: pointer;
 
     &:hover > i:before {
       color: $col_blue;
@@ -47,6 +48,15 @@
 
   #quickTakeoff {
     margin-left: 5px;
+    cursor: pointer;
+  }
+
+  #estimateTakeoffCustomItem {
+    cursor: pointer;
+  }
+
+  #estimateTakeoffSearch {
+    cursor: pointer;
   }
 
   .trimble-icon-anchor {
@@ -56,6 +66,24 @@
 
   .takeoff-dx-toolbar{
     padding-left: 10px;
+  }
+
+  .disabled {
+    pointer-events: none;
+    border-color: #d3d3d3;
+    background-color: white;
+    opacity: 0.5;
+  
+    & > i:before {
+      color: $col_gray_8;
+      border-color: none;
+    }
+  
+    .svg-icon-toolbar ::ng-deep svg {
+      path {
+        fill: $col_gray_8;
+      }
+    }
   }
 }
 

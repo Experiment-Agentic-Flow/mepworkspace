@@ -121,4 +121,23 @@ describe('AnnotationsService', () => {
     expect(request.request.body).toEqual(mockScaleMultiplier);
   });
 
+
+  describe('saveNonTakeoffAnnotationGroup', () => {
+    it('should call the annotations service with the non-takeoff annotation group to add or modify', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+      const expected = <any>{id:"test"};
+
+      subject.saveNonTakeoffAnnotationGroup(expected).subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/annotations/nontakeoffannotations');
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(expected);
+    });
+  });
+
 });

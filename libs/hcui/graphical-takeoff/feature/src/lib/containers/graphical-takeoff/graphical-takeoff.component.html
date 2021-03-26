@@ -159,6 +159,7 @@
     (dataChangedEvent)="onDataChanged($event)"
     [rotationChange]="currentRotation"
     [notifyOnDelete]="true"
+    (dataChangedEvent)="onDataChanged($event)"
   >
   </mep-canvas>
 
@@ -178,9 +179,10 @@
 
 </div>
 
-<div id="takeoff-toolbar" [class.disabled]="!isScaleSet" *transloco="let t; read: 'takeoff.footer'">
+<div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
   <mep-takeoff-toolbar
     #takeofftoolbar
+    [isAddTakeoffDisabled]="!isScaleSet"
     [defaultActiveItem]="defaultTakeoffToolbarActiveItem"
     [showNextButton]="true"
     [nextButtonText]="t('nextSummary')"
@@ -191,7 +193,7 @@
   ></mep-takeoff-toolbar>
 </div>
 <takeoff-bottom-panel
-  [isPanelOpen]="isBottomPanelOpen && isScaleSet"
+  [isPanelOpen]="isBottomPanelOpen && (isScaleSet || activeBottomPanel === 'auditTrail')"
   [activePanel]="activeBottomPanel"
   (close)="closeActiveBottomPanel()"
   [customItemsDataSource]="customItemsDataSource"
@@ -214,7 +216,8 @@
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
-  (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
+  (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
+  (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
   (estimateLineItemSubmitted)="onCommit()"
 ></mep-takeoff-add-item>
 
@@ -233,6 +236,5 @@
   [panelHeight]="'calc(100% - 98px)'"
   [panelTopPosition]="'48px'"
 ></mep-takeoff-add-custom-item>
-
 
 <!-- to add to mep-takeoff-add-custom-item element later (formSubmitEvent)="onCustomItemFormSubmit($event)" -->

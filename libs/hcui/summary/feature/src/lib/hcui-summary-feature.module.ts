@@ -36,7 +36,6 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { ShareModule } from '@hcworkspace/share';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
 import { SummaryDiscountMultiplierCellTemplateComponent } from './components/summary-grid/templates/summary-discount-multiplier-cell-template.component';
@@ -70,7 +69,6 @@ export const summaryRoutes: Route[] = [
     UiCommonModule,
     CommonModule,
     BrowserModule,
-    ShareModule,
     RouterModule,
     DxDataGridModule,
     DxCheckBoxModule,
