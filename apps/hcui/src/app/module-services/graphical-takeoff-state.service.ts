@@ -168,7 +168,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
       }));
   }
 
-  updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number): Observable<any> {
+  updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number) {
     const annotationGroups$ = this.annotationsFacade.annotationGroups$.pipe(
       take(1)
     );
@@ -181,9 +181,10 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
    this.annotationsFacade.updateAnnotationGroup(annotationGroup);
 
-   return forkJoin([concat(updatedEstimateLineItem$, annotationGroups$)]).pipe(
-      take(1),
-      tap(_ => this.estimateLineItemService.reloadItems()));
+   forkJoin([concat(updatedEstimateLineItem$, annotationGroups$)]).pipe(
+      take(1)).subscribe(() => {
+        this.estimateLineItemService.reloadItems();
+      });
   }
 
   updateCurrentAnnotationGroup = (shapes: Annotation[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);

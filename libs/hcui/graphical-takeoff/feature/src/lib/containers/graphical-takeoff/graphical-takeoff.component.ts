@@ -381,9 +381,8 @@ export class GraphicalTakeoffComponent implements OnInit {
       const quantity = data.groupCount.countedLength === 0 ? data.groupCount.countedCount : data.groupCount.countedLength;
 
       if (annotationGroup){
-        console.log("group", annotationGroup);
         annotationGroup.annotations = <any>this.extractRawShapes(data.objects,true);
-        this.stateService.updateAnnotationGroup(annotationGroup,quantity).subscribe();
+        this.stateService.updateAnnotationGroup(annotationGroup,quantity);
       }
     }
   }
