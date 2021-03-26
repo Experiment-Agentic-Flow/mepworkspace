@@ -17,7 +17,12 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcu
       >
         <ng-container *ngIf="!!cell.data.drawingId; else unlinkedQuantity">
           <div class="row">
-            <div class="col-auto link-icon-container" title="{{ t('linkedAnnotation') }}">
+            <div
+              class="col-auto link-icon-container"
+              placement="top"
+              container="body"
+              ngbTooltip="{{ t('linkedAnnotation') }}"
+            >
               <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon
               ><svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
             </div>

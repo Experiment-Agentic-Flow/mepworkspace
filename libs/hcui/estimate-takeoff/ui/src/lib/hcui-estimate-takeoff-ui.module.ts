@@ -1,3 +1,4 @@
+import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoModule } from '@ngneat/transloco';
 import { RouterModule } from '@angular/router';
@@ -23,6 +24,7 @@ import { QuantityCellTemplateComponent } from './components/templates/quantity-c
     TranslocoModule,
     TranslocoLocaleModule.init(),
     AngularSvgIconModule,
+    NgbTooltipModule
   ],
   declarations: [
     TakeoffToolbarComponent,
