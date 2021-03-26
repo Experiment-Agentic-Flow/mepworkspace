@@ -10,12 +10,12 @@ import * as CompanySettingsResources from '../../../../common/resources/company-
 import { NameHandler } from "../../../../common/handlers/name-handler";
 import { CompanySettingsHelper } from "../../../../common/helpers/company-settings/company-settings.helper";
 import { EstimateTakeoffPage } from "../../../../page-models/estimates/takeoff/estimate-takeoff.page";
-import { SearchHelper } from "../../../../common/helpers/estimates/takeoff/search.helper";
 import { SummaryPage } from "../../../../page-models/estimates/summary/summary.page";
-import { CommitAssembliesTest1Data } from "../../../../common/data-setup/estimates/takeoff/assemblies.data";
-import { SearchPage } from "../../../../page-models/estimates/takeoff/search.page";
+import { AssembliesTest1Data } from "../../../../common/data-setup/estimates/takeoff/assemblies.data";
 import { AuditTrailPage } from "../../../../page-models/estimates/takeoff/audit-trail/audit-trail.page";
 import { AuditTrailTest1Data } from "../../../../common/data-setup/estimates/takeoff/audit-trail.data";
+import { deleteEstimate } from "../../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
+import { TakeoffHelper } from "../../../../common/helpers/estimates/takeoff/takeoff-helper";
 
 describe('Full screen takeoff, Commit assemblies tests', () => {
     beforeAll(async () => {
@@ -30,14 +30,13 @@ describe('Full screen takeoff, Commit assemblies tests', () => {
     })
 
     describe('US Electrical Company - Commit Assemblies tests', () => {
-        const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'CommitAssembliesSummaryTests', 'CommitAssembliesSummaryTestsId');
+        const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'CommitAssembliesTests', 'CommitAssembliesTestsId');
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
-            await new SearchHelper().selectContentSource(ContentSourceResources.Assemblies);
-            await new SearchHelper().searchAndTakeoffFirstRow('Steel', '10.00');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
         })
 
         it('should display correct number of rows in audit trail grid', async () => {
@@ -49,11 +48,11 @@ describe('Full screen takeoff, Commit assemblies tests', () => {
         it('should display correct items in audit trail grid', async () => {
             expect(await new AuditTrailPage().gridUSElectrical.getAllCellValuesForRow(1)).toEqual(AuditTrailTest1Data.AuditTrailGridItem1);
         })
-        
+
         it('should display correct number of items in summary grid', async () => {
             await new EstimateTakeoffPage().clickNextSummaryButton();
             await new SummaryPage().sortSizeColumn();
-            expect(await new SummaryPage().grid.getNumberOfAllDataRows()).toEqual(6);
+            expect(await new SummaryPage().gridUSElectrical.getNumberOfAllDataRows()).toEqual(6);
         })
 
         it('should display correct items in summary grid', async () => {
@@ -64,12 +63,12 @@ describe('Full screen takeoff, Commit assemblies tests', () => {
             const row5 = await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(5);
             const row6 = await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(6);
 
-            expect(row1).toEqual(CommitAssembliesTest1Data.SummaryItem1);
-            expect(row2).toEqual(CommitAssembliesTest1Data.SummaryItem2);
-            expect(row3).toEqual(CommitAssembliesTest1Data.SummaryItem3);
-            expect(row4).toEqual(CommitAssembliesTest1Data.SummaryItem4);
-            expect(row5).toEqual(CommitAssembliesTest1Data.SummaryItem5);
-            expect(row6).toEqual(CommitAssembliesTest1Data.SummaryItem6);
+            expect(row1).toEqual(AssembliesTest1Data.SummaryItem1);
+            expect(row2).toEqual(AssembliesTest1Data.SummaryItem2);
+            expect(row3).toEqual(AssembliesTest1Data.SummaryItem3);
+            expect(row4).toEqual(AssembliesTest1Data.SummaryItem4);
+            expect(row5).toEqual(AssembliesTest1Data.SummaryItem5);
+            expect(row6).toEqual(AssembliesTest1Data.SummaryItem6);
         })
 
         it('should display correct total price on the footer of the summary page', async () => {
@@ -79,7 +78,6 @@ describe('Full screen takeoff, Commit assemblies tests', () => {
         it('should display correct total labor on the footer of the summary page', async () => {
             expect(await new SummaryPage().getFooterLaborTotal()).toEqual('13.600');
         })
-
 
         afterAll(async () => {
             await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);

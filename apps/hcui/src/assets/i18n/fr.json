@@ -12,6 +12,10 @@
   "statusLabel": "Statut",
   "ok": "Ok",
   "clear": "Supprimer",
+  "cancelButton": "Annuler",
+  "deleteButton": "Supprimer",
+  "deleteItem": "Supprimer l'article?",
+  "warningDelete": "L'article sera supprimé définitivement.",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -1500,12 +1504,15 @@
       },
       "creationDate":"Date de création"
     },
-    "cancelButton": "Annuler",
-    "deleteButton": "Supprimer",
-    "deletePurchaseOrder": "Supprimer le bon de commande",
-    "warningDelete": "Voulez-vous vraiment supprimer ce bon de commande?",
     "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
     "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande",
     "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
+  },
+  "procurementLists": {
+    "createProcurementListButton": "[Create Procurement List]",
+    "procurementListsPanel": {
+      "panelTitleCreate": "[Create Procurement List]",
+      "cancelButton": "Annuler"
+    }
   }
 }

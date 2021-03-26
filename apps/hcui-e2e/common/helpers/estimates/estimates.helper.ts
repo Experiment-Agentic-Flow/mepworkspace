@@ -156,5 +156,6 @@ export class EstimatesHelper {
     if (estimate.measurementUnits) { await new CreateEstimatePage().SelectMeasurementUnitsRadioButton(estimate.measurementUnits) };
 
     await new CreateEstimatePage().ClickCreateEstimateButton();
+    await browser.sleep(2500);
   }
 } // end EstimatesHelper

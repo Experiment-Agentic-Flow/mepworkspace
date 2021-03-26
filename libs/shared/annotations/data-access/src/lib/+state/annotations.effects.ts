@@ -129,4 +129,18 @@ export class AnnotationsEffects {
       )
     })
   ));
+
+  saveNonTakeoffAnnotations$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.saveNonTakeoffAnnotations),
+    concatMap(action => {
+      return this.annotationsService.saveNonTakeoffAnnotationGroup(action.payload).pipe(
+        map(_ => {
+          return AnnotationActions.saveNonTakeoffAnnotationsSuccess(action.payload);
+        }),
+        catchError(_ => {
+          return of(AnnotationActions.saveNonTakeoffAnnotationsError());
+        })
+      )
+    })
+  ))
 }
