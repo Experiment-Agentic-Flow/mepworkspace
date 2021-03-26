@@ -37,7 +37,9 @@ describe('GraphicalTakeoffStateService', () => {
       currentAnnotation$: of(),
       deleteAnnotationGroupByEstimateLineItemId(item){},
       get flattenedAnnotations$() { return of({objects:[{id: "1234"}]});},
+      get annotationGroups$() { return of({objects:[{id: "1234"}]});},
       persistAnnotation(item){},
+      updateAnnotationGroup(annotationGroup: any){}
     };
 
     const annotationsService = {
@@ -50,7 +52,10 @@ describe('GraphicalTakeoffStateService', () => {
       createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null){},
       deleteEstimateLineItem(lineItemId){},
       reloadItems(){},
-      updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier){}
+      updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier){},
+      updateEstimateLineItemQuantity(itemId: string,quantity: number){}
+
+
 
     };
 
@@ -590,5 +595,26 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(facadeSpy).toHaveBeenCalledWith(annotationGroup);
   });
+
+  describe('updateAnnotationGroup', () => {
+    it('should call estimate-line-item service and annotations facade and call reloadItems on the estimate-line-item service when finished', fakeAsync(() => {
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+
+      spyOn(estimateLineItemService, 'updateEstimateLineItemQuantity').and.returnValue(of(true));
+      spyOn(estimateLineItemService, 'reloadItems');
+      spyOn(annotationsFacade, 'updateAnnotationGroup');
+
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      const result = [];
+      service.updateAnnotationGroup(<any>{id:"123456", estimateLineItemId: "est12346"},89461.52).subscribe((res) => result.push(res));
+
+      flush();
+      expect(estimateLineItemService.updateEstimateLineItemQuantity).toHaveBeenCalledWith("est12346",89461.52);
+      expect(annotationsFacade.updateAnnotationGroup).toHaveBeenCalledWith(<any>{id:"123456", estimateLineItemId: "est12346"});
+      expect(estimateLineItemService.reloadItems).toHaveBeenCalled();
+    }));
+  });
+
   
 });

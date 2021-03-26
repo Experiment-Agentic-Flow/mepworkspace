@@ -371,9 +371,6 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
-  // canvas component Output() event handlers
-  
-  
   onShowing(event) {
     event.cancel = !this.isActiveTakeoff;
   }
@@ -384,7 +381,8 @@ export class GraphicalTakeoffComponent implements OnInit {
       const quantity = data.groupCount.countedLength === 0 ? data.groupCount.countedCount : data.groupCount.countedLength;
 
       if (annotationGroup){
-        annotationGroup.annotations = <any>this.extractRawShape(data.objects);
+        console.log("group", annotationGroup);
+        annotationGroup.annotations = <any>this.extractRawShapes(data.objects,true);
         this.stateService.updateAnnotationGroup(annotationGroup,quantity).subscribe();
       }
     }
@@ -830,11 +828,14 @@ export class GraphicalTakeoffComponent implements OnInit {
             }
             this.stateService.saveNonTakeoffAnnotations(annotationGroup);
           }
+          else{
+            const options = event.data.options;
+            if (options.runEnded === false && options.isNew === false) {
+              this.updateAnnotationGroup(event.data);
+            } 
+          }
 
-          const options = event.data.options;
-          if (options.runEnded === false && options.isNew === false) {
-            this.updateAnnotationGroup(event.data);
-          } 
+          
 
           break;
 
