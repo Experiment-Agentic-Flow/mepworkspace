@@ -22,7 +22,7 @@ export const TakeoffGridCommonColumns: TakeoffGridColumns = {
     Quantity: 'quantity',
     Price: 'unitPrice',
     Labor: 'labor',
-    PriceLaborUnit: "priceLaborUnitDisplayValue"
+    PriceLaborUnit: "priceLaborUnit"
 }
 
 export const TakeoffGridSwissColumns: TakeoffGridColumns = {

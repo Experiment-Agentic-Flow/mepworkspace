@@ -127,5 +127,5 @@ describe('AnnotationsFacade', () => {
     const subject = TestBed.inject(AnnotationsFacade);
     subject.persistAnnotation(<AnnotationGroup> {});
     expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup> {}));
-  })
+  });
 });
