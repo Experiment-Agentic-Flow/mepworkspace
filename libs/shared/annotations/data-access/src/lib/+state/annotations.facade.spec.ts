@@ -128,4 +128,17 @@ describe('AnnotationsFacade', () => {
     subject.persistAnnotation(<AnnotationGroup> {});
     expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup> {}));
   });
+
+  describe('saveNonTakeoffAnnotations', () => {
+    it('should dispatch an action to save a non-takeoff annotation group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const expected = <any>{id: "test"};
+
+      subject.saveNonTakeoffAnnotations(expected);
+      
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveNonTakeoffAnnotations(expected));
+    });
+  });
 });

@@ -25,10 +25,8 @@ export interface EstimateLineItem {
   priceTotal: number;
   sizeString: string; // used for size property from a Content Source
   sizes: string[]; // used to store size1, size2, size3
-  supplier? : string;
+  supplier?: string;
   unitPrice: number;
   quantity: number;
   wbsMetadata: Record<string, WbsMetadata>;
 }
-
-
