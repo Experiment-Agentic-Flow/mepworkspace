@@ -278,9 +278,8 @@ export class GraphicalTakeoffComponent implements OnInit {
     //This will initiate the takeoff for the item from the content-search only. NOT custom item.
     this.selectedEstimateLineItem$.pipe(
       takeWhile(() => this.alive),
-      distinctUntilChanged((prev, curr) => prev?.id === curr?.id && prev?.measureType === curr?.measureType),
     ).subscribe((selectedItem) => {
-      if (selectedItem) {
+      if (selectedItem?.id !== this.estimateLineItem?.id) {
         this.isAddTakeoffBusy = false;
         this.estimateLineItem = selectedItem;
 
@@ -292,12 +291,11 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.closeActiveBottomPanel();
 
           //Dispatch an action to create a new Annotation object
-          debugger;
           this.stateService.createAnnotationGroup({
             drawingId: this.activeDrawing.id,
             estimateId: this.selectedEstimateId,
-            measureType: selectedItem.measureType,
-            estimateLineItemId: selectedItem.id,
+            measureType: selectedItem?.measureType,
+            estimateLineItemId: selectedItem?.id,
           });
         }
       }
@@ -765,7 +763,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     if (!this.formSubmitted) {
       this.stateService.resetCurrentTakeoff();
     }
-    if ((!this.formCancelled && !this.formSubmitted) || this.takeoffMode === TakeoffMode.CustomItem) {
+    if (!this.formCancelled && !this.formSubmitted) {
       /* setTimeout helps to reset the form properly.
        A Reset is essentially a Cancel run followed by a Start Run and so it should happen only when the user has clicked on the quantity clear button
        But as it stands today, the quantityCleared event is triggered within the item-quantity when the form is submitted or canceled and so we need a mechanism to distinguish between
@@ -774,7 +772,6 @@ export class GraphicalTakeoffComponent implements OnInit {
       setTimeout(() => {
         const measureType =  this.takeoffMode === TakeoffMode.CustomItem ? this.newCustomItem?.measureType : this.estimateLineItem?.measureType;
         const estimateLineItemId = this.takeoffMode === TakeoffMode.CustomItem ? this.newCustomItem?.id : this.estimateLineItem?.id;
-        debugger;
         this.stateService.createAnnotationGroup({
           drawingId: this.activeDrawing.id,
           estimateId: this.selectedEstimateId,
@@ -803,15 +800,6 @@ export class GraphicalTakeoffComponent implements OnInit {
       .subscribe(
         {
           next: (x) => {
-            console.log('next from commitTakeoff(): ', x)
-          },
-          error:() => {
-            console.log('Commit Takeoff Errored');
-            this.isAddTakeoffBusy = false;
-            this.stateService.updateCustomItemSpinnerSource(false);
-            this.stateService.updateCustomItemSubmittedSource(false);
-          },
-          complete: () => {
             switch (this.takeoffMode) {
               case TakeoffMode.ContentSearch:
                 this.stateService.resetSelectedEstimateLineItem();
@@ -827,9 +815,21 @@ export class GraphicalTakeoffComponent implements OnInit {
                 this.estimateLineItem.id = this.newCustomItem.id;
                 this.stateService.updateCustomItemSpinnerSource(false);
                 this.stateService.updateCustomItemSubmittedSource(true);
+                const measureType =  this.takeoffMode === TakeoffMode.CustomItem ? this.newCustomItem?.measureType : this.estimateLineItem?.measureType;
+                const estimateLineItemId = this.takeoffMode === TakeoffMode.CustomItem ? this.newCustomItem?.id : this.estimateLineItem?.id;
+                this.stateService.createAnnotationGroup({
+                  drawingId: this.activeDrawing.id,
+                  estimateId: this.selectedEstimateId,
+                  measureType,
+                  estimateLineItemId,
+                });
                 break;
             }
-              console.log('I\'m done here');
+          },
+          error:() => {
+            this.isAddTakeoffBusy = false;
+            this.stateService.updateCustomItemSpinnerSource(false);
+            this.stateService.updateCustomItemSubmittedSource(false);
           }
         });
   }
@@ -841,8 +841,9 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.newCustomItem.itemDescription = customItem.itemDescription;
     this.newCustomItem.measureType = customItem.measureType;
 
-    debugger;
+    console.log('844 - Annotations are cleared - ',new Date().toString());
     this.stateService.createAnnotationGroup({
+
       drawingId: this.activeDrawing.id,
       estimateId: this.selectedEstimateId,
       measureType: this.newCustomItem.measureType,

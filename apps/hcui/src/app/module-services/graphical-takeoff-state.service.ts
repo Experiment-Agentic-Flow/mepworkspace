@@ -8,14 +8,14 @@ import {
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
-import { concat, EMPTY, forkJoin, Observable, throwError} from 'rxjs';
+import { combineLatest, concat, EMPTY, forkJoin, Observable, throwError} from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
   CanvasCommand, CanvasObject, ContentProvider, EstimateLineItem, KEY_BINDING_ACTION, WbsNode
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
-import { of, race } from 'rxjs';
+import { of } from 'rxjs';
 import { EstimateItemHelper} from '../services/estimate-item-helper.service';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
@@ -27,7 +27,6 @@ import {
   retry,
   switchMap,
   take,
-  takeUntil,
   takeWhile,
 } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
@@ -128,44 +127,38 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
       this.estimateTakeoffFacade.createEstimateLineItem(item)
     });
 
-    const isItemErrored$ = isEstimateItemError$.pipe(filter(x => x === true));
-
-    isItemErrored$.subscribe(
-      _ =>  this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'))
-    );
-
-    const isItemCreated$ = isEstimateItemCreated$.pipe(
-      takeUntil(isItemErrored$),
-      tap(x => console.log('before filter: ', x)),
-      filter( x => x === true),
-      tap(x => console.log('after filter: ', x)),
+    const errorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemCreated$]).pipe(
+      filter(([error, success]) => error || success),
       take(1),
-      tap(x => console.log('after take: ', x)),
+      tap(([error, success])=> {
+        if (error) {
+          this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'))
+          throwError('');
+        }
+        if (success) {
+        this.toastService.success(
+            this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
+        )
+      }
+      })
     );
-
 
     const saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
-      tap(x => console.log('Save annotations:', x)),
-      filter(currentAnnotation => currentAnnotation.annotations.length > 0),
       take(1),
+      filter(currentAnnotation => currentAnnotation.annotations.length > 0),
       switchMap( item => this.annotationsService.saveAnnotationGroup(item).pipe(
-        tap(_ => {
-          this.annotationsFacade.persistAnnotation(item)
-        }),
+        tap(x => this.annotationsFacade.persistAnnotation(item)),
         mapTo(true),
-        catchError((error) => {
-          this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.saveAnnotationsFailed'));
-          return throwError(error);
-        })
       )),
+      catchError((error) => {
+        this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.saveAnnotationsFailed'));
+        return throwError(error);
+      }),
     );
 
     //wait for isItemCreated to complete, then saveAnnotations to complete and then emit the final value from the last observable i.e 'true'.
-    return concat(isItemCreated$, saveAnnotation$).pipe(
-      tap(x => {
-        console.log('Successful fork join:', x)
-      }),
-      catchError(x => {
+    return forkJoin([concat(errorOrSuccess$, saveAnnotation$)]).pipe(
+      catchError(_ => {
         this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
         return throwError('');
       })
