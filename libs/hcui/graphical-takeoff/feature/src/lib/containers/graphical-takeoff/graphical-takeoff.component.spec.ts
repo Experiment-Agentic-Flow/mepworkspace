@@ -847,7 +847,7 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(stateService, 'deleteTakeoff').and.returnValue(of({ }));
 
         component.deleteTakeoff("123456", null);
-        
+
         expect(component.isDeleteTakeoffDialogVisible).toBe(false);
         expect(component.takeoffIdToDelete).toBe(null);
         expect(stateService.deleteTakeoff).toHaveBeenCalledWith("123456",null);
@@ -861,7 +861,7 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(stateService, 'deleteTakeoff').and.returnValue(of({ }));
 
         component.deleteTakeoff(null,null);
-        
+
         expect(component.isDeleteTakeoffDialogVisible).toBe(true);
         expect(component.takeoffIdToDelete).toBe("123456");
         expect(stateService.deleteTakeoff).not.toHaveBeenCalled()
@@ -876,26 +876,26 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(stateService, 'addCanvasCommand');
 
 
-        component.deleteTakeoff("123456",null);       
-        
+        component.deleteTakeoff("123456",null);
+
         expect(toolsService.buildDeleteTakeoffCommand).toHaveBeenCalledWith("123456");
         expect(stateService.addCanvasCommand).toHaveBeenCalledWith({id: "test"})
       });
     });
 
     describe('delete button clicked', () => {
-      it('should call deleteTakeoff with the estimateLIneItemId when delete is clicked', () => {        
+      it('should call deleteTakeoff with the estimateLIneItemId when delete is clicked', () => {
         component.takeoffIdToDelete = "123456";
         const buttonElement = fixture.debugElement.query(By.css('#deleteTakeoffItemDialog'));
 
         spyOn(component, 'deleteTakeoff').and.returnValue();
-           
+
         buttonElement.triggerEventHandler('click', null);
         fixture.detectChanges();
-    
+
         fixture.whenStable().then(() => {
           expect(component.deleteTakeoff).toHaveBeenCalledWith("123456", null);
-         
+
         });
       });
     });
@@ -1094,7 +1094,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       it('should call onCommit() when called with endRunCallBack', () => {
         const event = { name: CANVAS_CALLBACK.endRunCallBack };
-        const commitSpy = spyOn(component, 'onCommit');
+        const commitSpy = spyOn(component, 'commitTakeoff');
 
         component.onNotifyUser(event);
         fixture.detectChanges();
@@ -1158,7 +1158,7 @@ describe('GraphicalTakeoffComponent', () => {
         const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: {takeoffId: "123456" } };
         component.takeoffIdToDelete = null;
         component.isDeleteTakeoffDialogVisible = false;
-        
+
         component.onNotifyUser(event);
         fixture.detectChanges();
 
@@ -1203,16 +1203,16 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('RemoveRowFromAuditTrail event', () => {
-      it('should call deleteTakeOff passing in the estimate line item id and description', () => {        
+      it('should call deleteTakeOff passing in the estimate line item id and description', () => {
         const eventMock = <any>{
           id: "123456",
-          itemDescription: "Test description"       
+          itemDescription: "Test description"
         };
 
         const deleteTakeoffSpy = spyOn(component, 'deleteTakeoff');
         const takeoffPanelComponent: TakeoffBottomPanelComponent = fixture.debugElement.query(By.directive(TakeoffBottomPanelComponent)).componentInstance;
-        
-        takeoffPanelComponent.removeRowFromAuditTrail.emit(eventMock);  
+
+        takeoffPanelComponent.removeRowFromAuditTrail.emit(eventMock);
         fixture.detectChanges();
 
         expect(deleteTakeoffSpy).toHaveBeenCalledWith("123456","Test description");
@@ -1232,7 +1232,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       it('should call onCommit when Command is endRun', () => {
 
-        const onCommitSpy = spyOn(component, 'onCommit');
+        const onCommitSpy = spyOn(component, 'commitTakeoff');
 
         component.processCommandRequest(COMMAND.endRun);
 
@@ -1858,7 +1858,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
       spyOn(stateService, 'commitTakeoff').and.returnValue(of({ }));
 
-      component.onCommit();
+      component.commitTakeoff();
 
       fixture.detectChanges();
 
@@ -1880,17 +1880,17 @@ describe('GraphicalTakeoffComponent', () => {
       const component = fixture.componentInstance;
       component.isAddTakeoffBusy = false;
       fixture.detectChanges();
-      
-      component.onCommit()
+
+      component.commitTakeoff()
       fixture.detectChanges();
-  
+
       const addTakeoffPanel = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
-  
+
       expect(addTakeoffPanel.showBusy).toBeTruthy();
     });
-  
+
     it('should unbusy the add takeoff panel when a line item failed to be saved', () => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'commitTakeoff').and.returnValue(throwError(''));
@@ -1899,14 +1899,14 @@ describe('GraphicalTakeoffComponent', () => {
       const component = fixture.componentInstance;
       component.isAddTakeoffBusy = true;
       fixture.detectChanges();
-      
-      component.onCommit()
+
+      component.commitTakeoff()
       fixture.detectChanges();
-  
+
       const addTakeoffPanel = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
-  
+
       expect(addTakeoffPanel.showBusy).toBeFalsy();
     });
 
@@ -1919,14 +1919,14 @@ describe('GraphicalTakeoffComponent', () => {
       const component = fixture.componentInstance;
       component.isAddTakeoffBusy = true;
       fixture.detectChanges();
-      
+
       selectItemSubject.next(<any>{ name: 'newItem' });
       fixture.detectChanges();
-  
+
       const addTakeoffPanel = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
-  
+
       expect(addTakeoffPanel.showBusy).toBeFalsy();
     });
   });
