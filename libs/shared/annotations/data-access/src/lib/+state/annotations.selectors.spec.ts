@@ -119,7 +119,9 @@ describe('Annotations Selectors', () => {
          }]
        }
      }
+     
      const result = annotationsQuery.getAnnotationGroups(storeState);
+     
      expect(result).toBe(storeState.annotations.annotationGroups)
      expect(result.length).toEqual(1);
     });
