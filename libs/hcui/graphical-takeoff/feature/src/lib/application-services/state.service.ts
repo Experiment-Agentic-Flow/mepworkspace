@@ -1,5 +1,5 @@
 import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/data-access';
 import { Observable } from "rxjs";
 import { CanvasCommand, ContentProvider, CanvasObject, EstimateLineItem, WbsNode, EstimateLineItemCreationConfig } from "@hcworkspace/data-models/estimate-models";
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -19,10 +19,10 @@ export abstract class StateService {
   abstract currentLineItemQuantity$: Observable<number>;
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
-  abstract isAddTakeoffItemSliderOpened$ : Observable<boolean>;
+  abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
-  abstract selectedEstimateLineItem$:  Observable<EstimateLineItem>;// = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
+  abstract selectedEstimateLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
@@ -43,13 +43,15 @@ export abstract class StateService {
   abstract loadAnnotationsForDrawing(drawingId: string);
   abstract reloadAuditTrail();
   abstract resetCurrentTakeoff();
-  abstract resetSelectedEstimateLineItem();
+  abstract clearSelectedEstimateLineItem();
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
+  abstract saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup);
   abstract selectDrawing(drawing: any): any;
   abstract selectDrawingScale(scaleId: string);
   abstract setScale(scale, activeDrawing): void;
   abstract toggleAddTakeoffItemSlider(value: boolean);
   abstract updateAnnotationsAndEstimateItemsForScaleChange(drawingId: string, scaleMultiplierRatio: number);
-  abstract updateCurrentAnnotationGroup(shapes: CanvasObject[]);
+  abstract updateCurrentAnnotationGroup(shapes: Annotation[]);
   abstract updateSelectedEstimateLineItemMeasureType(measureType: string);
+  abstract takeoffQuantityChanged(quantity: number);
 }
