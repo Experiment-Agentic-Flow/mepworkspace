@@ -1093,9 +1093,9 @@
     "noSitesFound": "No sites found",
     "typeToFilterOrEnter": "Type to filter",
     "sitesPanel": {
-      "panelTitle": "Standorte erstellen",
-      "cancelButton": "Abbrechen",
-      "createButton": "Erstellen"
+      "panelTitle": "Create Site",
+      "cancelButton": "Cancel",
+      "createButton": "Create"
     }
   },
   "country-select":{
