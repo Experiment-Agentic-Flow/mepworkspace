@@ -12,8 +12,6 @@ import { sizeValidator } from '../../validators/size-validator';
   styleUrls: ['./takeoff-add-custom-item.component.scss'],
 })
 export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
-  clearFormSubject$ = new BehaviorSubject(false);
-
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
 
@@ -38,6 +36,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() isSliderOpen: boolean = true;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
+
   @Input() forGraphicalTakeoff: boolean = false;
   @Input() set quantity(value: number) {
     this._quantity = value;

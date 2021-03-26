@@ -1,8 +1,12 @@
 export interface Annotation {
   id: string;
   angle?: number;
+  area?: number;
   backgroundColor: string;
+  baseFill?: string;
+  baseStroke?: string;
   baseStrokeDashArray: string;
+  baseVertexStroke?: string;
   clipTo: string;
   connectionIds: any;
   counted?: boolean;
@@ -48,6 +52,22 @@ export interface Annotation {
   strokeWidth?: number;
   supportHover?: boolean;
   takeoffId: string;
+  // Start: for note annotation
+	text?: string;
+	fontSize?: string;
+	fontWeight?: string;
+	fontFamily?: string;
+	fontStyle?: string;
+	lineHeight?: number;
+	underline?: boolean;
+	overline?: boolean;
+	linethrough?: boolean;
+	textAlign?: string;
+	textBackgroundColor?: string;
+	charSpacing?: number;
+	minWidth?: number;
+	splitByGrapheme?: boolean;
+  // End: for note annotation
   top?: number;
   transformMatrix: string;
   type: string;

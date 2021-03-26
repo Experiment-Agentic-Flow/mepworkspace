@@ -3,12 +3,11 @@ import { CommonModule } from '@angular/common';
 import { DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { GridViewComponent } from './components/grid-view/grid-view.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 
 @NgModule({
   imports: [
@@ -19,10 +18,11 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-in
     DxPopupModule,
     TranslocoLocaleModule.init(),
     FormsModule,
-    SharedUiModule
+    SharedUiModule,
+    HcuiSharedUiModule
   ],
-  exports: [AutoFocusDirective, GridViewComponent],
-  declarations: [AutoFocusDirective, GridViewComponent, ScrollIntoViewDirective],
+  exports: [GridViewComponent],
+  declarations: [GridViewComponent],
   providers: []
 })
 export class ShareModule {}

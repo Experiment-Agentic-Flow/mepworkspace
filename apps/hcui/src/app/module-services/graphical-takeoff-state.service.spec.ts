@@ -3,9 +3,9 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CanvasCommand, ContentProvider, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService} from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
-import {getTestScheduler} from 'jasmine-marbles';
-import {hot} from 'jasmine-marbles/es6';
-import {Annotation} from '../../../../../libs/shared/annotations/data-access/src/lib/models/annotation.model';
+import { getTestScheduler } from 'jasmine-marbles';
+import { hot } from 'jasmine-marbles/es6';
+import { Annotation } from '../../../../../libs/shared/annotations/data-access/src/lib/models/annotation.model';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
@@ -37,6 +37,7 @@ describe('GraphicalTakeoffStateService', () => {
       getSelectedEstimateLineItem$: of(),
       isEstimateItemCreated$: of(),
       isEstimateItemError$: of(),
+      selectedEstimateLineItem$: of()
     };
 
     const annotationsFacade = {
@@ -474,6 +475,26 @@ describe('GraphicalTakeoffStateService', () => {
     expect(toastSuccessSpy).toHaveBeenCalled();
   });
 
+  it('should toast failure message when the line item has not been saved', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const annotationsService = TestBed.inject(AnnotationsService);
+    const toastService = TestBed.inject(ToastService);
+
+    estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
+    annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
+
+    spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(<any>{}));
+    spyOn(estimateLineItemService, 'createEstimateLineItem').and.returnValue(throwError(''));
+    const toastErrorSpy = spyOn(toastService, 'error');
+
+    const service = TestBed.inject(GraphicalTakeoffStateService);
+    service.commitTakeoff().subscribe(()=>{}, ()=>{}); // requires error handler other wise test fails intermitently due to not being handled.
+
+    expect(toastErrorSpy).toHaveBeenCalled();
+  });
+
   it('should return featureWBS$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureWBS$ = of(true);
@@ -497,4 +518,27 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(emit[0]).toEqual(<WbsNode[]>{});
   });
+
+  it('should call takeoffQuantityChanged', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.takeoffQuantityChanged = jasmine.createSpy('takeoffQuantityChanged');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.takeoffQuantityChanged(100);
+
+    expect(estimateTakeoffFacade.takeoffQuantityChanged).toHaveBeenCalledWith(100);
+  });
+
+  it('should call AnnotationsFacade.saveNonTakeoffAnnotations if called on the state service', () => {
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+    annotationsFacadeStub.saveNonTakeoffAnnotations = (arg:any)=>{};
+
+    const facadeSpy = spyOn(annotationsFacadeStub, 'saveNonTakeoffAnnotations');
+    const subject = TestBed.inject(GraphicalTakeoffStateService);
+    const annotationGroup = <any>{ id: "test" };
+
+    subject.saveNonTakeoffAnnotations(annotationGroup);
+
+    expect(facadeSpy).toHaveBeenCalledWith(annotationGroup);
+  });
+
 });

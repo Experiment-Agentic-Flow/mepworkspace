@@ -158,6 +158,7 @@
     (notificationEvent)="onNotifyUser($event)"
     [rotationChange]="currentRotation"
     [notifyOnDelete]="true"
+    (dataChangedEvent)="onDataChanged($event)"
   >
   </mep-canvas>
 
@@ -177,10 +178,14 @@
 
 </div>
 
-<div id="takeoff-toolbar" [class.disabled]="!isScaleSet">
+<div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
   <mep-takeoff-toolbar
     #takeofftoolbar
+    [isAddTakeoffDisabled]="!isScaleSet"
     [defaultActiveItem]="defaultTakeoffToolbarActiveItem"
+    [showNextButton]="true"
+    [nextButtonText]="t('nextSummary')"
+    [nextButtonRouterLink]="summaryRouterLink"
     (searchClicked)="onTakeOffToolbarSearch()"
     (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
     (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
@@ -188,6 +193,7 @@
   ></mep-takeoff-toolbar>
 </div>
 <takeoff-bottom-panel
+  [isPanelOpen]="isBottomPanelOpen && isScaleSet"
   [activePanel]="activeBottomPanel"
   [customItemsDataSource]="customItemsDataSource"
   [customItemQuantity] = "this.currentLineItemQuantity$ | async"
@@ -231,6 +237,26 @@
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
-  (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
+  (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
+  (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
   (estimateLineItemSubmitted)="commitTakeoff()"
 ></mep-takeoff-add-item>
+
+<mep-takeoff-add-custom-item
+  [isSliderOpen]="addCustomItemSliderOpen && isScaleSet"
+  [isFormSubmitted$]="isCustomItemSubmitted$"
+  [isSpinnerVisible$]="isCustomItemSpinnerVisible$"
+  [isSwissRegion$]="isSwissRegion$"
+  [isEUContent$]="isEUContent$"
+  [estimateIndustry$]="estimateIndustry$"
+  [currencySymbol$]="currencySymbol$"
+  [wbsNodes$]="wbsNodes$"
+  [selectedEstimateId]="selectedEstimateId"
+  [featureWbs]="featureWbs"
+  [panelWidth]="382"
+  [panelHeight]="'calc(100% - 98px)'"
+  [panelTopPosition]="'48px'"
+></mep-takeoff-add-custom-item>
+
+
+<!-- to add to mep-takeoff-add-custom-item element later (formSubmitEvent)="onCustomItemFormSubmit($event)" -->
