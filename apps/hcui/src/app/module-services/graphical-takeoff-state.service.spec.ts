@@ -30,7 +30,7 @@ describe('GraphicalTakeoffStateService', () => {
     }
 
     const estimateTakeoffFacadeStub = {
-      getSelectedEstimateLineItem$: of()
+      selectedEstimateLineItem$: of()
     };
 
     const annotationsFacade = {
@@ -254,7 +254,7 @@ describe('GraphicalTakeoffStateService', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
+      estimateTakeoffFacade.selectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
       annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
 
       spyOn(annotationsFacade, 'persistAnnotation');
@@ -281,7 +281,7 @@ describe('GraphicalTakeoffStateService', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
+      estimateTakeoffFacade.selectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
       annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
 
       spyOn(annotationsFacade, 'persistAnnotation');
@@ -308,7 +308,7 @@ describe('GraphicalTakeoffStateService', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
+      estimateTakeoffFacade.selectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
       annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
 
       spyOn(annotationsFacade, 'persistAnnotation');
@@ -419,7 +419,7 @@ describe('GraphicalTakeoffStateService', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const annotationsService = TestBed.inject(AnnotationsService);
 
-    estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
+    estimateTakeoffFacade.selectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
     annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
 
     spyOn(annotationsFacade, 'persistAnnotation').and.returnValue();
@@ -513,7 +513,7 @@ describe('GraphicalTakeoffStateService', () => {
     const annotationsService = TestBed.inject(AnnotationsService);
     const toastService = TestBed.inject(ToastService);
 
-    estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
+    estimateTakeoffFacade.selectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
     annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
 
     spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(<any>{}));
@@ -533,7 +533,7 @@ describe('GraphicalTakeoffStateService', () => {
     const annotationsService = TestBed.inject(AnnotationsService);
     const toastService = TestBed.inject(ToastService);
 
-    estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
+    estimateTakeoffFacade.selectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
     annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
 
     spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(<any>{}));
@@ -570,6 +570,28 @@ describe('GraphicalTakeoffStateService', () => {
     expect(emit[0]).toEqual(<WbsNode[]>{});
   });
 
+  it('should call takeoffQuantityChanged', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.takeoffQuantityChanged = jasmine.createSpy('takeoffQuantityChanged');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.takeoffQuantityChanged(100);
+
+    expect(estimateTakeoffFacade.takeoffQuantityChanged).toHaveBeenCalledWith(100);
+  });
+
+  it('should call AnnotationsFacade.saveNonTakeoffAnnotations if called on the state service', () => {
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+    annotationsFacadeStub.saveNonTakeoffAnnotations = (arg:any)=>{};
+
+    const facadeSpy = spyOn(annotationsFacadeStub, 'saveNonTakeoffAnnotations');
+    const subject = TestBed.inject(GraphicalTakeoffStateService);
+    const annotationGroup = <any>{ id: "test" };
+
+    subject.saveNonTakeoffAnnotations(annotationGroup);
+
+    expect(facadeSpy).toHaveBeenCalledWith(annotationGroup);
+  });
+  
   it('should return featureBaseManageWBS$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureBaseManageWBS$ = of(true);

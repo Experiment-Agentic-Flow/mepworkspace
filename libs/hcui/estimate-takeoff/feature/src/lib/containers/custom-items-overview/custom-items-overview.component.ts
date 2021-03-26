@@ -44,7 +44,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade
-  ) {}
+  ) { }
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -58,7 +58,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
           filterOptions: filter,
           distinctBy: 'ItemId',
         };
-        this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, requestOptions); 
+        this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, requestOptions);
         this.selectedEstimateId = selectedEstimateId;
       });
 
