@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { ItemCatalogDescriptionComponent } from './item-catalog-description.component';
 
@@ -14,7 +14,7 @@ describe('ItemCatalogDescriptionComponent', () => {
   // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder();
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ItemCatalogDescriptionComponent ],
       providers: [
@@ -84,5 +84,16 @@ describe('ItemCatalogDescriptionComponent', () => {
       component.form = new FormBuilder().group({});
       expect(component.description).toBeNull();
     });
+
+    it('should emit itemDescriptionChanged on handleItemDescriptionChanged()', () =>{
+      const fixture: ComponentFixture<ItemCatalogDescriptionComponent> = TestBed.createComponent(ItemCatalogDescriptionComponent);
+      const component: ItemCatalogDescriptionComponent = fixture.componentInstance;
+
+      spyOn(component.itemDescriptionChanged, 'emit');
+
+      component.handleItemDescriptionChanged(<any> { target: { value: 'item'}});
+      fixture.detectChanges();
+      expect(component.itemDescriptionChanged.emit).toHaveBeenCalled();
+    })
   });
 });

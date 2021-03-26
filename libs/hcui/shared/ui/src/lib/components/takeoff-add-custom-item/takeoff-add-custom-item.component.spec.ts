@@ -1,12 +1,12 @@
-import { of } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
-import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, ItemMeasureType, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
-import { SliderPanelComponent } from '../slider-panel/slider-panel.component';
 import { MockComponent } from 'ng-mocks';
+import { of} from 'rxjs';
+import { SliderPanelComponent } from '../slider-panel/slider-panel.component';
+import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
 
 describe('TakeoffAddCustomItemComponent', () => {
   let component: TakeoffAddCustomItemComponent;
@@ -98,6 +98,58 @@ describe('TakeoffAddCustomItemComponent', () => {
       laborTotal: undefined,
       manufacturer: 'manufacturerTest',
       material: 'materialTest',
+      measureType: ItemMeasureType.Count,
+      netPrice: 0,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+      priceTotal: undefined,
+      sizeString: '2x10x100',
+      sizes: ['2', '10', '100'],
+      unitPrice: 0,
+      quantity: 0,
+      wbsMetadata: {},
+      isAssembly: false,
+    };
+    spyOn(component,'mapToEstimateItem').and.returnValue(expectedItem);
+
+    const expectedNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
+    component.itemForm = new FormBuilder().group({
+      description: expectedItem.itemDescription,
+      catalogNumber: expectedItem.catalogNumber,
+      sizeOne: '2',
+      sizeTwo: '10',
+      sizeThree: '100',
+      itemType: expectedItem.itemType,
+      manufacturer: expectedItem.manufacturer,
+      material: expectedItem.material,
+      measureType: expectedItem.measureType,
+      workBreakdown: expectedNode,
+    });
+
+    component.onFormSubmit();
+
+    expect(component.isFormSubmitted).toBeTruthy();
+    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
+    expect(component.mapToEstimateItem).toHaveBeenCalled();
+  });
+
+  it('should map the formGroup object to EstimateLineItem when mapToEstimateItem is called', () => {
+    component.selectedEstimateId = '1234';
+
+    const expectedItem: EstimateLineItem = {
+      catalog: Catalog.Custom,
+      catalogNumber: 'catalogNumber',
+      itemDescription: 'description',
+      discountMultiplier: 1.0,
+      estimateId: component.selectedEstimateId,
+      id: null,
+      itemId: null,
+      itemType: 'itemType',
+      labor: 0,
+      laborTotal: undefined,
+      manufacturer: 'manufacturerTest',
+      material: 'materialTest',
+      measureType: ItemMeasureType.Count,
       netPrice: 0,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
@@ -119,14 +171,12 @@ describe('TakeoffAddCustomItemComponent', () => {
       sizeThree: '100',
       itemType: expectedItem.itemType,
       manufacturer: expectedItem.manufacturer,
+      measureType: expectedItem.measureType,
       material: expectedItem.material,
       workBreakdown: expectedNode,
     });
-
-    component.onFormSubmit();
-
-    expect(component.isFormSubmitted).toBeTruthy();
-    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
+    const result = component.mapToEstimateItem();
+    expect(result).toEqual(expectedItem);
   });
 
   it('onFormSubmit() should not emit an event with the estimateLineItem object when form is invalid', () => {
@@ -223,7 +273,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.itemForm.controls.workBreakdown).toBeFalsy();
   });
 
-  it('should update quantity on onQuantityEdited()', () => {
+  it('should update quantity and emit formUpdated on onQuantityEdited()', () => {
     const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     const component = fixture.componentInstance;
     component.isFormSubmitted$ = of(false);
@@ -262,6 +312,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       laborTotal: undefined,
       manufacturer: 'manufacturerTest',
       material: 'materialTest',
+      measureType: ItemMeasureType.Count,
       netPrice: 0,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
@@ -284,6 +335,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       itemType: expectedItem.itemType,
       manufacturer: expectedItem.manufacturer,
       material: expectedItem.material,
+      measureType: expectedItem.measureType,
       workBreakdown: null,
     });
 
@@ -291,6 +343,38 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     expect(component.isFormSubmitted).toBeTruthy();
     expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
+  });
+
+  it('should set measureType and emit formUpdated and measureTypeChanged event on onMeasureTypeChanged()', () => {
+    spyOn(component.formUpdated, 'emit');
+    spyOn(component.measureTypeChanged, 'emit');
+    spyOn(component,'mapToEstimateItem').and.returnValue(<any> { measureType: ItemMeasureType.Count });
+
+    component.itemForm = new FormBuilder().group({
+      measureType: ''
+    });
+
+    component.onMeasureTypeChanged('count');
+
+    const expected = new FormBuilder().group({
+      measureType: ItemMeasureType.Count
+    });
+
+    expect(component.itemForm.get('measureType').value).toEqual('count');
+    expect(component.formUpdated.emit).toHaveBeenCalled();
+    expect(component.measureTypeChanged.emit).toHaveBeenCalled();
+  });
+
+  it('should emit formUpdated with mapped estimateLineItem and customItemQuantityCleared event on onQuantityCleared()', () => {
+    spyOn(component.formUpdated, 'emit');
+    spyOn(component.customItemQuantityCleared, 'emit');
+    spyOn(component, 'mapToEstimateItem');
+
+    component.onQuantityCleared();
+
+    expect(component.formUpdated.emit).toHaveBeenCalled();
+    expect(component.customItemQuantityCleared.emit).toHaveBeenCalled();
+    expect(component.mapToEstimateItem).toHaveBeenCalled();
   });
 
   describe('formatSizes', () => {

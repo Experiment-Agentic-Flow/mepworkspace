@@ -34,10 +34,9 @@ describe('GraphicalTakeoffStateService', () => {
 
     const estimateTakeoffFacadeStub = {
       createEstimateLineItem(item){},
-      getSelectedEstimateLineItem$: of(),
+      selectedEstimateLineItem$: of(),
       isEstimateItemCreated$: of(),
-      isEstimateItemError$: of(),
-      selectedEstimateLineItem$: of()
+      isEstimateItemError$: of()
     };
 
     const annotationsFacade = {
@@ -259,7 +258,7 @@ describe('GraphicalTakeoffStateService', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateTakeoffFacade.getSelectedEstimateLineItem$ = hot('a', {a: <EstimateLineItem>{ quantity: 10, itemDescription: 'An item' }});
+      estimateTakeoffFacade.selectedEstimateLineItem$ = hot('a', {a: <EstimateLineItem>{ quantity: 10, itemDescription: 'An item' }});
       estimateTakeoffFacade.isEstimateItemCreated$ = hot(      '--b', { b: false });
       estimateTakeoffFacade.isEstimateItemError$ = hot(        '--a', { a: true });
       annotationsFacade.currentAnnotation$ = hot(              'a', { a: <AnnotationGroup> {id: '1', annotations: [<Annotation>{ id:'123', type:'circle' }]} });
@@ -369,7 +368,7 @@ describe('GraphicalTakeoffStateService', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const annotationsService = TestBed.inject(AnnotationsService);
 
-    estimateTakeoffFacade.getSelectedEstimateLineItem$ = hot('a', { a: <EstimateLineItem>{ quantity: 10, itemDescription: 'An item' }});
+    estimateTakeoffFacade.selectedEstimateLineItem$ = hot('a', { a: <EstimateLineItem>{ quantity: 10, itemDescription: 'An item' }});
     estimateTakeoffFacade.isEstimateItemError$ = hot(        'b', { b: false });
     estimateTakeoffFacade.isEstimateItemCreated$ = hot(      'a', { a: true });
     annotationsFacade.currentAnnotation$ = hot(              'a', { a: <AnnotationGroup> {id: '1', annotations: [<Annotation>{ id:'123', type:'circle' }]} });
@@ -462,7 +461,7 @@ describe('GraphicalTakeoffStateService', () => {
     const toastService = TestBed.inject(ToastService);
 
     const toastSuccessSpy = spyOn(toastService, 'success');
-    estimateTakeoffFacade.getSelectedEstimateLineItem$ = hot('a', {a: <EstimateLineItem>{ quantity: 10, itemDescription: 'An item' }});
+    estimateTakeoffFacade.selectedEstimateLineItem$ = hot('a', {a: <EstimateLineItem>{ quantity: 10, itemDescription: 'An item' }});
     estimateTakeoffFacade.isEstimateItemError$ = hot(        'b|', { a: true, b: false });
     estimateTakeoffFacade.isEstimateItemCreated$ = hot(      'b-a|', { a: true, b: false });
     annotationsFacade.currentAnnotation$ = hot(              'a', { a: <AnnotationGroup> {id: '1', annotations: []} });
@@ -477,16 +476,15 @@ describe('GraphicalTakeoffStateService', () => {
 
   it('should toast failure message when the line item has not been saved', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const annotationsService = TestBed.inject(AnnotationsService);
     const toastService = TestBed.inject(ToastService);
 
-    estimateTakeoffFacade.getSelectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
+    estimateTakeoffFacade.selectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
     annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
 
     spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(<any>{}));
-    spyOn(estimateLineItemService, 'createEstimateLineItem').and.returnValue(throwError(''));
+    spyOn(estimateTakeoffFacade, 'createEstimateLineItem');
     const toastErrorSpy = spyOn(toastService, 'error');
 
     const service = TestBed.inject(GraphicalTakeoffStateService);

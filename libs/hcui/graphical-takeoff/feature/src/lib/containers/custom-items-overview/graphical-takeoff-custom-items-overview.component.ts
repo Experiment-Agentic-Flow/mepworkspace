@@ -158,6 +158,10 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
     this.customItemDescriptionChanged.emit(value);
   }
 
+  onCustomItemFormUpdated(customItem: EstimateLineItem){
+    this.customItemFormUpdated.emit(customItem);
+  }
+
   onCustomItemQuantityCleared(value: any) {
     this.customItemQuantityCleared.emit(value);
   }
@@ -170,14 +174,5 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
     this.isAlive = false;
   }
 
-  // //happens when the custom item form is initialized. It returns the ItemId that will be associated when the custom item is saved.
-  // //This will need to be associated with the annotations
-  // onCustomItemFormInitialized(itemId: string){
-  //   console.log('form Initialized - 2 ', itemId);
-  //   this.customItemFormInitialized.emit(itemId);
-  // }
 
-  public onCustomItemFormUpdated(customItem: EstimateLineItem){
-    this.customItemFormUpdated.emit(customItem);
-  }
 }

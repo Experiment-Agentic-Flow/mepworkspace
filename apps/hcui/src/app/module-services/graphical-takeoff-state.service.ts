@@ -135,10 +135,10 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
           throwError('');
         }
         if (success) {
-        this.toastService.success(
+          this.toastService.success(
             this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
-        )
-      }
+          );
+        }
       })
     );
 
