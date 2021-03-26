@@ -52,6 +52,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
+      filter(data => !!data),
       map((data) => {
         return getCurrencySymbol(data.toString(), 'narrow');
       })

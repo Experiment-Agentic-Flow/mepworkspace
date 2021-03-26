@@ -51,6 +51,7 @@ import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { purchaseOrdersRoutes } from '@hcworkspace/hcui/purchase-orders/feature';
+import { procurementListsRoutes } from '@hcworkspace/hcui/procurement-lists/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AccessGuard } from './services/guards/access.guard';
 import { EstimateTakeoffResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
@@ -183,7 +184,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'estimate-takeoff',
-    children: [...estimateTakeoffRoutes, estimateNameRoute],
+    children: [...estimateTakeoffRoutes, estimateNameRoute, estimateNameMenu],
     canActivate: [FeatureFlagGuard, EstimatesGuard, EstimateV2Guard],
     data: {
       featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
@@ -194,7 +195,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'graphical-takeoff',
-    children: [...graphicalTakeoffRoutes, estimateNameRoute],
+    children: [...graphicalTakeoffRoutes, estimateNameRoute, estimateNameMenu],
     canActivate: [FeatureFlagGuard, EstimatesGuard, EstimateV2Guard],
     data: {
       featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
@@ -285,6 +286,11 @@ const appRoutes: Routes = [
     children: [...purchaseOrdersRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
   },
+  {
+    path: 'procurementlists',
+    children: [...procurementListsRoutes],
+    canActivate: [MepAuthenticateGuard, AccessGuard]
+  }
 ];
 
 @NgModule({
