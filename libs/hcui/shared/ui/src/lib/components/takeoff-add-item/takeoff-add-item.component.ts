@@ -11,6 +11,7 @@ import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 })
 export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('itemQuantity', { static: false }) itemQuantity;
+  @ViewChild('workBreakdownSelection', { static: false }) workBreakdownSelection;
 
   _estimateLineItem: EstimateLineItem;
   @Input() set estimateLineItem(estimateLineitem: EstimateLineItem) {
@@ -57,6 +58,9 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
       if (!this.estimateLineItem.quantity) {
         this.itemQuantity?.clearQuantityInput(false);
       }
+      setTimeout(()=>{
+        this.workBreakdownSelection.lastUsedNode = this.lastUsedNode;
+      });
     }
   }
 
@@ -76,8 +80,6 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
       nodeName: null,
       forestId: null
     };
-
-    this.lastUsedNode = selectedNode;
 
     this.estimateLineItemSubmitted.emit({estimateItem: this.estimateLineItem, node: selectedNode});
   }
