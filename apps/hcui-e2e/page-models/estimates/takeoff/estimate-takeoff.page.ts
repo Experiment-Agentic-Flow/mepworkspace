@@ -1,4 +1,4 @@
-import { by, element } from "protractor";
+import { browser, by, element } from "protractor";
 import { EventHandler } from "../../../common/handlers/event-handler";
 import { BrowserWaitHelper } from "../../../common/helpers/common/browser-wait.helper";
 import { CommonGridsPage } from "../../common/common-grids.page";

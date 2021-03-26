@@ -9,7 +9,8 @@ import {
   updateCurrentAnnotationGroup,
   loadDrawingAnnotationsSuccess,
   deleteAnnotationGroupByEstimateLineItemIdSuccess,
-  updateAnnotationGroupSuccess
+  updateAnnotationGroupSuccess,
+  saveNonTakeoffAnnotationsSuccess
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -76,6 +77,17 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {...state, annotationGroups:[ ...state.annotationGroups, action.payload] , currentAnnotation: null };
       break;
     }
+
+    case saveNonTakeoffAnnotationsSuccess.type:{
+      const newState = {...state};
+      const oldIndex = newState.annotationGroups.findIndex(a => a.id === action.payload.id);
+      if ( oldIndex > -1 ) {
+        newState.annotationGroups.splice(oldIndex, 1);
+      }
+      state = {...newState, annotationGroups:[ ...newState.annotationGroups, action.payload]};
+      break;
+    }
+
     case deleteAnnotationGroupByEstimateLineItemIdSuccess.type: {
       const listWithDeletedGroupRemoved = state.annotationGroups.filter(item => item.estimateLineItemId !== action.payload);
       state = {

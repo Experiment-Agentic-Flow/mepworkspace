@@ -1,0 +1,57 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host ::ng-deep #procurementListsPanel {
+  #sidePanel .title{
+    font-size: 18px;
+    color: $col_gray_8;
+    padding: 8px;
+    margin: 4px 0px 0px 0px;
+  }
+
+  .side-panel-right.open {
+    height: calc(100% - 95px);
+    margin-top: 48px;
+  }
+
+  .header {
+    background-color: $col_trimble_gray_light;
+    height: 44px;
+    width: 320px;
+  }
+
+  #closePanel {
+    background-color: $col_trimble_gray_light;
+    padding: 8px;
+    margin: 4px 0px 0px 0px;
+  }
+}
+
+.panel-footer {
+  display: flex;
+  justify-content: space-between;
+  position: fixed;
+  width: 320px;
+  height: 48px;
+  bottom: 0;
+  margin-left: -1px;
+  background-color: $col_white;
+  border-left: 1px solid $col_gray_2;
+  border-top: 1px solid $col_gray_2;
+  min-height: 48px;
+  .panel-footer-left {
+    display: flex;
+    justify-content: flex-start;
+  }
+  .panel-footer-right {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  button {
+    margin: 8px;
+  }
+
+  #cancelProcurementListsPanelButton {
+    margin-right: 0;
+  }
+}
