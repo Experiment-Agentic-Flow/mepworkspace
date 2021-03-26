@@ -19,7 +19,7 @@ describe('EstimateTakeoffEffects', () => {
       addItem() { },
       createLuckinsItemWithPrice() { },
       createEstimateLineItem() { },
-      calculateAssemblyPriceLabor: of(),
+      calculateAssemblyPriceLabor() {of()},
     };
 
     let toastServiceStub: ToastService = <any>{
