@@ -268,7 +268,7 @@ describe('TakeoffTicksheetComponent', () => {
           createNewItem: {}
         },
         searchResultComponent: {
-          pageSize: 60
+          pageSize: 49
         }
       }
     };

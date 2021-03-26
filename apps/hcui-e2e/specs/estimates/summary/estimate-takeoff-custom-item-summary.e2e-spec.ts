@@ -75,22 +75,7 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
 
         it('should display correct column values on summary page of custom item - takeoff from full screeen takeoff page', async () => {
             await new EstimateTakeoffPage().clickNextSummaryButton();
-            const cellValuesForRow = await new SummaryPage().gridUK.getAllCellValuesForRow(0);
-            expect(cellValuesForRow).toEqual([
-                UKCustomItem1.ItemType,
-                UKCustomItem1.CatalogNumber,
-                UKCustomItem1.ItemDescription,
-                UKCustomItem1.SizeOne+'x'+UKCustomItem1.SizeTwo+'x'+UKCustomItem1.SizeThree,
-                UKCustomItem1.Manufacturer,
-                UKCustomItem1.Quantity,
-                UKCustomItem1.Price,
-                UKCustomItem1.DiscountMultiplier,
-                UKCustomItem1.NetPrice,
-                UKCustomItem1.Labor,
-                UKCustomItem1.PriceTabPricePerLaborUnit,
-                UKCustomItem1.TotalPrice,
-                UKCustomItem1.TotalLabor
-            ])
+            expect(await new SummaryPage().gridUK.getAllCellValuesForRow(0)).toEqual(Object.values(UKCustomItem1).slice(0,15));
         })
 
         afterAll(async ()=>{

@@ -1,7 +1,9 @@
-import { browser, by, element, protractor} from "protractor";
+import { browser, by, element, protractor } from "protractor";
 import { EventHandler } from "../../../common/handlers/event-handler"
 import { BrowserWaitHelper } from "../../../common/helpers/common/browser-wait.helper";
+import { CommonGridsPage } from "../../common/common-grids.page";
 import { EstimateTakeoffPage } from "./estimate-takeoff.page";
+import { TakeoffLaborGridColumns, TakeoffPricingGridColumns } from "./takeoff-pricing-labor-grid.columns";
 
 export interface CustomItemPageDataModel {
     ItemDescription: string;
@@ -21,7 +23,20 @@ export interface CustomItemPageDataModel {
     TotalLabor?: string
 }
 
+export class TakeoffPricingLaborGrid extends CommonGridsPage {
+    constructor(gridId: string, columns: {}) {
+        super(gridId, columns);
+    }
+}
 export class CreateAndAddTakeoffItemPage {
+    get takeoffPricingGrid(): TakeoffPricingLaborGrid {
+        return new TakeoffPricingLaborGrid('takeoffPricingGrid', TakeoffPricingGridColumns);
+    }
+
+    get takeoffLaborGrid(): TakeoffPricingLaborGrid {
+        return new TakeoffPricingLaborGrid('takeoffLaborGrid', TakeoffLaborGridColumns);
+    }
+
     constructor() {
         this.eventHandler = new EventHandler();
     }
@@ -54,6 +69,11 @@ export class CreateAndAddTakeoffItemPage {
     laborInputBox = element(by.id('tbLabor')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
     priceLaborUnitLaborTabGridCell = element(by.id('takeoffPricingGrid')).element(by.css('td[aria-colindex="2"]'));
     priceLaborUnitLaborTabInputBox = element(by.id('tbPriceLaborUnit')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
+    priceLaborPanel = element(by.id('priceLaborPanel')).element(by.css('div[class="panel-body"]'));
+
+    async clickPricePanel(): Promise<void> {
+        await this.priceLaborPanel.click();
+    }
 
     async enterItemDescription(description: string): Promise<void> {
         await this.eventHandler.sendKeys(description, this.itemDescriptionInputBox);
@@ -68,6 +88,7 @@ export class CreateAndAddTakeoffItemPage {
     }
 
     async clickCreateAndCommitButton(): Promise<void> {
+        await browser.executeScript("arguments[0].scrollIntoView()", this.createAndCommitButton);
         await this.eventHandler.Click(this.createAndCommitButton);
         await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(new EstimateTakeoffPage().grid.getAllDataRowsInGrid().first(), 10000);
     }
@@ -97,18 +118,23 @@ export class CreateAndAddTakeoffItemPage {
     }
 
     async enterPrice(price: string): Promise<void> {
-        await this.eventHandler.Click(this.priceGridCell);
-        await this.eventHandler.sendKeys(price, this.priceInputBox);
+        // await browser.executeScript("arguments[0].scrollIntoView()", this.priceGridCell);
+        // await this.eventHandler.Click(this.priceGridCell);
+        // await this.eventHandler.sendKeys(price, this.priceInputBox);
     }
 
     async enterPriceLaborUnitPriceTab(priceLaborUnit: string): Promise<void> {
+        await browser.executeScript("arguments[0].scrollIntoView()", this.priceLaborUnitPriceTabGridCell);
         await this.eventHandler.Click(this.priceLaborUnitPriceTabGridCell);
         await this.eventHandler.sendKeys(priceLaborUnit, this.priceLaborUnitPriceTabInputBox);
     }
 
     async enterLabor(labor: string): Promise<void> {
-        await this.eventHandler.Click(this.laborGridCell);
-        await this.eventHandler.sendKeys(labor+protractor.Key.ENTER, this.laborInputBox);
+        await browser.executeScript("arguments[0].scrollIntoView()", this.laborGridCell);
+        //await this.eventHandler.Click(this.laborGridCell);
+        await this.laborGridCell.click();
+        //await this.eventHandler.sendKeys(labor + protractor.Key.ENTER, this.laborInputBox);
+        await this.laborInputBox.sendKeys(labor + protractor.Key.ENTER)
     }
 
     async enterPriceLaborUnitLaborTab(priceLaborUnit: string): Promise<void> {
