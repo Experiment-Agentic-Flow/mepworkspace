@@ -180,6 +180,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.selectedCustomItem = rowEventObject;
     this.selectedCustomItem.quantity = null;
     this.selectedCustomItem.wbsMetadata = null;
+    this.takeoffItemSlider.lastUsedNode = this.lastUsedNode;
   }
 
   onCancelForm() {
