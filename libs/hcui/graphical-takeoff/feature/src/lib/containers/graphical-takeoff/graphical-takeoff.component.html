@@ -158,6 +158,7 @@
     (notificationEvent)="onNotifyUser($event)"
     [rotationChange]="currentRotation"
     [notifyOnDelete]="true"
+    (dataChangedEvent)="onDataChanged($event)"
   >
   </mep-canvas>
 
@@ -180,7 +181,7 @@
 <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
   <mep-takeoff-toolbar
     #takeofftoolbar
-    [isAddTakeoffDisabled]="!isScaleSet"
+    [isAddTakeoffDisabled]="!isScaleSet || (isSliderOpened$ | async)"
     [defaultActiveItem]="defaultTakeoffToolbarActiveItem"
     [showNextButton]="true"
     [nextButtonText]="t('nextSummary')"
@@ -214,7 +215,8 @@
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
-  (estimateLineItemQuantityCleared) = "handleEstimateLineItemQuantityCleared()"
+  (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
+  (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
   (estimateLineItemSubmitted)="onCommit()"
 ></mep-takeoff-add-item>
 
@@ -233,6 +235,5 @@
   [panelHeight]="'calc(100% - 98px)'"
   [panelTopPosition]="'48px'"
 ></mep-takeoff-add-custom-item>
-
 
 <!-- to add to mep-takeoff-add-custom-item element later (formSubmitEvent)="onCustomItemFormSubmit($event)" -->

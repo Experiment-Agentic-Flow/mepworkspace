@@ -3,7 +3,7 @@ import * as annotationsActions from './annotations.actions';
 import { Annotation } from '../models/annotation.model';
 import { AnnotationGroup } from '../models/annotation-group.model';
 
-describe('EstimateTakeoff Reducer', () => {
+describe('Annotations Reducer', () => {
   beforeEach(() => {});
 
   describe('default', () => {
@@ -210,4 +210,59 @@ describe('EstimateTakeoff Reducer', () => {
       }]);
     });
   });
+
+  describe('saveNonTakeoffAnnotationsSuccess', () => {
+    it('should add a new non-takeoff annotation group in annotationGroups', () => {
+      const mockNewAnnotationGroup: AnnotationGroup = {
+        id: '111',
+        annotations:[],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        measureType: null
+      }
+
+      const action = annotationsActions.saveNonTakeoffAnnotationsSuccess(mockNewAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toEqual(1);
+      expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
+    });
+
+    it('should find and replace an existing non-takeoff annotation group in annotationGroups', () => {
+      const mockNewAnnotationGroup: AnnotationGroup = {
+        id: 'g1',
+        annotations: <any>[
+          { id: "a1", type: "line", groupType: "arrow", groupId: "g1" },
+          { id: "a2", type: "triangle", groupType: "arrow", groupId: "g1", height: 4242},
+          { id: "a3", type: "circle", groupType: "arrow", groupId: "g1" }
+        ],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        measureType: null
+      }
+
+      const state = <any>{...initialState, annotationGroups: [
+        {
+          ...mockNewAnnotationGroup,
+          annotations: [ { id: "a1", type: "triangle", groupType: "triangle", groupId: "g1", height: 42 } ],
+        },
+        { ...mockNewAnnotationGroup, id: 'g2' },
+      ]};
+
+      const action = annotationsActions.saveNonTakeoffAnnotationsSuccess(mockNewAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toEqual(2);
+      expect(result.annotationGroups.some(a => a.id === "g2"));
+      const found = result.annotationGroups.find(a => a.id === "g1");
+      expect(found.annotations.length).toEqual(3);
+      expect(found.annotations[1].height).toEqual(4242);
+    });
+
+  });
+
 });
