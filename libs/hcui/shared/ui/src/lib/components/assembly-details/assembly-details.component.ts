@@ -1,6 +1,5 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { MEPGridComponent } from '../mep-grid/mep-grid.component';
 import { createGridOptions, MEPGridOptions } from '../mep-grid/options/grid-options';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 

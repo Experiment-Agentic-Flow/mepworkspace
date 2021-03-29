@@ -44,7 +44,7 @@
           editCellTemplate="priceLaborUnitEditTemplate"
           cellTemplate="priceLaborUnitCellTemplate"
           [caption]="t('priceLaborUnit')"
-          [visible]="editable && showPriceLaborUnitColumn"
+          [visible]="showPriceLaborUnitColumn"
           [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
         >
           <dxi-validation-rule
@@ -52,17 +52,6 @@
             min="0.0000000000001"
             message="{{ t('priceLaborValidationRangeMessage') }}"
           ></dxi-validation-rule>
-        </dxi-column>
-
-        <dxi-column
-          width="33%"
-          [allowEditing]="editable"
-          cellTemplate="priceLaborUnitCellTemplate"
-          dataField="priceLaborUnitDisplayValue"
-          cssClass="read-only-cell"
-          [caption]="t('priceLaborUnit')"
-          [visible]="!editable && showPriceLaborUnitColumn"
-        >
         </dxi-column>
         <dxi-column
           [width]="showPriceLaborUnitColumn ? '33%' : '50%'"
@@ -164,24 +153,14 @@
           editCellTemplate="priceLaborUnitEditTemplate"
           cellTemplate='priceLaborUnitCellTemplate'
           [caption]="t('priceLaborUnit')"
-          [visible]="editable && showPriceLaborUnitColumn"
-          [cssClass]="'editable-cell'"
+          [visible]="showPriceLaborUnitColumn"
+          [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
         >
           <dxi-validation-rule
             type="range"
             min="0.0000000000001"
             message="{{ t('priceLaborValidationRangeMessage') }}"
           ></dxi-validation-rule>
-        </dxi-column>
-        <dxi-column
-          width="33%"
-          [allowEditing]="editable"
-          dataField="priceLaborUnitDisplayValue"
-          cellTemplate='priceLaborUnitCellTemplate'
-          cssClass="read-only-cell"
-          [caption]="t('priceLaborUnit')"
-          [visible]="!editable && showPriceLaborUnitColumn"
-        >
         </dxi-column>
         <dxi-column
           [width]="showPriceLaborUnitColumn ? '33%' : '50%'"
