@@ -9,6 +9,8 @@
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
+  [showMepBusy]="isSpinnerVisible"
+  [mepBusySize]="'medium'"
   (open)="onOpenPanel()"
   (close)="onClosePanel()"
 >
@@ -18,9 +20,6 @@
 
   <ng-template #panelContent>
     <form
-      [mepSpinner]="isSpinnerVisible"
-      mepSpinnerSize="medium"
-      mepSpinnerPosition="center"
       [formGroup]="contactForm"
       id="contactForm"
       (ngSubmit)="onSubmit()"
