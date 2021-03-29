@@ -908,7 +908,7 @@ export class ItemManagerHelper {
     await this.TicksheetPage.ClickNextSummaryButton();
     await browser.sleep(3000);
     await this.TicksheetPage.ClickNextCloseoutButton();
-    await browser.sleep(3000);
+    await browser.sleep(5000);
   }
 
   public async GraphicalTakeoffWithCustomItems(company, _estimate) {

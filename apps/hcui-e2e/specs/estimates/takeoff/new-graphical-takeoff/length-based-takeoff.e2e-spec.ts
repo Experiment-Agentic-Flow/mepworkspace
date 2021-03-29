@@ -55,14 +55,14 @@ describe('New graphical takeoff length based takeoff', () => {
     // xit('should create new graphical takeoff to draw length based items for United States Mechanical company', async () => {
     // });
 
-    it('should create new graphical takeoff to draw length based items for United States Electrical copmany', async () => {
+    fit('should create new graphical takeoff to draw length based items for United States Electrical copmany', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
         BranchWiringResources.OneEighthScale,
-        BranchWiringResources.LTA20050, //LTA200-50 Conduit
+        BranchWiringResources.LTA20050,
         xArray,
         yArray,
         BranchWiringResources.TradeService,
@@ -81,7 +81,7 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('15.800');
-      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100 C');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('8.560');
     });
@@ -118,7 +118,7 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('15.800');
-      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100 C');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('8.560');
     });
@@ -151,7 +151,7 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
       expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('1.260');
-      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6 M');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
     });
@@ -182,7 +182,7 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
       expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('1.260');
-      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6 M');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
     });
@@ -214,7 +214,7 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
       expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('1.260');
-      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6 M');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
     });
@@ -244,7 +244,7 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
       expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('1.260');
-      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6 M');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
     });

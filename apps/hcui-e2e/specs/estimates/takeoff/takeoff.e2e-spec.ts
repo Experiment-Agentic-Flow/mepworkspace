@@ -107,7 +107,7 @@ describe('Graphical Takeoff', () => {
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('1,442.97');
       expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('23.000');
-      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100 C');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('57.72');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.920');
     });
@@ -155,7 +155,7 @@ describe('Graphical Takeoff', () => {
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('15.800');
-      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100 C');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('9.567');
     });
