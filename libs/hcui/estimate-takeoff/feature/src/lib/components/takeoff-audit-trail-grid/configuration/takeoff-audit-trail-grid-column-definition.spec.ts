@@ -5,6 +5,7 @@ import {
   WorkBreakdownCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
+import { assert } from 'console';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
@@ -165,6 +166,53 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+  });
+
+  describe('custom validation', () => {
+    it('should return false when lineitem is an assembly and quantity is zero', () => {
+      const eventArg = <any>{
+        data: <any>{ isAssembly: true },
+        value: 0
+      }
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'caption';
+      };
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.validateAssemblyQuantity(eventArg);
+      expect(result).toBeFalsy();
+    });
+
+    it('should return true when lineitem is an assembly and quantity is non-zero', () => {
+      const eventArg = <any>{
+        data: <any>{ isAssembly: true },
+        value: 1
+      }
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'caption';
+      };
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.validateAssemblyQuantity(eventArg);
+      expect(result).toBeTruthy();
+    });
+
+    it('should return true when lineitem is not an assembly', () => {
+      const eventArg = <any>{
+        data: <any>{ isAssembly: false },
+        value: 0
+      }
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'caption';
+      };
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.validateAssemblyQuantity(eventArg);
+      expect(result).toBeTruthy();
     });
   });
 });

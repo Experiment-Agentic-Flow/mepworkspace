@@ -53,7 +53,7 @@
     <div class="form-group" [formGroup]="form">
       <label class="theme-input-label">{{ t('country') }}</label>
       <mep-country-select
-        [currentCountry]="country"
+        [currentCountry]="selectedCountry"
         (selectedCountryChange)="onSelectedCountryChanged($event)"
       ></mep-country-select>
     </div>
