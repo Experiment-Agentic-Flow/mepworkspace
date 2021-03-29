@@ -294,8 +294,20 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
       expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
+      expect(result.isAnnotationGroupUpdated).toBe(true);
     });
     
+  });
+
+  describe('updateAnnotationGroup', () => {
+    it('should set is isAnnotationGroupUpdated and isAnnotationGroupError to false ', () => {
+     
+      const action = annotationsActions.updateAnnotationGroup(<any>{});
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.isAnnotationGroupUpdated).toBe(false);
+      expect(result.isAnnotationGroupError).toBe(false);
+    });
   });
 
 });

@@ -31,7 +31,7 @@ const getAnnotationGroups = createSelector(getAnnotationsState, (state: Annotati
   return state.annotationGroups;
 });
 
-export const getIsAnnotationGroupUpdatedSuccess = createSelector(
+export const getIsAnnotationGroupUpdated = createSelector(
   getAnnotationsState,
   (state: AnnotationsState) => state.isAnnotationGroupUpdated
 );
@@ -47,6 +47,6 @@ export const annotationsQuery = {
   getCurrentLineItemQuantity,
   getFlattenedAnnotations,
   getAnnotationGroups,
-  getIsAnnotationGroupUpdatedSuccess,
+  getIsAnnotationGroupUpdated,
   getIsAnnotationGroupError
 };

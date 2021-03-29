@@ -94,7 +94,6 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.updateEstimateLineItemQuantitySuccess.type: {
       state = {
         ...state,
-        selectedEstimateLineItem: undefined,        
         isEstimateItemQuantityUpdated: true
       };
       break;
