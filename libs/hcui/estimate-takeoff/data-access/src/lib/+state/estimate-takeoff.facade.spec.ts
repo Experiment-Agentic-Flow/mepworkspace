@@ -119,6 +119,19 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
+  it('updateEstimateLineItemQuantity() should dispatch a updateEstimateLineItemQuantity() action to update the EstimateLineItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const estimateItem: EstimateLineItem = <any>{};
+    subject.updateEstimateLineItemQuantity("123456", 194.34);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.updateEstimateLineItemQuantity({ itemId: "123456", quantity: 194.34 })
+    );
+  });
+
   it('isEstimateItemCreated$ should return true if estimateLineItem has been created', () => {
     const storeMock = TestBed.inject(Store);
     spyOn(storeMock, 'select').and.callFake((selector) => {
@@ -132,6 +145,23 @@ describe('EstimateTakeoffFacade', () => {
 
     const emits = [];
     subject.isEstimateItemCreated$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toBeTruthy();
+  });
+
+  it('isEstimateItemQuantityUpdated$ should return true if estimateLineItem has been updated', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getIsEstimateItemQuantityUpdated) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.isEstimateItemQuantityUpdated$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toBeTruthy();
   });
