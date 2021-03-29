@@ -4,11 +4,10 @@ export const UKCustomItem1 = {
   ItemDescription: 'CustomItem1',
   Size: '1x2x3',
   Manufacturer: 'Siemens',
-  Quantity: '5.00',
   Supplier: '',
   QuoteRequest: '',
+  Quantity: '5.00',
   Price: '10.00',
-  PriceTabPricePerLaborUnit: '1',
   DiscountMultiplier: '1.000',
   NetPrice: '10.00', //price *
   Labor: '2.000',
@@ -29,16 +28,13 @@ export const UKCustomItemTakeoff1 = {
 };
 export const SwissCustomItem1 = {
   CatalogNumber: 'ABC123',
-  DiscountMultiplier: '1.000',
   ItemDescription: 'SwissCustomItem1',
   Manufacturer: 'Siemens',
-  NetPrice: '10.00', //price *
-  Price: '10.00',
-  PriceTabPricePerLaborUnit: '1',
   Quantity: '5.00',
-  Supplier: '',
+  Price: '10.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '10.00', //price *
   Labor: '2.000',
-  LaborTabPricePerLaborUnit: '1',
   PriceLaborUnit: '1',
   TotalPrice: '50.00', //price * quantity
   TotalLabor: '10.000',
@@ -52,25 +48,25 @@ export const SwissCustomItemTakeoff1 = {
   TotalLabor: '20.000',
 };
 export const USCustomItem1 = {
-  CatalogNumber: 'ABC123',
-  DiscountMultiplier: '1.000',
-  ItemDescription: 'CustomItem1',
   ItemType: 'Elbow',
+  CatalogNumber: 'ABC123',
+  ItemDescription: 'CustomItem1',
+  Size: '1x2x3',
   Manufacturer: 'Siemens',
-  Material: 'Copper',
-  NetPrice: '10.00', //price *
-  Price: '10.00',
-  PriceTabPricePerLaborUnit: '1',
-  Quantity: '5.00',
-  SizeOne: '1',
-  SizeTwo: '2',
-  SizeThree: '3',
   Supplier: '',
+  QuoteReqest: '',
+  Quantity: '5.00',
+  Price: '10.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '10.00', //price *
   Labor: '2.000',
-  LaborTabPricePerLaborUnit: '1',
   PriceLaborUnit: '1',
   TotalPrice: '50.00', //price * quantity
   TotalLabor: '10.000',
+  Material: 'Copper',
+  SizeOne: '1',
+  SizeTwo: '2',
+  SizeThree: '3',
 };
 export const USCustomItemTakeoff1 = {
   Price: '10.00',
@@ -168,9 +164,9 @@ export const UKCustomItemWith0Price = {
   ItemDescription: 'UKCustomItemMissingPrice',
   Size: '1x2x3',
   Manufacturer: 'Siemens',
-  Quantity: '5.00',
   Supplier: '',
   QuoteReqest: '',
+  Quantity: '5.00',
   Price: '0.00',
   DiscountMultiplier: '',
   NetPrice: '0.00', //price *
@@ -222,9 +218,9 @@ export const UKCustomItemWith0Labor = {
   ItemDescription: 'UKCustomItemMissingLabor',
   Size: '1x2x3',
   Manufacturer: 'Siemens',
-  Quantity: '5.00',
   Supplier: '',
   QuoteReqest: '',
+  Quantity: '5.00',
   Price: '10.00',
   DiscountMultiplier: '1.000',
   NetPrice: '10.00', //price *
@@ -275,9 +271,9 @@ export const UKCustomItemWith0Price0Labor = {
   ItemDescription: 'UKCustomItemMissingPriceAndLabor',
   Size: '1x2x3',
   Manufacturer: 'Siemens',
-  Quantity: '5.00',
   Supplier: '',
   QuoteReqest: '',
+  Quantity: '5.00',
   Price: '0.00',
   DiscountMultiplier: '',
   NetPrice: '0.00', //price *

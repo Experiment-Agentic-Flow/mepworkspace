@@ -136,7 +136,7 @@ describe('Custom item in full screen takeoff', () => {
         SwissCustomItem1.Manufacturer,
         SwissCustomItem1.Price,
         SwissCustomItem1.Labor,
-        SwissCustomItem1.PriceTabPricePerLaborUnit,
+        SwissCustomItem1.PriceLaborUnit,
       ]);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await browser.sleep(2000);
@@ -204,7 +204,7 @@ describe('Custom item in full screen takeoff', () => {
         SwissCustomItem1.Manufacturer,
         SwissCustomItem1.Price,
         SwissCustomItem1.Labor,
-        SwissCustomItem1.PriceTabPricePerLaborUnit,
+        SwissCustomItem1.PriceLaborUnit,
       ]);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await browser.sleep(2000);
@@ -358,7 +358,7 @@ describe('Custom item in full screen takeoff', () => {
         UKCustomItem1.Manufacturer,
         UKCustomItem1.Price,
         UKCustomItem1.Labor,
-        UKCustomItem1.PriceTabPricePerLaborUnit,
+        UKCustomItem1.PriceLaborUnit,
       ]);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await browser.sleep(2000);
@@ -429,7 +429,7 @@ describe('Custom item in full screen takeoff', () => {
         UKCustomItem1.Manufacturer,
         UKCustomItem1.Price,
         UKCustomItem1.Labor,
-        UKCustomItem1.PriceTabPricePerLaborUnit,
+        UKCustomItem1.PriceLaborUnit,
       ]);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await browser.sleep(2000);
@@ -585,7 +585,7 @@ describe('Custom item in full screen takeoff', () => {
         USCustomItem1.Manufacturer,
         USCustomItem1.Price,
         USCustomItem1.Labor,
-        USCustomItem1.PriceTabPricePerLaborUnit,
+        USCustomItem1.PriceLaborUnit,
       ]);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await browser.sleep(2000);
@@ -656,7 +656,7 @@ describe('Custom item in full screen takeoff', () => {
         USCustomItem1.Manufacturer,
         USCustomItem1.Price,
         USCustomItem1.Labor,
-        USCustomItem1.PriceTabPricePerLaborUnit,
+        USCustomItem1.PriceLaborUnit,
       ]);
       await _estimateTakeoffPage.clickAuditTrailButton();
       await browser.sleep(2000);
