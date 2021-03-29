@@ -23,7 +23,9 @@ describe('TakeoffAddCustomItemComponent', () => {
   };
 
   const mockWbsSelectionComponent = {
-    workBreakdownSelection: <any>{},
+    workBreakdownSelection: <any>{
+      selectedItem: <any> { }
+    },
   };
 
   const mockItemDetailsComponent = {
@@ -45,6 +47,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component = fixture.componentInstance;
 
     component.isFormSubmitted$ = of(false);
+    component.featureWbs = false;
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
@@ -188,7 +191,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.isFormSubmitted = true;
     component.itemForm = new FormBuilder().group({});
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
-    component.workBreakdownSelection = () => mockWbsSelectionComponent;
+    component.featureWbs = false;
     const expectedPriceLaborQuantity = {
       price: {
         price: 0,
