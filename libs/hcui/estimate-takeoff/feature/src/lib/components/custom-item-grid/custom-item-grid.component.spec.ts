@@ -13,10 +13,10 @@ describe('CustomItemGridComponent', () => {
   beforeEach(() => {
     const customItemGridConfigFactoryStub = <any>{
       getGridOptions() {
-        return <any>{ editing: {}, scrolling: {}, dataSource: <any>{} };
+        return <any>{ editing: {}, scrolling: {}, dataSource: <any>{}, stateStoring: { storageKey: '' } };
       },
     };
-    const stateService = { contentViewType$: EMPTY };
+    const stateService = { contentViewType$: EMPTY, userId$: EMPTY };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -146,5 +146,22 @@ describe('CustomItemGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.customItemSelectedEvent.emit).not.toHaveBeenCalled();
+  });
+
+  it('should provide a storage key for saving grid state that is unique for the user and the custom item grid', () => {
+    const stateservice = TestBed.inject(StateService);
+    stateservice.contentViewType$ = of(ContentViewType.UK);
+    stateservice.userId$ = of('user-id-1');
+
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = <any>{};
+    component.deselectRow = of(false);
+
+    fixture.detectChanges();
+
+    const expectedStorageKey = 'custom-item-grid-user-state-user-id-1';
+
+    expect(component.gridOptions.stateStoring.storageKey).toEqual(expectedStorageKey);
   });
 });

@@ -28,7 +28,11 @@ describe('EstimateTakeoffStateService', () => {
       return EMPTY;
     },
   };
-  const mepAuthenticateFacadeStub = <any>{};
+  const mepAuthenticateFacadeStub = <any>{
+    get userId$() {
+      return EMPTY;
+    },
+  };
   const contentViewTypeServiceStub = <any>{};
   const wbsFacadeStub = <any>{
     get customerForestId$() {
@@ -73,9 +77,9 @@ describe('EstimateTakeoffStateService', () => {
           provide: WbsFacade,
           useFactory: () => wbsFacadeStub,
         },
-        { 
+        {
           provide: EstimateItemHelper,
-          useFactory: () => estimateItemHelperStub 
+          useFactory: () => estimateItemHelperStub
         },
       ],
     })
@@ -140,6 +144,18 @@ describe('EstimateTakeoffStateService', () => {
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
     service.nodesLoaded$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
+  });
+
+  it('should set userId$ with the userId$ from MepAuthenticateFacade', () => {
+    const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const expected = 'used-id-1';
+    spyOnProperty(mepAuthenticateFacade, 'userId$').and.returnValue(of(expected));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.userId$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
   });
