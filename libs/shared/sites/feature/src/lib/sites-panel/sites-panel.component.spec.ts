@@ -246,7 +246,7 @@ describe('SitesPanelComponent', () => {
 
   using
     .cases([''], [' '], [null], [undefined])
-    .it('getFormValue should return empty string when the value in the form in invalid', (name) => {
+    .it('getFormValue should return empty string when the value in the form is invalid', (name) => {
       component.initForm();
       const site = {
         id: '',
