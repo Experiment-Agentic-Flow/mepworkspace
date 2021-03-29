@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Router } from '@angular/router';
-// import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-contacts',
@@ -15,7 +15,11 @@ export class ContactsComponent implements OnInit {
   isPanelOpen$: Observable<boolean>;
   selectedContact: Contact;
 
-  constructor(private contactsFacade: ContactsFacade, private router: Router) {}
+  constructor(
+    private contactsFacade: ContactsFacade,
+    private router: Router,
+    private confirmationDialog: ConfirmationDialog
+  ) {}
 
   ngOnInit() {
     this.contacts$ = this.contactsFacade.contacts$;
@@ -53,12 +57,12 @@ export class ContactsComponent implements OnInit {
   }
 
   onDeleteContact(contactId: string) {
-    // const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
 
-    // deleteDialog.then((dialogResult: any) => {
-    //   if (dialogResult) {
-    this.contactsFacade.deleteContact(contactId);
-    //   }
-    // });
+    deleteDialog.then((dialogResult: any) => {
+      if (dialogResult) {
+        this.contactsFacade.deleteContact(contactId);
+      }
+    });
   }
 }
