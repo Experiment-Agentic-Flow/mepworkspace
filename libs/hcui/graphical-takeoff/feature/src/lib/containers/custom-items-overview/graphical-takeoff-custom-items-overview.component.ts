@@ -39,7 +39,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   @Input() isSwissRegion$;
   @Input() isEUContent$;
   @Input() estimateIndustry$;
-  @Input() customItemFormCleared;
 
   @Output() customItemFormUpdated = new EventEmitter<EstimateLineItem>();
   @Output() customItemFormSubmitted = new EventEmitter<{ estimateItem: EstimateLineItem; node: WbsNode }>();
