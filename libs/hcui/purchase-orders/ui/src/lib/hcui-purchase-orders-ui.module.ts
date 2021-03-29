@@ -8,6 +8,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { InformationForSupplierComponent } from './components/information-for-supplier/information-for-supplier.component';
 import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 import { SharedSitesUiModule } from '@hcworkspace/shared/sites/ui';
+import { TranslocoModule } from '@ngneat/transloco';
 
 @NgModule({
   imports: [
@@ -19,6 +20,7 @@ import { SharedSitesUiModule } from '@hcworkspace/shared/sites/ui';
     SharedUiModule,
     DxDateBoxModule,
     DxFormModule,
+    TranslocoModule
   ],
   declarations: [InformationForSupplierComponent],
   exports: [InformationForSupplierComponent],
