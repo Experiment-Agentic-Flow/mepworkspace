@@ -1506,9 +1506,13 @@
       "informationForSupplier": {
         "title" : "Information For Supplier",
         "supplier": "Supplier",
+        "supplierPlaceholder": "Type to filter",
         "dateRequired": "Date Required",
+        "dateRequiredPlaceholder": "mm/dd/yyyy",
+        "dateRequiredDisplayFormat": "MM/dd/yyyy",        
         "deliverySite": "Delivery Site",
-        "externalNotes": "External Notes"
+        "externalNotes": "External Notes",
+        "externalNotesPlaceholder": "Enter external notes"
       }
     },
     "failedSavePurchaseOrder": "Failed to save purchase order",

@@ -1501,7 +1501,18 @@
         "draft": "Draft",
         "confirmed": "Confirmed"
       },
-      "creationDate":"Creation Date"
+      "creationDate":"Creation Date",
+      "informationForSupplier": {
+        "title" : "Information For Supplier",
+        "supplier": "Supplier",
+        "supplierPlaceholder": "Type to filter",
+        "dateRequired": "Date Required",
+        "dateRequiredPlaceholder": "dd/mm/yyyy",
+        "dateRequiredDisplayFormat": "dd/MM/yyyy",        
+        "deliverySite": "Delivery Site",
+        "externalNotes": "External Notes",
+        "externalNotesPlaceholder": "Enter external notes"
+      }
     },
     "failedSavePurchaseOrder": "Failed to save purchase order",
     "failedLoadPurchaseOrders": "Failed to load purchase orders",
