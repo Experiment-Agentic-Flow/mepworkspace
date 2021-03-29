@@ -95,11 +95,45 @@ describe('PricingLaborComponent', () => {
     const closeEditCellSpy = spyOn(component.pricingGrid.instance, 'closeEditCell');
 
     fixture.detectChanges();
-    component.onPriceChanged(newPrice);
+    const data = { data: { price: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => { } };
+    const setSpy = spyOn(data, 'setValue');
+    component.onPriceChanged(data, newPrice);
 
     expect(component.priceLaborQuantity.price.price).toEqual(newPrice);
     expect(component.priceDataSource[0].price).toEqual(newPrice);
     expect(closeEditCellSpy).toHaveBeenCalled();
+    expect(setSpy).toHaveBeenCalledWith(newPrice);
+  });
+
+  it('onPriceChanged()  should not set the value of price if new value is less than 0', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
+    const priceLaborQuantity = {
+      price: { price: 30, totalPrice: 20 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+    };
+    const newPrice = 0;
+    component.priceLaborQuantity = priceLaborQuantity;
+
+    fixture.detectChanges();
+
+    component.pricingGrid = <any>{
+      instance: {
+        closeEditCell() { },
+      },
+    };
+
+    fixture.detectChanges();
+    const data = { data: { price: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => { } };
+    const setSpy = spyOn(data, 'setValue');
+    component.onPriceChanged(data, newPrice);
+
+    expect(component.priceLaborQuantity.price.price).toEqual(30);
+    expect(component.priceDataSource[0].price).toEqual(30);
+    expect(setSpy).toHaveBeenCalledWith(newPrice);
   });
 
   it('onLaborChanged() should update the priceLaborQuantity, laborDatasource and close the edited cell', async () => {
@@ -125,12 +159,50 @@ describe('PricingLaborComponent', () => {
     const closeEditCellSpy = spyOn(component.laborGrid.instance, 'closeEditCell');
 
     fixture.detectChanges();
-    component.onLaborChanged(newLabor);
+    const data = { data: { labor: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => { } };
+    const setSpy = spyOn(data, 'setValue');
+
+    component.onLaborChanged(data, newLabor);
 
     expect(component.priceLaborQuantity.labor.labor).toEqual(newLabor);
     expect(component.laborDataSource[0].labor).toEqual(newLabor);
     expect(closeEditCellSpy).toHaveBeenCalled();
+    expect(setSpy).toHaveBeenCalledWith(newLabor);
   });
+
+  it('onLaborChanged() should not set the value of labor if new value is less than 0', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
+    const priceLaborQuantity = {
+      price: { price: 30, totalPrice: 20 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+    };
+    const newLabor = 0;
+    component.priceLaborQuantity = priceLaborQuantity;
+
+    fixture.detectChanges();
+
+    component.laborGrid = <any>{
+      instance: {
+        closeEditCell() { },
+      },
+    };
+    const closeEditCellSpy = spyOn(component.laborGrid.instance, 'closeEditCell');
+
+    fixture.detectChanges();
+    const data = { data: { labor: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => { } };
+    const setSpy = spyOn(data, 'setValue');
+
+    component.onLaborChanged(data, newLabor);
+
+    expect(component.priceLaborQuantity.labor.labor).toEqual(40);
+    expect(component.laborDataSource[0].labor).toEqual(40);
+    expect(setSpy).toHaveBeenCalledWith(newLabor);
+  });
+
 
   it('onPricePerLaborUnitChanged() should set the value of priceLaborUnit in takeoff pricing grid', async () => {
     const fixture = TestBed.createComponent(PricingLaborComponent);
@@ -232,10 +304,10 @@ describe('PricingLaborComponent', () => {
     it('should calculate total price and set the new price for priceLaborQuantity', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-  
+
       const rowData = { price: 30, priceLaborUnit: 6 };
       const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
-  
+
       component.priceLaborQuantity = {
         price: { price: 30, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 200 },
@@ -243,9 +315,9 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
-  
+
       component.calculateTotalPrice(rowData);
-  
+
       expect(calculateTotalSpy).toHaveBeenCalled();
       component.priceLaborQuantityEvent.subscribe((data) => {
         expect(data.price.totalPrice).toEqual(20);
@@ -255,10 +327,10 @@ describe('PricingLaborComponent', () => {
     it('should calculate total price of 0 when the price is 0', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-  
+
       const rowData = { price: 30, priceLaborUnit: 6 };
       const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
-  
+
       component.priceLaborQuantity = {
         price: { price: 0, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 200 },
@@ -266,9 +338,9 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
-  
+
       component.calculateTotalPrice(rowData);
-  
+
       expect(calculateTotalSpy).toHaveBeenCalled();
       component.priceLaborQuantityEvent.subscribe((data) => {
         expect(data.price.totalPrice).toEqual(0);
@@ -278,10 +350,10 @@ describe('PricingLaborComponent', () => {
     it('should calculate total price of 0 when the priceLaborUnit is not set', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-  
+
       const rowData = { price: 30, priceLaborUnit: 6 };
       const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
-  
+
       component.priceLaborQuantity = {
         price: { price: 10, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 200 },
@@ -289,24 +361,24 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: undefined,
         priceLaborUnitDisplayValue: '1',
       };
-  
+
       component.calculateTotalPrice(rowData);
-  
+
       expect(calculateTotalSpy).toHaveBeenCalled();
       component.priceLaborQuantityEvent.subscribe((data) => {
         expect(data.price.totalPrice).toEqual(0);
       });
     });
   });
-  
+
   describe('calculateTotalLabor', () => {
     it('should calculate total labor and set the new labor for priceLaborQuantity', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-  
+
       const rowData = { labor: 40, priceLaborUnit: 5 };
       const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
-  
+
       component.priceLaborQuantity = {
         price: { price: 30, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 80 },
@@ -314,9 +386,9 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
-  
+
       component.calculateTotalLabor(rowData);
-  
+
       expect(calculateTotalSpy).toHaveBeenCalled();
       component.priceLaborQuantityEvent.subscribe((data) => {
         expect(data.labor.totalLabor).toEqual(80);
@@ -326,10 +398,10 @@ describe('PricingLaborComponent', () => {
     it('should calculate total labor of 0 when the labor is 0', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-  
+
       const rowData = { labor: 40, priceLaborUnit: 5 };
       const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
-  
+
       component.priceLaborQuantity = {
         price: { price: 30, totalPrice: 20 },
         labor: { labor: 0, totalLabor: 80 },
@@ -337,9 +409,9 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
-  
+
       component.calculateTotalLabor(rowData);
-  
+
       expect(calculateTotalSpy).toHaveBeenCalled();
       component.priceLaborQuantityEvent.subscribe((data) => {
         expect(data.labor.totalLabor).toEqual(0);
@@ -349,10 +421,10 @@ describe('PricingLaborComponent', () => {
     it('should calculate total labor of 0 when the priceLaborUnit is not set', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-  
+
       const rowData = { labor: 40, priceLaborUnit: 5 };
       const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
-  
+
       component.priceLaborQuantity = {
         price: { price: 30, totalPrice: 20 },
         labor: { labor: 10, totalLabor: 80 },
@@ -360,9 +432,9 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: undefined,
         priceLaborUnitDisplayValue: '1',
       };
-  
+
       component.calculateTotalLabor(rowData);
-  
+
       expect(calculateTotalSpy).toHaveBeenCalled();
       component.priceLaborQuantityEvent.subscribe((data) => {
         expect(data.labor.totalLabor).toEqual(0);
@@ -370,7 +442,7 @@ describe('PricingLaborComponent', () => {
     });
   });
 
-  
+
   it('should not set priceLaborUnitDisplayValue for priceDataSource and laborDataSource if the component is editable', async () => {
     const fixture = TestBed.createComponent(PricingLaborComponent);
     const component = fixture.componentInstance;
@@ -387,7 +459,7 @@ describe('PricingLaborComponent', () => {
     expect(component.laborDataSource[0].priceLaborUnitDisplayValue).toBeUndefined();
     expect(component.priceDataSource[0].priceLaborUnitDisplayValue).toBeUndefined();
   });
-  
+
   it('should set price to 0 if the priceLaborQuantity.price is not set', async () => {
     const fixture = TestBed.createComponent(PricingLaborComponent);
     const component = fixture.componentInstance;

@@ -12,7 +12,7 @@
         [showColumnHeaders]="true"
         [showBorders]="true"
         [hoverStateEnabled]="true"
-        [height]="'100%'"        
+        [height]="'100%'"
         [noDataText]="t('noData')"
         [dataSource]="priceDataSource"
         [allowColumnResizing]="true"
@@ -89,7 +89,7 @@
         >
           {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
         </div>
-        
+
         <div
           *dxTemplate="let cell of 'priceLaborUnitCellTemplate'"
           [attr.data-test-row]="cell.rowIndex"
@@ -114,7 +114,7 @@
             #tbPrice
             id="tbPrice"
             value="{{ data.data.price }}"
-            (onValueChanged)="onPriceChanged(this.tbPrice.value)"
+            (onValueChanged)="onPriceChanged(data, this.tbPrice.value)"
             valueChangeEvent="change"
             format="#,##0.##"
             dataType="number"
@@ -153,7 +153,7 @@
         >
           <dxi-validation-rule
             type="range"
-            min="0.00"
+            min="0.000"
             message="{{ t('laborValidationRangeMessage') }}"
           ></dxi-validation-rule>
         </dxi-column>
@@ -173,7 +173,7 @@
             message="{{ t('priceLaborValidationRangeMessage') }}"
           ></dxi-validation-rule>
         </dxi-column>
-        <dxi-column   
+        <dxi-column
           width="33%"
           [allowEditing]="editable"
           dataField="priceLaborUnitDisplayValue"
@@ -183,7 +183,7 @@
           [visible]="!editable && showPriceLaborUnitColumn"
         >
         </dxi-column>
-        <dxi-column  
+        <dxi-column
           [width]="showPriceLaborUnitColumn ? '33%' : '50%'"
           dataField="totalLabor"
           cellTemplate="precisionThreeCellBold"
@@ -197,7 +197,7 @@
             #tbLabor
             id="tbLabor"
             value="{{ data.data.labor }}"
-            (onValueChanged)="onLaborChanged(this.tbLabor.value)"
+            (onValueChanged)="onLaborChanged(data, this.tbLabor.value)"
             format="#,##0.###"
             dataType="number"
           >
