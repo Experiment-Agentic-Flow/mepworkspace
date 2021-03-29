@@ -1068,8 +1068,8 @@
   },
   "sites": {
     "title": "Standorte",
-    "createNew": "Neu Erstellen",
-    "noSite": "Es sind keine Baustellen zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Neu Erstellen\" eine Baustelle an.",
+    "createNew": "Standorte erstellen",
+    "noSite": "Es sind keine Baustellen zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Standorte erstellen\" eine Baustelle an.",
     "createNewSite": "Neuen Standort erstellen",
     "siteNameColumn": "Name",
     "backToSites": "Zurück zu Baustellen",
@@ -1091,7 +1091,7 @@
     "stateProvince": "Bundesland / Landkreis / Region",
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
-    "siteNamePlaceholder":"[Enter site name]",
+    "siteNamePlaceholder":"Name des Standorts eingeben",
     "addressLine1Placeholder":"[Enter address line 1]",
     "addressLine2Placeholder":"[Enter address line 2]",
     "cityPlaceholder":"[Enter city]",
@@ -1103,7 +1103,12 @@
     "deleteSite": "Baustelle löschen",
     "warningDelete": "Soll diese Baustelle wirklich gelöscht werden?",
     "noSitesFound": "Keine Standorte gefunden",
-    "typeToFilterOrEnter": "Filterbegriff eingeben"
+    "typeToFilterOrEnter": "Filterbegriff eingeben",
+    "sitesPanel": {
+      "panelTitle": "Standorte erstellen",
+      "cancelButton": "Abbrechen",
+      "createButton": "Erstellen"
+    }
   },
   "country-select":{
     "countryPlaceholder":"Land eingeben",
