@@ -4,7 +4,7 @@ import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map, switchMap, takeWhile, withLatestFrom,filter } from 'rxjs/operators';
+import { map, switchMap, takeWhile, withLatestFrom, filter } from 'rxjs/operators';
 import { ContentProvider, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -32,6 +32,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   regionIndustryReferenceTreeId$: Observable<string>;
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
+  userId$: Observable<string>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -76,6 +77,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     );
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
+    this.userId$ = this.mepAuthenticateFacade.userId$;
   }
 
   prepareWbsNodeCreation(nodeName: string) {
@@ -86,7 +88,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.wbsFacade.loadNodes(forestId, treeId);
   }
 
-  addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode){
+  addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode) {
     this.estimateItemHelper.addEstimateItem(estimateLineItem, node);
   }
 
