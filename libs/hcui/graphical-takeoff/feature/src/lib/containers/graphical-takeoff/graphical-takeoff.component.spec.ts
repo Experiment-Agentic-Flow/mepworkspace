@@ -44,6 +44,8 @@ import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { By } from '@angular/platform-browser';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/data-access';
+import { using } from 'jasmine-test-cases';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -273,11 +275,13 @@ describe('GraphicalTakeoffComponent', () => {
         clearSelectedEstimateLineItem: () => { },
         resetSelectedEstimateLineItem: () => { },
         saveCalibratedDrawingScale() { },
+        saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {},
         saveTakeoff(takeoffModel: TakeoffViewModel, counts: any) { },
         selectDrawing(drawing: any) { },
         setScale(scale, drawing) { },
         toggleAddTakeoffItemSlider: () => { },
         unloadTakeoff() { },
+
         updateAnnotationsAndEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
           return of();
         },
@@ -691,7 +695,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' });
       });
 
-      it('should call setScale passing the active scale associated with the drawing from state when the activeScale on the component is truthy but the ids are different ', () => {
+      it('should call setScale passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
         const stateService = TestBed.inject(StateService);
         stateService.activeDrawingScale$ = of({ id: '123' });
         component.activeScale = { id: '456' };
@@ -701,18 +705,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' });
       });
-
-      it('should not call setScale when the active scale associated with the drawing from state and the activescale on tyyhe componment are equal', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.activeDrawingScale$ = of({ id: '123' });
-        component.activeScale = { id: '123' };
-        const setScaleSpy = spyOn(component, 'setScale');
-
-        component.streamActiveScale();
-
-        expect(setScaleSpy).not.toHaveBeenCalled();
-      });
-
+      
       it('should call setScale with the default scale if state activeScale is undefined', () => {
         const stateService = TestBed.inject(StateService);
         stateService.activeDrawingScale$ = of(undefined);
@@ -1165,11 +1158,11 @@ describe('GraphicalTakeoffComponent', () => {
         const stateService = TestBed.inject(StateService);
         const updateCurrentAnnotationGroupSpy = spyOn(stateService, 'updateCurrentAnnotationGroup');
 
-        const dummyRawShapes: CanvasObject[] = [<CanvasObject>{ type: 'circle' }, <CanvasObject>{ type: 'circle' }];
+        const dummyRawShapes: Annotation[] = [<Annotation>{ type:'circle' }, <Annotation>{ type:'circle' }];
 
         const dummyEvent = { name: CANVAS_CALLBACK.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
 
-        const extractRawShapeSpy = spyOn(component, 'extractRawShape');
+        const extractRawShapeSpy = spyOn(component, 'extractRawShapes');
 
         component.activeCommand = <CanvasCommand>{
           commandArgs: {},
@@ -2086,4 +2079,107 @@ describe('GraphicalTakeoffComponent', () => {
       expect(addTakeoffPanel.showBusy).toBeFalsy();
     });
   });
+
+  describe('onDataChanged()', () => {
+    it('should do nothing if invalid event action', () => {
+      const stateService = TestBed.inject(StateService);
+      const saveSpy = spyOn(stateService, 'saveNonTakeoffAnnotations');
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      const fakeEvent = { action: null };
+
+      component.onDataChanged(fakeEvent);
+
+      expect(saveSpy).not.toHaveBeenCalled();
+    });
+
+    using.cases('rectangle','circle','arrow','stickyNote')
+    .it('should save a non-takeoff annotation by checking the group type, building an annotation group, and calling saveNonTakeoffAnnotations', (shapeName) => {
+      const stateService = TestBed.inject(StateService);
+      const saveSpy = spyOn(stateService, 'saveNonTakeoffAnnotations');
+      const mockObject = <any>{ groupType: shapeName, groupId: "a1", id: "foo42" };
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: "foo43" }];
+      const fakeEvent = { action: "save", data: { objects: mockCanvasObjects } };
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      const extractSpy = spyOn(component, "extractRawShapes").and.returnValue(mockCanvasObjects);
+
+      component.selectedEstimateId = "b2";
+      component.activeDrawing = <any>{ id: "c3" };
+      component.activeCommandId = null;
+
+      const expectedAnnotationGroup = <any>{
+        id: "a1",
+        drawingId: "c3",
+        estimateId: "b2",
+        measureType: null,
+        estimateLineItemId: null,
+        annotations: mockCanvasObjects
+      }
+
+      component.onDataChanged(fakeEvent);
+
+      expect(saveSpy).toHaveBeenCalledWith(expectedAnnotationGroup);
+      expect(extractSpy).toHaveBeenCalledWith(mockCanvasObjects, false);
+    });
+
+    using.cases(['asdf'], null)
+    .it('should NOT save a non-takeoff annotation by if the group type does not match a proper shape or tool name', (shapeName) => {
+      const stateService = TestBed.inject(StateService);
+      const saveSpy = spyOn(stateService, 'saveNonTakeoffAnnotations');
+      const mockObject = <any>{ groupType: shapeName, groupId: "a1", id: "foo42" };
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: "foo43" }];
+      const fakeEvent = { action: "save", data: { objects: mockCanvasObjects } };
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      const extractSpy = spyOn(component, "extractRawShapes").and.returnValue(mockCanvasObjects);
+
+      component.onDataChanged(fakeEvent);
+
+      expect(saveSpy).not.toHaveBeenCalled();
+      expect(extractSpy).not.toHaveBeenCalled();
+    });
+
+  });
+
+  describe('extractRawShapes()', () => {
+
+    it('should return an array of parsed raw shape objects with the takeoff id set', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ id: "e1" };
+      const mockObject = <any>{ 
+        id: "a1",
+        rawShape: '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}'
+      };
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: "a2" }, { ...mockObject, id: "a3" }];
+
+      const result = <any>component.extractRawShapes(mockCanvasObjects, true);
+
+      expect(result[0].str).toEqual("str");
+      expect(result[0].bit).toEqual(false);
+      expect(result[0].obj.key).toEqual("val");
+      expect(result[0].groupType).toEqual("rectangle");
+      expect(result[0].groupId).toEqual("g1");
+      expect(result[0].takeoffId).toEqual("e1");
+      expect(result.length).toEqual(3);
+    });
+
+    it('should return an array of parsed raw shape objects with the takeoff id NOT set', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ id: "e1" };
+      const mockObject = <any>{ 
+        id: "a1",
+        rawShape: '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}'
+      };
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: "a2" }, { ...mockObject, id: "a3" }];
+
+      const result = <any>component.extractRawShapes(mockCanvasObjects, false);
+
+      expect(result[0].takeoffId).toBeFalsy();
+    });
+
+  });
+
 });

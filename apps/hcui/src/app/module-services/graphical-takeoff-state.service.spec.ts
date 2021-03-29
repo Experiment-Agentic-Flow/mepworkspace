@@ -577,4 +577,18 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(estimateTakeoffFacade.takeoffQuantityChanged).toHaveBeenCalledWith(100);
   });
+
+  it('should call AnnotationsFacade.saveNonTakeoffAnnotations if called on the state service', () => {
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+    annotationsFacadeStub.saveNonTakeoffAnnotations = (arg:any)=>{};
+
+    const facadeSpy = spyOn(annotationsFacadeStub, 'saveNonTakeoffAnnotations');
+    const subject = TestBed.inject(GraphicalTakeoffStateService);
+    const annotationGroup = <any>{ id: "test" };
+
+    subject.saveNonTakeoffAnnotations(annotationGroup);
+
+    expect(facadeSpy).toHaveBeenCalledWith(annotationGroup);
+  });
+  
 });
