@@ -1067,8 +1067,8 @@
   },
   "sites": {
     "title": "Sites",
-    "createNew": "Créer",
-    "noSite": "Il n'y a aucun site à afficher. Créez un site en cliquant sur le bouton \"Créer\".",
+    "createNew": "Créer un site",
+    "noSite": "Il n'y a aucun site à afficher. Créez un site en appuyant sur le bouton \"Créer un site\".",
     "createNewSite": "Créer un nouveau site",
     "siteNameColumn": "Nom",
     "backToSites": "Revenir aux sites",
@@ -1090,7 +1090,7 @@
     "stateProvince": "État / Province / Région",
     "postalCode": "CP / Code postal",
     "country": "Pays",
-    "siteNamePlaceholder":"[Enter site name]",
+    "siteNamePlaceholder":"Entrer le nom du site",
     "addressLine1Placeholder":"[Enter address line 1]",
     "addressLine2Placeholder":"[Enter address line 2]",
     "cityPlaceholder":"[Enter city]",
@@ -1102,7 +1102,12 @@
     "deleteSite": "Supprimer le site",
     "warningDelete": "Voulez-vous vraiment supprimer ce site?",
     "noSitesFound": "Aucun site trouvé",
-    "typeToFilterOrEnter": "Taper pour filtrer"
+    "typeToFilterOrEnter": "Taper pour filtrer",
+    "sitesPanel": {
+      "panelTitle": "Créer un site",
+      "cancelButton": "Annuler",
+      "createButton": "Créer"
+    }
   },
   "country-select":{
     "countryPlaceholder":"Entrer un pays",

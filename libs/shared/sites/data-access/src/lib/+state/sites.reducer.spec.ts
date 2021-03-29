@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { Site } from '../models/site';
-import { deleteSiteSuccess, SitesActionTypes } from './sites.actions';
+import { closePanel, deleteSiteSuccess, SitesActionTypes } from './sites.actions';
 import { SitesState, sitesReducer } from './sites.reducer';
 
 describe('Sites Reducer', () => {
@@ -10,7 +10,8 @@ describe('Sites Reducer', () => {
     initialState = {
       sites: [],
       loadedSitesStatus: undefined,
-      isBusy: false
+      isBusy: false,
+      isPanelOpen: false,
     };
   });
 
@@ -53,10 +54,20 @@ describe('Sites Reducer', () => {
 
   it('SaveSite - should update status to busy', ()=>{
     const saveSiteAction = createAction(SitesActionTypes.SaveSite);
+    initialState.isPanelOpen = true;
 
     const newState= sitesReducer(initialState, saveSiteAction);
 
     expect(newState).toEqual({...initialState, isBusy:true});
+  });
+
+  it('SaveSite - should update panel status to open', ()=>{
+    const saveSiteAction = createAction(SitesActionTypes.SaveSite);
+    initialState.isBusy = true;
+
+    const newState= sitesReducer(initialState, saveSiteAction);
+
+    expect(newState).toEqual({...initialState, isPanelOpen: true});
   });
 
   it('SaveSiteSuccess - should update sites list when a new site is created', ()=>{
@@ -71,12 +82,55 @@ describe('Sites Reducer', () => {
       postalCode: '__TestPostalCode1__'
     }
     initialState.isBusy = true;
+    initialState.isPanelOpen = true;
     const updatedSitesList = [...initialState.sites, newSite];
     const saveSiteSuccessAction = createAction(SitesActionTypes.SaveSiteSuccess, props<{ payload: Site }>());
 
     const newState= sitesReducer(initialState, saveSiteSuccessAction({ payload: newSite }));
 
-    expect(newState).toEqual({...initialState, sites:updatedSitesList, isBusy:false})
+    expect(newState).toEqual({...initialState, sites:updatedSitesList, isBusy:false, isPanelOpen:false})
+  });
+
+  it('SaveSiteSuccess - should set panel status to false', ()=>{
+    const newSite:Site={
+      id: '2000',
+      name: '__Test1__',
+      addressLine1: '__TestAddressLine1__',
+      addressLine2: '__TestAddressLine12__',
+      city: '__TestCity1__',
+      country: '__TestCountry1__',
+      stateProvince: '__TestProvince1__',
+      postalCode: '__TestPostalCode1__'
+    }
+    initialState.isBusy = false;
+    initialState.isPanelOpen = true;
+    const updatedSitesList = [...initialState.sites, newSite];
+    const saveSiteSuccessAction = createAction(SitesActionTypes.SaveSiteSuccess, props<{ payload: Site }>());
+
+    const newState= sitesReducer(initialState, saveSiteSuccessAction({ payload: newSite }));
+
+    expect(newState).toEqual({...initialState, sites:updatedSitesList, isPanelOpen:false})
+  });
+
+  it('SaveSiteSuccess - should update sites list when a new site is created', ()=>{
+    const newSite:Site={
+      id: '2000',
+      name: '__Test1__',
+      addressLine1: '__TestAddressLine1__',
+      addressLine2: '__TestAddressLine12__',
+      city: '__TestCity1__',
+      country: '__TestCountry1__',
+      stateProvince: '__TestProvince1__',
+      postalCode: '__TestPostalCode1__'
+    }
+    initialState.isBusy = true;
+    initialState.isPanelOpen = true;
+    const updatedSitesList = [...initialState.sites, newSite];
+    const saveSiteSuccessAction = createAction(SitesActionTypes.SaveSiteSuccess, props<{ payload: Site }>());
+
+    const newState= sitesReducer(initialState, saveSiteSuccessAction({ payload: newSite }));
+
+    expect(newState).toEqual({...initialState, sites:updatedSitesList, isBusy:false, isPanelOpen:false})
   });
 
   it('SaveSiteSuccess - should update sites list when an existent site is updated', ()=>{
@@ -103,34 +157,44 @@ describe('Sites Reducer', () => {
     initialState.sites.push(site);
     initialState.sites.push(siteNotUpdated);
     initialState.isBusy = true;
+    initialState.isPanelOpen = true;
     const saveSiteSuccessAction = createAction(SitesActionTypes.SaveSiteSuccess, props<{ payload: Site }>());
     site.name='__ModifiedName__';
     const updatedSitesList = initialState.sites.map(item=>(item.id===site.id? site:item));
 
     const newState= sitesReducer(initialState, saveSiteSuccessAction({ payload: site }));
 
-    expect(newState).toEqual({...initialState, sites:updatedSitesList, isBusy:false})
+    expect(newState).toEqual({...initialState, sites:updatedSitesList, isBusy:false, isPanelOpen:false})
   });
 
-  it('SaveSiteFailure - should not update sites list and put the busy status on false', () => {
-    const newSite:Site={
-      id: '2000',
-      name: '__Test1__',
-      addressLine1: '__TestAddressLine1__',
-      addressLine2: '__TestAddressLine12__',
-      city: '__TestCity1__',
-      country: '__TestCountry1__',
-      stateProvince: '__TestProvince1__',
-      postalCode: '__TestPostalCode1__'
-    }
+  it('SaveSiteFailure - should not update sites list', () => {
     initialState.isBusy = true;
-    const updatedSitesList = [...initialState.sites, newSite];
+    initialState.isPanelOpen = false;
+    const saveSiteFailureAction = createAction(SitesActionTypes.SaveSiteFailure);
+
+    const newState = sitesReducer(initialState, saveSiteFailureAction);
+
+    expect(newState).toEqual({ ...initialState, isBusy: false, isPanelOpen: true });
+  });
+
+  it('SaveSiteFailure - should set the busy status to false', () => {
+    initialState.isBusy = true;
+    initialState.isPanelOpen = true;
     const saveSiteFailureAction = createAction(SitesActionTypes.SaveSiteFailure);
 
     const newState = sitesReducer(initialState, saveSiteFailureAction);
 
     expect(newState).toEqual({ ...initialState, isBusy: false });
-    expect(newState).not.toEqual({ ...initialState, sites:updatedSitesList });
+  });
+
+  it('SaveSiteFailure - should set the panel status to true', () => {
+    initialState.isBusy = false;
+    initialState.isPanelOpen = false;
+    const saveSiteFailureAction = createAction(SitesActionTypes.SaveSiteFailure);
+
+    const newState = sitesReducer(initialState, saveSiteFailureAction);
+
+    expect(newState).toEqual({ ...initialState, isPanelOpen: true });
   });
 
   it('DeleteSitesSuccess - should update the site list when then site has been successfuly deleted', ()=>{
@@ -179,6 +243,24 @@ describe('Sites Reducer', () => {
     const newState = sitesReducer(initialState, deleteSiteAction);
 
     expect(newState).toEqual({ ...initialState, isBusy: false });
+  });
+
+  it('OpenPanel - should set the panel status to true', () => {
+    initialState.isPanelOpen = false;
+    const openPanelAction = createAction(SitesActionTypes.OpenPanel);
+
+    const newState = sitesReducer(initialState, openPanelAction);
+
+    expect(newState).toEqual({ ...initialState, isPanelOpen: true });
+  });
+
+  it('ClosePanel - should set the panel status to false', () => {
+    initialState.isPanelOpen = true;
+    const closePanelAction = createAction(SitesActionTypes.ClosePanel);
+
+    const newState = sitesReducer(initialState, closePanelAction);
+
+    expect(newState).toEqual({ ...initialState, isPanelOpen: false });
   });
 });
 
