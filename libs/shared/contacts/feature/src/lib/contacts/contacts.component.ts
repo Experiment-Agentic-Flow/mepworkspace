@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Router } from '@angular/router';
+// import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-contacts',
@@ -12,8 +13,7 @@ export class ContactsComponent implements OnInit {
   contacts$: Observable<Contact[]>;
   isSpinnerVisible$: Observable<boolean>;
   isPanelOpen$: Observable<boolean>;
-
-  isContactsPanelOpen: boolean;
+  selectedContact: Contact;
 
   constructor(private contactsFacade: ContactsFacade, private router: Router) {}
 
@@ -35,6 +35,11 @@ export class ContactsComponent implements OnInit {
     this.router.navigate(['contacts/details'], { queryParams: { id: event.data.id } });
   }
 
+  openContactPanelForEdit(event) {
+    this.selectedContact = event.data;
+    this.contactsFacade.openPanel();
+  }
+
   onOpenContactsPanel() {
     this.contactsFacade.openPanel();
   }
@@ -45,5 +50,15 @@ export class ContactsComponent implements OnInit {
 
   onSaveContact(contact: Contact) {
     this.contactsFacade.saveContact(contact);
+  }
+
+  onDeleteContact(contactId: string) {
+    // const deleteDialog = this.confirmationDialog.deleteConfirmation();
+
+    // deleteDialog.then((dialogResult: any) => {
+    //   if (dialogResult) {
+    this.contactsFacade.deleteContact(contactId);
+    //   }
+    // });
   }
 }
