@@ -1,6 +1,8 @@
 @import 'libs/ui-common/src/lib/styles/font.scss';
 @import 'libs/ui-common/src/lib/styles/colors.scss';
 
+@import 'trimbleThemes/hcui/theme.scss';
+
 #sites-title {
   line-height: 27px;
   margin-top: 16px;
@@ -14,14 +16,6 @@
 
 .sites-header-space {
   padding-left: 16px;
-}
-
-:host ::ng-deep #createNewSite {
-  .btn-primary {
-    width: 111px;
-    height: 32px;
-    padding: 5px 0px 5px 0px;
-  }
 }
 
 :host ::ng-deep #gridSites {

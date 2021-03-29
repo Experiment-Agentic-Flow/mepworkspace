@@ -12,480 +12,150 @@ import { DrawingsPage } from "../../../../page-models/estimates/estimate-setup/d
 import { SearchPage } from '../../../../page-models/estimates/takeoff/search.page';
 import { searchData } from "../../../../common/data-setup/estimates/takeoff/search.data";
 import { SearchItemHelper } from "../../../../common/helpers/estimates/takeoff/search-item.helper";
-import { SearchItemUK,SearchItemCH, SearchItemUS } from "../../../../common/data-setup/estimates/takeoff/search.data";
+import { SearchItemUK, SearchItemCH, SearchItemUSElectrical } from "../../../../common/data-setup/estimates/takeoff/search.data";
 import { TakeoffItemSliderPage } from "../../../../page-models/estimates/takeoff/search/takeoff-item-slider.page";
 import { EstimateTakeoffPage } from "../../../../page-models/estimates/takeoff/estimate-takeoff.page";
 import { AuditTrailPage } from "../../../../page-models/estimates/takeoff/audit-trail/audit-trail.page";
-import { NavigationMenuPage } from "../../../../src/libs/takeoff-ticksheet/pages/navigation-menu.page";
 import { ItemManagerHelper } from "../../../../common/helpers/item-manager/item-manager.helper";
 import * as CustomItemListsResources from '../../../../common/resources/estimates/estimate-setup/item-lists/custom-item-lists.resources.json';
 import { navigateToFullscreenTakeoffPage } from "../../../../src/libs/common/utils/navigation-helper.util";
 
 describe('Full screen takeoff, Search', () => {
-  beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await new NavigationHelper().LogonToSite(
-        browser.params.regionLogin.email,
-        browser.params.regionLogin.password
-      );
-    } else {
-      await new NavigationHelper().DirectlyTo(PagesResources.Customers);
-    }
-  });
-
-  describe('UK Company - Full screen takeoff, Search', () => {
-    const estimateName = new NameHandler().generateUniqueName(estimateUK, 'Search-NewFullscreenTakeoff', 'Search-NewFullscreenTakeoffId');
     beforeAll(async () => {
-      await new NavigationHelper().DirectlyTo(PagesResources.Customers);
-        await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UK_Company);
-        await new EstimatesHelper().createNewEstimate(estimateName);
-        await new DrawingsPage().ClickNextBeginTakeoffButton();
+        if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
+            await new NavigationHelper().LogonToSite(
+                browser.params.login.username,
+                browser.params.login.password
+            );
+        } else {
+            await new NavigationHelper().DirectlyTo(PagesResources.Customers);
+        }
     });
 
-    it('should page be loaded', async () => {
-        await new SearchPage().HasPageLoaded();
-    });
-
-    it('should click on search icon without any keyword', async () => {
-        await new SearchItemHelper().SearchText('', false);
-
-        expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
-    });
-
-    it('should make an invalid search', async () => {
-        await new SearchItemHelper().SearchText(searchData.keywords.invalidKeyword, false);
-
-        expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
-    });
-
-    it('should make an valid search and clear search', async () => {
-        await new SearchItemHelper().SearchText(searchData.keywords.validKeyword, true);
-        await new SearchPage().ClickClearButton();
-
-        expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
-    });
-
-    it('should takeoff and item and click cancel', async () => {
-        await new SearchItemHelper().SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUK.Quantity);
-
-        await browser.sleep(2000);
-        expect(await new TakeoffItemSliderPage().CheckThatCancelButtonIsNotDisplayed()).toBeFalsy();
-    });
-
-    //These tests are commented because for Price and Labor tables the selector data-test-field
-    //is missing from Price/Labor unit cells, it is created a task to add that selector and update the tests
-
-    // it('should check cells values from Price table', async () => {
-    //     await _search.ClickClearButton();
-    //     await _searchItemHelper.SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUK.Quantity);
-    //     await browser.sleep(5000);
-    //     const cellValuesForPriceTable = await new TakeoffItemSliderPage().gridPrice.getAllCellValuesForRow(1);
-    //     expect(cellValuesForPriceTable).toEqual([
-    //       SearchItem.Price,
-    //       SearchItem.PriceTabPricePerLaborUnit,
-    //       SearchItem.TotalPrice,
-    //   ]);
-    // });
-
-    //   it('should check cells values from Labor table', async () => {
-    //     await _search.ClickClearButton();
-    //     await _searchItemHelper.SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUK.Quantity);
-    //     await browser.sleep(5000);
-    //     const cellValuesForLaborTable = await new TakeoffItemSliderPage().gridLabor.getAllCellValuesForRow(1);
-    //     expect(cellValuesForLaborTable).toEqual([
-    //       SearchItem.Labor,
-    //       SearchItem.PriceTabPricePerLaborUnit,
-    //       SearchItem.TotalLabor
-    //   ]);
-    // });
-
-      it('should commit an item', async () => {
-        await new SearchPage().ClickClearButton();
-        await new SearchItemHelper().SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUK.Quantity);
-
-        await browser.sleep(2000);
-        expect(await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed()).toBeFalsy();
-      });
-
-      it('should check that commited item is the first item in the audit trail grid', async () => {
-        await new EstimateTakeoffPage().clickAuditTrailButton();
-        await browser.sleep(5000);
-        const cellValuesForRow = await new AuditTrailPage().gridUK.getAllCellValuesForRow(1);
-            expect(cellValuesForRow).toEqual([
-              SearchItemUK.CatalogNumber,
-              SearchItemUK.ItemDescription,
-              SearchItemUK.Size,
-              SearchItemUK.Quantity,
-              SearchItemUK.Price,
-              SearchItemUK.DiscountMultiplier,
-              SearchItemUK.NetPrice,
-              SearchItemUK.Labor,
-              SearchItemUK.PriceLaborUnit,
-              SearchItemUK.TotalPrice,
-              SearchItemUK.TotalLabor
-            ]);
-      });
-
-      it('should the keyword from search be retained when switching to another icon', async () => {
-        await new EstimateTakeoffPage().clickTakeoffSearchButton();
-
-        expect(await new SearchPage().GetSearchInputText()).toContain(searchData.keywords.validKeyword);
-      });
-
-      it('should the keyword not be retained when switching to another screen (outside of fullscren takeoff)', async () => {
-        await new EstimateTakeoffPage().clickNextSummaryButton();
-        await new NavigationMenuPage().clickTakeoffLink();
-
-        expect(await new SearchPage().GetSearchInputText()).not.toContain(searchData.keywords.validKeyword);
-      });
-
-      it('should commit a custom item list to audit trail', async () => {
-        await new HeaderPage().ClickUserSettings();
-        await new HeaderPage().ClickItemManagerLink();
-        await browser.sleep(1000);
-        await new ItemManagerHelper().CreateCustomItem(
-          CompanySettingsResources.UK_Company,
-          CustomItemListsResources.ItemDescription,
-          CustomItemListsResources.Price,
-          CustomItemListsResources.Labor,
-          CustomItemListsResources.PriceLaborUnit,
-          CustomItemListsResources.SizeOne,
-          CustomItemListsResources.SizeTwo,
-          CustomItemListsResources.SizeThree,
-          CustomItemListsResources.Material,
-          CustomItemListsResources.ItemType,
-          CustomItemListsResources.Manufacturer,
-          CustomItemListsResources.LengthBased
-        );
-        await browser.sleep(1000);
-        await navigateToFullscreenTakeoffPage();
-        await new EstimateTakeoffPage().clickTakeoffSearchButton();
-
-        await new SearchPage().ClickContentSourcesDropdownArrow();
-        await browser.sleep(1000);
-        await new SearchPage().ClickItemLibraryContent();
-        await browser.sleep(1000);
-        await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItemUK.Quantity);
-        await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed();
-        await browser.sleep(2000);
-        await new EstimateTakeoffPage().clickAuditTrailButton();
-        const cellValuesForRow = await new AuditTrailPage().gridUK.getAllCellValuesForRow(1);
-            expect(cellValuesForRow).toEqual([
-              CustomItemListsResources.EmptyCustomItemCatalogNumber,
-              CustomItemListsResources.ItemDescription,
-              CustomItemListsResources.CustomItemEmptySize,
-              CustomItemListsResources.Quantity_1,
-              CustomItemListsResources.Price,
-              CustomItemListsResources.DiscountMultiplier,
-              CustomItemListsResources.NetPrice,
-              CustomItemListsResources.Labor,
-              CustomItemListsResources.PriceLaborUnit,
-              CustomItemListsResources.TotalPrice,
-              CustomItemListsResources.TotalLabor,
-            ]);
-      });
-
-      afterAll(async ()=>{
-        await new EstimatesHelper().DeleteEstimate(estimateName.estimateName);
-      })
-    });
-
-    describe('Swiss Company - Full screen takeoff, Search', () => {
-      const estimateName = new NameHandler().generateUniqueName(estimateSwissFrench, 'Search-NewFullscreenTakeoff', 'Search-NewFullscreenTakeoffId');
-      beforeAll(async () => {
-        await new NavigationHelper().DirectlyTo(PagesResources.Customers);
-          await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.Swiss_Company);
-          await new EstimatesHelper().createNewEstimate(estimateName);
-          await new DrawingsPage().ClickNextBeginTakeoffButton();
-      });
-  
-      it('should page be loaded', async () => {
-        await new SearchPage().HasPageLoaded();
-    });
-
-    it('should click on search icon without any keyword', async () => {
-        await new SearchItemHelper().SearchText('', false);
-
-        expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
-    });
-
-    it('should make an invalid search', async () => {
-        await new SearchItemHelper().SearchText(searchData.keywords.invalidKeyword, false);
-
-        expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
-    });
-
-    it('should make an valid search and clear search', async () => {
-        await new SearchItemHelper().SearchText(searchData.keywords.validKeyword, true);
-        await new SearchPage().ClickClearButton();
-
-        expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
-    });
-
-    it('should takeoff and item and click cancel', async () => {
-        await new SearchItemHelper().SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemCH.Quantity);
-
-        await browser.sleep(2000);
-        expect(await new TakeoffItemSliderPage().CheckThatCancelButtonIsNotDisplayed()).toBeFalsy();
-    });
-
-    //These tests are commented because for Price and Labor tables the selector data-test-field
-    //is missing from Price/Labor unit cells, it is created a task to add that selector and update the tests
-
-    // it('should check cells values from Price table', async () => {
-    //     await _search.ClickClearButton();
-    //     await _searchItemHelper.SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemCH.Quantity);
-    //     await browser.sleep(5000);
-    //     const cellValuesForPriceTable = await new TakeoffItemSliderPage().gridPrice.getAllCellValuesForRow(1);
-    //     expect(cellValuesForPriceTable).toEqual([
-    //       SearchItem.Price,
-    //       SearchItem.PriceTabPricePerLaborUnit,
-    //       SearchItem.TotalPrice,
-    //   ]);
-    // });
-
-    //   it('should check cells values from Labor table', async () => {
-    //     await _search.ClickClearButton();
-    //     await _searchItemHelper.SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemCH.Quantity);
-    //     await browser.sleep(5000);
-    //     const cellValuesForLaborTable = await new TakeoffItemSliderPage().gridLabor.getAllCellValuesForRow(1);
-    //     expect(cellValuesForLaborTable).toEqual([
-    //       SearchItem.Labor,
-    //       SearchItem.PriceTabPricePerLaborUnit,
-    //       SearchItem.TotalLabor
-    //   ]);
-    // });
-
-      it('should commit an item', async () => {
-        await new SearchPage().ClickClearButton();
-        await new SearchItemHelper().SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemCH.Quantity);
-
-        await browser.sleep(2000);
-        expect(await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed()).toBeFalsy();
-      });
-
-      it('should check that commited item is the first item in the audit trail grid', async () => {
-        await browser.sleep(2000);
-        await new EstimateTakeoffPage().clickAuditTrailButton();
-        await browser.sleep(5000);
-        const cellValuesForRow = await new AuditTrailPage().gridSwiss.getAllCellValuesForRow(1);
-            expect(cellValuesForRow).toEqual([
-              SearchItemCH.CatalogNumber,
-              SearchItemCH.ItemDescription,
-              SearchItemCH.Quantity,
-              SearchItemCH.Price,
-              SearchItemCH.DiscountMultiplier,
-              SearchItemCH.NetPrice,
-              SearchItemCH.Labor,
-              SearchItemCH.PriceLaborUnit,
-              SearchItemCH.TotalPrice,
-              SearchItemCH.TotalLabor
-            ]);
-      });
-
-      it('should the keyword from search be retained when switching to another icon', async () => {
-        await new EstimateTakeoffPage().clickTakeoffSearchButton();
-
-        expect(await new SearchPage().GetSearchInputText()).toContain(searchData.keywords.validKeyword);
-      });
-
-      it('should the keyword not be retained when switching to another screen (outside of fullscren takeoff)', async () => {
-        await new EstimateTakeoffPage().clickNextSummaryButton();
-        await new NavigationMenuPage().clickTakeoffLink();
-
-        expect(await new SearchPage().GetSearchInputText()).not.toContain(searchData.keywords.validKeyword);
-      });
-
-      it('should commit a custom item list to audit trail', async () => {
-        await new HeaderPage().ClickUserSettings();
-        await new HeaderPage().ClickItemManagerLink();
-        await browser.sleep(1000);
-        await new ItemManagerHelper().CreateCustomItem(
-          CompanySettingsResources.Swiss_Company,
-          CustomItemListsResources.ItemDescription,
-          CustomItemListsResources.Price,
-          CustomItemListsResources.Labor,
-          CustomItemListsResources.PriceLaborUnit,
-          CustomItemListsResources.SizeOne,
-          CustomItemListsResources.SizeTwo,
-          CustomItemListsResources.SizeThree,
-          CustomItemListsResources.Material,
-          CustomItemListsResources.ItemType,
-          CustomItemListsResources.Manufacturer,
-          CustomItemListsResources.LengthBased
-        );
-        await browser.sleep(1000);
-        await navigateToFullscreenTakeoffPage();
-        await new EstimateTakeoffPage().clickTakeoffSearchButton();
-
-        await new SearchPage().ClickContentSourcesDropdownArrow();
-        await browser.sleep(1000);
-        await new SearchPage().ClickItemLibraryContent();
-        await browser.sleep(1000);
-        await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItemCH.Quantity);
-        await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed();
-        await browser.sleep(2000);
-        await new EstimateTakeoffPage().clickAuditTrailButton();
-        const cellValuesForRow = await new AuditTrailPage().gridSwiss.getAllCellValuesForRow(1);
-            expect(cellValuesForRow).toEqual([
-              CustomItemListsResources.EmptyCustomItemCatalogNumber,
-              CustomItemListsResources.ItemDescription,
-              CustomItemListsResources.Quantity_1,
-              CustomItemListsResources.Price,
-              CustomItemListsResources.DiscountMultiplier,
-              CustomItemListsResources.NetPrice,
-              CustomItemListsResources.Labor,
-              CustomItemListsResources.PriceLaborUnit,
-              CustomItemListsResources.TotalPrice,
-              CustomItemListsResources.TotalLabor,
-            ]);
-      });
-  
-        afterAll(async ()=>{
-          await new EstimatesHelper().DeleteEstimate(estimateName.estimateName);
-        })
-      });
-
-      describe('US Company - Full screen takeoff, Search', () => {
-        const estimateName = new NameHandler().generateUniqueName(estimateUS, 'Search-NewFullscreenTakeoff', 'Search-NewFullscreenTakeoffId');
+    describe('UK Company - Full screen takeoff, Search', () => {
+        const estimateName = new NameHandler().generateUniqueName(estimateUK, 'Search-NewFullscreenTakeoff', 'Search-NewFullscreenTakeoffId');
         beforeAll(async () => {
-          await new NavigationHelper().DirectlyTo(PagesResources.Customers);
-            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.US_Company);
-            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
+            await new NavigationHelper().DirectlyTo(PagesResources.Customers);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UK_Company);
             await new EstimatesHelper().createNewEstimate(estimateName);
             await new DrawingsPage().ClickNextBeginTakeoffButton();
         });
-    
-        it('should page be loaded', async () => {
-          await new SearchPage().HasPageLoaded();
-      });
-  
-      it('should click on search icon without any keyword', async () => {
-          await new SearchItemHelper().SearchText('', false);
-  
-          expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
-      });
-  
-      it('should make an invalid search', async () => {
-          await new SearchItemHelper().SearchText(searchData.keywords.invalidKeyword, false);
-  
-          expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
-      });
-  
-      it('should make an valid search and clear search', async () => {
-          await new SearchItemHelper().SearchText(searchData.keywords.validKeyword, true);
-          await new SearchPage().ClickClearButton();
-  
-          expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
-      });
-  
-      it('should takeoff and item and click cancel', async () => {
-          await new SearchItemHelper().SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUS.Quantity);
-  
-          await browser.sleep(2000);
-          expect(await new TakeoffItemSliderPage().CheckThatCancelButtonIsNotDisplayed()).toBeFalsy();
-      });
-  
-    //These tests are commented because for Price and Labor tables the selector data-test-field
-    //is missing from Price/Labor unit cells, it is created a task to add that selector and update the tests
 
-      // it('should check cells values from Price table', async () => {
-      //     await _search.ClickClearButton();
-      //     await _searchItemHelper.SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUS.Quantity);
-      //     await browser.sleep(5000);
-      //     const cellValuesForPriceTable = await new TakeoffItemSliderPage().gridPrice.getAllCellValuesForRow(1);
-      //     expect(cellValuesForPriceTable).toEqual([
-      //       SearchItem.Price,
-      //       SearchItem.PriceTabPricePerLaborUnit,
-      //       SearchItem.TotalPrice,
-      //   ]);
-      // });
-  
-      //   it('should check cells values from Labor table', async () => {
-      //     await _search.ClickClearButton();
-      //     await _searchItemHelper.SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUS.Quantity);
-      //     await browser.sleep(5000);
-      //     const cellValuesForLaborTable = await new TakeoffItemSliderPage().gridLabor.getAllCellValuesForRow(1);
-      //     expect(cellValuesForLaborTable).toEqual([
-      //       SearchItem.Labor,
-      //       SearchItem.PriceTabPricePerLaborUnit,
-      //       SearchItem.TotalLabor
-      //   ]);
-      // });
-  
+        it('should page be loaded', async () => {
+            await new SearchPage().HasPageLoaded();
+        });
+
+        it('should click on search icon without any keyword', async () => {
+            await new SearchItemHelper().SearchText('', false);
+
+            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        });
+
+        it('should make an invalid search', async () => {
+            await new SearchItemHelper().SearchText(searchData.keywords.invalidKeyword, false);
+
+            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        });
+
+        it('should make an valid search and clear search', async () => {
+            await new SearchItemHelper().SearchText(SearchItemUK.CatalogNumber, true);
+            await new SearchPage().ClickClearButton();
+
+            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        });
+
+        it('should takeoff and item and click cancel', async () => {
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUK.CatalogNumber, 1, SearchItemUK.Quantity);
+
+            await browser.sleep(2000);
+            expect(await new TakeoffItemSliderPage().CheckThatCancelButtonIsNotDisplayed()).toBeFalsy();
+        });
+
+        it('should check cells values from Price table', async () => {
+            await new SearchPage().ClickClearButton();
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUK.CatalogNumber, 1, SearchItemUK.Quantity);
+            await browser.sleep(5000);
+            const cellValuesForPriceTable = await new TakeoffItemSliderPage().gridUKPrice.getAllCellValuesForRow(1);
+            expect(cellValuesForPriceTable).toEqual([
+                SearchItemUK.Price,
+                SearchItemUK.PriceTabPricePerLaborUnit,
+                SearchItemUK.TotalPrice,
+            ]);
+        });
+
+        it('should check cells values from Labor table', async () => {
+            await new TakeoffItemSliderPage().ClickCancelButton();
+            await new SearchPage().ClickClearButton();
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUK.CatalogNumber, 1, SearchItemUK.Quantity);
+            await browser.sleep(5000);
+            const cellValuesForLaborTable = await new TakeoffItemSliderPage().gridUKLabor.getAllCellValuesForRow(1);
+            expect(cellValuesForLaborTable).toEqual([
+                SearchItemUK.Labor,
+                SearchItemUK.PriceTabPricePerLaborUnit,
+                SearchItemUK.TotalLabor
+            ]);
+        });
+
         it('should commit an item', async () => {
-          await new SearchPage().ClickClearButton();
-          await new SearchItemHelper().SearchAndAddTakeoffItem(searchData.keywords.validKeyword, 1, SearchItemUS.Quantity);
-  
-          await browser.sleep(2000);
-          expect(await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed()).toBeFalsy();
+            await new TakeoffItemSliderPage().ClickCancelButton();
+            await new SearchPage().ClickClearButton();
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUK.CatalogNumber, 1, SearchItemUK.Quantity);
+
+            await browser.sleep(2000);
+            expect(await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed()).toBeFalsy();
         });
-  
+
         it('should check that commited item is the first item in the audit trail grid', async () => {
-          await browser.sleep(2000);
-          await new EstimateTakeoffPage().clickAuditTrailButton();
-          await browser.sleep(5000);
-          const cellValuesForRow = await new AuditTrailPage().gridUSElectrical.getAllCellValuesForRow(1);
-              expect(cellValuesForRow).toEqual([
-                SearchItemUS.CatalogNumber,
-                SearchItemUS.ItemDescription,
-                SearchItemUS.Size,
-                SearchItemUS.Quantity,
-                SearchItemUS.Price,
-                SearchItemUS.DiscountMultiplier,
-                SearchItemUS.NetPrice,
-                SearchItemUS.Labor,
-                SearchItemUS.PriceLaborUnit,
-                SearchItemUS.TotalPrice,
-                SearchItemUS.TotalLabor
-              ]);
+            await new EstimateTakeoffPage().clickAuditTrailButton();
+            await browser.sleep(5000);
+            const cellValuesForRow = await new AuditTrailPage().gridUK.getAllCellValuesForRow(1);
+            expect(cellValuesForRow).toEqual([
+                SearchItemUK.CatalogNumber,
+                SearchItemUK.ItemDescription,
+                SearchItemUK.Size,
+                SearchItemUK.Quantity,
+                SearchItemUK.Price,
+                SearchItemUK.DiscountMultiplier,
+                SearchItemUK.NetPrice,
+                SearchItemUK.Labor,
+                SearchItemUK.PriceLaborUnit,
+                SearchItemUK.TotalPrice,
+                SearchItemUK.TotalLabor
+            ]);
         });
-  
-        it('should the keyword from search be retained when switching to another icon', async () => {
-          await new EstimateTakeoffPage().clickTakeoffSearchButton();
-  
-          expect(await new SearchPage().GetSearchInputText()).toContain(searchData.keywords.validKeyword);
-        });
-  
-        it('should the keyword not be retained when switching to another screen (outside of fullscren takeoff)', async () => {
-          await new EstimateTakeoffPage().clickNextSummaryButton();
-          await new NavigationMenuPage().clickTakeoffLink();
-  
-          expect(await new SearchPage().GetSearchInputText()).not.toContain(searchData.keywords.validKeyword);
-        });
-  
+
         it('should commit a custom item list to audit trail', async () => {
-          await new HeaderPage().ClickUserSettings();
-          await new HeaderPage().ClickItemManagerLink();
-          await browser.sleep(1000);
-          await new ItemManagerHelper().CreateCustomItem(
-            CompanySettingsResources.US_Company,
-            CustomItemListsResources.ItemDescription,
-            CustomItemListsResources.Price,
-            CustomItemListsResources.Labor,
-            CustomItemListsResources.PriceLaborUnit,
-            CustomItemListsResources.SizeOne,
-            CustomItemListsResources.SizeTwo,
-            CustomItemListsResources.SizeThree,
-            CustomItemListsResources.Material,
-            CustomItemListsResources.ItemType,
-            CustomItemListsResources.Manufacturer,
-            CustomItemListsResources.LengthBased
-          );
-          await browser.sleep(1000);
-          await navigateToFullscreenTakeoffPage();
-          await new EstimateTakeoffPage().clickTakeoffSearchButton();
-  
-          await new SearchPage().ClickContentSourcesDropdownArrow();
-          await browser.sleep(1000);
-          await new SearchPage().ClickItemLibraryContentThrid();
-          await browser.sleep(1000);
-          await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItemUS.Quantity);
-          await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed();
-          await browser.sleep(2000);
-          await new EstimateTakeoffPage().clickAuditTrailButton();
-          const cellValuesForRow = await new AuditTrailPage().gridUSElectrical.getAllCellValuesForRow(1);
-              expect(cellValuesForRow).toEqual([
+            await new HeaderPage().ClickUserSettings();
+            await new HeaderPage().ClickItemManagerLink();
+            await browser.sleep(1000);
+            await new ItemManagerHelper().CreateCustomItem(
+                CompanySettingsResources.UK_Company,
+                CustomItemListsResources.ItemDescription,
+                CustomItemListsResources.Price,
+                CustomItemListsResources.Labor,
+                CustomItemListsResources.PriceLaborUnit,
+                CustomItemListsResources.SizeOne,
+                CustomItemListsResources.SizeTwo,
+                CustomItemListsResources.SizeThree,
+                CustomItemListsResources.Material,
+                CustomItemListsResources.ItemType,
+                CustomItemListsResources.Manufacturer,
+                CustomItemListsResources.LengthBased
+            );
+            await browser.sleep(1000);
+            await navigateToFullscreenTakeoffPage();
+            await new EstimateTakeoffPage().clickSearchButton();
+
+            await new SearchPage().ClickContentSourcesDropdownArrow();
+            await browser.sleep(1000);
+            await new SearchPage().ClickItemLibraryContent();
+            await browser.sleep(1000);
+            await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItemUK.Quantity);
+            await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed();
+            await browser.sleep(2000);
+            await new EstimateTakeoffPage().clickAuditTrailButton();
+            const cellValuesForRow = await new AuditTrailPage().gridUK.getAllCellValuesForRow(1);
+            expect(cellValuesForRow).toEqual([
                 CustomItemListsResources.EmptyCustomItemCatalogNumber,
                 CustomItemListsResources.ItemDescription,
                 CustomItemListsResources.CustomItemEmptySize,
@@ -497,12 +167,299 @@ describe('Full screen takeoff, Search', () => {
                 CustomItemListsResources.PriceLaborUnit,
                 CustomItemListsResources.TotalPrice,
                 CustomItemListsResources.TotalLabor,
-              ]);
+            ]);
         });
-    
-          afterAll(async ()=>{
+
+        afterAll(async () => {
+            await new EstimatesHelper().DeleteEstimate(estimateName.estimateName);
+        });
+    });
+
+    describe('Swiss Company - Full screen takeoff, Search', () => {
+        const estimateName = new NameHandler().generateUniqueName(estimateSwissFrench, 'Search-NewFullscreenTakeoff', 'Search-NewFullscreenTakeoffId');
+        beforeAll(async () => {
+            await new NavigationHelper().DirectlyTo(PagesResources.Customers);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.Swiss_Company);
+            await new EstimatesHelper().createNewEstimate(estimateName);
+            await new DrawingsPage().ClickNextBeginTakeoffButton();
+        });
+
+        it('should page be loaded', async () => {
+            await new SearchPage().HasPageLoaded();
+        });
+
+        it('should click on search icon without any keyword', async () => {
+            await new SearchItemHelper().SearchText('', false);
+
+            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        });
+
+        it('should make an invalid search', async () => {
+            await new SearchItemHelper().SearchText(searchData.keywords.invalidKeyword, false);
+
+            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        });
+
+        it('should make an valid search and clear search', async () => {
+            await new SearchItemHelper().SearchText(SearchItemCH.ItemDescription, true);
+            await new SearchPage().ClickClearButton();
+
+            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        });
+
+        it('should takeoff and item and click cancel', async () => {
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemCH.ItemDescription, 1, SearchItemCH.Quantity);
+
+            await browser.sleep(2000);
+            expect(await new TakeoffItemSliderPage().CheckThatCancelButtonIsNotDisplayed()).toBeFalsy();
+        });
+
+        it('should check cells values from Price table', async () => {
+            await new SearchPage().ClickClearButton();
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemCH.ItemDescription, 1, SearchItemCH.Quantity);
+            await browser.sleep(5000);
+            const cellValuesForPriceTable = await new TakeoffItemSliderPage().gridSwissPrice.getAllCellValuesForRow(1);
+            expect(cellValuesForPriceTable).toEqual([
+                SearchItemCH.Price,
+                SearchItemCH.PriceTabPricePerLaborUnit,
+                SearchItemCH.TotalPrice,
+            ]);
+        });
+
+        it('should check cells values from Labor table', async () => {
+            await new TakeoffItemSliderPage().ClickCancelButton();
+            await new SearchPage().ClickClearButton();
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemCH.ItemDescription, 1, SearchItemCH.Quantity);
+            await browser.sleep(5000);
+            const cellValuesForLaborTable = await new TakeoffItemSliderPage().gridSwissLabor.getAllCellValuesForRow(1);
+            expect(cellValuesForLaborTable).toEqual([
+                SearchItemCH.Labor,
+                SearchItemCH.PriceTabPricePerLaborUnit,
+                SearchItemCH.TotalLabor
+            ]);
+        });
+
+        it('should commit an item', async () => {
+            await new TakeoffItemSliderPage().ClickCancelButton();
+            await new SearchPage().ClickClearButton();
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemCH.ItemDescription, 1, SearchItemCH.Quantity);
+
+            await browser.sleep(2000);
+            expect(await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed()).toBeFalsy();
+        });
+
+        it('should check that commited item is the first item in the audit trail grid', async () => {
+            await browser.sleep(2000);
+            await new EstimateTakeoffPage().clickAuditTrailButton();
+            await browser.sleep(5000);
+            const cellValuesForRow = await new AuditTrailPage().gridSwiss.getAllCellValuesForRow(1);
+            expect(cellValuesForRow).toEqual([
+                SearchItemCH.CatalogNumber,
+                SearchItemCH.ItemDescription,
+                SearchItemCH.Quantity,
+                SearchItemCH.Price,
+                SearchItemCH.DiscountMultiplier,
+                SearchItemCH.NetPrice,
+                SearchItemCH.Labor,
+                SearchItemCH.PriceLaborUnit,
+                SearchItemCH.TotalPrice,
+                SearchItemCH.TotalLabor
+            ]);
+        });
+
+        it('should commit a custom item list to audit trail', async () => {
+            await new HeaderPage().ClickUserSettings();
+            await new HeaderPage().ClickItemManagerLink();
+            await browser.sleep(1000);
+            await new ItemManagerHelper().CreateCustomItem(
+                CompanySettingsResources.Swiss_Company,
+                CustomItemListsResources.ItemDescription,
+                CustomItemListsResources.Price,
+                CustomItemListsResources.Labor,
+                CustomItemListsResources.PriceLaborUnit,
+                CustomItemListsResources.SizeOne,
+                CustomItemListsResources.SizeTwo,
+                CustomItemListsResources.SizeThree,
+                CustomItemListsResources.Material,
+                CustomItemListsResources.ItemType,
+                CustomItemListsResources.Manufacturer,
+                CustomItemListsResources.LengthBased
+            );
+            await browser.sleep(1000);
+            await navigateToFullscreenTakeoffPage();
+            await new EstimateTakeoffPage().clickSearchButton();
+
+            await new SearchPage().ClickContentSourcesDropdownArrow();
+            await browser.sleep(1000);
+            await new SearchPage().ClickItemLibraryContent();
+            await browser.sleep(1000);
+            await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItemCH.Quantity);
+            await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed();
+            await browser.sleep(2000);
+            await new EstimateTakeoffPage().clickAuditTrailButton();
+            const cellValuesForRow = await new AuditTrailPage().gridSwiss.getAllCellValuesForRow(1);
+            expect(cellValuesForRow).toEqual([
+                CustomItemListsResources.EmptyCustomItemCatalogNumber,
+                CustomItemListsResources.ItemDescription,
+                CustomItemListsResources.Quantity_1,
+                CustomItemListsResources.Price,
+                CustomItemListsResources.DiscountMultiplier,
+                CustomItemListsResources.NetPrice,
+                CustomItemListsResources.Labor,
+                CustomItemListsResources.PriceLaborUnit,
+                CustomItemListsResources.TotalPrice,
+                CustomItemListsResources.TotalLabor,
+            ]);
+        });
+
+        afterAll(async () => {
+            await new EstimatesHelper().DeleteEstimate(estimateName.estimateName);
+        });
+    });
+
+    describe('US Company - Full screen takeoff, Search', () => {
+        const estimateName = new NameHandler().generateUniqueName(estimateUS, 'Search-NewFullscreenTakeoff', 'Search-NewFullscreenTakeoffId');
+        beforeAll(async () => {
+            await new NavigationHelper().DirectlyTo(PagesResources.Customers);
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.US_Company);
+            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
+            await new EstimatesHelper().createNewEstimate(estimateName);
+            await new DrawingsPage().ClickNextBeginTakeoffButton();
+        });
+
+        it('should page be loaded', async () => {
+            await new SearchPage().HasPageLoaded();
+        });
+
+        it('should click on search icon without any keyword', async () => {
+            await new SearchItemHelper().SearchText('', false);
+
+            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        });
+
+        it('should make an invalid search', async () => {
+            await new SearchItemHelper().SearchText(searchData.keywords.invalidKeyword, false);
+
+            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        });
+
+        it('should make an valid search and clear search', async () => {
+            await new SearchItemHelper().SearchText(SearchItemUSElectrical.Keyword, true);
+            await new SearchPage().ClickClearButton();
+
+            expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
+        });
+
+        it('should takeoff and item and click cancel', async () => {
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUSElectrical.Keyword, 1, SearchItemUSElectrical.Quantity);
+
+            await browser.sleep(2000);
+            expect(await new TakeoffItemSliderPage().CheckThatCancelButtonIsNotDisplayed()).toBeFalsy();
+        });
+
+        it('should check cells values from Price table', async () => {
+            await new SearchPage().ClickClearButton();
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUSElectrical.Keyword, 1, SearchItemUSElectrical.Quantity);
+            await browser.sleep(5000);
+            const cellValuesForPriceTable = await new TakeoffItemSliderPage().gridUSElectricalPrice.getAllCellValuesForRow(1);
+            expect(cellValuesForPriceTable).toEqual([
+                SearchItemUSElectrical.Price,
+                SearchItemUSElectrical.PriceTabPricePerLaborUnit,
+                SearchItemUSElectrical.TotalPrice,
+            ]);
+        });
+
+        it('should check cells values from Labor table', async () => {
+            await new TakeoffItemSliderPage().ClickCancelButton();
+            await new SearchPage().ClickClearButton();
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUSElectrical.Keyword, 1, SearchItemUSElectrical.Quantity);
+            await browser.sleep(5000);
+            const cellValuesForLaborTable = await new TakeoffItemSliderPage().gridUSElectricalLabor.getAllCellValuesForRow(1);
+            expect(cellValuesForLaborTable).toEqual([
+                SearchItemUSElectrical.Labor,
+                SearchItemUSElectrical.PriceTabPricePerLaborUnit,
+                SearchItemUSElectrical.TotalLabor
+            ]);
+        });
+
+        it('should commit an item', async () => {
+            await new TakeoffItemSliderPage().ClickCancelButton();
+            await new SearchPage().ClickClearButton();
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUSElectrical.Keyword, 1, SearchItemUSElectrical.Quantity);
+
+            await browser.sleep(2000);
+            expect(await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed()).toBeFalsy();
+        });
+
+        it('should check that commited item is the first item in the audit trail grid', async () => {
+            await browser.sleep(2000);
+            await new EstimateTakeoffPage().clickAuditTrailButton();
+            await browser.sleep(5000);
+            const cellValuesForRow = await new AuditTrailPage().gridUSElectrical.getAllCellValuesForRow(1);
+            expect(cellValuesForRow).toEqual([
+                SearchItemUSElectrical.CatalogNumber,
+                SearchItemUSElectrical.ItemDescription,
+                SearchItemUSElectrical.Size,
+                SearchItemUSElectrical.Quantity,
+                SearchItemUSElectrical.Price,
+                SearchItemUSElectrical.DiscountMultiplier,
+                SearchItemUSElectrical.NetPrice,
+                SearchItemUSElectrical.Labor,
+                SearchItemUSElectrical.PriceLaborUnit,
+                SearchItemUSElectrical.TotalPrice,
+                SearchItemUSElectrical.TotalLabor
+            ]);
+        });
+
+        it('should commit a custom item list to audit trail', async () => {
+            await new HeaderPage().ClickUserSettings();
+            await new HeaderPage().ClickItemManagerLink();
+            await browser.sleep(1000);
+            await new ItemManagerHelper().CreateCustomItem(
+                CompanySettingsResources.US_Company,
+                CustomItemListsResources.ItemDescription,
+                CustomItemListsResources.Price,
+                CustomItemListsResources.Labor,
+                CustomItemListsResources.PriceLaborUnit,
+                CustomItemListsResources.SizeOne,
+                CustomItemListsResources.SizeTwo,
+                CustomItemListsResources.SizeThree,
+                CustomItemListsResources.Material,
+                CustomItemListsResources.ItemType,
+                CustomItemListsResources.Manufacturer,
+                CustomItemListsResources.LengthBased
+            );
+            await browser.sleep(1000);
+            await navigateToFullscreenTakeoffPage();
+            await new EstimateTakeoffPage().clickSearchButton();
+
+            await new SearchPage().ClickContentSourcesDropdownArrow();
+            await browser.sleep(1000);
+            await new SearchPage().ClickItemLibraryContentThrid();
+            await browser.sleep(1000);
+            await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItemUSElectrical.Quantity);
+            await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed();
+            await browser.sleep(2000);
+            await new EstimateTakeoffPage().clickAuditTrailButton();
+            const cellValuesForRow = await new AuditTrailPage().gridUSElectrical.getAllCellValuesForRow(1);
+            expect(cellValuesForRow).toEqual([
+                CustomItemListsResources.EmptyCustomItemCatalogNumber,
+                CustomItemListsResources.ItemDescription,
+                CustomItemListsResources.CustomItemEmptySize,
+                CustomItemListsResources.Quantity_1,
+                CustomItemListsResources.Price,
+                CustomItemListsResources.DiscountMultiplier,
+                CustomItemListsResources.NetPrice,
+                CustomItemListsResources.Labor,
+                CustomItemListsResources.PriceLaborUnit,
+                CustomItemListsResources.TotalPrice,
+                CustomItemListsResources.TotalLabor,
+            ]);
+        });
+
+        afterAll(async () => {
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Mechanical);
             await new EstimatesHelper().DeleteEstimate(estimateName.estimateName);
-          })
         });
-  });
+    });
+});
