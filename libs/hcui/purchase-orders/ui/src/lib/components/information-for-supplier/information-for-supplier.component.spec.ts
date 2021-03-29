@@ -38,7 +38,6 @@ describe('InformationForSupplierComponent', () => {
     country: 'FR',
   };
 
-
   @Component({ selector: 'mep-contact-select', template: '' })
   class ContactSelectStubComponent {
     @Input() contacts$;
@@ -54,8 +53,8 @@ describe('InformationForSupplierComponent', () => {
       declarations: [InformationForSupplierComponent, ContactSelectStubComponent, SiteSelectStubComponent],
       imports: [TranslocoTestingModule, DevExtremeModule, ReactiveFormsModule], //DevextremeTestDoublesModule,
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },        
-        { provide: FormBuilder, useValue: formBuilder } 
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: FormBuilder, useValue: formBuilder },
       ],
     }).compileComponents();
   });
@@ -67,7 +66,7 @@ describe('InformationForSupplierComponent', () => {
       contact: null,
       dateRequired: null,
       site: null,
-      externalNotes: ''
+      externalNotes: '',
     });
     fixture.detectChanges();
   });
@@ -83,7 +82,7 @@ describe('InformationForSupplierComponent', () => {
     tick();
     fixture.detectChanges();
 
-    expect(spyOnSetValueForContact).toHaveBeenCalledWith(contact);    
+    expect(spyOnSetValueForContact).toHaveBeenCalledWith(contact);
   }));
 
   it('should set site on onSelectedSiteChange', fakeAsync(() => {
@@ -93,7 +92,6 @@ describe('InformationForSupplierComponent', () => {
     tick();
     fixture.detectChanges();
 
-    expect(spyOnSetValueForSite).toHaveBeenCalledWith(site);    
+    expect(spyOnSetValueForSite).toHaveBeenCalledWith(site);
   }));
-
 });

@@ -179,10 +179,10 @@ export class OrchestrationEffects {
   );
 
   loadContactsForPurchaseOrders$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(PurchaseOrdersActionTypes.LoadContacts),
-    map(() => ContactsLoadContactsAction())
-    )
+    this.actions$.pipe(
+      ofType(PurchaseOrdersActionTypes.LoadContacts),
+      map(() => ContactsLoadContactsAction())
+      )
   );
 
 
