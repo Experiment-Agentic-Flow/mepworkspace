@@ -282,6 +282,7 @@ describe('GraphicalTakeoffComponent', () => {
         selectDrawing(drawing: any) { },
         selectDrawingScale(scaleId: string) { },
         setScale(scale, drawing) { },
+        setSelectedEstimateLineItem(){},
         takeoffQuantityChanged(){},
         toggleAddTakeoffItemSlider: () => { },
         unloadTakeoff() { },
@@ -2177,4 +2178,81 @@ describe('GraphicalTakeoffComponent', () => {
 
   });
 
+  describe('custom item', () => {
+    it('should create an empty annotation group when the custom item is changed', () => {
+      const mockCustomItem = { itemDescription: 'Item 1', measureType: 'count' };
+      const stateService = TestBed.inject(StateService);
+      const createAnnotationGroupSpy = spyOn(stateService, 'createAnnotationGroup');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      component.selectedEstimateId = 'estimate-id';
+      component.activeDrawing = { id: 'drawing-id'};
+      component.newCustomItem = <any>{ id: 'custom-item-id'};
+
+      component.handleCustomItemChanged(mockCustomItem);
+
+      fixture.detectChanges();
+
+      expect(component.newCustomItem.itemDescription).toEqual(mockCustomItem.itemDescription);
+      expect(component.newCustomItem.measureType).toEqual(mockCustomItem.measureType);
+
+      expect(createAnnotationGroupSpy).toHaveBeenCalledWith({
+        drawingId: 'drawing-id',
+        estimateId: 'estimate-id',
+        measureType: 'count',
+        estimateLineItemId: 'custom-item-id'
+      });
+    });
+
+    it('should clear the quantity when the quantity is cleared in the custom item form', () => {
+      const mockCustomItem = { id: 'custom-item-id', itemDescription: 'Item 1', measureType: 'count' };
+      const quantityClearedSpy = spyOn(component, 'handleEstimateLineItemQuantityCleared');
+
+      component.handleCustomItemQuantityCleared(mockCustomItem);
+
+      fixture.detectChanges();
+
+      expect(quantityClearedSpy).toHaveBeenCalled();
+    });
+
+    it('should update the estimate item in the state when the form is updated.', () => {
+      const stateService = TestBed.inject(StateService);
+      const setSelectedEstimateLineItemSpy = spyOn(stateService, 'setSelectedEstimateLineItem');
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      const mockEstimateLineItem = <any> {
+        id: null,
+        itemDescription: 'Item',
+        quantity: 1,
+        measureType: 'count'
+      };
+
+      component.newCustomItem = <any>{id: 'new-item-id'};
+
+      component.handleCustomItemFormUpdated ( mockEstimateLineItem);
+
+      fixture.detectChanges();
+      const expectedItem = {...mockEstimateLineItem, id: component.newCustomItem.id };
+      expect(setSelectedEstimateLineItemSpy).toHaveBeenCalledWith(expectedItem);
+
+    });
+
+    it('should submit the custom item form', () => {
+      const mockEstimateLineItem = <any> {
+        id:'estimate-item-id',
+        itemDescription: 'Item',
+        quantity: 1,
+        measureType: 'count'
+      }
+      const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
+      component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
+      fixture.detectChanges();
+
+      expect(commitTakeoffSpy).toHaveBeenCalled();
+
+    });
+  })
 });
