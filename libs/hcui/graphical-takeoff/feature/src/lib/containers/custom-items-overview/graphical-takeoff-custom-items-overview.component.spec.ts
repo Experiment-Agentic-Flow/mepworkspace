@@ -74,17 +74,37 @@ describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
 
     //these are the inputs to the component.
     component.selectedEstimateId$ = of('123');
-    component.accessToken$ = of('');
+    component.accessToken$ = of('1234567890');
+    component.customerWbsNodes$ = of(['']);
     component.featureWBS$ = of(false);
     component.isEstimateItemCreated$ = of();
     component.isEstimateItemError$ = of();
     component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSpinnerVisible$ = of(false);
     component.wbsNodes$ = of([]);
+    component.currencySymbol$ = of();
+    component.isSwissRegion$ = of();
+    component.isEUContent$ = of();
+    component.estimateIndustry$ = of();
     fixture.detectChanges();
   }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('handleCustomItemDescriptionChange should emit the customItemDescriptionChanged event', () => {
+    spyOn(component.customItemDescriptionChanged, 'emit');
+    component.handleCustomItemDescriptionChange('Item 2');
+    fixture.detectChanges();
+    expect(component.customItemDescriptionChanged.emit).toHaveBeenCalled();
+  });
+
+  it('onCustomItemQuantityCleared should emit the customItemQuantityCleared event', () => {
+    spyOn(component.customItemQuantityCleared, 'emit');
+    component.onCustomItemQuantityCleared('');
+    fixture.detectChanges();
+    expect(component.customItemQuantityCleared.emit).toHaveBeenCalled();
   });
 
   it('onCustomItemFormSubmit() should call updateCustomItemSpinnerSource() with true and addEstimateItem()', () => {
