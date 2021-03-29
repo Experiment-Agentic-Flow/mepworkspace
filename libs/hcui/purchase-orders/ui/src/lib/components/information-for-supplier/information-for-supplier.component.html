@@ -1,39 +1,39 @@
-<div id="informationForSupplier" *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel.informationForSupplier'">
-  <h4>{{ t('title') }}</h4>
+<div id="informationForSupplier" *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
+  <h4 class="information-for-supplier-title">{{ t('informationForSupplier.title') }}</h4>
   <div class="form-group" [formGroup]="form">
-    <label class="theme-input-label">{{ t('supplier') }}</label>
+    <label class="theme-input-label">{{ t('informationForSupplier.supplier') }}</label>
     <mep-contact-select
       [contacts$]="contacts$"
-      placeholder="Type to filter"
+      placeholder="{{ t('informationForSupplier.supplierPlaceholder') }}"
       (selectedContactsChange)="onSelectedContactChange($event)"
     ></mep-contact-select>
   </div>
   <div class="form-group" [formGroup]="form">
-    <label class="theme-input-label">{{ t('dateRequired') }}</label>
+    <label class="theme-input-label">{{ t('informationForSupplier.dateRequired') }}</label>
     <dx-date-box
       name="dateRequired"
       formControlName="dateRequired"
       type="date"
-      placeholder="mm/dd/yyyy"
+      placeholder="{{ t('informationForSupplier.dateRequiredPlaceholder') }}"
       [useMaskBehavior]="true"
-      displayFormat="MM/dd/yyyy"
+      displayFormat="{{ t('informationForSupplier.dateRequiredDisplayFormat') }}"
       pickerType="calendar"
       applyValueMode="useButtons"
-      cancelButtonText="Cancel"
+      cancelButtonText="{{ t('cancelButton') }}"
     >
     </dx-date-box>
   </div>
   <div class="form-group" [formGroup]="form">
-    <label class="theme-input-label">{{ t('deliverySite') }}</label>
+    <label class="theme-input-label">{{ t('informationForSupplier.deliverySite') }}</label>
     <mep-site-select [sites]="sites" (selectedSiteChange)="onSelectedSiteChange($event)"></mep-site-select>
   </div>
   <div class="form-group d-flex information-for-supplier-external-group" [formGroup]="form">
-    <label class="theme-input-label">{{ t('externalNotes') }}</label>
+    <label class="theme-input-label">{{ t('informationForSupplier.externalNotes') }}</label>
     <textarea
       class="information-for-supplier-external-notes theme-input"
       name="externalNotes"
       formControlName="externalNotes"
-      placeholder="Enter external notes"
+      placeholder="{{ t('informationForSupplier.externalNotesPlaceholder') }}"
       clearButton
     ></textarea>
   </div>

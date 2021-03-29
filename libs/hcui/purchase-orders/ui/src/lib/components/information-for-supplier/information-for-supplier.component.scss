@@ -1,22 +1,25 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-.information-for-supplier-external-group {
-  margin-top: 12px !important;
-  flex-direction: column;
-}
-
-.information-for-supplier-external-notes {
-  height: 107px;
-  outline: none;
-  resize: none;
-  overflow: auto;
-}
-
-.form-group {
-  position: relative;
-}
-
 :host ::ng-deep #informationForSupplier {
+  .information-for-supplier-external-group {
+    margin-top: 12px !important;
+    flex-direction: column;
+  }
+
+  .information-for-supplier-external-notes {
+    height: 107px;
+    outline: none;
+    resize: none;
+    overflow: auto;
+  }
+  .form-group {
+    position: relative;
+  }
+
+  .information-for-supplier-title {
+    margin: 8px 0;
+  }
+
   .contact-tag {
     max-width: 228px;
   }
@@ -25,7 +28,7 @@
   }
 
   .dx-texteditor.dx-editor-outlined {
-    @extend .theme-input ;
+    @extend .theme-input;
     padding: 0;
     border-radius: 0;
 
@@ -42,7 +45,7 @@
     }
 
     //collapse the default invalid message
-    &.dx-state-focused.dx-invalid .dx-invalid-message-auto{
+    &.dx-state-focused.dx-invalid .dx-invalid-message-auto {
       visibility: collapse;
     }
 
@@ -51,17 +54,17 @@
       visibility: collapse;
     }
 
-    &.dx-state-disabled {         
+    &.dx-state-disabled {
       border-color: #d3d3d3;
       background-color: $col_white;
       opacity: 0.5;
     }
 
     .dx-dropdowneditor-input-wrapper {
-      .dx-texteditor-input, .dx-placeholder {
+      .dx-texteditor-input,
+      .dx-placeholder {
         font-size: $font-size-14;
       }
-     
     }
   }
 }

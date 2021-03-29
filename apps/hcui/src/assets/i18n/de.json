@@ -1502,7 +1502,18 @@
         "draft": "In Bearbeitung",
         "confirmed": "Bestätigt"
       },
-      "creationDate":"Datum der Erstellung"
+      "creationDate":"Datum der Erstellung",
+      "informationForSupplier": {
+        "title" : "Informationen für den Zulieferer",
+        "supplier": "Lieferant",
+        "supplierPlaceholder": "Filterbegriff eingeben",
+        "dateRequired": "Datum erforderlich",
+        "dateRequiredPlaceholder": "TT.MM.JJJJ",
+        "dateRequiredDisplayFormat": "dd.MM.yyyy",       
+        "deliverySite": "Lieferort",
+        "externalNotes": "Externe Notizen",
+        "externalNotesPlaceholder": "Externe Notizen eingeben"
+      }
     },
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
     "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden",
