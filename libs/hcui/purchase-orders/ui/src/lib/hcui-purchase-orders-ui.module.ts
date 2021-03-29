@@ -3,12 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxDateBoxModule, DxFormModule } from 'devextreme-angular';
 
+import { TranslocoModule } from '@ngneat/transloco';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
-
-import { InformationForSupplierComponent } from './components/information-for-supplier/information-for-supplier.component';
 import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 import { SharedSitesUiModule } from '@hcworkspace/shared/sites/ui';
-import { TranslocoModule } from '@ngneat/transloco';
+
+import { InformationForSupplierComponent } from './components/information-for-supplier/information-for-supplier.component';
 
 @NgModule({
   imports: [
@@ -20,7 +20,7 @@ import { TranslocoModule } from '@ngneat/transloco';
     SharedUiModule,
     DxDateBoxModule,
     DxFormModule,
-    TranslocoModule
+    TranslocoModule,
   ],
   declarations: [InformationForSupplierComponent],
   exports: [InformationForSupplierComponent],
