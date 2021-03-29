@@ -16,6 +16,8 @@ export class AnnotationsFacade {
   currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentLineItemQuantity);
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
   flattenedAnnotations$ = this.store.select(annotationsQuery.getFlattenedAnnotations);
+  isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdatedSuccess);
+  isAnnotationGroupError$ = this.store.select(annotationsQuery.getIsAnnotationGroupError);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 

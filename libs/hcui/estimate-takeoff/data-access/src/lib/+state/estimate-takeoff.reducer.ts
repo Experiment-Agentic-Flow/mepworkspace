@@ -8,6 +8,7 @@ export interface EstimateTakeoffState {
   isAddTakeoffSliderOpened: boolean;
   selectedEstimateLineItem: EstimateLineItem;
   isEstimateItemCreated: boolean;
+  isEstimateItemQuantityUpdated: boolean;
   isEstimateItemError: boolean;
 }
 
@@ -21,6 +22,7 @@ export const initialState: EstimateTakeoffState = {
   isAddTakeoffSliderOpened: false,
   selectedEstimateLineItem: undefined,
   isEstimateItemCreated: false,
+  isEstimateItemQuantityUpdated: false,
   isEstimateItemError: false
 };
 
@@ -78,6 +80,22 @@ export function estimatesTakeoffReducer(
         selectedEstimateLineItem: undefined,
         isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true
+      };
+      break;
+    }
+    case EstimateTakeoffActions.updateEstimateLineItemQuantity.type: {
+      state = {
+        ...state,
+        isEstimateItemQuantityUpdated: false,
+        isEstimateItemError: false
+      };
+      break;
+    }
+    case EstimateTakeoffActions.updateEstimateLineItemQuantitySuccess.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: undefined,        
+        isEstimateItemQuantityUpdated: true
       };
       break;
     }
