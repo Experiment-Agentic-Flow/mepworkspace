@@ -1,12 +1,11 @@
 import { browser } from 'protractor';
 import { DrawingsHelper } from '../../../../../common/helpers/estimates/estimate-setup/drawings.helper';
 import { EstimatesHelper } from '../../../../../common/helpers/estimates/estimates.helper';
+import * as SearchTopaz from '../../../../../common/resources/estimates/takeoff/searchTopaz/search-topaz.resources.json';
 import { SystemsPage } from '../../../../../page-models/estimates/estimate-setup/systems/systems.page';
 import { AuditTrailPage } from '../../../../../page-models/estimates/takeoff/audit-trail.page';
 import { NewGraphicalTakeoffPage } from '../../../../../page-models/estimates/takeoff/new-graphical-takeoff.page';
 import { AnnotationHelper } from '../../../common/annotations.helper';
-import * as BranchWiringResources from '../../../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
-import * as SearchTopaz from '../../../../../common/resources/estimates/takeoff/searchTopaz/search-topaz.resources.json';
 
 export class NewGraphicalTakeoffHelper {
   constructor() {
@@ -36,7 +35,7 @@ export class NewGraphicalTakeoffHelper {
     await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickSearchButton();
     await browser.sleep(3000);
-    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(30000);
+    await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(50000);
     await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickFirstRecordReturnedFromSearch();
     await browser.sleep(3000);

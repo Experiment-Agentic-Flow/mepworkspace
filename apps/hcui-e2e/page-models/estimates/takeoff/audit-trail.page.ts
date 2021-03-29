@@ -16,7 +16,7 @@ export class AuditTrailPage {
   LaborHrs = element.all(by.css('[class="dx-template-wrapper"]'));
   NetPrice = element.all(by.css('[data-test-field="netPrice"]'));
   Price = element.all(by.css('[data-test-field="unitPrice"]'));
-  PriceLaborUnit = element.all(by.css('[data-test-field="priceLaborUnitDisplayValue"]'));
+  PriceLaborUnit = element.all(by.css('[data-test-field="priceLaborUnit"]'));
   Quantity = element.all(by.css('[data-test-field="quantity"]'));
   Size = element.all(by.css('[class="text-truncate dx-template-wrapper"]'));
   TotalLaborHrs = element.all(by.css('[data-test-field="laborTotal"]'));

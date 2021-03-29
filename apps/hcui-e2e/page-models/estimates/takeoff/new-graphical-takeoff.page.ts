@@ -12,13 +12,17 @@ export class NewGraphicalTakeoffPage {
   AnyCatalogNumberReturnedFromSearch = element.all(by.css('[aria-rowindex="1"]'));
   ArrowShape = element(by.id('canvasToolArrow'));
   AuditTrailButton = element(by.id('estimateTakeoffAuditTrail'));
-  BusySpinnerInSearch = element(by.css('[class="mep-spinner"]'));
+  BusySpinnerInSearch = element(
+    by.css(
+      '[style="height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;"]'
+    )
+  );
   CircleShape = element(by.id('canvasToolCircle'));
   CommitButton = element(by.id('submitQuantityForm'));
   ContentSource = element(by.id('content-sources'));
   ContentSourceToSelect = element.all(by.css('[class="ng-option-label"]'));
   EnterQuantityTextbox = element(by.id('quantityInput'));
-  FirstRecordReturnedFromSearch = element(by.css('[data-test-row="0"]'));  
+  FirstRecordReturnedFromSearch = element(by.css('[data-test-row="0"]'));
   ItemToSelectInScaleDropdown = element.all(by.css('[class="ng-option-label"]'));
   ManufacturerFilteredNames = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
   ManufacturerFilterIcon = element.all(by.css('[class="dx-header-filter dx-header-filter-empty"]')).get(3);
@@ -28,7 +32,7 @@ export class NewGraphicalTakeoffPage {
   SearchButton = element(by.id('btnSearch'));
   SearchIcon = element(by.id('estimateTakeoffSearch'));
   TakeoffButton = element(by.id('add-search-item'));
-  TypeHereToSearchTextbox = element(by.id('contentSearchInput'));  
+  TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
 
   public async ClickArrowShape() {
     await this.EventHandler.Click(this.ArrowShape);
@@ -37,7 +41,7 @@ export class NewGraphicalTakeoffPage {
   public async ClickAuditTrailButton() {
     await this.EventHandler.Click(this.AuditTrailButton);
   }
-  
+
   public async ClickCircleShape() {
     await this.EventHandler.Click(this.CircleShape);
   }
@@ -67,10 +71,7 @@ export class NewGraphicalTakeoffPage {
   }
 
   public async ClickManufacturerFilterIcon() {
-    await browser
-      .actions()
-      .mouseMove(this.ManufacturerReturned.get(0))
-      .perform();
+    await browser.actions().mouseMove(this.ManufacturerReturned.get(0)).perform();
 
     await this.EventHandler.Click(this.ManufacturerFilterIcon);
   }
@@ -117,5 +118,5 @@ export class NewGraphicalTakeoffPage {
 
   public async WaitForBusySpinnerInSearchToDisappear(timeout) {
     await new BrowserWaitHelper().BrowserWaitUntilInvisibilityOf(this.BusySpinnerInSearch, timeout);
-  }  
+  }
 } // end NewGraphicalTakeoffPage
