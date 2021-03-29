@@ -128,6 +128,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     // when user goes estimate1 -> estimates -> estimate2: reset this so UnassignedScheduleItemsGuard can determine if user should be forced to /systems
     this.stateService.resetUnassignedScheduleItems();
     this.estimatesFacade.selectEstimate(id);
+    this.stateService.resetLastUsedNode();
   }
 
   createEstimate() {
@@ -135,6 +136,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.estimatesFacade.setEstimateCreatePopupVisibleStatus(true);
     this.isCreateEstimatePopupVisible$ = this.estimatesFacade.estimateCreatePopupVisibleStatus$;
     this.isPopupCreated = true;
+    this.stateService.resetLastUsedNode();
   }
 
   deleteEstimate(estimate: EstimateCard) {
@@ -202,6 +204,7 @@ export class ViewComponent implements OnInit, OnDestroy {
       this.isDuplicateEstimateSpinnerVisible$ = this.estimatesFacade.estimateDuplicateSpinnerVisibleStatus$;
 
       this.estimatesFacade.duplicateEstimate(estimate);
+      this.stateService.resetLastUsedNode();
     }
     this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);
   }

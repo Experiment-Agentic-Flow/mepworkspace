@@ -187,15 +187,14 @@ describe('Wbs Reducer', () => {
     expect(newState.lastUsedNode).toEqual(expectedNode);
   });
 
-  it('setLastEstimateIdUsed action should set lastEstimateIdUsed in state', () => {
+  it('resetLastUsedNode action should set lastUsedNode in state', () => {
     const initialState: WbsState = <any>{
-      lastEstimateIdUsed: ''
+      lastUsedNode: <any>{ nodeName: 'testNode' }
     };
-    const expectedEstimateId = 'estimateId';
-    const action = WbsActions.setLastEstimateIdUsed({ lastEstimateIdUsed: expectedEstimateId });
+    const action = WbsActions.resetLastUsedNode();
 
     const newState = wbsReducer(initialState, action);
 
-    expect(newState.lastEstimateIdUsed).toEqual(expectedEstimateId);
+    expect(newState.lastUsedNode).toEqual(null);
   });
 });

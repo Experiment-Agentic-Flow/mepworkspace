@@ -16,4 +16,5 @@ export abstract class StateService {
   abstract userName$: Observable<string>;
   abstract regionLocales: Record<Region, string>;
   abstract resetUnassignedScheduleItems();
+  abstract resetLastUsedNode();
 }

@@ -178,40 +178,4 @@ describe('EstimateTakeoffStateService', () => {
 
     expect(result[0]).toEqual(expected);
   });
-
-    it('should set lastEstimateIdUsed$ with the lastEstimateIdUsed$ from WbsFacade', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const expected = 'lastEstimateIdUsed';
-    spyOnProperty(wbsFacade, 'lastEstimateIdUsed$').and.returnValue(of(expected));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    const result = [];
-    service.lastEstimateIdUsed$.subscribe((res) => result.push(res));
-
-    expect(result[0]).toEqual(expected);
-  });
-
-  it('should call setLastUsedNode method from WbsFacade when setLastUsedNode is called ', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const setLastUsedNodeSpy = spyOn(wbsFacade, 'setLastUsedNode');
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const node: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
-    service.setLastUsedNode(node);
-
-    expect(setLastUsedNodeSpy).toHaveBeenCalledWith(node);
-  });
-
-  it('should call setLastEstimateIdUsed method from WbsFacade when setLastEstimateIdUsed is called ', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const setLastEstimateIdUsedSpy = spyOn(wbsFacade, 'setLastEstimateIdUsed');
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    const lastEstimateIdUsed = 'testId';
-
-    service.setLastEstimateIdUsed(lastEstimateIdUsed);
-
-    expect(setLastEstimateIdUsedSpy).toHaveBeenCalledWith(lastEstimateIdUsed);
-  });
 });

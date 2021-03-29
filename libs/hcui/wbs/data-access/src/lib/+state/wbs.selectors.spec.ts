@@ -42,8 +42,7 @@ describe('Wbs Selectors', () => {
         customerTrees: [],
         nodesLoaded: true,
         additionalTreesToCreate: [],
-        lastUsedNode: <any>{ nodeName: 'testNode' },
-        lastEstimateIdUsed: 'estimateId'
+        lastUsedNode: <any>{ nodeName: 'testNode' }
       },
     };
   });
@@ -151,10 +150,5 @@ describe('Wbs Selectors', () => {
   it('getLastUsedNode should return the last used node from state', () => {
     const result = wbsQuery.getLastUsedNode(storeState);
     expect(result).toEqual(<any>{ nodeName: 'testNode' });
-  });
-
-  it('getLastEstimateIdUsed should return the last estimate id used from state', () => {
-    const result = wbsQuery.getLastEstimateIdUsed(storeState);
-    expect(result).toEqual('estimateId');
   });
 });
