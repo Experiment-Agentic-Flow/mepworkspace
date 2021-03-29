@@ -13,6 +13,7 @@ export class EstimateTakeoffFacade {
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
   selectedEstimateLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedEstimateLineItem);
   isEstimateItemCreated$ = this.store.select(estimateTakeoffQuery.getIsEstimateItemCreated);
+  isEstimateItemQuantityUpdated$ = this.store.select(estimateTakeoffQuery.getIsEstimateItemQuantityUpdated);
   isEstimateItemError$ = this.store.select(estimateTakeoffQuery.getIsEstimateItemError);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) { }
@@ -35,6 +36,10 @@ export class EstimateTakeoffFacade {
 
   createEstimateLineItem(item: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.createEstimateLineItem({ item }));
+  }
+
+  updateEstimateLineItemQuantity(itemId: string, quantity: number) {
+    this.store.dispatch(EstimateTakeoffActions.updateEstimateLineItemQuantity({ itemId, quantity }));
   }
 
   takeoffQuantityChanged(quantity: number) {
