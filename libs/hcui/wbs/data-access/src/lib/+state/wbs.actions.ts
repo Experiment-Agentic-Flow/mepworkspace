@@ -75,11 +75,9 @@ export const setLastUsedNode = createAction(
   props<{ lastUsedNode: WbsNode }>()
 );
 
-export const setLastEstimateIdUsed = createAction(
-  '[Wbs] Set Last Estimate Id Used',
-  props<{ lastEstimateIdUsed: string }>()
+export const resetLastUsedNode = createAction(
+  '[Wbs] Reset Last Used Node'
 );
-
 const wbsActions = union({
   checkForCustomerWbsForest,
   createCustomerWbsForest,
@@ -102,7 +100,7 @@ const wbsActions = union({
   checkAdditionalTreesForForest,
   additionalTreesForForestChecked,
   setLastUsedNode,
-  setLastEstimateIdUsed
+  resetLastUsedNode
 });
 
 export type WbsActionsUnion = typeof wbsActions;

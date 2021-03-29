@@ -15,7 +15,6 @@ export interface WbsState {
   lastCreatedNode: WbsNode;
   additionalTreesToCreate: string[];
   lastUsedNode: WbsNode;
-  lastEstimateIdUsed: string;
 }
 
 export interface WbsPartialState {
@@ -30,8 +29,7 @@ export const initialState: WbsState = {
   nodesLoaded: false,
   lastCreatedNode: null,
   additionalTreesToCreate: [],
-  lastUsedNode: null,
-  lastEstimateIdUsed: null
+  lastUsedNode: null
 };
 
 export const reducer = createReducer(
@@ -99,9 +97,9 @@ export const reducer = createReducer(
     ...state,
     lastUsedNode: action.lastUsedNode
   })),
-  on(WbsActions.setLastEstimateIdUsed, (state, action) => ({
+  on(WbsActions.resetLastUsedNode, (state) => ({
     ...state,
-    lastEstimateIdUsed: action.lastEstimateIdUsed
+    lastUsedNode: null
   }))
 );
 

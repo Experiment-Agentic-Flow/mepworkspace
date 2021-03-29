@@ -3,9 +3,10 @@ import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import {
-  CompanySettings, 
+  CompanySettings,
   FeatureToggleData,
   Region,
+  WbsNode,
 } from '@hcworkspace/data-models/estimate-models';
 import {
   ApplicationSettingsConfig,
@@ -15,6 +16,7 @@ import {
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
@@ -38,6 +40,7 @@ export class EstimatesStateService extends StateService {
     mcaaFacade: McaaFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
     private scheduleItemsFacade: ScheduleItemsFacade,
+    private wbsFacade: WbsFacade,
     @Inject(ApplicationSettingsConfigService) appSettingsConfig: ApplicationSettingsConfig
   ) {
     super();
@@ -47,7 +50,7 @@ export class EstimatesStateService extends StateService {
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
-    this.region$ = applicationSettingsFacade.region$;   
+    this.region$ = applicationSettingsFacade.region$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.companySettings$ = appSettingsFacade.companySettings$;
@@ -57,5 +60,9 @@ export class EstimatesStateService extends StateService {
 
   resetUnassignedScheduleItems() {
     return this.scheduleItemsFacade.resetUnassignedScheduleItems();
+  }
+
+  resetLastUsedNode() {
+    this.wbsFacade.resetLastUsedNode();
   }
 }

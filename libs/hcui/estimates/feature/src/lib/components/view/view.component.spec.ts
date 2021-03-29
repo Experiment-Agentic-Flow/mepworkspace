@@ -89,7 +89,8 @@ describe('ViewComponent', () => {
     const stateServiceStub: StateService = <any>{
       get featureScheduleItems$() { return of(true) },
       get isEUContent$() { return of(false) },
-      resetUnassignedScheduleItems: () => { }
+      resetUnassignedScheduleItems: () => { },
+      resetLastUsedNode: () => { }
     }
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -191,6 +192,24 @@ describe('ViewComponent', () => {
     component.isCreateEstimatePopupVisible$.subscribe(data => (isVisible = data));
     expect(isVisible).toBeTruthy();
     expect(component.isPopupCreated).toBeTruthy();
+  });
+
+  it('should call resetLastUsedNode() when onEstimateDuplicate() is called', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const resetLastUsedNodeSpy = spyOn(stateService, 'resetLastUsedNode');
+
+    const estimate = <any>{ duplicate: true, originalId: '12', user: 'user' };
+
+    component.onEstimateDuplicate(estimate);
+    expect(resetLastUsedNodeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call resetLastUsedNode() when selectEstimate() is called', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const resetLastUsedNodeSpy = spyOn(stateService, 'resetLastUsedNode');
+
+    component.selectEstimate('1');
+    expect(resetLastUsedNodeSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should set popup visible and popupVisibleEdit to false when onEstimateSaveCanceled() is called', () => {
@@ -346,6 +365,14 @@ describe('ViewComponent', () => {
     component.selectedEstimate = estimate;
     component.selectedIndex = index;
     fixture.detectChanges();
+  });
+
+  it('should call resetLastUsedNode() when selectEstimate() is called', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const resetLastUsedNodeSpy = spyOn(stateService, 'resetLastUsedNode');
+
+    component.selectEstimate('1');
+    expect(resetLastUsedNodeSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should open a dialog on deleteEstimate', () => {

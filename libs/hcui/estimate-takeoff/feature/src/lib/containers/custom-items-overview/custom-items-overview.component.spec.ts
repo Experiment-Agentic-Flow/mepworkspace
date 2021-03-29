@@ -24,7 +24,7 @@ describe('CustomItemsOverviewComponent', () => {
     prepareWbsNodeCreation() {},
     wbsLastCreatedNode$: EMPTY,
     featureWBS$: EMPTY,
-    lastUsedNode$: of(),
+    lastUsedNode$: EMPTY,
     lastEstimateIdUsed$: of(),
     currencySymbol$: of(),
     get isEUContent$() {
@@ -95,11 +95,9 @@ describe('CustomItemsOverviewComponent', () => {
 
     const stateService: StateService = TestBed.inject(StateService);
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
-    const lastEstimateIdUsed = 'lastEstimateIdUsed';
-    stateService.lastEstimateIdUsed$ = of(lastEstimateIdUsed);
 
     const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
-    const estimateItem = <EstimateLineItem>{estimateId: lastEstimateIdUsed};
+    const estimateItem = <EstimateLineItem>{};
 
     const eventOject = { estimateItem: estimateItem, node: selectedNode };
 
@@ -122,7 +120,6 @@ describe('CustomItemsOverviewComponent', () => {
   it('onAddTakeoffItemSubmitted should set isCustomFormSubmitted on false and submit proper model when an item is submitted', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
-    stateService.lastEstimateIdUsed$ = of('');
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -226,6 +223,7 @@ describe('CustomItemsOverviewComponent', () => {
   it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(true);
+    stateService.lastUsedNode$ = of(null);
     stateService.customerWbsNodes$ = of(<WbsNode[]>{});
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
@@ -241,6 +239,7 @@ describe('CustomItemsOverviewComponent', () => {
   it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(false);
+    stateService.lastUsedNode$ = of(null);
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -297,30 +296,12 @@ describe('CustomItemsOverviewComponent', () => {
     expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
   });
 
-  it('should set lastUsedNode to null if we switched to another estimate', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
-    stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
-    const lastEstimateIdUsed = 'lastEstimateIdUsed';
-    stateService.lastEstimateIdUsed$ = of(lastEstimateIdUsed);
-    const estimateId = 'newEstimateId';
-    const accessToken = '979659659-23131-2313';
-    stateService.selectedEstimateId$ = of(estimateId);
-    stateService.accessToken$ = of(accessToken);
-
-    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.lastUsedNode).toEqual(null);
-  });
-
   it('should set lastUsedNode', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
     stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
+    stateService.featureWBS$ = of(true);
     const lastEstimateIdUsed = 'lastEstimateIdUsed';
-    stateService.lastEstimateIdUsed$ = of(lastEstimateIdUsed);
     const estimateId = lastEstimateIdUsed;
     const accessToken = '979659659-23131-2313';
     stateService.selectedEstimateId$ = of(estimateId);
@@ -331,50 +312,6 @@ describe('CustomItemsOverviewComponent', () => {
     component.selectedEstimateId = 'lastEstimateIdUsed';
     fixture.detectChanges();
 
-    expect(component.lastUsedNode).toEqual(wbsNode);
-  });
-
-  it('should set lastEstimateIdUsed', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const lastEstimateIdUsed = 'lastEstimateIdUsed';
-    stateService.lastEstimateIdUsed$ = of(lastEstimateIdUsed);
-
-    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.lastEstimateIdUsed).toEqual(lastEstimateIdUsed);
-  });
-
-  it('onCustomItemFormSubmit() should set lastEstimateIdUsed if we changed the estimate', () => {
-    const selectedNode = <WbsNode>{ id: null, nodeName: null };
-    const estimateItem = <EstimateLineItem>{estimateId: 'estimateId1'};
-    const eventObject = { estimateItem: estimateItem, node: selectedNode };
-    const stateService: StateService = TestBed.inject(StateService);
-    const setLastEstimateIdUsedSpy = spyOn(stateService, 'setLastEstimateIdUsed');
-
-    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-
-    component.onCustomItemFormSubmit(eventObject);
-
-    expect(component.lastEstimateIdUsed).toEqual(estimateItem.estimateId);
-    expect(setLastEstimateIdUsedSpy).toHaveBeenCalledWith(estimateItem.estimateId);
-  });
-
-  it('onAddTakeoffItemSubmitted() should set lastEstimateIdUsed if we changed the estimate', () => {
-    const selectedNode = <WbsNode>{ id: null, nodeName: null };
-    const estimateItem = <EstimateLineItem>{estimateId: 'estimateId1'};
-    const eventObject = { estimateItem: estimateItem, node: selectedNode };
-    const stateService: StateService = TestBed.inject(StateService);
-    const setLastEstimateIdUsedSpy = spyOn(stateService, 'setLastEstimateIdUsed');
-
-    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-
-    component.onAddTakeoffItemSubmitted(eventObject);
-
-    expect(component.lastEstimateIdUsed).toEqual(estimateItem.estimateId);
-    expect(setLastEstimateIdUsedSpy).toHaveBeenCalledWith(estimateItem.estimateId);
+    expect(component.selectedWbsNode).toEqual(wbsNode);
   });
 });

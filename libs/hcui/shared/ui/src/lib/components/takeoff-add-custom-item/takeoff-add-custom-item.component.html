@@ -31,7 +31,7 @@
           ></mep-item-quantity>
       </div>
       <div class="wbs-form" *ngIf="featureWbs">
-        <mep-work-breakdown-selection #workBreakdownSelection [form]="itemForm" [items]="wbsNodes$ | async" [lastUsedNode]="lastUsedNode">
+        <mep-work-breakdown-selection #workBreakdownSelection [form]="itemForm" [items]="wbsNodes$ | async" [selectedItem]="selectedWbsNode">
         </mep-work-breakdown-selection>
       </div>
       <mep-item-details

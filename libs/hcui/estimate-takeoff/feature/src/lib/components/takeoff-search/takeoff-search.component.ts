@@ -25,8 +25,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedEstimateLineItem$;
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
-  lastEstimateIdUsed: string;
-  lastUsedNode: WbsNode;
+  selectedWbsNode: WbsNode;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -72,33 +71,22 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         if (selectedItem) {
           this.isAddTakeoffBusy = false;
           this.estimateLineItem = selectedItem;
-          if( this.lastEstimateIdUsed !== this.estimateLineItem.estimateId) {
-            this.lastUsedNode = null;
-            setTimeout(() => {
-              this.takeoffItemSlider.lastUsedNode = this.lastUsedNode;
-            });
-          }
         }
       });
 
-    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
+    combineLatest([this.stateService.featureWBS$, this.stateService.lastUsedNode$])
+    .pipe(takeWhile(() => this.alive))
+    .subscribe(([featureWBS, selectedWbsNode]) => {
       this.featureWbs = featureWBS;
       if (featureWBS) {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
+        this.selectedWbsNode = selectedWbsNode;
+        setTimeout(() => {
+          this.takeoffItemSlider.selectedWbsNode = this.selectedWbsNode;
+        });
       } else {
         this.wbsNodes$ = EMPTY;
       }
-    });
-
-    this.stateService.lastUsedNode$.pipe(takeWhile(() => this.alive)).subscribe((lastUsedNode) => {
-      this.lastUsedNode = lastUsedNode;
-      setTimeout(() => {
-        this.takeoffItemSlider.lastUsedNode = this.lastUsedNode;
-      });
-    });
-
-    this.stateService.lastEstimateIdUsed$.pipe(takeWhile(() => this.alive)).subscribe((lastEstimateIdUsed) => {
-      this.lastEstimateIdUsed = lastEstimateIdUsed;
     });
   }
 
@@ -108,14 +96,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   onEstimateLineItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.isAddTakeoffBusy = true;
-    const node = eventObject.node as WbsNode;
-    const estimateLineItem = eventObject.estimateItem as EstimateLineItem;
-    this.stateService.addEstimateItem(estimateLineItem, node);
-
-    if(estimateLineItem.estimateId !== this.lastEstimateIdUsed){
-      this.lastEstimateIdUsed = estimateLineItem.estimateId;
-      this.stateService.setLastEstimateIdUsed(this.lastEstimateIdUsed);
-    }
+    this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
   }
 
   onCancelForm() {
