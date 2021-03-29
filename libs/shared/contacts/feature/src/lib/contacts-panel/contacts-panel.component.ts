@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/shared/contacts/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -8,15 +9,29 @@ import { Contact } from '@hcworkspace/shared/contacts/data-access';
   styleUrls: ['./contacts-panel.component.scss'],
 })
 export class ContactsPanelComponent implements OnInit {
+  private currentSelectedContact: Contact;
   @Input() isSpinnerVisible: boolean;
   @Input() isPanelOpen: boolean;
   @Output() public closeContactsPanel = new EventEmitter<any>();
   @Output() public saveContact = new EventEmitter<Contact>();
+  @Output() public deleteContact = new EventEmitter<string>();
+
+  @Input('selectedContact') set selectedContact(value: Contact) {
+    this.currentSelectedContact = value;
+
+    if (this.isPanelOpen) {
+      this.onOpenPanel();
+    }
+  }
+  get selectedContact(): Contact {
+    return this.currentSelectedContact;
+  }
 
   contactForm: FormGroup;
   isOnSubmit: boolean;
+  isEdit = false;
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
     this.initForm();
@@ -27,12 +42,20 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   onOpenPanel() {
-    this.reset();
+    if (this.currentSelectedContact && this.currentSelectedContact.id) {
+      this.isEdit = true;
+      this.contactForm.patchValue(this.currentSelectedContact);
+    } else {
+      this.isEdit = false;
+      this.reset();
+    }
   }
 
   reset() {
     this.isOnSubmit = false;
-    this.contactForm.reset();
+    if (this.contactForm) {
+      this.contactForm.reset();
+    }
   }
 
   onSubmit(): void {
@@ -41,7 +64,9 @@ export class ContactsPanelComponent implements OnInit {
       return;
     }
     const contact: Contact = {
-      id: '',
+      id: this.contactForm.get('id').value
+        ? this.contactForm.get('id').value.trim()
+        : this.contactForm.get('id').setValue(''),
       firstName: this.contactForm.get('firstName').value
         ? this.contactForm.get('firstName').value.trim()
         : this.contactForm.get('firstName').setValue(''),
@@ -62,6 +87,7 @@ export class ContactsPanelComponent implements OnInit {
       country: '',
     };
     this.saveContact.emit(contact);
+    this.onClosePanel();
   }
 
   initForm() {
@@ -78,6 +104,10 @@ export class ContactsPanelComponent implements OnInit {
       postalCode: [],
       country: [],
     });
+  }
+
+  onDelete() {
+    this.deleteContact.emit(this.currentSelectedContact.id);
   }
 
   whitespaceValidator(control: AbstractControl) {
