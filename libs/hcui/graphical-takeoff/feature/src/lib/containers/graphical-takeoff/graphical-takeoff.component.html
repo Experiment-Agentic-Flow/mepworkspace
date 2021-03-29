@@ -181,7 +181,7 @@
 <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
   <mep-takeoff-toolbar
     #takeofftoolbar
-    [isAddTakeoffDisabled]="!isScaleSet"
+    [isAddTakeoffDisabled]="!isScaleSet || (isSliderOpened$ | async)"
     [defaultActiveItem]="defaultTakeoffToolbarActiveItem"
     [showNextButton]="true"
     [nextButtonText]="t('nextSummary')"

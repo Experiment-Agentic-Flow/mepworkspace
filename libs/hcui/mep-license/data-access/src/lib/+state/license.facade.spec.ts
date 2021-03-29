@@ -30,7 +30,8 @@ describe('LicenseFacade', () => {
         'TruEst_NewTakeoff',
         'TruEst_Dev_SetCountLength',
         'TruEst_Summary',
-        'TruEst_Assemblies'
+        'TruEst_Assemblies',
+        'TruEst_NewApplicationNavigation'
       ])
     };
 
@@ -178,7 +179,7 @@ describe('LicenseFacade', () => {
 
       expect(emits).toEqual([true]);
     });
-   
+
     it('featureAppSettings$ should return true when current user has the TruEst_Application_Settings feature flag', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake(selector => {
@@ -304,6 +305,21 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureAssemblies$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('featureNewApplicationNavigation$ should return whether the current user has the TruEst_NewApplicationNavigation feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_NewApplicationNavigation: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureNewApplicationNavigation$.subscribe(data => emits.push(data));
 
       expect(emits).toEqual([true]);
     });
