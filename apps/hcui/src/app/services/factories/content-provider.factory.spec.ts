@@ -174,14 +174,14 @@ describe('ContentProviderFactory ', () => {
   });
 
   describe('Assemblies Provider', () => {
-    it('should be included when the TruEst_Assemblies feature is enabled & the selected estimate industry is Electrical', () => {
+    it('should be included when the TruEst_Assemblies feature is enabled & the selected estimate industry is Electrical and version is 2', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureAssemblies$ = of(true);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical, version: 2 });
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies
@@ -195,6 +195,27 @@ describe('ContentProviderFactory ', () => {
       expect(providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeTruthy();
     });
 
+    it('should NOT be included when the selected estimate version is undefined', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.featureAssemblies$ = of(true);
+
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+
+      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+      assembliesContentProvider.providerKey = Catalog.Assemblies;
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      // Act
+      let providers: ContentProvider[];
+      subject.contentProviders$.subscribe((p) => (providers = p));
+
+      // Assert
+      expect(providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeFalsy();
+    });
+
     it('should NOT be included when the selected estimate industry is NOT Electrical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
@@ -202,7 +223,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureAssemblies$ = of(true);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical, version: 2 });
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
@@ -223,7 +244,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureAssemblies$ = of(true);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical, version: 2 });
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
@@ -244,7 +265,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureAssemblies$ = of(true);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical, version: 2 });
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
@@ -265,7 +286,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureAssemblies$ = of(false);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical, version: 2 });
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
