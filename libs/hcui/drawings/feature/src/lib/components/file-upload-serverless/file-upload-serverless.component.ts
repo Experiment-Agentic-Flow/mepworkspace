@@ -93,10 +93,18 @@ export class FileUploadServerlessComponent implements OnInit {
       this.hubConnection.on(uploadResponse.conversionId, (data) => {
         let page: Page = _.mapKeys(data, (v, k) => _.camelCase(k));
 
+
         let conversionResult = this.conversionResults.find(x => x.conversionId === page.conversionId);
-        if (conversionResult.pages.findIndex(x => x.pageNumber === page.pageNumber) != -1) {
+
+        if (!conversionResult && !conversionResult.pages){
           return;
         }
+
+        if (conversionResult?.pages?.findIndex(x => x.pageNumber === page.pageNumber) != -1) {
+          return;
+        }
+
+
 
         console.log(`Received page for conversion id ${uploadResponse.conversionId}: ${page.pageNumber}`);
 
