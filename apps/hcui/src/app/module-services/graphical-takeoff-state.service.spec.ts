@@ -477,18 +477,24 @@ describe('GraphicalTakeoffStateService', () => {
   it('should toast failure message when the line item has not been saved', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    const annotationsService = TestBed.inject(AnnotationsService);
     const toastService = TestBed.inject(ToastService);
+
+    const toastErrorSpy = spyOn(toastService, 'error');
+
+    estimateTakeoffFacade.selectedEstimateLineItem$ = hot('a', {a: <EstimateLineItem>{ quantity: 10, itemDescription: 'An item' }});
+    estimateTakeoffFacade.isEstimateItemError$ = hot(        'a|', { a: true });
+    estimateTakeoffFacade.isEstimateItemCreated$ = hot(      'b|', { b: false });
+    annotationsFacade.currentAnnotation$ = hot(              'a', { a: <AnnotationGroup> {id: '1', annotations: []} });
 
     estimateTakeoffFacade.selectedEstimateLineItem$ = of(<EstimateLineItem>{quantity: 10})
     annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
 
-    spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(<any>{}));
     spyOn(estimateTakeoffFacade, 'createEstimateLineItem');
-    const toastErrorSpy = spyOn(toastService, 'error');
 
     const service = TestBed.inject(GraphicalTakeoffStateService);
-    service.commitTakeoff().subscribe(()=>{}, ()=>{}); // requires error handler other wise test fails intermitently due to not being handled.
+    service.commitTakeoff().subscribe();
+
+    getTestScheduler().flush();
 
     expect(toastErrorSpy).toHaveBeenCalled();
   });

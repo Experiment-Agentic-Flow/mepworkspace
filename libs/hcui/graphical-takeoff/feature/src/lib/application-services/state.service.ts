@@ -22,23 +22,19 @@ export abstract class StateService {
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
   abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
+  abstract isCustomItemSpinnerVisible$: Observable<any>;
+  abstract isCustomItemSubmitted$: Observable<any>;
+  abstract isEstimateItemCreated$: Observable<any>;
+  abstract isEstimateItemError$: Observable<any>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedEstimateLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
-  /*****************************/
-  abstract isEstimateItemCreated$: Observable<any>;
-  abstract isEstimateItemError$: Observable<any>;
-  abstract isCustomItemSubmitted$: Observable<any>;
-  abstract isCustomItemSpinnerVisible$: Observable<any>;
-  abstract updateCustomItemSubmittedSource(shouldClearForm: boolean);
-  abstract updateCustomItemSpinnerSource(showSpinner: boolean);
-  abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
-  abstract estimateItemServiceLoadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions);
-  /*****************************/
+
   abstract addCanvasCommand(command: CanvasCommand);
+  abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
   abstract cancelCurrentTakeoff();
   abstract canDeleteDrawing(id: string): Observable<boolean>;
   abstract clearCanvasCommand(id: string);
@@ -50,6 +46,7 @@ export abstract class StateService {
   abstract deleteTakeoff(estimateLineItemId: string, itemDescription: string): Observable<any>;
   abstract deleteDrawing(drawingId: string);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
+  abstract estimateItemServiceLoadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions);
   abstract getDefaultUserSettings(userId: string);
   abstract loadAllScales();
   abstract loadAnnotationsForDrawing(drawingId: string);
@@ -65,6 +62,8 @@ export abstract class StateService {
   abstract toggleAddTakeoffItemSlider(value: boolean);
   abstract updateAnnotationsAndEstimateItemsForScaleChange(drawingId: string, scaleMultiplierRatio: number);
   abstract updateCurrentAnnotationGroup(shapes: Annotation[]);
+  abstract updateCustomItemSpinnerSource(showSpinner: boolean);
+  abstract updateCustomItemSubmittedSource(shouldClearForm: boolean);
   abstract updateSelectedEstimateLineItemMeasureType(measureType: string);
   abstract takeoffQuantityChanged(quantity: number);
 }
