@@ -53,7 +53,7 @@
     "estimateNameLength": "Der Offerten-Name darf nicht länger als 100 Zeichen sein",
     "estimateNameRequired": "Der Offerten-Name ist erforderlich",
     "estimatorNameRequired": "Der Name des Kalkulators ist erforderlich",
-    "invalidFormatDateAndTime": "Das Datum muss das folgende Format haben: mm.dd.yyyy",
+    "invalidFormatDateAndTime": "Das Datum muss das folgende Format haben: dd.mm.yyyy",
     "invalidDateTooLittle": "Der Eingabetermin muss das Erstellungsdatum der Offerte oder ein späteres Datum haben.",
     "invalidDateMessage": "Der Eingabetermin muss innerhalb eines Jahres nach dem heutigen Tag liegen",
     "unitsRequired": "Einheiten sind erforderlich",
