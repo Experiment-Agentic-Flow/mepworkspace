@@ -179,7 +179,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
       take(1),
       map(([error, success])=> {
         if (error) {        
-          throw 'Estimate line item update failed';         
+          throw new Error('Estimate line item update failed');         
         }
         if (success) {         
           this.annotationsFacade.updateAnnotationGroup(annotationGroup);
@@ -193,7 +193,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
       take(1),
       tap(([error, success])=> {
         if (error) {
-          throw 'Annotation update failed';          
+          throw new Error('Annotation update failed');          
         }
         if (success) {
           return true;
