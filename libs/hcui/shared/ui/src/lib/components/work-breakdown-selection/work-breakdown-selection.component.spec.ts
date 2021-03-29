@@ -131,17 +131,4 @@ describe('WorkBreakdownSelectionComponent', () => {
 
     expect(component.items).toEqual(expectedWbsNode);
   });
-
-  it('should show manage wbs option when isFeatureBaseManageWBS is true', () => {
-    fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
-    component = fixture.componentInstance;
-    component.items = [];
-    component.isFeatureBaseManageWBS = true;
-    
-    fixture.detectChanges();
-
-    const manageWBSOption = fixture.debugElement.query(By.css('.ng-tag-label'));
-
-    expect(manageWBSOption).toBeTruthy();
-  });
 });
