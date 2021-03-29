@@ -1,6 +1,11 @@
 import { Observable } from 'rxjs';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { ContentProvider, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import {
+  ContentProvider,
+  DiscriminatorIndustry,
+  EstimateLineItem,
+  WbsNode,
+} from '@hcworkspace/data-models/estimate-models';
 
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
@@ -17,6 +22,7 @@ export abstract class StateService {
   abstract regionIndustryReferenceTreeId$: Observable<string>;
   abstract customerForest$: Observable<string>;
   abstract nodesLoaded$: Observable<boolean>;
+  abstract userId$: Observable<string>;
   abstract prepareWbsNodeCreation(nodeName: string);
   abstract loadNodes(forestId: string, treeId: string);
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode)
