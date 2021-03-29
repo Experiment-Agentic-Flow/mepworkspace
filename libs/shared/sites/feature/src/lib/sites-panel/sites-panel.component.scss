@@ -1,0 +1,60 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host ::ng-deep #sitePanel {
+  #sidePanel .title {
+    font-size: 18px;
+    color: $col_gray_8;
+    padding: 8px;
+    margin: 4px 0 0 0;
+  }
+  .header {
+    background-color: $col_gray_light;
+    height: 44px;
+    width: 320px;
+  }
+
+  #closePanel {
+    background-color: $col_gray_light;
+    padding: 8px;
+    margin: 4px 0 0 0;
+    font-size: 20px;
+  }
+
+  .panel-footer {
+    height: 48px;
+    border-top: 1px solid $col_gray_2;
+    border-right: 1px solid $col_gray_2;
+    min-height: 48px;
+    box-shadow: 0 -1px 2px rgba($col_trimble_gray, 0.2);
+    .panel-footer-left {
+      display: flex;
+      justify-content: flex-start;
+    }
+    .panel-footer-right {
+      display: flex;
+      justify-content: flex-end;
+    }
+  }
+
+  button {
+    margin: 8px;
+    font-size: 14px;
+  }
+
+  #cancelActionButton {
+    margin-right: 0;
+  }
+
+  .form-group {
+    position:relative;
+    margin: 8px 16px 0 16px;
+
+    & .theme-input-label {
+      margin-bottom: 4px;
+    }
+  }
+
+  .theme-input {
+    padding-right: 24px;
+  }
+}

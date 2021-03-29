@@ -4,8 +4,9 @@ import {
   PriceLaborUnitCellTemplateComponent,
   WorkBreakdownCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { createColumnOptions, createRangeRule } from '@hcworkspace/hcui/shared/ui';
+import { createColumnOptions, createCustomRule, createRangeRule } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
+import { data } from 'jquery';
 
 @Injectable({
   providedIn: 'root',
@@ -58,7 +59,13 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowEditing: true,
     allowFiltering: true,
     editorOptions: { format: '#0.00', step: 0 },
-    validationRules: [
+    validationRules: [      
+      createCustomRule({
+        message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
+        ignoreEmptyValue: false,
+        reevaluate: true,
+        validationCallback: this.validateAssemblyQuantity
+      }),
       createRangeRule({
         max: 99999.0,
         min: 0.0,
@@ -116,7 +123,8 @@ export class TakeoffAuditTrailGridColumnDefinition {
   });
 
   pricePerUnit = createColumnOptions({
-    dataField: 'priceLaborUnitDisplayValue',
+    dataField: 'priceLaborUnit',
+    alignment: 'right',
     caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
     customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
     cssClass: 'read-only-cell',
@@ -146,4 +154,11 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowSorting: false,
     allowFiltering: true,
   });
+
+  validateAssemblyQuantity(eventArg) {
+    if(eventArg.data.isAssembly && eventArg.value === 0){
+      return false;
+    }
+    return true;
+  } 
 }
