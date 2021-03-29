@@ -88,7 +88,7 @@ export class NewGraphicalTakeoffPage {
     await this.EventHandler.Click(this.SearchButton);
   }
 
-  public async ClickSearchIton() {
+  public async ClickSearchIcon() {
     await this.EventHandler.Click(this.SearchIcon);
   }
 
