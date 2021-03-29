@@ -135,7 +135,9 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         ? this.itemForm.value.workBreakdown
         : { id: null, treeId: null, nodeName: null, forestId: null };
 
-      this.selectedWbsNode = selectedNode;
+      if (this.featureWbs) {
+        this.selectedWbsNode = selectedNode;
+      }
       this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode });
     }
   }
@@ -161,7 +163,9 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
       this.itemDetails.setSizeFieldsDisabled();
-      this.workBreakdownSelection.selectedItem = this.selectedWbsNode;
+      if (this.featureWbs) {
+          this.workBreakdownSelection.selectedItem = this.selectedWbsNode;
+      }
     });
   }
 
