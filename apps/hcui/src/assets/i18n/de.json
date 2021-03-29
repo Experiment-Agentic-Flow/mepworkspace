@@ -12,6 +12,10 @@
   "statusLabel": "Status",
   "ok": "OK",
   "clear": "Löschen",
+  "cancelButton": "Abbrechen",
+  "deleteButton": "Löschen",
+  "deleteItem": "Artikel löschen?",
+  "warningDelete": "Dadurch wird das Artikel endgültig gelöscht",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -612,17 +616,23 @@
   },
   "graphicalTakeoff":{
     "addTakeoffButton": "Hinzufügen",
-    "loading": "Laden",
-    "filterList": "Liste filtern",
-    "footer": {
-      "scale": "Massstab"
+    "contextMenu": {
+      "commit": "Übernehmen",
+      "cancel": "Abbrechen"
     },
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt"
     },
-    "contextMenu": {
-      "commit": "Übernehmen",
-      "cancel": "Abbrechen"
+    "filterList": "Liste filtern",
+    "footer": {
+      "scale": "Massstab"
+    },
+    "loading": "Laden",
+    "takeoff": {
+      "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
+      "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update quantities after scale change",
+      "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
+      "saveAnnotationsFailed": "Failed to save the annotations"
     },
     "upload": "Hochladen",
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen",
@@ -1496,12 +1506,15 @@
       },
       "creationDate":"Datum der Erstellung"
     },
-    "cancelButton": "Abbrechen",
-    "deleteButton": "Löschen",
-    "deletePurchaseOrder": "Bestellung löschen",
-    "warningDelete": "Soll diese Bestellung wirklich gelöscht werden?",
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
     "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden",
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
+  },
+  "procurementLists": {
+    "createProcurementListButton": "[Create Procurement List]",
+    "procurementListsPanel": {
+      "panelTitleCreate": "[Create Procurement List]",
+      "cancelButton": "Abbrechen"
+    }
   }
 }

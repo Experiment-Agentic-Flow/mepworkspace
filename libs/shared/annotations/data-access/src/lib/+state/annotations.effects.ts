@@ -2,11 +2,9 @@ import { Injectable } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
 import { CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { AddTakeoffCanvasCommand } from '@hcworkspace/hcui/takeoff/data-access';
-import {tap} from 'node_modules/rxjs/operators';
-import { AnnotationsFacade } from './annotations.facade';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
-import {map, catchError, concatMap, mergeMap, switchMap, withLatestFrom, retry} from 'rxjs/operators';
+import { map, catchError, concatMap, mergeMap } from 'rxjs/operators';
 import { of} from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationGroup } from '../models/annotation-group.model';
@@ -16,8 +14,7 @@ export class AnnotationsEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private annotationsService: AnnotationsService,
-    private toolsService: ToolsService,
-    private annotationsFacade: AnnotationsFacade
+    private toolsService: ToolsService
   ) {}
 
    createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
@@ -131,4 +128,18 @@ export class AnnotationsEffects {
       )
     })
   ));
+
+  saveNonTakeoffAnnotations$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.saveNonTakeoffAnnotations),
+    concatMap(action => {
+      return this.annotationsService.saveNonTakeoffAnnotationGroup(action.payload).pipe(
+        map(_ => {
+          return AnnotationActions.saveNonTakeoffAnnotationsSuccess(action.payload);
+        }),
+        catchError(_ => {
+          return of(AnnotationActions.saveNonTakeoffAnnotationsError());
+        })
+      )
+    })
+  ))
 }

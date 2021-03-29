@@ -4,7 +4,7 @@ import { GridViewComponent } from './grid-view.component';
 import { ChangeDetectorRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { MockComponent } from 'ng-mocks';
-import { ScrollIntoViewDirective } from '../../directives/scroll-into-view/scroll-into-view.directive';
+import { ScrollIntoViewDirective } from '@hcworkspace/hcui/shared/ui';
 
 describe('GridViewComponent >', () => {
 

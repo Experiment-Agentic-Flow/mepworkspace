@@ -7,6 +7,10 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { Component } from '@angular/core';
 import { WindowToken } from '../../window';
+import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { ToolbarOptions } from '../models/toolbar-options';
 
 @Component({ template: '' })
 class StubComponent {}
@@ -27,18 +31,20 @@ describe('TakeoffToolbarComponent', () => {
         }
       }
     };
+
     TestBed.configureTestingModule({
       declarations: [TakeoffToolbarComponent, StubComponent],
       providers: [
         { provide: WindowToken, useFactory: () => mockWindow },
-        { provide: Window, useFactory: () => mockWindow }
+        { provide: Window, useFactory: () => mockWindow },
       ],
       imports: [
         TranslocoLocaleModule.init(),
         DxToolbarModule,
         TranslocoModule,
         AngularSvgIconModule,
-        HttpClientTestingModule
+        HttpClientTestingModule,
+        RouterTestingModule,
       ]
     }).compileComponents();
   }));
@@ -79,9 +85,27 @@ describe('TakeoffToolbarComponent', () => {
     expect(quickTakeoffButton).toBeNull();
   }));
 
+  describe('ngOnInit', () => {
+    it ('should assign the last value of the router url path to defaultActiveItem if defaultActiveItem is not set', () =>{
+      const router = TestBed.inject(Router);
+      component.defaultActiveItem = undefined;
+      spyOnProperty(router, 'url', 'get').and.returnValue('/test-route');
+      component.ngOnInit();
+      expect(component.defaultActiveItem).toEqual('test-route');
+    });
+
+    it ('should not assign the last value of the router url path to defaultActiveItem if defaultActiveItem is set', () =>{
+      const router = TestBed.inject(Router);
+      component.defaultActiveItem = '/test';
+      spyOnProperty(router, 'url', 'get').and.returnValue('/test-route');
+      component.ngOnInit();
+      expect(component.defaultActiveItem).not.toEqual('test-route');
+    });
+  });
+  
   describe('setDefaultActiveElement', () => {
-    it('should call setActiveElement if defaultActiveItem is quickTakeoff', () => {
-      component.defaultActiveItem = "quickTakeoff";
+    it('should call setActiveElement if defaultActiveItem has Quick value', () => {
+      component.defaultActiveItem = ToolbarOptions.Quick;
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();
@@ -89,8 +113,8 @@ describe('TakeoffToolbarComponent', () => {
       expect(setActiveSpy).toHaveBeenCalled();
     });
 
-    it('should call setActiveElement if defaultActiveItem is search', () => {
-      component.defaultActiveItem = "search";
+    it('should call setActiveElement if defaultActiveItem has Search value', () => {
+      component.defaultActiveItem = ToolbarOptions.Search;
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();
@@ -98,8 +122,8 @@ describe('TakeoffToolbarComponent', () => {
       expect(setActiveSpy).toHaveBeenCalled();
     });
 
-    it('should call setActiveElement if defaultActiveItem is addCustomItem', () => {
-      component.defaultActiveItem = "addCustomItem";
+    it('should call setActiveElement if defaultActiveItem has CustomItem value', () => {
+      component.defaultActiveItem = ToolbarOptions.CustomItem;
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();
@@ -107,8 +131,8 @@ describe('TakeoffToolbarComponent', () => {
       expect(setActiveSpy).toHaveBeenCalled();
     });
 
-    it('should call setActiveElement if defaultActiveItem is auditTrail', () => {
-      component.defaultActiveItem = "auditTrail";
+    it('should call setActiveElement if defaultActiveItem has AuditTrail value', () => {
+      component.defaultActiveItem = ToolbarOptions.AuditTrail;
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();
@@ -196,4 +220,94 @@ describe('TakeoffToolbarComponent', () => {
       expect(component).toBeTruthy();
     });
   });
+
+  describe('isAddTakeoffDisabled',() => {
+    it('should set the estimateTakeoffSearch to disabled and active to false when isAddTakeoffDisabled is true', () => {
+      let searchElement = document.getElementById('estimateTakeoffSearch');
+      component.setActiveElement(searchElement);
+
+      component.isAddTakeoffDisabled = true;    
+      fixture.detectChanges();
+      
+      const estimateTakeoffSearch = fixture.debugElement.query(By.css('#estimateTakeoffSearch'));
+      searchElement = document.getElementById('estimateTakeoffSearch');
+      
+      expect(searchElement.classList).not.toContain('active');
+      expect(estimateTakeoffSearch.nativeNode.classList).toContain("disabled");
+    });
+  
+    it('should not set the estimateTakeoffSearch to disabled and active to false when isAddTakeoffDisabled is false', () => {
+      let searchElement = document.getElementById('estimateTakeoffSearch');
+      component.setActiveElement(searchElement);
+      
+      component.isAddTakeoffDisabled = false;    
+      fixture.detectChanges();
+
+      const estimateTakeoffSearch = fixture.debugElement.query(By.css('#estimateTakeoffSearch'));
+      searchElement = document.getElementById('estimateTakeoffSearch');
+      
+      expect(estimateTakeoffSearch.nativeNode.classList).not.toContain("disabled");
+      expect(searchElement.classList).toContain('active');
+    });
+
+    it('should set the estimateTakeoffCustomItem to disabled when isAddTakeoffDisabled is true', () => {
+      let searchElement = document.getElementById('estimateTakeoffCustomItem');
+      component.setActiveElement(searchElement);
+
+      component.isAddTakeoffDisabled = true;    
+      fixture.detectChanges();
+      
+      const estimateTakeoffCustomItem = fixture.debugElement.query(By.css('#estimateTakeoffCustomItem'));
+      searchElement = document.getElementById('estimateTakeoffCustomItem');
+      
+      expect(searchElement.classList).not.toContain('active');
+      expect(estimateTakeoffCustomItem.nativeNode.classList).toContain("disabled");
+    });
+  
+    it('should not set the estimateTakeoffCustomItem to disabled when isAddTakeoffDisabled is false', () => {
+      let searchElement = document.getElementById('estimateTakeoffCustomItem');
+      component.setActiveElement(searchElement);
+      
+      component.isAddTakeoffDisabled = false;    
+      fixture.detectChanges();
+
+      const estimateTakeoffCustomItem = fixture.debugElement.query(By.css('#estimateTakeoffCustomItem'));
+      searchElement = document.getElementById('estimateTakeoffCustomItem');
+      
+      expect(estimateTakeoffCustomItem.nativeNode.classList).not.toContain("disabled");
+      expect(searchElement.classList).toContain('active');
+    });
+
+    it('should not set the estimateTakeoffAuditTrail to disabled and active to false when isAddTakeoffDisabled is true', () => {
+      let searchElement = document.getElementById('estimateTakeoffAuditTrail');
+      component.setActiveElement(searchElement);
+
+      component.isAddTakeoffDisabled = true;    
+      fixture.detectChanges();
+
+      const estimateTakeoffAuditTrail = fixture.debugElement.query(By.css('#estimateTakeoffAuditTrail'));
+      searchElement = document.getElementById('estimateTakeoffAuditTrail');
+
+      expect(estimateTakeoffAuditTrail.nativeNode.classList).not.toContain("disabled");
+      expect(searchElement.classList).toContain('active');
+    });
+
+    it('should call resetDisabledIcons if isAddTakeoffDisabled is true', () => {
+      component.isAddTakeoffDisabled = false;
+      const resetDisabledIconsSpy = spyOn(component, "resetDisabledIcons");
+
+      component.isAddTakeoffDisabled = true;
+
+      expect(resetDisabledIconsSpy).toHaveBeenCalled();
+    });
+
+    it('should not call resetDisabledIcons if isAddTakeoffDisabled is false', () => {
+      component.isAddTakeoffDisabled = false;
+      const resetDisabledIconsSpy = spyOn(component, "resetDisabledIcons");
+
+      expect(resetDisabledIconsSpy).not.toHaveBeenCalled();
+    });
+
+  });
+  
 });
