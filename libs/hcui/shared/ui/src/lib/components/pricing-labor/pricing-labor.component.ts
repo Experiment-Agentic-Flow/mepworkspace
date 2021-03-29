@@ -38,13 +38,22 @@ export class PricingLaborComponent implements OnInit {
     return unit && priceLaborUnit ? ((unit * quantity) / priceLaborUnit) : 0;
   }
 
-  onPriceChanged(newData: number): void {
+  onPriceChanged(dataSource: any, newData: number): void {
+    dataSource.setValue(newData);
+    if (newData <= 0 || isNaN(newData)) {
+      return;
+    }
+
     this.priceLaborQuantity.price.price = newData;
     this.priceDataSource[0].price = newData;
     this.pricingGrid.instance.closeEditCell();
   }
 
-  onLaborChanged(newData: number): void {
+  onLaborChanged(dataSource: any, newData: number): void {
+    dataSource.setValue(newData);
+    if (newData <= 0 || isNaN(newData)) {
+      return;
+    }
     this.priceLaborQuantity.labor.labor = newData;
     this.laborDataSource[0].labor = newData;
     this.laborGrid.instance.closeEditCell();
