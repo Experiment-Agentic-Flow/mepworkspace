@@ -55,7 +55,7 @@ describe('New graphical takeoff length based takeoff', () => {
     // xit('should create new graphical takeoff to draw length based items for United States Mechanical company', async () => {
     // });
 
-    fit('should create new graphical takeoff to draw length based items for United States Electrical copmany', async () => {
+    it('should create new graphical takeoff to draw length based items for United States Electrical copmany', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
