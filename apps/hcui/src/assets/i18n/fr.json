@@ -53,7 +53,7 @@
     "estimateNameLength": "Le nom de l'offre ne doit pas excéder les 100 caractères",
     "estimateNameRequired": "Le nom de l'offre est requis",
     "estimatorNameRequired": "Le nom du calculateur est requis",
-    "invalidFormatDateAndTime": "La date doit avoir le format suivant : mm.jj.aaaa",
+    "invalidFormatDateAndTime": "La date doit avoir le format suivant : jj/mm/aaaa",
     "invalidDateTooLittle": "Le délai d'envoi doit correspondre à la date de création de l'offre ou une date ultérieure",
     "invalidDateMessage": "La date de l'offre doit se situer dans un délai d'un an à compter d'aujourd'hui",
     "unitsRequired": "Les unités sont requises",
