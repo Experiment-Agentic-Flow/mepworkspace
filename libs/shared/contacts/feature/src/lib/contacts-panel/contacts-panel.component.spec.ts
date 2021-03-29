@@ -50,6 +50,8 @@ describe('ContactsPanelComponent', () => {
     @Input() panelWidth = 320;
     @Input() panelTopPosition = 48;
     @Input() panelHeight = 'calc(100% - 48px)';
+    @Input() showMepBusy = true;
+    @Input() mepBusySize = 'medium';
   }
 
   @Component({ selector: 'mep-contacts', template: '' })
