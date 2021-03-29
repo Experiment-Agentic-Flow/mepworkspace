@@ -62,7 +62,7 @@ export const AuditTrailGridUSElectricalColumns: AuditTrailGridColumns = {
     DiscountMultiplier: 'discountMultiplier',
     NetPrice: 'netPrice',
     Labor: 'labor',
-    PriceLaborUnit: "priceLaborUnitDisplayValue",
+    PriceLaborUnit: "priceLaborUnit",
     TotalPrice: 'priceTotal',
     TotalLabor: 'laborTotal',
 }
