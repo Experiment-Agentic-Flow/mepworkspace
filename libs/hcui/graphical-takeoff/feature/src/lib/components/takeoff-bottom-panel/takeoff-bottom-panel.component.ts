@@ -39,7 +39,6 @@ export class TakeoffBottomPanelComponent implements OnInit {
   @Input() isSwissRegion$;
   @Input() isEUContent$;
   @Input() estimateIndustry$;
-  @Input() customItemFormCleared;
 
   @Output() public close = new EventEmitter<boolean>();
   @Output() customItemFormUpdated = new EventEmitter<EstimateLineItem>();

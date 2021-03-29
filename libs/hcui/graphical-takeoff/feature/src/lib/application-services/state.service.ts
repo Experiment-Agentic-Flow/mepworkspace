@@ -21,11 +21,14 @@ export abstract class StateService {
   abstract currentLineItemQuantity$: Observable<number>;
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
+  abstract estimateIndustry$: Observable<any>;
   abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
   abstract isCustomItemSpinnerVisible$: Observable<any>;
   abstract isCustomItemSubmitted$: Observable<any>;
   abstract isEstimateItemCreated$: Observable<any>;
   abstract isEstimateItemError$: Observable<any>;
+  abstract isEUContent$: Observable<boolean>;
+  abstract isSwissRegion$: Observable<boolean>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedEstimateLineItem$: Observable<EstimateLineItem>;

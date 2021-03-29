@@ -68,6 +68,11 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isEstimateItemCreated$: Observable<any> = this.estimateTakeoffFacade.isEstimateItemCreated$;
   isEstimateItemError$: Observable<any> = this.estimateTakeoffFacade.isEstimateItemError$;
 
+  estimateIndustry$: Observable<any> = this.estimatesFacade.selectedEstimateIndustry$;
+  isEUContent$: Observable<boolean> = this.licenseFacade.isEUContent$;
+  isSwissRegion$: Observable<boolean> = this.licenseFacade.isCHLicenseFlag$;
+
+
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
   addEstimateItem = (estimateLineItem: EstimateLineItem, node: WbsNode) => this.estimateItemHelper.addEstimateItem(estimateLineItem, node);
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
