@@ -35,10 +35,6 @@ export class PricingLaborComponent implements OnInit {
     this.updateDatasources();
   }
 
-  calculateTotal(unit: number, quantity: number, priceLaborUnit: number): number {
-    return unit && priceLaborUnit ? ((unit * quantity) / priceLaborUnit) : 0;
-  }
-
   onPriceChanged(dataSource: any, newData: number): void {
     dataSource.setValue(newData);
     if (newData <= 0 || isNaN(newData)) {
