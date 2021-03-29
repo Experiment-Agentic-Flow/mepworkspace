@@ -5,13 +5,27 @@ import { annotationsQuery, getFlattenedAnnotations } from './annotations.selecto
 describe('Annotations Selectors', () => {
   let storeState;
   beforeEach(() => {
-    storeState = { annotations: { annotationsTemplate: {test:"12345"} } };
+    storeState = { annotations: { 
+      annotationsTemplate: {test:"12345"},
+      isAnnotationGroupError: true,
+      isAnnotationGroupUpdated: true
+     } };
   });
 
   describe('Annotation Selectors', () => {
     it("getAnnotationsTemplate() should return the annotations template", () => {
       const result = annotationsQuery.getAnnotationsTemplate(storeState);
       expect(result).toEqual({test:"12345"} );
+    });
+
+    it("getIsAnnotationGroupUpdatedSuccess() should return isAnnotationGroupUpdated value", () => {
+      const result = annotationsQuery.getIsAnnotationGroupUpdated(storeState);
+      expect(result).toBe(true);
+    });
+
+    it("getIsAnnotationGroupError() should return the isAnnotationGroupError value", () => {
+      const result = annotationsQuery.getIsAnnotationGroupError(storeState);
+      expect(result).toBe(true);
     });
 
     it('should return the quantity for the current count based item', () => {

@@ -45,11 +45,7 @@ export class EstimateTakeoffEffects {
       ofType(EstimateTakeoffActions.updateEstimateLineItemQuantity),
       concatMap((action) =>
         this.estimateItemService.updateEstimateLineItemQuantity(action.itemId,action.quantity).pipe(
-          map((item) => {
-            //const itemDescription = item.itemDescription;
-            // this.toastService.success(
-            //   this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
-            // );
+          map((item) => {            
             return EstimateTakeoffActions.updateEstimateLineItemQuantitySuccess();
           }),
           catchError(() => {
