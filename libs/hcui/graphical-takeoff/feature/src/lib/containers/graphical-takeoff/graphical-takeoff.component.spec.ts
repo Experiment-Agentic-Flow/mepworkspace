@@ -1,52 +1,51 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
-import { FormsModule } from '@angular/forms';
-import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
-import { LoggerConfig, LogsFacade, LoggerService } from '@hcworkspace/logger';
+import {HttpClientTestingModule} from '@angular/common/http/testing';
+import {Component, EventEmitter, Input, Output} from '@angular/core';
+import {ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync} from '@angular/core/testing';
+import {FormsModule} from '@angular/forms';
+import {By} from '@angular/platform-browser';
+import {CanvasModule, ToolsService} from '@hcworkspace/canvas';
 import {
-  DxTemplateTestDoubleDirective,
-  DxContextMenuDoubleComponent,
-  DxPopupTestDoubleComponent,
-} from '@hcworkspace/devextreme-test-doubles';
-import {
+  AuditTrailRecord,
+  CANVAS_CALLBACK,
   CanvasCommand,
+  CanvasObject,
   COMMAND,
+  EstimateLineItem,
   KEY_BINDING_ACTION,
   MEPCanvas,
+  RunIncludes,
+  TakeoffViewModel,
   TOOL_CATEGORY,
   TOOL_TYPE,
-  CANVAS_CALLBACK,
-  TakeoffViewModel,
-  AuditTrailRecord,
-  CanvasObject,
-  RunIncludes,
-  EstimateLineItem,
-  Catalog,
   WbsNode,
 } from '@hcworkspace/data-models/estimate-models';
-import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
-import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { Store } from '@ngrx/store';
-import DataSource from 'devextreme/data/data_source';
-import {EMPTY, NEVER, Observable, of, Subject, throwError} from 'rxjs';
-import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
-import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { HotkeysService } from 'angular2-hotkeys';
-import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { DrawingRotationComponent, DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
-import { UiCommonModule } from '@hcworkspace/ui-common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { MockComponent } from 'ng-mocks';
+import {
+  DxContextMenuDoubleComponent,
+  DxPopupTestDoubleComponent,
+  DxTemplateTestDoubleDirective,
+} from '@hcworkspace/devextreme-test-doubles';
+import {Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale} from '@hcworkspace/hcui/drawings/data-access';
+import {DrawingListModel, DrawingRotationComponent} from '@hcworkspace/hcui/drawings/feature';
 import {EstimateTakeoffConfig, RequestOptions} from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { By } from '@angular/platform-browser';
-import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
-import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/data-access';
-import { using } from 'jasmine-test-cases';
+import {TakeoffToolbarComponent} from '@hcworkspace/hcui/estimate-takeoff/ui';
+import {StateService} from '@hcworkspace/hcui/graphical-takeoff/feature';
+import {TakeoffAddItemComponent} from '@hcworkspace/hcui/shared/ui';
+import {LoggerConfig, LoggerService, LogsFacade} from '@hcworkspace/logger';
+import {Annotation, AnnotationGroup} from '@hcworkspace/shared/annotations/data-access';
+import {ContentSearchService} from '@hcworkspace/shared/content-search/feature';
+import {UiCommonModule} from '@hcworkspace/ui-common';
+import {NgSelectModule} from '@ng-select/ng-select';
+import {TRANSLOCO_CONFIG, TranslocoTestingModule} from '@ngneat/transloco';
+import {Store} from '@ngrx/store';
+import {HotkeysService} from 'angular2-hotkeys';
+import DataSource from 'devextreme/data/data_source';
+import {using} from 'jasmine-test-cases';
+import {MockComponent} from 'ng-mocks';
+import {EMPTY, NEVER, Observable, of, Subject, throwError} from 'rxjs';
+import {CanvasToolbarComponent} from '../../components/canvas-toolbar/canvas-toolbar.component';
+import {TakeoffBottomPanelComponent} from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import {TakeoffMode} from '../../models/TakeoffMode';
+import {GraphicalTakeoffComponent} from './graphical-takeoff.component';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -1683,7 +1682,7 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('estimateLineItem form', () => {
-    it('onCancelForm should call State Service and cancel current takeoff and re-open the bottom panel', () => {
+    it('onCancelForm should call State Service and cancel current takeoff and re-open the bottom panel when takeoff mode is content search', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -1694,6 +1693,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'clearSelectedEstimateLineItem');
       spyOn(stateService, 'cancelCurrentTakeoff');
 
+      component.takeoffMode = TakeoffMode.ContentSearch;
       component.onCancelForm();
       fixture.detectChanges();
 
@@ -1701,6 +1701,19 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.clearSelectedEstimateLineItem).toHaveBeenCalled();
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       expect(component.isBottomPanelOpen).toEqual(true);
+    });
+
+    it('onCancelForm should call handleEstimateLineItemQuantityCleared when takeoff mode is custom item', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component, 'handleEstimateLineItemQuantityCleared');
+      component.takeoffMode = TakeoffMode.CustomItem;
+      component.onCancelForm();
+      fixture.detectChanges();
+
+      expect(component.handleEstimateLineItemQuantityCleared).toHaveBeenCalled();
     });
 
     it('clearing the quantity field should reset the current annotation', fakeAsync(() => {
@@ -1998,6 +2011,94 @@ describe('GraphicalTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(component.wbsNodes$).toBe(EMPTY);
+  });
+
+  it('should cancel the current takeoff when no buttons are active on the takeoff toolbar', () => {
+    const stateService = TestBed.inject(StateService);
+    spyOn(stateService, 'cancelCurrentTakeoff');
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+
+    component.handleNoToolbarButtonsActive();
+    fixture.detectChanges();
+
+    expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+  });
+
+  it('should call the state service when the quantity is changed', () => {
+    const stateService = TestBed.inject(StateService);
+    spyOn(stateService, 'takeoffQuantityChanged');
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+
+    component.onEstimateLineItemQuantityChanged(2);
+    fixture.detectChanges();
+
+    expect(stateService.takeoffQuantityChanged).toHaveBeenCalledWith(2);
+  });
+
+  it('getMeasureType() should return estimate item measure type or custom item measure type based on takeoff mode', () => {
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    component.estimateLineItem = <any> { id:'estimate-item-id', measureType: 'count'};
+    component.newCustomItem = <any> { id: 'custom-item-id', measureType: 'length'};
+    component.takeoffMode = TakeoffMode.CustomItem;
+
+    const expectedMeasureType = component.getMeasureType();
+    expect(expectedMeasureType).toEqual(component.newCustomItem.measureType);
+  });
+
+  it('getItemId() should return estimate item id or custom item id based on takeoff mode', () => {
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    component.estimateLineItem = <any> { id:'estimate-item-id', measureType: 'count'};
+    component.newCustomItem = <any> { id: 'custom-item-id', measureType: 'length'};
+    component.takeoffMode = TakeoffMode.CustomItem;
+
+    const expectedMeasureType = component.getItemId();
+    expect(expectedMeasureType).toEqual(component.newCustomItem.id);
+  });
+
+  describe('commitTakeoff', () => {
+    it('should call updateCustomItemSpinnerSource on the state service when the takeoff mode is custom item', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'updateCustomItemSpinnerSource');
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      component.takeoffMode = TakeoffMode.CustomItem;
+
+      component.commitTakeoff();
+
+      fixture.detectChanges();
+
+      expect(stateService.updateCustomItemSpinnerSource).toHaveBeenCalled();
+    });
+    it('should call SpinnerSource and SubmittedSource on the state service when the takeoff mode is custom item', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'updateCustomItemSpinnerSource');
+      spyOn(stateService, 'updateCustomItemSubmittedSource');
+      spyOn(stateService, 'createAnnotationGroup');
+
+      spyOn(stateService, 'commitTakeoff').and.returnValue(of({}));
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.estimateLineItem = <any> { id: null};
+      component.newCustomItem = <any>{ id: 'custom-item-id' };
+      component.activeDrawing = <any>{ id: 'drawing-id' };
+      component.takeoffMode = TakeoffMode.CustomItem;
+
+      component.commitTakeoff();
+
+      fixture.detectChanges();
+
+      flush();
+
+      expect(stateService.updateCustomItemSpinnerSource).toHaveBeenCalledTimes(1 + 1);
+      expect(stateService.updateCustomItemSubmittedSource).toHaveBeenCalledWith(true);
+      expect(stateService.createAnnotationGroup).toHaveBeenCalled();
+    }));
   });
 
   describe('Show add item slider', () => {
