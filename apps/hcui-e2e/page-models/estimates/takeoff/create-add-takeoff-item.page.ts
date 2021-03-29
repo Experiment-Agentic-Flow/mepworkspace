@@ -141,11 +141,8 @@ export class CreateAndAddTakeoffItemPage {
     }
 
     async enterPrice(price: string): Promise<void> {
-        await this.eventHandler.Click(this.priceGridCell);
-        await this.eventHandler.SendKeys(price, this.priceInputBox);
-        // await browser.executeScript("arguments[0].scrollIntoView()", this.priceGridCell);
-        // await this.eventHandler.Click(this.priceGridCell);
-        // await this.eventHandler.sendKeys(price, this.priceInputBox);
+        await browser.executeScript("arguments[0].scrollIntoView()", new CreateAndAddTakeoffItemPage().takeoffPricingGrid.getGridCell(1, TakeoffPricingGridColumns.Price));
+        await new CreateAndAddTakeoffItemPage().takeoffPricingGrid.enterNewValueInGridCell(1, TakeoffPricingGridColumns.Price, price, protractor.Key.ENTER);
     }
 
     async enterPriceLaborUnitPriceTab(priceLaborUnit: string): Promise<void> {
@@ -155,13 +152,9 @@ export class CreateAndAddTakeoffItemPage {
     }
 
     async enterLabor(labor: string): Promise<void> {
-        await this.eventHandler.Click(this.laborGridCell);
-        await this.eventHandler.SendKeys(labor+protractor.Key.ENTER, this.laborInputBox);
-      //  await browser.executeScript("arguments[0].scrollIntoView()", this.laborGridCell);
-        //await this.eventHandler.Click(this.laborGridCell);
-     //   await this.laborGridCell.click();
-        //await this.eventHandler.sendKeys(labor + protractor.Key.ENTER, this.laborInputBox);
-     //   await this.laborInputBox.sendKeys(labor + protractor.Key.ENTER)
+        await browser.executeScript("arguments[0].scrollIntoView()", this.laborGridCell);
+        await this.laborGridCell.click();
+        await this.laborInputBox.sendKeys(labor + protractor.Key.ENTER)
     }
 
     async enterPriceLaborUnitLaborTab(priceLaborUnit: string): Promise<void> {

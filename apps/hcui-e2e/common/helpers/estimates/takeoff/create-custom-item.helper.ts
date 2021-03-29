@@ -20,8 +20,7 @@ export class CreateCustomItemHelper {
         await new CreateAndAddTakeoffItemPage().enterManuafacturer(customItem.Manufacturer);
 
         await new CreateAndAddTakeoffItemPage().enterPrice(customItem.Price);
-        //await browser.executeScript("arguments[0].scrollIntoView()", new CreateAndAddTakeoffItemPage().takeoffPricingGrid.getGridCell(1, TakeoffPricingGridColumns.Price));
-        //await new CreateAndAddTakeoffItemPage().takeoffPricingGrid.enterNewValueInGridCell(1, TakeoffPricingGridColumns.Price, customItem.Price, protractor.Key.ENTER);
+        
         //await new CreateAndAddTakeoffItemPage().clickPricePanel();
         //await new CreateAndAddTakeoffItemPage().enterPriceLaborUnitPriceTab(customItem.PriceLaborUnitPriceTab);
         await new CreateAndAddTakeoffItemPage().enterLabor(customItem.Labor);
