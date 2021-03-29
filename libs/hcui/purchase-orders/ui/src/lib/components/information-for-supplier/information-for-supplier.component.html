@@ -1,7 +1,7 @@
-<div id="informationForSupplier">
-  <h4>Information for Supplier</h4>
+<div id="informationForSupplier" *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel.informationForSupplier'">
+  <h4>{{ t('title') }}</h4>
   <div class="form-group" [formGroup]="form">
-    <label class="theme-input-label">Supplier</label>
+    <label class="theme-input-label">{{ t('supplier') }}</label>
     <mep-contact-select
       [contacts$]="contacts$"
       placeholder="Type to filter"
@@ -9,26 +9,26 @@
     ></mep-contact-select>
   </div>
   <div class="form-group" [formGroup]="form">
-    <label class="theme-input-label">Date Required</label>
+    <label class="theme-input-label">{{ t('dateRequired') }}</label>
     <dx-date-box
       name="dateRequired"
       formControlName="dateRequired"
       type="date"
       placeholder="mm/dd/yyyy"
       [useMaskBehavior]="true"
-      displayFormat="MM/dd/yyyy" 
-      pickerType="calendar" 
-      applyValueMode = "useButtons" 
-      cancelButtonText = "Cancel"              
+      displayFormat="MM/dd/yyyy"
+      pickerType="calendar"
+      applyValueMode="useButtons"
+      cancelButtonText="Cancel"
     >
     </dx-date-box>
   </div>
   <div class="form-group" [formGroup]="form">
-    <label class="theme-input-label">Delivery Site Address</label>
+    <label class="theme-input-label">{{ t('deliverySite') }}</label>
     <mep-site-select [sites]="sites" (selectedSiteChange)="onSelectedSiteChange($event)"></mep-site-select>
   </div>
   <div class="form-group d-flex information-for-supplier-external-group" [formGroup]="form">
-    <label class="theme-input-label">External Notes</label>
+    <label class="theme-input-label">{{ t('externalNotes') }}</label>
     <textarea
       class="information-for-supplier-external-notes theme-input"
       name="externalNotes"

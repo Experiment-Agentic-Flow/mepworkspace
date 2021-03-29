@@ -56,6 +56,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       internalNotes: this.purchaseOrderForm.get('internalNotes').value.trim(),
     };
 
+    //TODO: remove log after complete the model and save
     console.log(this.purchaseOrderForm.get('dateRequired').value);
     console.log(this.purchaseOrderForm.get('contact').value);
     console.log(this.purchaseOrderForm.get('externalNotes').value);
