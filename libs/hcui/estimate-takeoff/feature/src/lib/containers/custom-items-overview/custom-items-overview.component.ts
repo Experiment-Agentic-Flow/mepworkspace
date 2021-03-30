@@ -1,7 +1,7 @@
 import { BehaviorSubject, EMPTY } from 'rxjs';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import {
   RequestOptions,
   EstimateLineItemService,
@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
@@ -20,9 +20,6 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
   styleUrls: ['./custom-items-overview.component.scss'],
 })
 export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
-  @ViewChild('takeoffItemSlider') takeoffItemSlider;
-  @ViewChild('takeoffAddCustomItem') takeoffAddCustomItem;
-
   itemsDataSource: DataSource;
   isAlive = true;
   isCustomItemSubmitted$: Observable<boolean>;
@@ -41,7 +38,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isTakeoffItemSliderOpened = false;
   shouldDeselectRow = new BehaviorSubject(false);
   isCustomFormSubmitted = false;
-  selectedWbsNode: WbsNode;
+  selectedWbsNode$: Observable<WbsNode>;
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
@@ -64,19 +61,14 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         this.selectedEstimateId = selectedEstimateId;
       });
 
-    combineLatest([this.stateService.featureWBS$, this.stateService.lastUsedNode$])
-    .pipe(takeWhile(() => this.isAlive))
-    .subscribe(([featureWBS, selectedWbsNode]) => {
+    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
       if (featureWBS) {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
-        this.selectedWbsNode = selectedWbsNode;
-        setTimeout(() => {
-          this.takeoffAddCustomItem.selectedWbsNode = this.selectedWbsNode;
-          this.takeoffItemSlider.selectedWbsNode = this.selectedWbsNode;
-        });
+        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
       } else {
         this.wbsNodes$ = EMPTY;
+        this.selectedWbsNode$ = EMPTY;
       }
     });
 
@@ -159,7 +151,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.selectedCustomItem = rowEventObject;
     this.selectedCustomItem.quantity = null;
     this.selectedCustomItem.wbsMetadata = null;
-    this.takeoffItemSlider.selectedWbsNode = this.selectedWbsNode;
   }
 
   onCancelForm() {

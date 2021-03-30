@@ -70,13 +70,13 @@ export const checkAdditionalTreesForForest = createAction('[Wbs] Check Additiona
 
 export const additionalTreesForForestChecked = createAction('[Wbs] Additional Trees For Forest Checked');
 
-export const setLastUsedNode = createAction(
-  '[Wbs] Set Last Used Node',
+export const setLastUserWbsNode = createAction(
+  '[Wbs] Set Last User Wbs Node',
   props<{ lastUsedNode: WbsNode }>()
 );
 
-export const resetLastUsedNode = createAction(
-  '[Wbs] Reset Last Used Node'
+export const resetLastUserWbsNode = createAction(
+  '[Wbs] Reset Last User Wbs Node'
 );
 const wbsActions = union({
   checkForCustomerWbsForest,
@@ -99,8 +99,8 @@ const wbsActions = union({
   setCustomerTrees,
   checkAdditionalTreesForForest,
   additionalTreesForForestChecked,
-  setLastUsedNode,
-  resetLastUsedNode
+  setLastUsedNode: setLastUserWbsNode,
+  resetLastUserWbsNode
 });
 
 export type WbsActionsUnion = typeof wbsActions;

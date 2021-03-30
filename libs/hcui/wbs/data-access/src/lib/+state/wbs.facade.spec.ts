@@ -178,18 +178,18 @@ describe('WbsFacade', () => {
     const subject = TestBed.inject(WbsFacade);
 
     const wbsNode = <any> { nodeName: 'testNode'};
-    subject.setLastUsedNode(wbsNode);
+    subject.setLastUserWbsNode(wbsNode);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setLastUsedNode({ lastUsedNode: wbsNode }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setLastUserWbsNode({ lastUsedNode: wbsNode }));
   });
 
-  it('resetLastUsedNode() should dispatch an resetLastUsedNode() action', () => {
+  it('resetLastUserWbsNode() should dispatch an resetLastUserWbsNode() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(WbsFacade);
 
-    subject.resetLastUsedNode();
+    subject.resetLastUserWbsNode();
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.resetLastUsedNode());
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.resetLastUserWbsNode());
   });
 });

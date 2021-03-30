@@ -97,7 +97,7 @@ describe('WorkBreakdownSelectionComponent', () => {
       treeName: ''
     };
     const expectedWbsNode = [newWbsNode, ...wbsMockData];
-    component.onChanges(newWbsNode);
+    component.onNodeChange(newWbsNode);
 
     expect(component.items).toEqual(expectedWbsNode);
   });
@@ -110,7 +110,7 @@ describe('WorkBreakdownSelectionComponent', () => {
 
     const existingWbsNode: WbsNode = wbsMockData[0];
     const expectedWbsNode = wbsMockData;
-    component.onChanges(existingWbsNode);
+    component.onNodeChange(existingWbsNode);
 
     expect(component.items).toEqual(expectedWbsNode);
   });
@@ -122,7 +122,7 @@ describe('WorkBreakdownSelectionComponent', () => {
     fixture.detectChanges();
 
     const expectedWbsNode = wbsMockData;
-    component.onChanges(null);
+    component.onNodeChange(null);
 
     expect(component.items).toEqual(expectedWbsNode);
   });

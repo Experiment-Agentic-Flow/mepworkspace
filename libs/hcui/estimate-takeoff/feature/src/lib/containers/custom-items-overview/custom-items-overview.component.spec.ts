@@ -296,7 +296,7 @@ describe('CustomItemsOverviewComponent', () => {
     expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
   });
 
-  it('should set lastUsedNode', () => {
+  it('should set selectedWbsNode$', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
     stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
@@ -312,6 +312,9 @@ describe('CustomItemsOverviewComponent', () => {
     component.selectedEstimateId = 'lastEstimateIdUsed';
     fixture.detectChanges();
 
-    expect(component.selectedWbsNode).toEqual(wbsNode);
+    const emit = [];
+    component.selectedWbsNode$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(wbsNode);
   });
 });
