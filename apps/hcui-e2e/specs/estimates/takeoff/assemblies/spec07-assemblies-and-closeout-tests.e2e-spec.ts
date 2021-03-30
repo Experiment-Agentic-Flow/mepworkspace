@@ -15,6 +15,7 @@ import { BreakdownFactoringPage } from "../../../../page-models/estimates/closeo
 import { DirectLaborPage } from "../../../../page-models/estimates/closeout/labor/direct-labor.page";
 import { CloseoutPage } from "../../../../page-models/estimates/closeout/closeout.page";
 import { CloseoutFinalPricingPage } from "../../../../page-models/estimates/closeout/final-pricing/closeout-final-pricing.page";
+import { DrawingBreakdownUSElectricalGridColumns } from "../../../../page-models/estimates/closeout/labor/drawing-breakdown-grid-columns";
 
 describe('Full screen takeoff, Assemblies and closeout tests', () => {
     beforeAll(async () => {
@@ -30,6 +31,8 @@ describe('Full screen takeoff, Assemblies and closeout tests', () => {
 
     describe('US Electrical Company - Assemblies and closeout tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'AssembliesCloseoutTests', 'AssembliesCloseoutTests');
+        const expectedHours = '22.304';
+        const expectedTotal = '$1,351.59';
         beforeAll(async () => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
@@ -48,32 +51,38 @@ describe('Full screen takeoff, Assemblies and closeout tests', () => {
 
         it('should display correct total hours on Direct Labor card', async () => {
             await browser.sleep(2000);
-            expect(await new LaborPage().getHours(Cards.DirectLabor)).toEqual('22.304');
+            expect(await new LaborPage().getHours(Cards.DirectLabor)).toEqual(expectedHours);
         })
 
         it('should display correct values on direct labor page', async () => {
             await new LaborPage().ClickDirectLaborStartButton();
             await browser.sleep(2000);
-            expect(await new DirectLaborPage().getTotalHours()).toEqual('22.304');
-            expect(await new CloseoutPage().getTotalLaborHours()).toEqual('22.304');
-            expect(await new CloseoutPage().getEstimateTotal()).toEqual('$1,351.50');
+            expect(await new DirectLaborPage().getTotalHours()).toEqual(expectedHours);
+            expect(await new CloseoutPage().getTotalLaborHours()).toEqual(expectedHours);
+            expect(await new CloseoutPage().getEstimateTotal()).toEqual(expectedTotal);
             await new CloseoutPage().clickLaborTab();
         })
 
         it('should display correct values on breakdown factoring page', async () => {
             await new LaborPage().ClickBreakdownFactoringStartButton();
-            expect(await new BreakdownFactoringPage().globalFactorGrid.getAllCellValuesForRow(0)).toEqual(['22.304','1.000','0.000','22.304']);
-            expect(await new CloseoutPage().getTotalLaborHours()).toEqual('22.304');
-            expect(await new CloseoutPage().getEstimateTotal()).toEqual('$1,351.50');
+            expect(await new BreakdownFactoringPage().globalFactorGrid.getAllCellValuesForRow(0)).toEqual([expectedHours,'1.000','0.000',expectedHours]);
+            expect(await new CloseoutPage().getTotalLaborHours()).toEqual(expectedHours);
+            expect(await new CloseoutPage().getEstimateTotal()).toEqual(expectedTotal);
+
+            await new BreakdownFactoringPage().ClickAddABreakdownButton();
+            await new BreakdownFactoringPage().SelectDrawingFromBreakdownDropdown();
+            await browser.sleep(1000);
+            expect(await new BreakdownFactoringPage().drawingBreakdownGrid.getValueInGridCell(0, DrawingBreakdownUSElectricalGridColumns.InitialHours)).toEqual(expectedHours);
+            expect(await new BreakdownFactoringPage().drawingBreakdownGrid.getValueInGridCell(0, DrawingBreakdownUSElectricalGridColumns.TotalDrawingHours)).toEqual(expectedHours);
             await new CloseoutPage().clickLaborTab();
         })
 
         it('should display correct values on final pricing page - material section', async () => {
             await new CloseoutPage().clickFinalPricingTab();
-            expect(await new CloseoutFinalPricingPage().getMaterialSubTotal()).toEqual('$1,351.50');
-            expect(await new CloseoutFinalPricingPage().getMaterialTotal()).toEqual('$1,351.50');
-            expect(await new CloseoutPage().getTotalLaborHours()).toEqual('22.304');
-            expect(await new CloseoutPage().getEstimateTotal()).toEqual('$1,351.50');
+            expect(await new CloseoutFinalPricingPage().getMaterialSubTotal()).toEqual(expectedTotal);
+            expect(await new CloseoutFinalPricingPage().getMaterialTotal()).toEqual(expectedTotal);
+            expect(await new CloseoutPage().getTotalLaborHours()).toEqual(expectedHours);
+            expect(await new CloseoutPage().getEstimateTotal()).toEqual(expectedTotal);
         })
 
         afterAll(async () => {
