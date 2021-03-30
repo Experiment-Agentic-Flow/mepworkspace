@@ -1,5 +1,6 @@
 import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
+import { using } from 'jasmine-test-cases';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { hot, getTestScheduler } from 'jasmine-marbles';
@@ -498,41 +499,139 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('sendGainSightInfo', () => {
-    it('should setup the gain sight with customer details', () => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
-      const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
-      const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    using
+      .cases({ given_name: 'test', family_name: 'test2' })
+      .it(
+        'should setup the gain sight with customer details and set the first name and last name with values from the token',
+        (tokenValue) => {
+          const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+          mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+          const licenseFacade = TestBed.inject(LicenseFacade);
+          licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
+          const customerFacade = TestBed.inject(CustomerFacade);
+          customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
+          const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+          applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
+          const aptrinsicService = TestBed.inject(AptrinsicService);
+          spyOn(aptrinsicService, 'aptrinsicIdentify');
+          const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+          spyOn(subject, '_jwt_decode').and.returnValue(tokenValue);
 
-      actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
+          actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
-      subject.sendGainSightInfo$.subscribe(() => {
-        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            id: 'uuid',
-            email: 'email',
-            lastName: 'name',
-            subscriptionId: 'productSku',
-            RegionNameCustom: 'region',
-            IndustrySettingCustom: 'industry',
-            BrowserLanguage: getBrowserCultureLang(),
-          }),
-          jasmine.objectContaining({
-            id: 'accountId',
-            name: 'accountName',
-            Program: 'sku',
-          })
-        );
-        getTestScheduler().flush();
-      });
-    });
+          subject.sendGainSightInfo$.subscribe(() => {
+            expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+              jasmine.objectContaining({
+                firstName: 'test',
+                lastName: 'test2',
+                id: 'uuid',
+                email: 'email',
+                subscriptionId: 'productSku',
+                RegionNameCustom: 'region',
+                IndustrySettingCustom: 'industry',
+                BrowserLanguage: getBrowserCultureLang(),
+              }),
+              jasmine.objectContaining({
+                id: 'accountId',
+                name: 'accountName',
+                Program: 'sku',
+              })
+            );
+            getTestScheduler().flush();
+          });
+        }
+      );
+
+    using
+      .cases({
+        family_name: null,
+        given_name: null,
+        'http://wso2.org/claims/firstname': 'test',
+        'http://wso2.org/claims/lastname': 'test2',
+      })
+      .it(
+        'should setup the gain sight with customer details and set the first name and last name with values from the token claims',
+        (tokenValue) => {
+          const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+          mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+          const licenseFacade = TestBed.inject(LicenseFacade);
+          licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
+          const customerFacade = TestBed.inject(CustomerFacade);
+          customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
+          const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+          applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
+          const aptrinsicService = TestBed.inject(AptrinsicService);
+          spyOn(aptrinsicService, 'aptrinsicIdentify');
+          const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+          spyOn(subject, '_jwt_decode').and.returnValue(tokenValue);
+
+          actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
+
+          subject.sendGainSightInfo$.subscribe(() => {
+            expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+              jasmine.objectContaining({
+                firstName: 'test',
+                lastName: 'test2',
+                id: 'uuid',
+                email: 'email',
+                subscriptionId: 'productSku',
+                RegionNameCustom: 'region',
+                IndustrySettingCustom: 'industry',
+                BrowserLanguage: getBrowserCultureLang(),
+              }),
+              jasmine.objectContaining({
+                id: 'accountId',
+                name: 'accountName',
+                Program: 'sku',
+              })
+            );
+            getTestScheduler().flush();
+          });
+        }
+      );
+
+    using
+      .cases('error')
+      .it(
+        'should setup the gain sight with customer details and set the first name and last name to unknown',
+        (tokenValue) => {
+          const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+          mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+          const licenseFacade = TestBed.inject(LicenseFacade);
+          licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
+          const customerFacade = TestBed.inject(CustomerFacade);
+          customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
+          const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+          applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
+          const aptrinsicService = TestBed.inject(AptrinsicService);
+          spyOn(aptrinsicService, 'aptrinsicIdentify');
+          const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+          spyOn(subject, '_jwt_decode').and.throwError(tokenValue);
+
+          actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
+
+          subject.sendGainSightInfo$.subscribe(() => {
+            expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+              jasmine.objectContaining({
+                firstName: 'unknown',
+                lastName: 'unknown',
+                id: 'uuid',
+                email: 'email',
+                subscriptionId: 'productSku',
+                RegionNameCustom: 'region',
+                IndustrySettingCustom: 'industry',
+                BrowserLanguage: getBrowserCultureLang(),
+              }),
+              jasmine.objectContaining({
+                id: 'accountId',
+                name: 'accountName',
+                Program: 'sku',
+              })
+            );
+            getTestScheduler().flush();
+          });
+        }
+      );
   });
 
   describe('navigateToCustomer$', () => {
