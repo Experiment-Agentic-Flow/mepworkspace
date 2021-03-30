@@ -31,7 +31,8 @@ describe('LicenseFacade', () => {
         'TruEst_Dev_SetCountLength',
         'TruEst_Summary',
         'TruEst_Assemblies',
-        'TruEst_NewApplicationNavigation'
+        'TruEst_NewApplicationNavigation',
+        'TruEst_ContractMgmt'
       ])
     };
 
@@ -320,6 +321,21 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureNewApplicationNavigation$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('featureContractManagement$ should return whether the current user has the TruEst_ContractManagement feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_ContractManagement: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureContractManagement$.subscribe(data => emits.push(data));
 
       expect(emits).toEqual([true]);
     });
