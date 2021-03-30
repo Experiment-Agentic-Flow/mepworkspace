@@ -17,6 +17,7 @@
   [selectedEstimateId]="selectedEstimateId"
   [featureWbs]="featureWbs"
   [panelWidth]="382"
+  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
 ></mep-takeoff-add-custom-item>
 <mep-takeoff-add-item
   id="takeoffItemSlider"
@@ -29,4 +30,5 @@
   [featureWbs]="featureWbs"
   (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
   (formCanceled)="onCancelForm()"
+  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
 ></mep-takeoff-add-item>

@@ -1148,7 +1148,8 @@
   "workBreakdownStructure": {
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
-      "workBreakdownPlaceholder": "[Filtrer ou ajouter une nouvelle balise]"
+      "workBreakdownPlaceholder": "[Filtrer ou ajouter une nouvelle balise]",
+      "manageWorkBreakdownOption": "Gérer les groupes de subdivision"
     }
   },
   "countries": {
