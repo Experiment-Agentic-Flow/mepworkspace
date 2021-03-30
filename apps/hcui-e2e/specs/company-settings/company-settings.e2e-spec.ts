@@ -14,10 +14,7 @@ describe('Change Company Settings', () => {
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await _navigationHelper.LogonToSite(
-        browser.params.regionLogin.email,
-        browser.params.regionLogin.password
-      );
+      await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
@@ -38,7 +35,7 @@ describe('Change Company Settings', () => {
       expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
     });
   });
-  
+
   describe('Canada Mechanical change industry to Electrical', () => {
     it('should enable the save button', async () => {
       await _companySettingsHelper.ChangeIndustry(
@@ -47,7 +44,7 @@ describe('Change Company Settings', () => {
       );
       expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
     });
-  });  
+  });
 
   describe('Switzerland Electrical change industry to Mechanical', () => {
     it('should enable the save button', async () => {
@@ -58,7 +55,7 @@ describe('Change Company Settings', () => {
       expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
     });
   });
-  
+
   describe('Switzerland Mechanical change industry to Electrical', () => {
     it('should enable the save button', async () => {
       await _companySettingsHelper.ChangeIndustry(
@@ -67,7 +64,7 @@ describe('Change Company Settings', () => {
       );
       expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
     });
-  });  
+  });
 
   describe('US Electrical change industry to Mechanical', () => {
     it('should enable the save button', async () => {
@@ -87,5 +84,5 @@ describe('Change Company Settings', () => {
       );
       expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
     });
-  });  
+  });
 });
