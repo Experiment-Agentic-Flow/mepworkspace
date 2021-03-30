@@ -53,7 +53,7 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
           manufacturerName: topazFitting.manufacturerName,
           catalogNumber: topazFitting.usCatalogueNumber,
           itemType: topazFitting.product,
-          priceLaborUnit: parseFloat(topazFitting.pricePerUnit) || 1,
+          priceLaborUnit: topazFitting.pricePerUnit || 1,
           priceLaborUnitMeasure: topazFitting.laborUnit,
           catalog: Catalog.TopazNaElectrical,
         };
