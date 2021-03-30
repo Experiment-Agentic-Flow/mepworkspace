@@ -37,7 +37,7 @@ export class PricingLaborComponent implements OnInit {
 
   onPriceChanged(dataSource: any, newData: number): void {
     dataSource.setValue(newData);
-    if (newData <= 0 || isNaN(newData)) {
+    if (isNaN(newData) || newData <= 0) {
       return;
     }
 
@@ -48,7 +48,7 @@ export class PricingLaborComponent implements OnInit {
 
   onLaborChanged(dataSource: any, newData: number): void {
     dataSource.setValue(newData);
-    if (newData <= 0 || isNaN(newData)) {
+    if (isNaN(newData) || newData <= 0) {
       return;
     }
     this.priceLaborQuantity.labor.labor = newData;
@@ -58,7 +58,7 @@ export class PricingLaborComponent implements OnInit {
 
   onPricePerLaborUnitChanged(dataSource: any, newData: any, changeToId: string): void {
     dataSource.setValue(newData);
-    if (newData <= 0 || isNaN(newData)) {
+    if (isNaN(newData) || newData <= 0) {
       return;
     }
     if (changeToId === 'takeoffLaborGrid') {
