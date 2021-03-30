@@ -13,6 +13,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input } from '@angular/core';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import * as dialog from 'devextreme/ui/dialog';
+import { debug } from 'console';
 
 describe('ContactsComponent', () => {
   let component: ContactsComponent;
@@ -158,6 +159,30 @@ describe('ContactsComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['contacts/details'], { queryParams: { id: selectedId } });
   });
 
+  it('should open the contacts side panel and set the selected contact to empty values', () => {
+    spyOnProperty(contactsFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
+    const expectedContact: Contact = {
+      id: '',
+      firstName: '',
+      lastName: '',
+      email: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+
+    component.onOpenContactsPanel();
+    fixture.detectChanges();
+
+    expect(component.isPanelOpen$).toBeTruthy();
+
+    expect(component.selectedContact).toEqual(expectedContact);
+  });
+
   it('should open the contacts side panel', () => {
     spyOn(contactsFacadeStub, 'openPanel');
     component.onOpenContactsPanel();
@@ -222,7 +247,7 @@ describe('ContactsComponent', () => {
   });
 
   describe('onDeleteContact', () => {
-    it('should remain with an open sider on the page when the cancel buttom from the pop-up is pressed', fakeAsync(() => {
+    it('should remain with an open slider on the page when the cancel buttom from the pop-up is pressed', fakeAsync(() => {
       const contact: Contact[] = [
         {
           id: '123',

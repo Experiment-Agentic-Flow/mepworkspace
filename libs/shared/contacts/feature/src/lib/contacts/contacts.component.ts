@@ -45,6 +45,19 @@ export class ContactsComponent implements OnInit {
   }
 
   onOpenContactsPanel() {
+    this.selectedContact = {
+      id: '',
+      firstName: '',
+      lastName: '',
+      email: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
     this.contactsFacade.openPanel();
   }
 
