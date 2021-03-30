@@ -8,7 +8,9 @@ import {
   saveSiteFailure,
   deleteSite,
   deleteSiteSuccess,
-  deleteSiteFailure
+  deleteSiteFailure,
+  openPanel,
+  closePanel
 } from './sites.actions';
 
 export const SITES_FEATURE_KEY = 'sites';
@@ -17,12 +19,14 @@ export interface SitesState {
   sites: Site[];
   loadedSitesStatus: boolean;
   isBusy: boolean; // used for busy spinner
+  isPanelOpen: boolean;
 }
 
 export const initialSitesState: SitesState = {
   sites: [],
   loadedSitesStatus: false,
-  isBusy: false
+  isBusy: false,
+  isPanelOpen: false
 };
 
 export const reducer = createReducer(
@@ -38,7 +42,8 @@ export const reducer = createReducer(
   })),
   on(saveSite, state => ({
     ...state,
-    isBusy: true
+    isBusy: true,
+    isPanelOpen: true
   })),
   on(saveSiteSuccess, (state, action) => {
     let updatesSites: Site[];
@@ -50,12 +55,14 @@ export const reducer = createReducer(
     return {
       ...state,
       sites: updatesSites,
-      isBusy: false
+      isBusy: false,
+      isPanelOpen: false
     };
   }),
   on(saveSiteFailure, state => ({
     ...state,
-    isBusy: false
+    isBusy: false,
+    isPanelOpen: true
   })),
   on(deleteSite, state => ({
     ...state,
@@ -69,6 +76,14 @@ export const reducer = createReducer(
   on(deleteSiteFailure, state => ({
     ...state,
     isBusy: false
+  })),
+  on(openPanel, (state) => ({
+    ...state,
+    isPanelOpen: true
+  })),
+  on(closePanel, (state) => ({
+    ...state,
+    isPanelOpen: false
   }))
 );
 

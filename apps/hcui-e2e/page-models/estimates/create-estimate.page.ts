@@ -44,12 +44,13 @@ export class CreateEstimatePage {
   ContentLanguageDropdown = element.all(by.css('[class="dx-dropdowneditor-icon"]')).get(0);
   CreateEstimateButton = element(by.id('btnCreateNewEstimate'));
   CreateEstimatePopup = element(by.id('popupCreateEstimate'));
+  DropDownArrowForLaborUnits = element.all(by.css('[aria-label="Select"]')).get(1);
   EstimateIdTextbox = element(by.css('[name="estimateid"]'));
   EstimateNameTextbox = element(by.css('[name="name"]'));
   GermanContentLanguage = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(1);
   frenchContentLanguage = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
   Labels = element.all(by.css('dx-field-item-label-text'));
-  LaborUnitsCombobox = element.all(by.css('[name="laborUnits"]'));
+  LaborUnitsCombobox = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
   MeasurementUnitsRadioButtons = element.all(by.css('.dx-radiobutton'));
   Title = element(by.css('.dx-popup-title'));
   laborUnitsComboBox = browser.element(by.css("div[class^='dx-show-invalid-badge dx-selectbox dx-textbox dx-texteditor']"));
@@ -68,6 +69,10 @@ export class CreateEstimatePage {
   public async ClickCreateEstimateButton() {
     await this.EventHandler.Click(this.CreateEstimateButton);
     await browser.sleep(1000);
+  }
+
+  public async ClickDropDownArrowForLaborUnits() {
+    await this.EventHandler.Click(this.DropDownArrowForLaborUnits);
   }
 
   public async ClickGermanContentLanguage() {
