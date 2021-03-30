@@ -307,4 +307,37 @@ describe('AnnotationEffects', () => {
       );
     })
   })
+
+  describe('updateAnnotationGroup$', () => {
+    it('should call saveAnnotationGroup() and dispatch updateAnnotationGroupSuccess action when service result is valid', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations:[<any>{id: "test"}]
+      };
+
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroup(annotationGroup) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(null));
+     
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.updateAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationGroupSuccess(annotationGroup) }));
+      expect(serviceSpy).toHaveBeenCalledWith(annotationGroup);
+    });
+
+    it('should call saveAnnotationGroup() and dispatch annotationsError when the service errors', () => {
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroup(<any>{id: "test"}) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(throwError("save error"));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.updateAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.annotationsError() }));
+      expect(serviceSpy).toHaveBeenCalledWith(<any>{id: "test"});
+    });
+  });
 });

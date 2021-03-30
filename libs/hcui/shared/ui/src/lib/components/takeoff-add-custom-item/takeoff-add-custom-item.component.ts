@@ -32,6 +32,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() selectedWbsNode: WbsNode;
+  @Input() isFeatureBaseManageWBS: boolean = false;
 
   itemForm: FormGroup;
   isFormSubmitted: boolean;

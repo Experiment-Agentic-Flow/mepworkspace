@@ -4,8 +4,9 @@ import {
   PROCUREMENT_LISTS_FEATURE_KEY,
 } from './+state/procurement-lists.reducer';
 import { StoreModule } from '@ngrx/store';
-import { NgModule } from '@angular/core';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ProcurementListsConfig } from './config/procurement-lists.config';
 
 @NgModule({
   imports: [
@@ -15,4 +16,11 @@ import { CommonModule } from '@angular/common';
     }),
   ],
 })
-export class HcuiProcurementListsDataAccessModule {}
+export class HcuiProcurementListsDataAccessModule {
+  static forRoot(config: ProcurementListsConfig): ModuleWithProviders<HcuiProcurementListsDataAccessModule> {
+    return {
+      ngModule: HcuiProcurementListsDataAccessModule,
+      providers: [{ provide: ProcurementListsConfig, useValue: config }],
+    };
+  }
+}

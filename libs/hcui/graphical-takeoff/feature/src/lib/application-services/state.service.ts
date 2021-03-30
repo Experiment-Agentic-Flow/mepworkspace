@@ -10,6 +10,7 @@ export abstract class StateService {
   abstract activeCommand$: Observable<CanvasCommand>;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract allScales$: Observable<Scale[]>;
+  abstract annotationGroups$: Observable<AnnotationGroup[]>
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract convertingDrawings$: Observable<Drawing[]>;
@@ -19,7 +20,8 @@ export abstract class StateService {
   abstract currentLineItemQuantity$: Observable<number>;
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
-  abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
+  abstract isAddTakeoffItemSliderOpened$ : Observable<boolean>;
+  abstract isFeatureBaseManageWBS$: Observable<boolean>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedEstimateLineItem$: Observable<EstimateLineItem>;
@@ -50,6 +52,7 @@ export abstract class StateService {
   abstract selectDrawingScale(scaleId: string);
   abstract setScale(scale, activeDrawing): void;
   abstract toggleAddTakeoffItemSlider(value: boolean);
+  abstract updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number);
   abstract updateAnnotationsAndEstimateItemsForScaleChange(drawingId: string, scaleMultiplierRatio: number);
   abstract updateCurrentAnnotationGroup(shapes: Annotation[]);
   abstract updateSelectedEstimateLineItemMeasureType(measureType: string);

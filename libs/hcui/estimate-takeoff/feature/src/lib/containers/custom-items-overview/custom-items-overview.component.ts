@@ -39,6 +39,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   shouldDeselectRow = new BehaviorSubject(false);
   isCustomFormSubmitted = false;
   selectedWbsNode$: Observable<WbsNode>;
+  isFeatureBaseManageWBS$: Observable<boolean>;
+
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
@@ -97,6 +99,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
     this.isEUContent$ = this.stateService.isEUContent$;
     this.estimateIndustry$ = this.stateService.estimateIndustry$;
+    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {

@@ -5,6 +5,7 @@ interface Pages {
   Estimates: string;
   EstimateSetup: string;
   ItemManager: string;
+  NewGraphicalTakeoff: string;
   Region: string;
   Systems: string;
   Takeoff: string;
