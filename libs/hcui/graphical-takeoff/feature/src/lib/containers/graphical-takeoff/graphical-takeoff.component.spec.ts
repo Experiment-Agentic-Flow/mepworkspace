@@ -24,6 +24,7 @@ import {
   EstimateLineItem,
   Catalog,
   WbsNode,
+  EstimateLineItemCreationConfig
 } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
@@ -711,7 +712,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' });
       });
-      
+
       it('should call setScale with the default scale if state activeScale is undefined', () => {
         const stateService = TestBed.inject(StateService);
         stateService.activeDrawingScale$ = of(undefined);
@@ -1829,6 +1830,7 @@ describe('GraphicalTakeoffComponent', () => {
           getContentDetails() {
             return EMPTY;
           },
+          contentSearchConfig: <any>{}
         },
       ];
       stateService.selectedEstimateId$ = of('estimate-1');
@@ -1845,7 +1847,14 @@ describe('GraphicalTakeoffComponent', () => {
       addItemSubject.next({ providerKey: 'graphicaltakeoffitemprovider', data: { id: '1' } });
       fixture.detectChanges();
 
-      expect(createItemSpy).toHaveBeenCalledWith('1', 'estimate-1', contentProviders[0], 'mockDrawingId1');
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: 'estimate-1',
+        contentProvider: contentProviders[0],
+        drawingId: 'mockDrawingId1',
+        drawingName: 'MockSVGDrawing'
+      }
+      expect(createItemSpy).toHaveBeenCalledWith(mockCreationConfig);
     });
 
     it('should close the slider and open the bottom panel on commit takeoff', fakeAsync(() => {
@@ -2168,7 +2177,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.estimateLineItem = <any>{ id: "e1" };
-      const mockObject = <any>{ 
+      const mockObject = <any>{
         id: "a1",
         rawShape: '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}'
       };
@@ -2189,7 +2198,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.estimateLineItem = <any>{ id: "e1" };
-      const mockObject = <any>{ 
+      const mockObject = <any>{
         id: "a1",
         rawShape: '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}'
       };

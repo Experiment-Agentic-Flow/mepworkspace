@@ -7,7 +7,7 @@ import { combineLatest, concat, EMPTY, forkJoin, Observable, throwError } from '
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
-  CanvasCommand, CanvasObject, ContentProvider, EstimateLineItem, KEY_BINDING_ACTION, WbsNode
+  CanvasCommand, CanvasObject, ContentProvider, EstimateLineItem, KEY_BINDING_ACTION, WbsNode, EstimateLineItemCreationConfig
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup, AnnotationsFacade, AnnotationsService, Annotation } from '@hcworkspace/shared/annotations/data-access';
 import { of } from 'rxjs';
@@ -42,7 +42,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   drawingsConvertURI = this.config.drawingsConvertURI;
   isAddTakeoffItemSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   isBusy$: Observable<boolean>;
-  selectedDrawing$: any;
+  selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedEstimateLineItem$;
   selectedPhysicalDrawingId$: Observable<string>;
@@ -123,11 +123,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   };
 
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
-  createEstimateLineItem = (itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
-    itemId,
-    estimateId,
-    contentProvider,
-    drawingId
+  createEstimateLineItem = (estimateLineItemCreationConfig: EstimateLineItemCreationConfig) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
+    estimateLineItemCreationConfig
   );
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);

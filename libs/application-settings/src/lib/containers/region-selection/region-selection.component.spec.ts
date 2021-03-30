@@ -388,5 +388,6 @@ describe('RegionSelectionComponent', () => {
     expect(component.skuRegionMappings["SUB-ACEEST-D"]).toEqual([ 'US', 'CA' ]);
     expect(component.skuRegionMappings["SUB-ABEST-D"]).toEqual([ 'US', 'CA' ]);
     expect(component.skuRegionMappings["SUB-ESTDEST-D"]).toEqual([ 'US', 'CA' ]);
+    expect(component.skuRegionMappings["SUB-EST-ALL-D-NFR"]).toEqual([ 'US', 'CA' ]);
   });
 });

@@ -6,7 +6,7 @@ import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, WbsNode, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType, TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -158,6 +158,7 @@ describe('TakeoffSearchComponent', () => {
         getContentDetails() {
           return EMPTY;
         },
+        contentSearchConfig: <any>{}
       },
     ];
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
@@ -175,7 +176,12 @@ describe('TakeoffSearchComponent', () => {
     addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
     fixture.detectChanges();
 
-    expect(createItemSpy).toHaveBeenCalledWith('1', 'estimate-1', contentProviders[0]);
+    const expectedCreationConfig: EstimateLineItemCreationConfig = {
+      itemId: '1',
+      estimateId: 'estimate-1',
+      contentProvider: contentProviders[0]
+    }
+    expect(createItemSpy).toHaveBeenCalledWith(expectedCreationConfig);
   });
 
   it('should NOT update the estimateLineItem if there is no selectedEstimate', () => {
