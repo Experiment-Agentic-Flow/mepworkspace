@@ -1,6 +1,6 @@
 import { browser } from "protractor";
 import { EstimatesHelper } from "../../../../common/helpers/estimates/estimates.helper";
-import { estimateUK, estimateUS } from "../../../../common/data-setup/estimates/create-estimate.data";
+import { estimateUS } from "../../../../common/data-setup/estimates/create-estimate.data";
 import { CustomerHelper } from "../../../../common/helpers/common/customer.helper";
 import { NavigationHelper } from "../../../../common/helpers/common/navigation.helper";
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
@@ -14,7 +14,6 @@ import { SummaryPage } from "../../../../page-models/estimates/summary/summary.p
 import { AssembliesTest1Data } from "../../../../common/data-setup/estimates/takeoff/assemblies.data";
 import { AuditTrailPage } from "../../../../page-models/estimates/takeoff/audit-trail/audit-trail.page";
 import { AuditTrailTest1Data } from "../../../../common/data-setup/estimates/takeoff/audit-trail.data";
-import { deleteEstimate } from "../../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { TakeoffHelper } from "../../../../common/helpers/estimates/takeoff/takeoff-helper";
 
 describe('Full screen takeoff, Commit assemblies tests', () => {
