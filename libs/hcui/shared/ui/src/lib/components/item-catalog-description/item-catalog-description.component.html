@@ -15,6 +15,7 @@
         title="{{ description.value }}"
         [class.invalid]="description.errors && isFormSubmitted"
         clearButton
+        (change)="handleItemDescriptionChanged($event)"
       />
     </div>
     <div class="t-input-error-message" *ngIf="description.errors && isFormSubmitted && description.errors.required">
