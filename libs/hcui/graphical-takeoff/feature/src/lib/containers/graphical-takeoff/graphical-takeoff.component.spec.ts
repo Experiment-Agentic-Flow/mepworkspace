@@ -11,14 +11,14 @@ import {
   CanvasObject,
   COMMAND,
   EstimateLineItem,
+  EstimateLineItemCreationConfig,
   KEY_BINDING_ACTION,
   MEPCanvas,
   RunIncludes,
   TakeoffViewModel,
   TOOL_CATEGORY,
   TOOL_TYPE,
-  WbsNode,
-  EstimateLineItemCreationConfig
+  WbsNode
 } from '@hcworkspace/data-models/estimate-models';
 import {
   DxContextMenuDoubleComponent,
@@ -438,8 +438,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should set annotationGroups to the groups in state', () => {
-           
-      expect(component.annotationGroups).toEqual([<any>{id:"2343"}]);    
+
+      expect(component.annotationGroups).toEqual([<any>{id:"2343"}]);
     });
 
     it('should set measureType and call updateSelectedEstimateLineItemMeasureType on the state Service when onMeasureTypeChanged is called', () => {
@@ -1748,6 +1748,7 @@ describe('GraphicalTakeoffComponent', () => {
         estimateId: 'test-estimate-id',
         measureType: 'count',
         estimateLineItemId: 'estimate-line-item-id',
+        systemColor: '#084A91',
       };
 
       flush();
@@ -1782,6 +1783,7 @@ describe('GraphicalTakeoffComponent', () => {
         estimateId: 'test-estimate-id',
         measureType: 'count',
         estimateLineItemId: 'estimate-line-item-id',
+        systemColor: '#084A91',
       };
 
       flush();
@@ -1877,6 +1879,9 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'cancelCurrentTakeoff');
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
       spyOn(stateService, 'commitTakeoff').and.returnValue(of({}));
+      spyOn(component, 'isItemValid').and.returnValue(true);
+
+      component.takeoffMode = TakeoffMode.ContentSearch;
 
       component.commitTakeoff();
 
@@ -1898,7 +1903,10 @@ describe('GraphicalTakeoffComponent', () => {
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
+      spyOn(component, 'isItemValid').and.returnValue(true);
+
       component.isAddTakeoffBusy = false;
+      component.takeoffMode = TakeoffMode.ContentSearch;
       fixture.detectChanges();
 
       component.commitTakeoff();
@@ -1917,7 +1925,9 @@ describe('GraphicalTakeoffComponent', () => {
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
+      spyOn(component, 'isItemValid').and.returnValue(true);
       component.isAddTakeoffBusy = true;
+      component.takeoffMode = TakeoffMode.ContentSearch;
       fixture.detectChanges();
 
       component.commitTakeoff()
@@ -2081,6 +2091,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'updateCustomItemSpinnerSource');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
+      spyOn(component, 'isItemValid').and.returnValue(true);
 
       component.takeoffMode = TakeoffMode.CustomItem;
 
@@ -2094,7 +2105,6 @@ describe('GraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'updateCustomItemSpinnerSource');
       spyOn(stateService, 'updateCustomItemSubmittedSource');
-      spyOn(stateService, 'createAnnotationGroup');
 
       spyOn(stateService, 'commitTakeoff').and.returnValue(of({}));
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -2103,6 +2113,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.newCustomItem = <any>{ id: 'custom-item-id' };
       component.activeDrawing = <any>{ id: 'drawing-id' };
       component.takeoffMode = TakeoffMode.CustomItem;
+      spyOn(component, 'isItemValid').and.returnValue(true);
 
       component.commitTakeoff();
 
@@ -2112,7 +2123,6 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(stateService.updateCustomItemSpinnerSource).toHaveBeenCalledTimes(1 + 1);
       expect(stateService.updateCustomItemSubmittedSource).toHaveBeenCalledWith(true);
-      expect(stateService.createAnnotationGroup).toHaveBeenCalled();
     }));
   });
 
@@ -2263,7 +2273,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.onDataChanged(fakeEvent);
 
       expect(component.updateAnnotationGroup).toHaveBeenCalledWith({ objects: mockCanvasObjects , options: {runEnded: false, isNew: false}});
-      
+
     });
 
   });
@@ -2332,7 +2342,8 @@ describe('GraphicalTakeoffComponent', () => {
         drawingId: 'drawing-id',
         estimateId: 'estimate-id',
         measureType: 'count',
-        estimateLineItemId: 'custom-item-id'
+        estimateLineItemId: 'custom-item-id',
+        systemColor: '#084A91'
       });
     });
 
@@ -2385,7 +2396,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     });
   });
-  
+
   describe('updateAnnotationGroup', () => {
     it('should call updateAnnotationGroup on the state service if there are annotations passed in and the takeoff id corresponds to an estimatelineitem in the anntationGroups collection', () => {
       const stateService = TestBed.inject(StateService);
@@ -2399,7 +2410,7 @@ describe('GraphicalTakeoffComponent', () => {
       const data = {
         objects: [{id: "1",takeoffId: "est1234"},{id: "2", takeoffId: "est1234"},{id: "3", takeoffId: "est1234"}],
         groupCount: {countedLength: 456.25}
-      }; 
+      };
 
       const expectedResult = {
         estimateLineItemId: "est1234",
@@ -2407,7 +2418,7 @@ describe('GraphicalTakeoffComponent', () => {
       }
 
       component.updateAnnotationGroup(data);
-      
+
       expect(updateSpy).toHaveBeenCalledWith(expectedResult,456.25);
     });
 
@@ -2423,10 +2434,10 @@ describe('GraphicalTakeoffComponent', () => {
       const data = {
         objects: [],
         groupCount: {countedLength: 456.25}
-      }; 
+      };
 
       component.updateAnnotationGroup(data);
-      
+
       expect(updateSpy).not.toHaveBeenCalled();
     });
 
@@ -2442,10 +2453,10 @@ describe('GraphicalTakeoffComponent', () => {
       const data = {
         objects: [{id: "1",takeoffId: "est1234"},{id: "2", takeoffId: "est1234"},{id: "3", takeoffId: "est1234"}],
         groupCount: {countedLength: 456.25}
-      }; 
+      };
 
       component.updateAnnotationGroup(data);
-      
+
       expect(updateSpy).not.toHaveBeenCalled();
     });
 
@@ -2464,7 +2475,7 @@ describe('GraphicalTakeoffComponent', () => {
           countedLength:0,
           countedCount: 8
         }
-      }; 
+      };
 
       const expectedResult = {
         estimateLineItemId: "est1234",
@@ -2472,7 +2483,7 @@ describe('GraphicalTakeoffComponent', () => {
       }
 
       component.updateAnnotationGroup(data);
-      
+
       expect(updateSpy).toHaveBeenCalledWith(expectedResult,8);
     });
   });

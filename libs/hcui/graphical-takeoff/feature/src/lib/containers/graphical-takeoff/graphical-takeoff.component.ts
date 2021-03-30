@@ -881,7 +881,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   isItemValid(): boolean {
     const estimateItem = this.takeoffMode === TakeoffMode.CustomItem ? this.newCustomItem : this.estimateLineItem;
 
-    return estimateItem.id.length > 0
+    return estimateItem?.id.length > 0
         && estimateItem.itemDescription.length > 0
         && estimateItem.measureType.length > 0
         && estimateItem.quantity > 0;
