@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot, cold } from 'jasmine-marbles';
+import { hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { StateService } from '../application-services/state.service';
-import { EstimateTakeoffResolverService } from './estimate-takeoff-resolver.service';
+import { WbsNodesResolverService } from './estimate-takeoff-resolver.service';
 
-describe('EstimateTakeoffResolverService', () => {
+describe('WbsNodesResolverService', () => {
   let actions$: Observable<any> = <any>{};
 
   beforeEach(() => {
@@ -28,7 +28,7 @@ describe('EstimateTakeoffResolverService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        EstimateTakeoffResolverService,
+        WbsNodesResolverService,
         { provide: StateService, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$),
       ],
@@ -36,7 +36,7 @@ describe('EstimateTakeoffResolverService', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(EstimateTakeoffResolverService);
+    const subject = TestBed.inject(WbsNodesResolverService);
 
     expect(subject).toBeTruthy();
   });
@@ -48,7 +48,7 @@ describe('EstimateTakeoffResolverService', () => {
     spyOnProperty(stateService, 'regionIndustryReferenceTreeId$').and.returnValue(of('1244tree'));
     const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
 
-    const subject: EstimateTakeoffResolverService = TestBed.inject(EstimateTakeoffResolverService);
+    const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
 
     subject.resolve(<any>{}, <any>{});
 
@@ -62,7 +62,7 @@ describe('EstimateTakeoffResolverService', () => {
     spyOnProperty(stateService, 'regionIndustryReferenceTreeId$').and.returnValue(of('1244tree'));
     const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
 
-    const subject: EstimateTakeoffResolverService = TestBed.inject(EstimateTakeoffResolverService);
+    const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
 
     subject.resolve(<any>{}, <any>{});
 
@@ -79,7 +79,7 @@ describe('EstimateTakeoffResolverService', () => {
 
     actions$ = hot('-a', { a: WbsActions.loadNodesSuccess });
 
-    const subject: EstimateTakeoffResolverService = TestBed.inject(EstimateTakeoffResolverService);
+    const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
     const expected$ = hot('-(b|)', { b: true });
 
     expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
@@ -96,7 +96,7 @@ describe('EstimateTakeoffResolverService', () => {
 
     actions$ = hot('c', { c: WbsActions.loadNodesSuccess });
 
-    const subject: EstimateTakeoffResolverService = TestBed.inject(EstimateTakeoffResolverService);
+    const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
     const expected$ = hot('-(b|)', { b: true });
 
     expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
@@ -113,7 +113,7 @@ describe('EstimateTakeoffResolverService', () => {
 
     actions$ = hot('a', { a: WbsActions.loadNodesError });
 
-    const subject: EstimateTakeoffResolverService = TestBed.inject(EstimateTakeoffResolverService);
+    const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
     const expected$ = hot('#', null, WbsActions.loadNodesError);
 
     expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
