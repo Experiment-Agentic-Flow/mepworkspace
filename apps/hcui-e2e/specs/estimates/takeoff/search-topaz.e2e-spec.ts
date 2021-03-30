@@ -5,7 +5,8 @@ import { CustomerHelper } from '../../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
 import { DrawingsHelper } from '../../../common/helpers/estimates/estimate-setup/drawings.helper';
 import { EstimatesHelper } from '../../../common/helpers/estimates/estimates.helper';
-import { GraphicalTakeoffHelper } from '../../../common/helpers/estimates/takeoff/graphical-takeoff/graphical-takeoff.helper';
+import { NewGraphicalTakeoffHelper } from '../../../common/helpers/estimates/takeoff/graphical-takeoff/new-graphical-takeoff.helper';
+import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import * as DrawingsResources from '../../../common/resources/estimates/estimate-setup/drawings/drawings.resources.json';
 import * as BranchWiringResources from '../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
@@ -13,175 +14,196 @@ import * as SearchTopaz from '../../../common/resources/estimates/takeoff/search
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../../page-models/common/header.page';
 import { SystemsPage } from '../../../page-models/estimates/estimate-setup/systems/systems.page';
-import { GraphicalTakeoffPage } from '../../../page-models/estimates/takeoff/graphical-takeoff.page';
+import { NewGraphicalTakeoffPage } from '../../../page-models/estimates/takeoff/new-graphical-takeoff.page';
 
 describe('Search Topaz', () => {
+  const _drawingsHelper = new DrawingsHelper();
   const _estimate = new Estimate();
+  const _estimatesHelper = new EstimatesHelper();
+  const _itemManagerHelper = new ItemManagerHelper();
+  const _newGraphicalTakeoffPage = new NewGraphicalTakeoffPage();
+  const _navigationHelper = new NavigationHelper();
+  const _newGraphicalTakeoffHelper = new NewGraphicalTakeoffHelper();
+  const _screenshotHandler = new ScreenshotHandler();
+  const _systemsPage = new SystemsPage();
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await new NavigationHelper().LogonToSite(
-        browser.params.regionLogin.email,
-        browser.params.regionLogin.password
-      );
+      await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     }
-    await new NavigationHelper().DirectlyTo(PagesResources.Customers);
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
     await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
   });
 
   afterEach(async () => {
-    await new EstimatesHelper().DeleteEstimate(_estimate.EstimateName);
+    await _itemManagerHelper.Cleanup();
   });
 
   describe('Manufacturer Search for a parent and child with same name', () => {
     it('should search Topaz for ABB manufacturer and not find a parent and child with same name ABB - ABB', async () => {
-      await new EstimatesHelper().CreateFirstEstimate(_estimate);
-      await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
-      await new SystemsPage().ClickNextBeginTakeoffButton();
-      await browser.sleep(3000);
-      await new GraphicalTakeoffHelper().SearchForManufacturers(
+      await _itemManagerHelper.Cleanup();
+      await _estimatesHelper.CreateFirstEstimate(_estimate);
+      await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
+      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _newGraphicalTakeoffHelper.SearchForManufacturers(
         BranchWiringResources.OneEighthScale,
-        BranchWiringResources.EmtConduitWSteelSetScrewFittings,
-        SearchTopaz.ABB
+        SearchTopaz.ABB,
+        BranchWiringResources.TradeService
       );
-      await browser.takeScreenshot().then(png => {
-        new ScreenshotHandler().writeScreenShot(png);
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
       });
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerReturnedValue()).not.toBe(SearchTopaz.ABB_ABB);
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerReturnedValue()).toBe(SearchTopaz.ABB_ABBRedDot);
+
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerReturnedValue()).not.toBe(SearchTopaz.ABB_ABB);
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerReturnedValue()).toBe(SearchTopaz.ABB);
     });
 
     it('should search Topaz for Hubbell Incorporated manufacturer and not find a parent and child with same name Hubbell Incorporated - Hubbell Incorporated', async () => {
-      await new EstimatesHelper().CreateFirstEstimate(_estimate);
-      await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
-      await new SystemsPage().ClickNextBeginTakeoffButton();
-      await browser.sleep(3000);
-      await new GraphicalTakeoffHelper().SearchForManufacturers(
+      await _itemManagerHelper.Cleanup();
+      await _estimatesHelper.CreateFirstEstimate(_estimate);
+      await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
+      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _newGraphicalTakeoffHelper.SearchForManufacturers(
         BranchWiringResources.OneEighthScale,
-        BranchWiringResources.EmtConduitWSteelSetScrewFittings,
-        SearchTopaz.HubbellIncorporated
+        SearchTopaz.HubbellIncorporated,
+        BranchWiringResources.TradeService
       );
-      await browser.takeScreenshot().then(png => {
-        new ScreenshotHandler().writeScreenShot(png);
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
       });
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerReturnedValue()).not.toBe(
+
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerReturnedValue()).not.toBe(
         SearchTopaz.HubbellIncorporated_HubbellIncorporated
       );
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerReturnedValue()).toBe(
-        SearchTopaz.HubbellIncorporated_HubbellWiringDevicesKellems
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerReturnedValue()).toBe(
+        SearchTopaz.HubbellIncorporated_Burndy
       );
     });
 
     it('should search Topaz for Leviton manufacturer and not find a parent and child with same name Leviton - Leviton', async () => {
-      await new EstimatesHelper().CreateFirstEstimate(_estimate);
-      await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
-      await new SystemsPage().ClickNextBeginTakeoffButton();
-      await browser.sleep(3000);
-      await new GraphicalTakeoffHelper().SearchForManufacturers(
+      await _itemManagerHelper.Cleanup();
+      await _estimatesHelper.CreateFirstEstimate(_estimate);
+      await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
+      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _newGraphicalTakeoffHelper.SearchForManufacturers(
         BranchWiringResources.OneEighthScale,
-        BranchWiringResources.EmtConduitWSteelSetScrewFittings,
-        SearchTopaz.Leviton
+        SearchTopaz.Leviton,
+        BranchWiringResources.TradeService
       );
-      await browser.takeScreenshot().then(png => {
-        new ScreenshotHandler().writeScreenShot(png);
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
       });
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerReturnedValue()).not.toBe(SearchTopaz.Leviton_Leviton);
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerReturnedValue()).toBe(SearchTopaz.Leviton);
+
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerReturnedValue()).not.toBe(SearchTopaz.Leviton_Leviton);
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerReturnedValue()).toBe(SearchTopaz.Leviton);
     });
 
     it('should search Topaz for Trimble Generic manufacturer and not find a parent and child with same name Trimble Generic - Trimble Generic', async () => {
-      await new EstimatesHelper().CreateFirstEstimate(_estimate);
-      await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
-      await new SystemsPage().ClickNextBeginTakeoffButton();
-      await browser.sleep(3000);
-      await new GraphicalTakeoffHelper().SearchForManufacturers(
+      await _itemManagerHelper.Cleanup();
+      await _estimatesHelper.CreateFirstEstimate(_estimate);
+      await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
+      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _newGraphicalTakeoffHelper.SearchForManufacturers(
         BranchWiringResources.OneEighthScale,
-        BranchWiringResources.EmtConduitWSteelSetScrewFittings,
-        SearchTopaz.TrimbleGeneric
+        SearchTopaz.TrimbleGeneric,
+        BranchWiringResources.TradeService
       );
-      await browser.takeScreenshot().then(png => {
-        new ScreenshotHandler().writeScreenShot(png);
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
       });
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerReturnedValue()).not.toBe(
+
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerReturnedValue()).not.toBe(
         SearchTopaz.TrimbleGeneric_TrimbleGeneric
       );
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerReturnedValue()).toBe(SearchTopaz.TrimbleGeneric);
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerReturnedValue()).toBe(SearchTopaz.TrimbleGeneric);
     });
   });
 
   describe('Manufacturer Search and Filter', () => {
     it('should search Topaz for ABB manufacturer and not find name ABB - ABB in the filter list', async () => {
-      await new EstimatesHelper().CreateFirstEstimate(_estimate);
-      await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
-      await new SystemsPage().ClickNextBeginTakeoffButton();
-      await browser.sleep(3000);
-      await new GraphicalTakeoffHelper().SearchForManufacturersAndFilter(
+      await _itemManagerHelper.Cleanup();
+      await _estimatesHelper.CreateFirstEstimate(_estimate);
+      await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
+      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _newGraphicalTakeoffHelper.SearchForManufacturersAndFilter(
         BranchWiringResources.OneEighthScale,
-        BranchWiringResources.EmtConduitWSteelSetScrewFittings,
-        SearchTopaz.ABB
+        SearchTopaz.ABB,
+        BranchWiringResources.TradeService
       );
-      await browser.takeScreenshot().then(png => {
-        new ScreenshotHandler().writeScreenShot(png);
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
       });
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerFilteredNames()).not.toBe(SearchTopaz.ABB_ABB);
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerFilteredNames()).toBe(SearchTopaz.ABB);
+
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).not.toBe(SearchTopaz.ABB_ABB);
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).toBe(SearchTopaz.ABB);
     });
 
     it('should search Topaz for Hubbell Incorporated manufacturer and not find name Hubbell Incorporated - Hubbell Incorporated in the filter list', async () => {
-      await new EstimatesHelper().CreateFirstEstimate(_estimate);
-      await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
-      await new SystemsPage().ClickNextBeginTakeoffButton();
-      await browser.sleep(3000);
-      await new GraphicalTakeoffHelper().SearchForManufacturersAndFilter(
+      await _itemManagerHelper.Cleanup();
+      await _estimatesHelper.CreateFirstEstimate(_estimate);
+      await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
+      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _newGraphicalTakeoffHelper.SearchForManufacturersAndFilter(
         BranchWiringResources.OneEighthScale,
-        BranchWiringResources.EmtConduitWSteelSetScrewFittings,
-        SearchTopaz.HubbellIncorporated
+        SearchTopaz.HubbellIncorporated,
+        BranchWiringResources.TradeService
       );
-      await browser.takeScreenshot().then(png => {
-        new ScreenshotHandler().writeScreenShot(png);
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
       });
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerFilteredNames()).not.toBe(
+
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).not.toBe(
         SearchTopaz.HubbellIncorporated_HubbellIncorporated
       );
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerFilteredNames()).toBe(
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).toBe(
         SearchTopaz.HubbellIncorporated_Burndy
       );
     });
 
     it('should search Topaz for Leviton manufacturer and not find name Leviton - Leviton in the filter list', async () => {
-      await new EstimatesHelper().CreateFirstEstimate(_estimate);
-      await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
-      await new SystemsPage().ClickNextBeginTakeoffButton();
-      await browser.sleep(3000);
-      await new GraphicalTakeoffHelper().SearchForManufacturersAndFilter(
+      await _itemManagerHelper.Cleanup();
+      await _estimatesHelper.CreateFirstEstimate(_estimate);
+      await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
+      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _newGraphicalTakeoffHelper.SearchForManufacturersAndFilter(
         BranchWiringResources.OneEighthScale,
-        BranchWiringResources.EmtConduitWSteelSetScrewFittings,
-        SearchTopaz.Leviton
+        SearchTopaz.Leviton,
+        BranchWiringResources.TradeService
       );
-      await browser.takeScreenshot().then(png => {
-        new ScreenshotHandler().writeScreenShot(png);
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
       });
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerFilteredNames()).not.toBe(SearchTopaz.Leviton_Leviton);
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerFilteredNames()).toBe(SearchTopaz.Leviton);
+
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).not.toBe(SearchTopaz.Leviton_Leviton);
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).toBe(SearchTopaz.Leviton);
     });
 
     it('should search Topaz for Trimble Generic manufacturer and not find name Trimble Generic - Trimble Generic in the filter list', async () => {
-      await new EstimatesHelper().CreateFirstEstimate(_estimate);
-      await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
-      await new SystemsPage().ClickNextBeginTakeoffButton();
-      await browser.sleep(3000);
-      await new GraphicalTakeoffHelper().SearchForManufacturersAndFilter(
+      await _itemManagerHelper.Cleanup();
+      await _estimatesHelper.CreateFirstEstimate(_estimate);
+      await _drawingsHelper.UploadAnyDrawingFile(DrawingsResources.WCO);
+      await _systemsPage.ClickNextBeginTakeoffButton();
+      await _newGraphicalTakeoffHelper.SearchForManufacturersAndFilter(
         BranchWiringResources.OneEighthScale,
-        BranchWiringResources.EmtConduitWSteelSetScrewFittings,
-        SearchTopaz.TrimbleGeneric
+        SearchTopaz.TrimbleGeneric,
+        BranchWiringResources.TradeService
       );
-      await browser.takeScreenshot().then(png => {
-        new ScreenshotHandler().writeScreenShot(png);
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
       });
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerFilteredNames()).not.toBe(
+
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).not.toBe(
         SearchTopaz.TrimbleGeneric_TrimbleGeneric
       );
-      expect(await new GraphicalTakeoffPage().ReturnManufacturerFilteredNames()).toBe(SearchTopaz.TrimbleGeneric);
+      expect(await _newGraphicalTakeoffPage.ReturnManufacturerFilteredNames()).toBe(SearchTopaz.ThreeM);
     });
   });
 });
