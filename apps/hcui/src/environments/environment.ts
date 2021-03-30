@@ -31,7 +31,7 @@ export const environment: IEnvironment = {
   },
   get annotationsURI() {
     return "https://dev-services.trimbleplatform.ninja/annotations";
-    //return "http://localhost:12485";
+    //return "http://localhost:49791/annotations";
   },
   get applicationSettingsURI() {
     return "https://dev-services.trimbleplatform.ninja/applicationsettings";
@@ -137,6 +137,10 @@ export const environment: IEnvironment = {
   get pricingUpdateURI() {
     return "https://dev-services.trimbleplatform.ninja/priceupdates";
     //return "http://localhost:49769/priceupdates";
+  },
+  get procurementListsURI() {
+    return "https://dev-services.trimbleplatform.ninja/procurementlistservice/procurementlist";
+    //return "http://localhost:47000/procurementlistservice/procurementlist";
   },
   get purchaseOrderURI() {
     return "https://dev-services.trimbleplatform.ninja/purchaseorderservice/purchaseorder";

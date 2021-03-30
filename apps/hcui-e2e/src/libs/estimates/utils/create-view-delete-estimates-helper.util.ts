@@ -127,10 +127,10 @@ export async function deleteEstimate(...estimateNames) {
         await estimatesPage.clickEstimateMenuLink(estimateName);
         await estimatesPage.getDeleteEstimateButtonElement(estimateName).click();
 
-        await browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 2000);
+        //await browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 2000);
         await browser.actions().mouseMove(estimatesPage.deleteButtonOnDeleteEstimateDialogue).perform();
         await estimatesPage.deleteButtonOnDeleteEstimateDialogue.click();
-        await browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 2000);
+        //await browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 2000);
     }
 
     //await browser.waitForAngularEnabled(isWaitForAngularEnabled);

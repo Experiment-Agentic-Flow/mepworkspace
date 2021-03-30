@@ -24,7 +24,7 @@ export class SystemsPage {
   AllSystems = element.all(by.css('.system-select-name'));
   AddThisSystemButton = element(by.id('btnSaveSystem'));
   CreateNewSystemButton = element(by.id('btnCreateNewSystem'));
-  CustomSystemText = element.all(by.css('[class="static-estimate-name"]')).get(2);
+  CustomSystemText = element.all(by.css('[class="static-estimate-name"]'));
   NextBeginTakeoffButton = element(by.css('[aria-label="Next: Begin Takeoff"]'));
   NextSystemsButton = element(by.css('[aria-label="Next: Systems"]'));
   SelectOrTypeASystemTextbox = element(by.css('[class="ng-input"]')).element(by.tagName('input'));
@@ -103,7 +103,7 @@ export class SystemsPage {
     return await this.EventHandler.CountOfElements(this.AllSystems);
   }
 
-  public async ReturnCustomSystemText() {
-    return await this.EventHandler.GetElementText(this.CustomSystemText);
+  public async ReturnCustomSystemText(nameToFind) {
+    return await this.EventHandler.LoopThroughElements(this.CustomSystemText, nameToFind, true);
   }
 } // end SystemsPage

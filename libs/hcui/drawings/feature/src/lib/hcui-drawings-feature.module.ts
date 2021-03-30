@@ -20,7 +20,7 @@ import { DrawingListComponent } from './components/drawing-list/drawing-list.com
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 
-import { ShareModule } from '@hcworkspace/share';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export const drawingRoutes: Route[] = [
@@ -29,7 +29,7 @@ export const drawingRoutes: Route[] = [
 @NgModule({
   imports: [
     FeatureToggleModule,
-    ShareModule,
+    HcuiSharedUiModule,
     FormsModule,
     CommonModule,
     RouterModule,
