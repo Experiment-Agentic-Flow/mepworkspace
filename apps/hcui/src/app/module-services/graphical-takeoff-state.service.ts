@@ -63,6 +63,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   userId$: Observable<string>;
   featureWBS$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
+  isFeatureBaseManageWBS$: Observable<boolean>;
 
   isCustomItemSpinnerVisible$: Observable<any> = this.estimateLineItemService.isCustomItemSpinnerVisible$;
   isCustomItemSubmitted$: Observable<any> = this.estimateLineItemService.isCustomItemSubmitted$;
@@ -296,6 +297,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     this.contentViewType$ = this.contentViewTypeService.viewType$;
     this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
+    this.isFeatureBaseManageWBS$ = this.licenseFacade.featureBaseManageWBS$;
   }
 
   public setScale(scale, activeDrawing): void {

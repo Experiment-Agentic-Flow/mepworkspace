@@ -1,5 +1,5 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
-import {ToolsService} from '@hcworkspace/canvas';
+import { Component, OnInit, ViewChild} from '@angular/core';
+import { ToolsService} from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
   CanvasCommand,
@@ -7,21 +7,21 @@ import {
   EstimateLineItem,
   WbsNode
 } from '@hcworkspace/data-models/estimate-models';
-import {Scale} from '@hcworkspace/hcui/drawings/data-access';
-import {DrawingListModel, FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/hcui/drawings/feature';
-import {TakeoffToolbarComponent} from '@hcworkspace/hcui/estimate-takeoff/ui';
-import {Annotation, AnnotationGroup} from '@hcworkspace/shared/annotations/data-access';
-import {ContentSearchService} from '@hcworkspace/shared/content-search/feature';
-import {TranslocoService} from '@ngneat/transloco';
-import {DxPopupComponent} from 'devextreme-angular';
+import { Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/hcui/drawings/feature';
+import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { TranslocoService } from '@ngneat/transloco';
+import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
-import {Guid} from 'guid-typescript';
-import {BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
-import {distinctUntilChanged, filter, map, take, takeWhile} from 'rxjs/operators';
-import {StateService} from '../../application-services/state.service';
-import {CalibrateDrawingPaneComponent} from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
-import {CanvasToolbarComponent} from '../../components/canvas-toolbar/canvas-toolbar.component';
-import {TakeoffMode} from '../../models/TakeoffMode';
+import { Guid } from 'guid-typescript';
+import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
+import { distinctUntilChanged, filter, map, take, takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
+import { TakeoffMode } from '../../models/TakeoffMode';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -172,7 +172,8 @@ export class GraphicalTakeoffComponent implements OnInit {
   isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.stateService.selectedEstimateLineItem$;
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
-  TRIMBLE_BLUE_COLOR = '#084A91';
+  TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
+  isFeatureBaseManageWBS$: Observable<boolean>;
 
   constructor(
     private toolsService: ToolsService,
@@ -190,6 +191,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
+    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
 
     this.stateService.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe(groups => this.annotationGroups = groups);
   }
