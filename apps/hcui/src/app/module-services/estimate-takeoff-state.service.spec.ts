@@ -150,7 +150,7 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should set userId$ with the userId$ from MepAuthenticateFacade', () => {
     const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const expected = 'used-id-1';
+    const expected = 'user-id-1';
     spyOnProperty(mepAuthenticateFacade, 'userId$').and.returnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
