@@ -48,7 +48,7 @@ export const initialHangersState: HangersState = {
   table: HarcodedUserTables.Table,
   tables: HarcodedUserTables.Tables,
   hangersOptionsLoaded: false,
-  distributionPreferences: { equalDistances: false, distanceFromFitting: 250, tableId: '' },
+  distributionPreferences: { equalDistances: false, distanceFromFitting: 250, tableId: HarcodedUserTables.Table.id },
   validSelection: false,
 };
 

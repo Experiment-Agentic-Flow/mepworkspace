@@ -7,7 +7,7 @@ export class HarcodedUserTables {
   
   public static Tables = [
     {
-      id: '1',
+      id: '5fca0b620737f008b936afb2',
       presetName: 'DIN EN 10220',
       distributionDimensionsList: [
         { diameter: 10.2, maxHangersDistance: 1.50 },
@@ -70,7 +70,7 @@ export class HarcodedUserTables {
       ]
     },
     {
-      id: '2',
+      id: '5fca0b620737f008b936afb3',
       presetName: 'DIN EN 1057',
       distributionDimensionsList: [
         { diameter: 6, maxHangersDistance: 1.00 },
@@ -99,7 +99,7 @@ export class HarcodedUserTables {
       ]
     },
     {
-      id: '3',
+      id: '5fca0b620737f008b936afb4',
       presetName: 'PVC-U, DIN 8062',
       distributionDimensionsList: [
         { diameter: 50, maxHangersDistance: 0.50 },
