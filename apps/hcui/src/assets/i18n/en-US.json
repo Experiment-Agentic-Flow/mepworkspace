@@ -719,7 +719,8 @@
     },  
     "footer": {
       "nextSummary": "Next: Summary"
-    }
+    },
+    "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing."
   },
   "takeoff": {
     "countBased": "Count Based",
