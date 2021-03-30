@@ -28,7 +28,8 @@ export class ProductListComponent implements OnInit {
     private readonly productsStore: Store<fromPSState.ProductsState>,
     private readonly dataService: DataAccessMsdsService,
     private readonly handlerService: ErrorHandlerService
-  ) {}
+  ) {
+  }
   @ViewChild('gridContainer') dataGrid: DxDataGridComponent;
   readonly availableElementsDisplayedNumber = 7;
   categories = new Array<string>();
@@ -363,6 +364,9 @@ export class ProductListComponent implements OnInit {
       // show warning
       handlerService.toggleWarning(errorUtil.noDataWarning);
     }
+
+    console.log(result);
+
     return { entitiesResulted, isNextPage };
   }
 }

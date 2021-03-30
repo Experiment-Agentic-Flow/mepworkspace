@@ -9,125 +9,31 @@
   grid-template-columns: 250px 1fr 250px;
   grid-template-rows: 1fr;
   grid-column-gap: 8px;
-  grid-template-areas: 'filters product-list details';
+  grid-template-areas: 'filters products details';
+  font-family: 'Segoe UI', 'Open Sans', sans-serif !important;
 
   .filters-area {
+    display: flex;
     background-color: rgb(154, 154, 231);
     grid-area: filters;
   }
-  .product-list-area {
-    background-color: $col_white;
-    grid-area: product-list;
+  
+  .products-area {
+    display: block;
+    grid-area: products;
+    height: 100%;
 
-    .filter-label {
-      height: 16px;
-      color: $col_trimble_gray;
-      font-size: 12px;
-      line-height: 16px;
-      margin-bottom: 4px;
-    }
-
-    ::ng-deep #gridContainer {
-      height: calc(100% - 20px);
-      border: 1px solid $col_gray_1;
-  
-      .dx-freespace-row {
-        display: none;
-      }
-      .dx-row {
-        &:last-child {
-          & > tr {
-            &:nth-last-child(2) {
-              & > td {
-                padding-bottom: 8px !important;
-              }
-            }
-          }
-        }
-      }
-  
-      .dx-row:not(.dx-freespace-row) {
-        border-bottom: 1px solid $col_gray_1;
-        &:hover {
-          background-color: $col_trimble_blue_light;
-          & > tr:not(:first-child) {
-            & > td {
-              &:first-child {
-                color: $col_white;
-                opacity: 0.75;
-              }
-              color: $col_white;
-            }
-          }
-        }
-  
-        & > tr {
-          & > td {
-            vertical-align: middle;
-            padding: 0;
-            font-size: 12px;
-            line-height: 16px;
-            font-family: 'Segoe UI', sans-serif;
-            color: $col_trimble_gray;
-            &:first-child {
-              color: $col_gray_7;
-            }
-            & > img {
-              height: 64px;
-              width: 72px;
-              padding-left: 8px;
-            }
-            &.grayColor {
-              color: $col_gray_3 !important;
-            }
-          }
-  
-          &:nth-child(2) {
-            & > td {
-              padding-top: 8px;
-            }
-          }
-  
-          &:last-child {
-            & > td {
-              padding-bottom: 8px;
-            }
-          }
-        }
-  
-        &.selected-item {
-          background-color: $col_trimble_blue_mid;
-          & > tr:not(:first-child) {
-            & > td {
-              color: $col_white;
-              &:first-child {
-                opacity: 0.75;
-              }
-            }
-          }
-        }
-      }
-  
-      .dx-datagrid {
-        .dx-scrollable-content {
-          padding-bottom: 0px;
-        }
-  
-        .dx-datagrid-nodata {
-          color: $col_gray_3;
-          font-size: 12px;
-          font-style: italic;
-        }
-  
-        .dx-column-lines > td {
-          border: none;
-        }
-      }
-      .productListDetail {
-        padding-right: 10px !important;
+    .product-list{
+      flex: 1 1 auto;
+      display: flex;
+      height: inherit;
+      
+      ::ng-deep.dx-datagrid-table.dx-datagrid-table-fixed{
+        width: 100%;
       }
     }
   }
+
   .details-area {
     grid-area: details;
     background-color: rgb(241, 196, 112);

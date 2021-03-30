@@ -9,12 +9,50 @@ import { AppComponent } from './app.component';
 import { httpLoader } from './transloco.loader';
 import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
 import { environment } from '../environments/environment';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
+import { ErrorHandlerService, HttpErrorInterceptor } from '@hcworkspace/teklamep/shared/error';
+import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { RouterModule } from '@angular/router';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 @NgModule({
   declarations: [AppComponent],
-  imports: [BrowserModule, TeklamepContentBrowserShellModule, TranslocoModule, HttpClientModule],
+  imports: [
+    BrowserModule,
+    TeklamepContentBrowserShellModule,
+    TranslocoModule,
+    HttpClientModule,
+    RouterModule.forRoot([]),
+    EffectsModule.forRoot([]),
+    StoreModule.forRoot(
+      {},
+      {
+        runtimeChecks: {
+          strictStateImmutability: false,
+          strictActionImmutability: false,
+          strictStateSerializability: false,
+          strictActionSerializability: false
+        }
+      }
+    ),
+    StoreDevtoolsModule.instrument({ name: 'Content Browser', maxAge: 50 })
+  ],
   providers: [
+    ErrorHandlerService,
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: AuthorizationInterceptor,
+      multi: true
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpErrorInterceptor,
+      multi: true
+    },
+    { provide: 'msdsApiUrl', useValue: environment.apiUrl },
+    { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
     httpLoader,
     {
       provide: TRANSLOCO_CONFIG,
