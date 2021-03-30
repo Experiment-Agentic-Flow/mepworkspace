@@ -36,7 +36,7 @@ describe('GraphicalTakeoffStateService', () => {
       createEstimateLineItem(item){},
       selectedEstimateLineItem$: of(),
       isEstimateItemCreated$: of(),
-      isEstimateItemError$: of()
+      isEstimateItemError$: of(),
       updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
       isEstimateItemQuantityUpdated$: of(false),
     };
