@@ -1,0 +1,63 @@
+<mep-slider-panel
+  id="sitePanel"
+  [panelWidth]="320"
+  [panelTopPosition]="'48px'"
+  [panelHeight]="'calc(100% - 95px)'"
+  direction="right"
+  [canTrapFocus]="true"
+  [isOpen]="isPanelOpen"
+  [isFooterHidden]="false"
+  [isHeaderHidden]="false"
+  [showCloseBtn]="true"
+  [showMepBusy]="isSpinnerVisible"
+  [mepBusySize]="'medium'"
+  (open)= "onOpenPanel()"
+  (close)= "onClosePanel()"
+>
+
+  <ng-template #headerTitleTemplate *transloco="let t; read: 'sites.sitesPanel'">
+    <h2 class="title">{{ t('panelTitle') }}</h2>
+  </ng-template>
+
+  <ng-template #panelContent>
+    <form [formGroup]="siteForm" id="siteForm" *transloco="let t; read: 'sites'"
+      (ngSubmit)="onSubmit()"
+      #submitSiteForm="ngForm"
+      >
+      <div class="form-group">
+        <label class="theme-input-label theme-input-required-asterisk">{{ t('siteName') }}</label>
+        <input
+          class="theme-input"
+          [class.invalid] = "showWarningForInvalidSiteName"
+          name="siteName"
+          formControlName="name"
+          [placeholder]="t('siteNamePlaceholder')"
+          clearButton
+        />
+        <div>
+          <label
+            class="theme-input-error-message"
+            *ngIf="showWarningForInvalidSiteName"
+            >
+            {{ t('siteNameRequired') }}
+          </label>
+        </div>
+      </div>
+
+      <!--Address-->
+      <mep-address-inputs [form]="siteForm" [selectedCountry]="selectedCountry"> </mep-address-inputs>
+    </form>
+  </ng-template>
+
+  <ng-template #panelFooter *transloco="let t; read: 'sites.sitesPanel'">
+    <div class="panel-footer-right">
+      <button class="theme-button-secondary" id="cancelActionButton" (click)="onClosePanel()">
+        {{ t('cancelButton') }}
+      </button>
+      <button class="theme-button-primary" id="saveActionButton" form="siteForm" type="submit" >
+        {{ t('createButton') }}
+      </button>
+    </div>
+  </ng-template>
+
+</mep-slider-panel>

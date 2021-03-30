@@ -30,7 +30,9 @@ export class SystemsHelper {
     await this.SystemsPage.EnterValueInItemNameTextbox(system);
     await this.SystemsPage.ClickAddSystemButton();
     await this.SystemsPage.ClickCreateNewSystemButton();
+    await browser.sleep(3000);
     await this.SystemsPage.ClickAddThisSystemButton();
+    await browser.sleep(3000);
   }
 
   public async AddNewSystem(region: string, industry: string, estimate: Estimate, system: any) {
