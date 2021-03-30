@@ -13,25 +13,12 @@
   font-family: 'Segoe UI', 'Open Sans', sans-serif !important;
 
   .filters-area {
-    display: flex;
     background-color: rgb(154, 154, 231);
     grid-area: filters;
   }
   
   .products-area {
-    display: block;
     grid-area: products;
-    height: 100%;
-
-    .product-list{
-      flex: 1 1 auto;
-      display: flex;
-      height: inherit;
-      
-      ::ng-deep.dx-datagrid-table.dx-datagrid-table-fixed{
-        width: 100%;
-      }
-    }
   }
 
   .details-area {
