@@ -11,7 +11,7 @@ xdescribe('Visual Elements: Company Settings', () => {
   const _companySettingsHelper = new CompanySettingsHelper();
   const _navigationHelper = new NavigationHelper();
 
-  const ResetRegion = async function() {
+  const ResetRegion = async function () {
     await new StateHandler().ResetRegionSettings(browser.params.regionLogin.customerName);
     await _navigationHelper.DirectlyTo(PagesResources.Region);
   };

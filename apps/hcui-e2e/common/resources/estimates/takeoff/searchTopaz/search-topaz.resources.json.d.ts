@@ -8,6 +8,7 @@ interface SearchTopaz {
   HubbellIncorporated_HubbellWiringDevicesKellems: string;
   Leviton: string;
   Leviton_Leviton: string;
+  ThreeM: string;
   TrimbleGeneric: string;
   TrimbleGeneric_TrimbleGeneric: string;
 }

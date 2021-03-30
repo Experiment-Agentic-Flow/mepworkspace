@@ -12,6 +12,7 @@ import * as EstimatesResources from '../../common/resources/estimates/estimates.
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../page-models/common/header.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
+import { ItemManagerHelper } from '../../common/helpers/item-manager/item-manager.helper';
 
 describe('Edit Estimate', () => {
   const _dateHandler = new DateHandler();
@@ -26,6 +27,7 @@ describe('Edit Estimate', () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
     }
+    await new ItemManagerHelper().Cleanup();
     _estimate = await _estimatesHelper.InitializeEstimate();
     await _estimatesHelper.CreateFirstEstimate(_estimate);
   });
