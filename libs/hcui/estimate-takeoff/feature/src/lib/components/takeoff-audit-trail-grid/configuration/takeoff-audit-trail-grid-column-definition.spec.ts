@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
+  QuantityCellTemplateComponent,
   WorkBreakdownCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
@@ -70,7 +71,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'quantity',
           alignment: 'right',
-          cellTemplate: 'precisionTwoCell',
+          customCellTemplate: {
+            templateName: 'quantityTemplate',
+            component: QuantityCellTemplateComponent,
+          },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
         },
