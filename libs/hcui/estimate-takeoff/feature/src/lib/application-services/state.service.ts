@@ -1,11 +1,6 @@
 import { Observable } from 'rxjs';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import {
-  ContentProvider,
-  DiscriminatorIndustry,
-  EstimateLineItem,
-  WbsNode,
-} from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
