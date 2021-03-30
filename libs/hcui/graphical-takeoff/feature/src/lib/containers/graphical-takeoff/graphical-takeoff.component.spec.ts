@@ -212,6 +212,7 @@ describe('GraphicalTakeoffComponent', () => {
           },
         ]),
         drawingAnnotations$: of(),
+        annotationGroups$: of([<any>{id:"2343"}]),
         selectDrawingScale(scaleId: string) { },
         loadAnnotationsForDrawing(drawingId: string) { },
         reloadAuditTrail() { },
@@ -281,7 +282,7 @@ describe('GraphicalTakeoffComponent', () => {
         setScale(scale, drawing) { },
         toggleAddTakeoffItemSlider: () => { },
         unloadTakeoff() { },
-
+        updateAnnotationGroup(group,quantity) {},
         updateAnnotationsAndEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
           return of();
         },
@@ -427,6 +428,11 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should create', () => {
       expect(component).toBeTruthy();
+    });
+
+    it('should set annotationGroups to the groups in state', () => {
+           
+      expect(component.annotationGroups).toEqual([<any>{id:"2343"}]);    
     });
 
     it('should set measureType and call updateSelectedEstimateLineItemMeasureType on the state Service when onMeasureTypeChanged is called', () => {
@@ -2099,7 +2105,7 @@ describe('GraphicalTakeoffComponent', () => {
       const saveSpy = spyOn(stateService, 'saveNonTakeoffAnnotations');
       const mockObject = <any>{ groupType: shapeName, groupId: "a1", id: "foo42" };
       const mockCanvasObjects = [mockObject, { ...mockObject, id: "foo43" }];
-      const fakeEvent = { action: "save", data: { objects: mockCanvasObjects } };
+      const fakeEvent = { action: "save", data: { objects: mockCanvasObjects , options: {runEnded: false, isNew: false}} };
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       const extractSpy = spyOn(component, "extractRawShapes").and.returnValue(mockCanvasObjects);
@@ -2129,7 +2135,7 @@ describe('GraphicalTakeoffComponent', () => {
       const saveSpy = spyOn(stateService, 'saveNonTakeoffAnnotations');
       const mockObject = <any>{ groupType: shapeName, groupId: "a1", id: "foo42" };
       const mockCanvasObjects = [mockObject, { ...mockObject, id: "foo43" }];
-      const fakeEvent = { action: "save", data: { objects: mockCanvasObjects } };
+      const fakeEvent = { action: "save", data: { objects: mockCanvasObjects , options: {runEnded: true, isNew: false}} };
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       const extractSpy = spyOn(component, "extractRawShapes").and.returnValue(mockCanvasObjects);
@@ -2138,6 +2144,20 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(saveSpy).not.toHaveBeenCalled();
       expect(extractSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call updateAnnotationGroup if runEnded is false and isNew is false', () => {
+      const mockObject = <any>{ groupType: "connected-line", groupId: "a1", id: "foo42" };
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: "foo43" }];
+      const fakeEvent = { action: "save", data: { objects: mockCanvasObjects , options: {runEnded: false, isNew: false}} };
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      spyOn(component, "updateAnnotationGroup");
+
+      component.onDataChanged(fakeEvent);
+
+      expect(component.updateAnnotationGroup).toHaveBeenCalledWith({ objects: mockCanvasObjects , options: {runEnded: false, isNew: false}});
+      
     });
 
   });
@@ -2179,6 +2199,100 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(result[0].takeoffId).toBeFalsy();
     });
+
+  });
+
+  describe('updateAnnotationGroup', () => {
+    it('should call updateAnnotationGroup on the state service if there are annotations passed in and the takeoff id corresponds to an estimatelineitem in the anntationGroups collection', () => {
+      const stateService = TestBed.inject(StateService);
+      const updateSpy = spyOn(stateService, 'updateAnnotationGroup').and.returnValue(of());
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      spyOn(component, 'extractRawShapes').and.returnValue(<any>[{id: "1",takeoffId: "est1234"},{id: "2", takeoffId: "est1234"},{id: "3", takeoffId: "est1234"}])
+
+      component.annotationGroups = <any>[{estimateLineItemId: "est1234"}];
+      const data = {
+        objects: [{id: "1",takeoffId: "est1234"},{id: "2", takeoffId: "est1234"},{id: "3", takeoffId: "est1234"}],
+        groupCount: {countedLength: 456.25}
+      }; 
+
+      const expectedResult = {
+        estimateLineItemId: "est1234",
+        annotations:  [{id: "1",takeoffId: "est1234"},{id: "2", takeoffId: "est1234"},{id: "3", takeoffId: "est1234"}]
+      }
+
+      component.updateAnnotationGroup(data);
+      
+      expect(updateSpy).toHaveBeenCalledWith(expectedResult,456.25);
+    });
+
+    it('should not call updateAnnotationGroup on the state service if there are no annotations passed in ', () => {
+      const stateService = TestBed.inject(StateService);
+      const updateSpy = spyOn(stateService, 'updateAnnotationGroup').and.returnValue(of());
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      spyOn(component, 'extractRawShapes').and.returnValue(<any>[{id: "1",takeoffId: "est1234"},{id: "2", takeoffId: "est1234"},{id: "3", takeoffId: "est1234"}])
+
+      component.annotationGroups = <any>[{estimateLineItemId: "est1234"}];
+      const data = {
+        objects: [],
+        groupCount: {countedLength: 456.25}
+      }; 
+
+      component.updateAnnotationGroup(data);
+      
+      expect(updateSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call updateAnnotationGroup on the state service if there are annotations passed in but the takeoff id doesnt correspond to an estimatelineitem in the anntationGroups collection', () => {
+      const stateService = TestBed.inject(StateService);
+      const updateSpy = spyOn(stateService, 'updateAnnotationGroup').and.returnValue(of());
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      spyOn(component, 'extractRawShapes').and.returnValue(<any>[{id: "1",takeoffId: "est1234"},{id: "2", takeoffId: "est1234"},{id: "3", takeoffId: "est1234"}])
+
+      component.annotationGroups = <any>[{estimateLineItemId: "est_notvalid"}];
+      const data = {
+        objects: [{id: "1",takeoffId: "est1234"},{id: "2", takeoffId: "est1234"},{id: "3", takeoffId: "est1234"}],
+        groupCount: {countedLength: 456.25}
+      }; 
+
+      component.updateAnnotationGroup(data);
+      
+      expect(updateSpy).not.toHaveBeenCalled();
+    });
+
+    it('should set the quantity to the countedCount if the CountedLength is 0', () => {
+      const stateService = TestBed.inject(StateService);
+      const updateSpy = spyOn(stateService, 'updateAnnotationGroup').and.returnValue(of());
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      spyOn(component, 'extractRawShapes').and.returnValue(<any>[{id: "1",takeoffId: "est1234"},{id: "2", takeoffId: "est1234"},{id: "3", takeoffId: "est1234"}])
+
+      component.annotationGroups = <any>[{estimateLineItemId: "est1234"}];
+      const data = {
+        objects: [{id: "1",takeoffId: "est1234"},{id: "2", takeoffId: "est1234"},{id: "3", takeoffId: "est1234"}],
+        groupCount: {
+          countedLength:0,
+          countedCount: 8
+        }
+      }; 
+
+      const expectedResult = {
+        estimateLineItemId: "est1234",
+        annotations:  [{id: "1",takeoffId: "est1234"},{id: "2", takeoffId: "est1234"},{id: "3", takeoffId: "est1234"}]
+      }
+
+      component.updateAnnotationGroup(data);
+      
+      expect(updateSpy).toHaveBeenCalledWith(expectedResult,8);
+    });
+
+
 
   });
 

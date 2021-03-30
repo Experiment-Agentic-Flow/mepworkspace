@@ -11,31 +11,31 @@ export class LuckinsDataAccessStateService extends StateService {
   customerIdentifier$: Observable<string>;
 
   constructor(private estimateFacade: EstimatesFacade,
-              private appSettingsFacade: ApplicationSettingsFacade) {
+    private appSettingsFacade: ApplicationSettingsFacade) {
     super();
 
-    this.customerIdentifier$ = this.appSettingsFacade.companySettings$.pipe(      
-        withLatestFrom(this.estimateFacade.selectedEstimate$),
-        take(1),
-        map(([companySettings, selectedEstimate]) => {
-          let customerIdentifier = '';
-          
-          // Swiss region historically had a single registered identifier and was subsequently updated to have two language specific identifiers.
-          // The additional check for both language specific identifiers will determine if we will treat as single identifier or a language specifc.
-          if (companySettings.region === 'CH' && Object.keys(companySettings.regionSettings).filter(key => key === 'DECH' || key === 'FRCH').length == 2) {            
-            const settings = companySettings.regionSettings as CHSettings;
-            const estimateLanguage = selectedEstimate.contentLanguage === 'fr-CH' ? 'FRCH' : 'DECH';
-            if (settings && !!settings[estimateLanguage].luckinsIdentifier) {
-              customerIdentifier = settings[estimateLanguage].luckinsIdentifier;
-            }
-          } else {
-            const settings = companySettings.regionSettings as EUSettings;
-            if (settings && settings.luckinsIdentifier && settings.luckinsIdentifier.length > 0) {
-              customerIdentifier = settings.luckinsIdentifier;
-            }
+    this.customerIdentifier$ = this.appSettingsFacade.companySettings$.pipe(
+      withLatestFrom(this.estimateFacade.selectedEstimate$),
+      take(1),
+      map(([companySettings, selectedEstimate]) => {
+        let customerIdentifier = '';
+
+        // Swiss region historically had a single registered identifier and was subsequently updated to have two language specific identifiers.
+        // The additional check for both language specific identifiers will determine if we will treat as single identifier or a language specifc.
+        if (companySettings.region === 'CH' && Object.keys(companySettings.regionSettings).filter(key => key === 'DECH' || key === 'FRCH').length == 2) {
+          const settings = companySettings.regionSettings as CHSettings;
+          const estimateLanguage = selectedEstimate?.contentLanguage === 'fr-CH' ? 'FRCH' : 'DECH';
+          if (settings && estimateLanguage && !!settings[estimateLanguage].luckinsIdentifier) {
+            customerIdentifier = settings[estimateLanguage].luckinsIdentifier;
           }
-          return `CustomerIdentifier ${customerIdentifier}`;
-        })
+        } else {
+          const settings = companySettings.regionSettings as EUSettings;
+          if (settings && settings.luckinsIdentifier && settings.luckinsIdentifier.length > 0) {
+            customerIdentifier = settings.luckinsIdentifier;
+          }
+        }
+        return `CustomerIdentifier ${customerIdentifier}`;
+      })
     );
   }
 }
