@@ -394,4 +394,108 @@ describe('TakeoffAddCustomItemComponent', () => {
         expect(result).toEqual(expectedResult);
       });
   });
+
+  describe('onFormChange()', () => {
+    it('should emit form updated and call mapToEstimateItem()', () => {
+      spyOn(component.formUpdated, 'emit');
+      spyOn(component, 'mapToEstimateItem').and.callFake(()=><any>{});
+
+      component.onFormChange();
+
+      expect(component.formUpdated.emit).toHaveBeenCalled();
+      expect(component.mapToEstimateItem).toHaveBeenCalled();
+    });
+  });
+
+  describe('onCancelForm()', () => {
+    it('should emit form canceled', () => {
+      spyOn(component.formCanceled, 'emit');
+      component.onCancelForm();
+      expect(component.formCanceled.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('handleCustomItemDescriptionChanged()', () => {
+    it('should emit item descirption changed', () => {
+      spyOn(component.itemDescriptionChanged, 'emit');
+      component.handleCustomItemDescriptionChanged('asdf');
+      expect(component.itemDescriptionChanged.emit).toHaveBeenCalledWith('asdf');
+    });
+  });
+
+  describe('quantity field', () => {
+    it('should set value for _quantity', () => {
+      component._quantity = 0;
+      component.quantity = 42;
+      expect(component._quantity).toEqual(42);
+    });
+
+    it('should set value for priceLaborQuantity.quantity if priceLaborQuantity truthy, given valid quantity input', () => {
+      component.priceLaborQuantity = <any>{ quantity: 42 };
+      component.quantity = 123;
+      expect(component.priceLaborQuantity.quantity).toEqual(123);
+    });
+
+    it('should set zero for priceLaborQuantity.quantity if priceLaborQuantity truthy, given invalid quantity input', () => {
+      component.priceLaborQuantity = <any>{ quantity: 42 };
+      component.quantity = null;
+      expect(component.priceLaborQuantity.quantity).toEqual(0);
+    });
+
+    it('should not set value for priceLaborQuantity.quantity if priceLaborQuantity falsy ', () => {
+      component.priceLaborQuantity = undefined;
+      component.quantity = 123;
+      expect(component.priceLaborQuantity).toBeUndefined();
+    });
+  });
+
+  describe('initPriceLaborQuantity()', () => {
+    it('should inititalize priceLaborQuantity with default values if non-graphical takeoff', () => {
+      component.priceLaborQuantity = null;
+      component.forGraphicalTakeoff = false;
+      const expected = {
+        price: { price: 0 },
+        labor: { labor: 0 },
+        quantity: 0,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1'
+      }
+
+      component.initPriceLaborQuantity();
+
+      expect(component.priceLaborQuantity).toEqual(expected);
+    });
+
+    it('should inititalize priceLaborQuantity using existing priceLaborQuantity.quantity if it is a graphical takeoff', () => {
+      component.priceLaborQuantity = <any>{ quantity: 4242};
+      component.forGraphicalTakeoff = true;
+      const expected = {
+        price: { price: 0 },
+        labor: { labor: 0 },
+        quantity: 4242,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1'
+      }
+
+      component.initPriceLaborQuantity();
+
+      expect(component.priceLaborQuantity).toEqual(expected);
+    });
+
+    it('should inititalize priceLaborQuantity using undefined for quantity if it is a graphical takeoff and priceLaborQuantity is falsy', () => {
+      component.priceLaborQuantity = null;
+      component.forGraphicalTakeoff = true;
+      const expected = {
+        price: { price: 0 },
+        labor: { labor: 0 },
+        quantity: undefined,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1'
+      }
+
+      component.initPriceLaborQuantity();
+
+      expect(component.priceLaborQuantity).toEqual(expected);
+    });
+  });
 });
