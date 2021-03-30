@@ -1,5 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 
 @Component({
@@ -11,8 +12,10 @@ export class EstimateTakeoffComponent implements OnInit {
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
 
   URL_ROOT = '/estimate-takeoff';
+  isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router,
+    private estimateTakeoffFacade: EstimateTakeoffFacade) {}
 
   ngOnInit() {
   }

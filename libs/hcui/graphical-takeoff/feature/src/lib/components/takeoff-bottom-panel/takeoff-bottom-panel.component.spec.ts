@@ -52,9 +52,9 @@ describe('GraphicalPanelBottomComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [UiCommonModule],
-      declarations: [ 
-        TakeoffBottomPanelComponent, 
-        MockContentSearchComponent, 
+      declarations: [
+        TakeoffBottomPanelComponent,
+        MockContentSearchComponent,
         SliderPanelStub
       ],
       providers: [
@@ -126,10 +126,10 @@ describe('GraphicalPanelBottomComponent', () => {
   });
 
   describe('onRemoveRow', () => {
-    it('should emit removeRowFromAuditTrail event with the estimateLineitem', () => {        
+    it('should emit removeRowFromAuditTrail event with the estimateLineitem', () => {
       const eventMock = <any>{
         id: "123456",
-        itemDescription: "Test description"       
+        itemDescription: "Test description"
       };
 
       const removeRowFromAuditTrailSpy = spyOn(component.removeRowFromAuditTrail, 'emit');
@@ -140,4 +140,65 @@ describe('GraphicalPanelBottomComponent', () => {
       expect(removeRowFromAuditTrailSpy).toHaveBeenCalledWith(eventMock);
     });
   });
+
+  describe('custom item', () => {
+    it('handleCustomItemQuantityCleared should emit customItemQuantityCleared event', () => {
+      spyOn(component.customItemQuantityCleared, 'emit');
+      component.handleCustomItemQuantityCleared()
+
+      fixture.detectChanges();
+      expect(component.customItemQuantityCleared.emit).toHaveBeenCalled();
+    });
+
+    it('handleCustomItemDescriptionChanged should set the item description and  emit emitCustomItemChanged event', () => {
+      component.customItem = <any>{ itemDescription:'old' };
+      spyOn(component, 'emitCustomItemChanged' );
+      component.handleCustomItemDescriptionChanged('new');
+
+      fixture.detectChanges();
+
+      expect(component.customItem.itemDescription).toEqual('new');
+      expect(component.emitCustomItemChanged).toHaveBeenCalled();
+    });
+
+
+    it('handleCustomItemMeasureTypeChanged should set the measure type and  emit emitCustomItemChanged event', () => {
+      component.customItem = <any>{ measureType: 'count' };
+      spyOn(component, 'emitCustomItemChanged' );
+      component.handleCustomItemMeasureTypeChanged('length');
+
+      fixture.detectChanges();
+
+      expect(component.customItem.measureType).toEqual('length');
+      expect(component.emitCustomItemChanged).toHaveBeenCalled();
+    });
+
+    it('emitCustomItemChanged should emit customItemChanged event if description and measureType are present', () => {
+      spyOn(component.customItemChanged, 'emit');
+      component.customItem = <any>{ itemDescription:'old', measureType: 'count' };
+      component.emitCustomItemChanged();
+      fixture.detectChanges();
+      expect(component.customItemChanged.emit).toHaveBeenCalled();
+    });
+
+    it('handleCustomItemFormSubmitted should emit customItemFormSubmitted event', () => {
+      spyOn(component.customItemFormSubmitted, 'emit');
+
+      const mockEventObject = { estimateItem: <any> { id:'item-id'}, node: <any> {}};
+      component.handleCustomItemFormSubmitted(mockEventObject);
+
+      expect(component.customItemFormSubmitted.emit).toHaveBeenCalledWith(mockEventObject);
+    });
+
+    it('handleCustomItemFormUpdated should emit customItemFormUpdated event', () => {
+      spyOn(component.customItemFormUpdated, 'emit');
+
+      const mockEstimateItem = <any>{ id:'item-id', itemDescription: 'item'};
+
+      component.handleCustomItemFormUpdated(mockEstimateItem);
+      fixture.detectChanges();
+      expect(component.customItemFormUpdated.emit).toHaveBeenCalled();
+
+    });
+  })
 });

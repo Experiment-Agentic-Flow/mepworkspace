@@ -22,12 +22,7 @@ export class AnnotationHelper {
             y: yEnd
           })
           .perform()
-          .then(() =>
-            browser
-              .actions()
-              .click(protractor.Button.LEFT)
-              .perform()
-          )
+          .then(() => browser.actions().click(protractor.Button.LEFT).perform())
       );
   }
 
@@ -40,12 +35,7 @@ export class AnnotationHelper {
           y: yCoordsArray[i]
         })
         .perform()
-        .then(() =>
-          browser
-            .actions()
-            .click()
-            .perform()
-        );
+        .then(() => browser.actions().click().perform());
     }
   }
 } // end AnnotationHelper
