@@ -3,7 +3,7 @@ import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcwor
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
-import { concat, EMPTY, forkJoin, Observable, throwError } from 'rxjs';
+import { combineLatest, concat, EMPTY, forkJoin, Observable, throwError } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
@@ -46,6 +46,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   selectedEstimateId$: Observable<string>;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedEstimateLineItem$;
   selectedPhysicalDrawingId$: Observable<string>;
+  annotationGroups$ = this.annotationsFacade.annotationGroups$;
   userId$: Observable<string>;
   featureWBS$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
@@ -167,6 +168,52 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
         return EMPTY;
       }));
   }
+
+  updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number) {
+    const { isEstimateItemQuantityUpdated$, isEstimateItemError$ } = this.estimateTakeoffFacade;
+    const { isAnnotationGroupUpdated$, isAnnotationGroupError$ } = this.annotationsFacade;
+
+    this.estimateTakeoffFacade.updateEstimateLineItemQuantity(annotationGroup.estimateLineItemId, quantity);
+
+    const estimateLineItemErrorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemQuantityUpdated$]).pipe(
+      filter(([error, success]) => error || success),
+      take(1),
+      map(([error, success])=> {
+        if (error) {        
+          throw new Error('Estimate line item update failed');         
+        }
+        if (success) {         
+          this.annotationsFacade.updateAnnotationGroup(annotationGroup);
+          return true;        
+        }
+      })
+    );
+
+    const annotationGroupErrorOrSuccess$ = combineLatest([isAnnotationGroupError$, isAnnotationGroupUpdated$]).pipe(
+      filter(([error, success]) => error || success),
+      take(1),
+      tap(([error, success])=> {
+        if (error) {
+          throw new Error('Annotation update failed');          
+        }
+        if (success) {
+          return true;
+        }
+      })
+    );
+
+    //wait for isEstimateItemQuantityUpdated to complete, then isAnnotationGroupUpdated to complete and then emit the final value from the last observable i.e 'true'.
+   forkJoin([concat(estimateLineItemErrorOrSuccess$, annotationGroupErrorOrSuccess$)]).pipe(
+    take(1))
+    .subscribe(
+      x => {
+        this.toastService.success(this.translocoService.translate('graphicalTakeoff.takeoff.updateTakeoffSuccess'));
+        this.estimateLineItemService.reloadItems();
+      },
+      err => this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'))
+    );
+  };
+
   updateCurrentAnnotationGroup = (shapes: Annotation[]) => this.annotationsFacade.updateCurrentAnnotationGroup(shapes);
   updateSelectedEstimateLineItemMeasureType = (measureType: string) => this.estimateTakeoffFacade.setSelectedEstimateLineItemMeasureType(measureType);
   takeoffQuantityChanged = (quantity: number) => this.estimateTakeoffFacade.takeoffQuantityChanged(quantity);
