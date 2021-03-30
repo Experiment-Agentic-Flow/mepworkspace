@@ -18,6 +18,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
   WbsNode,
+  EstimateLineItemCreationConfig
 } from '@hcworkspace/data-models/estimate-models';
 import {
   DxContextMenuDoubleComponent,
@@ -1838,6 +1839,7 @@ describe('GraphicalTakeoffComponent', () => {
           getContentDetails() {
             return EMPTY;
           },
+          contentSearchConfig: <any>{}
         },
       ];
       stateService.selectedEstimateId$ = of('estimate-1');
@@ -1854,7 +1856,14 @@ describe('GraphicalTakeoffComponent', () => {
       addItemSubject.next({ providerKey: 'graphicaltakeoffitemprovider', data: { id: '1' } });
       fixture.detectChanges();
 
-      expect(createItemSpy).toHaveBeenCalledWith('1', 'estimate-1', contentProviders[0], 'mockDrawingId1');
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: 'estimate-1',
+        contentProvider: contentProviders[0],
+        drawingId: 'mockDrawingId1',
+        drawingName: 'MockSVGDrawing'
+      }
+      expect(createItemSpy).toHaveBeenCalledWith(mockCreationConfig);
     });
 
     it('should close the slider and open the bottom panel on commit takeoff', fakeAsync(() => {

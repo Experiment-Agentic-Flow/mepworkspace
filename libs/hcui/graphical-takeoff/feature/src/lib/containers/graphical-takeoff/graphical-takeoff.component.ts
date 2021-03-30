@@ -5,7 +5,8 @@ import {
   CanvasCommand,
   COMMAND,
   EstimateLineItem,
-  WbsNode
+  WbsNode,
+  EstimateLineItemCreationConfig
 } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/hcui/drawings/feature';
@@ -275,12 +276,15 @@ export class GraphicalTakeoffComponent implements OnInit {
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
         this.isAddTakeoffBusy = true;
         this.stateService.toggleAddTakeoffItemSlider(true);
-        this.stateService.createEstimateLineItem(
-          addedItem.data.id,
-          selectedEstimateId,
-          contentProviders.find((provider) => provider.providerKey === addedItem.providerKey),
-          this.activeDrawing?.id
-        );
+        const creationConfig: EstimateLineItemCreationConfig = {
+          itemId: addedItem.data.id,
+          estimateId: selectedEstimateId,
+          contentProvider: contentProviders.find(provider => provider.providerKey === addedItem.providerKey),
+          drawingId: this.activeDrawing?.id,
+          drawingName: this.activeDrawing?.name
+        }
+
+        this.stateService.createEstimateLineItem(creationConfig);
       });
 
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive),
@@ -514,8 +518,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     if (estimateLineItemId) {
       this.isDeleteTakeoffDialogVisible = false;
       this.takeoffIdToDelete = null;
-      this.stateService.deleteTakeoff(estimateLineItemId, estimateLineItemDescription).pipe(take(1))
-        .subscribe(() => {
+      this.stateService.deleteTakeoff(estimateLineItemId, estimateLineItemDescription).pipe(take(1)).subscribe(() => {
           const command = this.toolsService.buildDeleteTakeoffCommand(estimateLineItemId);
           this.stateService.addCanvasCommand(command);
         });
