@@ -10,7 +10,7 @@ describe('ItemCatalogDescriptionComponent', () => {
       focus: () => {}
     }
   };
-// create new instance of FormBuilder
+  // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder(); 
 
   beforeEach(() => {
