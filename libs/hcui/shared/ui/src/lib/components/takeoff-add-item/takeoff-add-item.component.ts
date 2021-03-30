@@ -11,7 +11,6 @@ import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 })
 export class TakeoffAddItemComponent implements OnChanges {
   @ViewChild('itemQuantity', { static: false }) itemQuantity;
-  @ViewChild('workBreakdownSelection', { static: false }) workBreakdownSelection;
 
   @Input() estimateLineItem: EstimateLineItem;
   @Input() viewType: ContentViewType;
@@ -25,6 +24,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
   @Input() showBusy;
+  @Input() selectedWbsNode: WbsNode;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
@@ -34,7 +34,6 @@ export class TakeoffAddItemComponent implements OnChanges {
 
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
-  selectedWbsNode: WbsNode;
 
   constructor(private formBuilder: FormBuilder) {}
 
@@ -43,9 +42,6 @@ export class TakeoffAddItemComponent implements OnChanges {
 
     if (this.featureWbs) {
       this.itemForm.addControl('workBreakdown', new FormControl(null));
-      setTimeout(() => {
-        this.workBreakdownSelection.selectedItem = this.selectedWbsNode;
-      });
     }
   }
 

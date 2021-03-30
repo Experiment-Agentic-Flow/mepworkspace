@@ -180,7 +180,7 @@ describe('Wbs Reducer', () => {
       lastUsedNode: null
     };
     const expectedNode: WbsNode = <any>{ nodeName: 'testNode' };
-    const action = WbsActions.setLastUsedNode({ lastUsedNode: expectedNode });
+    const action = WbsActions.setLastUserWbsNode({ lastUsedNode: expectedNode });
 
     const newState = wbsReducer(initialState, action);
 
@@ -191,7 +191,7 @@ describe('Wbs Reducer', () => {
     const initialState: WbsState = <any>{
       lastUsedNode: <any>{ nodeName: 'testNode' }
     };
-    const action = WbsActions.resetLastUsedNode();
+    const action = WbsActions.resetLastUserWbsNode();
 
     const newState = wbsReducer(initialState, action);
 

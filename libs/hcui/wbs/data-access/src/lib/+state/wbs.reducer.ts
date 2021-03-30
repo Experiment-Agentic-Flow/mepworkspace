@@ -93,11 +93,11 @@ export const reducer = createReducer(
     customerForest: null,
     customerTrees: []
   })),
-  on(WbsActions.setLastUsedNode, (state, action) => ({
+  on(WbsActions.setLastUserWbsNode, (state, action) => ({
     ...state,
     lastUsedNode: action.lastUsedNode
   })),
-  on(WbsActions.resetLastUsedNode, (state) => ({
+  on(WbsActions.resetLastUserWbsNode, (state) => ({
     ...state,
     lastUsedNode: null
   }))

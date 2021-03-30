@@ -14,7 +14,6 @@ import { sizeValidator } from '../../validators/size-validator';
 export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
-  @ViewChild('workBreakdownSelection', { static: false }) workBreakdownSelection;
 
   @Output() formSubmitEvent = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
@@ -32,8 +31,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() isSliderOpen: boolean = true;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
+  @Input() selectedWbsNode: WbsNode;
 
-  selectedWbsNode: WbsNode;
   itemForm: FormGroup;
   isFormSubmitted: boolean;
   priceLaborQuantity: PriceLaborQuantity;
@@ -48,9 +47,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
     if (this.featureWbs) {
       this.itemForm.addControl('workBreakdown', new FormControl(''));
-      setTimeout(() => {
-        this.workBreakdownSelection.selectedItem = this.selectedWbsNode;
-      });
     }
 
     this.isFormSubmitted$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
@@ -157,15 +153,18 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   clearForm() {
-    this.itemForm.reset();
+    if (this.featureWbs) {
+      this.itemForm.reset({
+        workBreakdown: this.selectedWbsNode,
+      });
+    } else {
+      this.itemForm.reset();
+    }
     this.initPriceLaborQuantity();
     this.isFormSubmitted = false;
     setTimeout(() => {
       this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
       this.itemDetails.setSizeFieldsDisabled();
-      if (this.featureWbs) {
-          this.workBreakdownSelection.selectedItem = this.selectedWbsNode;
-      }
     });
   }
 

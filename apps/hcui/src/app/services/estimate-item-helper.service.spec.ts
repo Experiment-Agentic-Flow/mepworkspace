@@ -17,7 +17,7 @@ describe('EstimateLineItemHelper', () => {
         lastCreatedNode$: of(),
         lastUsedNode$: of(),
         prepareNodeCreation() {},
-        setLastUsedNode() {}
+        setLastUserWbsNode() {}
     };
 
     const licenseFacadeStub: LicenseFacade = <any>{
@@ -108,11 +108,11 @@ describe('EstimateLineItemHelper', () => {
     expect(createEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
   });
 
-  it('addEstimateItem() should call setLastUsedNode and createEstimateLineItem() when featureWbs is true and node id and node nodeName are null ', () => {
+  it('addEstimateItem() should call setLastUserWbsNode and createEstimateLineItem() when featureWbs is true and node id and node nodeName are null ', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     const prepareNodeCreationSpy = spyOn(wbsFacade, 'prepareNodeCreation');
-    const setLastUsedNodeSpy = spyOn(wbsFacade, 'setLastUsedNode');
+    const setLastUserWbsNodeSpy = spyOn(wbsFacade, 'setLastUserWbsNode');
 
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const createEstimateLineItemSpy = spyOn(estimateTakeoffFacade, 'createEstimateLineItem');
@@ -130,7 +130,7 @@ describe('EstimateLineItemHelper', () => {
 
     expect(prepareNodeCreationSpy).not.toHaveBeenCalled();
     expect(createEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
-    expect(setLastUsedNodeSpy).toHaveBeenCalledWith(null);
+    expect(setLastUserWbsNodeSpy).toHaveBeenCalledWith(null);
   });
 
   it('addEstimateItem() should call createEstimateLineItem() and buildItemWbsMetadata when featureWbs is true and node exists ', () => {
@@ -159,10 +159,10 @@ describe('EstimateLineItemHelper', () => {
     expect(buildItemWbsMetadataSpy).toHaveBeenCalledWith(estimateItem, selectedNode);
   });
 
-  it('addEstimateItem() should call setLastUsedNode when featureWbs is true, node exists and the node it is different from the last selection', () => {
+  it('addEstimateItem() should call setLastUserWbsNode when featureWbs is true, node exists and the node it is different from the last selection', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    const setLastUsedNodeSpy = spyOn(wbsFacade, 'setLastUsedNode');
+    const setLastUserWbsNodeSpy = spyOn(wbsFacade, 'setLastUserWbsNode');
 
     licenseFacade.featureWBS$ = of(true);
 
@@ -175,13 +175,13 @@ describe('EstimateLineItemHelper', () => {
 
     estimateItemHelper.addEstimateItem(estimateItem, selectedNode);
 
-    expect(setLastUsedNodeSpy).toHaveBeenCalledWith(selectedNode);
+    expect(setLastUserWbsNodeSpy).toHaveBeenCalledWith(selectedNode);
   });
 
-  it('addEstimateItem() should call setLastUsedNode when featureWbs is true, node exists and lastUsedNode is null', () => {
+  it('addEstimateItem() should call setLastUserWbsNode when featureWbs is true, node exists and lastUsedNode is null', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    const setLastUsedNodeSpy = spyOn(wbsFacade, 'setLastUsedNode');
+    const setLastUserWbsNodeSpy = spyOn(wbsFacade, 'setLastUserWbsNode');
 
     licenseFacade.featureWBS$ = of(true);
 
@@ -195,7 +195,7 @@ describe('EstimateLineItemHelper', () => {
 
     estimateItemHelper.addEstimateItem(estimateItem, selectedNode);
 
-    expect(setLastUsedNodeSpy).toHaveBeenCalledWith(selectedNode);
+    expect(setLastUserWbsNodeSpy).toHaveBeenCalledWith(selectedNode);
   });
 
   it('buildItemWbsMetadata() should build wbsMetadata ', () => {

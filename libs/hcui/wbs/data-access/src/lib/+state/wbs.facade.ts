@@ -42,11 +42,11 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.loadNodes({ forestId: forestId, treeId: treeId }));
   }
 
-  setLastUsedNode(lastUsedNode: WbsNode) {
-    this.store.dispatch(WbsActions.setLastUsedNode({ lastUsedNode: lastUsedNode }));
+  setLastUserWbsNode(lastUsedNode: WbsNode) {
+    this.store.dispatch(WbsActions.setLastUserWbsNode({ lastUsedNode: lastUsedNode }));
   }
 
-  resetLastUsedNode() {
-    this.store.dispatch(WbsActions.resetLastUsedNode());
+  resetLastUserWbsNode() {
+    this.store.dispatch(WbsActions.resetLastUserWbsNode());
   }
 }

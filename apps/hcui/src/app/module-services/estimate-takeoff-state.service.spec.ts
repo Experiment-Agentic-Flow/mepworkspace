@@ -40,12 +40,8 @@ describe('EstimateTakeoffStateService', () => {
     get lastUsedNode$() {
       return EMPTY;
     },
-    get lastEstimateIdUsed$() {
-      return EMPTY;
-    },
     getWbsReferenceData() {},
     setLastUsedNode() {},
-    setLastEstimateIdUsed() {},
   };
 
   const estimateItemHelperStub: EstimateItemHelper = <any>{

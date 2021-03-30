@@ -62,7 +62,7 @@ export class EstimatesStateService extends StateService {
     return this.scheduleItemsFacade.resetUnassignedScheduleItems();
   }
 
-  resetLastUsedNode() {
-    this.wbsFacade.resetLastUsedNode();
+  resetLastUserWbsNode() {
+    this.wbsFacade.resetLastUserWbsNode();
   }
 }

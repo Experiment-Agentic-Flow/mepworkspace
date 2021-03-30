@@ -65,6 +65,7 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   private showBusySpinner: BehaviorSubject<boolean> = new BehaviorSubject(false);
   showBusySpinner$ = this.showBusySpinner.asObservable();
+  featureWbs: boolean;
 
   constructor(readonly estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute,
     private translocoService: TranslocoService, private stateService: StateService, private router: Router) {
@@ -72,7 +73,10 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.stateService.featureScheduleItems$.pipe(
       takeWhile(() => this.alive)).subscribe(flagSet => {
         this.scheduledItemsFlag = flagSet;
-      })
+      });
+      this.stateService.featureFlagData$.pipe(take(1)).subscribe((featureFlagData) => {
+        this.featureWbs = featureFlagData.TruEst_Dev_BaseWBS;
+      });
   }
 
   ngOnInit() {
@@ -128,7 +132,9 @@ export class ViewComponent implements OnInit, OnDestroy {
     // when user goes estimate1 -> estimates -> estimate2: reset this so UnassignedScheduleItemsGuard can determine if user should be forced to /systems
     this.stateService.resetUnassignedScheduleItems();
     this.estimatesFacade.selectEstimate(id);
-    this.stateService.resetLastUsedNode();
+    if(this.featureWbs) {
+      this.stateService.resetLastUserWbsNode();
+    }
   }
 
   createEstimate() {
@@ -136,7 +142,9 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.estimatesFacade.setEstimateCreatePopupVisibleStatus(true);
     this.isCreateEstimatePopupVisible$ = this.estimatesFacade.estimateCreatePopupVisibleStatus$;
     this.isPopupCreated = true;
-    this.stateService.resetLastUsedNode();
+    if(this.featureWbs) {
+      this.stateService.resetLastUserWbsNode();
+    }
   }
 
   deleteEstimate(estimate: EstimateCard) {
@@ -204,7 +212,9 @@ export class ViewComponent implements OnInit, OnDestroy {
       this.isDuplicateEstimateSpinnerVisible$ = this.estimatesFacade.estimateDuplicateSpinnerVisibleStatus$;
 
       this.estimatesFacade.duplicateEstimate(estimate);
-      this.stateService.resetLastUsedNode();
+      if(this.featureWbs) {
+        this.stateService.resetLastUserWbsNode();
+      }
     }
     this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);
   }

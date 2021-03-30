@@ -105,11 +105,11 @@ describe('Wbs Actions', () => {
     expect(fromWbs.additionalTreesForForestChecked().type).toBe('[Wbs] Additional Trees For Forest Checked');
   });
 
-  it('should return setLastUsedNode action', () => {
-    expect(fromWbs.setLastUsedNode({ lastUsedNode: <any>{} }).type).toBe('[Wbs] Set Last Used Node');
+  it('should return setLastUserWbsNode action', () => {
+    expect(fromWbs.setLastUserWbsNode({ lastUsedNode: <any>{} }).type).toBe('[Wbs] Set Last User Wbs Node');
   });
 
-  it('should return resetLastUsedNode action', () => {
-    expect(fromWbs.resetLastUsedNode().type).toBe('[Wbs] Reset Last Used Node');
+  it('should return resetLastUserWbsNode action', () => {
+    expect(fromWbs.resetLastUserWbsNode().type).toBe('[Wbs] Reset Last User Wbs Node');
   });
 });

@@ -22,12 +22,6 @@ describe('TakeoffAddCustomItemComponent', () => {
     txtItemDescription: '',
   };
 
-  const mockWbsSelectionComponent = {
-    workBreakdownSelection: <any>{
-      selectedItem: <any> { }
-    },
-  };
-
   const mockItemDetailsComponent = {
     setSizeFieldsDisabled() { },
   };
@@ -51,7 +45,6 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
-    component.workBreakdownSelection = () => mockWbsSelectionComponent;
 
     fixture.detectChanges();
   });
@@ -73,7 +66,6 @@ describe('TakeoffAddCustomItemComponent', () => {
     component = fixture.componentInstance;
     component.isFormSubmitted$ = of(false);
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
-    component.workBreakdownSelection = () => mockWbsSelectionComponent;
 
     fixture.detectChanges();
 
@@ -160,7 +152,6 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
-    component.workBreakdownSelection = () => mockWbsSelectionComponent;
 
     fixture.detectChanges();
 
@@ -174,7 +165,6 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.isFormSubmitted = true;
     component.itemForm = new FormBuilder().group({});
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
-    component.workBreakdownSelection = () => mockWbsSelectionComponent;
 
     const formSpy = spyOn(component.itemForm, 'reset');
     component.clearForm();
@@ -212,6 +202,26 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.isFormSubmitted).toBeFalsy();
     expect(priceLaborSpy).toHaveBeenCalled();
     expect(component.priceLaborQuantity).toEqual(expectedPriceLaborQuantity);
+  });
+
+  it('clearForm() should reset form and set the default value for workBreakdown with selectedWbsNode', () => {
+    component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+    component.itemDetails = mockItemDetailsComponent;
+    component.isFormSubmitted = true;
+    component.itemForm = new FormBuilder().group({
+      workBreakdown: null
+    });
+    component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
+    component.featureWbs = true;
+
+    const expectedNode: WbsNode = { id: null, treeId: null, nodeName: null, forestId: null };
+    component.selectedWbsNode = expectedNode;
+
+    component.clearForm();
+
+    fixture.detectChanges();
+
+    expect(component.itemForm.value.workBreakdown).toEqual(expectedNode);
   });
 
   it('should add wbs control when featureWbs is true', () => {
@@ -302,6 +312,106 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.onFormSubmit();
 
     expect(component.isFormSubmitted).toBeTruthy();
+    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
+  });
+
+  it('onFormSubmit() should set selectedWbsNode if featureWbs is true', () => {
+    const onFormSubmitEventSpy = spyOn(component.formSubmitEvent, 'emit');
+    component.initPriceLaborQuantity();
+    component.selectedEstimateId = '1234';
+    component.featureWbs = true;
+
+    const expectedItem: EstimateLineItem = {
+      catalog: Catalog.Custom,
+      catalogNumber: 'catalogNumber',
+      itemDescription: 'description',
+      discountMultiplier: 1.0,
+      estimateId: component.selectedEstimateId,
+      id: null,
+      itemId: null,
+      itemType: 'itemType',
+      labor: 0,
+      laborTotal: undefined,
+      manufacturer: 'manufacturerTest',
+      material: 'materialTest',
+      netPrice: 0,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+      priceTotal: undefined,
+      sizeString: '2x10x100',
+      sizes: ['2', '10', '100'],
+      unitPrice: 0,
+      quantity: 0,
+      wbsMetadata: {},
+      isAssembly: false,
+    };
+
+    const expectedNode: WbsNode = { id: null, treeId: null, nodeName: null, forestId: null };
+    component.itemForm = new FormBuilder().group({
+      description: expectedItem.itemDescription,
+      catalogNumber: expectedItem.catalogNumber,
+      sizeOne: '2',
+      sizeTwo: '10',
+      sizeThree: '100',
+      itemType: expectedItem.itemType,
+      manufacturer: expectedItem.manufacturer,
+      material: expectedItem.material,
+      workBreakdown: null,
+    });
+
+    component.onFormSubmit();
+
+    expect(component.selectedWbsNode).toEqual(expectedNode);
+    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
+  });
+
+  it('onFormSubmit() should not set selectedWbsNode if featureWbs is false', () => {
+    const onFormSubmitEventSpy = spyOn(component.formSubmitEvent, 'emit');
+    component.initPriceLaborQuantity();
+    component.selectedEstimateId = '1234';
+    component.featureWbs = false;
+
+    const expectedItem: EstimateLineItem = {
+      catalog: Catalog.Custom,
+      catalogNumber: 'catalogNumber',
+      itemDescription: 'description',
+      discountMultiplier: 1.0,
+      estimateId: component.selectedEstimateId,
+      id: null,
+      itemId: null,
+      itemType: 'itemType',
+      labor: 0,
+      laborTotal: undefined,
+      manufacturer: 'manufacturerTest',
+      material: 'materialTest',
+      netPrice: 0,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+      priceTotal: undefined,
+      sizeString: '2x10x100',
+      sizes: ['2', '10', '100'],
+      unitPrice: 0,
+      quantity: 0,
+      wbsMetadata: {},
+      isAssembly: false,
+    };
+
+    const expectedNode: WbsNode = { id: null, treeId: null, nodeName: null, forestId: null };
+    component.itemForm = new FormBuilder().group({
+      description: expectedItem.itemDescription,
+      catalogNumber: expectedItem.catalogNumber,
+      sizeOne: '2',
+      sizeTwo: '10',
+      sizeThree: '100',
+      itemType: expectedItem.itemType,
+      manufacturer: expectedItem.manufacturer,
+      material: expectedItem.material,
+      workBreakdown: null,
+    });
+
+    component.onFormSubmit();
+
+    expect(component.selectedWbsNode).toEqual(undefined);
     expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
   });
 
