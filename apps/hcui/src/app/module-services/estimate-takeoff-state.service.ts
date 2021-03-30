@@ -33,6 +33,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
+  isFeatureBaseManageWBS$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -78,6 +79,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
+    this.isFeatureBaseManageWBS$ = this.licenseFacade.featureBaseManageWBS$;
   }
 
   prepareWbsNodeCreation(nodeName: string) {
