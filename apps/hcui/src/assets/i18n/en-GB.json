@@ -1146,7 +1146,8 @@
   "workBreakdownStructure": {
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",
-      "workBreakdownPlaceholder": "Filter or add new tag"
+      "workBreakdownPlaceholder": "Filter or add new tag",
+      "manageWorkBreakdownOption": "Manage Work Breakdowns"
     }
   },
   "countries": {

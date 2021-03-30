@@ -20,7 +20,8 @@ export abstract class StateService {
   abstract currentLineItemQuantity$: Observable<number>;
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
-  abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
+  abstract isAddTakeoffItemSliderOpened$ : Observable<boolean>;
+  abstract isFeatureBaseManageWBS$: Observable<boolean>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedEstimateLineItem$: Observable<EstimateLineItem>;
