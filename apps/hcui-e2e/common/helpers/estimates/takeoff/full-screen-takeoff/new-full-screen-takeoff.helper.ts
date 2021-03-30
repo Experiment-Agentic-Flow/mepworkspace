@@ -20,7 +20,7 @@ export class NewFullScreenTakeoffHelper {
     await browser.sleep(3000);
     await new SystemsPage().ClickNextBeginTakeoffButton();
     await browser.sleep(3000);    
-    await this.NewGraphicalTakeoffPage.ClickSearchIton();
+    await this.NewGraphicalTakeoffPage.ClickSearchIcon();
     await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickContentSource();
     await browser.sleep(3000);
