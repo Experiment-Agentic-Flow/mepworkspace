@@ -5,9 +5,9 @@
 
   <div *featureToggleWhenDisabled="'TruEst_Contacts_Slider'">
     <div class="row contacts-header-space">
-      <trimble-button className="btn-primary" id="createNewContact" (onClick)="createNew()">{{
-        t('createNew')
-      }}</trimble-button>
+      <button class="theme-button-primary" id="createNewContact" (click)="createNew()">
+        {{ t('createNew') }}
+      </button>
     </div>
 
     <div class="row">
@@ -42,7 +42,7 @@
 
   <div *featureToggle="'TruEst_Contacts_Slider'">
     <div class="row contacts-header-space">
-      <button class="t-button --small" type="button" id="openSliderPanel" (click)="onOpenContactsPanel()">
+      <button class="theme-button-primary" id="openSliderPanel" (click)="onOpenContactsPanel()">
         {{ t('sidePanelButton') }}
       </button>
     </div>
