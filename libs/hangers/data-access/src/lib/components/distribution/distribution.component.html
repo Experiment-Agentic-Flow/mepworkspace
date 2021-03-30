@@ -7,6 +7,7 @@
     valueExpr="id"
     (onValueChanged)="onPresetChange($event)"
     placeholder="Please select..."
+    [value]="preferences.tableId"
   >
   </dx-select-box>
 
@@ -15,6 +16,7 @@
     [dataSource]="table.distributionDimensionsList"
     (onContextMenuPreparing)="menuItems($event)"
   >
+    <dxo-scrolling mode="infinite"></dxo-scrolling>
     <dxo-editing mode="row" [confirmDelete]="false"> </dxo-editing>
     <dxo-selection mode="single"> <!-- "multiple" | "none" --> </dxo-selection>
     <dxi-column
