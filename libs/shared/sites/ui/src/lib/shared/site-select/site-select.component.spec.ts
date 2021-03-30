@@ -273,8 +273,7 @@ describe('SiteSelectComponent', () => {
       country: 'FR',
     };
     
-    const spySitesChanged = spyOn(component.selectedSiteChange, 'emit');
-    fixture.detectChanges();
+    const spySitesChanged = spyOn(component.selectedSiteChange, 'emit');    
 
     component.onAdd(addedSite);
 

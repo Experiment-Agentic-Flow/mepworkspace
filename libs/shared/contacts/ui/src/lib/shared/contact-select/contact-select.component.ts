@@ -9,15 +9,15 @@ import { differenceBy } from 'lodash';
 @Component({
   selector: 'mep-contact-select',
   templateUrl: './contact-select.component.html',
-  styleUrls: ['./contact-select.component.scss'], 
+  styleUrls: ['./contact-select.component.scss'],
 })
 export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit {
   alive = true;
   sortedContacts$: Observable<Contact[]>;
   @Input() contacts$: Observable<Contact[]>;
-  @Input() allowMultipleSelection: boolean = false;
-  @Input() addTag: boolean = false;
-  @Input() placeholder: string = '';
+  @Input() allowMultipleSelection = false;
+  @Input() addTag = false;
+  @Input() placeholder = '';
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
   contactSelectForm: FormGroup;
@@ -137,11 +137,11 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   onSelectionChanged(event) {
-    //for single selection the change event will be emited onAdd. 
-    //check allowMultipleSelection to avoid emit twice the same event 
+    //for single selection the change event will be emited onAdd.
+    //check allowMultipleSelection to avoid emit twice the same event
     if (this.allowMultipleSelection) {
       this.selectedContactsChange.emit(event);
-    }    
+    }
   }
 
   getContactChipTooltipValue(contact: Contact) {

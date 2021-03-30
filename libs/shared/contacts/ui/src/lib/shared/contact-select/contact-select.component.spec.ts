@@ -633,13 +633,11 @@ describe('ContactSelectComponent', () => {
     };
     component.contactSelectForm.get('selectedContactsFormControl').setValue(mockedContacts);
     component.allowMultipleSelection = false;
-    const expectedFormLenght = 1;
-    fixture.detectChanges();
-
+        
     component.onAdd(expectedContact);
     const result: Contact[] = component.contactSelectForm.get('selectedContactsFormControl').value;
 
-    expect(result.length).toEqual(expectedFormLenght);
+    expect(result.length).toEqual(1);
     expect(result[0]).toEqual(expectedContact);
   });
 
@@ -659,9 +657,7 @@ describe('ContactSelectComponent', () => {
     };
     component.contactSelectForm.get('selectedContactsFormControl').setValue(mockedContacts);
     component.allowMultipleSelection = true;
-
-    fixture.detectChanges();
-
+    
     component.onAdd(expectedContact);
     const result: Contact[] = component.contactSelectForm.get('selectedContactsFormControl').value;
 
@@ -684,8 +680,7 @@ describe('ContactSelectComponent', () => {
     };
 
     const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
-    component.allowMultipleSelection = false;
-    fixture.detectChanges();
+    component.allowMultipleSelection = false;    
 
     component.onAdd(addedContact);
 
@@ -709,8 +704,7 @@ describe('ContactSelectComponent', () => {
     };
 
     const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
-    component.allowMultipleSelection = true;
-    fixture.detectChanges();
+    component.allowMultipleSelection = true;    
 
     component.onAdd(addedContact);
 
