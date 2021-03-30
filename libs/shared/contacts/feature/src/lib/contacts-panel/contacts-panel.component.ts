@@ -64,30 +64,24 @@ export class ContactsPanelComponent implements OnInit {
       return;
     }
     const contact: Contact = {
-      id: this.contactForm.get('id').value
-        ? this.contactForm.get('id').value.trim()
-        : this.contactForm.get('id').setValue(''),
-      firstName: this.contactForm.get('firstName').value
-        ? this.contactForm.get('firstName').value.trim()
-        : this.contactForm.get('firstName').setValue(''),
-      lastName: this.contactForm.get('lastName').value
-        ? this.contactForm.get('lastName').value.trim()
-        : this.contactForm.get('lastName').setValue(''),
-      email: this.contactForm.get('email').value
-        ? this.contactForm.get('email').value.trim()
-        : this.contactForm.get('email').setValue(''),
-      company: this.contactForm.get('company').value
-        ? this.contactForm.get('company').value.trim()
-        : this.contactForm.get('company').setValue(''),
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
+      id: this.getFormValue('id'),
+      firstName: this.getFormValue('firstName'),
+      lastName: this.getFormValue('lastName'),
+      email: this.getFormValue('email'),
+      company: this.getFormValue('company'),
+      addressLine1: this.getFormValue('addressLine1'),
+      addressLine2: this.getFormValue('addressLine2'),
+      city: this.getFormValue('city'),
+      stateProvince: this.getFormValue('stateProvince'),
+      postalCode: this.getFormValue('postalCode'),
+      country: this.getFormValue('country'),
     };
     this.saveContact.emit(contact);
     this.onClosePanel();
+  }
+
+  private getFormValue(formControl: string): string {
+    return this.contactForm.get(formControl).value ? this.contactForm.get(formControl).value.trim() : '';
   }
 
   initForm() {

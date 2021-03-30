@@ -15,7 +15,7 @@
   (close)="onClosePanel()"
 >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'contacts.contactsPanel'">
-    <h2 class="title">{{ isEdit ? t('panelTitleEdit') : t('panelTitleCreate') }}</h2>
+    <h2 class="title">{{ isEdit ? t('titleForEdit') : t('titleForCreate') }}</h2>
   </ng-template>
 
   <ng-template #panelContent>
