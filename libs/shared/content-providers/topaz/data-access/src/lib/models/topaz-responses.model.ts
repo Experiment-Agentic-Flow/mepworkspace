@@ -42,7 +42,6 @@ export class TradeServiceData {
   priceStatus?: string;
   unitOfMeasure?: string;
   uom?: string;
-  s?: number;
   packageType?: string;
   packageUom?: string;
   packageQuantity?: string;
