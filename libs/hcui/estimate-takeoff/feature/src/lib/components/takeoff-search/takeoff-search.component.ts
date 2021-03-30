@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -52,18 +52,19 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
         this.isAddTakeoffBusy = true;
-        this.estimateLineItemService.createEstimateLineItemFromCatalog(
-          addedItem.data.id,
-          selectedEstimateId,
-          contentProviders.find((provider) => provider.providerKey === addedItem.providerKey)
-        );
+        const creationConfig: EstimateLineItemCreationConfig = {
+          itemId: addedItem.data.id,
+          estimateId: selectedEstimateId,
+          contentProvider: contentProviders.find(provider => provider.providerKey === addedItem.providerKey)
+        }
+        this.estimateLineItemService.createEstimateLineItemFromCatalog(creationConfig);
       });
 
     this.selectedEstimateLineItem$
       .pipe(
         takeWhile(() => this.alive),
-        /*HON-8259 As we show spinner removed condition in html. 
-        As per this change quantity measure type by default its auto selecting count in which 
+        /*HON-8259 As we show spinner removed condition in html.
+        As per this change quantity measure type by default its auto selecting count in which
         assigning measure type in selected item eventhough not selected any item search results */
         filter((selectedItem) => !!selectedItem?.itemId)
       )

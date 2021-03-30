@@ -1,6 +1,6 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { CanvasCommand, ContentProvider, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, ContentProvider, EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService} from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
@@ -54,7 +54,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const estimateLineItemService = {
       createEstimateLineItem(item){ return of()},
-      createEstimateLineItemFromCatalog(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null){},
+      createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig){},
       deleteEstimateLineItem(lineItemId){},
       reloadItems(){},
       updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier){},
@@ -399,14 +399,17 @@ describe('GraphicalTakeoffStateService', () => {
     spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog');
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 
-    const mockItemId = '123';
-    const mockEstimateId = 'estimate-id';
-    const mockContentProvider = <any> {};
-    const mockDrawingId = 'drawing-id';
+    const mockEstimateLineItemCreationConfig: EstimateLineItemCreationConfig = {
+      itemId: '123',
+      estimateId: 'estimate-id',
+      contentProvider: <any> {},
+      drawingId: 'drawing-id',
+      drawingName: 'drawing-name'
+    }
 
-    service.createEstimateLineItem(mockItemId, mockEstimateId, mockContentProvider, mockDrawingId);
+    service.createEstimateLineItem(mockEstimateLineItemCreationConfig);
 
-    expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(mockItemId, mockEstimateId, mockContentProvider, mockDrawingId);
+    expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(mockEstimateLineItemCreationConfig);
   }));
 
   it('should call createEstimateLineItem on the estimate-line-item service when createEstimateLineItem() without drawing id on the state service is called', fakeAsync(() => {
@@ -414,13 +417,16 @@ describe('GraphicalTakeoffStateService', () => {
     spyOn(estimateLineItemService, 'createEstimateLineItemFromCatalog');
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 
-    const mockItemId = '123';
-    const mockEstimateId = 'estimate-id';
-    const mockContentProvider = <any> {};
 
-    service.createEstimateLineItem(mockItemId, mockEstimateId, mockContentProvider);
+    const mockEstimateLineItemCreationConfig: EstimateLineItemCreationConfig = {
+      itemId: '123',
+      estimateId: 'estimate-id',
+      contentProvider: <any> {},
+    }
 
-    expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(mockItemId, mockEstimateId, mockContentProvider, null);
+    service.createEstimateLineItem(mockEstimateLineItemCreationConfig);
+
+    expect(estimateLineItemService.createEstimateLineItemFromCatalog).toHaveBeenCalledWith(mockEstimateLineItemCreationConfig);
   }));
 
   it('should call estimate-line-item service and annotations service to when committing a line item', fakeAsync(() => {
