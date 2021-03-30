@@ -1,0 +1,46 @@
+import { Component, Input } from '@angular/core';
+import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
+
+@Component({
+  template: `
+    <div *transloco="let t; read: 'estimateTakeoff'">
+      <div
+        class="quantity-template"
+        *dxTemplate="let cell of 'quantityTemplate'"
+        [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField"
+        [title]="cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
+        [ngClass]="{
+          'cell-value-manually-changed': isCellManuallyChanged(cell),
+          'read-only-cell': !!cell.data.drawingId
+        }"
+      >
+        <ng-container *ngIf="!!cell.data.drawingId; else unlinkedQuantity">
+          <div class="row">
+            <div
+              class="col-auto link-icon-container"
+              placement="top"
+              container="body"
+              ngbTooltip="{{ t('linkedAnnotation') }}"
+            >
+              <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon
+              ><svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
+            </div>
+            <div class="col text-truncate">
+              {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #unlinkedQuantity>
+          {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+        </ng-template>
+      </div>
+    </div>
+  `,
+  styleUrls: ['./quantity-cell-template.component.scss'],
+})
+export class QuantityCellTemplateComponent extends BaseCellTemplateComponent {
+  @Input() extensionMethods: MEPExtensionMethods;
+  @Input() isGroupingApplied: boolean;
+}

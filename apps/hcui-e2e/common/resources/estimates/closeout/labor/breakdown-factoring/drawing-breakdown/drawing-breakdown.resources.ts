@@ -1,4 +1,5 @@
-interface DrawingBreakdown {  
+interface DrawingBreakdown {
+  Blank: string;
   Drawing: string;
   DrawingAdjHours: string;
   DrawingBreakdownText: string;
@@ -6,9 +7,14 @@ interface DrawingBreakdown {
   DrawingGlobalAdjHours: string;
   DrawingInitialHours: string;
   NineteenPointZeroZeroZero: string;
+  OneHundredFourteenPointZeroZeroZero: string;
   OnePointOneFourZero: string;
   OnePointZeroZeroZero: string;
+  PlusFiveFourPointZeroZeroZero: string;
   PlusZeroPointFiveFourZero: string;
+  ProjectTotalInFooter: string;
+  SixPointZeroZeroZero: string;
+  SixtyPointZeroZeroZero: string;
   TenPointZeroZeroZero: string;
   TwoHundedNinetyNineDollarsAndFourtyThreeCents: string;
   TotalDrawingHours: string;  

@@ -31,7 +31,7 @@ module.exports = function(config) {
         emitWarning: false,
         global: {
           statements: 94,
-          branches: 83,
+          branches: 85,
           functions: 93,
           lines: 94
         }

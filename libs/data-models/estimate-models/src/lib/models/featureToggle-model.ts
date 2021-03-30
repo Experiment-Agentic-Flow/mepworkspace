@@ -21,6 +21,7 @@ export interface IFeatureToggle {
   TruEst_EditItem: boolean;
   TruEst_Contacts_Slider: boolean;
   TruEst_LMP: boolean;
+  TruEst_Dev_BaseManageWBS: boolean;
   TruEst_NewApplicationNavigation: boolean;
 }
 
@@ -50,7 +51,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Assemblies: boolean;
   TruEst_EditItem: boolean;
   TruEst_Contacts_Slider: boolean;
-  TruEst_LMP: boolean;
+  TruEst_LMP:boolean;
+  TruEst_Dev_BaseManageWBS: boolean;
   TruEst_NewApplicationNavigation: boolean;
 }
 
@@ -81,5 +83,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_EditItem: false,
   TruEst_Contacts_Slider: false,
   TruEst_LMP: false,
+  TruEst_Dev_BaseManageWBS: false,
   TruEst_NewApplicationNavigation: false
 };

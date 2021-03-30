@@ -15,7 +15,11 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
 
+  @Output() customItemQuantityCleared = new EventEmitter();
+  @Output() formCanceled = new EventEmitter();
+  @Output() formUpdated = new EventEmitter<any>();
   @Output() formSubmitEvent = new EventEmitter();
+  @Output() itemDescriptionChanged = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
 
   @Input() isFormSubmitted$: Observable<boolean>;
@@ -25,13 +29,23 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() estimateIndustry$: Observable<DiscriminatorIndustry>;
   @Input() currencySymbol$: Observable<string>;
   @Input() featureWbs: boolean;
+  @Input() forceQuantityReadonly = false;
   @Input() wbsNodes$: Observable<WbsNode[]>;
   @Input() selectedEstimateId: string;
   @Input() panelWidth: string;
   @Input() isSliderOpen: boolean = true;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
+  @Input() isFeatureBaseManageWBS: boolean = false;
 
+  @Input() forGraphicalTakeoff: boolean = false;
+  @Input() set quantity(value: number) {
+    this._quantity = value;
+    if (this.priceLaborQuantity) {
+      this.priceLaborQuantity.quantity = this._quantity || 0;
+    }
+  }
+  _quantity;
   itemForm: FormGroup;
   isFormSubmitted: boolean;
   priceLaborQuantity: PriceLaborQuantity;
@@ -64,7 +78,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       labor: {
         labor: 0,
       },
-      quantity: 0,
+      quantity: this.forGraphicalTakeoff ? this.priceLaborQuantity?.quantity : 0,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
@@ -81,57 +95,93 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         itemType: '',
         manufacturer: '',
         material: '',
+        measureType:'',
       },
       { validators: sizeValidator }
     );
   }
 
-  onMeasureTypeChanged($event) {
-    this.measureTypeChanged.emit($event);
+  onMeasureTypeChanged(measureType: string) {
+    this.itemForm.get('measureType').setValue(measureType)
+    this.formUpdated.emit(this.mapToEstimateItem());
+    this.measureTypeChanged.emit(measureType);
+  }
+
+  handleCustomItemDescriptionChanged($event) {
+    this.itemDescriptionChanged.emit($event);
   }
 
   onFormSubmit() {
     this.isFormSubmitted = true;
 
     if (this.itemForm.valid) {
-      const sizesDisplayValue = this.formatSizes(
-        this.itemForm.value.sizeOne,
-        this.itemForm.value.sizeTwo,
-        this.itemForm.value.sizeThree
-      );
-
-      const discountMultiplier = 1.0;
-      const estimateLineItem: EstimateLineItem = {
-        catalog: Catalog.Custom,
-        catalogNumber: this.itemForm.value.catalogNumber,
-        itemDescription: this.itemForm.value.description,
-        discountMultiplier: discountMultiplier,
-        estimateId: this.selectedEstimateId,
-        id: null,
-        itemId: null,
-        itemType: this.itemForm.value.itemType,
-        labor: this.priceLaborQuantity.labor.labor,
-        laborTotal: this.priceLaborQuantity.labor.totalLabor,
-        manufacturer: this.itemForm.value.manufacturer,
-        material: this.itemForm.value.material,
-        netPrice: this.priceLaborQuantity.price.price * discountMultiplier,
-        priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
-        priceLaborUnitDisplayValue: this.priceLaborQuantity.priceLaborUnitDisplayValue,
-        priceTotal: this.priceLaborQuantity.price.totalPrice,
-        sizeString: sizesDisplayValue,
-        sizes: [this.itemForm.value.sizeOne, this.itemForm.value.sizeTwo, this.itemForm.value.sizeThree],
-        unitPrice: this.priceLaborQuantity.price.price,
-        quantity: this.priceLaborQuantity.quantity,
-        wbsMetadata: {},
-        isAssembly: false
-      };
-
+      const estimateItem = this.mapToEstimateItem();
       const selectedNode: WbsNode = this.itemForm.value.workBreakdown
         ? this.itemForm.value.workBreakdown
         : { id: null, treeId: null, nodeName: null, forestId: null };
 
-      this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode });
+      this.formSubmitEvent.emit({ estimateItem, node: selectedNode });
     }
+  }
+
+  //Needed to separate logic to emit the estimate line item when the form changes.
+  mapToEstimateItem(): EstimateLineItem {
+    const {
+      sizeOne,
+      sizeTwo,
+      sizeThree,
+      catalogNumber,
+      description,
+      itemType,
+      manufacturer,
+      material,
+      measureType } = this.itemForm.value;
+
+    const sizesDisplayValue = this.formatSizes(sizeOne, sizeTwo, sizeThree);
+
+    const {
+      labor: { labor, totalLabor: laborTotal },
+      price: { price, totalPrice: priceTotal },
+      priceLaborUnit,
+      quantity,
+      priceLaborUnitDisplayValue } = this.priceLaborQuantity;
+
+    const discountMultiplier = 1.0;
+
+    return {
+      catalog: Catalog.Custom,
+      catalogNumber,
+      itemDescription: description,
+      discountMultiplier: discountMultiplier,
+      estimateId: this.selectedEstimateId,
+      id: null,
+      itemId: null,
+      itemType,
+      labor,
+      laborTotal,
+      manufacturer,
+      material,
+      measureType,
+      netPrice: price * discountMultiplier,
+      priceLaborUnit: priceLaborUnit,
+      priceLaborUnitDisplayValue: priceLaborUnitDisplayValue,
+      priceTotal,
+      sizeString: sizesDisplayValue,
+      sizes: [sizeOne, sizeTwo, sizeThree],
+      unitPrice: price,
+      quantity: quantity,
+      wbsMetadata: {},
+      isAssembly: false
+    };
+  }
+
+  onCancelForm() {
+    this.formCanceled.emit();
+  }
+
+  onQuantityCleared() {
+    this.formUpdated.emit(this.mapToEstimateItem());
+    this.customItemQuantityCleared.emit();
   }
 
   formatSizes(sizeOne, sizeTwo, sizeThree) {
@@ -169,5 +219,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   onQuantityEdited(quantity: number) {
     const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
     this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
+    this.formUpdated.emit(this.mapToEstimateItem());
+  }
+
+  public onFormChange(){
+    this.formUpdated.emit(this.mapToEstimateItem());
   }
 }
