@@ -632,7 +632,9 @@
       "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
       "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update item quantities after scale change",
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
-      "saveAnnotationsFailed": "Failed to save the annotations"
+      "saveAnnotationsFailed": "Failed to save the annotations",
+      "updateAnnotationsFailed": "Failed to update annotations",
+      "updateTakeoffSuccess": "Takeoff successfully updated"
     },
     "upload": "Upload",
     "uploadYourDrawingsModalTitle": "Upload your drawings",
@@ -711,9 +713,14 @@
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
       "failedInsert": "Failed to add to Audit Trail"
     },
+    "updateItem": {
+      "successUpdate": "Successfully updated the Audit Trail",
+      "failedUpdate": "Failed to update the Audit Trail"
+    },  
     "footer": {
       "nextSummary": "Next: Summary"
-    }
+    },
+    "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing."
   },
   "takeoff": {
     "countBased": "Count Based",
@@ -1140,7 +1147,8 @@
   "workBreakdownStructure": {
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",
-      "workBreakdownPlaceholder": "Filter or add new tag"
+      "workBreakdownPlaceholder": "Filter or add new tag",
+      "manageWorkBreakdownOption": "Manage Work Breakdowns"
     }
   },
   "countries": {

@@ -4,6 +4,7 @@
       (searchClicked)="onTakeoffToolbarSearch()"
       (addCustomItemClicked)="onTakeoffToolbarCustomItem()"
       (auditTrailClicked)="onTakeoffToolbarAuditTrail()"
+      [isAddTakeoffDisabled]="(isSliderOpened$ | async)"
     ></mep-takeoff-toolbar>
   </div>
   <div class="col-12">

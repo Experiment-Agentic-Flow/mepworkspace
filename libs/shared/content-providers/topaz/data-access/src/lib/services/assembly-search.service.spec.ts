@@ -28,9 +28,10 @@ describe('AssemblySearchService', () => {
       const subject = TestBed.inject(AssemblySearchService);
       subject.search(pageNumber, pageSize, searchWord).subscribe();
 
-      const expectedUrl = `${config.assemblyURI}/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${searchWord}`;
+      const expectedUrl = `${config.assemblyURI}/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${searchWord}&api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('GET');
+      expect(requestWrapper.request.headers.get('No-Toast-On-Error')).toEqual('true');
     });
 
     it('should encode the specified search word so it can be safely sent as a query parameter', () => {
@@ -46,7 +47,7 @@ describe('AssemblySearchService', () => {
 
       const expectedUrl = `${
         config.assemblyURI
-      }/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${'2%20x%204%204-Lamp%20+%20T-Bar%20(%2312/2C)'}`;
+      }/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${'2%20x%204%204-Lamp%20+%20T-Bar%20(%2312/2C)'}&api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('GET');
     });
@@ -65,7 +66,7 @@ describe('AssemblySearchService', () => {
 
         const expectedUrl = `${
           config.assemblyURI
-        }/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${'4-Lamp()'}`;
+        }/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${'4-Lamp()'}&api-version=3`;
         const requestWrapper = httpTestingController.expectOne(expectedUrl);
         expect(requestWrapper.request.method).toEqual('GET');
       });
@@ -84,7 +85,7 @@ describe('AssemblySearchService', () => {
 
       const expectedUrl = `${
         config.assemblyURI
-      }/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${50}&searchText=${searchWord}`;
+      }/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${50}&searchText=${searchWord}&api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('GET');
     });
@@ -100,7 +101,7 @@ describe('AssemblySearchService', () => {
       const subject = TestBed.inject(AssemblySearchService);
       subject.searchAssembly(assemblyId).subscribe();
 
-      const expectedUrl = `${config.assemblyURI}/assembly/StaticAssemblies/${assemblyId}`;
+      const expectedUrl = `${config.assemblyURI}/assembly/StaticAssemblies/${assemblyId}?api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('GET');
     });

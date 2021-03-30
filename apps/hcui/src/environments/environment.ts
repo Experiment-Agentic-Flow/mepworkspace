@@ -19,6 +19,7 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-ESTDEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-EST-ALL-D-NFR', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -31,7 +32,7 @@ export const environment: IEnvironment = {
   },
   get annotationsURI() {
     return "https://dev-services.trimbleplatform.ninja/annotations";
-    // return "http://localhost:12485/annotations";
+    //return "http://localhost:49791/annotations";
   },
   get applicationSettingsURI() {
     return "https://dev-services.trimbleplatform.ninja/applicationsettings";
@@ -142,6 +143,10 @@ export const environment: IEnvironment = {
   get pricingUpdateURI() {
     return "https://dev-services.trimbleplatform.ninja/priceupdates";
     //return "http://localhost:49769/priceupdates";
+  },
+  get procurementListsURI() {
+    return "https://dev-services.trimbleplatform.ninja/procurementlistservice/procurementlist";
+    //return "http://localhost:47000/procurementlistservice/procurementlist";
   },
   get purchaseOrderURI() {
     return "https://dev-services.trimbleplatform.ninja/purchaseorderservice/purchaseorder";

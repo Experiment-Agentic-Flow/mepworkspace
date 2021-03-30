@@ -3,8 +3,8 @@ import { EventHandler } from "../../../common/handlers/event-handler";
 import { BrowserWaitHelper } from "../../../common/helpers/common/browser-wait.helper";
 import { CommonGridsPage } from "../../common/common-grids.page";
 import { SummaryPage } from "../summary/summary.page";
+import { TakeoffGridCommonColumns, TakeoffGridSwissColumns, TakeoffGridUKColumns, TakeoffGridUSElectricalColumns } from "./estimate-takeoff-grid.columns";
 import { AuditTrailPage } from "./audit-trail/audit-trail.page";
-import { TakeoffGridCommonColumns } from "./estimate-takeoff-grid.columns";
 
 export class TakeoffGrid extends CommonGridsPage {
     constructor(gridId: string, columns: {}) {
@@ -17,14 +17,30 @@ export class EstimateTakeoffPage {
         return new TakeoffGrid('takeoffGrid', TakeoffGridCommonColumns);
     }
 
-    customItemButton = element(by.id('estimateTakeoffCustomItem'));
+    get gridSwiss(): TakeoffGrid {
+        return new TakeoffGrid('takeoffGrid', TakeoffGridSwissColumns);
+      }
+    
+      get gridUK(): TakeoffGrid {
+        return new TakeoffGrid('takeoffGrid', TakeoffGridUKColumns);
+      }
+    
+      get gridUSElectrical(): TakeoffGrid {
+        return new TakeoffGrid('takeoffGrid', TakeoffGridUSElectricalColumns);
+      }
+
     nextSummaryButton = element(by.id('nextButton'));
+    createAndTakeoffSliderPanel = element(by.id('customItemSidePanel'));
+    customItemGrid = element(by.id('mepGrid'));
+    auditTrailButton = element(by.id('estimateTakeoffAuditTrail'));
+
+    customItemButton = element(by.id('estimateTakeoffCustomItem'));
     searchButton = element(by.id('estimateTakeoffSearch'));
     takeoffButton = element(by.id('add-search-item'));
-    auditTrailButton = element(by.id('estimateTakeoffAuditTrail'));
 
     async clickCustomItemButton(): Promise<void> {
         await new EventHandler().Click(this.customItemButton);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(this.customItemGrid);
     }
 
     async clickAuditTrailButton(): Promise<void> {
