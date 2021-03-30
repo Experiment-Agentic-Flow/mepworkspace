@@ -12,7 +12,7 @@ import { combineLatest, concat, EMPTY, forkJoin, Observable, throwError } from '
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
-  CanvasCommand, ContentProvider, EstimateLineItem, KEY_BINDING_ACTION, WbsNode
+  CanvasCommand, ContentProvider, EstimateLineItem, KEY_BINDING_ACTION, WbsNode, EstimateLineItemCreationConfig
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup, AnnotationsFacade, AnnotationsService, Annotation } from '@hcworkspace/shared/annotations/data-access';
 import { of } from 'rxjs';
@@ -55,7 +55,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   drawingsConvertURI = this.config.drawingsConvertURI;
   isAddTakeoffItemSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   isBusy$: Observable<boolean>;
-  selectedDrawing$: any;
+  selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedEstimateLineItem$;
   selectedPhysicalDrawingId$: Observable<string>;
@@ -156,11 +156,8 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     );
   };
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
-  createEstimateLineItem = (itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId: string = null) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
-    itemId,
-    estimateId,
-    contentProvider,
-    drawingId
+  createEstimateLineItem = (estimateLineItemCreationConfig: EstimateLineItemCreationConfig) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
+    estimateLineItemCreationConfig
   );
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) => this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
@@ -214,12 +211,12 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
       filter(([error, success]) => error || success),
       take(1),
       map(([error, success])=> {
-        if (error) {        
-          throw new Error('Estimate line item update failed');         
+        if (error) {
+          throw new Error('Estimate line item update failed');
         }
-        if (success) {         
+        if (success) {
           this.annotationsFacade.updateAnnotationGroup(annotationGroup);
-          return true;        
+          return true;
         }
       })
     );
@@ -229,7 +226,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
       take(1),
       tap(([error, success])=> {
         if (error) {
-          throw new Error('Annotation update failed');          
+          throw new Error('Annotation update failed');
         }
         if (success) {
           return true;
