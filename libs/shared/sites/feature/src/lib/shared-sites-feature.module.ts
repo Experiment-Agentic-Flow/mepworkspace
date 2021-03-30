@@ -9,7 +9,10 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DxDataGridModule } from 'devextreme-angular';
 import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
 import { SitesResolverService } from '@hcworkspace/shared/sites/data-access';
-import { SharedCanDeactivateGuard } from '@hcworkspace/shared/ui';
+import { SharedCanDeactivateGuard, SharedUiModule } from '@hcworkspace/shared/ui';
+import { SitesPanelComponent } from './sites-panel/sites-panel.component';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 export const sharedSitesFeatureRoutes: Route[] = [
   {
@@ -32,8 +35,18 @@ export const sharedSitesFeatureRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, SharedSitesUiModule, TranslocoModule, UiCommonModule, DxDataGridModule],
-  declarations: [SitesComponent],
-  providers: [SitesFacade, SitesResolverService]
+  imports: [
+    CommonModule,
+    SharedSitesUiModule,
+    TranslocoModule,
+    UiCommonModule,
+    DxDataGridModule,
+    HcuiSharedUiModule,
+    SharedUiModule,
+    FormsModule,
+    ReactiveFormsModule,
+  ],
+  declarations: [SitesComponent, SitesPanelComponent],
+  providers: [SitesFacade, SitesResolverService],
 })
 export class SharedSitesFeatureModule {}

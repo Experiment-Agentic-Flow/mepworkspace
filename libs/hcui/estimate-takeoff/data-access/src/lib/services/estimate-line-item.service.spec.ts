@@ -42,205 +42,278 @@ describe('EstimateLineItemService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should create an estimate line item from details retrieved from content provider', () => {
-    const assemblyItem = <ContentItem>{
-      itemId: 'itemId',
-      itemDescription: 'itemDescription',
-      catalog: Catalog.Assemblies,
-      manufacturerName: 'manufacturerName',
-      materialName: 'material',
-      priceLaborUnit: 1,
-      priceLaborUnitMeasure: 'M',
-      size: 'size',
-      unitPrice: 100,
-      laborHours: 10,
-      itemType: 'itemType',
-      catalogNumber: 'catalogNumber',
-      measureType: ItemMeasureType.Count,
-      children: [
-        <ContentItem>{
-          itemId: 'child1',
-          itemDescription: 'childDesc',
-        },
-      ],
-    };
+  describe('createEstimateLineItemFromCatalog', () => {
 
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
-    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
-
-    const contentProvider = <any>{
-      providerKey: 'assemblies',
-      getContentDetails() {
-        return of(assemblyItem);
-      },
-    };
-
-    Guid.create = jasmine.createSpy('create').and.returnValue('1');
-
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const mockCreationConfig: EstimateLineItemCreationConfig = {
-      itemId: '1',
-      estimateId: '1',
-      contentProvider: contentProvider
-    }
-    subject.createEstimateLineItemFromCatalog(mockCreationConfig);
-
-    const mappedEstimateItem: EstimateLineItem = <EstimateLineItem>{};
-    Object.assign(mappedEstimateItem);
-
-    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
-      jasmine.objectContaining({
-        id: '1',
+    it('should create an estimate line item from details retrieved from content provider', () => {
+      const assemblyItem = <ContentItem>{
         itemId: 'itemId',
         itemDescription: 'itemDescription',
-        catalog: 'Assemblies',
-      })
-    );
-  });
+        catalog: Catalog.Assemblies,
+        manufacturerName: 'manufacturerName',
+        materialName: 'material',
+        priceLaborUnit: 1,
+        priceLaborUnitMeasure: 'M',
+        size: 'size',
+        unitPrice: 100,
+        laborHours: 10,
+        itemType: 'itemType',
+        catalogNumber: 'catalogNumber',
+        measureType: ItemMeasureType.Count,
+        children: [
+          <ContentItem>{
+            itemId: 'child1',
+            itemDescription: 'childDesc',
+          },
+        ],
+      };
 
-  it('should create an estimate line item from details with drawingId retrieved from content provider', () => {
-    const assemblyItem = <ContentItem>{
-      itemId: 'itemId',
-      itemDescription: 'itemDescription',
-      catalog: Catalog.Assemblies,
-      manufacturerName: 'manufacturerName',
-      materialName: 'material',
-      priceLaborUnit: 1,
-      priceLaborUnitMeasure: 'M',
-      size: 'size',
-      unitPrice: 100,
-      laborHours: 10,
-      itemType: 'itemType',
-      catalogNumber: 'catalogNumber',
-      measureType: ItemMeasureType.Count,
-      children: [
-        <ContentItem>{
-          itemId: 'child1',
-          itemDescription: 'childDesc',
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+      estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+
+      const contentProvider = <any>{
+        providerKey: 'assemblies',
+        getContentDetails() {
+          return of(assemblyItem);
         },
-      ],
-    };
+      };
 
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
-    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+      Guid.create = jasmine.createSpy('create').and.returnValue('1');
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: '1',
+        contentProvider: contentProvider
+      }
 
-    const contentProvider = <any>{
-      providerKey: 'assemblies',
-      getContentDetails() {
-        return of(assemblyItem);
-      },
-    };
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      subject.createEstimateLineItemFromCatalog(mockCreationConfig);
 
-    Guid.create = jasmine.createSpy('create').and.returnValue('1');
+      const mappedEstimateItem: EstimateLineItem = <EstimateLineItem>{};
+      Object.assign(mappedEstimateItem);
 
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const mockCreationConfig: EstimateLineItemCreationConfig = {
-      itemId: '1',
-      estimateId: '1',
-      contentProvider: contentProvider,
-      drawingId: 'drawingId',
-      drawingName: 'drawingName'
-    }
-    subject.createEstimateLineItemFromCatalog(mockCreationConfig);
-
-    const mappedEstimateItem: EstimateLineItem = <EstimateLineItem>{};
-    Object.assign(mappedEstimateItem);
-
-    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
-      jasmine.objectContaining(
-        {
-          drawingId: mockCreationConfig.drawingId,
-          drawingName: mockCreationConfig.drawingName
+      expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          id: '1',
+          itemId: 'itemId',
+          itemDescription: 'itemDescription',
+          catalog: 'Assemblies',
+          quantity: 0,
+          drawingId: null
         })
-    );
-  });
+      );
+    });
 
-  it('should create an estimate line item with an empty priceLaborUnit display value when the priceLaborUnit is not specified', () => {
-    const assemblyItem = <ContentItem>{
-      itemId: 'assembly-id',
-      priceLaborUnit: 0,
-    };
+    it('should create an estimate line item from details with drawingId retrieved from content provider', () => {
+      const assemblyItem = <ContentItem>{
+        itemId: 'itemId',
+        itemDescription: 'itemDescription',
+        catalog: Catalog.Assemblies,
+        manufacturerName: 'manufacturerName',
+        materialName: 'material',
+        priceLaborUnit: 1,
+        priceLaborUnitMeasure: 'M',
+        size: 'size',
+        unitPrice: 100,
+        laborHours: 10,
+        itemType: 'itemType',
+        catalogNumber: 'catalogNumber',
+        measureType: ItemMeasureType.Count,
+        children: [
+          <ContentItem>{
+            itemId: 'child1',
+            itemDescription: 'childDesc',
+          },
+        ],
+      };
 
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
-    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+      estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
 
-    const contentProvider = <any>{
-      providerKey: 'assemblies',
-      getContentDetails() {
-        return of(assemblyItem);
-      },
-    };
-
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const mockCreationConfig: EstimateLineItemCreationConfig = {
-      itemId: '1',
-      estimateId: '1',
-      contentProvider: contentProvider,
-    }
-    subject.createEstimateLineItemFromCatalog(mockCreationConfig);
-
-    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
-      jasmine.objectContaining({
-        priceLaborUnitDisplayValue: '',
-      })
-    );
-  });
-
-  it('should create an estimate line item as an assembly when the content contains children', () => {
-    const assemblyItem = <ContentItem>{
-      itemId: 'assembly-id',
-      children: [
-        <ContentItem>{
-          itemId: 'component-id',
-          itemDescription: 'component-description',
+      const contentProvider = <any>{
+        providerKey: 'assemblies',
+        getContentDetails() {
+          return of(assemblyItem);
         },
-      ],
-    };
+      };
 
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
-    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+      Guid.create = jasmine.createSpy('create').and.returnValue('1');
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: '1',
+        contentProvider: contentProvider,
+        drawingId: 'drawingId',
+        drawingName: 'drawingName'
+      }
 
-    const contentProvider = <any>{
-      providerKey: 'assemblies',
-      getContentDetails() {
-        return of(assemblyItem);
-      },
-    };
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const mockDrawingId = 'drawingId';
+      subject.createEstimateLineItemFromCatalog(mockCreationConfig);
 
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const mockCreationConfig: EstimateLineItemCreationConfig = {
-      itemId: '1',
-      estimateId: '1',
-      contentProvider: contentProvider,
-    }
-    subject.createEstimateLineItemFromCatalog(mockCreationConfig);
+      const mappedEstimateItem: EstimateLineItem = <EstimateLineItem>{};
+      Object.assign(mappedEstimateItem);
 
-    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
-      jasmine.objectContaining({
-        isAssembly: true,
-      })
-    );
-  });
+      expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          drawingId: mockDrawingId,
+        })
+      );
+    });
 
-  it('estimate line item should be clear', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
-    // spyOn(estimateTakeoffFacade, 'setSelectedEstimateLineItem');
+    it('should create an estimate line item with an empty priceLaborUnit display value when the priceLaborUnit is not specified', () => {
+      const assemblyItem = <ContentItem>{
+        itemId: 'assembly-id',
+        priceLaborUnit: 0,
+      };
 
-    const contentProvider = <any>{
-      getContentDetails() {
-        return EMPTY;
-      },
-    };
-    const mockCreationConfig: EstimateLineItemCreationConfig = {
-      itemId: 'itemId',
-      estimateId: 'estimateId',
-      contentProvider: contentProvider,
-    }
-    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    service.createEstimateLineItemFromCatalog(mockCreationConfig);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+      estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
 
-    expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(undefined);
+      const contentProvider = <any>{
+        providerKey: 'assemblies',
+        getContentDetails() {
+          return of(assemblyItem);
+        },
+      };
+
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: '1',
+        contentProvider: contentProvider,
+        drawingId: 'drawingId',
+        drawingName: 'drawingName'
+      }
+
+      Guid.create = jasmine.createSpy('create').and.returnValue('1');
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      subject.createEstimateLineItemFromCatalog(mockCreationConfig);
+
+      expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          priceLaborUnitDisplayValue: '',
+        })
+      );
+    });
+
+    it('should create an estimate line item as an assembly when the content contains children', () => {
+      const assemblyItem = <ContentItem>{
+        itemId: 'assembly-id',
+        children: [
+          <ContentItem>{
+            itemId: 'component-id',
+            itemDescription: 'component-description',
+          },
+        ],
+      };
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+      estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+
+      const contentProvider = <any>{
+        providerKey: 'assemblies',
+        getContentDetails() {
+          return of(assemblyItem);
+        },
+      };
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: '1',
+        contentProvider: contentProvider,
+      }
+
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      subject.createEstimateLineItemFromCatalog(mockCreationConfig);
+
+      expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          isAssembly: true,
+        })
+      );
+    });
+
+    it('estimate line item should be clear', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+      // spyOn(estimateTakeoffFacade, 'setSelectedEstimateLineItem');
+
+      const contentProvider = <any>{
+        getContentDetails() {
+          return EMPTY;
+        },
+      };
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: '1',
+        contentProvider: contentProvider,
+      }
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      service.createEstimateLineItemFromCatalog(mockCreationConfig);
+
+      expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(undefined);
+    });
+
+    it('should create an estimate line item with the quantity from the content item if one is set display value when the priceLaborUnit is not specified', () => {
+      const assemblyItem = <ContentItem>{
+        itemId: 'assembly-id',
+        quantity: 4541
+      }
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+      estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+
+      const contentProvider = <any>{
+        providerKey: 'assemblies',
+        getContentDetails() {
+          return of(assemblyItem);
+        },
+      };
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: 'itemId',
+        estimateId: 'estimateId',
+        contentProvider: contentProvider,
+      }
+
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      subject.createEstimateLineItemFromCatalog(mockCreationConfig);
+
+      expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining(
+        {
+          quantity: 4541
+        })
+      );
+    });
+
+    it('should create an estimate line item wth the drawing id set if passed in', () => {
+      const assemblyItem = <ContentItem>{
+        itemId: 'assembly-id',
+        quantity: 4541
+      }
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade) as EstimateTakeoffFacade;
+      estimateTakeoffFacade.setSelectedEstimateLineItem = jasmine.createSpy('setSelectedEstimateLineItem');
+
+      const contentProvider = <any>{
+        providerKey: 'assemblies',
+        getContentDetails() {
+          return of(assemblyItem);
+        },
+      };
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: '1',
+        contentProvider: contentProvider,
+        drawingId: 'draw123'
+      }
+
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      subject.createEstimateLineItemFromCatalog(mockCreationConfig);
+
+      expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining(
+        {
+          drawingId: "draw123"
+        }));
+    });
   });
 
   it('loadItems should check the value of the data source', () => {
@@ -485,6 +558,21 @@ describe('EstimateLineItemService', () => {
     expect(request.request.method).toEqual('DELETE');
   });
 
+  it('should update the EstimateLineItem Quantity', () => {
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    subject.updateEstimateLineItemQuantity("123456", 45.98).subscribe();
+
+    const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
+    expect(request.request.method).toEqual('PUT');
+    expect(request.request.body).toEqual(new FormData());
+    console.log(request.request.body.toString())
+  });
+
   describe('reloadItems', () => {
     it('should call reload on the auditTrail Datasource if not null', () => {
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -497,6 +585,19 @@ describe('EstimateLineItemService', () => {
       service.reloadItems();
 
       expect(reloadSpy).toHaveBeenCalled();
+    });
+
+    it('should not call reload on the auditTrail Datasource if falsy', () => {
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      service.auditTrailDataSource = <any>{
+        reload(){}
+      };
+      const reloadSpy = spyOn(service.auditTrailDataSource, 'reload');
+
+      service.auditTrailDataSource = null;
+      service.reloadItems();
+
+      expect(reloadSpy).not.toHaveBeenCalled();
     });
   });
 
