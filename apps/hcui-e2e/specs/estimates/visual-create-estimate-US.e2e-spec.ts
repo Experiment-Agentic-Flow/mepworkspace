@@ -1,3 +1,4 @@
+import { CustomerHelper } from '../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
 import * as CommonResources from '../../common/resources/common.resources.json';
 import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
@@ -10,7 +11,7 @@ describe('Default Value', () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await new NavigationHelper().Estimates();
     } else {
-      await this.CustomerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
     }
   });
 
