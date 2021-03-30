@@ -9,7 +9,10 @@ import {
   updateCurrentAnnotationGroup,
   loadDrawingAnnotationsSuccess,
   deleteAnnotationGroupByEstimateLineItemIdSuccess,
-  saveNonTakeoffAnnotationsSuccess
+  updateAnnotationGroupSuccess,
+  saveNonTakeoffAnnotationsSuccess,
+  annotationsError,
+  updateAnnotationGroup
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -19,13 +22,17 @@ export interface AnnotationsState {
   annotationsTemplateLoaded: boolean;
   annotationsTemplate: any;
   currentAnnotation: AnnotationGroup;
+  isAnnotationGroupUpdated: boolean;
+  isAnnotationGroupError: boolean;
 }
 
 export const initialState: AnnotationsState = {
   annotationGroups: [],
   annotationsTemplate: null,
   annotationsTemplateLoaded: false,
-  currentAnnotation: null
+  currentAnnotation: null,
+  isAnnotationGroupUpdated: false,
+  isAnnotationGroupError: false
 };
 
 export interface AnnotationsPartialState {
@@ -95,6 +102,34 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       };
       break;
     }    
+    
+    case updateAnnotationGroupSuccess.type: {
+      const groupIndex = state.annotationGroups.findIndex(x => x.id === action.payload.id);
+      const updatedList = [...state.annotationGroups];
+      updatedList[groupIndex] = action.payload;    
+      
+      state = {
+        ...state,
+        annotationGroups: updatedList,
+        isAnnotationGroupUpdated: true
+      };
+      break;
+    }
+    case updateAnnotationGroup.type: {
+      state = {
+        ...state,
+        isAnnotationGroupError: false,
+        isAnnotationGroupUpdated: false
+      };
+      break;
+    } 
+    case annotationsError.type: {
+      state = {
+        ...state,
+        isAnnotationGroupError: true
+      };
+      break;
+    } 
   }
   return state;
 }

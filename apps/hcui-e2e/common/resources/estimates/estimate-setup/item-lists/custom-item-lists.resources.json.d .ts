@@ -116,6 +116,7 @@ interface CustomItemLists {
   CustomItemManufacturerUpdated: string;
   CustomItemQuantityIsInitial: string;
   CustomItemQuantityIsUpdated: string;
+  DiscountMultiplier: string;
 }
 declare const value: CustomItemLists;
 export = value;

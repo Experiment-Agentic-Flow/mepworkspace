@@ -7,13 +7,15 @@ import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import * as moment from 'moment';
 import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage } from '@hcworkspace/hcui/estimates/data-access';
 import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { locale } from 'devextreme/localization';
 import { StateService } from '../../application-services/state.service';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
+import { parse, toDate, isValid } from 'date-fns'
+
+type dateFnsType = { isValid: Function, parse: Function, toDate: Function };
 
 @Component({
   selector: 'mep-newestimate',
@@ -66,6 +68,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   featureScheduleItems = false;
   featureNewTakeoff = false;
+  dateFns: dateFnsType = {isValid, parse, toDate};
 
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
@@ -77,8 +80,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       const value = new Intl.DateTimeFormat(this.localizationLanguage, options).format(date);
       return value;
     },
-    parser: (value) => {
-      const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true); return date.isValid() ? date.toDate() : '';
+    parser: value => {
+      const date = this.dateFns.parse(value, 'LL, kk:mm', new Date());
+      return this.dateFns.isValid(date) ? this.dateFns.toDate(date) : '';
     }
   };
 
