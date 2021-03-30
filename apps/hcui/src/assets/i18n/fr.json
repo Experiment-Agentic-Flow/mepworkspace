@@ -53,7 +53,7 @@
     "estimateNameLength": "Le nom de l'offre ne doit pas excéder les 100 caractères",
     "estimateNameRequired": "Le nom de l'offre est requis",
     "estimatorNameRequired": "Le nom du calculateur est requis",
-    "invalidFormatDateAndTime": "La date doit avoir le format suivant : mm.jj.aaaa",
+    "invalidFormatDateAndTime": "La date doit avoir le format suivant : jj/mm/aaaa",
     "invalidDateTooLittle": "Le délai d'envoi doit correspondre à la date de création de l'offre ou une date ultérieure",
     "invalidDateMessage": "La date de l'offre doit se situer dans un délai d'un an à compter d'aujourd'hui",
     "unitsRequired": "Les unités sont requises",
@@ -632,7 +632,9 @@
       "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
       "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update quantities after scale change",
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
-      "saveAnnotationsFailed": "Failed to save the annotations"
+      "saveAnnotationsFailed": "Failed to save the annotations",
+      "updateAnnotationsFailed": "Failed to update annotations",
+      "updateTakeoffSuccess": "Takeoff successfully updated"
     },
     "upload": "Télécharger",
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
@@ -651,6 +653,7 @@
     "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
     "laborGreater": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
     "quantityMessage": "La quantité doit être un nombre compris entre 0,00 et 99999,00",
+    "assemblyQuantityMessage": "Quantité ne peut pas être égale à 0",
     "grid": {
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
@@ -710,9 +713,14 @@
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
       "failedInsert": "Erreur lors de l'ajout à la liste d'articles"
     },
+    "updateItem": {
+      "successUpdate": "Successfully updated the Audit Trail",
+      "failedUpdate": "Failed to update the Audit Trail"
+    },  
     "footer": {
       "nextSummary": "Suivant: Aperçu"
-    }
+    },
+    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin."
   },
   "takeoff": {
     "countBased": "Coût",
@@ -1067,8 +1075,8 @@
   },
   "sites": {
     "title": "Sites",
-    "createNew": "Créer",
-    "noSite": "Il n'y a aucun site à afficher. Créez un site en cliquant sur le bouton \"Créer\".",
+    "createNew": "Créer un site",
+    "noSite": "Il n'y a aucun site à afficher. Créez un site en appuyant sur le bouton \"Créer un site\".",
     "createNewSite": "Créer un nouveau site",
     "siteNameColumn": "Nom",
     "backToSites": "Revenir aux sites",
@@ -1090,7 +1098,7 @@
     "stateProvince": "État / Province / Région",
     "postalCode": "CP / Code postal",
     "country": "Pays",
-    "siteNamePlaceholder":"[Enter site name]",
+    "siteNamePlaceholder":"Entrer le nom du site",
     "addressLine1Placeholder":"[Enter address line 1]",
     "addressLine2Placeholder":"[Enter address line 2]",
     "cityPlaceholder":"[Enter city]",
@@ -1102,7 +1110,12 @@
     "deleteSite": "Supprimer le site",
     "warningDelete": "Voulez-vous vraiment supprimer ce site?",
     "noSitesFound": "Aucun site trouvé",
-    "typeToFilterOrEnter": "Taper pour filtrer"
+    "typeToFilterOrEnter": "Taper pour filtrer",
+    "sitesPanel": {
+      "panelTitle": "Créer un site",
+      "cancelButton": "Annuler",
+      "createButton": "Créer"
+    }
   },
   "country-select":{
     "countryPlaceholder":"Entrer un pays",
@@ -1134,7 +1147,8 @@
   "workBreakdownStructure": {
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
-      "workBreakdownPlaceholder": "[Filtrer ou ajouter une nouvelle balise]"
+      "workBreakdownPlaceholder": "[Filtrer ou ajouter une nouvelle balise]",
+      "manageWorkBreakdownOption": "Gérer les groupes de subdivision"
     }
   },
   "countries": {

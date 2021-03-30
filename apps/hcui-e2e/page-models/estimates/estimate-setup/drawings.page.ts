@@ -26,6 +26,9 @@ export class DrawingsPage {
   ContinueWithoutDrawingsLink = element(by.id('btnNavigateSystems'));
   NextScheduleItemsButton = element(by.id('select-systems-button'));
   NextBeginTakeoffButton = element(by.id('nextTakeOffButton'));
+  TakeoffLink = element(by.id('takeoff-link'));
+  SummaryLink = element(by.id('summary-link'));
+  CloseoutLink = element(by.id('closeout-link'));
 
   public async UploadFile(filePath: string): Promise<any> {
     await this.SelectFilesButton.sendKeys(await require('path').resolve('common_e2e_files/pdfs', filePath));
@@ -81,10 +84,21 @@ export class DrawingsPage {
     await this.NextScheduleItemsButton.click();
   }
 
-  public async ClickNextBeginTakeoffButton() {
+  public async ClickNextBeginTakeoffButton(): Promise<any> {
     await browser.sleep(2000);
     await _browserWaitHelper.BrowserWaitUntilVisibilityOf(this.NextBeginTakeoffButton);
     await this.NextBeginTakeoffButton.click();
   }
 
+  public async ClickTakeoffLink(): Promise<any> {
+    await this.EventHandler.Click(this.TakeoffLink);
+  }
+
+  public async ClickSummaryLink(): Promise<any> {
+    await this.EventHandler.Click(this.SummaryLink);
+  }
+
+  public async ClickCloseoutLink(): Promise<any> {
+    await this.EventHandler.Click(this.CloseoutLink);
+  }
 } // end UploadDrawingsPage

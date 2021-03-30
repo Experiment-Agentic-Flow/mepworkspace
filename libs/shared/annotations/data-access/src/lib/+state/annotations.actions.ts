@@ -89,6 +89,16 @@ export const deleteAnnotationGroupByEstimateLineItemIdError = createAction(
   '[Annotations] Delete Annotation Group By Estimate Line Item Error'
 )
 
+export const updateAnnotationGroup = createAction(
+  '[Annotations] Update AnnotationGroup',
+  (payload: AnnotationGroup) => ({payload})
+);
+
+export const updateAnnotationGroupSuccess = createAction(
+  '[Annotations] Update Annotation Group Success',
+  (payload: AnnotationGroup) => ({payload})
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -106,6 +116,8 @@ const allAnnotationActions = union({
   deleteAnnotationGroupByEstimateLineItemId,
   deleteAnnotationGroupByEstimateLineItemIdSuccess,
   deleteAnnotationGroupByEstimateLineItemIdError,
+  updateAnnotationGroup,
+  updateAnnotationGroupSuccess,
   saveNonTakeoffAnnotations,
   saveNonTakeoffAnnotationsSuccess,
   saveNonTakeoffAnnotationsError
