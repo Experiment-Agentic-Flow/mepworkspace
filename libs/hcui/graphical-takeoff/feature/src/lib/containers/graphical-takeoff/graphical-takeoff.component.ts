@@ -49,7 +49,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   wbsNodes$;
   featureWbs;
   /////////
-  customItemDescription$: BehaviorSubject<string> = new BehaviorSubject(null);
   //Needed for Custom item grid, need to initialise in later story
   customItemsDataSource: DataSource;
   ///////
@@ -186,7 +185,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.activeDrawing$ = this.stateService.selectedDrawing$.pipe(
       takeWhile(() => this.alive),
       distinctUntilChanged());
-      
+
     this.activeCommand$ = this.stateService.activeCommand$;
 
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
@@ -333,8 +332,6 @@ export class GraphicalTakeoffComponent implements OnInit {
 
     // Necessary to clear any cached commands on the canvas
     this.clearActiveCommand(this.activeCommandId);
-
-    this.customItemDescription$.pipe(distinctUntilChanged()).subscribe(x => console.log(x));
   }
 
   //canvas - drawing related
@@ -419,7 +416,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     for (const obj of objects) {
       const parsedObject: Annotation = JSON.parse(obj.rawShape);
       if ( isTakeoffAnnotation ) {
-        parsedObject.takeoffId = this.estimateLineItem?.id || this.newCustomItem?.id;
+        parsedObject.takeoffId = this.getItemId();
       }
       rawShapes.push(parsedObject);
     }
@@ -824,9 +821,9 @@ export class GraphicalTakeoffComponent implements OnInit {
   getItemId(): string {
     switch(this.takeoffMode){
       case TakeoffMode.ContentSearch:
-        return this.estimateLineItem.id;
+        return this.estimateLineItem?.id;
       case TakeoffMode.CustomItem:
-        return this.newCustomItem.id;
+        return this.newCustomItem?.id;
     }
   }
 
@@ -834,7 +831,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   commitTakeoff() {
     this.isAddTakeoffBusy = true;
     this.formSubmitted = true;
-    if (this.takeoffMode == TakeoffMode.CustomItem) {
+    if (this.takeoffMode === TakeoffMode.CustomItem) {
       this.stateService.updateCustomItemSpinnerSource(true);
     }
 
@@ -935,10 +932,10 @@ export class GraphicalTakeoffComponent implements OnInit {
             const options = event.data.options;
             if (options.runEnded === false && options.isNew === false) {
               this.updateAnnotationGroup(event.data);
-            } 
+            }
           }
 
-          
+
 
           break;
 
