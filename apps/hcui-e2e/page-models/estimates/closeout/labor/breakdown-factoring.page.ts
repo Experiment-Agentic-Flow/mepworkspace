@@ -2,10 +2,31 @@ import { by, element, protractor } from 'protractor/built';
 import { EventHandler } from '../../../../common/handlers/event-handler';
 import * as DrawingBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/drawing-breakdown/drawing-breakdown.resources';
 import * as SystemBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/system-breakdown/system-breakdown.resources';
+import { CommonGridsPage } from '../../../common/common-grids.page';
+import { DrawingBreakdownUSElectricalGridColumns } from './drawing-breakdown-grid-columns';
+import { GlobalFactorUSElectricalGridColumns } from './global-factor-grid-columns';
 
+export class GlobalFactorGrid extends CommonGridsPage {
+  constructor(gridId: string, columns: {}) {
+    super(gridId, columns);
+  }
+}
+export class DrawingBreakdownGrid extends CommonGridsPage {
+  constructor(gridId: string, columns: {}) {
+    super(gridId, columns);
+  }
+}
 export class BreakdownFactoringPage {
   constructor() {
     this.EventHandler = new EventHandler();
+  }
+
+  get globalFactorGrid(): GlobalFactorGrid {
+    return new GlobalFactorGrid('gridContainerGlobalFactor', GlobalFactorUSElectricalGridColumns);
+  }
+
+  get drawingBreakdownGrid(): DrawingBreakdownGrid {
+    return new DrawingBreakdownGrid('gridContainerSystemBreakdown', DrawingBreakdownUSElectricalGridColumns);
   }
 
   EventHandler: EventHandler;
