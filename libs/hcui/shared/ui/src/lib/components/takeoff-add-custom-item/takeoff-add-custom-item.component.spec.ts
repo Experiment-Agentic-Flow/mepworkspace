@@ -14,7 +14,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
   const mockTxtItemDescription = {
     nativeElement: {
-      focus: () => { },
+      focus: () => {},
     },
   };
 
@@ -23,7 +23,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   };
 
   const mockItemDetailsComponent = {
-    setSizeFieldsDisabled() { },
+    setSizeFieldsDisabled() {},
   };
 
   beforeEach(() => {
@@ -68,7 +68,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     fixture.detectChanges();
 
-    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => { });
+    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => {});
 
     component.onOpen();
 
@@ -194,7 +194,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
 
-    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => { });
+    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => {});
     component.isFormSubmitted$ = of(true);
 
     component.alive = true;
@@ -239,7 +239,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       },
       quantity: 0,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1'
+      priceLaborUnitDisplayValue: '1',
     };
 
     const priceLaborSpy = spyOn(component, 'initPriceLaborQuantity');
@@ -384,7 +384,7 @@ describe('TakeoffAddCustomItemComponent', () => {
         ['1', null, null, '1'],
         ['1', '2', null, '1x2'],
         ['1', '2', '3', '1x2x3']
-      )
+        )
       .it('formatSizes should return the sizes concatenated', (sizeOne, sizeTwo, sizeThree, expectedResult) => {
         const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
         const component = fixture.componentInstance;
@@ -497,5 +497,55 @@ describe('TakeoffAddCustomItemComponent', () => {
 
       expect(component.priceLaborQuantity).toEqual(expected);
     });
+  });
+
+  it('should check for item optional fields in form', () => {
+    const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
+    const component = fixture.componentInstance;
+    component.isFormSubmitted$ = of(false);
+    fixture.detectChanges();
+
+    component.itemForm = new FormBuilder().group({
+      description: '',
+      catalogNumber: '',
+      sizeOne: '',
+      sizeTwo: '',
+      sizeThree: '',
+      itemType: '',
+      manufacturer: '',
+      material: '',
+      workBreakdown: null,
+    });
+
+    component.onFormSubmit();
+
+    const controls = component.itemForm.controls;
+
+    expect(controls.catalogNumber.errors).toBeNull();
+    expect(controls.catalogNumber.status).toEqual('VALID');
+    expect(controls.sizeOne.errors).toBeNull();
+    expect(controls.sizeOne.status).toEqual('VALID');
+    expect(controls.itemType.errors).toBeNull();
+    expect(controls.itemType.status).toEqual('VALID');
+    expect(controls.manufacturer.errors).toBeNull();
+    expect(controls.manufacturer.status).toEqual('VALID');
+    expect(controls.material.errors).toBeNull();
+    expect(controls.material.status).toEqual('VALID');
+    expect(controls.workBreakdown.errors).toBeNull();
+    expect(controls.workBreakdown.status).toEqual('VALID');
+  });
+
+  it('should check for item required fields in form', () => {
+    const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
+    const component = fixture.componentInstance;
+    component.isFormSubmitted$ = of(false);
+    fixture.detectChanges();
+
+    component.onFormSubmit();
+
+    const controls = component.itemForm.controls;
+
+    expect(controls.description.errors.required).toBeTruthy();
+    expect(controls.description.status).toEqual('INVALID');
   });
 });

@@ -1,5 +1,6 @@
 import {ComponentFixture, fakeAsync, flush, TestBed, waitForAsync} from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { ItemCatalogDescriptionComponent } from './item-catalog-description.component';
 
 describe('ItemCatalogDescriptionComponent', () => {
@@ -62,7 +63,7 @@ describe('ItemCatalogDescriptionComponent', () => {
     }));
 
     it('should return null if cannot find catalogNumber', fakeAsync(() => {
-      component.txtItemDescription = mockTxtItemDescription;
+      // component.txtItemDescription = mockTxtItemDescription;
       flush();
       component.form = new FormBuilder().group({});
       expect(component.catalogNumber).toBeNull();
@@ -84,5 +85,21 @@ describe('ItemCatalogDescriptionComponent', () => {
 
       expect(component.itemDescriptionChanged.emit).toHaveBeenCalled();
     }));
+
+    // it('should check if catalogNumber is an optional field', () => {
+    //   const _fixture: ComponentFixture<ItemCatalogDescriptionComponent> = TestBed.createComponent(ItemCatalogDescriptionComponent);
+    //   const _component: ItemCatalogDescriptionComponent = _fixture.componentInstance;
+    //   _component.txtItemDescription = mockTxtItemDescription;
+    //   _component.isFormSubmitted = false;
+    //   _component.form = new FormBuilder().group({
+    //     description: '',
+    //     catalogNumber: '',
+    //   });
+    //
+    //   _fixture.detectChanges();
+    //   const catalogNumberField = _fixture.debugElement.query(By.css('#txtCatalogNumber')).nativeNode;
+    //
+    //   expect(catalogNumberField.required).toBeFalsy();
+    // });
   });
 });
