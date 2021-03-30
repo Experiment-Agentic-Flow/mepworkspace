@@ -173,20 +173,12 @@ describe('GraphicalPanelBottomComponent', () => {
       expect(component.emitCustomItemChanged).toHaveBeenCalled();
     });
 
-    it('emitCustomItemChanged should only emit customItemChanged event if description and measureType are present', () => {
+    it('emitCustomItemChanged should emit customItemChanged event if description and measureType are present', () => {
       spyOn(component.customItemChanged, 'emit');
       component.customItem = <any>{ itemDescription:'old', measureType: 'count' };
       component.emitCustomItemChanged();
       fixture.detectChanges();
       expect(component.customItemChanged.emit).toHaveBeenCalled();
-    });
-
-    it('emitCustomItemChanged should not emit customItemChanged event if description is not present', () => {
-      spyOn(component.customItemChanged, 'emit');
-      component.customItem = <any>{ measureType: 'count' };
-      component.emitCustomItemChanged();
-      fixture.detectChanges();
-      expect(component.customItemChanged.emit).not.toHaveBeenCalled();
     });
 
     it('handleCustomItemFormSubmitted should emit customItemFormSubmitted event', () => {
