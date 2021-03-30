@@ -29,6 +29,7 @@ export abstract class StateService {
   abstract isEstimateItemCreated$: Observable<any>;
   abstract isEstimateItemError$: Observable<any>;
   abstract isEUContent$: Observable<boolean>;
+  abstract isFeatureBaseManageWBS$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;

@@ -16,7 +16,7 @@ import { UKCustomItem1, UKCustomItemWith0Price0Labor } from "../../../common/dat
 import { UKPriceUpdateItem1WithIncorrectPrice, UKPriceUpdateItem2WithIncorrectPrice } from "../../../common/data-setup/estimates/takeoff/price-update.data";
 import { NotificationsFor, NotificationsHelper } from "../../../common/helpers/estimates/summary/notifications.helper";
 
-describe('Full screen takeoff , Price Update Tests', () => {
+describe('Full screen takeoff , Price Update notification Tests', () => {
     const dataArray = [UKPriceUpdateItem1WithIncorrectPrice, UKPriceUpdateItem2WithIncorrectPrice]
 
     beforeAll(async () => {
@@ -30,10 +30,12 @@ describe('Full screen takeoff , Price Update Tests', () => {
         }
     })
 
-    describe('UK Company - Price updae tests', () => {
+    describe('UK Company - Price update notification tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'PriceUpdateTests', 'PriceUpdateTestsId');
         beforeAll(async () => {
+            await browser.sleep(1500);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
+            await browser.sleep(2500);
             await new SeedDataHelper().createEUEstimateWithNoDrawingUploadTakeoff(testEstimate.estimateName, dataArray);
             await new EstimatesPage().clickOnEstimate(testEstimate.estimateName);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Price0Labor);

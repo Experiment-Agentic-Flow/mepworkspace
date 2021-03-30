@@ -213,7 +213,7 @@
   [isSwissRegion$]="this.stateService.isSwissRegion$"
   [isEUContent$]="this.stateService.isEUContent$"
   [estimateIndustry$]="this.stateService.estimateIndustry$"
-  
+
   (close)="closeActiveBottomPanel()"
   (customItemChanged)="handleCustomItemChanged($event)"
   (customItemFormUpdated)="handleCustomItemFormUpdated($event)"
@@ -240,4 +240,5 @@
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
   (estimateLineItemSubmitted)="commitTakeoff()"
+  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
 ></mep-takeoff-add-item>

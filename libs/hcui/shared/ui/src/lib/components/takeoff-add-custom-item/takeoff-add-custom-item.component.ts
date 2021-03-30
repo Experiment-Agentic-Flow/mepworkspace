@@ -36,6 +36,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() isSliderOpen: boolean = true;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
+  @Input() isFeatureBaseManageWBS: boolean = false;
 
   @Input() forGraphicalTakeoff: boolean = false;
   @Input() set quantity(value: number) {
