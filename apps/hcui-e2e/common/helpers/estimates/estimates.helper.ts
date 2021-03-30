@@ -73,12 +73,29 @@ export class EstimatesHelper {
       default:
         // Added company as optional param so as to not break other tests
         // so US Mech, US Elec, CA Mech and CA Elec do not pass it
+        await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();
         await this.CreateEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);
         await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
         break;
     }
 
     await this.CreateEstimatePage.ClickCreateEstimateButton();
+  }
+
+  public async DeleteAllEstimates() {
+    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    await browser.sleep(1000);
+    let countOfEstimates = await this.EstimatesPage.CountOfElipsisIcon().then(function (x) {
+      return x;
+    });
+    for (let i = 0; i < (await countOfEstimates); i++) {
+      await this.EstimatesPage.ClickElipsisIcon();
+      await browser.sleep(1000);
+      await this.EstimatesPage.ClickDeleteButton();
+      await browser.sleep(1000);
+      await this.EstimatesPage.ClickAreYouSureDeleteButton();
+      await browser.sleep(1000);
+    }
   }
 
   public async DeleteEstimate(estimateName: string) {
@@ -93,6 +110,7 @@ export class EstimatesHelper {
     await this.CreateEstimatePage.EnterValueInEstimateNameTextbox(estimate.EstimateName, true);
     await this.CreateEstimatePage.EnterValueInEstimateIdTextbox(estimate.EstimateId, true);
     await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.BidDate, true);
+    await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();
     await this.CreateEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);
     await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
     await this.CreateEstimatePage.ClickCreateEstimateButton();
@@ -146,14 +164,21 @@ export class EstimatesHelper {
   }
 
   async createNewEstimate(estimate: CreateEstimateDataModel): Promise<void> {
-    await new EstimatesPage().ClickCreateEstimateButton();
+    await this.EstimatesPage.ClickCreateEstimateButton();
 
-    await new CreateEstimatePage().EnterValueInEstimateNameTextbox(estimate.estimateName);
-    await new CreateEstimatePage().EnterValueInEstimateIdTextbox(estimate.estimateId);
-    if (estimate.contentLanguage) { await new CreateEstimatePage().selectContentLanguage(estimate.contentLanguage) }
-   // await new CreateEstimatePage().EnterValueInBidDateCombobox(estimate.bidDateTime);
-    if (estimate.laborUnits) { await new CreateEstimatePage().selectLaborUnit(estimate.laborUnits) }
-    if (estimate.measurementUnits) { await new CreateEstimatePage().SelectMeasurementUnitsRadioButton(estimate.measurementUnits) };
+    await this.CreateEstimatePage.EnterValueInEstimateNameTextbox(estimate.estimateName);
+    await this.CreateEstimatePage.EnterValueInEstimateIdTextbox(estimate.estimateId);
+    if (estimate.contentLanguage) {
+      await this.CreateEstimatePage.selectContentLanguage(estimate.contentLanguage);
+    }
+    await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.bidDateTime);
+    if (estimate.laborUnits) {
+      await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();
+      await this.CreateEstimatePage.selectLaborUnit(estimate.laborUnits);
+    }
+    if (estimate.measurementUnits) {
+      await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.measurementUnits);
+    }
 
     await new CreateEstimatePage().ClickCreateEstimateButton();
     await browser.sleep(2500);

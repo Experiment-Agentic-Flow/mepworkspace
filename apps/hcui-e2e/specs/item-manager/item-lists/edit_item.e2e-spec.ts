@@ -3,7 +3,6 @@ import { ScreenshotHandler } from '../../../common/handlers/screenshot-handler';
 import { CustomerHelper } from '../../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
 import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
-import { ModalHelper } from '../../../common/helpers/item-manager/modal.helper';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import * as CustomItemListsResources from '../../../common/resources/estimates/estimate-setup/item-lists/custom-item-lists.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
@@ -17,7 +16,6 @@ describe('Edit an existing custom item', () => {
   const _headerPage = new HeaderPage();
   const _itemManagerHelper = new ItemManagerHelper();
   const _itemManagerPage = new ItemManagerPage();
-  const _modalHelper = new ModalHelper();
   const _navigationHelper = new NavigationHelper();
   const _screenshotHandler = new ScreenshotHandler();
 

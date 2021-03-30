@@ -13,6 +13,7 @@ export class SitesFacade {
   sites$ = this.store.select(sitesQuery.getSites);
   loadedSitesStatus$ = this.store.select(sitesQuery.getLoadedSitesStatus);
   isBusy$ = this.store.select(sitesQuery.getStatus);
+  isPanelOpen$ =  this.store.select(sitesQuery.getStatusPanel);
 
   loadSites() {
     this.store.dispatch(loadSites());
@@ -24,5 +25,13 @@ export class SitesFacade {
 
   deleteSite(siteId: string) {
     this.store.dispatch(SitesActions.deleteSite({ payload: siteId }));
+  }
+
+  openPanel() {
+    this.store.dispatch(SitesActions.openPanel());
+  }
+
+  closePanel() {
+    this.store.dispatch(SitesActions.closePanel());
   }
 }

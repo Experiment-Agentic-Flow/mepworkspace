@@ -54,7 +54,7 @@ export class ContentProviderFactory {
             contentProviders.push(this.topazUsElectricalProvider);
           }
 
-          if (isAssembliesEnabled) {
+          if (isAssembliesEnabled && selectedEstimate.version === 2) {
             contentProviders.push(this.assembliesProvider);
           }
         } else {

@@ -1,0 +1,122 @@
+import { browser, by, element } from 'protractor/built';
+import { EventHandler } from '../../../common/handlers/event-handler';
+import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
+
+export class NewGraphicalTakeoffPage {
+  constructor() {
+    this.EventHandler = new EventHandler();
+  }
+
+  EventHandler: EventHandler;
+
+  AnyCatalogNumberReturnedFromSearch = element.all(by.css('[aria-rowindex="1"]'));
+  ArrowShape = element(by.id('canvasToolArrow'));
+  AuditTrailButton = element(by.id('estimateTakeoffAuditTrail'));
+  BusySpinnerInSearch = element(
+    by.css(
+      '[style="height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;"]'
+    )
+  );
+  CircleShape = element(by.id('canvasToolCircle'));
+  CommitButton = element(by.id('submitQuantityForm'));
+  ContentSource = element(by.id('content-sources'));
+  ContentSourceToSelect = element.all(by.css('[class="ng-option-label"]'));
+  EnterQuantityTextbox = element(by.id('quantityInput'));
+  FirstRecordReturnedFromSearch = element(by.css('[data-test-row="0"]'));
+  ItemToSelectInScaleDropdown = element.all(by.css('[class="ng-option-label"]'));
+  ManufacturerFilteredNames = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
+  ManufacturerFilterIcon = element.all(by.css('[class="dx-header-filter dx-header-filter-empty"]')).get(3);
+  ManufacturerReturned = element.all(by.css('[aria-colindex="5"]'));
+  NextSummaryButton = element(by.id('nextButton'));
+  RectangleShape = element(by.id('canvasToolRectangle'));
+  SearchButton = element(by.id('btnSearch'));
+  SearchIcon = element(by.id('estimateTakeoffSearch'));
+  TakeoffButton = element(by.id('add-search-item'));
+  TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
+
+  public async ClickArrowShape() {
+    await this.EventHandler.Click(this.ArrowShape);
+  }
+
+  public async ClickAuditTrailButton() {
+    await this.EventHandler.Click(this.AuditTrailButton);
+  }
+
+  public async ClickCircleShape() {
+    await this.EventHandler.Click(this.CircleShape);
+  }
+
+  public async ClickCommitButton() {
+    await this.EventHandler.Click(this.CommitButton);
+  }
+
+  public async ClickContentSource() {
+    await this.EventHandler.Click(this.ContentSource);
+  }
+
+  public async ClickContentSourceToSelect(source) {
+    await this.EventHandler.SelectValueFromElement(this.ContentSourceToSelect, source);
+  }
+
+  public async ClickFirstRecordReturnedFromSearch() {
+    await this.EventHandler.Click(this.FirstRecordReturnedFromSearch);
+  }
+
+  public async ClickAnyCatalogNumberReturnedFromSearch(name) {
+    await this.EventHandler.LoopThroughElements(this.AnyCatalogNumberReturnedFromSearch, name);
+  }
+
+  public async ClickItemToSelectInScaleDropdown(scaleToSelect) {
+    await this.EventHandler.SelectValueFromElement(this.ItemToSelectInScaleDropdown, scaleToSelect);
+  }
+
+  public async ClickManufacturerFilterIcon() {
+    await browser.actions().mouseMove(this.ManufacturerReturned.get(0)).perform();
+
+    await this.EventHandler.Click(this.ManufacturerFilterIcon);
+  }
+
+  public async ClickNextSummaryButton() {
+    await this.EventHandler.Click(this.NextSummaryButton);
+  }
+
+  public async ClickRectangleShape() {
+    await this.EventHandler.Click(this.RectangleShape);
+  }
+
+  public async ClickSearchButton() {
+    await this.EventHandler.Click(this.SearchButton);
+  }
+
+  public async ClickSearchIcon() {
+    await this.EventHandler.Click(this.SearchIcon);
+  }
+
+  public async ClickTakeoffButton() {
+    await this.EventHandler.Click(this.TakeoffButton);
+  }
+
+  public async EnterValueInEnterQuantityTextbox(value) {
+    await this.EventHandler.sendKeys(value, this.EnterQuantityTextbox);
+  }
+
+  public async EnterValueInTypeHereToSearchTextbox(value) {
+    await this.EventHandler.sendKeys(value, this.TypeHereToSearchTextbox);
+  }
+
+  public async ReturnManufacturerFilteredNames() {
+    return this.EventHandler.GetElementText(this.ManufacturerFilteredNames, '0');
+  }
+
+  public async ReturnManufacturerReturnedValue() {
+    return await this.EventHandler.GetElementText(this.ManufacturerReturned, '1');
+  }
+
+  public async ReturnValueOfEnterQuantityTextbox() {
+    return await this.EventHandler.GetElementAttribute(this.EnterQuantityTextbox, 'value');
+  }
+
+  public async WaitForBusySpinnerInSearchToDisappear(timeout) {
+    await new BrowserWaitHelper().BrowserWaitUntilInvisibilityOf(this.BusySpinnerInSearch, timeout);
+  }
+} // end NewGraphicalTakeoffPage

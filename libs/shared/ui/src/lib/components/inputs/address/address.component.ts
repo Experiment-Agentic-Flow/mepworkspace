@@ -9,6 +9,8 @@ import { FormGroup } from '@angular/forms';
 export class AddressComponent {
   @Input() form: FormGroup;
 
+  @Input() selectedCountry: { code: string; name: any };
+
   constructor() {}
 
   public get addressLine1() {
