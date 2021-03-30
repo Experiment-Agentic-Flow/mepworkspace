@@ -1,28 +1,28 @@
-import { Component, OnInit, ViewChild} from '@angular/core';
-import { ToolsService} from '@hcworkspace/canvas';
+import {Component, OnInit, ViewChild} from '@angular/core';
+import {ToolsService} from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
   CanvasCommand,
   COMMAND,
   EstimateLineItem,
-  WbsNode,
-  EstimateLineItemCreationConfig
+  EstimateLineItemCreationConfig,
+  WbsNode
 } from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/hcui/drawings/data-access';
-import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/hcui/drawings/feature';
-import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { TranslocoService } from '@ngneat/transloco';
-import { DxPopupComponent } from 'devextreme-angular';
+import {Scale} from '@hcworkspace/hcui/drawings/data-access';
+import {DrawingListModel, FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/hcui/drawings/feature';
+import {TakeoffToolbarComponent} from '@hcworkspace/hcui/estimate-takeoff/ui';
+import {Annotation, AnnotationGroup} from '@hcworkspace/shared/annotations/data-access';
+import {ContentSearchService} from '@hcworkspace/shared/content-search/feature';
+import {TranslocoService} from '@ngneat/transloco';
+import {DxPopupComponent} from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
-import { Guid } from 'guid-typescript';
-import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeWhile } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
-import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
-import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
-import { TakeoffMode } from '../../models/TakeoffMode';
+import {Guid} from 'guid-typescript';
+import {BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
+import {distinctUntilChanged, filter, map, take, takeWhile} from 'rxjs/operators';
+import {StateService} from '../../application-services/state.service';
+import {CalibrateDrawingPaneComponent} from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import {CanvasToolbarComponent} from '../../components/canvas-toolbar/canvas-toolbar.component';
+import {TakeoffMode} from '../../models/TakeoffMode';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -316,6 +316,9 @@ export class GraphicalTakeoffComponent implements OnInit {
       filter(quantity => quantity !== undefined)
       ).subscribe(quantity => {
         this.stateService.takeoffQuantityChanged(quantity);
+        if (this.takeoffMode === TakeoffMode.CustomItem && this.newCustomItem ) {
+          this.newCustomItem.quantity = quantity;
+        }
     });
 
     this.isActiveTakeoff$.subscribe(isActive => this.isActiveTakeoff = isActive);
@@ -331,7 +334,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$?.pipe(takeWhile(() => this.alive)).subscribe(scale => this.currentScale = scale);
 
-    // used to clear out any lingering takeoffs if cancelation was interrupted (throws console error without timeout)
+    // used to clear out any lingering takeoffs if cancellation was interrupted (throws console error without timeout)
     setTimeout(() => {
       this.stateService.cancelCurrentTakeoff();
     }, 1);
@@ -369,7 +372,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         }
         break;
       case CANVAS_CALLBACK.endRunCallBack:
-        //this.commitTakeoff();
+        this.commitTakeoff();
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
@@ -805,6 +808,7 @@ export class GraphicalTakeoffComponent implements OnInit {
           estimateId: this.selectedEstimateId,
           measureType,
           estimateLineItemId,
+          systemColor: this.TRIMBLE_BLUE_COLOR
         });
       });
     }
@@ -834,6 +838,10 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   //Save the estimate item and the annotations
   commitTakeoff() {
+    if (!this.isItemValid()) {
+      return;
+    }
+
     this.isAddTakeoffBusy = true;
     this.formSubmitted = true;
     if (this.takeoffMode === TakeoffMode.CustomItem) {
@@ -855,18 +863,10 @@ export class GraphicalTakeoffComponent implements OnInit {
                 this.formCancelled = true;
                 break;
               case TakeoffMode.CustomItem: //If you submitted from within the custom item mode, then re-init the takeoff for new custom item
+                this.formSubmitted = false;
                 this.newCustomItem = this.emptyNewCustomItemObject();
-                this.estimateLineItem.id = this.newCustomItem.id;
                 this.stateService.updateCustomItemSpinnerSource(false);
                 this.stateService.updateCustomItemSubmittedSource(true);
-                const measureType = this.getMeasureType();
-                const estimateLineItemId = this.getItemId();
-                this.stateService.createAnnotationGroup({
-                  drawingId: this.activeDrawing.id,
-                  estimateId: this.selectedEstimateId,
-                  measureType,
-                  estimateLineItemId,
-                });
                 break;
             }
           },
@@ -878,6 +878,15 @@ export class GraphicalTakeoffComponent implements OnInit {
         });
   }
 
+  isItemValid(): boolean {
+    const estimateItem = this.takeoffMode === TakeoffMode.CustomItem ? this.newCustomItem : this.estimateLineItem;
+
+    return estimateItem.id.length > 0
+        && estimateItem.itemDescription.length > 0
+        && estimateItem.measureType.length > 0
+        && estimateItem.quantity > 0;
+  }
+
   //Custom Item Related
 
   //Only when you change the Item description or Measure Type(Count/Length) on the custom item form.
@@ -885,12 +894,16 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.newCustomItem.itemDescription = customItem.itemDescription;
     this.newCustomItem.measureType = customItem.measureType;
 
-    this.stateService.createAnnotationGroup({
-      drawingId: this.activeDrawing.id,
-      estimateId: this.selectedEstimateId,
-      measureType: this.newCustomItem.measureType,
-      estimateLineItemId: this.newCustomItem.id
-    });
+   // if (customItem.itemDescription?.trim().length && customItem.measureType) {
+      this.stateService.createAnnotationGroup({
+        drawingId: this.activeDrawing.id,
+        estimateId: this.selectedEstimateId,
+        measureType: this.newCustomItem.measureType,
+        estimateLineItemId: this.newCustomItem.id,
+        systemColor: this.TRIMBLE_BLUE_COLOR,
+
+      });
+    //}
   }
 
   //When you click the 'X' button on the quantity field inside the custom item form.
