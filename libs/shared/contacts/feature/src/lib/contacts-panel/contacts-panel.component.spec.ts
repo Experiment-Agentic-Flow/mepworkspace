@@ -151,6 +151,16 @@ describe('ContactsPanelComponent', () => {
     expect(component.reset).toHaveBeenCalledTimes(1);
   });
 
+  it('onOpenPanel should not reset panel if the form are undefined', () => {
+    component.selectedContact = emptyContact;
+    fixture.detectChanges();
+    component.contactForm = undefined;
+
+    component.onOpenPanel();
+
+    expect(component.isEdit).toEqual(false);
+  });
+
   it('should not save contact when the form is invalid', () => {
     spyOn(component.saveContact, 'emit');
     spyOnProperty(component.contactForm, 'invalid').and.returnValue(true);
@@ -217,25 +227,31 @@ describe('ContactsPanelComponent', () => {
     expect(component.showWarningForInvalidEmail).toBeFalsy();
   });
 
-  it('should set empty on fields that are not completed', fakeAsync(() => {
+  it('should set empty on fields that are not completed', () => {
     spyOn(component.saveContact, 'emit');
+
+    const expectedContact: Contact = {
+      id: '',
+      firstName: '',
+      lastName: '',
+      email: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
     spyOnProperty(component.contactForm, 'invalid').and.returnValue(false);
-    const setSpyFirstName = spyOn(component.contactForm.get('firstName'), 'setValue');
-    const setSpyLastName = spyOn(component.contactForm.get('lastName'), 'setValue');
-    const setSpyEmail = spyOn(component.contactForm.get('email'), 'setValue');
-    const setSpyCompany = spyOn(component.contactForm.get('company'), 'setValue');
 
     component.contactForm.patchValue(emptyContact);
     fixture.detectChanges();
-    tick();
 
     component.onSubmit();
 
-    expect(setSpyFirstName).toHaveBeenCalledWith('');
-    expect(setSpyLastName).toHaveBeenCalledWith('');
-    expect(setSpyEmail).toHaveBeenCalledWith('');
-    expect(setSpyCompany).toHaveBeenCalledWith('');
-  }));
+    expect(component.saveContact.emit).toHaveBeenCalledWith(expectedContact);
+  });
 
   it('should trim values form', fakeAsync(() => {
     const contact: Contact = {
