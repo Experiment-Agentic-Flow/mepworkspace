@@ -32,7 +32,7 @@ describe('LicenseFacade', () => {
         'TruEst_Summary',
         'TruEst_Assemblies',
         'TruEst_NewApplicationNavigation',
-        'TruEst_ContractMgmt'
+        'TruEst_ContractManagement'
       ])
     };
 
