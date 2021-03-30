@@ -16,7 +16,7 @@ export class AnnotationsEffects {
     private annotationsService: AnnotationsService,
     private toolsService: ToolsService
   ) {}
-  TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
+
 
    createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
      ofType(AnnotationActions.createAnnotationGroup),
@@ -25,7 +25,7 @@ export class AnnotationsEffects {
          command: COMMAND.startRun,
          commandArgs: {
            type: action.payload.measureType,
-           systemColor: this.TRIMBLE_BLUE_COLOR
+           systemColor: action.payload.systemColor
           },
          message: ''
        };
@@ -145,7 +145,7 @@ export class AnnotationsEffects {
       )
     })
   ));
-  
+
   saveNonTakeoffAnnotations$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.saveNonTakeoffAnnotations),
     concatMap(action => {

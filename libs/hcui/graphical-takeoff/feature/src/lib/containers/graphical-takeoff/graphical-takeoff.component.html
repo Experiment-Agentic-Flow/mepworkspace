@@ -193,14 +193,12 @@
   ></mep-takeoff-toolbar>
 </div>
 <takeoff-bottom-panel
-  [isPanelOpen]="isBottomPanelOpen && isScaleSet"
+  [isPanelOpen]="isBottomPanelOpen && (isScaleSet || activeBottomPanel === 'auditTrail')"
   [activePanel]="activeBottomPanel"
   [customItemsDataSource]="customItemsDataSource"
   [customItemQuantity] = "this.currentLineItemQuantity$ | async"
   [deselectCustomItemRow]="shouldDeselectCustomItemRow"
   [forceQuantityReadonly]="isActiveTakeoff"
-  [isPanelOpen]="isBottomPanelOpen && isScaleSet"
-
   [selectedEstimateId$]="this.stateService.selectedEstimateId$"
   [accessToken$]="this.stateService.accessToken$"
   [customerWbsNodes$]="this.stateService.customerWbsNodes$"

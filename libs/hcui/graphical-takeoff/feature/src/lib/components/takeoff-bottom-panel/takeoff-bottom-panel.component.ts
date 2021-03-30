@@ -94,9 +94,9 @@ export class TakeoffBottomPanelComponent implements OnInit {
 
   emitCustomItemChanged(){
     //Emit only when both description and measure type are present
-    if (this.customItem.itemDescription && this.customItem.measureType) {
+    //if (this.customItem.itemDescription && this.customItem.measureType) {
       this.customItemChanged.emit(this.customItem);
-    }
+    //}
 
   }
 
