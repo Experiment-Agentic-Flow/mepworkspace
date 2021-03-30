@@ -20,16 +20,10 @@ export class ContentBrowserShellComponent implements OnInit {
   foundTrimbleId = '';
   boundObjectName: string;
   parsedValue: string;
-
-  private currentError: string;
   private selectedItem: Product;
 
   constructor(
-    private readonly handlerService: ErrorHandlerService,
     private readonly storeTrimbleId: Store<fromPSState.TrimbleIdState>,
-    private readonly storeError: Store<fromPSState.ErrorState>,
-    private readonly productStore: Store<fromPSState.ProductsState>,
-    private readonly filterStore: Store<fromPSState.FiltersState>,
     private readonly userInfoStore: Store<fromSharedState.UserInfoState>,) {}
 
   ngOnInit(): void {

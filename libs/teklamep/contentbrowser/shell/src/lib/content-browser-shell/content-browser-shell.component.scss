@@ -21,6 +21,7 @@
   }
   .router-area {
     grid-area: router;
+    overflow-y: hidden;
   }
   .app-buttons-area {
     grid-area: app-buttons;
