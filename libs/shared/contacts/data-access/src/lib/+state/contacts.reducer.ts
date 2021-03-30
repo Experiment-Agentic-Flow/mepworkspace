@@ -68,25 +68,12 @@ const reducer = createReducer(
       isPanelOpen: true,
     };
   }),
-  on(ContactsActions.deleteContactSuccess, (state, action) => {
-    let updatedContacts: Contact[];
-
-    if (state.contacts.findIndex((item) => item.id === action.payload) > -1) {
-      updatedContacts = state.contacts.filter((f) => f.id !== action.payload);
-
-      return {
-        ...state,
-        contacts: updatedContacts,
-        isBusy: false,
-        isPanelOpen: false,
-      };
-    }
-    return {
-      ...state,
-      isBusy: false,
-      isPanelOpen: false,
-    };
-  }),
+  on(ContactsActions.deleteContactSuccess, (state, action) => ({
+    ...state,
+    contacts: state.contacts.filter((f) => f.id !== action.payload),
+    isBusy: false,
+    isPanelOpen: false,
+  })),
   on(ContactsActions.deleteContactFailure, (state) => ({
     ...state,
     isBusy: false,
