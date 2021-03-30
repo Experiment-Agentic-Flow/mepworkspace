@@ -73,7 +73,7 @@ export class GraphicalTakeoffPage {
       const attr = await this.ItemInSelectItemDropdown.get(i)
         .element(by.css('[class="d-inline-block"]'))
         .getAttribute('title');
-      browser.controlFlow().execute(function() {
+      await browser.controlFlow().execute(function() {
         browser.executeScript('arguments[0].scrollIntoView(true)', itemFound);
       });
       if (attr === item) {

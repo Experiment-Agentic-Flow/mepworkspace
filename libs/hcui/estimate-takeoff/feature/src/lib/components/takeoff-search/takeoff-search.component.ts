@@ -26,6 +26,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode: WbsNode;
+  isFeatureBaseManageWBS$: Observable<boolean>;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -33,7 +34,9 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimateLineItemService: EstimateLineItemService,
     private translocoService: TranslocoService
-  ) { }
+  ) {
+    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
+  }
 
   ngOnInit() {
     const options = this.contentSearchService.options;

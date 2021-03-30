@@ -12,6 +12,7 @@
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
     (formCanceled)="onCancelForm()"
     [showBusy]="isAddTakeoffBusy"
+    [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
   ></mep-takeoff-add-item>
 </div>

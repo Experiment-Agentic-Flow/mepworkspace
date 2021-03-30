@@ -181,7 +181,7 @@
 <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
   <mep-takeoff-toolbar
     #takeofftoolbar
-    [isAddTakeoffDisabled]="!isScaleSet"
+    [isAddTakeoffDisabled]="!isScaleSet || (isSliderOpened$ | async)"
     [defaultActiveItem]="defaultTakeoffToolbarActiveItem"
     [showNextButton]="true"
     [nextButtonText]="t('nextSummary')"
@@ -218,6 +218,7 @@
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
   (estimateLineItemSubmitted)="onCommit()"
+  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
 ></mep-takeoff-add-item>
 
 <mep-takeoff-add-custom-item
@@ -234,6 +235,7 @@
   [panelWidth]="382"
   [panelHeight]="'calc(100% - 98px)'"
   [panelTopPosition]="'48px'"
+  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
 ></mep-takeoff-add-custom-item>
 
 <!-- to add to mep-takeoff-add-custom-item element later (formSubmitEvent)="onCustomItemFormSubmit($event)" -->

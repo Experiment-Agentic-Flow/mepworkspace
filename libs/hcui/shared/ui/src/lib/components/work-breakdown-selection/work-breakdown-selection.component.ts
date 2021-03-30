@@ -10,6 +10,7 @@ import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 export class WorkBreakdownSelectionComponent implements OnInit {
   @Input() form: FormGroup;
   @Input() items: WbsNode[];
+  @Input() isFeatureBaseManageWBS: boolean = false;
 
   @Input() selectedItem: WbsNode;
 
