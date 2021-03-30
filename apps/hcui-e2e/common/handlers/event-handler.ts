@@ -89,9 +89,9 @@ export class EventHandler {
   }
 
   public async LoopThroughElements(element, nameToFind, getText?) {
-    const cound = await this.CountOfElements(element);
+    const count = await this.CountOfElements(element);
 
-    for (let i = 0; i < cound; i++) {
+    for (let i = 0; i < count; i++) {
       const nameFound = await this.GetElementText(element, i);
       if (nameFound === nameToFind) {
         if (getText == null) {

@@ -14,6 +14,7 @@ import * as PagesResources from '../../common/resources/pages/pages.resources.js
 import { HeaderPage } from '../../page-models/common/header.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../page-models/estimates/estimates.page';
+import { ItemManagerHelper } from '../../common/helpers/item-manager/item-manager.helper';
 
 describe('Create Subsequent Estimate', () => {
   const _createEstimatePage = new CreateEstimatePage();
@@ -31,6 +32,7 @@ describe('Create Subsequent Estimate', () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
     }
+    await new ItemManagerHelper().Cleanup();
     _estimate = await _estimatesHelper.InitializeEstimate();
     await _estimatesHelper.CreateFirstEstimate(_firstEstimate);
   });

@@ -4,7 +4,7 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcu
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, EMPTY, Observable } from 'rxjs';
-import { take, takeWhile } from 'rxjs/operators';
+import { filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -20,9 +20,10 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
-  selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
+  selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedEstimateLineItem$;
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
+  isFeatureBaseManageWBS$: Observable<boolean>;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -30,14 +31,16 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimateLineItemService: EstimateLineItemService,
     private translocoService: TranslocoService
-  ) {}
+  ) {
+    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
+  }
 
   ngOnInit() {
     const options = this.contentSearchService.options;
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
     // Load search configuration for the content providers (this is necessary to render the search bar)
-    this.stateService.contentProviders$.pipe(take(1)).subscribe(providers => {
-      this.contentSearchService.addSearchProviders(providers.map(p => p.contentSearchConfig));
+    this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
+      this.contentSearchService.addSearchProviders(providers.map((p) => p.contentSearchConfig));
     });
 
     combineLatest([
@@ -47,20 +50,29 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
+        this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
+        this.isAddTakeoffBusy = true;
         this.estimateLineItemService.createEstimateLineItemFromCatalog(
           addedItem.data.id,
           selectedEstimateId,
-          contentProviders.find(provider => provider.providerKey === addedItem.providerKey),
+          contentProviders.find((provider) => provider.providerKey === addedItem.providerKey)
         );
       });
 
-    this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
-      if (selectedItem) {
-        this.isAddTakeoffBusy = false;
-        this.estimateLineItem = selectedItem;
-        this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
-      }
-    });
+    this.selectedEstimateLineItem$
+      .pipe(
+        takeWhile(() => this.alive),
+        /*HON-8259 As we show spinner removed condition in html. 
+        As per this change quantity measure type by default its auto selecting count in which 
+        assigning measure type in selected item eventhough not selected any item search results */
+        filter((selectedItem) => !!selectedItem?.itemId)
+      )
+      .subscribe((selectedItem) => {
+        if (selectedItem) {
+          this.isAddTakeoffBusy = false;
+          this.estimateLineItem = selectedItem;
+        }
+      });
 
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
@@ -72,6 +84,10 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     });
   }
 
+  onEstimateLineItemQuantityChanged(quantity: number) {
+    this.estimateTakeoffFacade.takeoffQuantityChanged(quantity);
+  }
+
   onEstimateLineItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.isAddTakeoffBusy = true;
     this.stateService.addEstimateItem(eventObject.estimateItem as EstimateLineItem, eventObject.node as WbsNode);
@@ -79,7 +95,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   onCancelForm() {
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
-    this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
+    this.estimateTakeoffFacade.clearSelectedEstimateLineItem();
   }
 
   ngOnDestroy(): void {

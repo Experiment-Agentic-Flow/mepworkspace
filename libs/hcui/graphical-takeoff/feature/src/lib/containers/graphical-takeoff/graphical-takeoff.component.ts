@@ -1,22 +1,23 @@
-import { Component, OnInit, ViewChild} from '@angular/core';
-import { ToolsService} from '@hcworkspace/canvas';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { ToolsService } from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
   CanvasCommand,
   CanvasObject,
   COMMAND,
-  EstimateLineItem
+  EstimateLineItem,
 } from '@hcworkspace/data-models/estimate-models';
-import { DrawingsDataAccessConfig, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { map, take, takeWhile} from 'rxjs/operators';
+import { distinctUntilChanged,filter, map, take, takeWhile} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
@@ -52,6 +53,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   customItemsDataSource: DataSource;
   ///////
 
+  annotationGroups: AnnotationGroup[];
   activeAnnotations = null;
   activeBottomPanel: string;
   activeCommand: CanvasCommand = null;
@@ -136,7 +138,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   takeoffCanvasContextMenuCommands = [
     {
       id: "commitRunMenuItem",
-      text:  this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
+      text: this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
       command: COMMAND.endRun
     },
     {
@@ -162,21 +164,27 @@ export class GraphicalTakeoffComponent implements OnInit {
   selectedEstimateLineItem$ = this.stateService.selectedEstimateLineItem$;
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
+  isFeatureBaseManageWBS$: Observable<boolean>;
 
   constructor(
     private toolsService: ToolsService,
     public stateService: StateService,
     private translocoService: TranslocoService,
-    private config: DrawingsDataAccessConfig,
-    private contentSearchService: ContentSearchService,
+    private contentSearchService: ContentSearchService
   ) {
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools('pro', false);
-    this.activeDrawing$ = this.stateService.selectedDrawing$;
+    this.activeDrawing$ = this.stateService.selectedDrawing$.pipe(
+      takeWhile(() => this.alive),
+      distinctUntilChanged());
+      
     this.activeCommand$ = this.stateService.activeCommand$;
 
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
+    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
+
+    this.stateService.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe(groups => this.annotationGroups = groups);
   }
 
   ngOnInit() {
@@ -204,7 +212,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       map(([selectedDrawing, allDrawings, searchText]) => {
         let sortedFiltered = [];
         if (allDrawings && allDrawings.length > 0) {
-          if ( searchText === "" ) {
+          if (searchText === "") {
             sortedFiltered = allDrawings;
           }
           else {
@@ -215,7 +223,7 @@ export class GraphicalTakeoffComponent implements OnInit {
           const ndIndex = sortedFiltered.findIndex(drawing => drawing.order === 1000000);
           if (ndIndex > -1) {
             sortedFiltered.unshift(sortedFiltered[ndIndex]);
-            sortedFiltered.splice(ndIndex+1, 1);
+            sortedFiltered.splice(ndIndex + 1, 1);
           }
 
           if (!selectedDrawing) {
@@ -241,7 +249,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       })
     );
 
-    this.stateService.drawingAnnotations$.subscribe(da =>  this.activeAnnotations = {...da});
+    this.stateService.drawingAnnotations$.subscribe(da => this.activeAnnotations = { ...da });
 
     this.stateService.selectedEstimateId$
       .pipe(takeWhile(() => this.alive))
@@ -256,6 +264,8 @@ export class GraphicalTakeoffComponent implements OnInit {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, contentProviders, addedItem]) => {
+        this.isAddTakeoffBusy = true;
+        this.stateService.toggleAddTakeoffItemSlider(true);
         this.stateService.createEstimateLineItem(
           addedItem.data.id,
           selectedEstimateId,
@@ -264,29 +274,35 @@ export class GraphicalTakeoffComponent implements OnInit {
         );
       });
 
-    this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
-      if (selectedItem) {
-        this.isAddTakeoffBusy = false;
-        this.estimateLineItem = selectedItem;
-        this.stateService.toggleAddTakeoffItemSlider(true);
+    this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive),
+      filter((selectedItem) => !!selectedItem?.itemId)
+    )
+    .subscribe((selectedItem) => {
+      // Data coming from state should be treated as an immutable object, meaning we will have a new reference when 
+      // any property on that object is changed.
+      // Added check to verify if we are still dealing with the a new item.
+      if (selectedItem && selectedItem.id !== this.estimateLineItem?.id) {
         this.formCancelled = false;
         this.formSubmitted = false;
         this.closeActiveBottomPanel();
-        //Dispatch an action to create a new Annotation object
+        this.isAddTakeoffBusy = false;
         this.stateService.createAnnotationGroup({
           drawingId: this.activeDrawing.id,
           estimateId: this.selectedEstimateId,
           measureType: selectedItem.measureType,
           estimateLineItemId: selectedItem.id,
-          systemColor: this.TRIMBLE_BLUE_COLOR
+          systemColor: this.TRIMBLE_BLUE_COLOR,
         });
       }
+
+      this.estimateLineItem = selectedItem;
     });
 
-    this.currentLineItemQuantity$.pipe(takeWhile(() => this.alive)).subscribe(quantity => {
-      if (this.estimateLineItem) {
-        this.estimateLineItem.quantity = quantity <= 0 ? undefined : quantity;
-      }
+    this.currentLineItemQuantity$.pipe(
+      takeWhile(() => this.alive),
+      filter(quantity => quantity !== undefined)
+      ).subscribe(quantity => {
+        this.stateService.takeoffQuantityChanged(quantity);
     });
 
     this.isActiveTakeoff$.subscribe(isActive => this.isActiveTakeoff = isActive);
@@ -345,20 +361,32 @@ export class GraphicalTakeoffComponent implements OnInit {
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
           this.activeRun = event.data.currentRun;
-          const rawShapes = this.extractRawShape(this.activeRun);
+          const rawShapes = this.extractRawShapes(this.activeRun, true);
           //Dispatch an action to update the current 'Annotation' object
-          this.stateService.updateCurrentAnnotationGroup(rawShapes)
+          this.stateService.updateCurrentAnnotationGroup(rawShapes);
         }
         break;
-        case CANVAS_CALLBACK.deleteAnnotationCallBack:
-          this.takeoffIdToDelete = event.data?.takeoffId;
-          this.isDeleteTakeoffDialogVisible = true;
-          break;
+      case CANVAS_CALLBACK.deleteAnnotationCallBack:
+        this.takeoffIdToDelete = event.data?.takeoffId;
+        this.isDeleteTakeoffDialogVisible = true;
+        break;
     }
   }
 
-  onShowing(event){
+  onShowing(event) {
     event.cancel = !this.isActiveTakeoff;
+  }
+
+  updateAnnotationGroup(data){
+    if (data.objects.length > 0 && data.objects[0].takeoffId){
+      const annotationGroup = this.annotationGroups.find(group => group.estimateLineItemId === data.objects[0].takeoffId);
+      const quantity = data.groupCount.countedLength === 0 ? data.groupCount.countedCount : data.groupCount.countedLength;
+
+      if (annotationGroup){
+        annotationGroup.annotations = <any>this.extractRawShapes(data.objects,true);
+        this.stateService.updateAnnotationGroup(annotationGroup,quantity);
+      }
+    }
   }
 
   onItemClick(event) {
@@ -376,11 +404,14 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
-  extractRawShape(objects) {
-    const rawShapes: CanvasObject[] = [];
+  extractRawShapes(objects, isTakeoffAnnotation) {
+    const rawShapes: Annotation[] = [];
     for (const obj of objects) {
-      const parsedObject = JSON.parse(obj.rawShape);
-      parsedObject.takeoffId = this.estimateLineItem.id;
+      const parsedObject: Annotation = JSON.parse(obj.rawShape);
+      if ( isTakeoffAnnotation ) {
+        //On update the current estimateLineItem will be null    
+        parsedObject.takeoffId = this.estimateLineItem ? this.estimateLineItem.id : parsedObject.takeoffId;
+      }
       rawShapes.push(parsedObject);
     }
     //for every click rawShapes returns all the shapes in the group
@@ -396,7 +427,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   // NOTE: This will need some more logic, take a look at old takeoff.component.ts function of the same name.
   streamActiveScale() {
     this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
-      if (!activeScale){
+      if (!activeScale) {
         const defaultScale = {
           id: 'defaultscale',
           identifier: {},
@@ -421,7 +452,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.isScaleSet = false;
         this.setScale(defaultScale);
       }
-      else if ((this.activeScale?.id !== activeScale.id)) {
+      else {
         this.isScaleSet = true;
         this.setScale(activeScale);
       }
@@ -448,6 +479,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   deleteDrawing(drawing: DrawingListModel) {
+    this.activeAnnotations = null;
     this.stateService.deleteDrawing(drawing.id);
     this.isDeleteDialogVisible = false;
     this.drawingToDelete = null;
@@ -466,24 +498,24 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
-  onDeleteTakeoffDialogHidden(){
+  onDeleteTakeoffDialogHidden() {
     this.isDeleteTakeoffDialogVisible = false;
   }
 
-  deleteTakeoff(estimateLineItemId, estimateLineItemDescription){
+  deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
     if (estimateLineItemId) {
       this.isDeleteTakeoffDialogVisible = false;
-      this.takeoffIdToDelete = null;      
-      this.stateService.deleteTakeoff(estimateLineItemId,estimateLineItemDescription).pipe(take(1))
+      this.takeoffIdToDelete = null;
+      this.stateService.deleteTakeoff(estimateLineItemId, estimateLineItemDescription).pipe(take(1))
         .subscribe(() => {
           const command = this.toolsService.buildDeleteTakeoffCommand(estimateLineItemId);
           this.stateService.addCanvasCommand(command);
         });
-    }   
+    }
   }
 
-  onRemoveRowFromAuditTrail(estimateLineItem){
-    this.deleteTakeoff(estimateLineItem.id,estimateLineItem.itemDescription);
+  onRemoveRowFromAuditTrail(estimateLineItem) {
+    this.deleteTakeoff(estimateLineItem.id, estimateLineItem.itemDescription);
   }
 
   onDeleteDialogHidden($event) {
@@ -697,7 +729,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   closeActiveBottomPanel() {
     this.isBottomPanelOpen = false;
-    this.toolbar.resetActiveElement();
+    this.toolbar?.resetActiveElement();
   }
 
   ngOnDestroy(): void {
@@ -716,7 +748,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   onCancelForm() {
     this.stateService.toggleAddTakeoffItemSlider(false);
-    this.stateService.resetSelectedEstimateLineItem();
+    this.stateService.clearSelectedEstimateLineItem();
     this.stateService.cancelCurrentTakeoff();
     this.formCancelled = true;
     this.isBottomPanelOpen = true;
@@ -748,13 +780,17 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
+  onEstimateLineItemQuantityChanged(quantity: number) {
+    this.stateService.takeoffQuantityChanged(quantity);
+  }
+
   onCommit() {
     this.isAddTakeoffBusy = true;
     this.formSubmitted = true;
     this.stateService.commitTakeoff().pipe(take(1))
       .subscribe(
         _ => {
-          this.stateService.resetSelectedEstimateLineItem();
+          this.stateService.clearSelectedEstimateLineItem();
           this.stateService.cancelCurrentTakeoff();
           this.stateService.toggleAddTakeoffItemSlider(false);
           this.formCancelled = true;
@@ -764,5 +800,64 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.isAddTakeoffBusy = false;
         }
       );
+  }
+
+  // Handler for data changes on canvas such as create new rectangle, or edit (move) a takeoff line joint, or delete object
+  onDataChanged(event: any) {
+
+    if (event && event.action !== null) {
+
+      const objects = event?.data?.objects;
+
+      // Save action is used for save and edit, check event.data.options.isNew for false or true
+      switch (event.action) {
+        case 'save': 
+
+          // SAVE AND EDIT NON-TAKEOFF ANNOTATIONS
+          // Note highlighter is not implemented. For one thing it probably needs an event fired in mouseup, eg:
+          // self.canvas.fire(self.EVENTS.newObjectAdded, circle);
+          const isNonTakeoffAnnotation = ( ["rectangle","circle","arrow","stickyNote"].includes(objects[0].groupType) );
+          if ( isNonTakeoffAnnotation ) {
+            const annotations: Annotation[] = this.extractRawShapes(objects, false);
+            const annotationGroup: AnnotationGroup = {
+              id: objects[0].groupId, // can't use estimateLineItemId, this provides consistent value whether insert or update
+              drawingId: this.activeDrawing.id,
+              estimateId: this.selectedEstimateId,
+              measureType: null,
+              estimateLineItemId: null,
+              annotations: annotations
+            }
+            this.stateService.saveNonTakeoffAnnotations(annotationGroup);
+          }
+          else{
+            const options = event.data.options;
+            if (options.runEnded === false && options.isNew === false) {
+              this.updateAnnotationGroup(event.data);
+            } 
+          }
+
+          
+
+          break;
+
+      /// DELETE NON-TAKEOFF ANNOTATIONS not implemented yet ///
+      /// this code came from takeoff.component.ts onDataChanged, note comments there previously: ///
+
+      // case 'delete':
+
+      //   // deleteId is the id of the first item taken off
+      //   // this is redundant -- takeoff tickshee is firing the delete -- in redux we get
+      //   // double deleteTakeoff actions
+      //   //not really redundant if delete action originates from the canvas
+      //   // added new property to delete callback to indicate a need to delete from facade.
+      //   if (event.data.hardDelete) {
+      //     const deleteId = event.data.objects[0].groupId;
+      //     this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
+      //   }
+      //   break;
+
+      }
+      
+    }
   }
 }

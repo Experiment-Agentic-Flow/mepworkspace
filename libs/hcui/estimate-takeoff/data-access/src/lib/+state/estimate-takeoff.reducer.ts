@@ -1,4 +1,4 @@
-import {EstimateLineItem, ItemMeasureType} from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
@@ -8,6 +8,7 @@ export interface EstimateTakeoffState {
   isAddTakeoffSliderOpened: boolean;
   selectedEstimateLineItem: EstimateLineItem;
   isEstimateItemCreated: boolean;
+  isEstimateItemQuantityUpdated: boolean;
   isEstimateItemError: boolean;
 }
 
@@ -21,6 +22,7 @@ export const initialState: EstimateTakeoffState = {
   isAddTakeoffSliderOpened: false,
   selectedEstimateLineItem: undefined,
   isEstimateItemCreated: false,
+  isEstimateItemQuantityUpdated: false,
   isEstimateItemError: false
 };
 
@@ -50,7 +52,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.resetSelectedEstimateLineItem.type: {
+    case EstimateTakeoffActions.clearSelectedEstimateLineItem.type: {
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
@@ -60,7 +62,7 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.setSelectedEstimateLineItemMeasureType.type: {
       state = {
         ...state,
-        selectedEstimateLineItem: {...state.selectedEstimateLineItem, measureType: action.measureType as ItemMeasureType}
+        selectedEstimateLineItem: { ...state.selectedEstimateLineItem, measureType: action.measureType as ItemMeasureType }
       };
       break;
     }
@@ -81,11 +83,53 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.updateEstimateLineItemQuantity.type: {
+      state = {
+        ...state,
+        isEstimateItemQuantityUpdated: false,
+        isEstimateItemError: false
+      };
+      break;
+    }
+    case EstimateTakeoffActions.updateEstimateLineItemQuantitySuccess.type: {
+      state = {
+        ...state,
+        isEstimateItemQuantityUpdated: true
+      };
+      break;
+    }
     case EstimateTakeoffActions.estimateTakeoffError.type: {
       state = {
         ...state,
-        selectedEstimateLineItem: { ... state.selectedEstimateLineItem, quantity: undefined },
+        selectedEstimateLineItem: { ...state.selectedEstimateLineItem, quantity: undefined },
         isEstimateItemError: true
+      };
+      break;
+    }
+    case EstimateTakeoffActions.takeoffQuantityChanged.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          quantity: action.quantity
+        },
+      };
+      if (action.quantity === 0) {
+        state.selectedEstimateLineItem.priceTotal = 0;
+        state.selectedEstimateLineItem.laborTotal = 0;
+      }
+      break;
+    }
+    case EstimateTakeoffActions.assemblyQuantityChangedCalculationSuccess.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          unitPrice: action.calculated.unitPrice,
+          labor: action.calculated.unitLabor,
+          priceTotal: action.calculated.totalPrice,
+          laborTotal: action.calculated.totalLabor,
+        },
       };
       break;
     }

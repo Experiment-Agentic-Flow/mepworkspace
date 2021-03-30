@@ -198,5 +198,50 @@ describe('LuckinsContentProvider', () => {
         unitPrice: 200,
       });
     });
+
+    it('should return the default value when the value is null or undefined in content item', () => {
+      const searchService = TestBed.inject(LuckinsSearchService);
+
+      searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
+        of({
+          basicDetails: {
+            catalogueNumber: 'catalog-number',
+            product: 'item-type',
+            shortDescription: 'item-description',
+          },
+          sizesString: ['size'],
+          sizes: [
+            {
+              priceUnit: 'M',
+            },
+          ],
+          quantityIs: '0',
+          tsiItemCode: 'item-id',
+          manufacturerName: 'manufacturer',
+          materialName: 'material',
+        })
+      );
+
+      const subject = TestBed.inject(LuckinsContentProvider);
+
+      let item: ContentItem;
+      subject.getContentDetails('item-id').subscribe((content) => (item = content));
+
+      expect(item).toEqual({
+        catalog: Catalog.Luckins,
+        catalogNumber: 'catalog-number',
+        itemDescription: 'item-description',
+        itemId: 'item-id',
+        itemType: 'item-type',
+        laborHours: 0,
+        manufacturerName: 'manufacturer',
+        materialName: 'material',
+        measureType: ItemMeasureType.Length,
+        priceLaborUnit: 1,
+        priceLaborUnitMeasure: 'M',
+        size: 'size',
+        unitPrice: 0,
+      });
+    });
   });
 });

@@ -12,6 +12,10 @@
   "statusLabel": "Status",
   "ok": "OK",
   "clear": "Löschen",
+  "cancelButton": "Abbrechen",
+  "deleteButton": "Löschen",
+  "deleteItem": "Artikel löschen?",
+  "warningDelete": "Dadurch wird das Artikel endgültig gelöscht",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -49,7 +53,7 @@
     "estimateNameLength": "Der Offerten-Name darf nicht länger als 100 Zeichen sein",
     "estimateNameRequired": "Der Offerten-Name ist erforderlich",
     "estimatorNameRequired": "Der Name des Kalkulators ist erforderlich",
-    "invalidFormatDateAndTime": "Das Datum muss das folgende Format haben: mm.dd.yyyy",
+    "invalidFormatDateAndTime": "Das Datum muss das folgende Format haben: dd.mm.yyyy",
     "invalidDateTooLittle": "Der Eingabetermin muss das Erstellungsdatum der Offerte oder ein späteres Datum haben.",
     "invalidDateMessage": "Der Eingabetermin muss innerhalb eines Jahres nach dem heutigen Tag liegen",
     "unitsRequired": "Einheiten sind erforderlich",
@@ -628,7 +632,9 @@
       "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
       "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update quantities after scale change",
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
-      "saveAnnotationsFailed": "Failed to save the annotations"
+      "saveAnnotationsFailed": "Failed to save the annotations",
+      "updateAnnotationsFailed": "Failed to update annotations",
+      "updateTakeoffSuccess": "Takeoff successfully updated"
     },
     "upload": "Hochladen",
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen",
@@ -647,6 +653,7 @@
     "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
     "laborGreater": "Die Arbeit muss einen Wert von 0.0 oder höher haben",
     "quantityMessage": "Die Menge muss eine Zahl zwischen 0.00 und 99999.00 liegen",
+    "assemblyQuantityMessage": "Die Menge kan niet 0 zijn",
     "grid": {
       "catalogueNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",
@@ -706,6 +713,10 @@
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
       "failedInsert": "Fehler beim Hinzufügen zur Stückliste"
     },
+    "updateItem": {
+      "successUpdate": "Successfully updated the Audit Trail",
+      "failedUpdate": "Failed to update the Audit Trail"
+    },  
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
     }
@@ -1063,8 +1074,8 @@
   },
   "sites": {
     "title": "Standorte",
-    "createNew": "Neu Erstellen",
-    "noSite": "Es sind keine Baustellen zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Neu Erstellen\" eine Baustelle an.",
+    "createNew": "Standorte erstellen",
+    "noSite": "Es sind keine Baustellen zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Standorte erstellen\" eine Baustelle an.",
     "createNewSite": "Neuen Standort erstellen",
     "siteNameColumn": "Name",
     "backToSites": "Zurück zu Baustellen",
@@ -1086,7 +1097,7 @@
     "stateProvince": "Bundesland / Landkreis / Region",
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
-    "siteNamePlaceholder":"[Enter site name]",
+    "siteNamePlaceholder":"Name des Standorts eingeben",
     "addressLine1Placeholder":"[Enter address line 1]",
     "addressLine2Placeholder":"[Enter address line 2]",
     "cityPlaceholder":"[Enter city]",
@@ -1098,7 +1109,12 @@
     "deleteSite": "Baustelle löschen",
     "warningDelete": "Soll diese Baustelle wirklich gelöscht werden?",
     "noSitesFound": "Keine Standorte gefunden",
-    "typeToFilterOrEnter": "Filterbegriff eingeben"
+    "typeToFilterOrEnter": "Filterbegriff eingeben",
+    "sitesPanel": {
+      "panelTitle": "Standorte erstellen",
+      "cancelButton": "Abbrechen",
+      "createButton": "Erstellen"
+    }
   },
   "country-select":{
     "countryPlaceholder":"Land eingeben",
@@ -1130,7 +1146,8 @@
   "workBreakdownStructure": {
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
-      "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]"
+      "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]",
+      "manageWorkBreakdownOption": "Gliederungen verwalten"
     }
   },
   "countries": {
@@ -1500,10 +1517,6 @@
       },
       "creationDate":"Datum der Erstellung"
     },
-    "cancelButton": "Abbrechen",
-    "deleteButton": "Löschen",
-    "deletePurchaseOrder": "Bestellung löschen",
-    "warningDelete": "Soll diese Bestellung wirklich gelöscht werden?",
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
     "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden",
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
