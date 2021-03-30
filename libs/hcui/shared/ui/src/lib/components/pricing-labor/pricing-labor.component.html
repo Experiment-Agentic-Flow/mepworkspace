@@ -98,12 +98,12 @@
           </dx-number-box>
         </div>
 
-        <div *dxTemplate="let data of 'priceEditTemplate'">
+        <div *dxTemplate="let priceDataSource of 'priceEditTemplate'">
           <dx-number-box
             #tbPrice
             id="tbPrice"
-            value="{{ data.data.price }}"
-            (onValueChanged)="onPriceChanged(data, this.tbPrice.value)"
+            value="{{ priceDataSource.data.price }}"
+            (onValueChanged)="onPriceChanged(priceDataSource, this.tbPrice.value)"
             valueChangeEvent="change"
             format="#,##0.##"
             dataType="number"
@@ -171,12 +171,12 @@
           headerCellTemplate="totalLaborHeader"
           [calculateCellValue]="calculateTotalLabor"
         ></dxi-column>
-        <div *dxTemplate="let data of 'laborEditTemplate'">
+        <div *dxTemplate="let laborDataSource of 'laborEditTemplate'">
           <dx-number-box
             #tbLabor
             id="tbLabor"
-            value="{{ data.data.labor }}"
-            (onValueChanged)="onLaborChanged(data, this.tbLabor.value)"
+            value="{{ laborDataSource.data.labor }}"
+            (onValueChanged)="onLaborChanged(laborDataSource, this.tbLabor.value)"
             format="#,##0.###"
             dataType="number"
           >
