@@ -17,7 +17,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { filter, map, take, takeWhile} from 'rxjs/operators';
+import { distinctUntilChanged,filter, map, take, takeWhile} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
@@ -53,6 +53,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   customItemsDataSource: DataSource;
   ///////
 
+  annotationGroups: AnnotationGroup[];
   activeAnnotations = null;
   activeBottomPanel: string;
   activeCommand: CanvasCommand = null;
@@ -172,11 +173,16 @@ export class GraphicalTakeoffComponent implements OnInit {
   ) {
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools('pro', false);
-    this.activeDrawing$ = this.stateService.selectedDrawing$;
+    this.activeDrawing$ = this.stateService.selectedDrawing$.pipe(
+      takeWhile(() => this.alive),
+      distinctUntilChanged());
+      
     this.activeCommand$ = this.stateService.activeCommand$;
 
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
+
+    this.stateService.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe(groups => this.annotationGroups = groups);
   }
 
   ngOnInit() {
@@ -369,6 +375,18 @@ export class GraphicalTakeoffComponent implements OnInit {
     event.cancel = !this.isActiveTakeoff;
   }
 
+  updateAnnotationGroup(data){
+    if (data.objects.length > 0 && data.objects[0].takeoffId){
+      const annotationGroup = this.annotationGroups.find(group => group.estimateLineItemId === data.objects[0].takeoffId);
+      const quantity = data.groupCount.countedLength === 0 ? data.groupCount.countedCount : data.groupCount.countedLength;
+
+      if (annotationGroup){
+        annotationGroup.annotations = <any>this.extractRawShapes(data.objects,true);
+        this.stateService.updateAnnotationGroup(annotationGroup,quantity);
+      }
+    }
+  }
+
   onItemClick(event) {
     this.processCommandRequest(event.itemData.command);
   }
@@ -389,7 +407,8 @@ export class GraphicalTakeoffComponent implements OnInit {
     for (const obj of objects) {
       const parsedObject: Annotation = JSON.parse(obj.rawShape);
       if ( isTakeoffAnnotation ) {
-        parsedObject.takeoffId = this.estimateLineItem.id;
+        //On update the current estimateLineItem will be null    
+        parsedObject.takeoffId = this.estimateLineItem ? this.estimateLineItem.id : parsedObject.takeoffId;
       }
       rawShapes.push(parsedObject);
     }
@@ -808,6 +827,14 @@ export class GraphicalTakeoffComponent implements OnInit {
             }
             this.stateService.saveNonTakeoffAnnotations(annotationGroup);
           }
+          else{
+            const options = event.data.options;
+            if (options.runEnded === false && options.isNew === false) {
+              this.updateAnnotationGroup(event.data);
+            } 
+          }
+
+          
 
           break;
 

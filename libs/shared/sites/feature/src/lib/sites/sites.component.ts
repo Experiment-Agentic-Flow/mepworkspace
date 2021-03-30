@@ -12,11 +12,15 @@ import { Observable } from 'rxjs';
 })
 export class SitesComponent implements OnInit {
   sites$: Observable<Site[]>;
+  isPanelOpen$: Observable<boolean>;
+  isSpinnerVisible$: Observable<boolean>;
 
   constructor(private sitesFacade: SitesFacade, private router: Router, private transloco:TranslocoService) {}
 
   ngOnInit() {
     this.sites$ = this.sitesFacade.sites$;
+    this.isPanelOpen$ = this.sitesFacade.isPanelOpen$;
+    this.isSpinnerVisible$ = this.sitesFacade.isBusy$;
   }
 
   composeSiteAddress = (site: Site) => {
@@ -36,5 +40,17 @@ export class SitesComponent implements OnInit {
 
   editSelectedSite(event) {
     this.router.navigate(['sites/details'], { queryParams: { id: event.data.id } });
+  }
+
+  onOpenSitesPanel() {
+    this.sitesFacade.openPanel();
+  }
+
+  onCloseSitesPanel() {
+    this.sitesFacade.closePanel();
+  }
+
+  onSaveSite(site: Site) {
+    this.sitesFacade.saveSite(site);
   }
 }
