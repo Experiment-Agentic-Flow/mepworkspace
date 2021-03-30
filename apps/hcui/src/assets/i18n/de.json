@@ -998,8 +998,8 @@
     "pleaseAddContact": "Bitte fügen Sie zuerst einen Kontakt hinzu",
     "sidePanelButton": "Kontakt erstellen",
     "contactsPanel": {
-      "panelTitleCreate": "Kontakt erstellen",
-      "panelTitleEdit": "Kontakt bearbeiten",
+      "titleForCreate": "Kontakt erstellen",
+      "titleForEdit": "Kontakt bearbeiten",
       "saveButton": "Speichern",
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen"

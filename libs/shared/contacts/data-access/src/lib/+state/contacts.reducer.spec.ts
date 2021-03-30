@@ -193,7 +193,7 @@ describe('Contacts Reducer', () => {
     expect(newState).toEqual({ ...initialState, contacts: contactsAfterDelete, isBusy: false, isPanelOpen: false });
   });
 
-  it('DeleteContactSuccess - should not update the contacts list when then contact id is not been successfuly deleted', () => {
+  it('DeleteContactSuccess - should not update the contacts list when the contact id to be deleted has not been found.', () => {
     const contact: Contact = {
       id: '2000',
       firstName: 'Errata',
@@ -208,17 +208,15 @@ describe('Contacts Reducer', () => {
       country: '',
     };
 
-    const initialContacts: Contact[] = [contact];
-    const contactsAfterDelete = [contact];
     initialState.isBusy = true;
     initialState.isPanelOpen = true;
-    initialState.contacts = initialContacts;
+    initialState.contacts = [contact];
 
     const newState = contactsReducer(initialState, deleteContactSuccess({ payload: contact.id + 1 }));
 
     expect(newState).toEqual({
       ...initialState,
-      contacts: contactsAfterDelete,
+      contacts: [contact],
       isBusy: false,
       isPanelOpen: false,
     });

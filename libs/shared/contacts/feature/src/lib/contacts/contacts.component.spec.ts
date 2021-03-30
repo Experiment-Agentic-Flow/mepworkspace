@@ -222,7 +222,7 @@ describe('ContactsComponent', () => {
   });
 
   describe('onDeleteContact', () => {
-    it('should remain on the same page when the cancel button from the delete pop-up is pressed', fakeAsync(() => {
+    it('should remain with an open sider on the page when the cancel buttom from the pop-up is pressed', fakeAsync(() => {
       const contact: Contact[] = [
         {
           id: '123',
@@ -330,7 +330,7 @@ describe('ContactsComponent', () => {
 
       spyOnProperty(contactsFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
-      const delteContactSpy = spyOn(contactsFacadeStub, 'deleteContact');
+      const deleteContactSpy = spyOn(contactsFacadeStub, 'deleteContact');
 
       const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
@@ -347,7 +347,7 @@ describe('ContactsComponent', () => {
 
       expect(confirmSpy).toHaveBeenCalled();
       expect(cancelButtonResult).toBeFalsy();
-      expect(delteContactSpy).toHaveBeenCalledTimes(0);
+      expect(deleteContactSpy).toHaveBeenCalledTimes(0);
     }));
 
     it('should delete the contact when click remove from dialog', fakeAsync(() => {

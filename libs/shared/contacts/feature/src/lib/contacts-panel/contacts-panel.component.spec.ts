@@ -276,7 +276,7 @@ describe('ContactsPanelComponent', () => {
   }));
 
   describe('onSubmit', () => {
-    it('should emit saveContact event when Create button is pressed and are a valid form', () => {
+    it('should emit saveContact event when onSubmit() method is called and there is a valid form', () => {
       spyOn(component.saveContact, 'emit');
       spyOnProperty(component.contactForm, 'invalid').and.returnValue(false);
 
@@ -288,7 +288,7 @@ describe('ContactsPanelComponent', () => {
       expect(component.saveContact.emit).toHaveBeenCalledTimes(1);
     });
 
-    it('should close the slider when the form is submitted', () => {
+    it('should emit closeContactsPanel event when onSubmit() method is called and there is a valid form', () => {
       component.selectedContact = testContact;
       spyOn(component.closeContactsPanel, 'emit');
       spyOnProperty(component.contactForm, 'invalid').and.returnValue(false);
@@ -300,19 +300,19 @@ describe('ContactsPanelComponent', () => {
     });
   });
 
-  it('should get the selected Contact', () => {
+  it('get() selectedContact should get the selected Contact', () => {
     component.isPanelOpen = true;
-    const contactSelected = testContact;
-    contactSelected.id = '1';
-    component.selectedContact = contactSelected;
+    const selectedContact = testContact;
+    selectedContact.id = '1';
+    component.selectedContact = selectedContact;
     fixture.detectChanges();
 
     const result = component.selectedContact;
 
-    expect(result).toEqual(contactSelected);
+    expect(result).toEqual(selectedContact);
   });
 
-  it('onDelete should emit delete', () => {
+  it('onDelete should emit delete event', () => {
     spyOn(component.deleteContact, 'emit');
     component.selectedContact = testContact;
     fixture.detectChanges();
@@ -357,7 +357,7 @@ describe('ContactsPanelComponent', () => {
         false,
       ]
     )
-    .it('should change isEdit if creating or editing a contact', (contact, expectedValue) => {
+    .it('should set isEdit value based on the selectedContact object input', (contact, expectedValue) => {
       component.selectedContact = contact;
       fixture.detectChanges();
 
