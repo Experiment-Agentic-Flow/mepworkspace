@@ -75,7 +75,7 @@ describe('Full screen takeoff, Roll up assembly and non-assembly item tests', ()
         })
 
         it('should display correct total price on the footer of the summary page', async () => {
-            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$879.02');
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$879.03');
         })
 
         it('should display correct total labor on the footer of the summary page', async () => {

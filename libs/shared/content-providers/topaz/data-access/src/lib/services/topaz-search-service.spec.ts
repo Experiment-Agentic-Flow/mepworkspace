@@ -28,7 +28,7 @@ describe('TopazSearchService', () => {
       componentGroup: "spam spam sausage eggs spam bacon and spam",
       description: "hammer time", 
       accubid: { accubidLabor: 1.11, uom: "C" }, 
-      traser: { column3Price: 11.11, unitOfMeasureQuantity: "42.42" }
+      traser: { column3Price: 11.11, uom: "C" }
     }
   
     mappedTopazViewModel = {
@@ -47,7 +47,7 @@ describe('TopazSearchService', () => {
       usPrice: 11.11,
       canPrice: 11.11,
       netPrice: 11.11,
-      pricePerUnit: "42.42"
+      pricePerUnit: "100"
     }
 
     TestBed.configureTestingModule({
@@ -425,35 +425,78 @@ describe('TopazSearchService', () => {
         expect(result.netPrice).toEqual(mockTopazItemResponse.traser.column3Price);
       });
 
-      it('should map "unitOfMeasureQuantity" to "pricePerUnit"', () => {
+      it('should map "uom" to "pricePerUnit"', () => {
         const subject = TestBed.inject(TopazSearchService);
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
-        expect(result.pricePerUnit).toEqual(mockTopazItemResponse.traser.unitOfMeasureQuantity);
+        mockTopazItemResponse.traser.uom = "C";
+        expect(result.pricePerUnit).toEqual("100");
       });
     });
 
-    describe('accubid UOM fallback for missing unitOfMeasureQuantity', () => {
-      it('should set "pricePerUnit" based on accubid UOM if trade service does not have a unitOfMeasureQuantity and has a valid UOM', () => {
+    describe('pricePerUnit fallbacks for variance in UOM values', () => {
+      it('should set "pricePerUnit" based on accubid UOM if trade service does not have a UOM and has a valid UOM', () => {
         const subject = TestBed.inject(TopazSearchService);
         const mockModified: TopazItemResponse = { ...mockTopazItemResponse }
-        delete mockModified.traser.unitOfMeasureQuantity;
+        delete mockModified.traser.uom;
         const result = subject.mapTopazResponseToViewModel(mockModified);
         expect(result.pricePerUnit).toEqual("100"); // UOM is "C" which translates to 100
       });
 
-      it('should not set "pricePerUnit" based on accubid UOM if trade service does not have a unitOfMeasureQuantity but UOM is unknown', () => {
+      it('should not set "pricePerUnit" based on accubid UOM if trade service does not have a UOM but UOM is unknown', () => {
         const subject = TestBed.inject(TopazSearchService);
         const mockModified: TopazItemResponse = { ...mockTopazItemResponse }
-        delete mockModified.traser.unitOfMeasureQuantity;
+        delete mockModified.traser.uom;
         mockModified.accubid.uom = "asdf";
         const result = subject.mapTopazResponseToViewModel(mockModified);
-        expect(result.pricePerUnit).toEqual(mockTopazItemResponse.traser.unitOfMeasureQuantity);
+        expect(result.pricePerUnit).toEqual(mockTopazItemResponse.traser.uom);
       });
 
-      it('should not set "pricePerUnit" based on accubid UOM if trade service has a unitOfMeasureQuantity', () => {
+      it('should not set "pricePerUnit" based on accubid UOM if trade service has a UOM', () => {
         const subject = TestBed.inject(TopazSearchService);
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
-        expect(result.pricePerUnit).toEqual(mockTopazItemResponse.traser.unitOfMeasureQuantity);
+        mockTopazItemResponse.accubid.uom = "E";
+        mockTopazItemResponse.traser.uom = "C";
+        expect(result.pricePerUnit).toEqual("100");
+      });
+
+      it('should set "pricePerUnit" based on accubid UOM if trade service UOM is smaller', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        mockTopazItemResponse.traser.uom = "E"; // 1
+        mockTopazItemResponse.accubid.uom = "C"; // 100
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        expect(result.pricePerUnit).toEqual("100");
+      });
+
+      it('should set "pricePerUnit" based on the trade service UOM if accubid UOM is smaller', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        mockTopazItemResponse.traser.uom = "C"; // 1
+        mockTopazItemResponse.accubid.uom = "E"; // 100
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        expect(result.pricePerUnit).toEqual("100");
+      });
+    });
+
+    describe('Apply price/labor factors for variance in UOM values', () => {
+      it('should apply a "labor" factor using the trade service UOM if accubid UOM is smaller', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        mockTopazItemResponse.traser.uom = "C"; // 100
+        mockTopazItemResponse.accubid.uom = "E"; // 1
+        mockTopazItemResponse.accubid.accubidLabor = 5;
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        
+        expect(result.trimbleLabor).toEqual(500);
+      });
+
+      it('should apply a "price" factor using the accubid UOM if trade service UOM is smaller', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        mockTopazItemResponse.traser.uom = "E"; // 1
+        mockTopazItemResponse.accubid.uom = "C"; // 100
+        mockTopazItemResponse.traser.column3Price = 5;
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        
+        expect(result.usPrice).toEqual(500);
+        expect(result.canPrice).toEqual(500);
+        expect(result.netPrice).toEqual(500);
       });
     });
 
