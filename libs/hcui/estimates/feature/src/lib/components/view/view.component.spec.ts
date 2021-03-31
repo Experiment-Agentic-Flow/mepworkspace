@@ -209,7 +209,7 @@ describe('ViewComponent', () => {
     expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should call resetLastUserWbsNode() when onEstimateDuplicate() is called if featureWbs is false', () => {
+  it('should not call resetLastUserWbsNode() when onEstimateDuplicate() is called if featureWbs is false', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));

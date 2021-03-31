@@ -307,7 +307,6 @@ describe('TakeoffSearchComponent', () => {
     const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
     stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
     stateService.featureWBS$ = of(true);
-    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('Estimate_Id'));
 
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;

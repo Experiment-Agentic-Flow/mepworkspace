@@ -15,7 +15,6 @@ describe('EstimateLineItemHelper', () => {
 
     const wbsFacadeStub: WbsFacade = <any>{
         lastCreatedNode$: of(),
-        lastUsedNode$: of(),
         prepareNodeCreation() {},
         setLastUserWbsNode() {}
     };
@@ -144,8 +143,6 @@ describe('EstimateLineItemHelper', () => {
 
     const selectedNode = <WbsNode>{ id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' };
     wbsFacade.lastCreatedNode$ = of(null);
-    wbsFacade.lastUsedNode$ = of(selectedNode);
-
 
     const estimateItemHelper: EstimateItemHelper = TestBed.inject(EstimateItemHelper);
     const buildItemWbsMetadataSpy = spyOn(estimateItemHelper, 'buildItemWbsMetadata');
@@ -159,7 +156,7 @@ describe('EstimateLineItemHelper', () => {
     expect(buildItemWbsMetadataSpy).toHaveBeenCalledWith(estimateItem, selectedNode);
   });
 
-  it('addEstimateItem() should call setLastUserWbsNode when featureWbs is true, node exists and the node it is different from the last selection', () => {
+  it('addEstimateItem() should call setLastUserWbsNode when featureWbs is true and node exists', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     const setLastUserWbsNodeSpy = spyOn(wbsFacade, 'setLastUserWbsNode');
@@ -167,27 +164,6 @@ describe('EstimateLineItemHelper', () => {
     licenseFacade.featureWBS$ = of(true);
 
     const selectedNode = <WbsNode>{ id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' };
-    wbsFacade.lastUsedNode$ = of(<WbsNode>{ id: 'node1234', nodeName: 'Level y', treeId: 'tree11', forestId: 'forest22' });
-
-    const estimateItemHelper: EstimateItemHelper = TestBed.inject(EstimateItemHelper);
-
-    const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
-
-    estimateItemHelper.addEstimateItem(estimateItem, selectedNode);
-
-    expect(setLastUserWbsNodeSpy).toHaveBeenCalledWith(selectedNode);
-  });
-
-  it('addEstimateItem() should call setLastUserWbsNode when featureWbs is true, node exists and lastUsedNode is null', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    const setLastUserWbsNodeSpy = spyOn(wbsFacade, 'setLastUserWbsNode');
-
-    licenseFacade.featureWBS$ = of(true);
-
-    const selectedNode = <WbsNode>{ id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' };
-    wbsFacade.lastCreatedNode$ = of(null);
-    wbsFacade.lastUsedNode$ = of(null);
 
     const estimateItemHelper: EstimateItemHelper = TestBed.inject(EstimateItemHelper);
 
