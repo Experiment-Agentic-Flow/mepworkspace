@@ -8,9 +8,7 @@ import { Table } from '../../models/table.model';
 import { DistributionTableService } from '../../services/distribution-table.service';
 import { HangersState } from '../../+state/hangers.reducer';
 import { select, Store } from '@ngrx/store';
-import { InitPreferences, InitTable, InitTables } from '../../+state/hangers-initialize.actions';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
-import { first } from 'rxjs/operators';
 import { BehaviorSubject } from 'rxjs';
 
 @Component({
@@ -35,7 +33,7 @@ export class DistributionComponent implements OnInit {
   ngOnInit() {
     this.getTable();
     this.getAllTables();
-
+    this.setPreferences();
 
     //Disable until we have a running microservice
     
@@ -61,12 +59,12 @@ export class DistributionComponent implements OnInit {
     //   this.connected$.subscribe(connected => {
     //     console.log("Connected: ", connected);
     //   });
-    }
+  }
   
-    connected(data: boolean) {
-      this.connState = data;
-      this.connected$.next(this.connState);
-    }
+  connected(data: boolean) {
+    this.connState = data;
+    this.connected$.next(this.connState);
+  }
 
   setPreferences() {
     this.store.select(getDistributionPreferences).subscribe((value: DistributionPreferences) => {

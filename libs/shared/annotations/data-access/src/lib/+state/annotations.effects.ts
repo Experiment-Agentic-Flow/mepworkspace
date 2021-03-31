@@ -17,6 +17,7 @@ export class AnnotationsEffects {
     private toolsService: ToolsService
   ) {}
 
+
    createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
      ofType(AnnotationActions.createAnnotationGroup),
      concatMap(action => {
@@ -144,7 +145,7 @@ export class AnnotationsEffects {
       )
     })
   ));
-  
+
   saveNonTakeoffAnnotations$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.saveNonTakeoffAnnotations),
     concatMap(action => {

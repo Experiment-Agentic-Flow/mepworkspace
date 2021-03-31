@@ -4,7 +4,7 @@ import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ReactiveFormsModule } from '@angular/forms';
-import { BehaviorSubject, of, Observable } from 'rxjs';
+import { of } from 'rxjs';
 
 import { PurchaseOrdersPanelComponent } from './purchase-orders-panel.component';
 
