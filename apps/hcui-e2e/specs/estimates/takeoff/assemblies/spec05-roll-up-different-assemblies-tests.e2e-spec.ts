@@ -74,7 +74,7 @@ describe('Full screen takeoff, Roll up common items from different assemblies te
         })
 
         it('should display correct total price on the footer of the summary page', async () => {
-            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$859.00');
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$859.01');
         })
 
         it('should display correct total labor on the footer of the summary page', async () => {

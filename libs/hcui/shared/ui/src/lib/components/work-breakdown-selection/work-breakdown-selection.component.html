@@ -15,7 +15,8 @@
       addTagText=""
       [selectOnTab]="true"
       [clearable]="false"
-      (change)="onChanges($event)"
+      (change)="onNodeChange($event)"
+      [(ngModel)]="selectedItem">
     >
       <ng-template ng-label-tmp let-item="item" let-clear="clear">
         <div class="wbs-tag">
