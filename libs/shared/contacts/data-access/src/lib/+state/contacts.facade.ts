@@ -1,18 +1,18 @@
-import { Injectable } from "@angular/core";
-import { ContactsPartialState } from "./contacts.reducer";
-import { Store } from "@ngrx/store";
-import { contactsQuery } from "./contacts.selectors";
+import { Injectable } from '@angular/core';
+import { ContactsPartialState } from './contacts.reducer';
+import { Store } from '@ngrx/store';
+import { contactsQuery } from './contacts.selectors';
 import * as ContactsActions from './contacts.actions';
-import { Contact } from "../models/contact";
+import { Contact } from '../models/contact';
 
 @Injectable()
 export class ContactsFacade {
   contacts$ = this.store.select(contactsQuery.getContacts);
   loadedContactsStatus$ = this.store.select(contactsQuery.getLoadedContactsStatus);
-  isBusy$ =  this.store.select(contactsQuery.getStatus);
-  isPanelOpen$ =  this.store.select(contactsQuery.getStatusPanel);
+  isBusy$ = this.store.select(contactsQuery.getStatus);
+  isPanelOpen$ = this.store.select(contactsQuery.getStatusPanel);
 
-  constructor(private store: Store<ContactsPartialState>) { }
+  constructor(private store: Store<ContactsPartialState>) {}
 
   loadContacts() {
     this.store.dispatch(ContactsActions.loadContacts());
@@ -23,7 +23,7 @@ export class ContactsFacade {
   }
 
   deleteContact(contactId: string) {
-    this.store.dispatch(ContactsActions.deleteContact( {payload: contactId }));
+    this.store.dispatch(ContactsActions.deleteContact({ payload: contactId }));
   }
 
   openPanel() {
