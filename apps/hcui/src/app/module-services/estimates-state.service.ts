@@ -32,6 +32,7 @@ export class EstimatesStateService extends StateService {
   regionLocales: Record<Region, string>;
   companySettings$: Observable<CompanySettings>;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
+  featureWBS$: Observable<boolean>;
 
   constructor(
     licenseFacade: LicenseFacade,
@@ -56,6 +57,7 @@ export class EstimatesStateService extends StateService {
     this.companySettings$ = appSettingsFacade.companySettings$;
     this.userName$ = mepAuthenticateFacade.userName$;
     this.regionLocales = appSettingsConfig.regionLocales;
+    this.featureWBS$ = licenseFacade.featureWBS$;
   }
 
   resetUnassignedScheduleItems() {

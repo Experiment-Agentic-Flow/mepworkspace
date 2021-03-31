@@ -1,7 +1,6 @@
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, EMPTY, Observable } from 'rxjs';
@@ -14,7 +13,6 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./takeoff-search.component.scss'],
 })
 export class TakeoffSearchComponent implements OnInit, OnDestroy {
-  @ViewChild('takeoffItemSlider') takeoffItemSlider: TakeoffAddItemComponent;
   alive = true;
   isAddTakeoffBusy = false;
   estimateLineItem: EstimateLineItem;

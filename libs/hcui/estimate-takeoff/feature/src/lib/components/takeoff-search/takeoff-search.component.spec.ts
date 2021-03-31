@@ -65,11 +65,8 @@ describe('TakeoffSearchComponent', () => {
     },
     featureWBS$: of(false),
     lastUsedNode$: EMPTY,
-    lastEstimateIdUsed$: of(),
     customerWbsNodes$: of(),
     addEstimateItem() {},
-    setLastEstimateIdUsed() {},
-    setLastUsedNode() {},
   };
 
   const estimateTakeoffFacadeStub = <any>{
@@ -305,7 +302,7 @@ describe('TakeoffSearchComponent', () => {
     expect(addEstimateItemSpy).toHaveBeenCalledWith(eventOject.estimateItem, eventOject.node);
   });
 
-  it('should set selectedWbsNode$', () => {
+  it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
     stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
@@ -320,6 +317,17 @@ describe('TakeoffSearchComponent', () => {
     component.selectedWbsNode$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(wbsNode);
+  });
+
+  it('should set selectedWbsNode$ to EMPTY when featureWBS$ is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(false);
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.selectedWbsNode$).toBe(EMPTY);
   });
 
   it('should update state when the takeoff quantity is updated by the user inputting a quantity', () => {

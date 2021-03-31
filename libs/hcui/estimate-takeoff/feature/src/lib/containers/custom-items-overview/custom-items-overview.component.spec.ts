@@ -25,7 +25,6 @@ describe('CustomItemsOverviewComponent', () => {
     wbsLastCreatedNode$: EMPTY,
     featureWBS$: EMPTY,
     lastUsedNode$: EMPTY,
-    lastEstimateIdUsed$: of(),
     currencySymbol$: of(),
     get isEUContent$() {
       return of();
@@ -37,8 +36,6 @@ describe('CustomItemsOverviewComponent', () => {
       return of();
     },
     addEstimateItem() {},
-    setLastEstimateIdUsed() {},
-    setLastUsedNode() {},
   };
 
   const estimateLineItemServiceStub: EstimateLineItemService = <any>{
@@ -296,25 +293,30 @@ describe('CustomItemsOverviewComponent', () => {
     expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
   });
 
-  it('should set selectedWbsNode$', () => {
+  it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
     stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
     stateService.featureWBS$ = of(true);
-    const lastEstimateIdUsed = 'lastEstimateIdUsed';
-    const estimateId = lastEstimateIdUsed;
-    const accessToken = '979659659-23131-2313';
-    stateService.selectedEstimateId$ = of(estimateId);
-    stateService.accessToken$ = of(accessToken);
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
-    component.selectedEstimateId = 'lastEstimateIdUsed';
     fixture.detectChanges();
 
     const emit = [];
     component.selectedWbsNode$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(wbsNode);
+  });
+
+  it('should set selectedWbsNode$ to EMPTY when featureWBS$ is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(false);
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.selectedWbsNode$).toBe(EMPTY);
   });
 });
