@@ -5,6 +5,8 @@ import { StateService } from '../../application-services/state.service';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
+import { Guid } from 'guid-typescript';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-graphical-takeoff-custom-items-overview',
@@ -18,10 +20,9 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   wbsNodes$: Observable<WbsNode[]>;
   selectedEstimateId: string;
 
-  selectedCustomItem: EstimateLineItem;
   viewType$ = this.stateService.contentViewType$;
   isTakeoffItemSliderOpened = false;
-  shouldDeselectRow = new BehaviorSubject(false);
+  @Input() shouldDeselectRow: BehaviorSubject<boolean>;
   isCustomFormSubmitted = false;
   isCustomFormCleared = false;
   @Input() customItemQuantity;
@@ -45,6 +46,8 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   @Output() customItemDescriptionChanged = new EventEmitter<string>();
   @Output() customItemQuantityCleared = new EventEmitter<any>();
   @Output() customItemMeasureTypeChanged = new EventEmitter<any>();
+
+  @Output() customItemSelected = new EventEmitter<EstimateLineItem>();
 
   constructor(private stateService: StateService) {}
 
@@ -98,59 +101,15 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
     this.customItemFormSubmitted.emit(eventObject);
   }
 
-  onAddTakeoffItemSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-    this.isCustomFormSubmitted = false;
-    const estimateTakeoffItem: EstimateLineItem = {
-      id: null,
-      catalog: null,
-      catalogNumber: null,
-      itemDescription: null,
-      discountMultiplier: null,
-      estimateId: null,
-      itemId: null,
-      itemType: null,
-      labor: null,
-      laborTotal: null,
-      manufacturer: null,
-      material: null,
-      measureType: null,
-      netPrice: null,
-      priceLaborUnit: null,
-      priceLaborUnitDisplayValue: null,
-      priceTotal: null,
-      sizeString: null,
-      sizes: null,
-      unitPrice: null,
-      quantity: null,
-      wbsMetadata: null,
-      isAssembly: false
-    };
-
-    const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
-    const node: WbsNode = eventObject.node;
-
-    Object.keys(estimateTakeoffItem).forEach((key) => (estimateTakeoffItem[key] = estimateLineItem[key]));
-    //id must be reset for the newly created custom-item
-    estimateTakeoffItem.id = null;
-
-    this.stateService.addEstimateItem(estimateTakeoffItem, node);
-
-    this.isTakeoffItemSliderOpened = false;
-    this.shouldDeselectRow.next(true);
-  }
-
   onCustomItemSelected(rowEventObject) {
-    this.isTakeoffItemSliderOpened = true;
-    this.selectedCustomItem = rowEventObject;
-    this.selectedCustomItem.quantity = null;
-    this.selectedCustomItem.wbsMetadata = null;
+    // cloneDeep to create a new copy of the selected custom object for takeoff slider
+    const selectedCustomItem = _.cloneDeep(rowEventObject);
+    selectedCustomItem.id = Guid.create().toString();
+    selectedCustomItem.quantity = null;
+    selectedCustomItem.wbsMetadata = null;
 
     //Dispatch an event so the graphical takeoff component knows to start takeoff.
-  }
-
-  onCancelForm() {
-    this.isTakeoffItemSliderOpened = false;
-    this.shouldDeselectRow.next(true);
+    this.customItemSelected.emit(selectedCustomItem);
   }
 
   handleCustomItemDescriptionChange(value: string) {

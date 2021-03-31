@@ -13,6 +13,7 @@ import { MockDirective } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
+import { Contact } from '@hcworkspace/shared/contacts/data-access';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -689,5 +690,22 @@ describe('SendQuoteComponent', () => {
 
     expect(summarySpy).toHaveBeenCalledTimes(1);
   });
-  
+
+  it('addCustomEmailOnlyContactTag should return a contact object which contains just an id and an email with identical values', () => {
+    const expectedContact: Contact = {
+      id: 'mike.ralph@trimble.com',
+      email: 'mike.ralph@trimble.com',
+      firstName: '',
+      lastName: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    const emailOnlyContact: Contact = component.addCustomEmailOnlyContactTag('mike.ralph@trimble.com');
+    expect(emailOnlyContact).toEqual(expectedContact);
+  });
 });

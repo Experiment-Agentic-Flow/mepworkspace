@@ -39,11 +39,12 @@ export class TakeoffBottomPanelComponent implements OnInit {
   @Input() isSwissRegion$;
   @Input() isEUContent$;
   @Input() estimateIndustry$;
+  @Input() shouldDeselectRow;
 
   @Output() public close = new EventEmitter<boolean>();
   @Output() customItemFormUpdated = new EventEmitter<EstimateLineItem>();
   @Output() customItemFormSubmitted = new EventEmitter< { estimateItem: EstimateLineItem; node: WbsNode }>();
-  @Output() customItemSelected = new EventEmitter<boolean>();
+  @Output() customItemSelected = new EventEmitter<EstimateLineItem>();
   @Output() removeRowFromAuditTrail = new EventEmitter<any>();
   @Output() customItemChanged = new EventEmitter<{ itemDescription: string; measureType: string }>();
   @Output() customItemQuantityCleared = new EventEmitter<any>();
@@ -107,5 +108,9 @@ export class TakeoffBottomPanelComponent implements OnInit {
 
   public handleCustomItemFormUpdated(customItem: EstimateLineItem){
     this.customItemFormUpdated.emit(customItem);
+  }
+
+  public handleCustomItemSelected(customItem: EstimateLineItem){
+    this.customItemSelected.emit(customItem);
   }
 }
