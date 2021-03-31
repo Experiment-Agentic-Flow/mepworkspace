@@ -1,7 +1,8 @@
-import { by, element } from "protractor";
+import { browser, by, element } from "protractor";
 import { EventHandler } from "../../../common/handlers/event-handler";
 import { CommonGridsPage } from "../../common/common-grids.page";
 import { AssemblyDetailsGridColumns } from "./assembly-details-grid.columns";
+import { TakeoffLaborGridColumns, TakeoffPricingGridColumns } from "./takeoff-pricing-labor-grid.columns";
 
 export class AssemblyDetailsGrid extends CommonGridsPage {
     constructor(gridId: string, columns: {}) {
@@ -9,9 +10,23 @@ export class AssemblyDetailsGrid extends CommonGridsPage {
     }
 }
 
+export class TakeoffPricingGrid extends CommonGridsPage {
+    constructor(gridId: string, columns: {}) {
+        super(gridId, columns);
+    }
+}
+
 export class AddTakeoffItemSliderPage {
-    get grid(): AssemblyDetailsGrid {
+    get assemblyDetailsGrid(): AssemblyDetailsGrid {
         return new AssemblyDetailsGrid('assemblyDetailsGrid', AssemblyDetailsGridColumns);
+    }
+
+    get takeoffPricingGrid(): TakeoffPricingGrid {
+        return new TakeoffPricingGrid('takeoffPricingGrid',TakeoffPricingGridColumns);
+    }
+
+    get takeoffLaborGrid(): TakeoffPricingGrid {
+        return new TakeoffPricingGrid('takeoffLaborGrid',TakeoffLaborGridColumns);
     }
 
     assemblyDescription = element(by.id('itemDescription'));
@@ -24,6 +39,7 @@ export class AddTakeoffItemSliderPage {
     }
 
     async enterQuantity(quantity: string): Promise<void> {
+        await browser.actions().mouseMove(this.quantity).perform();
         await new EventHandler().sendKeys(quantity, this.quantity);
     }
 
