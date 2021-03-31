@@ -31,6 +31,7 @@ export class UserConfig {
   }
 
   static get AccessToken(): string {
+    //return '4aa53b49aa2243d124c18989910c2c57'
     return UserConfig.accessToken;
   }
 
