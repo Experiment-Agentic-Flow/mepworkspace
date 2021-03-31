@@ -47,7 +47,7 @@ describe('TopazSearchService', () => {
       usPrice: 11.11,
       canPrice: 11.11,
       netPrice: 11.11,
-      pricePerUnit: "C"
+      pricePerUnit: "100"
     }
 
     TestBed.configureTestingModule({
@@ -425,10 +425,11 @@ describe('TopazSearchService', () => {
         expect(result.netPrice).toEqual(mockTopazItemResponse.traser.column3Price);
       });
 
-      it('should map "unitOfMeasureQuantity" to "pricePerUnit"', () => {
+      it('should map "uom" to "pricePerUnit"', () => {
         const subject = TestBed.inject(TopazSearchService);
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
-        expect(result.pricePerUnit).toEqual(mockTopazItemResponse.traser.uom);
+        mockTopazItemResponse.traser.uom = "C";
+        expect(result.pricePerUnit).toEqual("100");
       });
     });
 
@@ -453,7 +454,9 @@ describe('TopazSearchService', () => {
       it('should not set "pricePerUnit" based on accubid UOM if trade service has a UOM', () => {
         const subject = TestBed.inject(TopazSearchService);
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
-        expect(result.pricePerUnit).toEqual(mockTopazItemResponse.traser.uom);
+        mockTopazItemResponse.accubid.uom = "E";
+        mockTopazItemResponse.traser.uom = "C";
+        expect(result.pricePerUnit).toEqual("100");
       });
 
       it('should set "pricePerUnit" based on accubid UOM if trade service UOM is smaller', () => {
