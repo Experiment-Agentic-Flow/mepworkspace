@@ -6,7 +6,7 @@ import { AppPage } from '../support/app.po';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 import { browser, logging } from 'protractor';
 
-describe('First Advanced Hanger test: ', () => {
+describe('Advanced Selection Table tests: ', () => {
   const page = new AppPage();
   const browserWaitHelper = new BrowserWaitHelper();
   const sleepTime_500ms = 500;

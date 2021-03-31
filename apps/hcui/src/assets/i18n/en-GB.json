@@ -1005,7 +1005,9 @@
     "pleaseAddContact": "Please add a contact first",
     "sidePanelButton": "Create Contact",
     "contactsPanel": {
-      "panelTitle": "Create Contact",
+      "titleForCreate": "Create Contact",
+      "titleForEdit": "Edit Contact",
+      "saveButton": "Save",
       "cancelButton": "Cancel",
       "createButton": "Create"
     }
