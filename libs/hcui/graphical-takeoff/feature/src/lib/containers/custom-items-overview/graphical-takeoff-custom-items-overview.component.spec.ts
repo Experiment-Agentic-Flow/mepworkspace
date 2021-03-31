@@ -1,0 +1,285 @@
+import { TestBed, waitForAsync} from '@angular/core/testing';
+import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import {
+  EstimateTakeoffConfig,
+  FilterOptions,
+  RequestOptions,
+} from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { CustomItemGridComponent} from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
+import { MockComponent } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import * as _ from 'lodash';
+
+import { GraphicalTakeoffCustomItemsOverviewComponent } from './graphical-takeoff-custom-items-overview.component';
+
+describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
+  const stateService: StateService = <any>{
+    accessToken$: EMPTY,
+    addEstimateItem() {},
+    createEstimateLineItem() {},
+    currencySymbol$: of(),
+    get estimateIndustry$() {
+      return of();
+    },
+    estimateItemServiceLoadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {},
+    featureWBS$: EMPTY,
+    isEstimateItemCreated$: EMPTY,
+    isEstimateItemError$: EMPTY,
+    get isEUContent$() {
+      return of();
+    },
+    get isSwissRegion$() {
+      return of();
+    },
+    prepareWbsNodeCreation() {},
+    selectedEstimateId$: EMPTY,
+    updateCustomItemSpinnerSource() {},
+    updateCustomItemSubmittedSource() {},
+    wbsLastCreatedNode$: EMPTY,
+  };
+
+  const config: EstimateTakeoffConfig = <any>{
+    estimateItemURI: 'http://service/estimateLineItem',
+  };
+
+  let toastServiceStub: ToastService = <any>{
+    success(): any {},
+    error(message: string) {},
+  };
+  let component;
+  let fixture;
+
+
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, HcuiSharedUiModule],
+      declarations: [
+        GraphicalTakeoffCustomItemsOverviewComponent,
+        MockComponent(CustomItemGridComponent),
+      ],
+      providers: [
+        { provide: StateService, useFactory: () => stateService },
+        { provide: EstimateTakeoffConfig, useFactory: () => config },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ToastService, useFactory: () => toastServiceStub },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
+    component = fixture.componentInstance;
+
+    //these are the inputs to the component.
+    component.selectedEstimateId$ = of('123');
+    component.accessToken$ = of('1234567890');
+    component.customerWbsNodes$ = of(['']);
+    component.featureWBS$ = of(false);
+    component.isEstimateItemCreated$ = of();
+    component.isEstimateItemError$ = of();
+    component.isCustomItemSubmitted$ = of();
+    component.isCustomItemSpinnerVisible$ = of(false);
+    component.wbsNodes$ = of([]);
+    component.currencySymbol$ = of();
+    component.isSwissRegion$ = of();
+    component.isEUContent$ = of();
+    component.estimateIndustry$ = of();
+    fixture.detectChanges();
+  }));
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('handleCustomItemDescriptionChange should emit the customItemDescriptionChanged event', () => {
+    spyOn(component.customItemDescriptionChanged, 'emit');
+    component.handleCustomItemDescriptionChange('Item 2');
+    fixture.detectChanges();
+    expect(component.customItemDescriptionChanged.emit).toHaveBeenCalled();
+  });
+
+  it('onCustomItemQuantityCleared should emit the customItemQuantityCleared event', () => {
+    spyOn(component.customItemQuantityCleared, 'emit');
+    component.onCustomItemQuantityCleared('');
+    fixture.detectChanges();
+    expect(component.customItemQuantityCleared.emit).toHaveBeenCalled();
+  });
+
+  it('onCustomItemFormSubmit() should call updateCustomItemSpinnerSource() with true and addEstimateItem()', () => {
+    component.itemsDataSource = <any>{
+      store() {},
+    };
+
+    spyOn(component.customItemFormSubmitted, 'emit');
+
+    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const estimateItem = <EstimateLineItem>{};
+
+    const eventObject = { estimateItem, node: selectedNode };
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    component.onCustomItemFormSubmit(eventObject);
+
+    fixture.detectChanges();
+    expect(component.isCustomFormSubmitted).toBe(true);
+    expect(component.customItemFormSubmitted.emit).toHaveBeenCalled();
+  });
+
+  it('estimateItemServiceLoadItems() should be called with catalog="Custom" and distinctBy "ItemId"', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const estimateId = '88877434532432';
+    const accessToken = '979659659-23131-2313';
+
+    const dataSource = <DataSource>{
+      store() {},
+      reload() {},
+    };
+    const loadItemsSpy = spyOn(stateService, 'estimateItemServiceLoadItems').and.returnValue(dataSource);
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.itemsDataSource = dataSource;
+    component.selectedEstimateId$ = of(estimateId);
+    component.accessToken$ = of(accessToken);
+    component.featureWBS$ = of(false);
+    component.isEstimateItemCreated$ = of();
+    component.isEstimateItemError$ = of();
+    component.isCustomItemSubmitted$ = of();
+    component.wbsNodes$ = of([]);
+
+    fixture.detectChanges();
+
+    const expectedRequestOptions = <RequestOptions>{
+      filterOptions: <FilterOptions>{
+        estimateId: estimateId,
+        catalog: 'Custom',
+      },
+      distinctBy: 'ItemId',
+    };
+
+    expect(loadItemsSpy).toHaveBeenCalledTimes(1);
+    expect(loadItemsSpy).toHaveBeenCalledWith(dataSource, accessToken, expectedRequestOptions);
+  });
+
+  it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    //These are the inputs to the component
+    component.isEstimateItemCreated$ = of();
+    component.isEstimateItemError$ = of();
+    component.featureWBS$ = of(true);
+    component.isCustomItemSubmitted$ = of();
+    component.customerWbsNodes$ = of(<WbsNode[]>[]);
+    fixture.detectChanges();
+
+    const emit = [];
+    component.wbsNodes$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(<WbsNode[]>[]);
+  });
+
+  it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.isEstimateItemCreated$ = of();
+    component.isEstimateItemError$ = of();
+    component.featureWBS$ = of(false);
+    component.isCustomItemSubmitted$ = of();
+    component.customerWbsNodes$ = of(<WbsNode[]>[]);
+
+    fixture.detectChanges();
+
+    expect(component.wbsNodes$).toBe(EMPTY);
+  });
+
+  it('should reload the grid, clear the form and stop the spinner only when a custom item is created', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+
+    const spinnerSubmittedSourceSpy = spyOn(stateService, 'updateCustomItemSubmittedSource');
+    const spinnerSourceSpy = spyOn(stateService, 'updateCustomItemSpinnerSource');
+    const dataSource = <any>{
+      store() {},
+      reload() {},
+    };
+
+    spyOn(stateService, 'estimateItemServiceLoadItems').and.returnValue(dataSource);
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.itemsDataSource = dataSource;
+    component.isCustomFormSubmitted = true;
+
+    component.isEstimateItemCreated$ = of(true);
+    component.isEstimateItemError$ = of(false);
+    component.featureWBS$ = of(false);
+    component.isCustomItemSubmitted$ = of();
+    component.customerWbsNodes$ = of(<WbsNode[]>[]);
+
+    fixture.detectChanges();
+
+    expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(true);
+    expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should stop the spinner and do not clear the form only for a custom item, in case of error', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const spinnerSubmittedSourceSpy = spyOn(stateService, 'updateCustomItemSubmittedSource');
+    const spinnerSourceSpy = spyOn(stateService, 'updateCustomItemSpinnerSource');
+
+    const dataSource = <any>{
+      store() {},
+      reload() {},
+    };
+    spyOn(stateService, 'estimateItemServiceLoadItems').and.returnValue(dataSource);
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.itemsDataSource = dataSource;
+    component.isCustomFormSubmitted = true;
+    component.isEstimateItemCreated$ = of(false);
+    component.isEstimateItemError$ = of(true);
+    component.featureWBS$ = of(false);
+    component.isCustomItemSubmitted$ = of();
+    component.customerWbsNodes$ = of(<WbsNode[]>[]);
+
+    fixture.detectChanges();
+
+    expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(false);
+    expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('onCustomItemSelected should clone, edit, and emit the input element', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    
+    spyOn(component.customItemSelected, 'emit');
+
+    const mockEstimateItem = {
+      id: "original_id",
+      wbsMetadata: { name: "stuff" },
+      quantity: 42
+    }
+
+    const mockEstimateItemClone = {
+      id: "original_id",
+      wbsMetadata: { name: "stuff" },
+      quantity: 42
+    }
+
+    spyOn(_, 'cloneDeep').and.returnValue(mockEstimateItemClone);
+
+    component.onCustomItemSelected(mockEstimateItem);
+
+    expect(_.cloneDeep).toHaveBeenCalled();
+    expect(component.customItemSelected.emit).toHaveBeenCalledWith(jasmine.objectContaining(
+      { 
+        wbsMetadata: null, 
+        quantity: null
+      }));
+  });
+});

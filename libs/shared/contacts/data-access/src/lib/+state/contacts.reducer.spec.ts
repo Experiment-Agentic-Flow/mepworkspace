@@ -11,7 +11,7 @@ describe('Contacts Reducer', () => {
       contacts: [],
       loadedContactsStatus: false,
       isBusy: false,
-      isPanelOpen: false
+      isPanelOpen: false,
     };
   });
 
@@ -153,7 +153,7 @@ describe('Contacts Reducer', () => {
 
     const newState = contactsReducer(initialState, saveContactFailureAction);
 
-    expect(newState).toEqual({ ...initialState, isBusy:false, isPanelOpen: true });
+    expect(newState).toEqual({ ...initialState, isBusy: false, isPanelOpen: true });
   });
 
   it('DeleteContactSuccess - should update the contact list when then contact has been successfuly deleted', () => {
@@ -190,15 +190,45 @@ describe('Contacts Reducer', () => {
 
     const newState = contactsReducer(initialState, deleteContactSuccess({ payload: contactToBeDeleted.id }));
 
-    expect(newState).toEqual({ ...initialState, contacts: contactsAfterDelete, isBusy: false });
+    expect(newState).toEqual({ ...initialState, contacts: contactsAfterDelete, isBusy: false, isPanelOpen: false });
+  });
+
+  it('DeleteContactSuccess - should not update the contacts list when the contact id to be deleted has not been found.', () => {
+    const contact: Contact = {
+      id: '2000',
+      firstName: 'Errata',
+      lastName: 'Impex',
+      email: 'errataImpex@ei.ro',
+      company: null,
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+
+    initialState.isBusy = true;
+    initialState.isPanelOpen = true;
+    initialState.contacts = [contact];
+
+    const newState = contactsReducer(initialState, deleteContactSuccess({ payload: contact.id + 1 }));
+
+    expect(newState).toEqual({
+      ...initialState,
+      contacts: [contact],
+      isBusy: false,
+      isPanelOpen: false,
+    });
   });
 
   it('DeleteContact - should update status to busy', () => {
     const deleteContactAction = createAction(ContactsActionTypes.DeleteContact);
+    initialState.isPanelOpen = false;
 
     const newState = contactsReducer(initialState, deleteContactAction);
 
-    expect(newState).toEqual({ ...initialState, isBusy: true });
+    expect(newState).toEqual({ ...initialState, isBusy: true, isPanelOpen: true });
   });
 
   it('DeleteContactFailure - should put the busy status on false', () => {
@@ -207,7 +237,7 @@ describe('Contacts Reducer', () => {
 
     const newState = contactsReducer(initialState, deleteContactAction);
 
-    expect(newState).toEqual({ ...initialState, isBusy: false });
+    expect(newState).toEqual({ ...initialState, isBusy: false, isPanelOpen: true });
   });
 
   it('OpenPanel - should put the panel status on true', () => {
@@ -227,5 +257,4 @@ describe('Contacts Reducer', () => {
 
     expect(newState).toEqual({ ...initialState, isPanelOpen: false });
   });
-
 });

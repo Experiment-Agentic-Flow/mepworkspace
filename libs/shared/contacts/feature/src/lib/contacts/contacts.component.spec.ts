@@ -1,10 +1,10 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { ContactsComponent } from './contacts.component';
 import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { DxDataGridModule } from 'devextreme-angular';
 import { Contact } from '@hcworkspace/shared/contacts/data-access';
@@ -12,14 +12,16 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input } from '@angular/core';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import * as dialog from 'devextreme/ui/dialog';
+import { debug } from 'console';
 
 describe('ContactsComponent', () => {
   let component: ContactsComponent;
   let fixture: ComponentFixture<ContactsComponent>;
   let contactsFacadeStub: ContactsFacade;
 
-  @Component({ selector: 'mep-purchase-orders-panel', template: '' })
-  class PurchaseOrdersPanelStub {
+  @Component({ selector: 'mep-contacts-panel', template: '' })
+  class ContactsPanelComponent {
     @Input() isPanelOpen = false;
   }
 
@@ -69,6 +71,7 @@ describe('ContactsComponent', () => {
     saveContact(contact) {},
     openPanel() {},
     closePanel() {},
+    deleteContact() {},
     get contacts$() {
       return of(contacts);
     },
@@ -92,7 +95,7 @@ describe('ContactsComponent', () => {
         RouterTestingModule,
         FeatureToggleModule,
       ],
-      declarations: [ContactsComponent, PurchaseOrdersPanelStub],
+      declarations: [ContactsComponent, ContactsPanelComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ContactsFacade, useValue: contactsFacadeStub },
@@ -156,10 +159,65 @@ describe('ContactsComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['contacts/details'], { queryParams: { id: selectedId } });
   });
 
+  it('should open the contacts side panel and set the selected contact to empty values', () => {
+    spyOnProperty(contactsFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
+    const expectedContact: Contact = {
+      id: '',
+      firstName: '',
+      lastName: '',
+      email: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+
+    component.onOpenContactsPanel();
+    fixture.detectChanges();
+
+    expect(component.isPanelOpen$).toBeTruthy();
+
+    expect(component.selectedContact).toEqual(expectedContact);
+  });
+
   it('should open the contacts side panel', () => {
     spyOn(contactsFacadeStub, 'openPanel');
     component.onOpenContactsPanel();
     expect(contactsFacadeStub.openPanel).toHaveBeenCalledTimes(1);
+  });
+
+  it('should open the contacts side panel and set the selected contact to the given values', () => {
+    const isPanelOpenSubject = new BehaviorSubject<boolean>(true);
+    spyOnProperty(contactsFacadeStub, 'isPanelOpen$').and.returnValue(isPanelOpenSubject.asObservable());
+
+    fixture = TestBed.createComponent(ContactsComponent);
+    component = fixture.componentInstance;
+
+    const expectedContact: Contact = {
+      id: '123',
+      firstName: 'John',
+      lastName: 'Smith',
+      email: 'email@email.com',
+      company: 'Trimble',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    const receivedData = {
+      data: expectedContact,
+    };
+
+    component.openContactPanelForEdit(receivedData);
+    fixture.detectChanges();
+
+    expect(component.isPanelOpen$).toBeTruthy();
+    expect(component.selectedContact).toEqual(expectedContact);
   });
 
   it('should close the contacts side panel', () => {
@@ -186,5 +244,172 @@ describe('ContactsComponent', () => {
     component.onSaveContact(contact);
     expect(contactsFacadeStub.saveContact).toHaveBeenCalledTimes(1);
     expect(contactsFacadeStub.saveContact).toHaveBeenCalledWith(contact);
+  });
+
+  describe('onDeleteContact', () => {
+    it('should remain with an open slider on the page when the cancel buttom from the pop-up is pressed', fakeAsync(() => {
+      const contact: Contact[] = [
+        {
+          id: '123',
+          firstName: 'John',
+          lastName: 'Smith',
+          email: 'email@email.com',
+          company: 'Trimble',
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
+      ];
+
+      spyOnProperty(contactsFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contact));
+      fixture = TestBed.createComponent(ContactsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(false);
+        },
+      });
+      spyOn(contactsFacadeStub, 'closePanel');
+      spyOn(contactsFacadeStub, 'deleteContact');
+      component.onDeleteContact(contact[0].id);
+
+      tick(1000);
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(contactsFacadeStub.closePanel).toHaveBeenCalledTimes(0);
+      expect(contactsFacadeStub.deleteContact).toHaveBeenCalledTimes(0);
+    }));
+
+    it('should call deleteContact on confirming delete action', fakeAsync(() => {
+      const contacts: Contact[] = [
+        {
+          id: '1',
+          firstName: 'John',
+          lastName: 'Smith',
+          email: 'email1@email.com',
+          company: 'Trimble',
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
+        {
+          id: '2',
+          firstName: 'John2',
+          lastName: 'Smith2',
+          email: 'email2@email.com',
+          company: 'Trimble',
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
+      ];
+
+      spyOnProperty(contactsFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+      spyOn(contactsFacadeStub, 'deleteContact');
+      fixture = TestBed.createComponent(ContactsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(true);
+        },
+      });
+
+      component.onDeleteContact(contacts[0].id);
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(contactsFacadeStub.deleteContact).toHaveBeenCalledTimes(1);
+
+      expect(contactsFacadeStub.deleteContact).toHaveBeenCalledWith(contacts[0].id);
+    }));
+
+    it('should dismiss the confirmation modal when cancel button is clicked', fakeAsync(() => {
+      const contacts: Contact[] = [
+        {
+          id: '1',
+          firstName: 'John',
+          lastName: 'Smith',
+          email: 'email1@email.com',
+          company: 'Trimble',
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
+      ];
+
+      spyOnProperty(contactsFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+      const deleteContactSpy = spyOn(contactsFacadeStub, 'deleteContact');
+
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      spyOn(contactsFacadeStub, 'closePanel');
+      fixture = TestBed.createComponent(ContactsComponent);
+      component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      component.onDeleteContact(contacts[0].id);
+
+      const cancelButtonResult = confirmSpy.calls.first().args[0].buttons[0].onClick({});
+
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(cancelButtonResult).toBeFalsy();
+      expect(deleteContactSpy).toHaveBeenCalledTimes(0);
+    }));
+
+    it('should delete the contact when click remove from dialog', fakeAsync(() => {
+      const contacts: Contact[] = [
+        {
+          id: '1',
+          firstName: 'John',
+          lastName: 'Smith',
+          email: 'email1@email.com',
+          company: 'Trimble',
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        },
+      ];
+
+      spyOnProperty(contactsFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      spyOn(contactsFacadeStub, 'closePanel');
+      fixture = TestBed.createComponent(ContactsComponent);
+      component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      component.onDeleteContact(contacts[0].id);
+
+      const deleteButtonResult = confirmSpy.calls.first().args[0].buttons[1].onClick({});
+
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(deleteButtonResult).toBeTruthy();
+    }));
   });
 });
