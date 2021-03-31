@@ -52,7 +52,7 @@ import SVGPointGroupTool from "./tools/SVG-point-group";
 * this file is scary
 * 
 */
-export default class CanvasManager {
+export class CanvasManager {
   
   static bindConnectedObjects() {
     var objects = ActiveCanvas.canvas.getObjects() as any;

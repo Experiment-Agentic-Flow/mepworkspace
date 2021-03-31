@@ -719,7 +719,8 @@
     },  
     "footer": {
       "nextSummary": "Next: Summary"
-    }
+    },
+    "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing."
   },
   "takeoff": {
     "countBased": "Count Based",
@@ -1146,7 +1147,8 @@
   "workBreakdownStructure": {
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",
-      "workBreakdownPlaceholder": "Filter or add new tag"
+      "workBreakdownPlaceholder": "Filter or add new tag",
+      "manageWorkBreakdownOption": "Manage Work Breakdowns"
     }
   },
   "countries": {
