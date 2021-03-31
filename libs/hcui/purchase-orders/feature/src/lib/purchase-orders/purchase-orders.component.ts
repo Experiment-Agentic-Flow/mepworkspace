@@ -7,6 +7,7 @@ import { parse, toDate, isValid } from 'date-fns';
 import { Site } from '@hcworkspace/shared/sites/data-access';
 import { StateService } from '../application-services/state.service';
 import { take } from 'rxjs/operators';
+import { Contact } from '@hcworkspace/shared/contacts/data-access';
 
 type dateFnsType = { isValid: Function; parse: Function; toDate: Function };
 @Component({
@@ -22,6 +23,7 @@ export class PurchaseOrdersComponent implements OnInit {
   isBusy$: Observable<boolean>;
   selectedPurchaseOrder: PurchaseOrder;
   sites$: Observable<Site[]>;
+  contacts$: Observable<Contact[]>;
 
   dateFormatter = {
     formatter: (date) => {
@@ -54,6 +56,9 @@ export class PurchaseOrdersComponent implements OnInit {
         this.sites$ = this.stateService.sites$;
       }
     });
+
+    this.purchaseOrdersFacade.loadContacts();
+    this.contacts$ = this.stateService.contacts$;
   }
 
   translateStatus(status) {
