@@ -1,0 +1,13 @@
+export interface GlobalFactorGridColumns {
+    InitialHours,
+    GlobalFactor,
+    GlobalAdjHours,
+    TotalGlobalHours
+}
+
+export const GlobalFactorUSElectricalGridColumns: GlobalFactorGridColumns = {
+    InitialHours: 'initialHours',
+    GlobalFactor: 'globalFactor',
+    GlobalAdjHours: 'globalAdjHoursDisplay',
+    TotalGlobalHours: 'totalGlobalHours'
+}
