@@ -38,4 +38,8 @@ export class PurchaseOrdersFacade {
   loadSites() {
     this.store.dispatch(PurchaseOrdersAction.loadSites());
   }
+
+  loadContacts() {
+    this.store.dispatch(PurchaseOrdersAction.loadContacts());
+  }
 }
