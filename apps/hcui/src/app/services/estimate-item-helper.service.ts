@@ -25,10 +25,12 @@ export class EstimateItemHelper {
     if (this.featureWbs) {
       if (node.id == null && node.nodeName == null) {
         //no tag has been selected
+        this.wbsFacade.setLastUserWbsNode(null);
         this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
       } else if (node.id != null) {
         //the selected tag exists
         this.buildItemWbsMetadata(estimateLineItem, node);
+        this.wbsFacade.setLastUserWbsNode(node);
         this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
       } else {
         //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
