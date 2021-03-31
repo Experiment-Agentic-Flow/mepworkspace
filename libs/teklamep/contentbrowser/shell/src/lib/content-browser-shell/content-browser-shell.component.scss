@@ -16,7 +16,7 @@
     'app-buttons';
 
   .navbar-area {
-    background-color: lightyellow;
+    background: $col_gray_light;
     grid-area: navbar;
   }
   .router-area {

@@ -13,7 +13,7 @@
   font-family: 'Segoe UI', 'Open Sans', sans-serif !important;
 
   .filters-area {
-    background-color: rgb(154, 154, 231);
+    background: $col_gray_light;
     grid-area: filters;
   }
   
@@ -23,6 +23,6 @@
 
   .details-area {
     grid-area: details;
-    background-color: rgb(241, 196, 112);
+    background: $col_gray_light;
   }
 }
