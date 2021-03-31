@@ -92,7 +92,6 @@ export class TopazSearchService {
       // TODO: consolidate these in the view model and content data providers
       mappedData.usCatalogueNumber = topazItem.catalogNumber;
       mappedData.canCatalogueNumber = topazItem.catalogNumber;
-
       if ( "accubid" in topazItem ) {
         // Note: occasionally accubid data is missing labor, eg, LT350 Connector - Liquidtight Malleable
         mappedData.trimbleLabor = topazItem.accubid.accubidLabor;
@@ -115,6 +114,9 @@ export class TopazSearchService {
         if (mappedData.laborUnit in uoms) {
           mappedData.pricePerUnit = uoms[mappedData.laborUnit].toString();
         }
+      }
+      if (mappedData.pricePerUnit in uoms) {
+          mappedData.pricePerUnit = uoms[mappedData.pricePerUnit].toString();
       }
 
       // Topaz contains components that have a mismatch between the labor and material price uom quantity
