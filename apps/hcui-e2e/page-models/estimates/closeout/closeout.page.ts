@@ -1,4 +1,5 @@
 import { by, element } from 'protractor/built';
+import { EventHandler } from '../../../common/handlers/event-handler';
 import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
 
 export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
@@ -11,6 +12,24 @@ export class CloseoutPage {
   GeneralExpensesTab = element(by.id('btnShowGEPanel'));
   SubContractorsTab = element(by.id('btnShowSubContractPanel'));
   FinalPricingTab = element(by.id('btnShowFinalPanel'));
+  totalLaborHours = element.all(by.css('.total-value')).first();
+  estimateTotal = element.all(by.css('.total-value')).last();
+  
+  async clickFinalPricingTab(): Promise<void> {
+    await new EventHandler().Click(this.FinalPricingTab);
+  }
+
+  async getTotalLaborHours(): Promise<string> {
+    return await this.totalLaborHours.getText();
+  }
+
+  async getEstimateTotal(): Promise<string> {
+    return await this.estimateTotal.getText();
+  }
+
+  async clickLaborTab(): Promise<void> {
+    await new EventHandler().Click(this.LaborTab);
+  }
 
   public async ReturnLaborTabName(): Promise<any> {
     await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.LaborTab);
