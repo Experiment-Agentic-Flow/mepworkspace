@@ -39,8 +39,7 @@ describe('Full screen takeoff, Edit assemblies tests', () => {
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
             await new EstimateTakeoffPage().clickAuditTrailButton();
-            await browser.sleep(1500);
-            await new AuditTrailPage().gridUSElectrical.enterNewValueInGridCell(1,AuditTrailGridUSElectricalColumns.Quantity, '5.00', protractor.Key.ENTER);
+            await new AuditTrailPage().gridUSElectrical.enterNewValueInGridCell(1,AuditTrailGridUSElectricalColumns.Quantity, '5.00');
         })
 
         it('should display correct column values in audit trail grid when assembly quantity is changed', async () => {
@@ -48,6 +47,9 @@ describe('Full screen takeoff, Edit assemblies tests', () => {
         })
 
         it('should display correct column values for all rows in summary grid', async () => {
+            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new SummaryPage().sortSizeColumn();
+
             const row1 = await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(1);
             const row2 = await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(2);
             const row3 = await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(3);

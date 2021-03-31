@@ -45,6 +45,16 @@ export const AssembliesTest1Data = {
         CalculatedTotal: '16.0',
     },
 
+    PricingGridData: {
+        PricePerUnit: '77.29',
+        TotalPrice: '772.87'
+    },
+
+    LaborGridData: {
+        LaborPerUnit: '1.360',
+        TotalLabor: '13.600'
+    },
+
     SummaryItem1: ['Beam Clamps', 'BH-502', 'Beam Clamp w/ Threaded Hole - Malleable', '3/8-16',
         'Emerson Electric - Appleton', '', '', '40.00', '1,061.62', '1.000', '1,061.62', '8.000', '100', '424.65', '3.200'],
     SummaryRolledUpItem1: ['Beam Clamps', 'BH-502', 'Beam Clamp w/ Threaded Hole - Malleable', '3/8-16',
