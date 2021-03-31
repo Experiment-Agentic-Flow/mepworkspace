@@ -12,6 +12,11 @@ import { DetailsComponent } from './details/details.component';
 import { SelectorComponent } from './selector/selector.component';
 import { NavbarComponent } from './navbar/navbar.component';
 import { GridSelectionListComponent } from './grid-selection-list/grid-selection-list.component';
+import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
+import { EffectsModule } from '@ngrx/effects';
+import { ContentBrowserEffects } from './+state/content-browser.effects';
+import { StoreModule } from '@ngrx/store';
+import { reducerTreeView } from './+state/content-browser.reducer';
 
 const routes: Routes = [
   { path: '', redirectTo: '/selector', pathMatch: 'full' },
@@ -21,7 +26,15 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule.forRoot(routes), TranslocoModule, TeklamepSharedButtonModule],
+  imports: [
+    CommonModule,
+    RouterModule.forRoot(routes),
+    TranslocoModule,
+    TeklamepSharedButtonModule,
+    SharedContentSearchUiModule,
+    StoreModule.forFeature('TreeView', reducerTreeView),
+    EffectsModule.forFeature([ContentBrowserEffects]),
+  ],
   declarations: [
     ContentBrowserShellComponent,
     DetailsComponent,

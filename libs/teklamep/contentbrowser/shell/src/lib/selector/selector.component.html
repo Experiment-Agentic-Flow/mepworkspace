@@ -1,6 +1,13 @@
 <div class="selector-container">
   <div class="categories-area">
-    <div class="treeview-area"><span> Tree view</span></div>
+    <div class="treeview-area">
+      <mep-content-search-filter
+        [filters]="filterCategories"
+        (itemCollapsed)="itemCollapsed($event)"
+        (itemExpanded)="itemExpanded($event)"
+        (selectionChanged)="selectionChanged($event)"
+      ></mep-content-search-filter>
+    </div>
     <div class="favorites-area"><span> Favorites</span></div>
   </div>
   <div class="grid-selection-area">

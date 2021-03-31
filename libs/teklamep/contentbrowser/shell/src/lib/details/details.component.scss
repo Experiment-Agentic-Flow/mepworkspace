@@ -12,15 +12,15 @@
   grid-template-areas: 'filters product-list details';
 
   .filters-area {
-    background-color: rgb(154, 154, 231);
+    background-color: $col_gray_1;
     grid-area: filters;
   }
   .product-list-area {
-    background-color: rgb(183, 120, 241);
+    background-color: $col_gray_1;
     grid-area: product-list;
   }
   .details-area {
     grid-area: details;
-    background-color: rgb(241, 196, 112);
+    background-color: $col_gray_1;
   }
 }
