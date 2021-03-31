@@ -9,7 +9,7 @@ import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyComponent, AssemblySearchAdapter, AssemblySearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { of } from 'rxjs';
-
+import * as _ from 'lodash';
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
   providerKey = 'assemblies';
@@ -43,7 +43,7 @@ export class AssembliesContentProvider implements ContentProvider {
 
   getContentDetails(assemblyId: string) {
     return of(this.assemblySearchAdapter.cachedSearchResults.find(assembly => assembly.assemblyId === assemblyId)).pipe(
-      switchMap((assembly)=> assembly ? of(assembly) : this.assemblySearchService.searchAssembly(assemblyId)),
+      switchMap((assembly)=> assembly ? of(_.cloneDeep(assembly)) : this.assemblySearchService.searchAssembly(assemblyId)),
       map(assembly => {
         const item: ContentItem = {
           itemId: assembly.assemblyId,
