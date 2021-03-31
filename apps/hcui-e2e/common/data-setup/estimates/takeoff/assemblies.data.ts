@@ -46,8 +46,8 @@ export const AssembliesTest1Data = {
     },
 
     PricingGridData: {
-        PricePerUnit: '77.28',
-        TotalPrice: '772.80'
+        PricePerUnit: '77.29',
+        TotalPrice: '772.87'
     },
 
     LaborGridData: {

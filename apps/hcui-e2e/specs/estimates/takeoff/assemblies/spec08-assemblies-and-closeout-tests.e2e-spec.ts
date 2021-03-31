@@ -50,7 +50,7 @@ describe('Full screen takeoff, Assemblies and closeout tests', () => {
         })
 
         it('should display correct total hours on Direct Labor card', async () => {
-            await browser.sleep(2000);
+            await browser.sleep(2500);
             expect(await new LaborPage().getHours(Cards.DirectLabor)).toEqual(expectedHours);
         })
 

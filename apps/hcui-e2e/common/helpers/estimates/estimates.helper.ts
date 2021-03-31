@@ -171,7 +171,7 @@ export class EstimatesHelper {
     if (estimate.contentLanguage) {
       await this.CreateEstimatePage.selectContentLanguage(estimate.contentLanguage);
     }
-    await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.bidDateTime);
+    //await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.bidDateTime);
     if (estimate.laborUnits) {
       await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();
       await this.CreateEstimatePage.selectLaborUnit(estimate.laborUnits);
