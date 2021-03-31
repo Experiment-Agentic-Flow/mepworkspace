@@ -197,16 +197,30 @@ describe('ContactSelectComponent', () => {
       expect(result).toEqual(isMatched);
     });
 
-  it('onSelectionChanged should emit selected contacts', () => {
+  it('onSelectionChanged should emit selected contacts for multiple selection', () => {
     const contacts = [
       { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
       { id: '', firstName: 'Andu', lastName: 'Man', email: 'andu.man@trimble.com', company: 'Trimble' },
     ];
     const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
+    component.allowMultipleSelection = true;
 
     component.onSelectionChanged(contacts);
 
     expect(spyContactsChanged).toHaveBeenCalledWith(contacts);
+  });
+
+  it('onSelectionChanged should not emit selected contacts for single selection', () => {
+    const contacts = [
+      { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
+      { id: '', firstName: 'Andu', lastName: 'Man', email: 'andu.man@trimble.com', company: 'Trimble' },
+    ];
+    const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
+    component.allowMultipleSelection = false;
+
+    component.onSelectionChanged(contacts);
+
+    expect(spyContactsChanged).toHaveBeenCalledTimes(0);
   });
 
   using
@@ -234,24 +248,6 @@ describe('ContactSelectComponent', () => {
 
       expect(result).toEqual(formattedName);
     });
-
-  it('addCustomEmailOnlyContactTag should return a contact object which contains just an id and an email with identical values', () => {
-    const expectedContact: Contact = {
-      id: 'mike.ralph@trimble.com',
-      email: 'mike.ralph@trimble.com',
-      firstName: '',
-      lastName: '',
-      company: '',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-    const emailOnlyContact: Contact = component.addCustomEmailOnlyContactTag('mike.ralph@trimble.com');
-    expect(emailOnlyContact).toEqual(expectedContact);
-  });
 
   describe('hasValidEmail', () => {
     using
@@ -577,5 +573,141 @@ describe('ContactSelectComponent', () => {
     fixture.detectChanges();
     const contactSelect = fixture.debugElement.query(By.css('.contact-select'));
     expect(contactSelect.classes['ng-select-option-marked-white']).toBeFalsy();
+  });
+
+  it('onAdd should reset the contactSelectForm for single selection', () => {
+    const addedContact: Contact = {
+      id: '4',
+      firstName: 'Laur',
+      lastName: 'Almond',
+      email: 'laur.almond@ymail.com',
+      company: 'Trimble',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    const spyFormReset = spyOn(component.contactSelectForm, 'reset');
+    component.allowMultipleSelection = false;
+    component.onAdd(addedContact);
+
+    expect(spyFormReset).toHaveBeenCalledTimes(1);
+  });
+
+  it('onAdd should not reset the contactSelectForm for multiple selection', () => {
+    const addedContact: Contact = {
+      id: '4',
+      firstName: 'Laur',
+      lastName: 'Almond',
+      email: 'laur.almond@ymail.com',
+      company: 'Trimble',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    const spyFormReset = spyOn(component.contactSelectForm, 'reset');
+    component.allowMultipleSelection = true;
+    component.onAdd(addedContact);
+
+    expect(spyFormReset).toHaveBeenCalledTimes(0);
+  });
+
+  it('onAdd should set the contactSelectForm to the newly added value for single selection', () => {
+    const expectedContact: Contact = {
+      id: '4',
+      firstName: 'Laur',
+      lastName: 'Almond',
+      email: 'laur.almond@ymail.com',
+      company: 'Trimble',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    component.contactSelectForm.get('selectedContactsFormControl').setValue(mockedContacts);
+    component.allowMultipleSelection = false;
+        
+    component.onAdd(expectedContact);
+    const result: Contact[] = component.contactSelectForm.get('selectedContactsFormControl').value;
+
+    expect(result.length).toEqual(1);
+    expect(result[0]).toEqual(expectedContact);
+  });
+
+  it('onAdd should not change the selection for multiple selection', () => {
+    const expectedContact: Contact = {
+      id: '4',
+      firstName: 'Laur',
+      lastName: 'Almond',
+      email: 'laur.almond@ymail.com',
+      company: 'Trimble',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    component.contactSelectForm.get('selectedContactsFormControl').setValue(mockedContacts);
+    component.allowMultipleSelection = true;
+    
+    component.onAdd(expectedContact);
+    const result: Contact[] = component.contactSelectForm.get('selectedContactsFormControl').value;
+
+    expect(result).toEqual(mockedContacts);
+  });
+
+  it('onAdd should emit the selectedContactsChange for single selection', () => {
+    const addedContact: Contact = {
+      id: '4',
+      firstName: 'Laur',
+      lastName: 'Almond',
+      email: 'laur.almond@ymail.com',
+      company: 'Trimble',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+
+    const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
+    component.allowMultipleSelection = false;    
+
+    component.onAdd(addedContact);
+
+    expect(spyContactsChanged).toHaveBeenCalledTimes(1);
+    expect(spyContactsChanged).toHaveBeenCalledWith([addedContact] as Contact[]);
+  });
+
+  it('onAdd should not emit the selectedContactsChange for multiple selection', () => {
+    const addedContact: Contact = {
+      id: '4',
+      firstName: 'Laur',
+      lastName: 'Almond',
+      email: 'laur.almond@ymail.com',
+      company: 'Trimble',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+
+    const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
+    component.allowMultipleSelection = true;    
+
+    component.onAdd(addedContact);
+
+    expect(spyContactsChanged).toHaveBeenCalledTimes(0);
   });
 });

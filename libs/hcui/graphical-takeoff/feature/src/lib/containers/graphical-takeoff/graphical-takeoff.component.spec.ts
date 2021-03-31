@@ -1710,13 +1710,35 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isBottomPanelOpen).toEqual(true);
     });
 
-    it('onCancelForm should call handleEstimateLineItemQuantityCleared when takeoff mode is custom item', () => {
+    it('onCancelForm should call State Service and cancel current takeoff and emit deselectRow when takeoff mode is existing custom item', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const stateService = TestBed.inject(StateService);
+
+      spyOn(stateService, 'toggleAddTakeoffItemSlider');
+      spyOn(stateService, 'clearSelectedEstimateLineItem');
+      spyOn(stateService, 'cancelCurrentTakeoff');
+      spyOn(component.shouldDeselectCustomItemRow, 'next');
+
+      component.takeoffMode = TakeoffMode.ExistingCustomItem;
+      component.onCancelForm();
+      fixture.detectChanges();
+
+      expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalled();
+      expect(stateService.clearSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      expect(component.shouldDeselectCustomItemRow.next).toHaveBeenCalledWith(true);
+    });
+
+    it('onCancelForm should call handleEstimateLineItemQuantityCleared when takeoff mode is new custom item', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
       spyOn(component, 'handleEstimateLineItemQuantityCleared');
-      component.takeoffMode = TakeoffMode.CustomItem;
+      component.takeoffMode = TakeoffMode.NewCustomItem;
       component.onCancelForm();
       fixture.detectChanges();
 
@@ -1831,6 +1853,23 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges(); // runs ngOnInit after setting up spies
 
       expect(stateService.createAnnotationGroup).toHaveBeenCalled();
+    });
+
+    it('selectedEstimateLineItem$ emit should toggle slider if takeoff mode is ExistingCustomItem', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'toggleAddTakeoffItemSlider');
+
+      component.takeoffMode = TakeoffMode.ExistingCustomItem;
+      component.selectedEstimateLineItem$ = of(<any>{ id: 'line-item-id', itemId: 'item-id', name: 'newItem' });
+
+      component.ngOnInit();
+      fixture.detectChanges(); // runs ngOnInit after setting up spies
+
+      expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(true);
     });
 
     it('should call estimateLineItemService when search service emits searchItemAdded$ event', () => {
@@ -2068,7 +2107,7 @@ describe('GraphicalTakeoffComponent', () => {
     component = fixture.componentInstance;
     component.estimateLineItem = <any> { id:'estimate-item-id', measureType: 'count'};
     component.newCustomItem = <any> { id: 'custom-item-id', measureType: 'length'};
-    component.takeoffMode = TakeoffMode.CustomItem;
+    component.takeoffMode = TakeoffMode.NewCustomItem;
 
     const expectedMeasureType = component.getMeasureType();
     expect(expectedMeasureType).toEqual(component.newCustomItem.measureType);
@@ -2079,7 +2118,7 @@ describe('GraphicalTakeoffComponent', () => {
     component = fixture.componentInstance;
     component.estimateLineItem = <any> { id:'estimate-item-id', measureType: 'count'};
     component.newCustomItem = <any> { id: 'custom-item-id', measureType: 'length'};
-    component.takeoffMode = TakeoffMode.CustomItem;
+    component.takeoffMode = TakeoffMode.NewCustomItem;
 
     const expectedMeasureType = component.getItemId();
     expect(expectedMeasureType).toEqual(component.newCustomItem.id);
@@ -2093,7 +2132,7 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       spyOn(component, 'isItemValid').and.returnValue(true);
 
-      component.takeoffMode = TakeoffMode.CustomItem;
+      component.takeoffMode = TakeoffMode.NewCustomItem;
 
       component.commitTakeoff();
 
@@ -2112,7 +2151,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.estimateLineItem = <any> { id: null};
       component.newCustomItem = <any>{ id: 'custom-item-id' };
       component.activeDrawing = <any>{ id: 'drawing-id' };
-      component.takeoffMode = TakeoffMode.CustomItem;
+      component.takeoffMode = TakeoffMode.NewCustomItem;
       spyOn(component, 'isItemValid').and.returnValue(true);
 
       component.commitTakeoff();
@@ -2123,6 +2162,32 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(stateService.updateCustomItemSpinnerSource).toHaveBeenCalledTimes(1 + 1);
       expect(stateService.updateCustomItemSubmittedSource).toHaveBeenCalledWith(true);
+    }));
+
+    it('should clear line item, cancel takeoff, and toggle slider when the takeoff mode is existing custom item', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'clearSelectedEstimateLineItem');
+      spyOn(stateService, 'cancelCurrentTakeoff');
+      spyOn(stateService, 'toggleAddTakeoffItemSlider');
+
+      spyOn(stateService, 'commitTakeoff').and.returnValue(of({}));
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.estimateLineItem = <any> { id: null};
+      component.newCustomItem = <any>{ id: 'custom-item-id' };
+      component.activeDrawing = <any>{ id: 'drawing-id' };
+      component.takeoffMode = TakeoffMode.ExistingCustomItem;
+      spyOn(component, 'isItemValid').and.returnValue(true);
+
+      component.commitTakeoff();
+
+      fixture.detectChanges();
+
+      flush();
+
+      expect(stateService.clearSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
     }));
   });
 
@@ -2394,6 +2459,40 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(commitTakeoffSpy).toHaveBeenCalled();
 
+    });
+
+    it('handleCustomItemSelected should set takeoffMode to ExistingCustomItem if input is truthy and call state service', () => {
+      const stateService = TestBed.inject(StateService);
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(stateService, 'setSelectedEstimateLineItem');
+
+      expect(component.takeoffMode).toEqual(TakeoffMode.ContentSearch);
+
+      component.handleCustomItemSelected(<any>{id: "exists"});
+
+      expect(stateService.setSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(component.takeoffMode).toEqual(TakeoffMode.ExistingCustomItem);
+    });
+
+    it('handleCustomItemSelected should set takeoffMode to NewCustomItem if input is falsy and call state service', () => {
+      const stateService = TestBed.inject(StateService);
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(stateService, 'setSelectedEstimateLineItem');
+
+      expect(component.takeoffMode).toEqual(TakeoffMode.ContentSearch);
+      
+      component.handleCustomItemSelected(null);
+
+      expect(stateService.setSelectedEstimateLineItem).toHaveBeenCalled();
+      expect(component.takeoffMode).toEqual(TakeoffMode.NewCustomItem);
     });
   });
 
