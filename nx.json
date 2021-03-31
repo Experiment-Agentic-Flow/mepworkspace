@@ -378,6 +378,9 @@
     "livecount-e2e": {
       "tags": [],
       "implicitDependencies": ["livecount"]
+    },
+    "shared-canvas-framework-util": {
+      "tags": ["scope:shared", "type:util"]
     }
   }
 }

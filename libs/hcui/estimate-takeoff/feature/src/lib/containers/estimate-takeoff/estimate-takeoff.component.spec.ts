@@ -7,12 +7,18 @@ import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/
 import { Router } from '@angular/router';
 import { TranslocoModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
+import { of } from 'rxjs';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
 
   beforeEach(async(() => {
+    const estimateTakeoffFacadeStub = {
+      isAddTakeoffItemSliderOpened$: of(false)
+    };
+
     TestBed.configureTestingModule({
       imports: [
         UiCommonTestDoublesModule,
@@ -21,7 +27,10 @@ describe('EstimateTakeoffComponent', () => {
         HttpClientTestingModule,
         TranslocoModule
       ],
-      declarations: [EstimateTakeoffComponent]
+      declarations: [EstimateTakeoffComponent],
+      providers: [
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub }
+      ]
     }).compileComponents();
   }));
 

@@ -1,0 +1,28 @@
+<div class="custom-item-grid-container">
+  <mep-custom-item-grid
+    [dataSource]="itemsDataSource"
+    (customItemSelectedEvent)="onCustomItemSelected($event)"
+    [deselectRow]="shouldDeselectRow"
+  ></mep-custom-item-grid>
+</div>
+<mep-takeoff-add-custom-item
+    (customItemQuantityCleared)="onCustomItemQuantityCleared($event)"
+    (formUpdated)="onCustomItemFormUpdated($event)"
+    (formSubmitEvent)="onCustomItemFormSubmit($event)"
+    (itemDescriptionChanged)="handleCustomItemDescriptionChange($event)"
+    (measureTypeChanged) = "onCustomItemMeasureTypeChanged($event)"
+
+    [isFormSubmitted$]="isCustomItemSubmitted$"
+    [isSpinnerVisible$]="isCustomItemSpinnerVisible$"
+    [isSwissRegion$]="isSwissRegion$"
+    [isEUContent$]="isEUContent$"
+    [estimateIndustry$]="estimateIndustry$"
+    [forceQuantityReadonly]="forceQuantityReadonly"
+    [currencySymbol$]="currencySymbol$"
+    [wbsNodes$]="wbsNodes$"
+    [selectedEstimateId]="selectedEstimateId"
+    [featureWbs]="featureWbs"
+    [panelWidth]="382"
+    [quantity]="customItemQuantity"
+    [forGraphicalTakeoff]="true"
+></mep-takeoff-add-custom-item>

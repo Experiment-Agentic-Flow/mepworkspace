@@ -1,8 +1,10 @@
 import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/data-access';
+import DataSource from 'devextreme/data/data_source';
 import { Observable } from "rxjs";
-import { CanvasCommand, ContentProvider, CanvasObject, EstimateLineItem, WbsNode } from "@hcworkspace/data-models/estimate-models";
+import { CanvasCommand, ContentProvider, EstimateLineItem, WbsNode, EstimateLineItemCreationConfig } from "@hcworkspace/data-models/estimate-models";
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 export abstract class StateService {
   abstract accessToken$: Observable<string>;
@@ -20,14 +22,24 @@ export abstract class StateService {
   abstract currentLineItemQuantity$: Observable<number>;
   abstract currencySymbol$: Observable<string>;
   abstract drawingsConvertURI: string;
+  abstract estimateIndustry$: Observable<any>;
   abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
+  abstract isCustomItemSpinnerVisible$: Observable<any>;
+  abstract isCustomItemSubmitted$: Observable<any>;
+  abstract isEstimateItemCreated$: Observable<any>;
+  abstract isEstimateItemError$: Observable<any>;
+  abstract isEUContent$: Observable<boolean>;
+  abstract isFeatureBaseManageWBS$: Observable<boolean>;
+  abstract isSwissRegion$: Observable<boolean>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedEstimateLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
+
   abstract addCanvasCommand(command: CanvasCommand);
+  abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
   abstract cancelCurrentTakeoff();
   abstract canDeleteDrawing(id: string): Observable<boolean>;
   abstract clearCanvasCommand(id: string);
@@ -35,10 +47,11 @@ export abstract class StateService {
   abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
   abstract commitTakeoff(): Observable<any>;
   abstract createAnnotationGroup(payload: any);
-  abstract createEstimateLineItem(itemId: string, estimateId: string, contentProvider: ContentProvider, drawingId?: string);
+  abstract createEstimateLineItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig);
   abstract deleteTakeoff(estimateLineItemId: string, itemDescription: string): Observable<any>;
   abstract deleteDrawing(drawingId: string);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
+  abstract estimateItemServiceLoadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions);
   abstract getDefaultUserSettings(userId: string);
   abstract loadAllScales();
   abstract loadAnnotationsForDrawing(drawingId: string);
@@ -49,11 +62,14 @@ export abstract class StateService {
   abstract saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup);
   abstract selectDrawing(drawing: any): any;
   abstract selectDrawingScale(scaleId: string);
+  abstract setSelectedEstimateLineItem(lineItem: EstimateLineItem);
   abstract setScale(scale, activeDrawing): void;
   abstract toggleAddTakeoffItemSlider(value: boolean);
   abstract updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number);
   abstract updateAnnotationsAndEstimateItemsForScaleChange(drawingId: string, scaleMultiplierRatio: number);
   abstract updateCurrentAnnotationGroup(shapes: Annotation[]);
+  abstract updateCustomItemSpinnerSource(showSpinner: boolean);
+  abstract updateCustomItemSubmittedSource(shouldClearForm: boolean);
   abstract updateSelectedEstimateLineItemMeasureType(measureType: string);
   abstract takeoffQuantityChanged(quantity: number);
 }
