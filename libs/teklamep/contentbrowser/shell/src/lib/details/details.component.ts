@@ -27,7 +27,6 @@ export class DetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.tryLoadEditProduct();
-    console.log("Details page init");
   }
 
   private tryLoadEditProduct() {
