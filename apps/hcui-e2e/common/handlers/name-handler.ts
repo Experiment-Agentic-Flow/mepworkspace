@@ -8,7 +8,7 @@ export class NameHandler {
 
     const testEstimate = {
       ...estimate, estimateName: `${name}-${dateFormat(new Date(), "ddmmyyyy-HH:MM:ss").toString()}`,
-      estimateId: `${id}-${dateFormat(new Date(), "ddmmyyyy-HH:MM:ss").toString()}`
+      estimateId: `${id}-${dateFormat(new Date(), "ddmmyyyy-HH:MM:ss").toString()}`,
     }
     return testEstimate;
   }

@@ -9,6 +9,7 @@ export class TakeoffHelper {
     async takeoffSearchedItem(contentSource: string, searchText: string, quantity: string, rowNumber: number = 1): Promise<void> {
         await new SearchHelper().selectContentSource(contentSource);
         await new SearchPage().enterSearchText(searchText);
+        await browser.sleep(1500);
         await new SearchPage().grid.selectRow(rowNumber);
         await new EstimateTakeoffPage().clickTakeoffButton();
         await browser.sleep(1500);
