@@ -1,7 +1,7 @@
 import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
-import { filter, map, switchMap, take, withLatestFrom, switchMapTo } from 'rxjs/operators';
+import { filter, switchMap, take, withLatestFrom, switchMapTo } from 'rxjs/operators';
 import { Observable, merge, throwError, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
@@ -9,7 +9,7 @@ import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 @Injectable({
   providedIn: 'root',
 })
-export class EstimateTakeoffResolverService implements Resolve<boolean> {
+export class WbsNodesResolverService implements Resolve<boolean> {
   constructor(private stateService: StateService, private actions$: Actions) {}
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {

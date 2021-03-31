@@ -32,6 +32,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   regionIndustryReferenceTreeId$: Observable<string>;
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
+  lastUsedNode$: Observable<WbsNode>;
   isFeatureBaseManageWBS$: Observable<boolean>;
 
   constructor(
@@ -77,6 +78,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     );
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
+    this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
     this.isFeatureBaseManageWBS$ = this.licenseFacade.featureBaseManageWBS$;
   }
 
