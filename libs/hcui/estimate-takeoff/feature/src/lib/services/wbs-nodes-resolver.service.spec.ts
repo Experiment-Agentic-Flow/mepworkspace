@@ -4,7 +4,7 @@ import { hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { StateService } from '../application-services/state.service';
-import { WbsNodesResolverService } from './estimate-takeoff-resolver.service';
+import { WbsNodesResolverService } from './wbs-nodes-resolver.service';
 
 describe('WbsNodesResolverService', () => {
   let actions$: Observable<any> = <any>{};
