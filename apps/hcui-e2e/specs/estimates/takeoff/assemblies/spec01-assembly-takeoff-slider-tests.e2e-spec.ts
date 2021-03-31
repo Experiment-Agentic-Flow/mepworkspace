@@ -45,17 +45,17 @@ describe('Full screen takeoff, Assembly takeoff slider tests', () => {
         })
 
         it('should display correct number of rows in the assemby details grid in the takeoff assembly slider', async () => {
-            expect(await new AddTakeoffItemSliderPage().grid.getNumberOfAllDataRows()).toEqual(7);
+            expect(await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getNumberOfAllDataRows()).toEqual(7);
         })
 
         it('should display correct assembly details in the takeoff assembly slider', async () => {
-            const row1 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(1);
-            const row2 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(2);
-            const row3 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(3);
-            const row4 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(4);
-            const row5 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(5);
-            const row6 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(6);
-            const row7 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(7);
+            const row1 = await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getAllCellValuesForRow(1);
+            const row2 = await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getAllCellValuesForRow(2);
+            const row3 = await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getAllCellValuesForRow(3);
+            const row4 = await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getAllCellValuesForRow(4);
+            const row5 = await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getAllCellValuesForRow(5);
+            const row6 = await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getAllCellValuesForRow(6);
+            const row7 = await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getAllCellValuesForRow(7);
 
             expect(row1).toEqual(Object.values(AssembliesTest1Data.AssemblyDetailsGridItem1).slice(0,3));
             expect(row2).toEqual(Object.values(AssembliesTest1Data.AssemblyDetailsGridItem2).slice(0,3));
@@ -69,13 +69,13 @@ describe('Full screen takeoff, Assembly takeoff slider tests', () => {
         it('should display correct total is assembly details grid when assembly quantity is entered', async () => {
             await new AddTakeoffItemSliderPage().enterQuantity('4.00'+protractor.Key.ENTER);
             
-            const row1 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(1);
-            const row2 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(2);
-            const row3 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(3);
-            const row4 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(4);
-            const row5 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(5);
-            const row6 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(6);
-            const row7 = await new AddTakeoffItemSliderPage().grid.getAllCellValuesForRow(7);
+            const row1 = await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getAllCellValuesForRow(1);
+            const row2 = await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getAllCellValuesForRow(2);
+            const row3 = await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getAllCellValuesForRow(3);
+            const row4 = await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getAllCellValuesForRow(4);
+            const row5 = await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getAllCellValuesForRow(5);
+            const row6 = await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getAllCellValuesForRow(6);
+            const row7 = await new AddTakeoffItemSliderPage().assemblyDetailsGrid.getAllCellValuesForRow(7);
 
             expect(row1).toEqual(Object.values([
                 AssembliesTest1Data.AssemblyDetailsGridItem1.ItemDescription, AssembliesTest1Data.AssemblyDetailsGridItem1.Quantity, AssembliesTest1Data.AssemblyDetailsGridItem1.CalculatedTotal

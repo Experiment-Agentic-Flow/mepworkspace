@@ -77,8 +77,8 @@ export const USCustomItemTakeoff1 = {
   TotalLabor: '20.000',
 };
 export const placeHolderTexts = {
-  ItemDescription: 'Enter Description',
-  CatalogNumber: 'Enter catalogue number',
+  ItemDescription: 'Enter item description',
+  CatalogNumber: 'Enter catalog number',
   Quantity: 'Enter Quantity',
   SizeOne: 'Enter size',
   SizeTwo: 'Enter size',
