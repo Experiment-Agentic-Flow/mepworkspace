@@ -256,20 +256,20 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should create the success toast and hide the delete button if hasGraphicalTakeoff is false', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-  
+
       const e = <any>{
         data: <any>{
           itemDescription: "Item Description"
         }
       };
-  
+
       const createToastSpy = spyOn(toastServiceStub, 'createToast');
       fixture.detectChanges();
-  
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-  
+
       mepGrid.gridOptions.onRowRemoved(e);
-  
+
       expect(createToastSpy).toHaveBeenCalledTimes(1);
       let showDeleteButton: boolean = false;
       component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
@@ -280,20 +280,20 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.hasGraphicalTakeoff = true;
-  
+
       const e = <any>{
         data: <any>{
           itemDescription: "Item Description"
         }
       };
-  
+
       const createToastSpy = spyOn(toastServiceStub, 'createToast');
       fixture.detectChanges();
-  
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-  
+
       mepGrid.gridOptions.onRowRemoved(e);
-  
+
       expect(createToastSpy).not.toHaveBeenCalled();
       let showDeleteButton = false;
       component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
@@ -302,7 +302,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
 
-  
+
 
   describe('deleteSelectedRow()', () => {
     it('should hide the delete button and reset selectedItemKeys', () => {
@@ -316,7 +316,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       });
       fixture.detectChanges();
-  
+
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
           getRowIndexByKey: (key: string) => 1,
@@ -324,14 +324,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
         }
       }
       fixture.detectChanges();
-  
+
       component.selectedItemKeys = ['1'];
       fixture.detectChanges();
-  
+
       component.deleteSelectedRow();
       let showDeleteButton: boolean = false;
       component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
-  
+
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
       expect(component.selectedItemKeys.length).toEqual(0);
       expect(showDeleteButton).toBeFalsy();
@@ -347,7 +347,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
         },
       });
-        
+
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -356,14 +356,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{id: "123456"}])
         }
       }
-    
+
       component.hasGraphicalTakeoff = true;
       component.selectedItemKeys = ['1'];
       const removeRowSpy = spyOn(component.removeRow, 'emit');
       fixture.detectChanges();
 
       component.deleteSelectedRow();
-  
+
       expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
       expect(component.mepGrid.dxGrid.instance.deleteRow).not.toHaveBeenCalledWith(1);
       expect(removeRowSpy).toHaveBeenCalledWith({id: "123456"});
@@ -387,21 +387,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{id: "123456"}])
         }
       }
-        
+
       component.selectedItemKeys = ['1'];
       component.hasGraphicalTakeoff = false;
       const removeRowSpy = spyOn(component.removeRow, 'emit');
       fixture.detectChanges();
 
       component.deleteSelectedRow();
-  
+
       expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).not.toHaveBeenCalled();
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
       expect(removeRowSpy).not.toHaveBeenCalled();
     });
   });
 
- 
+
 
   describe('Window Resize', () => {
     it('should prepare no data text on window resize', fakeAsync(() => {
@@ -476,6 +476,40 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { price: 1 } },
+        component: { cancelEditData() {} },
+      };
+      spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+    });
+
+    it('should cancel quantity edit when it is attached to a drawing', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'quantity',
+        row: { data: { drawingId: 1 } },
+        component: { cancelEditData() {} },
+      };
+      spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
+
+    it('should allow quantity edit when it is not attached to a drawing', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'discountMultiplier',
+        row: { data: { drawingId: null } },
         component: { cancelEditData() {} },
       };
       spyOn(editingEvent.component, 'cancelEditData');
