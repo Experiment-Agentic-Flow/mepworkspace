@@ -124,6 +124,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     height: 'inherit',
     overflow: 'visible'
   };
+  shouldDeselectCustomItemRow = new BehaviorSubject(false);
   styles = null;
   summaryRouterLink = "/summary";
   systems;
@@ -149,7 +150,6 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   ];
   addCustomItemSliderOpen = false;
-  shouldDeselectCustomItemRow = new BehaviorSubject(false);
   newCustomItem: {id: string; itemDescription: string; measureType: string; quantity: number};
 
   emptyNewCustomItemObject = () => ({
@@ -159,7 +159,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     quantity: null
   });
 
-  takeoffMode = TakeoffMode.ContentSearch;
+  takeoffMode: TakeoffMode = TakeoffMode.ContentSearch;
 
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
@@ -297,7 +297,15 @@ export class GraphicalTakeoffComponent implements OnInit {
       if (selectedItem && selectedItem.id !== this.estimateLineItem?.id) {
         this.formCancelled = false;
         this.formSubmitted = false;
-        this.closeActiveBottomPanel();
+
+        // Close panel for Content Search but not when taking off custom item
+        if(this.takeoffMode == TakeoffMode.ContentSearch) {
+          this.closeActiveBottomPanel();
+        }
+        // If this was from a custom item, open the add item slider
+        if(this.takeoffMode == TakeoffMode.ExistingCustomItem) {
+          this.stateService.toggleAddTakeoffItemSlider(true);
+        }
         this.isAddTakeoffBusy = false;
         this.stateService.createAnnotationGroup({
           drawingId: this.activeDrawing.id,
@@ -316,7 +324,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       filter(quantity => quantity !== undefined)
       ).subscribe(quantity => {
         this.stateService.takeoffQuantityChanged(quantity);
-        if (this.takeoffMode === TakeoffMode.CustomItem && this.newCustomItem ) {
+        if (this.takeoffMode === TakeoffMode.NewCustomItem && this.newCustomItem ) {
           this.newCustomItem.quantity = quantity;
         }
     });
@@ -719,7 +727,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.setActiveBottomPanel('addCustomItem');
     this.addCustomItemSliderOpen = true;
     this.stateService.toggleAddTakeoffItemSlider(false);
-    this.takeoffMode = TakeoffMode.CustomItem;
+    this.takeoffMode = TakeoffMode.NewCustomItem;
     this.newCustomItem = this.emptyNewCustomItemObject();
   }
 
@@ -772,15 +780,22 @@ export class GraphicalTakeoffComponent implements OnInit {
   //Triggered from the right-click context menu 'Cancel' option
   onCancelForm() {
     switch (this.takeoffMode) {
-      case TakeoffMode.CustomItem: //When on the custom item, treat cancel as reset.
+      case TakeoffMode.NewCustomItem: //When on the custom item, treat cancel as reset.
         this.handleEstimateLineItemQuantityCleared();
         break;
       case TakeoffMode.ContentSearch: // When on the content-search, hide the slider and bring back the bottom panel.
         this.stateService.toggleAddTakeoffItemSlider(false);
-    this.stateService.clearSelectedEstimateLineItem();
+        this.stateService.clearSelectedEstimateLineItem();
         this.stateService.cancelCurrentTakeoff();
         this.formCancelled = true;
         this.isBottomPanelOpen = true;
+        break;
+      case TakeoffMode.ExistingCustomItem:
+        this.stateService.toggleAddTakeoffItemSlider(false);
+        this.stateService.clearSelectedEstimateLineItem();
+        this.stateService.cancelCurrentTakeoff();
+        this.formCancelled = true;
+        this.shouldDeselectCustomItemRow.next(true);
         break;
     }
   }
@@ -822,7 +837,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     switch(this.takeoffMode){
       case TakeoffMode.ContentSearch:
         return this.estimateLineItem.measureType;
-      case TakeoffMode.CustomItem:
+      case TakeoffMode.NewCustomItem:
         return this.newCustomItem.measureType;
     }
   }
@@ -831,7 +846,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     switch(this.takeoffMode){
       case TakeoffMode.ContentSearch:
         return this.estimateLineItem?.id;
-      case TakeoffMode.CustomItem:
+      case TakeoffMode.NewCustomItem:
         return this.newCustomItem?.id;
     }
   }
@@ -844,7 +859,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
     this.isAddTakeoffBusy = true;
     this.formSubmitted = true;
-    if (this.takeoffMode === TakeoffMode.CustomItem) {
+    if (this.takeoffMode === TakeoffMode.NewCustomItem) {
       this.stateService.updateCustomItemSpinnerSource(true);
     }
 
@@ -862,11 +877,19 @@ export class GraphicalTakeoffComponent implements OnInit {
                 this.stateService.toggleAddTakeoffItemSlider(false);
                 this.formCancelled = true;
                 break;
-              case TakeoffMode.CustomItem: //If you submitted from within the custom item mode, then re-init the takeoff for new custom item
+              case TakeoffMode.NewCustomItem: //If you submitted from within the custom item mode, then re-init the takeoff for new custom item
                 this.formSubmitted = false;
                 this.newCustomItem = this.emptyNewCustomItemObject();
                 this.stateService.updateCustomItemSpinnerSource(false);
                 this.stateService.updateCustomItemSubmittedSource(true);
+                break;
+              case TakeoffMode.ExistingCustomItem:
+                this.stateService.clearSelectedEstimateLineItem();
+                this.stateService.cancelCurrentTakeoff();
+                this.estimateLineItem = null;
+                this.isAddTakeoffBusy = false;
+                this.stateService.toggleAddTakeoffItemSlider(false);
+                this.formCancelled = true;
                 break;
             }
           },
@@ -879,7 +902,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   isItemValid(): boolean {
-    const estimateItem = this.takeoffMode === TakeoffMode.CustomItem ? this.newCustomItem : this.estimateLineItem;
+    const estimateItem = this.takeoffMode === TakeoffMode.NewCustomItem ? this.newCustomItem : this.estimateLineItem;
 
     return estimateItem?.id.length > 0
         && estimateItem.itemDescription.length > 0
@@ -888,6 +911,12 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   //Custom Item Related
+
+  public handleCustomItemSelected(customItem: EstimateLineItem) {
+    // If customItemSelected emits an object, existing item is being taken off. If null we should take off new custom item
+    this.takeoffMode = customItem ? TakeoffMode.ExistingCustomItem : TakeoffMode.NewCustomItem;
+    this.stateService.setSelectedEstimateLineItem(customItem);
+  }
 
   //Only when you change the Item description or Measure Type(Count/Length) on the custom item form.
   public handleCustomItemChanged(customItem:  { itemDescription: string; measureType: string }){
