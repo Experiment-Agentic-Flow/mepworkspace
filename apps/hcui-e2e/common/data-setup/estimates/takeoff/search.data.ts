@@ -31,18 +31,18 @@ export const SearchItemCH = {
 };
 
 export const SearchItemUSElectrical = {
-  Keyword: 'pipe',
-  CatalogNumber: '740',
-  ItemDescription: 'Pipe Sleeve Positioner For 5/16" Wall Pipe',
-  Size: 'No Size',
+  Keyword: 'elbow',
+  CatalogNumber: '2-1/2_45DEG_EMT',
+  ItemDescription: 'Elbow 45 Degree - EMT',
+  Size: '2-1/2',
   Quantity: '5.00',
-  Price: '77.07',
+  Price: '5,054.00',
   DiscountMultiplier: '1.000',
-  NetPrice: '77.07',
-  Labor: '4.000',
+  NetPrice: '5,054.00',
+  Labor: '50.000',
   PriceLaborUnit: '100',
-  TotalPrice: '3.85', //price * quantity
-  TotalLabor: '0.200',
+  TotalPrice: '252.70', //price * quantity
+  TotalLabor: '2.500',
   PriceTabPricePerLaborUnit: '100',
   LaborTabPricePerLaborUnit: '100'
 };
