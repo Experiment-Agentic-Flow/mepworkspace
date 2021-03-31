@@ -486,6 +486,40 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
     });
+
+    it('should cancel quantity edit when it is attached to a drawing', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'quantity',
+        row: { data: { drawingId: 1 } },
+        component: { cancelEditData() {} },
+      };
+      spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
+
+    it('should allow quantity edit when it is not attached to a drawing', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'discountMultiplier',
+        row: { data: { drawingId: null } },
+        component: { cancelEditData() {} },
+      };
+      spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+    });
   });
 
   it('should hide `wbsTags` column when featureWBS$ is false', () => {

@@ -40,6 +40,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     "SUB-ACEEST-D": [ 'US', 'CA' ],
     "SUB-ABEST-D": [ 'US', 'CA' ],
     "SUB-ESTDEST-D": [ 'US', 'CA' ],
+    "SUB-EST-ALL-D-NFR": ['US', 'CA'],
   };
 
   regionsRecord: RegionRecord = {

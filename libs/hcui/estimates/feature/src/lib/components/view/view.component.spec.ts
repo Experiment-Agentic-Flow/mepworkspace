@@ -88,8 +88,10 @@ describe('ViewComponent', () => {
 
     const stateServiceStub: StateService = <any>{
       get featureScheduleItems$() { return of(true) },
+      get featureWBS$() { return of(false) },
       get isEUContent$() { return of(false) },
-      resetUnassignedScheduleItems: () => { }
+      resetUnassignedScheduleItems: () => { },
+      resetLastUserWbsNode: () => { }
     }
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -191,6 +193,74 @@ describe('ViewComponent', () => {
     component.isCreateEstimatePopupVisible$.subscribe(data => (isVisible = data));
     expect(isVisible).toBeTruthy();
     expect(component.isPopupCreated).toBeTruthy();
+  });
+
+  it('should call resetLastUserWbsNode() when onEstimateDuplicate() is called if featureWbs is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
+
+    const estimate = <any>{ duplicate: true, originalId: '12', user: 'user' };
+    const testFixture = TestBed.createComponent(ViewComponent);
+    const subject = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    subject.onEstimateDuplicate(estimate);
+    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not call resetLastUserWbsNode() when onEstimateDuplicate() is called if featureWbs is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
+
+    const estimate = <any>{ duplicate: true, originalId: '12', user: 'user' };
+
+    component.onEstimateDuplicate(estimate);
+
+    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it('should call resetLastUserWbsNode() when selectEstimate() is called if featureWbs is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
+    const testFixture = TestBed.createComponent(ViewComponent);
+    const subject = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    subject.selectEstimate('1');
+    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not call resetLastUserWbsNode() when selectEstimate() is called if featureWbs is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
+
+    component.selectEstimate('1');
+    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it('should call resetLastUserWbsNode() when createEstimate() is called if featureWbs is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
+    const testFixture = TestBed.createComponent(ViewComponent);
+    const subject = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    subject.createEstimate();
+    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not call resetLastUserWbsNode() when createEstimate() is called if featureWbs is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
+
+    component.createEstimate();
+    expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should set popup visible and popupVisibleEdit to false when onEstimateSaveCanceled() is called', () => {

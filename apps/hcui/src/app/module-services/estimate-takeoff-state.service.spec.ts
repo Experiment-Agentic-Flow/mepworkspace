@@ -44,7 +44,11 @@ describe('EstimateTakeoffStateService', () => {
     get nodesLoaded$() {
       return EMPTY;
     },
+    get lastUsedNode$() {
+      return EMPTY;
+    },
     getWbsReferenceData() {},
+    setLastUsedNode() {},
   };
 
   const estimateItemHelperStub: EstimateItemHelper = <any>{
@@ -176,6 +180,18 @@ describe('EstimateTakeoffStateService', () => {
     service.addEstimateItem(estimateLineItem, node);
 
     expect(addEstimateItemSpy).toHaveBeenCalledWith(estimateLineItem, node);
+  });
+
+  it('should set lastUsedNode$ with the lastUsedNode$ from WbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const expected: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
+    spyOnProperty(wbsFacade, 'lastUsedNode$').and.returnValue(of(expected));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.lastUsedNode$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
   });
 
   it('should set isFeatureBaseManageWBS$ with the isFeatureBaseManageWBS$ from LicenseFacade', () => {
