@@ -200,5 +200,16 @@ describe('GraphicalPanelBottomComponent', () => {
       expect(component.customItemFormUpdated.emit).toHaveBeenCalled();
 
     });
+
+    it('handleCustomItemSelected should emit customItemSelected event', () => {
+      spyOn(component.customItemSelected, 'emit');
+
+      const mockEstimateItem = <any>{ id:'item-id', itemDescription: 'item'};
+
+      component.handleCustomItemSelected(mockEstimateItem);
+      fixture.detectChanges();
+      expect(component.customItemSelected.emit).toHaveBeenCalled();
+
+    });
   })
 });
