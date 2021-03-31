@@ -19,6 +19,7 @@ export const environment: IEnvironment = {
       <Product>{ sku: 'SUB-ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
       <Product>{ sku: 'SUB-ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
       <Product>{ sku: 'SUB-ESTDEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SUB-EST-ALL-D-NFR', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     ],
     trialproductSKUs: [
       <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -57,6 +58,7 @@ export const environment: IEnvironment = {
     organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
     picklistURI : "https://services.trimbleplatform.com/estimates/picklist",
     pricingUpdateURI : "https://services.trimbleplatform.com/priceupdates",
+    procurementListsURI: "https://services.trimbleplatform.com/procurementlistservice/procurementlist",
     purchaseOrderURI: "https://services.trimbleplatform.com/purchaseorderservice/purchaseorder",
     scheduleItemsURI : "https://services.trimbleplatform.com/estimates/scheduleitem",
     sitesURI: "https://services.trimbleplatform.com/sites/site",

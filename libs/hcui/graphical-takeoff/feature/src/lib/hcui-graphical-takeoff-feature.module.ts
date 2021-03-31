@@ -20,7 +20,8 @@ import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature'
+import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { GraphicalTakeoffCustomItemsOverviewComponent } from './containers/custom-items-overview/graphical-takeoff-custom-items-overview.component'
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -50,8 +51,8 @@ export const graphicalTakeoffRoutes: Route[] = [
     DxPopupModule,
     DxScrollViewModule,
     UtilsCommonModule,
-    DxContextMenuModule  
+    DxContextMenuModule
   ],
-  declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent, CanvasToolbarComponent, DrawingTabComponent, CalibrateDrawingPaneComponent]
+  declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent, CanvasToolbarComponent, DrawingTabComponent, CalibrateDrawingPaneComponent, GraphicalTakeoffCustomItemsOverviewComponent]
 })
 export class HcuiGraphicalTakeoffFeatureModule {}
