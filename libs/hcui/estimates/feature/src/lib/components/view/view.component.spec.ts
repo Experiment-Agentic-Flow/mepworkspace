@@ -87,8 +87,8 @@ describe('ViewComponent', () => {
     };
 
     const stateServiceStub: StateService = <any>{
-      get featureScheduleItems$() { return of({ TruEst_Dev_BaseWBS : true}) },
-      get featureFlagData$() { return of(true) },
+      get featureScheduleItems$() { return of(true) },
+      get featureWBS$() { return of(false) },
       get isEUContent$() { return of(false) },
       resetUnassignedScheduleItems: () => { },
       resetLastUserWbsNode: () => { }
@@ -196,12 +196,9 @@ describe('ViewComponent', () => {
   });
 
   it('should call resetLastUserWbsNode() when onEstimateDuplicate() is called if featureWbs is true', () => {
-    const featureFlagData = {
-      TruEst_Dev_BaseWBS: true
-    }
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureFlagData$').and.returnValue(of(featureFlagData));
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
 
     const estimate = <any>{ duplicate: true, originalId: '12', user: 'user' };
     const testFixture = TestBed.createComponent(ViewComponent);
@@ -213,12 +210,9 @@ describe('ViewComponent', () => {
   });
 
   it('should call resetLastUserWbsNode() when onEstimateDuplicate() is called if featureWbs is false', () => {
-    const featureFlagData = {
-      TruEst_Dev_BaseWBS: false
-    }
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureFlagData$').and.returnValue(of(featureFlagData));
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
 
     const estimate = <any>{ duplicate: true, originalId: '12', user: 'user' };
 
@@ -228,12 +222,9 @@ describe('ViewComponent', () => {
   });
 
   it('should call resetLastUserWbsNode() when selectEstimate() is called if featureWbs is true', () => {
-    const featureFlagData = {
-      TruEst_Dev_BaseWBS: true
-    }
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureFlagData$').and.returnValue(of(featureFlagData));
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
     const testFixture = TestBed.createComponent(ViewComponent);
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
@@ -243,24 +234,18 @@ describe('ViewComponent', () => {
   });
 
   it('should not call resetLastUserWbsNode() when selectEstimate() is called if featureWbs is false', () => {
-    const featureFlagData = {
-      TruEst_Dev_BaseWBS: false
-    }
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureFlagData$').and.returnValue(of(featureFlagData));
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
 
     component.selectEstimate('1');
     expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should call resetLastUserWbsNode() when createEstimate() is called if featureWbs is true', () => {
-    const featureFlagData = {
-      TruEst_Dev_BaseWBS: true
-    }
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureFlagData$').and.returnValue(of(featureFlagData));
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
     const testFixture = TestBed.createComponent(ViewComponent);
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
@@ -270,12 +255,9 @@ describe('ViewComponent', () => {
   });
 
   it('should not call resetLastUserWbsNode() when createEstimate() is called if featureWbs is false', () => {
-    const featureFlagData = {
-      TruEst_Dev_BaseWBS: false
-    }
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
-    spyOnProperty(stateService, 'featureFlagData$').and.returnValue(of(featureFlagData));
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
 
     component.createEstimate();
     expect(resetLastUserWbsNodeSpy).toHaveBeenCalledTimes(0);

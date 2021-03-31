@@ -7,7 +7,6 @@
 </div>
 <mep-takeoff-add-custom-item
   id="takeoffAddCustomItem"
-  #takeoffAddCustomItem
   (formSubmitEvent)="onCustomItemFormSubmit($event)"
   [isFormSubmitted$]="isCustomItemSubmitted$"
   [isSpinnerVisible$]="isCustomItemSpinnerVisible$"
@@ -24,7 +23,6 @@
 ></mep-takeoff-add-custom-item>
 <mep-takeoff-add-item
   id="takeoffItemSlider"
-  #takeoffItemSlider
   [estimateLineItem]="selectedCustomItem"
   [viewType]="viewType$ | async"
   [currencySymbol]="currencySymbol$ | async"

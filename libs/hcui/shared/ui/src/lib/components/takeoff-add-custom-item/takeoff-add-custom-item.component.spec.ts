@@ -204,7 +204,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.priceLaborQuantity).toEqual(expectedPriceLaborQuantity);
   });
 
-  it('clearForm() should reset form and set the default value for workBreakdown with selectedWbsNode', () => {
+  it('clearForm() should reset form and set the default value for workBreakdown with selectedWbsNode when featureWbs is true', () => {
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.isFormSubmitted = true;
