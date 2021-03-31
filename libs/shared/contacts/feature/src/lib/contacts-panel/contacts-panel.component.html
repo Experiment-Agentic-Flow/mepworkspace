@@ -5,28 +5,28 @@
   [panelHeight]="'calc(100% - 48px)'"
   direction="right"
   [canTrapFocus]="true"
-  [isOpen]= " (isPanelOpen | async)"
+  [isOpen]="isPanelOpen"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
-  (open)= "onOpenPanel()"
-  (close)= "onClosePanel()"
-
+  [showMepBusy]="isSpinnerVisible"
+  [mepBusySize]="'medium'"
+  (open)="onOpenPanel()"
+  (close)="onClosePanel()"
 >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'contacts.contactsPanel'">
-    <h2 class="title">{{ t('panelTitle') }}</h2>
+    <h2 class="title">{{ isEdit ? t('titleForEdit') : t('titleForCreate') }}</h2>
   </ng-template>
 
   <ng-template #panelContent>
-    <form [mepSpinner]="isSpinnerVisible | async"  mepSpinnerSize="medium" mepSpinnerPosition="center"
+    <form
       [formGroup]="contactForm"
       id="contactForm"
       (ngSubmit)="onSubmit()"
       #submitContactForm="ngForm"
-
-
       *transloco="let t; read: 'contacts'"
     >
+      <input type="hidden" name="id" formControlName="id" />
       <div class="form-group">
         <label class="theme-input-label">{{ t('firstName') }}</label>
         <input
@@ -41,17 +41,14 @@
         <label class="theme-input-label theme-input-required-asterisk">{{ t('lastName') }}</label>
         <input
           class="theme-input"
-          [class.invalid] = "showWarningForInvalidLastName"
+          [class.invalid]="showWarningForInvalidLastName"
           name="lastName"
           formControlName="lastName"
           [placeholder]="t('lastNamePlaceholder')"
           clearButton
         />
         <div>
-          <label
-            class="theme-input-error-message"
-            *ngIf="showWarningForInvalidLastName"
-          >
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidLastName">
             {{ t('lastNameRequired') }}
           </label>
         </div>
@@ -60,17 +57,14 @@
         <label class="theme-input-label">{{ t('email') }}</label>
         <input
           class="theme-input"
-          [class.invalid] = "showWarningForInvalidEmail"
+          [class.invalid]="showWarningForInvalidEmail"
           name="email"
           formControlName="email"
           [placeholder]="t('emailPlaceholder')"
           clearButton
         />
         <div>
-          <label
-            class="theme-input-error-message"
-            *ngIf="showWarningForInvalidEmail"
-          >
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidEmail">
             {{ t('emailIsInvalid') }}
           </label>
         </div>
@@ -91,12 +85,17 @@
       <mep-address-inputs [form]="contactForm"> </mep-address-inputs>
     </form>
     <div class="panel-footer" *transloco="let t; read: 'contacts.contactsPanel'">
+      <div class="panel-footer-left">
+        <button type="button" class="theme-button-delete-icon" *ngIf="isEdit" id="deleteContact" (click)="onDelete()">
+          <i class="ticons ticons-trash_outline"></i>
+        </button>
+      </div>
       <div class="panel-footer-right">
         <button class="theme-button-secondary" id="cancelCreateNewContact" (click)="onClosePanel()">
           {{ t('cancelButton') }}
         </button>
-        <button class="theme-button-primary" id="createNewContact" form="contactForm" type="submit" >
-          {{ t('createButton') }}
+        <button class="theme-button-primary" id="createNewContact" form="contactForm" type="submit">
+          {{ isEdit ? t('saveButton') : t('createButton') }}
         </button>
       </div>
     </div>
