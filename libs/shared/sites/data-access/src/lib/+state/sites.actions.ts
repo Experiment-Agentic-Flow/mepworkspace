@@ -12,7 +12,10 @@ export enum SitesActionTypes {
 
   DeleteSite = '[Sites] Delete Site',
   DeleteSiteSuccess = '[Sites] Delete Site Success',
-  DeleteSiteFailure = '[Sites] Delete Site Failure'
+  DeleteSiteFailure = '[Sites] Delete Site Failure',
+
+  OpenPanel = '[Sites] Open Panel',
+  ClosePanel = '[Sites] Close Panel',
 }
 
 export const loadSites = createAction(SitesActionTypes.LoadSites);
@@ -32,3 +35,7 @@ export const deleteSite = createAction(SitesActionTypes.DeleteSite, props<{ payl
 export const deleteSiteSuccess = createAction(SitesActionTypes.DeleteSiteSuccess, props<{ payload: string }>());
 
 export const deleteSiteFailure = createAction(SitesActionTypes.DeleteSiteFailure);
+
+export const openPanel = createAction(SitesActionTypes.OpenPanel);
+
+export const closePanel = createAction(SitesActionTypes.ClosePanel);

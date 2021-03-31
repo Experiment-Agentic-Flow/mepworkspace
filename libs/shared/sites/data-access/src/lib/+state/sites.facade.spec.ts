@@ -6,13 +6,14 @@ import { Store } from '@ngrx/store';
 import { Site } from '../models/site';
 import { sitesQuery } from './sites.selectors';
 import { EMPTY, of } from 'rxjs';
-import { deleteSite, loadSites, saveSite } from './sites.actions';
+import { deleteSite, loadSites, saveSite, openPanel, closePanel } from './sites.actions';
 
 describe('SitesFacade', () => {
   const initialState: SitesState = {
     sites: [],
     loadedSitesStatus: false,
-    isBusy: false
+    isBusy: false,
+    isPanelOpen: false,
   };
 
   let store: MockStore<SitesState>;
@@ -65,7 +66,7 @@ describe('SitesFacade', () => {
     expect(sites).toEqual(dummySites);
   });
 
-  it('isBusy$ should return true if status is set on true', () => {
+  it('isBusy$ is updated with the busy status from the store', () => {
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === sitesQuery.getStatus) {
         return of(true);
@@ -132,4 +133,39 @@ describe('SitesFacade', () => {
 
     expect(action).toEqual(deleteSite({ payload: siteId }));
   })
+
+  it('openPanel() shoud dispatch a open panel action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch');
+    const facade = new SitesFacade(store);
+
+    facade.openPanel();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(openPanel());
+  });
+
+  it('closePanel() shoud dispatch a close panel action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch');
+    const facade = new SitesFacade(store);
+
+    facade.closePanel();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(closePanel());
+  });
+
+  it('isPanelOpen$ is updated with the panel status from the store', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === sitesQuery.getStatusPanel) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+    const facade = new SitesFacade(store);
+
+    let isPanelOpen;
+    facade.isPanelOpen$.subscribe((receivedStatus) => (isPanelOpen = receivedStatus));
+    
+    expect(isPanelOpen).toEqual(true);
+  });
 });

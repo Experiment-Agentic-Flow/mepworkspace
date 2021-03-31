@@ -55,6 +55,15 @@ export const assemblyQuantityChangedCalculationFailed = createAction(
 
 export const clearSelectedEstimateLineItem = createAction('[EstimateTakeoff] Clear Selected EstimateLineItem');
 
+export const updateEstimateLineItemQuantity = createAction(
+  '[EstimateTakeoff] Update EstimateLineItem',
+  props<{ itemId: string, quantity: number }>()
+);
+
+export const updateEstimateLineItemQuantitySuccess = createAction(
+  '[EstimateTakeoff] Update EstimateLineItem Quantity Success'
+);
+
 const estimateTakeoffActions = union({
   setActivateTakeoff,
   toggleAddTakeoffItemSlider,
@@ -68,6 +77,8 @@ const estimateTakeoffActions = union({
   takeoffQuantityChanged,
   assemblyQuantityChangedCalculationSuccess,
   assemblyQuantityChangedCalculationFailed,
+  updateEstimateLineItemQuantity,
+  updateEstimateLineItemQuantitySuccess
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

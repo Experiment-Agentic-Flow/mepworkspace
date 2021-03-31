@@ -119,6 +119,28 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
+  describe('updateEstimateLineItemQuantity', () => {
+    it('should set the isEstimateItemUpdated and isEstimateError to false', () => {
+      const action = EstimateTakeoffActions.updateEstimateLineItemQuantity({ itemId: "4151", quantity: 23.45 });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+      
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemQuantityUpdated).toBe(false);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+  });
+
+  describe('updateEstimateLineItemQuantitySuccess', () => {
+    it('should set the isEstimateItemUpdated to true', () => {
+      const action = EstimateTakeoffActions.updateEstimateLineItemQuantitySuccess();
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+      
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemQuantityUpdated).toBe(true);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+  })
+
   describe('line item create failed', () => {
     it('should clear the quantity values for the currently selected item and set the isEstimateItemError on true', () => {
       const action = EstimateTakeoffActions.estimateTakeoffError();
