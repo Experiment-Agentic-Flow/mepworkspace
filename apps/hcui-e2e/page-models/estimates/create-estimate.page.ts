@@ -159,7 +159,7 @@ export class CreateEstimatePage {
   }
 
   async selectLaborUnit(laborUnit: EstimateLaborUnits): Promise<void> {
-    await this.laborUnitsComboBox.click();
+    //await this.laborUnitsComboBox.click();
     await this.getAllLaborUnitsOptions().filter(async (laborUnitOptions) => {
       const laborUnitOption = await laborUnitOptions.getText();
       return laborUnitOption === laborUnit;
