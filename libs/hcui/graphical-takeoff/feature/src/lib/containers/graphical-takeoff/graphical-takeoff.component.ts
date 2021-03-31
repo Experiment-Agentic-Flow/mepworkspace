@@ -294,7 +294,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       // Data coming from state should be treated as an immutable object, meaning we will have a new reference when
       // any property on that object is changed.
       // Added check to verify if we are still dealing with the a new item.
-      if (selectedItem && selectedItem.id !== this.estimateLineItem?.id) {
+      if (selectedItem && (selectedItem.id !== this.estimateLineItem?.id || selectedItem.measureType !== this.estimateLineItem?.measureType)) {
         this.formCancelled = false;
         this.formSubmitted = false;
 
@@ -303,7 +303,7 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.closeActiveBottomPanel();
         }
         // If this was from a custom item, open the add item slider
-        if(this.takeoffMode == TakeoffMode.ExistingCustomItem) {
+        if (this.takeoffMode == TakeoffMode.ExistingCustomItem) {
           this.stateService.toggleAddTakeoffItemSlider(true);
         }
         this.isAddTakeoffBusy = false;
@@ -316,7 +316,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         });
       }
 
-      this.estimateLineItem = selectedItem;
+      this.estimateLineItem = { ...selectedItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name };
     });
 
     this.currentLineItemQuantity$.pipe(
@@ -341,11 +341,6 @@ export class GraphicalTakeoffComponent implements OnInit {
 
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$?.pipe(takeWhile(() => this.alive)).subscribe(scale => this.currentScale = scale);
-
-    // used to clear out any lingering takeoffs if cancellation was interrupted (throws console error without timeout)
-    setTimeout(() => {
-      this.stateService.cancelCurrentTakeoff();
-    }, 1);
 
     // Necessary to clear any cached commands on the canvas
     this.clearActiveCommand(this.activeCommandId);
@@ -882,6 +877,8 @@ export class GraphicalTakeoffComponent implements OnInit {
                 this.newCustomItem = this.emptyNewCustomItemObject();
                 this.stateService.updateCustomItemSpinnerSource(false);
                 this.stateService.updateCustomItemSubmittedSource(true);
+                this.stateService.clearSelectedEstimateLineItem();
+                this.stateService.cancelCurrentTakeoff();
                 break;
               case TakeoffMode.ExistingCustomItem:
                 this.stateService.clearSelectedEstimateLineItem();
@@ -911,11 +908,10 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   //Custom Item Related
-
   public handleCustomItemSelected(customItem: EstimateLineItem) {
     // If customItemSelected emits an object, existing item is being taken off. If null we should take off new custom item
     this.takeoffMode = customItem ? TakeoffMode.ExistingCustomItem : TakeoffMode.NewCustomItem;
-    this.stateService.setSelectedEstimateLineItem(customItem);
+    this.stateService.setSelectedEstimateLineItem({...customItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name});
   }
 
   //Only when you change the Item description or Measure Type(Count/Length) on the custom item form.
@@ -941,12 +937,16 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   //Only when you click the Submit button inside the custom item form.
-  handleCustomItemFormSubmitted = (eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) => this.commitTakeoff();
+  handleCustomItemFormSubmitted (eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    this.stateService.setSelectedEstimateLineItem({...eventObject.estimateItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name });
+    this.newCustomItem.quantity = eventObject.estimateItem.quantity;
+    this.commitTakeoff();
+}
 
   //When the custom item form is updated, set the emitted customItem as the selected item.
   handleCustomItemFormUpdated = (customItem: EstimateLineItem) => {
     customItem.id = this.newCustomItem.id;
-    this.stateService.setSelectedEstimateLineItem(customItem);
+    this.stateService.setSelectedEstimateLineItem({...customItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name });
   };
 
   onDataChanged(event: any) {

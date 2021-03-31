@@ -16,7 +16,7 @@ export class MeasureTypeComponent implements OnInit {
     else {
       this._selectedMeasureType = value.toLocaleLowerCase();
     }
-    this.onMeasureTypeChanged(this._selectedMeasureType);
+    this.measureTypeChanged.emit(this._selectedMeasureType);
   }
   get selectedMeasureType(): string {
     return this._selectedMeasureType;
@@ -32,10 +32,6 @@ export class MeasureTypeComponent implements OnInit {
   types = [];
 
   constructor(private translation: TranslocoService) { }
-
-  onMeasureTypeChanged($event) {
-    this.measureTypeChanged.emit(this.selectedMeasureType);
-  }
 
   ngOnInit(): void {
     this.countTranslation = this.translation.translate<string>('takeoff.countBased');
