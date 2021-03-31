@@ -4,12 +4,11 @@
         <span class="dx-field-item-required-mark">&nbsp;*</span>
     </label>
     <ng-select
-            id="measureTypeSelect"
-            [disabled]="isDisabled"
-            [clearable]="false"
-            [searchable]="false"
-            [(ngModel)]="selectedMeasureType"
-            (change)="onMeasureTypeChanged($event)"
+        id="measureTypeSelect"
+        [disabled]="isDisabled"
+        [clearable]="false"
+        [searchable]="false"
+        [(ngModel)]="selectedMeasureType"
     >
       <ng-option *ngFor="let type of types" [value]="type.value">
         {{type.label}}
