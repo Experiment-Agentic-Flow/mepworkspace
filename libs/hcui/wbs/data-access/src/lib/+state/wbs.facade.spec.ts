@@ -16,6 +16,7 @@ describe('WbsFacade', () => {
     lastCreatedNode: <any>{ treeName: 'treeName' },
     nodesLoaded: false,
     additionalTreesToCreate: [],
+    lastUsedNode: <any>{}
   };
 
   let store: MockStore<WbsPartialState>;
@@ -169,5 +170,26 @@ describe('WbsFacade', () => {
     const emits = [];
     subject.additionalTreesToCreate$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expected);
+  });
+
+  it('setLastUsedNode() should dispatch an setLastUsedNode() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(WbsFacade);
+
+    const wbsNode = <any> { nodeName: 'testNode'};
+    subject.setLastUserWbsNode(wbsNode);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setLastUserWbsNode({ lastUsedNode: wbsNode }));
+  });
+
+  it('resetLastUserWbsNode() should dispatch an resetLastUserWbsNode() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(WbsFacade);
+
+    subject.resetLastUserWbsNode();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.resetLastUserWbsNode());
   });
 });
