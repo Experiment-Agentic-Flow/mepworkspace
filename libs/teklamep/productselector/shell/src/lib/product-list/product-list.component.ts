@@ -365,8 +365,6 @@ export class ProductListComponent implements OnInit {
       handlerService.toggleWarning(errorUtil.noDataWarning);
     }
 
-    console.log(result);
-
     return { entitiesResulted, isNextPage };
   }
 }
