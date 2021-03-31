@@ -1,5 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, fakeAsync, flush, TestBed, waitForAsync} from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { ItemCatalogDescriptionComponent } from './item-catalog-description.component';
 
 describe('ItemCatalogDescriptionComponent', () => {
@@ -14,7 +15,7 @@ describe('ItemCatalogDescriptionComponent', () => {
   // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder();
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ItemCatalogDescriptionComponent ],
       providers: [
@@ -30,59 +31,75 @@ describe('ItemCatalogDescriptionComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
+  afterEach(() => {
+    fixture.destroy();
+  }, 0)
 
   describe('Post-Constructor tests', () => {
     it('should create', () => {
-      const fixture: ComponentFixture<ItemCatalogDescriptionComponent> = TestBed.createComponent(ItemCatalogDescriptionComponent);
-      const component: ItemCatalogDescriptionComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
       expect(component).toBeTruthy();
     });
 
-    it('should get description if description is defined', () => {
-      const fixture: ComponentFixture<ItemCatalogDescriptionComponent> = TestBed.createComponent(ItemCatalogDescriptionComponent);
-      const component: ItemCatalogDescriptionComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
+    it('should get description if description is defined', fakeAsync(() => {
       component.form = new FormBuilder().group({
         description: 'description'
       });
 
       fixture.detectChanges();
 
-      expect(component.description).toBe(component.form.get('description'));
-    });
+      flush();
 
-    it('should get catalogNumber if catalogNumber is defined', () => {
-      const fixture: ComponentFixture<ItemCatalogDescriptionComponent> = TestBed.createComponent(ItemCatalogDescriptionComponent);
-      const component: ItemCatalogDescriptionComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
+      expect(component.description).toBe(component.form.get('description'));
+    }));
+
+    it('should get catalogNumber if catalogNumber is defined',  fakeAsync(() => {
       component.form = new FormBuilder().group({
         catalogNumber: 'catalogNumber'
       });
 
       fixture.detectChanges();
-
+      flush();
       expect(component.catalogNumber).toBe(component.form.get('catalogNumber'));
-    });
+    }));
 
-    it('should return null if cannot find catalogNumber', () => {
-      const fixture: ComponentFixture<ItemCatalogDescriptionComponent> = TestBed.createComponent(ItemCatalogDescriptionComponent);
-      const component: ItemCatalogDescriptionComponent = fixture.componentInstance;
-
-      component.txtItemDescription = mockTxtItemDescription;
-
+    it('should return null if cannot find catalogNumber', fakeAsync(() => {
+      // component.txtItemDescription = mockTxtItemDescription;
+      flush();
       component.form = new FormBuilder().group({});
       expect(component.catalogNumber).toBeNull();
-    });
+    }));
 
-    it('should return null if cannot find description', () => {
-      const fixture: ComponentFixture<ItemCatalogDescriptionComponent> = TestBed.createComponent(ItemCatalogDescriptionComponent);
-      const component: ItemCatalogDescriptionComponent = fixture.componentInstance;
-
-      component.txtItemDescription = mockTxtItemDescription;
-
+    it('should return null if cannot find description', fakeAsync(() => {
+      flush();
       component.form = new FormBuilder().group({});
       expect(component.description).toBeNull();
-    });
+    }));
+
+    it('should emit itemDescriptionChanged on handleItemDescriptionChanged()', fakeAsync(() =>{
+      spyOn(component.itemDescriptionChanged, 'emit');
+
+      component.handleItemDescriptionChanged(<any> { target: { value: 'item'}});
+      fixture.detectChanges();
+
+      flush();
+
+      expect(component.itemDescriptionChanged.emit).toHaveBeenCalled();
+    }));
+
+    // it('should check if catalogNumber is an optional field', () => {
+    //   const _fixture: ComponentFixture<ItemCatalogDescriptionComponent> = TestBed.createComponent(ItemCatalogDescriptionComponent);
+    //   const _component: ItemCatalogDescriptionComponent = _fixture.componentInstance;
+    //   _component.txtItemDescription = mockTxtItemDescription;
+    //   _component.isFormSubmitted = false;
+    //   _component.form = new FormBuilder().group({
+    //     description: '',
+    //     catalogNumber: '',
+    //   });
+    //
+    //   _fixture.detectChanges();
+    //   const catalogNumberField = _fixture.debugElement.query(By.css('#txtCatalogNumber')).nativeNode;
+    //
+    //   expect(catalogNumberField.required).toBeFalsy();
+    // });
   });
 });

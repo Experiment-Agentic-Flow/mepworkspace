@@ -7,31 +7,13 @@ import 'rxjs/add/observable/of';
 import { DistributionTableService } from './distribution-table.service';
 import { DistributionTableWsServiceMocks } from './distribution-table.service.mocks';
 import { HttpClient } from '@angular/common/http';
+import { HarcodedUserTables } from '../repositories/harcoded-user-tables.repository';
 
 export const mockTable: Table = {
   id: 'dummy',
   presetName: 'dummy',
   distributionDimensionsList: null,
 };
-
-export const mockTables: Table[] = [
-  {
-    id: '1',
-    presetName: 'dummy',
-    distributionDimensionsList: [
-      { diameter: 1, maxHangersDistance: 2 },
-      { diameter: 10, maxHangersDistance: 23 },
-    ]
-  },
-  {
-    id: '2',
-    presetName: 'dummytwo',
-    distributionDimensionsList: [
-      { diameter: 5, maxHangersDistance: 78 },
-      { diameter: 1, maxHangersDistance: 25 },
-    ]
-  }
-];
 
 export const newTable: Table = {
   id: 'dummy',
@@ -72,11 +54,11 @@ describe('DistributionTableWsService', () => {
   });
 
   it('should get all tables', () => {
-    spyOn(httpClient, 'get').and.returnValue(of(mockTables));
+    spyOn(httpClient, 'get').and.returnValue(of(HarcodedUserTables.Tables));
 
     service.getAllTables().subscribe((tables: Table[]) => {
       expect(tables.length).not.toBe(null);
-      expect(JSON.stringify(tables)).toEqual(JSON.stringify(mockTables));
+      expect(JSON.stringify(tables)).toEqual(JSON.stringify(HarcodedUserTables.Tables));
     });
   });
 
