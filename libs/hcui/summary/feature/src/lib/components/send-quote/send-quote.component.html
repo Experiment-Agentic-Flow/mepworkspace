@@ -48,6 +48,9 @@
       <div class="field-label">{{ t('contacts') }}</div>
       <mep-contact-select
         [contacts$]="contacts$"
+        [allowMultipleSelection] = "true"
+        [addTag] = "addCustomEmailOnlyContactTag"
+        placeholder = "{{ t('typeToFilterOrEnter') }}"
         (selectedContactsChange)="onSelectedContactsChange($event)"
         (createNewContact)="onCreateNewContact($event)"
       ></mep-contact-select>

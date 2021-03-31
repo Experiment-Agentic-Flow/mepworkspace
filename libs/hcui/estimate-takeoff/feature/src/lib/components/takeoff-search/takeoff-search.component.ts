@@ -23,6 +23,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.selectedEstimateLineItem$;
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
+  selectedWbsNode$: Observable<WbsNode>;
   isFeatureBaseManageWBS$: Observable<boolean>;
 
   constructor(
@@ -75,14 +76,16 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      this.featureWbs = featureWBS;
-      if (featureWBS) {
-        this.wbsNodes$ = this.stateService.customerWbsNodes$;
-      } else {
-        this.wbsNodes$ = EMPTY;
-      }
-    });
+      this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
+        this.featureWbs = featureWBS;
+        if (featureWBS) {
+          this.wbsNodes$ = this.stateService.customerWbsNodes$;
+          this.selectedWbsNode$ = this.stateService.lastUsedNode$;
+        } else {
+          this.wbsNodes$ = EMPTY;
+          this.selectedWbsNode$ = EMPTY;
+        }
+      });
   }
 
   onEstimateLineItemQuantityChanged(quantity: number) {

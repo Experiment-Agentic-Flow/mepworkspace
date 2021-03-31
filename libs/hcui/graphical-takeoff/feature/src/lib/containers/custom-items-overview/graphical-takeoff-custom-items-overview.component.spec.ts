@@ -13,6 +13,7 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import * as _ from 'lodash';
 
 import { GraphicalTakeoffCustomItemsOverviewComponent } from './graphical-takeoff-custom-items-overview.component';
 
@@ -126,58 +127,6 @@ describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
     fixture.detectChanges();
     expect(component.isCustomFormSubmitted).toBe(true);
     expect(component.customItemFormSubmitted.emit).toHaveBeenCalled();
-  });
-
-  it('onAddTakeoffItemSubmitted should set isCustomFormSubmitted on false and submit proper model when an item is submitted', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-
-    component.selectedEstimateId$ = of('123');
-    component.accessToken$ = of('');
-    component.featureWBS$ = of(false);
-    component.isEstimateItemCreated$ = of();
-    component.isEstimateItemError$ = of();
-    component.isCustomItemSubmitted$ = of();
-    component.wbsNodes$ = of([]);
-
-    fixture.detectChanges();
-
-    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
-
-    const estimateLineItem = <EstimateLineItem>{
-      catalog: Catalog.Luckins,
-      discountMultiplier: 1,
-      estimateId: '',
-      id: null,
-      isAssembly: false,
-      itemDescription: 'Test Description',
-      itemId: '',
-      itemType: 'Test type',
-      labor: 1,
-      laborTotal: 1,
-      manufacturer: 'Test manufacturer',
-      material: 'Material',
-      netPrice: 0,
-      priceLaborUnit: 0,
-      priceLaborUnitDisplayValue: '0',
-      priceTotal: 0,
-      quantity: 1,
-      sizeString: 'Nosize',
-      sizes: [],
-      unitPrice: 0,
-      wbsMetadata: {},
-      catalogNumber: '',
-      measureType: null,
-    };
-    const eventOject = { estimateItem: estimateLineItem, node: selectedNode };
-
-    component.onAddTakeoffItemSubmitted(eventOject);
-
-    expect(addEstimateItemSpy).toHaveBeenCalledWith(estimateLineItem, selectedNode);
-    expect(component.isCustomFormSubmitted).toBeFalsy();
   });
 
   it('estimateItemServiceLoadItems() should be called with catalog="Custom" and distinctBy "ItemId"', () => {
@@ -302,5 +251,35 @@ describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
 
     expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(false);
     expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('onCustomItemSelected should clone, edit, and emit the input element', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    
+    spyOn(component.customItemSelected, 'emit');
+
+    const mockEstimateItem = {
+      id: "original_id",
+      wbsMetadata: { name: "stuff" },
+      quantity: 42
+    }
+
+    const mockEstimateItemClone = {
+      id: "original_id",
+      wbsMetadata: { name: "stuff" },
+      quantity: 42
+    }
+
+    spyOn(_, 'cloneDeep').and.returnValue(mockEstimateItemClone);
+
+    component.onCustomItemSelected(mockEstimateItem);
+
+    expect(_.cloneDeep).toHaveBeenCalled();
+    expect(component.customItemSelected.emit).toHaveBeenCalledWith(jasmine.objectContaining(
+      { 
+        wbsMetadata: null, 
+        quantity: null
+      }));
   });
 });

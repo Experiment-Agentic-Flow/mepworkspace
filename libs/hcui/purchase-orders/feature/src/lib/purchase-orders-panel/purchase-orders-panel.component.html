@@ -77,8 +77,11 @@
         </div>
 
         <div class="form-group">
-          <label class="t-input-label">Delivery Site Address</label>
-          <mep-site-select [sites]="sites"></mep-site-select>
+          <mep-information-for-supplier
+            [form]="purchaseOrderForm"
+            [sites]="sites"
+            [contacts$]="contacts$"
+          ></mep-information-for-supplier>
         </div>
       </form>
     </div>

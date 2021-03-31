@@ -2,7 +2,7 @@
   <mep-custom-item-grid
     [dataSource]="itemsDataSource"
     (customItemSelectedEvent)="onCustomItemSelected($event)"
-    [deselectRow] = "shouldDeselectRow"
+    [deselectRow]="shouldDeselectRow"
   ></mep-custom-item-grid>
 </div>
 <mep-takeoff-add-custom-item
@@ -26,17 +26,3 @@
     [quantity]="customItemQuantity"
     [forGraphicalTakeoff]="true"
 ></mep-takeoff-add-custom-item>
-
-<!--This is required for when the user selects existing custom item from the grid to takeoff then this panel is displayed.-->
-<mep-takeoff-add-item
-    id="takeoffItemSlider"
-    [estimateLineItem]="selectedCustomItem"
-    [viewType]="viewType$ | async"
-    [currencySymbol]="currencySymbol$ | async"
-    [isSliderOpened]="isTakeoffItemSliderOpened"
-    [panelTopPosition]="'95px'"
-    [wbsNodes]="wbsNodes$ | async"
-    [featureWbs]="featureWbs"
-    (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
-    (formCanceled)="onCancelForm()"
-></mep-takeoff-add-item>

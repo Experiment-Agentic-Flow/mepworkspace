@@ -211,12 +211,14 @@
   [isSwissRegion$]="this.stateService.isSwissRegion$"
   [isEUContent$]="this.stateService.isEUContent$"
   [estimateIndustry$]="this.stateService.estimateIndustry$"
+  [shouldDeselectRow]="shouldDeselectCustomItemRow"
 
   (close)="closeActiveBottomPanel()"
   (customItemChanged)="handleCustomItemChanged($event)"
   (customItemFormUpdated)="handleCustomItemFormUpdated($event)"
   (customItemQuantityCleared)="handleCustomItemQuantityCleared($event)"
   (customItemFormSubmitted)="handleCustomItemFormSubmitted($event)"
+  (customItemSelected)="handleCustomItemSelected($event)"
   (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
 >
 </takeoff-bottom-panel>
