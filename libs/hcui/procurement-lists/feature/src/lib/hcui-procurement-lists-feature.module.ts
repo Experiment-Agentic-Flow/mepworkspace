@@ -8,6 +8,7 @@ import { ProcurementListsComponent } from './procurement-lists/procurement-lists
 import { ProcurementListsPanelComponent } from './procurement-lists-panel/procurement-lists-panel.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { ProcurementListComponent } from './procurement-list/procurement-list.component';
+import { ShareModule } from '@hcworkspace/share';
 
 export const procurementListsRoutes: Route[] = [
   {
@@ -30,7 +31,7 @@ export const procurementListRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, HcuiSharedUiModule],
+  imports: [CommonModule, TranslocoModule, HcuiSharedUiModule, ShareModule],
   declarations: [ProcurementListsComponent, ProcurementListsPanelComponent, ProcurementListComponent],
   providers: [ProcurementListsFacade],
 })
