@@ -3,6 +3,7 @@ import {Component, EventEmitter, Input, Output} from '@angular/core';
 import {ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync} from '@angular/core/testing';
 import {FormsModule} from '@angular/forms';
 import {By} from '@angular/platform-browser';
+import { ActivatedRoute } from '@angular/router';
 import {CanvasModule, ToolsService} from '@hcworkspace/canvas';
 import {
   AuditTrailRecord,
@@ -383,6 +384,14 @@ describe('GraphicalTakeoffComponent', () => {
         },
       };
 
+      const activatedRouteStub: ActivatedRoute = <any>{
+        snapshot: {
+          data: {
+            canvasFramework: null,
+          }
+        },
+      };
+
       TestBed.configureTestingModule({
         imports: [
           TranslocoTestingModule,
@@ -421,6 +430,7 @@ describe('GraphicalTakeoffComponent', () => {
           { provide: LoggerService, useValue: {} },
           { provide: LoggerConfig, useValue: {} },
           { provide: LogsFacade, useValue: {} },
+          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         ],
       }).compileComponents();
     })
