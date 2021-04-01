@@ -211,6 +211,44 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('deleteAnnotationGroupByIdSuccess', () => {
+    it('should remove the deleted annotation group with the passed in group id when deleteAnnotationGroupByIdSuccess action is executed', () => {
+      
+      const state = {...initialState, annotationGroups: [{
+        id: '111',
+        annotations:[],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: '999',
+        measureType: 'count'
+      },
+      {
+        id: '156',
+        annotations:[],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: '123456',
+        measureType: 'count'
+      }
+    ]};
+      
+
+      const action = annotationsActions.deleteAnnotationGroupByIdSuccess("111");
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '156',
+          annotations:[],
+          drawingId:'222',
+          estimateId: '333',
+          estimateLineItemId: '123456',
+          measureType: 'count'
+        }
+      ]);
+    });
+  });
+
   describe('saveNonTakeoffAnnotationsSuccess', () => {
     it('should add a new non-takeoff annotation group in annotationGroups', () => {
       const mockNewAnnotationGroup: AnnotationGroup = {
@@ -307,6 +345,15 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.isAnnotationGroupUpdated).toBe(false);
       expect(result.isAnnotationGroupError).toBe(false);
+    });
+  });
+
+  describe('annotationsError', () => {
+    it('should set is isAnnotationGroupError to true ', () => {
+      const action = annotationsActions.annotationsError();
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.isAnnotationGroupError).toBe(true);     
     });
   });
 
