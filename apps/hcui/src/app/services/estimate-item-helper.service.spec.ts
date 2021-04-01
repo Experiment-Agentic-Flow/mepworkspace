@@ -15,7 +15,8 @@ describe('EstimateLineItemHelper', () => {
 
     const wbsFacadeStub: WbsFacade = <any>{
         lastCreatedNode$: of(),
-        prepareNodeCreation() {}
+        prepareNodeCreation() {},
+        setLastUserWbsNode() {}
     };
 
     const licenseFacadeStub: LicenseFacade = <any>{
@@ -91,7 +92,7 @@ describe('EstimateLineItemHelper', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     const prepareNodeCreationSpy = spyOn(wbsFacade, 'prepareNodeCreation');
-    
+
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const createEstimateLineItemSpy = spyOn(estimateTakeoffFacade, 'createEstimateLineItem');
     licenseFacade.featureWBS$ = of(false);
@@ -106,11 +107,12 @@ describe('EstimateLineItemHelper', () => {
     expect(createEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
   });
 
-  it('addEstimateItem() should call only createEstimateLineItem() when featureWbs is true and node id and node nodeName are null ', () => {
+  it('addEstimateItem() should call setLastUserWbsNode and createEstimateLineItem() when featureWbs is true and node id and node nodeName are null ', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     const prepareNodeCreationSpy = spyOn(wbsFacade, 'prepareNodeCreation');
-    
+    const setLastUserWbsNodeSpy = spyOn(wbsFacade, 'setLastUserWbsNode');
+
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const createEstimateLineItemSpy = spyOn(estimateTakeoffFacade, 'createEstimateLineItem');
     licenseFacade.featureWBS$ = of(true);
@@ -127,13 +129,14 @@ describe('EstimateLineItemHelper', () => {
 
     expect(prepareNodeCreationSpy).not.toHaveBeenCalled();
     expect(createEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
+    expect(setLastUserWbsNodeSpy).toHaveBeenCalledWith(null);
   });
 
   it('addEstimateItem() should call createEstimateLineItem() and buildItemWbsMetadata when featureWbs is true and node exists ', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     const prepareNodeCreationSpy = spyOn(wbsFacade, 'prepareNodeCreation');
-    
+
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const createEstimateLineItemSpy = spyOn(estimateTakeoffFacade, 'createEstimateLineItem');
     licenseFacade.featureWBS$ = of(true);
@@ -151,6 +154,24 @@ describe('EstimateLineItemHelper', () => {
     expect(prepareNodeCreationSpy).not.toHaveBeenCalled();
     expect(createEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
     expect(buildItemWbsMetadataSpy).toHaveBeenCalledWith(estimateItem, selectedNode);
+  });
+
+  it('addEstimateItem() should call setLastUserWbsNode when featureWbs is true and node exists', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    const setLastUserWbsNodeSpy = spyOn(wbsFacade, 'setLastUserWbsNode');
+
+    licenseFacade.featureWBS$ = of(true);
+
+    const selectedNode = <WbsNode>{ id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' };
+
+    const estimateItemHelper: EstimateItemHelper = TestBed.inject(EstimateItemHelper);
+
+    const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
+
+    estimateItemHelper.addEstimateItem(estimateItem, selectedNode);
+
+    expect(setLastUserWbsNodeSpy).toHaveBeenCalledWith(selectedNode);
   });
 
   it('buildItemWbsMetadata() should build wbsMetadata ', () => {
