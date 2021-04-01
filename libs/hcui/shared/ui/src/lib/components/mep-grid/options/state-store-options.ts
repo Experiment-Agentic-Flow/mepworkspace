@@ -13,7 +13,7 @@ export const defaultStateStoreOptions: dxStateStoringOptions = {
   enabled: true,
   storageKey: undefined,
   type: 'custom',
-  savingTimeout: 2000
+  savingTimeout: 20
 }
 
 /**
