@@ -213,7 +213,8 @@
       "singleFileTooLarge": "Datei zu gross: Die maximale Dateigrösse beträgt 10 MB. Diese Datei ist {{fileSizeMB}} MB gross",
       "totalFilesTooLarge": "Die maximal zulässige Grösse für alle Anhänge beträgt 25 MB. Die aktuelle Gesamtgrösse beträgt {{totalFileSizeMB}} MB",
       "tooManyAttachments": "Bitte laden Sie höchstens {{maximum}} Anhänge hoch",
-      "contacts": "Kontakte"
+      "contacts": "Kontakte",
+      "typeToFilterOrEnter": "Filterbegriff oder eine E-Mail-Adresse eingeben"
     },
     "saveSummary": "Zusammenfassende Informationen können nicht gespeichert werden",
     "requestVendorQuote": "Angebotsanfrage gesendet.",
@@ -974,6 +975,7 @@
     "company": "Unternehmen",
     "name": "Name",
     "email": "E-Mail",
+    "phoneNumber":"Telefonnummer",
     "category": "Kategorie",
     "details": "Details",
     "createNewContact": "Neuen Kontakt Erstellen",
@@ -983,6 +985,7 @@
     "firstNamePlaceholder":"Vorname eingeben",
     "lastNamePlaceholder":"Nachname eingeben",
     "emailPlaceholder":"E-Mail eingeben",
+    "phoneNumberPlaceholder":"Telefonnummer eingeben",
     "companyPlaceholder":"Firma eingeben",
     "create": "Erstellen",
     "save": "Speichern",
@@ -995,7 +998,6 @@
     "delete": "Löschen",
     "deleteContact": "Kontakt Löschen",
     "warningDelete": "Wollen Sie diesen Kontakt wirklich löschen?",
-    "typeToFilterOrEnter": "Filterbegriff oder eine E-Mail-Adresse eingeben",
     "noContactsFound": "Keine Kontakte gefunden",
     "failedDeleteContact": "Fehler beim Löschen des Kontakts",
     "failedSaveContact": "Fehler beim Speichern des Kontakts",
@@ -1006,7 +1008,9 @@
     "pleaseAddContact": "Bitte fügen Sie zuerst einen Kontakt hinzu",
     "sidePanelButton": "Kontakt erstellen",
     "contactsPanel": {
-      "panelTitle": "Kontakt erstellen",
+      "titleForCreate": "Kontakt erstellen",
+      "titleForEdit": "Kontakt bearbeiten",
+      "saveButton": "Speichern",
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen"
     }
@@ -1516,7 +1520,18 @@
         "draft": "In Bearbeitung",
         "confirmed": "Bestätigt"
       },
-      "creationDate":"Datum der Erstellung"
+      "creationDate":"Datum der Erstellung",
+      "informationForSupplier": {
+        "title" : "Informationen für den Zulieferer",
+        "supplier": "Lieferant",
+        "supplierPlaceholder": "Filterbegriff eingeben",
+        "dateRequired": "Datum erforderlich",
+        "dateRequiredPlaceholder": "TT.MM.JJJJ",
+        "dateRequiredDisplayFormat": "dd.MM.yyyy",
+        "deliverySite": "Lieferort",
+        "externalNotes": "Externe Notizen",
+        "externalNotesPlaceholder": "Externe Notizen eingeben"
+      }
     },
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
     "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden",

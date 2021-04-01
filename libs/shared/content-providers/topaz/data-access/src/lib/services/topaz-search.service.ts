@@ -92,7 +92,6 @@ export class TopazSearchService {
       // TODO: consolidate these in the view model and content data providers
       mappedData.usCatalogueNumber = topazItem.catalogNumber;
       mappedData.canCatalogueNumber = topazItem.catalogNumber;
-
       if ( "accubid" in topazItem ) {
         // Note: occasionally accubid data is missing labor, eg, LT350 Connector - Liquidtight Malleable
         mappedData.trimbleLabor = topazItem.accubid.accubidLabor;
@@ -105,18 +104,40 @@ export class TopazSearchService {
         mappedData.usPrice = topazItem.traser.column3Price; 
         mappedData.canPrice = topazItem.traser.column3Price;
         mappedData.netPrice = topazItem.traser.column3Price; // FYI in Topaz V2 netPrice was mappepd from usaColumn3Price 
-        mappedData.pricePerUnit = this.formatPricePerUnit(topazItem.traser.unitOfMeasureQuantity);
+        mappedData.pricePerUnit = topazItem.traser.uom;
       }
 
-      // HON-5341 if we did not get a unitOfMeasurequantity try to fall-back on accubid uom
+      // HON-5341 if we did not get a unitOfMeasurequantity try to fall-back on accubid uomQuantity
       // This may or may not be valuable -- if there is no unitOfMeasurequantity there may not be any pricing either
+      const uoms = { E: 1, C: 100, M: 1000 };
       if (!mappedData.pricePerUnit && !!mappedData.laborUnit) {
-        const uoms = { E: "1", C: "100", M: "1000" };
         if (mappedData.laborUnit in uoms) {
-          mappedData.pricePerUnit = uoms[mappedData.laborUnit];
+          mappedData.pricePerUnit = uoms[mappedData.laborUnit].toString();
         }
       }
+      if (mappedData.pricePerUnit in uoms) {
+          mappedData.pricePerUnit = uoms[mappedData.pricePerUnit].toString();
+      }
 
+      // Topaz contains components that have a mismatch between the labor and material price uom quantity
+      // Multiply up the smaller of the two in order to keep a single pricePerUnit divisor.
+      // We will either need to support two different values here or have the data returned to be the same for both.
+      if(topazItem.traser?.uom && topazItem.accubid?.uom) {
+        const priceUoMQuantity = uoms[topazItem.traser.uom.trim()];
+        const laborUoMQuantity = uoms[topazItem.accubid.uom.trim()];
+
+        if(priceUoMQuantity < laborUoMQuantity) {
+          const price = topazItem.traser.column3Price * (laborUoMQuantity / priceUoMQuantity);
+          mappedData.usPrice = mappedData.canPrice = mappedData.netPrice = price;
+          mappedData.pricePerUnit = laborUoMQuantity.toString();
+        }
+        else if(laborUoMQuantity < priceUoMQuantity) {
+          const labor = topazItem.accubid.accubidLabor * (priceUoMQuantity / laborUoMQuantity);
+          mappedData.trimbleLabor = labor;
+          mappedData.pricePerUnit = priceUoMQuantity.toString();
+        }
+      }
+      
       // Remove duplicated manufacturers (in some cases they appear like "John Deere - John Deere")
       if (!!mappedData.manufacturerName) {
         const splitManufacturer = mappedData.manufacturerName.split(" - ");

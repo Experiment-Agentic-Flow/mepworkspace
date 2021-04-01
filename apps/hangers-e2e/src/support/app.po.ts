@@ -16,7 +16,7 @@ export class AppPage {
   }
 
   async getPleaseSelectPlaceholder(): Promise<string> {
-    return await element(by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container')).element(by.className('dx-placeholder')).getAttribute('data-dx_placeholder');
+    return await element(by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container')).element(by.className('dx-placeholder dx-state-invisible')).getAttribute('data-dx_placeholder');
   }
 
   getHiddenValue() {
@@ -31,10 +31,6 @@ export class AppPage {
   }
 
   getPleaseSelectVisible() {
-    return element(by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container')).element(by.className('dx-placeholder'));
-  }
-
-  getPleaseSelectInvisible() {
     return element(by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container')).element(by.className('dx-placeholder dx-state-invisible'));
   }
 
