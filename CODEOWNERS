@@ -30,6 +30,7 @@ apps/hcui-e2e/                 @@QAGroup
 apps/hcui/                                                        @@EstimationGroup
 apps/hcui/src/app/+state/                                         @@Quantum
 apps/livecount/                                                   @@Panthers
+canvaslib/                                                        @@Panthers @@Phoenix william_thomas@trimble.com
 libs/adminpicklist/                                               @@EstimationGroup
 libs/application-settings/                                        @@Quantum @@Phoenix
 libs/canvas/                                                      @@EstimationGroup
