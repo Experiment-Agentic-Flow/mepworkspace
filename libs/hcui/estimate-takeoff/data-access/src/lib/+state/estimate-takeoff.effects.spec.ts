@@ -20,7 +20,7 @@ describe('EstimateTakeoffEffects', () => {
       createLuckinsItemWithPrice() { },
       createEstimateLineItem() { },
       calculateAssemblyPriceLabor() {return of()},
-      updateEstimateLineItemQuantity(){}
+      updateEstimateLineItemQuantity(){return of()}
     };
 
     let toastServiceStub: ToastService = <any>{
@@ -213,10 +213,11 @@ describe('EstimateTakeoffEffects', () => {
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
-      effect.updateEstimateLineItemQuantity$.subscribe((result) => {
-        expect(createToastSpy).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      });
+      const emits = [];
+      effect.updateEstimateLineItemQuantity$.subscribe(action => emits.push(action));
+ 
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
+      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
     });
   });
 
