@@ -135,6 +135,18 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('deleteAnnotationGroupById', () => {
+    it('should dispatch an action to delete the annotations group by its id', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.deleteAnnotationGroupById("123456");
+      
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.deleteAnnotationGroupById("123456"));
+    });
+  });
+
   it('should dispatch saveAnnotationsSuccess on persistAnnotation', () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = spyOn(storeStub, 'dispatch');
