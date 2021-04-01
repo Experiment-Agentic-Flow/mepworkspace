@@ -14,7 +14,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { ErrorHandlerService, HttpErrorInterceptor } from '@hcworkspace/teklamep/shared/error';
 import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/data-access-msds';
-import { RouterModule } from '@angular/router';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 @NgModule({
@@ -24,7 +23,6 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
     TeklamepContentBrowserShellModule,
     TranslocoModule,
     HttpClientModule,
-    RouterModule.forRoot([]),
     EffectsModule.forRoot([]),
     StoreModule.forRoot(
       {},
