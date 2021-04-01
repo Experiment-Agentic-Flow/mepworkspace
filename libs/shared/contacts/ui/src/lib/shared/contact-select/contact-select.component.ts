@@ -15,6 +15,9 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   alive = true;
   sortedContacts$: Observable<Contact[]>;
   @Input() contacts$: Observable<Contact[]>;
+  @Input() allowMultipleSelection = false;
+  @Input() addTag = false;
+  @Input() placeholder = '';
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
   contactSelectForm: FormGroup;
@@ -134,7 +137,11 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   onSelectionChanged(event) {
-    this.selectedContactsChange.emit(event);
+    //for single selection the change event will be emited onAdd.
+    //check allowMultipleSelection to avoid emit twice the same event
+    if (this.allowMultipleSelection) {
+      this.selectedContactsChange.emit(event);
+    }
   }
 
   getContactChipTooltipValue(contact: Contact) {
@@ -146,23 +153,6 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
       return tooltipValue;
     }
   }
-
-  addCustomEmailOnlyContactTag = (customEmail: string) => {
-    const contactWithCustomEmail: Contact = {
-      id: customEmail,
-      email: customEmail,
-      firstName: '',
-      lastName: '',
-      company: '',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-    return contactWithCustomEmail;
-  };
 
   hasValidEmail(contact: Contact): boolean {
     if (contact.email.trim().length === 0) {
@@ -188,5 +178,14 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
       return { required: true };
     }
     return null;
+  }
+
+  onAdd(event: Contact) {
+    if (!this.allowMultipleSelection) {
+      this.contactSelectForm.reset();
+      this.contactSelectForm.get('selectedContactsFormControl').setValue([event]);
+      const selectedContact = [event] as Contact[];
+      this.selectedContactsChange.emit(selectedContact);
+    }
   }
 }
