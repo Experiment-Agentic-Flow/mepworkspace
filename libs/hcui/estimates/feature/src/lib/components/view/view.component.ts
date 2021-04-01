@@ -8,18 +8,24 @@ import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile, take, withLatestFrom, map } from 'rxjs/operators';
-import { Estimate, DuplicateEstimateViewModel, estimateStatus, EstimateCard, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
+import {
+  Estimate,
+  DuplicateEstimateViewModel,
+  estimateStatus,
+  EstimateCard,
+  EstimateViewModel,
+} from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '../../application-services/state.service';
 import compareDesc from 'date-fns/compareDesc';
 import parseJSON from 'date-fns/parseJSON';
 import isValid from 'date-fns/isValid';
 
-type dateFnsType = { isValid: Function, parseJSON: Function, compareDesc: Function };
+type dateFnsType = { isValid: Function; parseJSON: Function; compareDesc: Function };
 
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
-  styleUrls: ['./view.component.scss']
+  styleUrls: ['./view.component.scss'],
 })
 export class ViewComponent implements OnInit, OnDestroy {
   dateFns: dateFnsType = { isValid, parseJSON, compareDesc };
@@ -65,14 +71,23 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   private showBusySpinner: BehaviorSubject<boolean> = new BehaviorSubject(false);
   showBusySpinner$ = this.showBusySpinner.asObservable();
+  featureWbs: boolean;
 
-  constructor(readonly estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute,
-    private translocoService: TranslocoService, private stateService: StateService, private router: Router) {
+  constructor(
+    readonly estimatesFacade: EstimatesFacade,
+    private logsFacade: LogsFacade,
+    private route: ActivatedRoute,
+    private translocoService: TranslocoService,
+    private stateService: StateService,
+    private router: Router
+  ) {
     this.translationEstimates = translocoService.translateObject('estimates');
-    this.stateService.featureScheduleItems$.pipe(
-      takeWhile(() => this.alive)).subscribe(flagSet => {
-        this.scheduledItemsFlag = flagSet;
-      })
+    this.stateService.featureScheduleItems$.pipe(takeWhile(() => this.alive)).subscribe((flagSet) => {
+      this.scheduledItemsFlag = flagSet;
+    });
+    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
+      this.featureWbs = featureWBS;
+    });
   }
 
   ngOnInit() {
@@ -128,6 +143,9 @@ export class ViewComponent implements OnInit, OnDestroy {
     // when user goes estimate1 -> estimates -> estimate2: reset this so UnassignedScheduleItemsGuard can determine if user should be forced to /systems
     this.stateService.resetUnassignedScheduleItems();
     this.estimatesFacade.selectEstimate(id);
+    if (this.featureWbs) {
+      this.stateService.resetLastUserWbsNode();
+    }
   }
 
   createEstimate() {
@@ -135,25 +153,35 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.estimatesFacade.setEstimateCreatePopupVisibleStatus(true);
     this.isCreateEstimatePopupVisible$ = this.estimatesFacade.estimateCreatePopupVisibleStatus$;
     this.isPopupCreated = true;
+    if (this.featureWbs) {
+      this.stateService.resetLastUserWbsNode();
+    }
   }
 
   deleteEstimate(estimate: EstimateCard) {
-
     const result = custom({
       title: this.translationEstimates.deleteEstimate,
-      message: this.translationEstimates.warningDelete + '<strong>' + estimate.name + '</strong>?' + this.translationEstimates.cannotBeUndone,
-      buttons: [{
-        text: this.translocoService.translate('cancel'),
-        onClick: (e) => {
-          return false;
-        }
-      }, {
-        text: this.translationEstimates.delete,
-        elementAttr: { class: 'modal-delete-button' },
-        onClick: (e) => {
-          return true;
-        }
-      }],
+      message:
+        this.translationEstimates.warningDelete +
+        '<strong>' +
+        estimate.name +
+        '</strong>?' +
+        this.translationEstimates.cannotBeUndone,
+      buttons: [
+        {
+          text: this.translocoService.translate('cancel'),
+          onClick: (e) => {
+            return false;
+          }
+        },
+        {
+          text: this.translationEstimates.delete,
+          elementAttr: { class: 'modal-delete-button' },
+          onClick: (e) => {
+            return true;
+          }
+        },
+      ],
       showTitle: true
     }).show();
 
@@ -202,6 +230,9 @@ export class ViewComponent implements OnInit, OnDestroy {
       this.isDuplicateEstimateSpinnerVisible$ = this.estimatesFacade.estimateDuplicateSpinnerVisibleStatus$;
 
       this.estimatesFacade.duplicateEstimate(estimate);
+      if (this.featureWbs) {
+        this.stateService.resetLastUserWbsNode();
+      }
     }
     this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);
   }
@@ -300,7 +331,7 @@ export class ViewComponent implements OnInit, OnDestroy {
         return 1;
       }
       return dateFns.compareDesc(date1, date2);
-    }
+    };
     return data.sort(sortFn);
   }
 

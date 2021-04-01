@@ -6,7 +6,7 @@ import { AppPage } from '../support/app.po';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 import { browser, logging } from 'protractor';
 
-describe('Second Advanced Hanger test: ', () => {
+describe('Advanced Preset Table tests: ', () => {
   const page = new AppPage();
   const browserWaitHelper = new BrowserWaitHelper();
   const sleepTime_500ms = 500;
@@ -20,20 +20,19 @@ describe('Second Advanced Hanger test: ', () => {
 
   // 'Please select...' placeholder dropdown menu tests
 
-  it('Check that the "Please select..." placeholder is present/not present on the DOM', async () => {
+  it('Check that the "Please select..." placeholder is present on the DOM', async () => {
     const checkPleaseSelectVisible = page.getPleaseSelectVisible();
-    const checkPleaseSelectInvisible = page.getPleaseSelectInvisible();
     await browserWaitHelper.verifyElementPresence(checkPleaseSelectVisible);
-    await browserWaitHelper.verifyElementToNotBePresent(checkPleaseSelectInvisible);
+    await browserWaitHelper.verifyElementInvisibility(checkPleaseSelectVisible);
   });
 
-  it('Check that the "Please select..." dropdown icon is visible on page and clickable', async () => {
+  it('Check that the Preset dropdown icon is visible on page and clickable', async () => {
     const iconSelect = page.getPleaseSelectDropDownIcon();
     await browserWaitHelper.verifyElementVisibility(iconSelect);
     await browserWaitHelper.waitForElementToBeClickable(iconSelect);
   });
 
-  it('Check that when "Please select..." dropdown icon is clicked repeatedly, the dropdown menu appears/disappears', async () => {
+  it('Check that when Preset dropdown icon is clicked repeatedly, the dropdown menu appears/disappears', async () => {
     const selectSelect = page.getPleaseSelectDropDownIcon();
     const checkPleaseSelectDropDown_Visible = page.getPleaseSelectDropDownMenu_Visible();
     const checkPleaseSelectDropDown_Invisible = page.getPleaseSelectDropDownMenu_Invisible();
@@ -58,64 +57,58 @@ describe('Second Advanced Hanger test: ', () => {
     await browserWaitHelper.verifyElementPresence(checkPleaseSelectDropDown_Invisible);
   });
 
-  // it('Check that the "Please select..." dropdown menu has five options', async () => {
-  //   const selectSelect = page.getPleaseSelectDropDownIcon();
-  //   await selectSelect.click();
-  //   const countPleaseSelectDropDownMenu_Options = page.getPleaseSelectDropDownMenu_Options();
-  //   const index = await countPleaseSelectDropDownMenu_Options.count();
-  //   expect(index).toBe(5);
+  it('Check that the Preset dropdown menu has three options', async () => {
+    const selectSelect = page.getPleaseSelectDropDownIcon();
+    await selectSelect.click();
+    const countPleaseSelectDropDownMenu_Options = page.getPleaseSelectDropDownMenu_Options();
+    const index = await countPleaseSelectDropDownMenu_Options.count();
+    expect(index).toBe(3);
 
-  //   const listItems = ['fifth', 'first', 'fourth', 'second', 'third'];
+    const listItems = ['DIN EN 10220', 'DIN EN 1057', 'PVC-U, DIN 8062'];
 
-  //   for (let i = 0; i < index; i++) {
-  //     await page
-  //       .getPleaseSelectDropDownMenu_Options()
-  //       .get(i)
-  //       .getText()
-  //       .then(function (text) {
-  //         expect(text).toBe(listItems[i]);
-  //       });
-  //   }
-  // });
+    for (let i = 0; i < index; i++) {
+      await page
+        .getPleaseSelectDropDownMenu_Options()
+        .get(i)
+        .getText()
+        .then(function (text) {
+          expect(text).toBe(listItems[i]);
+        });
+    }
+  });
 
-  // it('Check that the "Please select..." dropdown menu does not have empty items', async () => {
-  //   const selectSelect = page.getPleaseSelectDropDownIcon();
-  //   await selectSelect.click();
-  //   const index = await page.getPleaseSelectDropDownMenu_Options().count();
+  it('Check that the Preset dropdown menu does not have empty items', async () => {
+    const selectSelect = page.getPleaseSelectDropDownIcon();
+    await selectSelect.click();
+    const index = await page.getPleaseSelectDropDownMenu_Options().count();
 
-  //   for (let i = 0; i < index; i++) {
-  //     expect(await page.getPleaseSelectDropDownMenu_Options().get(i).getText()).not.toEqual(page.stringEmpty);
-  //   }
-  // });
+    for (let i = 0; i < index; i++) {
+      expect(await page.getPleaseSelectDropDownMenu_Options().get(i).getText()).not.toEqual(page.stringEmpty);
+    }
+  });
 
-  it('Check that all "Please select..." dropdown menu options can be selected one by one', async () => {
+  it('Check that all Preset dropdown menu options can be selected one by one', async () => {
     const selectSelect = page.getPleaseSelectDropDownIcon();
     const countSelectDropDownMenu_Options = page.getPleaseSelectDropDownMenu_Options();
-    const checkPleaseSelectInvisible = page.getPleaseSelectInvisible();
+    const checkPleaseSelectVisible = page.getPleaseSelectVisible();
 
     await selectSelect.click();
     await browser.driver.sleep(sleepTime_500ms);
     await countSelectDropDownMenu_Options.first().click();
     await browser.driver.sleep(sleepTime_500ms);
-    await browserWaitHelper.verifyElementPresence(checkPleaseSelectInvisible);
+    await browserWaitHelper.verifyElementPresence(checkPleaseSelectVisible);
 
     await selectSelect.click();
     await browser.driver.sleep(sleepTime_500ms);
     await countSelectDropDownMenu_Options.get(1).click();
     await browser.driver.sleep(sleepTime_500ms);
-    await browserWaitHelper.verifyElementPresence(checkPleaseSelectInvisible);
+    await browserWaitHelper.verifyElementPresence(checkPleaseSelectVisible);
 
     await selectSelect.click();
     await browser.driver.sleep(sleepTime_500ms);
     countSelectDropDownMenu_Options.get(2).click();
     await browser.driver.sleep(sleepTime_500ms);
-    await browserWaitHelper.verifyElementPresence(checkPleaseSelectInvisible);
-
-    await selectSelect.click();
-    await browser.driver.sleep(sleepTime_500ms);
-    await countSelectDropDownMenu_Options.get(3).click();
-    await browser.driver.sleep(sleepTime_500ms);
-    await browserWaitHelper.verifyElementPresence(checkPleaseSelectInvisible);
+    await browserWaitHelper.verifyElementPresence(checkPleaseSelectVisible);
   });
 
   afterEach(async () => {

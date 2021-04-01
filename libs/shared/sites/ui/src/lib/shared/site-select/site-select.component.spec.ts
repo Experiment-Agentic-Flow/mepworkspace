@@ -130,14 +130,6 @@ describe('SiteSelectComponent', () => {
     expect(translationSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('onSelectionChanged should emit selected sites', () => {
-    const spySitesChanged = spyOn(component.selectedSiteChange, 'emit');
-
-    component.onSelectionChanged(sites);
-
-    expect(spySitesChanged).toHaveBeenCalledWith(sites);
-  });
-
   using
     .cases(
       [{ city: 'City', stateProvince: 'Region', postalCode: 'Zip' }, 'City Region Zip'],
@@ -268,4 +260,25 @@ describe('SiteSelectComponent', () => {
     expect(result.length).toEqual(expectedFormLenght);
     expect(result[0]).toEqual(expectedSite);
   });
+
+  it('onAdd should emit the selectedSiteChange', () => {
+    const addedSite: Site = {
+      id: 'Id',
+      name: 'Ploiesti',
+      addressLine1: 'AddLine1',
+      addressLine2: 'AddLine2',
+      city: 'City',
+      stateProvince: 'Region',
+      postalCode: 'Zip',
+      country: 'FR',
+    };
+    
+    const spySitesChanged = spyOn(component.selectedSiteChange, 'emit');    
+
+    component.onAdd(addedSite);
+
+    expect(spySitesChanged).toHaveBeenCalledTimes(1);
+    expect(spySitesChanged).toHaveBeenCalledWith([addedSite] as Site[]);
+  });
+
 });
