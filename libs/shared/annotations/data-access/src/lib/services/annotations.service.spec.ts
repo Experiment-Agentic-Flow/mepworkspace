@@ -104,6 +104,22 @@ describe('AnnotationsService', () => {
     });
   });
 
+  describe('deleteAnnotationGroupById', () => {
+    it('should call the annotations service with the id to delete', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      subject.deleteAnnotationGroupById("123456").subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/annotations/123456');
+      expect(req.request.method).toEqual('DELETE');
+    });
+  });
+
   it('should update the annotations for the drawing when the scale is changed', () => {
     const mockDrawingId = 'mock-drawing-id';
     const mockScaleMultiplier = 10;
