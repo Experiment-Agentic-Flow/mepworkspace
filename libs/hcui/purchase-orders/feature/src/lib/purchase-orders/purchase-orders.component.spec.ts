@@ -17,7 +17,7 @@ describe('PurchaseOrdersComponent', () => {
 
   @Component({ selector: 'mep-purchase-orders-panel', template: '' })
   class PurchaseOrdersPanelStub {
-    @Input() isPanelOpen = false;    
+    @Input() isPanelOpen = false;
     @Input() isSpinnerVisible;
     @Input() selectedPurchaseOrder = null;
     @Input() sites;
@@ -41,7 +41,7 @@ describe('PurchaseOrdersComponent', () => {
       internalNotes: 'Notes',
     },
   ];
-  
+
   purchaseOrdersFacadeStub = <any>{
     openSliderPanel() {},
     closeSliderPanel() {},
@@ -57,7 +57,7 @@ describe('PurchaseOrdersComponent', () => {
     },
     deletePurchaseOrder() {},
     loadSites() {},
-    loadContacts() {}
+    loadContacts() {},
   };
 
   const sites: Site[] = [
@@ -79,6 +79,7 @@ describe('PurchaseOrdersComponent', () => {
       firstName: 'Alin',
       lastName: 'Mihai',
       email: 'alin.mihai@yahoo.com',
+      phoneNumber: '',
       company: 'dev-rot',
       addressLine1: '',
       addressLine2: '',
@@ -92,6 +93,7 @@ describe('PurchaseOrdersComponent', () => {
       firstName: 'Vlad',
       lastName: 'Alex',
       email: 'vlad.alex@yahoo.com',
+      phoneNumber: '',
       company: 'dev-x2s',
       addressLine1: '',
       addressLine2: '',
@@ -105,6 +107,7 @@ describe('PurchaseOrdersComponent', () => {
       firstName: 'Ana',
       lastName: 'Roman',
       email: 'ana.roman@yahoo.com',
+      phoneNumber: '',
       company: 'dev-alt',
       addressLine1: '',
       addressLine2: '',
@@ -517,7 +520,7 @@ describe('PurchaseOrdersComponent', () => {
     expect(result).toEqual(sites);
   });
 
-  it('should load contacts', () => {  
+  it('should load contacts', () => {
     const purchaseOrdersFacade = TestBed.inject(PurchaseOrdersFacade);
     const purchaseOrdersLoadContactsSpy = spyOn<any>(purchaseOrdersFacade, 'loadContacts');
 
@@ -528,13 +531,12 @@ describe('PurchaseOrdersComponent', () => {
     expect(purchaseOrdersLoadContactsSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should set contacts$', () => {  
+  it('should set contacts$', () => {
     let result: Contact[];
     component.contacts$.subscribe((data) => {
       result = data;
     });
 
-    expect(result).toEqual(contacts);  
+    expect(result).toEqual(contacts);
   });
-
 });
