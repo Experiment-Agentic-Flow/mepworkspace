@@ -12,7 +12,8 @@ import {
   updateAnnotationGroupSuccess,
   saveNonTakeoffAnnotationsSuccess,
   annotationsError,
-  updateAnnotationGroup
+  updateAnnotationGroup,
+  deleteAnnotationGroupByIdSuccess
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -96,6 +97,14 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
 
     case deleteAnnotationGroupByEstimateLineItemIdSuccess.type: {
       const listWithDeletedGroupRemoved = state.annotationGroups.filter(item => item.estimateLineItemId !== action.payload);
+      state = {
+        ...state,
+        annotationGroups: [...listWithDeletedGroupRemoved],
+      };
+      break;
+    }    
+    case deleteAnnotationGroupByIdSuccess.type: {
+      const listWithDeletedGroupRemoved = state.annotationGroups.filter(item => item.id !== action.payload);
       state = {
         ...state,
         annotationGroups: [...listWithDeletedGroupRemoved],

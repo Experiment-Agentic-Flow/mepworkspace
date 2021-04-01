@@ -155,6 +155,10 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
       }),
     );
   };
+
+
+  deleteAnnotationGroupById = (id: string) => this.annotationsFacade.deleteAnnotationGroupById(id);
+
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
   createEstimateLineItem = (estimateLineItemCreationConfig: EstimateLineItemCreationConfig) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
     estimateLineItemCreationConfig

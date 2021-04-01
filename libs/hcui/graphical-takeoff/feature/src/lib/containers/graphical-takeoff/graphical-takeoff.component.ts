@@ -386,8 +386,14 @@ export class GraphicalTakeoffComponent implements OnInit {
         }
         break;
       case CANVAS_CALLBACK.deleteAnnotationCallBack:
-        this.takeoffIdToDelete = event.data?.takeoffId;
-        this.isDeleteTakeoffDialogVisible = true;
+        if (event.data?.takeoffId){
+          this.takeoffIdToDelete = event.data?.takeoffId
+          this.isDeleteTakeoffDialogVisible = true;
+        }
+        else{
+          this.stateService.deleteAnnotationGroupById(event.data.groupId);
+        }
+
         break;
     }
   }
