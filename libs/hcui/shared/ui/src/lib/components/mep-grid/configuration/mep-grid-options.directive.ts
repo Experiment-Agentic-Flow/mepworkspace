@@ -11,14 +11,11 @@ import { MEPGridOptions } from '../options/grid-options';
 export class MEPGridOptionsDirective implements AfterViewInit {
   @Input('mepGridOptions') options: MEPGridOptions
 
-  readonly delayBetweenChangeAndSave = 10;
-
   constructor(private host: DxDataGridComponent) { }
 
   ngAfterViewInit() {
     this.options.stateStoring.customLoad = this.customLoad;
     this.options.stateStoring.customSave = this.customSave;
-    this.options.stateStoring.savingTimeout = this.delayBetweenChangeAndSave;
     this.host.instance.option(this.options);
   }
 

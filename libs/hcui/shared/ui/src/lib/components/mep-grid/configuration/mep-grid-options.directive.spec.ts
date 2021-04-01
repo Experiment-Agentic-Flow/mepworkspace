@@ -28,14 +28,12 @@ describe('MEPGridOptionsDirective', () => {
 
   it('should set the grid option for the dx data grid', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
-    const expectedDelayBetweenChangeAndSave = 10;
     fixture.componentInstance.gridOptions = { stateStoring: {} };
     const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).componentInstance as DxDataGridTestDoubleComponent;
     dxGrid.instance.option = jasmine.createSpy('option');
     fixture.detectChanges();
 
     expect(dxGrid.instance.option).toHaveBeenCalled();
-    expect(fixture.componentInstance.gridOptions.stateStoring.savingTimeout).toEqual(expectedDelayBetweenChangeAndSave);
   });
 
   describe('grid state storing', () => {
