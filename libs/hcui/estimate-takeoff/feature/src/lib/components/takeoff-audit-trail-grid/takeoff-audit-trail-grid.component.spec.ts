@@ -542,6 +542,18 @@ describe('TakeoffAuditTrailGridComponent', () => {
     stateservice.contentViewType$ = of(ContentViewType.UK);
     stateservice.userId$ = of('user-id-1');
 
+    const takeoffAuditTrailGridConfigFactory: TakeoffAuditTrailGridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
+
+    const gridOptions = <any>{
+      editing: {},
+      scrolling: {},
+      dataSource: <any>{},
+      paging: {},
+      stateStoring: {}
+    };
+
+    spyOn(takeoffAuditTrailGridConfigFactory, 'getGridOptions').and.returnValue(gridOptions);
+
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = <any>{};

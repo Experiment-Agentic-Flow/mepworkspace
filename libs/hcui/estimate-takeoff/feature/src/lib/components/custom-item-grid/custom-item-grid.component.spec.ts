@@ -153,6 +153,18 @@ describe('CustomItemGridComponent', () => {
     stateservice.contentViewType$ = of(ContentViewType.UK);
     stateservice.userId$ = of('user-id-1');
 
+    const customItemGridConfigFactory: CustomItemGridConfigFactory = TestBed.inject(CustomItemGridConfigFactory);
+
+    const gridOptions = <any>{
+      editing: {},
+      scrolling: {},
+      dataSource: <any>{},
+      paging: {},
+      stateStoring: {}
+    };
+
+    spyOn(customItemGridConfigFactory, 'getGridOptions').and.returnValue(gridOptions);
+
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = <any>{};
