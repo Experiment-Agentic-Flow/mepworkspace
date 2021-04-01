@@ -57,6 +57,11 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId));
   }
 
+  deleteAnnotationGroupById(id: string) {
+    this.store.dispatch(AnnotationActions.deleteAnnotationGroupById(id));
+  }
+
+
   saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {
     this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup))
   }
