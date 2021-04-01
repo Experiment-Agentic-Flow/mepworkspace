@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { ProcurementListsComponent } from './procurement-lists/procurement-lists.component';
 import { ProcurementListsPanelComponent } from './procurement-lists-panel/procurement-lists-panel.component';
 import { TranslocoModule } from '@ngneat/transloco';
+import { ProcurementListComponent } from './procurement-list/procurement-list.component';
 
 export const procurementListsRoutes: Route[] = [
   {
@@ -18,9 +19,19 @@ export const procurementListsRoutes: Route[] = [
   },
 ];
 
+export const procurementListRoutes: Route[] = [
+  {
+    path: '',
+    component: ProcurementListComponent,
+    pathMatch: 'full',
+    canActivate: [FeatureFlagGuard],
+    data: { featureFlagGuard: { name: 'TruEst_ContractManagement', redirectTo: 'estimates' } },
+  },
+];
+
 @NgModule({
   imports: [CommonModule, TranslocoModule, HcuiSharedUiModule],
-  declarations: [ProcurementListsComponent, ProcurementListsPanelComponent],
+  declarations: [ProcurementListsComponent, ProcurementListsPanelComponent, ProcurementListComponent],
   providers: [ProcurementListsFacade],
 })
 export class HcuiProcurementListsFeatureModule {}
