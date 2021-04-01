@@ -2124,6 +2124,28 @@ describe('GraphicalTakeoffComponent', () => {
     expect(expectedMeasureType).toEqual(component.newCustomItem.id);
   });
 
+  it('isItemValid() should return true if the item has id, itemDescription, measureType and quantity defined', () => {
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    component.estimateLineItem = <any> { id:'estimate-item-id', measureType: 'count'};
+    component.newCustomItem = <any> { id: 'custom-item-id', measureType: 'length', itemDescription: 'item name', quantity: 2};
+    component.takeoffMode = TakeoffMode.NewCustomItem;
+    const result = component.isItemValid();
+
+    expect(result).toBe(true);
+  });
+
+  it('isItemValid() should return false if the item does not have either id, itemDescription, measureType or quantity defined', () => {
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    component.estimateLineItem = <any> { id:'estimate-item-id', measureType: 'count'};
+    component.newCustomItem = <any> { id: 'custom-item-id', measureType: 'length', itemDescription: 'item name'};
+    component.takeoffMode = TakeoffMode.NewCustomItem;
+    const result = component.isItemValid();
+
+    expect(result).toBe(false);
+  });
+
   describe('commitTakeoff', () => {
     it('should call updateCustomItemSpinnerSource on the state service when the takeoff mode is custom item', () => {
       const stateService = TestBed.inject(StateService);
