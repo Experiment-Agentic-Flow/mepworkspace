@@ -90,7 +90,7 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor');
+      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor').and.returnValue(of({}));
       lineItemfacade.selectedEstimateLineItem$ = of(<any>{ isAssembly: true });
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -219,5 +219,4 @@ describe('EstimateTakeoffEffects', () => {
       });
     });
   });
-
 });
