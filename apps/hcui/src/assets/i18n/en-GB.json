@@ -716,7 +716,7 @@
     "updateItem": {
       "successUpdate": "Successfully updated the Audit Trail",
       "failedUpdate": "Failed to update the Audit Trail"
-    },  
+    },
     "footer": {
       "nextSummary": "Next: Summary"
     },
@@ -974,6 +974,7 @@
     "company": "Company",
     "name": "Name",
     "email": "Email",
+    "phoneNumber":"Telephone Number",
     "category": "Category",
     "details": "Details",
     "createNewContact": "Create New Contact",
@@ -983,6 +984,7 @@
     "firstNamePlaceholder":"Enter first name",
     "lastNamePlaceholder":"Enter last name",
     "emailPlaceholder":"Enter email",
+    "phoneNumberPlaceholder":"Enter telephone number",
     "companyPlaceholder":"Enter company",
     "create": "Create",
     "save": "Save",
@@ -994,7 +996,7 @@
     "backToContacts": "Back To Contacts",
     "delete": "Delete",
     "deleteContact": "Delete Contact",
-    "warningDelete": "Are you sure you want to delete this contact?",    
+    "warningDelete": "Are you sure you want to delete this contact?",
     "noContactsFound": "No contacts found",
     "failedDeleteContact": "Failed to delete the contact",
     "failedSaveContact": "Failed to save the contact",
@@ -1524,7 +1526,7 @@
         "supplierPlaceholder": "Type to filter",
         "dateRequired": "Date Required",
         "dateRequiredPlaceholder": "dd/mm/yyyy",
-        "dateRequiredDisplayFormat": "dd/MM/yyyy",        
+        "dateRequiredDisplayFormat": "dd/MM/yyyy",
         "deliverySite": "Delivery Site",
         "externalNotes": "External Notes",
         "externalNotesPlaceholder": "Enter external notes"

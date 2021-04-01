@@ -9,9 +9,9 @@ describe('Contacts Selectors', () => {
         contacts: [],
         loadedContactsStatus: false,
         isBusy: false,
-        isPanelOpen: false
-      }
-    }
+        isPanelOpen: false,
+      },
+    };
   });
 
   it('getContacts() should return the current loaded contacts', () => {
@@ -21,6 +21,7 @@ describe('Contacts Selectors', () => {
         firstName: 'Errata',
         lastName: 'Impex',
         email: 'errataImpex@ei.ro',
+        phoneNumber: '',
         company: null,
         addressLine1: '',
         addressLine2: '',
@@ -34,6 +35,7 @@ describe('Contacts Selectors', () => {
         firstName: 'Dummy',
         lastName: 'Dummy',
         email: 'dummy.dummy@dummy.dummy',
+        phoneNumber: '',
         company: 'CovrigiSRL',
         addressLine1: '',
         addressLine2: '',
