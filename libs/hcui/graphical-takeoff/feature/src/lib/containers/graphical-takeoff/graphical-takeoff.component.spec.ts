@@ -1,9 +1,9 @@
-import {HttpClientTestingModule} from '@angular/common/http/testing';
-import {Component, EventEmitter, Input, Output} from '@angular/core';
-import {ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync} from '@angular/core/testing';
-import {FormsModule} from '@angular/forms';
-import {By} from '@angular/platform-browser';
-import {CanvasModule, ToolsService} from '@hcworkspace/canvas';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import {
   AuditTrailRecord,
   CANVAS_CALLBACK,
@@ -2436,12 +2436,12 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count'
       };
 
-      component.newCustomItem = <any>{id: 'new-item-id'};
-
+      component.activeDrawing = <any> { id: 'mockDrawingId1', name: 'MockSVGDrawing' };
+      component.newCustomItem = <any> { id: 'new-item-id' };
       component.handleCustomItemFormUpdated ( mockEstimateLineItem);
 
       fixture.detectChanges();
-      const expectedItem = {...mockEstimateLineItem, id: component.newCustomItem.id };
+      const expectedItem = {...mockEstimateLineItem, id: component.newCustomItem.id, drawingId: component.activeDrawing.id, drawingName: component.activeDrawing.name };
       expect(setSelectedEstimateLineItemSpy).toHaveBeenCalledWith(expectedItem);
 
     });
@@ -2454,6 +2454,7 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count'
       }
       const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
+      component.newCustomItem  = <any> {};
       component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
       fixture.detectChanges();
 
@@ -2488,7 +2489,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'setSelectedEstimateLineItem');
 
       expect(component.takeoffMode).toEqual(TakeoffMode.ContentSearch);
-      
+
       component.handleCustomItemSelected(null);
 
       expect(stateService.setSelectedEstimateLineItem).toHaveBeenCalled();
