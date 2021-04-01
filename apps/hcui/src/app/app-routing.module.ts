@@ -55,6 +55,7 @@ import { procurementListsRoutes } from '@hcworkspace/hcui/procurement-lists/feat
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AccessGuard } from './services/guards/access.guard';
 import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { CanvasFrameworkResolver } from '@hcworkspace/canvas';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -202,7 +203,7 @@ const appRoutes: Routes = [
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' }
     },
-    resolve: { WbsNodesResolverService }
+    resolve: { WbsNodesResolverService, canvasFramework: CanvasFrameworkResolver }
   },
   {
     path: 'summary',
