@@ -1,9 +1,9 @@
-import {HttpClientTestingModule} from '@angular/common/http/testing';
-import {Component, EventEmitter, Input, Output} from '@angular/core';
-import {ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync} from '@angular/core/testing';
-import {FormsModule} from '@angular/forms';
-import {By} from '@angular/platform-browser';
-import {CanvasModule, ToolsService} from '@hcworkspace/canvas';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import {
   AuditTrailRecord,
   CANVAS_CALLBACK,
@@ -2124,6 +2124,28 @@ describe('GraphicalTakeoffComponent', () => {
     expect(expectedMeasureType).toEqual(component.newCustomItem.id);
   });
 
+  it('isItemValid() should return true if the item has id, itemDescription, measureType and quantity defined', () => {
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    component.estimateLineItem = <any> { id:'estimate-item-id', measureType: 'count'};
+    component.newCustomItem = <any> { id: 'custom-item-id', measureType: 'length', itemDescription: 'item name', quantity: 2};
+    component.takeoffMode = TakeoffMode.NewCustomItem;
+    const result = component.isItemValid();
+
+    expect(result).toBe(true);
+  });
+
+  it('isItemValid() should return false if the item does not have either id, itemDescription, measureType or quantity defined', () => {
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    component.estimateLineItem = <any> { id:'estimate-item-id', measureType: 'count'};
+    component.newCustomItem = <any> { id: 'custom-item-id', measureType: 'length', itemDescription: 'item name'};
+    component.takeoffMode = TakeoffMode.NewCustomItem;
+    const result = component.isItemValid();
+
+    expect(result).toBe(false);
+  });
+
   describe('commitTakeoff', () => {
     it('should call updateCustomItemSpinnerSource on the state service when the takeoff mode is custom item', () => {
       const stateService = TestBed.inject(StateService);
@@ -2348,7 +2370,9 @@ describe('GraphicalTakeoffComponent', () => {
     it('should return an array of parsed raw shape objects with the takeoff id set', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
+      fixture.detectChanges();
       component.estimateLineItem = <any>{ id: "e1" };
+      
       const mockObject = <any>{
         id: "a1",
         rawShape: '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}'
@@ -2366,9 +2390,49 @@ describe('GraphicalTakeoffComponent', () => {
       expect(result.length).toEqual(3);
     });
 
+    it('should not call getItemId if this is an update', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component,"getItemId");
+      component.estimateLineItem = <any>{ id: "e1" };
+      const mockObject = <any>{
+        id: "a1",
+        rawShape: '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1","takeoffId":"takeoff_123"}'
+      };
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: "a2" }, { ...mockObject, id: "a3" }];
+
+      const result = <any>component.extractRawShapes(mockCanvasObjects, true,true);
+      
+      expect(result[0].takeoffId).toEqual("takeoff_123");
+      expect(component.getItemId).not.toHaveBeenCalled();
+    });
+
+    it('should call getItemId if this is not an update', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component,"getItemId");
+      component.estimateLineItem = <any>{ id: "e1" };
+      const mockObject = <any>{
+        id: "a1",
+        rawShape: '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1","takeoffId":"takeoff_123"}'
+      };
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: "a2" }, { ...mockObject, id: "a3" }];
+
+      const result = <any>component.extractRawShapes(mockCanvasObjects, true,false);
+      
+      expect(component.getItemId).toHaveBeenCalled();
+    });
+
+
     it('should return an array of parsed raw shape objects with the takeoff id NOT set', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
+      fixture.detectChanges();
+
       component.estimateLineItem = <any>{ id: "e1" };
       const mockObject = <any>{
         id: "a1",
@@ -2436,12 +2500,12 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count'
       };
 
-      component.newCustomItem = <any>{id: 'new-item-id'};
-
+      component.activeDrawing = <any> { id: 'mockDrawingId1', name: 'MockSVGDrawing' };
+      component.newCustomItem = <any> { id: 'new-item-id' };
       component.handleCustomItemFormUpdated ( mockEstimateLineItem);
 
       fixture.detectChanges();
-      const expectedItem = {...mockEstimateLineItem, id: component.newCustomItem.id };
+      const expectedItem = {...mockEstimateLineItem, id: component.newCustomItem.id, drawingId: component.activeDrawing.id, drawingName: component.activeDrawing.name };
       expect(setSelectedEstimateLineItemSpy).toHaveBeenCalledWith(expectedItem);
 
     });
@@ -2454,6 +2518,7 @@ describe('GraphicalTakeoffComponent', () => {
         measureType: 'count'
       }
       const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
+      component.newCustomItem  = <any> {};
       component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
       fixture.detectChanges();
 
@@ -2488,7 +2553,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'setSelectedEstimateLineItem');
 
       expect(component.takeoffMode).toEqual(TakeoffMode.ContentSearch);
-      
+
       component.handleCustomItemSelected(null);
 
       expect(stateService.setSelectedEstimateLineItem).toHaveBeenCalled();
