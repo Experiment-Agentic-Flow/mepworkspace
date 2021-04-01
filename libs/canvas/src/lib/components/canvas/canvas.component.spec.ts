@@ -4,6 +4,7 @@ import { IMEPCanvas, MEPCanvas, CanvasCallback, CANVAS_CALLBACK_TYPE, CANVAS_CAL
 import { InjectionToken, SimpleChange } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -58,11 +59,23 @@ describe('CanvasComponent', () => {
     langChanges$: of()
   };
 
+  const activatedRouteStub: ActivatedRoute = <any>{
+    snapshot: {
+      data: {
+        canvasFramework: null,
+      }
+    },
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [CanvasComponent],
       imports: [TranslocoTestingModule],
-      providers: [{ provide: MEPCanvas, useValue: MEPCanvasStub },  { provide: TranslocoService, useFactory: () => translocoServiceStub }]
+      providers: [
+        { provide: MEPCanvas, useValue: MEPCanvasStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+      ],
     }).compileComponents();
   }));
 
