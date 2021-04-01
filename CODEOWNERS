@@ -74,6 +74,7 @@ libs/schedule-items/                                              @@EstimationGr
 libs/share/                                                       @@EstimationGroup
 libs/shared/	                                                    @@EstimationGroup
 libs/shared/annotations/	                                        @@Phoenix
+libs/shared/canvas-framework/	                                  @@Panthers @@Phoenix william_thomas@trimble.com
 libs/shared/contacts/	                                            @@Bizet
 libs/shared/content-providers/                                    @@Willow
 libs/shared/content-search/	                                      @@Willow
