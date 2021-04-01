@@ -408,7 +408,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       const quantity = data.groupCount.countedLength === 0 ? data.groupCount.countedCount : data.groupCount.countedLength;
 
       if (annotationGroup){
-        annotationGroup.annotations = <any>this.extractRawShapes(data.objects,true);
+        annotationGroup.annotations = <any>this.extractRawShapes(data.objects,true, true);
         this.stateService.updateAnnotationGroup(annotationGroup,quantity);
       }
     }
@@ -429,11 +429,11 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
-  extractRawShapes(objects, isTakeoffAnnotation) {
+  extractRawShapes(objects, isTakeoffAnnotation, isAnUpdate = false) {
     const rawShapes: Annotation[] = [];
     for (const obj of objects) {
       const parsedObject: Annotation = JSON.parse(obj.rawShape);
-      if ( isTakeoffAnnotation ) {
+      if ( isTakeoffAnnotation && !isAnUpdate) {
         parsedObject.takeoffId = this.getItemId();
       }
       rawShapes.push(parsedObject);
