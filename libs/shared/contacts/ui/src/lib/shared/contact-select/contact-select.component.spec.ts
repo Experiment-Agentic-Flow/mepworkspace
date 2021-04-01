@@ -21,6 +21,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Alin',
       lastName: 'Mihai',
       email: 'alin.mihai@yahoo.com',
+      phoneNumber: '',
       company: 'dev-rot',
       addressLine1: '',
       addressLine2: '',
@@ -34,6 +35,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Vlad',
       lastName: 'Alex',
       email: 'vlad.alex@yahoo.com',
+      phoneNumber: '',
       company: 'dev-x2s',
       addressLine1: '',
       addressLine2: '',
@@ -47,6 +49,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Ana',
       lastName: 'Roman',
       email: 'ana.roman@yahoo.com',
+      phoneNumber: '',
       company: 'dev-alt',
       addressLine1: '',
       addressLine2: '',
@@ -487,6 +490,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -513,6 +517,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -581,6 +586,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -602,6 +608,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -623,6 +630,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -633,7 +641,7 @@ describe('ContactSelectComponent', () => {
     };
     component.contactSelectForm.get('selectedContactsFormControl').setValue(mockedContacts);
     component.allowMultipleSelection = false;
-        
+
     component.onAdd(expectedContact);
     const result: Contact[] = component.contactSelectForm.get('selectedContactsFormControl').value;
 
@@ -647,6 +655,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -657,7 +666,7 @@ describe('ContactSelectComponent', () => {
     };
     component.contactSelectForm.get('selectedContactsFormControl').setValue(mockedContacts);
     component.allowMultipleSelection = true;
-    
+
     component.onAdd(expectedContact);
     const result: Contact[] = component.contactSelectForm.get('selectedContactsFormControl').value;
 
@@ -670,6 +679,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -680,7 +690,7 @@ describe('ContactSelectComponent', () => {
     };
 
     const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
-    component.allowMultipleSelection = false;    
+    component.allowMultipleSelection = false;
 
     component.onAdd(addedContact);
 
@@ -694,6 +704,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -704,7 +715,7 @@ describe('ContactSelectComponent', () => {
     };
 
     const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
-    component.allowMultipleSelection = true;    
+    component.allowMultipleSelection = true;
 
     component.onAdd(addedContact);
 

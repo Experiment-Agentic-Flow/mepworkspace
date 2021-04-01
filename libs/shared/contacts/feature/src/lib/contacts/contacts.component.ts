@@ -50,6 +50,7 @@ export class ContactsComponent implements OnInit {
       firstName: '',
       lastName: '',
       email: '',
+      phoneNumber: '',
       company: '',
       addressLine1: '',
       addressLine2: '',
