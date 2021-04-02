@@ -287,6 +287,7 @@ describe('GraphicalTakeoffComponent', () => {
         setSelectedEstimateLineItem(){},
         takeoffQuantityChanged(){},
         toggleAddTakeoffItemSlider: () => { },
+        toggleCanvasRefresh() { },
         unloadTakeoff() { },
         updateAnnotationGroup(group,quantity) {},
         updateAnnotationsAndEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
@@ -1514,6 +1515,26 @@ describe('GraphicalTakeoffComponent', () => {
         });
       });
     });
+
+    describe('toggleCanvasRefresh()', () => {
+      it('ngOnInit should call stateService.toggleCanvasRefresh() to ensure old "normal" canvas refresh behavior is enabled as a default', () => {
+        const stateService = TestBed.inject(StateService);
+        const enableSpy = spyOn(stateService, 'toggleCanvasRefresh');
+  
+        component.ngOnInit();
+  
+        expect(enableSpy).toHaveBeenCalled();
+      });
+
+      it('onEnableCanvasRefresh should call stateService.toggleCanvasRefresh() to (re)enable old "normal" canvas refresh behavior', () => {
+        const stateService = TestBed.inject(StateService);
+        const enableSpy = spyOn(stateService, 'toggleCanvasRefresh');
+
+        component.onEnableCanvasRefresh();
+
+        expect(enableSpy).toHaveBeenCalled();
+      });
+    });
   });
 
   describe('test defaults overwritten', () => {
@@ -1681,6 +1702,17 @@ describe('GraphicalTakeoffComponent', () => {
       component.onselectedDrawingChanged({ id: 'selectedDrawingId_1234' });
 
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
+    });
+
+    it('should ensure canvas refresh is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'toggleCanvasRefresh');
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      component.onselectedDrawingChanged({ id: 'selectedDrawingId_1234' });
+
+      expect(stateService.toggleCanvasRefresh).toHaveBeenCalledWith(true);
     });
   });
 

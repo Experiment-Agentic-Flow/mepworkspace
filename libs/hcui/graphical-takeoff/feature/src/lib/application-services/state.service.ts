@@ -24,6 +24,7 @@ export abstract class StateService {
   abstract drawingsConvertURI: string;
   abstract estimateIndustry$: Observable<any>;
   abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
+  abstract isCanvasRefreshEnabled$: Observable<boolean>;
   abstract isCustomItemSpinnerVisible$: Observable<any>;
   abstract isCustomItemSubmitted$: Observable<any>;
   abstract isEstimateItemCreated$: Observable<any>;
@@ -66,6 +67,7 @@ export abstract class StateService {
   abstract setSelectedEstimateLineItem(lineItem: EstimateLineItem);
   abstract setScale(scale, activeDrawing): void;
   abstract toggleAddTakeoffItemSlider(value: boolean);
+  abstract toggleCanvasRefresh(isCanvasRefreshEnabled: boolean);
   abstract updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number);
   abstract updateAnnotationsAndEstimateItemsForScaleChange(drawingId: string, scaleMultiplierRatio: number);
   abstract updateCurrentAnnotationGroup(shapes: Annotation[]);
