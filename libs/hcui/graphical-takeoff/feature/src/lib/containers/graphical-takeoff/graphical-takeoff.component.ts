@@ -23,6 +23,7 @@ import {StateService} from '../../application-services/state.service';
 import {CalibrateDrawingPaneComponent} from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import {CanvasToolbarComponent} from '../../components/canvas-toolbar/canvas-toolbar.component';
 import {TakeoffMode} from '../../models/TakeoffMode';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -175,6 +176,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
   isFeatureBaseManageWBS$: Observable<boolean>;
+  isCanvasRefreshEnabled$ = this.stateService.isCanvasRefreshEnabled$;
 
   constructor(
     private toolsService: ToolsService,
@@ -201,6 +203,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.activeUserSettings = this.stateService.getDefaultUserSettings('UserId');
     this.keybindings = this.activeUserSettings.keybindings;
 
+    this.stateService.toggleCanvasRefresh(true);
     this.streamSelectedDrawing();
     this.streamActiveCanvasCommand();
 
@@ -359,6 +362,10 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.setActiveCommand(command);
   }
 
+  onEnableCanvasRefresh() {
+    this.stateService.toggleCanvasRefresh(true);
+  }
+
   onNotifyUser(event: any) {
     if (!event) return;
 
@@ -404,7 +411,9 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   updateAnnotationGroup(data){
     if (data.objects.length > 0 && data.objects[0].takeoffId){
-      const annotationGroup = this.annotationGroups.find(group => group.estimateLineItemId === data.objects[0].takeoffId);
+      // Avoid canvas refresh when annoationGroups.annotationGroup.annotations is updated. Use a new object, avoids ngOnChanges in canvas.
+      const annotationGroupsCopy = _.cloneDeep(this.annotationGroups);
+      const annotationGroup = annotationGroupsCopy.find(group => group.estimateLineItemId === data.objects[0].takeoffId);
       const quantity = data.groupCount.countedLength === 0 ? data.groupCount.countedCount : data.groupCount.countedLength;
 
       if (annotationGroup){
@@ -584,6 +593,8 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   onselectedDrawingChanged = (selectedDrawing) => {
+    // ensure we do a full refresh in case anything else incorrectly set refresh to false
+    this.stateService.toggleCanvasRefresh(true);
     this.activeAnnotations = null;
     this.stateService.toggleAddTakeoffItemSlider(false);
     this.stateService.selectDrawing(selectedDrawing.id);
