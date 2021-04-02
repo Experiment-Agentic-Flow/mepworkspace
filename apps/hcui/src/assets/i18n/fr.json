@@ -615,7 +615,7 @@
     },
     "auditTrail": "Liste d'articles"
   },
-  "graphicalTakeoff":{
+  "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
     "contextMenu": {
       "commit": "Valider",
@@ -639,9 +639,9 @@
     },
     "upload": "Télécharger",
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
-    "deleteTakeoff":{
-      "title":"Supprimer la sélection",
-      "deleteButton":"Supprimer",
+    "deleteTakeoff": {
+      "title": "Supprimer la sélection",
+      "deleteButton": "Supprimer",
       "cancelButton": "Annuler",
       "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
     }
@@ -975,18 +975,18 @@
     "company": "Entreprise",
     "name": "Nom",
     "email": "E-mail",
-    "phoneNumber":"Numéro de téléphone",
+    "phoneNumber": "Numéro de téléphone",
     "category": "Catégorie",
     "details": "Détails",
     "createNewContact": "Nouveau Contact",
     "editContact": "Modifier le contact",
     "firstName": "Prénom",
     "lastName": "Nom de Famille",
-    "firstNamePlaceholder":"Entrer le prénom",
-    "lastNamePlaceholder":"Entrer le nom",
-    "emailPlaceholder":"Entrer l'e-mail",
-    "phoneNumberPlaceholder":"Entrer le numéro de téléphone",
-    "companyPlaceholder":"Entrer la raison sociale",
+    "firstNamePlaceholder": "Entrer le prénom",
+    "lastNamePlaceholder": "Entrer le nom",
+    "emailPlaceholder": "Entrer l'e-mail",
+    "phoneNumberPlaceholder": "Entrer le numéro de téléphone",
+    "companyPlaceholder": "Entrer la raison sociale",
     "create": "Créer",
     "save": "Enregistrer",
     "cancel": "Annuler",
@@ -1069,13 +1069,13 @@
     "stateProvince": "État / Province / Région",
     "postalCode": "CP / Code postal",
     "country": "Pays",
-    "addressLine1Placeholder":"Entrer une adresse ligne 1",
-    "addressLine2Placeholder":"Entrer une adresse ligne 2",
-    "cityPlaceholder":"Entrer une ville",
-    "stateProvincePlaceholder":"Entrer un état / canton / région",
-    "postalCodePlaceholder":"Entrer un CP / code postal",
-    "countryPlaceholder":"Entrer un pays",
-    "noCountriesFound":"Aucun pays trouvé"
+    "addressLine1Placeholder": "Entrer une adresse ligne 1",
+    "addressLine2Placeholder": "Entrer une adresse ligne 2",
+    "cityPlaceholder": "Entrer une ville",
+    "stateProvincePlaceholder": "Entrer un état / canton / région",
+    "postalCodePlaceholder": "Entrer un CP / code postal",
+    "countryPlaceholder": "Entrer un pays",
+    "noCountriesFound": "Aucun pays trouvé"
   },
   "sites": {
     "title": "Sites",
@@ -1102,12 +1102,12 @@
     "stateProvince": "État / Province / Région",
     "postalCode": "CP / Code postal",
     "country": "Pays",
-    "siteNamePlaceholder":"Entrer le nom du site",
-    "addressLine1Placeholder":"[Enter address line 1]",
-    "addressLine2Placeholder":"[Enter address line 2]",
-    "cityPlaceholder":"[Enter city]",
-    "stateProvincePlaceholder":"[Enter state / province / region]",
-    "postalCodePlaceholder":"[Enter ZIP / postal code]",
+    "siteNamePlaceholder": "Entrer le nom du site",
+    "addressLine1Placeholder": "[Enter address line 1]",
+    "addressLine2Placeholder": "[Enter address line 2]",
+    "cityPlaceholder": "[Enter city]",
+    "stateProvincePlaceholder": "[Enter state / province / region]",
+    "postalCodePlaceholder": "[Enter ZIP / postal code]",
     "failedLoadSites": "Erreur lors du chargement des sites",
     "failedSaveSite": "Erreur lors de l'enregistrement du site",
     "failedDeleteSite": "Erreur lors de la suppression du site",
@@ -1121,9 +1121,9 @@
       "createButton": "Créer"
     }
   },
-  "country-select":{
-    "countryPlaceholder":"Entrer un pays",
-    "noCountriesFound":"Aucun pays trouvé"
+  "country-select": {
+    "countryPlaceholder": "Entrer un pays",
+    "noCountriesFound": "Aucun pays trouvé"
   },
   "itemCatalogDescription": {
     "itemDescription": "Description de l'article",
@@ -1472,7 +1472,7 @@
       "drawing": "Dessin",
       "uploaded": "Téléchargé"
     },
-    "bom":{
+    "bom": {
       "bomSheet": "Liste de matériaux",
       "itemType": "Type d'article",
       "catalogNumber": "Référence catalogue",
@@ -1489,7 +1489,7 @@
       "labor": "Main d'œuvre",
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'œuvre",
-      "hrs" : "hrs"
+      "hrs": "hrs"
     }
   },
   "purchaseOrders": {
@@ -1499,9 +1499,9 @@
     "poNumber": "N° de BC",
     "status": "Statut",
     "supplier": "Fournisseur",
-    "description":"Description",
+    "description": "Description",
     "dateRequired": "Date requise",
-    "creationDate":"Date de création",
+    "creationDate": "Date de création",
     "purchaseOrdersPanel": {
       "panelTitleCreate": "Créer un bon de commande",
       "panelTitleEdit": "Modifier le bon de commande",
@@ -1520,9 +1520,9 @@
         "draft": "En traitement",
         "confirmed": "Confirmé"
       },
-      "creationDate":"Date de création",
+      "creationDate": "Date de création",
       "informationForSupplier": {
-        "title" : "Informations pour le fournisseur",
+        "title": "Informations pour le fournisseur",
         "supplier": "Fournisseur",
         "supplierPlaceholder": "Taper pour filtrer",
         "dateRequired": "Date requise",
@@ -1543,5 +1543,11 @@
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Annuler"
     }
+  },
+  "directCosts": {
+    "createCost": "Créer un coût",
+    "cancel": "Annuler",
+    "create": "Créer",
+    "directCosts": "Coûts directs"
   }
 }
