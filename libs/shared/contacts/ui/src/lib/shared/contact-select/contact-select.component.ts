@@ -130,10 +130,10 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   searchContactFn(term: string, item: any) {
     term = term.toLocaleLowerCase();
     const fullName = [item.firstName, item.lastName].join(' ').toLocaleLowerCase();
-    const company = item.company.toLocaleLowerCase();
-    const email = item.email.toLocaleLowerCase();
+    const company = item.company?.toLocaleLowerCase();
+    const email = item.email?.toLocaleLowerCase();
 
-    return fullName.indexOf(term) > -1 || company.indexOf(term) > -1 || email.indexOf(term) > -1;
+    return fullName.indexOf(term) > -1 || company?.indexOf(term) > -1 || email?.indexOf(term) > -1;
   }
 
   onSelectionChanged(event) {
@@ -155,7 +155,7 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   hasValidEmail(contact: Contact): boolean {
-    if (contact.email.trim().length === 0) {
+    if (contact.email == null || contact.email.trim().length === 0) {
       return false;
     }
     const emailFormControl = new FormControl(contact.email, Validators.email);
