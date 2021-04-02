@@ -16,6 +16,11 @@
   "deleteButton": "Supprimer",
   "deleteItem": "Supprimer l'article?",
   "warningDelete": "L'article sera supprimé définitivement.",
+  "quitEdit": "Quitter la modification?",
+  "quitCreate": "Quitter la création?",
+  "warningQuit": "Vos modifications ne seront pas enregistrées.",
+  "quit": "Quitter",
+  "stay": "Rester",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
