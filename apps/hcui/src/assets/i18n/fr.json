@@ -351,7 +351,8 @@
     "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "directCosts": "Coûts directs"
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -1547,7 +1548,6 @@
   "directCosts": {
     "createCost": "Créer un coût",
     "cancel": "Annuler",
-    "create": "Créer",
-    "directCosts": "Coûts directs"
+    "create": "Créer"
   }
 }
