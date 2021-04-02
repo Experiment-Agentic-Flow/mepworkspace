@@ -18,6 +18,7 @@ describe('CanvasComponent', () => {
   let clearAnnotationsSpy: any;
 
   MEPCanvasStub = {
+    clearSelection: () => null,
     init: (options: any) => true,
     setViewport: (viewport: any) => null,
     setActiveRevisionId: (id: string) => null,
@@ -32,6 +33,10 @@ describe('CanvasComponent', () => {
     loadAnnotations: (
       annotations: any,
       notify: boolean,
+      defaultSelectedId: string
+    ) => null,
+    loadAnnotationsWithoutRefresh: (
+      annotations: any, 
       defaultSelectedId: string
     ) => null,
     toggleShadows: (state: boolean) => null,
@@ -128,6 +133,7 @@ describe('CanvasComponent', () => {
     spyOn(component.dataChangedEvent, 'emit');
     spyOn(component.inputRequiredEvent, 'emit');
     spyOn(component.notificationEvent, 'emit');
+    spyOn(component.toggleCanvasRefresh, 'emit');
     clearAnnotationsSpy = spyOn(component, 'clearAnnotations').and.callThrough();
     spyOn(component, 'loadAnnotations').and.callThrough();
     spyOn(component, 'processCommand').and.callThrough();
@@ -137,10 +143,12 @@ describe('CanvasComponent', () => {
     spyOn(component.MEPCanvas, 'loadDrawing');
     spyOn(component.MEPCanvas, 'changeMode');
     spyOn(component.MEPCanvas, 'changeTool');
+    spyOn(component.MEPCanvas, 'clearSelection');
     spyOn(component.MEPCanvas, 'cancelRun');
     spyOn(component.MEPCanvas, 'hideAnnotations');
     spyOn(component.MEPCanvas, 'showAnnotations');
     spyOn(component.MEPCanvas, 'loadAnnotations');
+    spyOn(component.MEPCanvas, 'loadAnnotationsWithoutRefresh');
     spyOn(component.MEPCanvas, 'clearAnnotations');
     spyOn(component.MEPCanvas, 'toggleShadows');
     spyOn(component.MEPCanvas, 'setPolarMode');
@@ -186,8 +194,9 @@ describe('CanvasComponent', () => {
     expect(component.processStateChange).toHaveBeenCalled();
   });
 
-  it('should handle activeAnnotations changes', () => {
+  it('should handle activeAnnotations changes (old takeoff behavior and for new graphical takeoff on drawing change)', () => {
     component.activeAnnotations = [{id:'id'}];
+    component.isCanvasRefreshEnabled = true;
 
     component.ngOnChanges({
       activeAnnotations: new SimpleChange([], component.activeAnnotations, false)
@@ -197,6 +206,37 @@ describe('CanvasComponent', () => {
     expect(component.MEPCanvas.changeMode).toHaveBeenCalled();
     expect(component.processAnnotationsChange).toHaveBeenCalled();
   });
+
+  it('should handle activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
+    const oldAnnotations = { objects: [ { id: 'foo'} ] };
+    const newAnnotationsItemAdded = { objects: [ { id: 'foo'}, { id: 'bar'} ] };
+    component.isCanvasRefreshEnabled = false;
+    
+    component.ngOnChanges({
+      activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false)
+    });
+    flush();
+    fixture.detectChanges();
+
+    expect(component.MEPCanvas.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, null);
+    expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
+  }));
+
+  it('should detect delete during activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
+    const oldAnnotations = { objects: [ { id: 'foo'}, { id: 'bar'} ] };
+    const newAnnotationsItemDeleted = { objects: [ { id: 'foo'} ] };
+    component.isCanvasRefreshEnabled = false;
+    
+    component.ngOnChanges({
+      activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false)
+    });
+    flush();
+    fixture.detectChanges();
+
+    expect(component.MEPCanvas.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, null);
+    expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
+    expect(component.MEPCanvas.clearSelection).toHaveBeenCalled();
+  }));
 
   it('should handle rotationChange changes', () => {
     component.rotationChange = 90;
@@ -269,6 +309,14 @@ describe('CanvasComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    it('should set isCanvasRefreshEnabled to true', ()=>{
+      component.isCanvasRefreshEnabled = false;
+  
+      component.ngOnInit();
+
+      expect(component.isCanvasRefreshEnabled).toEqual(true);
+    });
+
     it(' should set options using empty strings as default values', ()=>{
       component.appSettings = null;
       component.userSettings = null;
@@ -312,8 +360,6 @@ describe('CanvasComponent', () => {
       expect(processSpy).not.toHaveBeenCalled();
     });
   })
-
- 
 
   it('ngAfterViewInit() should establish the reference container for calculating canvas size', ()=>{
     fixture = TestBed.createComponent(CanvasComponent);
