@@ -351,7 +351,8 @@
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
     "contacts": "Kontakte",
-    "sites": "Standorte"
+    "sites": "Standorte",
+    "directCosts": "Direkte Kosten"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -1547,7 +1548,6 @@
   "directCosts": {
     "createCost": "Kosten erstellen",
     "cancel": "Abbrechen",
-    "create": "Erstellen",
-    "directCosts": "Direkte Kosten"
+    "create": "Erstellen"
   }
 }

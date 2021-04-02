@@ -350,7 +350,8 @@
     "myContent": "My Content",
     "companySettings": "Company Settings",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "directCosts": "Direct Costs"
   },
   "systems": {
     "title": "Define your systems",
@@ -1546,7 +1547,6 @@
   "directCosts": {
     "createCost": "Create Cost",
     "cancel": "Cancel",
-    "create": "Create",
-    "directCosts": "Direct Costs"
+    "create": "Create"
   }
 }
