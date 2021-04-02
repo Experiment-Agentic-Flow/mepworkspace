@@ -113,6 +113,11 @@ export const updateAnnotationGroupSuccess = createAction(
   (payload: AnnotationGroup) => ({payload})
 );
 
+export const toggleCanvasRefresh = createAction(
+  '[Annotations] Toggle Canvas Refresh',
+  (payload: boolean) => ({payload})
+)
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -137,7 +142,8 @@ const allAnnotationActions = union({
   updateAnnotationGroupSuccess,
   saveNonTakeoffAnnotations,
   saveNonTakeoffAnnotationsSuccess,
-  saveNonTakeoffAnnotationsError
+  saveNonTakeoffAnnotationsError,
+  toggleCanvasRefresh,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
