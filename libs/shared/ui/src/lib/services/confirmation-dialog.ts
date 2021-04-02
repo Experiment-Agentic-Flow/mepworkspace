@@ -19,6 +19,28 @@ export class ConfirmationDialog {
     return result;
   }
 
+  quitEditConfirmation() {
+    const result = this.customDialog(
+      'quitEdit',
+      'warningQuit',
+      'quit',
+      'stay',
+      'modal-blue-button'
+    );
+    return result;
+  }
+
+  quitCreateConfirmation() {
+    const result = this.customDialog(
+      'quitCreate',
+      'warningQuit',
+      'quit',
+      'stay',
+      'modal-blue-button'
+    );
+    return result;
+  }
+
   private customDialog(
     title: string,
     message: string,
