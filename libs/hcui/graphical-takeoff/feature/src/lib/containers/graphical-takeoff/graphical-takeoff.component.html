@@ -159,6 +159,8 @@
     [rotationChange]="currentRotation"
     [notifyOnDelete]="true"
     (dataChangedEvent)="onDataChanged($event)"
+    [isCanvasRefreshEnabled]="isCanvasRefreshEnabled$ | async"
+    (toggleCanvasRefresh)="onEnableCanvasRefresh()"
   >
   </mep-canvas>
 

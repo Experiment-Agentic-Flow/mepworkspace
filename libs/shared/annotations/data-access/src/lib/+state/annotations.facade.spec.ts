@@ -167,4 +167,16 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveNonTakeoffAnnotations(expected));
     });
   });
+
+  describe('toggleCanvasRefresh', () => {
+    it('should dispatch an action to change the canvas refresh behavior', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.toggleCanvasRefresh(true);
+      
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleCanvasRefresh(true));
+    });
+  });
 });
