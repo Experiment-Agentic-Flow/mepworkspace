@@ -9,6 +9,8 @@ import { EstimateLineItemSummaryService, MantaEmailRequestModel, QuoteCreateRequ
 import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceUpdateService } from '../services/price-update.service';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-summary-new',
@@ -27,7 +29,9 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
     private lineItemSummaryService: EstimateLineItemSummaryService,
-    private priceUpdateService: PriceUpdateService
+    private priceUpdateService: PriceUpdateService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService
   ) { }
 
   ngOnInit() {
@@ -114,9 +118,15 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
         }),
         concatMap((quoteCreateRequest) => this.lineItemSummaryService.createAndSendQuote(quoteCreateRequest))
       )
-      .subscribe(() => {
-        this.lineItemSummaryService.reloadGridData();
-      });
+      .subscribe(
+        (result) => {
+          this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
+          this.lineItemSummaryService.reloadGridData();
+
+        }, 
+        (error) => {
+          this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
+        });
 
     this.isQuotePanelVisible = false;
   }
