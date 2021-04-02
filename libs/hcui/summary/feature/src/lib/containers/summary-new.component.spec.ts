@@ -490,7 +490,7 @@ describe('SummaryNewComponent', () => {
         expect(lineItemService.reloadGridData).toHaveBeenCalled();
       });
 
-      fit('should show success toast message on successfull quote sent', () => {
+      it('should show success toast message on successfull quote sent', () => {
         const lineItemService = TestBed.inject(EstimateLineItemSummaryService);
         lineItemService.createAndSendQuote = jasmine.createSpy('createAndSendQuote').and.returnValue(of(<any>{}));
         lineItemService.reloadGridData = jasmine.createSpy('reloadGridData');
@@ -524,7 +524,7 @@ describe('SummaryNewComponent', () => {
         expect(toastService.success).toHaveBeenCalled();
       });
 
-      fit('should show error toast message on successfull quote sent', () => {
+      it('should show error toast message on successfull quote sent', () => {
         const lineItemService = TestBed.inject(EstimateLineItemSummaryService);
         lineItemService.createAndSendQuote = jasmine.createSpy('createAndSendQuote').and.throwError("sample eerror");
         lineItemService.reloadGridData = jasmine.createSpy('reloadGridData');
