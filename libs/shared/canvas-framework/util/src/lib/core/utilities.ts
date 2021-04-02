@@ -234,9 +234,14 @@ export default class Utilities {
     return group;
   }
 
-  static getDetailScale(object: any) {
+  static getDetailScale(
+    object: any
+  ): {
+    detailScaleMultiplier?: number;
+    workspaceId: string;
+  } {
     var detailScale = {
-      detailScaleMultiplier: 1,
+      detailScaleMultiplier: null,
       workspaceId: ""
     };
     var workspaces = ActiveCanvas.canvas.getObjects("rectangleWorkspace") as any;
