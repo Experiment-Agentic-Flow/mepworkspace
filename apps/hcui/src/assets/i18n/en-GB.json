@@ -1538,6 +1538,21 @@
   },
   "procurementLists": {
     "createProcurementListButton": "[Create Procurement List]",
+    "itemType": "Item Type",
+    "catalogNumber": "Catalog Number",
+    "itemDescription": "Item Description",
+    "size": "Size",
+    "remainingQuantity": "Remaining Quantity",
+    "priceUnit": "Price Unit",
+    "estimatedPrice": "Estimated Price",
+    "price": "Price",
+    "discount%": "Discount %",
+    "netPrice": "Net Price",
+    "procureQuantity": "Procure Quantity",
+    "orderedQuantity": "Ordered Quantity",
+    "supplier": "Supplier",
+    "manufacturer": "Manufacturer",
+    "notes": "Notes",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Cancel"
