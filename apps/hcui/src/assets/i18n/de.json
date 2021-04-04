@@ -1539,6 +1539,21 @@
   },
   "procurementLists": {
     "createProcurementListButton": "[Create Procurement List]",
+    "itemType": "Artikeltyp",
+    "catalogNumber": "Katalognummer",
+    "itemDescription": "Artikelbeschreibung",
+    "size": "Abmessung",
+    "remainingQuantity": "Restliche Menge",
+    "priceUnit": "Preiseinheit",
+    "estimatedPrice": "Voraussichtliche Menge",
+    "price": "Preis",
+    "discount%": "Rabatt %",
+    "netPrice": "Nettopreis",
+    "procureQuantity": "Beschaffungsmenge",
+    "orderedQuantity": "Bestellte Menge",
+    "supplier": "Lieferant",
+    "manufacturer": "Hersteller",
+    "notes": "Anmerkungen",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Abbrechen"
