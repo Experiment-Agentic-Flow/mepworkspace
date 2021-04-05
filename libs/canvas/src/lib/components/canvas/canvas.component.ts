@@ -43,11 +43,13 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() runValid: boolean;
   @Input() isListExpanded: boolean;
   @Input() notifyOnDelete: boolean;
+  @Input() isCanvasRefreshEnabled: boolean; 
 
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
   @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
+  @Output() toggleCanvasRefresh = new EventEmitter<any>();
 
   changeLog: string[] = [];
   currentRotation = 0;
@@ -61,6 +63,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   // @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
 
   ngOnInit() {
+
+    this.isCanvasRefreshEnabled = true;
 
     // TODO: this declaration of viewport likely uneccessary, however dimensions of canvas are not available in oninit
     const viewport = { height: 1000, width: 1680 };
@@ -155,9 +159,21 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           if (
             JSON.stringify(changedProp.previousValue) !== JSON.stringify(changedProp.currentValue)
           ) {
-            this.currentRotation = 0;
-            this.processAnnotationsChange();
-            this.MEPCanvas.changeMode({ name: 'Select' });
+            if ( this.isCanvasRefreshEnabled ) {
+              // This is the old takeoff behavior to handle annotation changes (new graphical takeoff does need this for drawing change/load annotations)
+              this.currentRotation = 0;
+              this.processAnnotationsChange();
+              this.MEPCanvas.changeMode({ name: 'Select' });
+            }
+            else {
+              // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
+              this.MEPCanvas.loadAnnotationsWithoutRefresh(changedProp.currentValue, null);
+              if ( changedProp.previousValue.objects.length > changedProp.currentValue.objects.length ) {
+                // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
+                this.MEPCanvas.clearSelection();
+              }
+              setTimeout(() => { this.toggleCanvasRefresh.emit(); });
+            }
           }
         }
 
