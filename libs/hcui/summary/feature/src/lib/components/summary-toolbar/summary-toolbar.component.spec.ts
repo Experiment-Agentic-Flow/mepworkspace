@@ -53,28 +53,6 @@ describe('SummaryToolbarComponent', () => {
   });
 
   describe('grouping', () => {
-    it('should set item grouping visible flag to true when Item Groupings toolbar button clicked', () => {
-      const fixture = TestBed.createComponent(SummaryToolbarComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onItemGroupingsClick();
-
-      expect(component.itemGroupingsVisible).toBeTruthy();
-    });
-
-    it('should reset item grouping visible flag to false when the item groupings popup if closed', () => {
-      const fixture = TestBed.createComponent(SummaryToolbarComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.itemGroupingsVisible = true;
-
-      component.onItemGroupingsHidden();
-
-      expect(component.itemGroupingsVisible).toBeFalsy();
-    });
-
     it('should update the group picker service with the currently selected grouping when the item groupings changed event is emitted', () => {
       const groupPickerService = TestBed.inject(GroupPickerService);
       const selectedGroupsSpy = spyOn(groupPickerService, 'setSelectedGroups');
@@ -101,167 +79,234 @@ describe('SummaryToolbarComponent', () => {
       component.allGroups$.subscribe((groups) => (emittedGroups = groups));
       expect(emittedGroups).toEqual([{ id: 'group-id', name: 'group-name' }]);
     });
-  });
 
-  it('show the popup when the notifications button is clicked', () => {
-    const notificationService = TestBed.inject(NotificationService);
-    notificationService.notifications$ = of([
-      {
-        heading: 'Price Update Heading',
-        message: 'Price Update Message',
-        type: 'info',
-        priority: 1,
-      } as SummaryNotificationModel,
-    ]);
-
-    const fixture = TestBed.createComponent(SummaryToolbarComponent);
-    const component = fixture.componentInstance;
-    component.onToolbarButtonClicked({}, 'notificationBtn');
-    fixture.detectChanges();
-
-    const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
-      .componentInstance as DxPopupTestDoubleComponent;
-    expect(popup.visible).toBeTruthy();
-  });
-
-  it('show hide the popup when the notifications button is clicked while open', () => {
-    const notificationService = TestBed.inject(NotificationService);
-    notificationService.notifications$ = of([
-      {
-        heading: 'Price Update Heading',
-        message: 'Price Update Message',
-        type: 'info',
-        priority: 1,
-      } as SummaryNotificationModel,
-    ]);
-
-    const fixture = TestBed.createComponent(SummaryToolbarComponent);
-    const component = fixture.componentInstance;
-    component.onToolbarButtonClicked({}, 'notificationBtn');
-    fixture.detectChanges();
-
-    component.onToolbarButtonClicked({}, 'notificationBtn');
-    fixture.detectChanges();
-
-    const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
-      .componentInstance as DxPopupTestDoubleComponent;
-    expect(popup.visible).toBeFalsy();
-  });
-
-  it('should display the popup next to the button that was clicked in the toolbar', () => {
-    const notificationService = TestBed.inject(NotificationService);
-    notificationService.notifications$ = of([
-      {
-        heading: 'Price Update Heading',
-        message: 'Price Update Message',
-        type: 'info',
-        priority: 1,
-      } as SummaryNotificationModel,
-    ]);
-
-    const fixture = TestBed.createComponent(SummaryToolbarComponent);
-    const component = fixture.componentInstance;
-    component.onToolbarButtonClicked({}, 'notificationBtn');
-    fixture.detectChanges();
-
-    const poisition = fixture.debugElement.query(By.directive(DxoPositionTestDoubleComponent))
-      .componentInstance as DxoPositionTestDoubleComponent;
-    expect(poisition.of).toEqual('#notificationBtn');
-  });
-
-  it('should resize the the popup after it is shown to auto fit the projected content', fakeAsync(() => {
-    const fixture = TestBed.createComponent(SummaryToolbarComponent);
-    const component = fixture.componentInstance;
-    component.onToolbarButtonClicked({}, 'notificationBtn');
-    fixture.detectChanges();
-
-    const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
-      .componentInstance as DxPopupTestDoubleComponent;
-    const args = { component: { repaint: jasmine.createSpy('repaint') } };
-    popup.onShown.emit(args);
-
-    tick();
-    expect(args.component.repaint).toHaveBeenCalled();
-  }));
-
-  it('should remove all padding from the the the popup', () => {
-    const notificationService = TestBed.inject(NotificationService);
-    notificationService.notifications$ = of([
-      {
-        heading: 'Price Update Heading',
-        message: 'Price Update Message',
-        type: 'info',
-        priority: 1,
-      } as SummaryNotificationModel,
-    ]);
-
-    const fixture = TestBed.createComponent(SummaryToolbarComponent);
-    const component = fixture.componentInstance;
-    component.onToolbarButtonClicked({}, 'notificationBtn');
-    fixture.detectChanges();
-
-    const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
-      .componentInstance as DxPopupTestDoubleComponent;
-    const args = { component: { content: jasmine.createSpy('repaint') } };
-    popup.onContentReady.emit(args);
-
-    expect(args.component.content).toHaveBeenCalled();
-  });
-
-  it('show the summary notification component within the popup when the notifications button is clicked', () => {
-    const notificationService = TestBed.inject(NotificationService);
-    notificationService.notifications$ = of([
-      {
-        heading: 'Price Update Heading',
-        message: 'Price Update Message',
-        type: 'info',
-        priority: 1,
-      } as SummaryNotificationModel,
-    ]);
-
-    const fixture = TestBed.createComponent(SummaryToolbarComponent);
-    const component = fixture.componentInstance;
-
-    component.onToolbarButtonClicked({}, 'notificationBtn');
-    fixture.detectChanges();
-
-    const notificationsComponent = fixture.debugElement.query(By.directive(SummaryNotificationsComponent))
-      .componentInstance as SummaryNotificationsComponent;
-    expect(notificationsComponent).toBeTruthy();
-  });
-
-  it('Hide notification icon when there is no notifications available', () => {
-    const notificationService = TestBed.inject(NotificationService);
-    notificationService.notifications$ = of([]);
-
-    const fixture = TestBed.createComponent(SummaryToolbarComponent);
-    fixture.detectChanges();
-
-    const notificationsIcon = fixture.debugElement.query(By.css('#notificationsBtn'));
-    expect(notificationsIcon).toBeNull();
-  });
-
-  describe('Shading', () => {
-    it('should disable shading on popup for the grouping', () => {
+    it('show the popup when the grouping button is clicked', () => {
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      component.onToolbarButtonClicked({}, 'itemGroupingBtn');
       fixture.detectChanges();
 
-      const groupingComponent = fixture.debugElement
-        .query(By.directive(SelectionGroupingComponent))
-        .injector.get(SelectionGroupingComponent);
+      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
+        .componentInstance as DxPopupTestDoubleComponent;
+      expect(popup.visible).toBeTruthy();
+    });
 
-      expect(groupingComponent.shading).toBeFalsy();
+    it('should display the popup next to the button that was clicked in the toolbar', () => {
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      component.onToolbarButtonClicked({}, 'itemGroupingBtn');
+      fixture.detectChanges();
+
+      const poisition = fixture.debugElement.query(By.directive(DxoPositionTestDoubleComponent))
+        .componentInstance as DxoPositionTestDoubleComponent;
+      expect(poisition.of).toEqual('#itemGroupingBtn');
+    });
+
+    it('should resize the the popup after it is shown to auto fit the projected content', fakeAsync(() => {
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      component.onToolbarButtonClicked({}, 'itemGroupingBtn');
+      fixture.detectChanges();
+
+      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
+        .componentInstance as DxPopupTestDoubleComponent;
+      const args = { component: { repaint: jasmine.createSpy('repaint') } };
+      popup.onShown.emit(args);
+
+      tick();
+      expect(args.component.repaint).toHaveBeenCalled();
+    }));
+
+    it('should remove all padding from the the the popup', () => {
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      component.onToolbarButtonClicked({}, 'itemGroupingBtn');
+      fixture.detectChanges();
+
+      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
+        .componentInstance as DxPopupTestDoubleComponent;
+      const args = { component: { content: jasmine.createSpy('repaint') } };
+      popup.onContentReady.emit(args);
+
+      expect(args.component.content).toHaveBeenCalled();
     });
 
     it('should disable shading on popup for the notifications', () => {
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      component.onToolbarButtonClicked({}, 'itemGroupingBtn');
       fixture.detectChanges();
 
-      const notificationsComponent = fixture.debugElement
-        .query(By.css('#toolbarPopup'))
-        .injector.get(DxPopupTestDoubleComponent);
+      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
+        .componentInstance as DxPopupTestDoubleComponent;
 
-      expect(notificationsComponent.shading).toBeFalsy();
+      expect(popup.shading).toBeFalsy();
     });
+  });
+
+  describe('notifications', () => {
+    it('show the popup when the notifications button is clicked', () => {
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = of([
+        {
+          heading: 'Price Update Heading',
+          message: 'Price Update Message',
+          type: 'info',
+          priority: 1,
+        } as SummaryNotificationModel,
+      ]);
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      component.onToolbarButtonClicked({}, 'notificationBtn');
+      fixture.detectChanges();
+
+      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
+        .componentInstance as DxPopupTestDoubleComponent;
+      expect(popup.visible).toBeTruthy();
+    });
+
+    it('show hide the popup when the notifications button is clicked while open', () => {
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = of([
+        {
+          heading: 'Price Update Heading',
+          message: 'Price Update Message',
+          type: 'info',
+          priority: 1,
+        } as SummaryNotificationModel,
+      ]);
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      component.onToolbarButtonClicked({}, 'notificationBtn');
+      fixture.detectChanges();
+
+      component.onToolbarButtonClicked({}, 'notificationBtn');
+      fixture.detectChanges();
+
+      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
+        .componentInstance as DxPopupTestDoubleComponent;
+      expect(popup.visible).toBeFalsy();
+    });
+
+    it('should display the popup next to the button that was clicked in the toolbar', () => {
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = of([
+        {
+          heading: 'Price Update Heading',
+          message: 'Price Update Message',
+          type: 'info',
+          priority: 1,
+        } as SummaryNotificationModel,
+      ]);
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      component.onToolbarButtonClicked({}, 'notificationBtn');
+      fixture.detectChanges();
+
+      const poisition = fixture.debugElement.query(By.directive(DxoPositionTestDoubleComponent))
+        .componentInstance as DxoPositionTestDoubleComponent;
+      expect(poisition.of).toEqual('#notificationBtn');
+    });
+
+    it('should resize the the popup after it is shown to auto fit the projected content', fakeAsync(() => {
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      component.onToolbarButtonClicked({}, 'notificationBtn');
+      fixture.detectChanges();
+
+      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
+        .componentInstance as DxPopupTestDoubleComponent;
+      const args = { component: { repaint: jasmine.createSpy('repaint') } };
+      popup.onShown.emit(args);
+
+      tick();
+      expect(args.component.repaint).toHaveBeenCalled();
+    }));
+
+    it('should remove all padding from the the the popup', () => {
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = of([
+        {
+          heading: 'Price Update Heading',
+          message: 'Price Update Message',
+          type: 'info',
+          priority: 1,
+        } as SummaryNotificationModel,
+      ]);
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      component.onToolbarButtonClicked({}, 'notificationBtn');
+      fixture.detectChanges();
+
+      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
+        .componentInstance as DxPopupTestDoubleComponent;
+      const args = { component: { content: jasmine.createSpy('repaint') } };
+      popup.onContentReady.emit(args);
+
+      expect(args.component.content).toHaveBeenCalled();
+    });
+
+    it('show the summary notification component within the popup when the notifications button is clicked', () => {
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = of([
+        {
+          heading: 'Price Update Heading',
+          message: 'Price Update Message',
+          type: 'info',
+          priority: 1,
+        } as SummaryNotificationModel,
+      ]);
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+
+      component.onToolbarButtonClicked({}, 'notificationBtn');
+      fixture.detectChanges();
+
+      const notificationsComponent = fixture.debugElement.query(By.directive(SummaryNotificationsComponent))
+        .componentInstance as SummaryNotificationsComponent;
+      expect(notificationsComponent).toBeTruthy();
+    });
+
+    it('Hide notification icon when there is no notifications available', () => {
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = of([]);
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      fixture.detectChanges();
+
+      const notificationsIcon = fixture.debugElement.query(By.css('#notificationsBtn'));
+      expect(notificationsIcon).toBeNull();
+    });
+
+    it('should disable shading on popup for the notifications', () => {
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = of([
+        {
+          heading: 'Price Update Heading',
+          message: 'Price Update Message',
+          type: 'info',
+          priority: 1,
+        } as SummaryNotificationModel,
+      ]);
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      component.onToolbarButtonClicked({}, 'notificationBtn');
+      fixture.detectChanges();
+
+      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
+        .componentInstance as DxPopupTestDoubleComponent;
+
+      expect(popup.shading).toBeFalsy();
+    });
+  });
+
+  describe('Shading', () => {
+  
   });
 });
