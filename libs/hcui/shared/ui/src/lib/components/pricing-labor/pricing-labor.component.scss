@@ -52,3 +52,7 @@
   border: 2px solid $col_red;
   border-bottom: none;
 }
+
+:host #priceLaborPanel ::ng-deep .dx-cell-modified::after {
+  border-color: transparent;
+}
