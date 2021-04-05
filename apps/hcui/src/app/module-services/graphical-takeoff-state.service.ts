@@ -160,34 +160,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     );
   };
 
-  deleteAnnotationGroupById = (id: string) => {
-    const { isAnnotationGroupDeleted$, isAnnotationGroupDeletedError$ } = this.annotationsFacade;
-
-    //attempt like 203.
-    const annotationDeleted$ = isAnnotationGroupDeleted$.pipe(
-      take(1),
-      map((deleted) => {
-        if(deleted) {
-          this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
-        }
-      })
-    );
-
-    const annotationError$ = isAnnotationGroupDeletedError$.pipe(
-      take(1),
-      map((error) => {
-        if(error) {
-          throw new Error('Annotation deletion failed');
-        }
-      })
-    );
-
-    this.annotationsFacade.deleteAnnotationGroupById(id);
-
-    // race(annotationDeleted$, annotationError$).subscribe();
-    annotationDeleted$.subscribe();
-  }
-
+  deleteAnnotationGroupById = (id: string) => this.annotationsFacade.deleteAnnotationGroupById(id);
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
   createEstimateLineItem = (estimateLineItemCreationConfig: EstimateLineItemCreationConfig) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
     estimateLineItemCreationConfig

@@ -18,8 +18,6 @@ export class AnnotationsFacade {
   flattenedAnnotations$ = this.store.select(annotationsQuery.getFlattenedAnnotations);
   isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
   isAnnotationGroupError$ = this.store.select(annotationsQuery.getIsAnnotationGroupError);
-  isAnnotationGroupDeleted$ = this.store.select(annotationsQuery.getIsAnnotationGroupDeleted);
-  isAnnotationGroupDeletedError$ = this.store.select(annotationsQuery.getIsAnnotationGroupDeletedError);
   isCanvasRefreshEnabled$ = this.store.select(annotationsQuery.getIsCanvasRefreshEnabled);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
