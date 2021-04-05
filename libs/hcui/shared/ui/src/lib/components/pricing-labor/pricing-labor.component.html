@@ -102,7 +102,7 @@
           <dx-number-box
             #tbPrice
             id="tbPrice"
-            value="{{ priceDataSource.data.price }}"
+            [(value)]="priceDataSource.data.price"
             (onValueChanged)="onPriceChanged(priceDataSource, this.tbPrice.value)"
             valueChangeEvent="change"
             format="#,##0.##"
@@ -175,7 +175,7 @@
           <dx-number-box
             #tbLabor
             id="tbLabor"
-            value="{{ laborDataSource.data.labor }}"
+            [(value)]="laborDataSource.data.labor"
             (onValueChanged)="onLaborChanged(laborDataSource, this.tbLabor.value)"
             format="#,##0.###"
             dataType="number"
