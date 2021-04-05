@@ -34,6 +34,8 @@ export const contactsFeatureRoutes: Route[] = [
     path: '',
     component: ContactsComponent,
     resolve: [ContactsResolverService],
+    pathMatch: 'full',
+    canDeactivate: [SharedCanDeactivateGuard],
   },
   {
     path: 'details',

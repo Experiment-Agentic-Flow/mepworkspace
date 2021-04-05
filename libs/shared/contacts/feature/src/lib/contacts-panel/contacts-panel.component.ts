@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/shared/contacts/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -31,14 +31,37 @@ export class ContactsPanelComponent implements OnInit {
   isOnSubmit: boolean;
   isEdit = false;
 
-  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
+  constructor(private formBuilder: FormBuilder, private confirmationDialog: ConfirmationDialog) {}
 
   ngOnInit(): void {
     this.initForm();
   }
 
   onClosePanel() {
-    this.closeContactsPanel.emit('close');
+    if (this.safeForDeactivate()) {
+      this.closeContactsPanel.emit('close');
+    }
+  }
+
+  private safeForDeactivate() {
+    if (this.contactForm && !this.isOnSubmit && this.contactForm.dirty && this.contactForm.touched) {
+      const quitDialog = this.isEdit
+        ? this.confirmationDialog.quitEditConfirmation()
+        : this.confirmationDialog.quitCreateConfirmation();
+
+      quitDialog.then((dialogResult: any) => {
+        if (!dialogResult) {
+          return true;
+        }
+      });
+    } else {
+      return true;
+    }
+    return false;
+  }
+
+  canDeactivate(): Promise<boolean> | boolean {
+    return this.safeForDeactivate();
   }
 
   onOpenPanel() {
@@ -103,6 +126,7 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   onDelete() {
+    this.isOnSubmit = true;
     this.deleteContact.emit(this.currentSelectedContact.id);
   }
 
