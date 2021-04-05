@@ -18,6 +18,8 @@ import { WbsStateService } from '../application-services/wbs-state.service';
 import { ListNodesResponse, ListTreesResponse, NodeResponse } from 'trimble-connect-sdk';
 import { using } from 'jasmine-test-cases';
 import { LogsFacade } from '@hcworkspace/logger';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('WbsEffects', () => {
   let actions$: Observable<any>;
@@ -65,7 +67,7 @@ describe('WbsEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [RouterTestingModule, TranslocoTestingModule],
       providers: [
         WbsEffects,
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
@@ -74,6 +76,7 @@ describe('WbsEffects', () => {
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacade },
         { provide: WbsStateService, useFactory: () => wbsStateService },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],
     });
@@ -129,34 +132,43 @@ describe('WbsEffects', () => {
         response: <any>{ ok: false, status: 404, statusText: 'Not found' },
       };
       const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(of(serviceResponse));
-      const payloadError = { message: 'Create Customer Wbs Forest request failed. Status: 404', error: 'Not found' };
-
+    
+      const translocoService = TestBed.inject(TranslocoService);
+      const fakeError = 'Failed to create customer Work Breakdown repository. Status: 404'
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+      const payloadError = { message: fakeError, error: 'Not found' };
+      
       effects = TestBed.inject(WbsEffects);
 
       const result = [];
       effects.createCustomerForest$.subscribe((res) => {
         result.push(res);
-        expect(res).toEqual(WbsActions.wbsSetupError(payloadError));
       });
+
+      expect(result[0]).toEqual(WbsActions.wbsSetupError(payloadError));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should dispatch wbsSetupError action when there is an error from WbsOrganizerService', () => {
-      actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId', referenceTreeIdList: [''] }));
-      organizerServiceStub = TestBed.inject(WbsOrganizerService);
+      actions$ = hot('a', {
+        a: WbsActions.createCustomerWbsForest({ customerId: 'testForestId', referenceTreeIdList: [''] }),
+      });
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const fakeError = 'Failed to create customer Work Breakdown repository.'
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+      const payloadError = { message: fakeError, error: 'error' };
+
+      const organizerServiceStub = TestBed.inject(WbsOrganizerService);
 
       const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(cold('#', {}, 'error'));
+     
+      const effects = TestBed.inject(WbsEffects);
 
-      const payloadError = { message: 'Create Customer Wbs Forest request failed!', error: 'error' };
-
-      effects = TestBed.inject(WbsEffects);
-
-      const result = [];
-      effects.createCustomerForest$.subscribe((res) => {
-        result.push(res);
-        expect(res).toEqual(WbsActions.wbsSetupError(payloadError));
-      });
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      const  result = [];
+      expect (effects.createCustomerForest$).toBeObservable(
+        hot('a', { a: WbsActions.wbsSetupError({ message: payloadError.message, error: payloadError.error }) })
+      );
     });
   });
 
@@ -221,7 +233,11 @@ describe('WbsEffects', () => {
       wbsServiceStub = TestBed.inject(WbsService);
 
       const serviceSpy = spyOn(wbsServiceStub, 'loadReferenceData').and.returnValue(cold('#', {}, 'error'));
-      const payloadError = { message: 'Load Wbs Reference Data request failed!', error: 'error' };
+      
+      const translocoService = TestBed.inject(TranslocoService);
+      const fakeError = 'Failed to load Work Breakdown data'
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+      const payloadError = { message: fakeError, error: 'error' };
 
       effects = TestBed.inject(WbsEffects);
 
@@ -315,8 +331,12 @@ describe('WbsEffects', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
       const selectorSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceData').and.returnValue(of(null));
 
+      const translocoService = TestBed.inject(TranslocoService);
+      const fakeError = 'Failed to setup Work Breakdown data'
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+      const payloadError = { message: fakeError };
+
       effects = TestBed.inject(WbsEffects);
-      const payloadError = { message: 'Setup work breakdown for customer failed!' };
 
       expect(effects.loadReferenceDataSuccess$).toBeObservable(
         cold('a', { a: WbsActions.wbsSetupError(payloadError) })
@@ -434,12 +454,15 @@ describe('WbsEffects', () => {
 
       actions$ = hot('a', { a: WbsActions.prepareNodeCreation({ nodeName: 'nodeName' }) });
 
+      const translocoService = TestBed.inject(TranslocoService);
+      const fakeError = `Reference data not found for region=${region} and industry=${industry}`
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+      
       effects = TestBed.inject(WbsEffects);
-
       expect(effects.prepareNodeCreation$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
       expect(selectorSpy).toHaveBeenCalledTimes(1);
       expect(logsFacadeSpy).toHaveBeenCalledWith(
-        `Reference data not found for region=${region} and industry=${industry}!`,
+        fakeError,
         'error'
       );
     });
@@ -487,13 +510,17 @@ describe('WbsEffects', () => {
 
       actions$ = hot('a', { a: WbsActions.createNode({ node: <any>{} }) });
 
+      const translocoService = TestBed.inject(TranslocoService);
+      const fakeError = `Failed to create Work Breakdown value ${serviceResponse.response.status} ${serviceResponse.response.statusText}`
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+      
       effects = TestBed.inject(WbsEffects);
 
       expect(effects.createNode$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
 
       expect(createNodeSpy).toHaveBeenCalledTimes(1);
       expect(logsFacadeSpy).toHaveBeenCalledWith(
-        `Create Node request failed! ${serviceResponse.response.status} ${serviceResponse.response.statusText}`,
+        fakeError,
         'error'
       );
     });
@@ -583,9 +610,13 @@ describe('WbsEffects', () => {
       const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
       spyOn(wbsOrganizerService, 'listTrees').and.returnValue(cold('#', {}, 'error'));
 
+      const translocoService = TestBed.inject(TranslocoService);
+      const fakeError = 'Failed to list Work Breakdown categories'
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+      const payloadError = { message: fakeError, error: 'error' };
+      
       const effects = TestBed.inject(WbsEffects);
-
-      const payloadError = { message: 'List Customer Wbs Trees request failed!', error: 'error' };
+ 
       expect(effects.setOrCreateCustomerTrees$).toBeObservable(
         hot('a', { a: WbsActions.wbsSetupError({ message: payloadError.message, error: payloadError.error }) })
       );
@@ -641,9 +672,13 @@ describe('WbsEffects', () => {
       const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
       spyOn(wbsOrganizerService, 'createTree').and.returnValue(cold('#', {}, 'error'));
 
+      const translocoService = TestBed.inject(TranslocoService);
+      const fakeError = 'Failed to create additional Work Breakdown categories'
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+      const payloadError = { message: fakeError, error: 'error' };
+      
       const effects = TestBed.inject(WbsEffects);
 
-      const payloadError = { message: 'Create Additional Trees For Forest request failed!', error: 'error' };
       expect(effects.createAdditionalTreesForForest$).toBeObservable(
         hot('a', { a: WbsActions.wbsSetupError({ message: payloadError.message, error: payloadError.error }) })
       );
