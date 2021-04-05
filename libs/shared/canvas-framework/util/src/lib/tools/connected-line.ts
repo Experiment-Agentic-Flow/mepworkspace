@@ -1,4 +1,5 @@
 import _ from "lodash";
+import * as $ from 'jquery';
 import ActiveCanvas from "../+state/active-canvas";
 import { ActiveKeys } from "../+state/active-keys";
 import ActiveMode from "../+state/active-mode";
@@ -38,34 +39,34 @@ export default class ConnectedLineTool {
     };
 
     var options = {
-      groupId: "" as any,
+      groupId: "",
       groupType: "connectedLine",
       ordinal: 0,
       counted: true,
-      detailScaleMultiplier: 0,
+      detailScaleMultiplier: null,
       workspaceId: "",
       elevation: 0,
       radius: 1,
-      takeoffId: '' as any,
-      takeoffItem: null as any,
-      fill: '',
-      stroke: '',
-      baseFill: '',
-      baseStroke: '',
-      strokeWidth: '',
-      baseVertexStroke: '',
-      vertexStroke: '',
-      jobId: '',
-      jobName: '',
-      svgPath: '' as any,
-      width: 0,
-      height: 0,
-      baseStrokeDashArray: null as any,
-      styleId: '',
-      strokeDashArray: null as any,
+      takeoffId: undefined,
+      takeoffItem: undefined,
+      fill: undefined,
+      stroke: undefined,
+      baseFill: undefined,
+      baseStroke: undefined,
+      strokeWidth: undefined,
+      baseVertexStroke: undefined,
+      vertexStroke: undefined,
+      jobId: undefined,
+      jobName: undefined,
+      svgPath: undefined,
+      width: undefined,
+      height: undefined,
+      baseStrokeDashArray: undefined,
+      styleId: undefined,
+      strokeDashArray: undefined,
       isIsometric: false,
-      layer: '',
-      layerId: ''
+      layer: undefined,
+      layerId: undefined,
     };
 
     var circle = null;
@@ -716,22 +717,22 @@ export default class ConnectedLineTool {
       options.groupId = "";
       options.takeoffId = null;
       options.takeoffItem = null;
-      options.layer = '';
-      options.layerId = '';
-      options.styleId = '';
+      options.layer = undefined;
+      options.layerId = undefined;
+      options.styleId = undefined;
       options.counted = true;
       options.ordinal = 0;
       options.elevation = 0;
-      options.fill = '';
-      options.baseFill = '';
-      options.baseStroke = '';
-      options.baseVertexStroke = '';
-      options.stroke = '';
-      options.strokeWidth = '';
+      options.fill = undefined;
+      options.baseFill = undefined;
+      options.baseStroke = undefined;
+      options.baseVertexStroke = undefined;
+      options.stroke = undefined;
+      options.strokeWidth = undefined;
       options.radius = 1;
-      options.vertexStroke = '';
-      options.strokeDashArray = null;
-      options.detailScaleMultiplier = 0;
+      options.vertexStroke = undefined;
+      options.strokeDashArray = undefined;
+      options.detailScaleMultiplier = null;
       options.workspaceId = "";
       checkedDetailScale = false;
       isoLengthEntries = [];

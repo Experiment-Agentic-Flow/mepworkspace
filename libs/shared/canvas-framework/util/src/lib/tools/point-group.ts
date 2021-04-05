@@ -11,24 +11,23 @@ import ObjectFactory from "../core/object-factory";
 import Selector from "../core/selector";
 import Utilities from "../core/utilities";
 
-/** SVGPointGroup Tool
-*  Creates a collection of points used to count items on the canvas
-*  Supports an optional SVG file path that will use that to render the point, otherwise it will default to a circle
-* 
-*  canvas.manager.js init calls bindToolPointSVGGroup
-*  set ActiveTool.name = 'pointGroup' to activate
-* 
-*  Primary use is for the Count takeoff workflow.  Each click creates a new circle the quantity of which is used to update the audit trail entry.
-* 
+/**
+*  Creates a collection of points used to count items on the canvas.
+*  Supports an optional SVG file path that will use that to render the point, otherwise it will default to a circle.
+*
+*  CanvasManager.init calls bindToolPointSVGGroup.
+*  Set ActiveTool.name = 'pointGroup' to activate.
+*
+*  Primary use is for the Count takeoff workflow. Each click creates a new circle the quantity of which is used to update the audit trail entry.
+*
 *  Callbacks:
-*            self.CALLBACK.getCurrentRunCallBack
-*            self.CALLBACK.cancelRunCallBack
-*            self.CALLBACK.endRunCallBack
-* 
+*  * self.CALLBACK.getCurrentRunCallBack
+*  * self.CALLBACK.cancelRunCallBack
+*  * self.CALLBACK.endRunCallBack
 */
-export default class SVGPointGroupTool {
+export default class PointGroupTool {
 
-  static bindToolPointSVGGroup() {
+  static bindToolPointGroup() {
     var isPointGroup = function () {
       return ActiveTool.tool && "pointGroup" === ActiveTool.tool.name && ActiveKeys.keys.activeCode !== 32 && ActiveMode.mode.name !== Constants.MODES.pan;
     };
@@ -40,25 +39,25 @@ export default class SVGPointGroupTool {
     var draggedPoint: any = null;
 
     var options = {
-      groupId: "" as any,
-      groupType: "pointGroup",
+      groupId: '',
+      groupType: 'pointGroup',
       ordinal: 0,
       counted: true,
       radius: 3,
-      takeoffId: '' as any,
-      takeoffItem: null as any,
-      fill: '',
-      stroke: '',
-      baseFill: '',
-      baseStroke: '',
-      strokeWidth: '',
-      baseVertexStroke: '',
-      vertexStroke: '',
-      jobId: '',
-      jobName: '',
-      svgPath: '' as any,
-      width: 0,
-      height: 0
+      takeoffId: undefined,
+      takeoffItem: undefined,
+      fill: undefined,
+      stroke: undefined,
+      baseFill: undefined,
+      baseStroke: undefined,
+      strokeWidth: undefined,
+      baseVertexStroke: undefined,
+      vertexStroke: undefined,
+      jobId: undefined,
+      jobName: undefined,
+      svgPath: undefined,
+      width: undefined,
+      height: undefined,
     };
 
     ActiveCanvas.canvas.on("mouse:up", function (event: any) {
@@ -222,12 +221,12 @@ export default class SVGPointGroupTool {
       options.takeoffItem = null;
       objectsToSave.length = 0;
       options.ordinal = 0;
-      options.fill = '';
-      options.baseFill = '';
-      options.baseStroke = '';
-      options.baseVertexStroke = '';
-      options.stroke = '';
-      options.vertexStroke = '';
+      options.fill = undefined;
+      options.baseFill = undefined;
+      options.baseStroke = undefined;
+      options.baseVertexStroke = undefined;
+      options.stroke = undefined;
+      options.vertexStroke = undefined;
       options.radius = 3;
       additionStarts = 0;
       additionStarted = false;
