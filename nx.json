@@ -381,6 +381,9 @@
     },
     "shared-canvas-framework-util": {
       "tags": ["scope:shared", "type:util"]
+    },
+    "contract-management-models": {
+      "tags": ["scope:shared", "type:data-access"]
     }
   }
 }

@@ -5,7 +5,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { ContactsPanelComponent } from './contacts-panel.component';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
+import { Contact } from '@hcworkspace/data-models/contract-management-models';
 import { using } from 'jasmine-test-cases';
 
 describe('ContactsPanelComponent', () => {

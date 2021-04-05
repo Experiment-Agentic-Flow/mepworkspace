@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Site, SitesConfig } from '..';
+import { SitesConfig } from '..';
+import { Site } from '@hcworkspace/data-models/contract-management-models';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { SitesService } from './sites.service';
 import { HttpResponse } from '@angular/common/http';

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
+import { Contact } from '@hcworkspace/data-models/contract-management-models';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({

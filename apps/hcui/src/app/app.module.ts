@@ -56,6 +56,7 @@ import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace
 import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { ContractManagementModelsModule } from '@hcworkspace/data-models/contract-management-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import {
   StateService as TakeoffStateServiceInterface,
@@ -257,6 +258,7 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
     MepfeatureModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     EstimateModelsModule,
+    ContractManagementModelsModule,
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     AppRoutingModule,
     TranslocoModule,

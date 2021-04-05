@@ -1,11 +1,10 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
+import { Contact, Site } from '@hcworkspace/data-models/contract-management-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { InformationForSupplierComponent } from './information-for-supplier.component';
 import { Input, Component } from '@angular/core';
 import { DevExtremeModule } from 'devextreme-angular';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Site } from '@hcworkspace/shared/sites/data-access';
 
 describe('InformationForSupplierComponent', () => {
   let component: InformationForSupplierComponent;

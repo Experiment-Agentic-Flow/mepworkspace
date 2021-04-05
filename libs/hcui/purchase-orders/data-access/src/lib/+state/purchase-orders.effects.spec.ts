@@ -7,7 +7,7 @@ import { PurchaseOrdersEffects } from './purchase-orders.effects';
 import * as PurchaseOrdersActions from './purchase-orders.actions';
 import { PurchaseOrdersService } from '../services/purchase-orders.service';
 import { PurchaseOrdersFacade } from './purchase-orders.facade';
-import { PurchaseOrder } from '../models/purchase-order';
+import { PurchaseOrder } from '@hcworkspace/data-models/contract-management-models';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
 import { Router } from '@angular/router';

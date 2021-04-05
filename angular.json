@@ -5578,6 +5578,37 @@
           "style": "scss"
         }
       }
+    },
+    "contract-management-models": {
+      "projectType": "library",
+      "root": "libs/data-models/contract-management-models",
+      "sourceRoot": "libs/data-models/contract-management-models/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/data-models/contract-management-models/tsconfig.lib.json",
+              "libs/data-models/contract-management-models/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/data-models/contract-management-models/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/data-models/contract-management-models/src/test.ts",
+            "tsConfig": "libs/data-models/contract-management-models/tsconfig.spec.json",
+            "karmaConfig": "libs/data-models/contract-management-models/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
     }
   },
   "cli": {

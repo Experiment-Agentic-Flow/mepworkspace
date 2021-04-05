@@ -15,7 +15,7 @@ import {
 } from './purchase-orders.actions';
 import * as PurchaseOrdersAction from './purchase-orders.actions';
 import { PurchaseOrdersService } from '../services/purchase-orders.service';
-import { PurchaseOrder } from '../models/purchase-order';
+import { PurchaseOrder } from '@hcworkspace/data-models/contract-management-models';
 import { switchMap, map, catchError, withLatestFrom, exhaustMap, tap } from 'rxjs/operators';
 
 @Injectable()

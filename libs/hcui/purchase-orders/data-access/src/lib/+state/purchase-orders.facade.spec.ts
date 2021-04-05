@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { PurchaseOrdersFacade } from './purchase-orders.facade';
 import { PurchaseOrdersState } from './purchase-orders.reducer';
-import { PurchaseOrder } from '../models/purchase-order';
+import { PurchaseOrder } from '@hcworkspace/data-models/contract-management-models';
 import { purchaseOrdersQuery } from './purchase-orders.selectors';
 import { EMPTY, of } from 'rxjs';
 import * as PurchaseOrdersAction from './purchase-orders.actions';

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { PurchaseOrdersConfig } from '../config/purchase-orders.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { PurchaseOrdersService } from './purchase-orders.service';
-import { PurchaseOrder } from '../models/purchase-order';
+import { PurchaseOrder } from '@hcworkspace/data-models/contract-management-models';
 import { HttpResponse } from '@angular/common/http';
 
 describe('PurchaseOrdersService', () => {

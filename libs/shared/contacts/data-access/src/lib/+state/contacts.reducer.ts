@@ -1,4 +1,4 @@
-import { Contact } from './../models/contact';
+import { Contact } from '@hcworkspace/data-models/contract-management-models';
 import * as ContactsActions from './contacts.actions';
 import { on, createReducer, Action } from '@ngrx/store';
 
