@@ -26,6 +26,7 @@ describe('SummaryToolbarComponent', () => {
 
       const groupPickerServiceStub = {
         setSelectedGroups() {},
+        selectedGroupIds$: of([]),
       };
 
       TestBed.configureTestingModule({
@@ -78,6 +79,18 @@ describe('SummaryToolbarComponent', () => {
       let emittedGroups;
       component.allGroups$.subscribe((groups) => (emittedGroups = groups));
       expect(emittedGroups).toEqual([{ id: 'group-id', name: 'group-name' }]);
+    });
+
+    it('should load the existing selected groupIds from the group picker service', () => {
+      const groupPickerService = TestBed.inject(GroupPickerService);
+      groupPickerService.selectedGroupIds$ = of(["group-id1","group-id2"])
+      
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.groupingIds.length).toEqual(2);      
     });
 
     it('show the popup when the grouping button is clicked', () => {
