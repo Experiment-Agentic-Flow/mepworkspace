@@ -1,19 +1,16 @@
 import { Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
 
-import { select, Store, Action } from '@ngrx/store';
-
-import * as fromDirectCosts from './direct-costs.reducer';
-import * as DirectCostsSelectors from './direct-costs.selectors';
+import * as DirectCostsActions from './direct-costs.actions';
+import { DirectCostsPartialState } from './direct-costs.reducer';
+import { directCostsQuery } from './direct-costs.selectors';
 
 @Injectable()
 export class DirectCostsFacade {
-  loaded$ = this.store.pipe(select(DirectCostsSelectors.getDirectCostsLoaded));
-  allDirectCosts$ = this.store.pipe(select(DirectCostsSelectors.getAllDirectCosts));
-  selectedDirectCosts$ = this.store.pipe(select(DirectCostsSelectors.getSelected));
+  isPanelOpen$ = this.store.select(directCostsQuery.getIsPanelOpened);
+  constructor(private store: Store<DirectCostsPartialState>) {}
 
-  constructor(private store: Store<fromDirectCosts.DirectCostsPartialState>) {}
-
-  dispatch(action: Action) {
-    this.store.dispatch(action);
+  toggleSlider(opened: boolean) {
+    this.store.dispatch(DirectCostsActions.togglePanel({ opened }));
   }
 }

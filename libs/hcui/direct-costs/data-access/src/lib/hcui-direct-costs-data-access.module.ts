@@ -1,17 +1,23 @@
-import { NgModule } from '@angular/core';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import * as fromDirectCosts from './+state/direct-costs.reducer';
 import { DirectCostsEffects } from './+state/direct-costs.effects';
-import { DirectCostsFacade } from './+state/direct-costs.facade';
+import { DIRECT_COSTS_FEATURE_KEY, estimatesTakeoffReducer } from './+state/direct-costs.reducer';
+import { DirectCostsConfig } from './config/direct-costs.config';
 
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(fromDirectCosts.DIRECT_COSTS_FEATURE_KEY, fromDirectCosts.reducer),
+    StoreModule.forFeature(DIRECT_COSTS_FEATURE_KEY, estimatesTakeoffReducer),
     EffectsModule.forFeature([DirectCostsEffects]),
   ],
-  providers: [DirectCostsFacade],
 })
-export class HcuiDirectCostsDataAccessModule {}
+export class HcuiDirectCostsDataAccessModule {
+  static forRoot(config: DirectCostsConfig): ModuleWithProviders<HcuiDirectCostsDataAccessModule> {
+    return {
+      ngModule: HcuiDirectCostsDataAccessModule,
+      providers: [{ provide: DirectCostsConfig, useValue: config }],
+    };
+  }
+}
