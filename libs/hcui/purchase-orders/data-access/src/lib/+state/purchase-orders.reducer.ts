@@ -1,6 +1,6 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import * as PurchaseOrdersAction from './purchase-orders.actions';
-import { PurchaseOrder } from '../models/purchase-order';
+import { PurchaseOrder } from '@hcworkspace/data-models/contract-management-models';
 
 export const PURCHASE_ORDERS_FEATURE_KEY = 'purchaseOrders';
 

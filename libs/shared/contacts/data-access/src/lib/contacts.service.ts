@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Contact } from './models/contact';
+import { Contact } from '@hcworkspace/data-models/contract-management-models';
 import { ContactsConfig } from './config/contactsConfig';
 
 

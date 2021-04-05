@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { PurchaseOrder } from '../models/purchase-order';
+import { PurchaseOrder } from '@hcworkspace/data-models/contract-management-models';
 
 export enum PurchaseOrdersActionTypes {
   DeletePurchaseOrder = '[PurchaseOrders] Delete PurchaseOrders',

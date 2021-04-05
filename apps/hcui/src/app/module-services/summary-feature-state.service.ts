@@ -8,7 +8,8 @@ import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-acce
 import { StateService } from '@hcworkspace/hcui/summary/feature';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { Currency } from '@hcworkspace/utils-common';
-import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { Contact } from '@hcworkspace/data-models/contract-management-models';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';

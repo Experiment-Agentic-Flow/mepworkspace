@@ -1,5 +1,4 @@
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
-import { Site } from '@hcworkspace/shared/sites/data-access';
+import { Contact, Site } from '@hcworkspace/data-models/contract-management-models';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {

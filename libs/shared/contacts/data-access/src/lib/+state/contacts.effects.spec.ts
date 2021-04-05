@@ -2,7 +2,7 @@ import { HttpResponse } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import * as ContactsActions from './contacts.actions';
 import { ContactsEffects } from './contacts.effects';
-import { Contact } from '../models/contact';
+import { Contact } from '@hcworkspace/data-models/contract-management-models';
 import { ContactsService } from '../contacts.service';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';

@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
-import { Site, SitesFacade } from '@hcworkspace/shared/sites/data-access';
+import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
+import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { Site, Contact } from '@hcworkspace/data-models/contract-management-models';
 import { StateService } from '@hcworkspace/hcui/purchase-orders/feature';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
-import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class PurchaseOrdersFeatureStateService extends StateService {

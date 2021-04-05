@@ -1,5 +1,6 @@
 import { using } from 'jasmine-test-cases';
-import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { PurchaseOrder } from '@hcworkspace/data-models/contract-management-models';
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';

@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { Site } from '../models/site';
+import { Site } from '@hcworkspace/data-models/contract-management-models';
 import { closePanel, deleteSiteSuccess, SitesActionTypes } from './sites.actions';
 import { SitesState, sitesReducer } from './sites.reducer';
 

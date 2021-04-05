@@ -4,7 +4,7 @@ import { loadSites } from './sites.actions';
 import { SitesState } from './sites.reducer';
 import { sitesQuery } from './sites.selectors';
 import * as SitesActions from './sites.actions';
-import { Site } from '../models/site';
+import { Site } from '@hcworkspace/data-models/contract-management-models';
 
 @Injectable()
 export class SitesFacade {

@@ -1,14 +1,13 @@
 import { Component, Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync, fakeAsync, tick } from '@angular/core/testing';
-import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { Contact, Site, PurchaseOrder } from '@hcworkspace/data-models/contract-management-models';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { PurchaseOrdersComponent } from './purchase-orders.component';
 import { DxDataGridModule } from 'devextreme-angular';
 import * as dialog from 'devextreme/ui/dialog';
 import { StateService } from '../application-services/state.service';
-import { Site } from '@hcworkspace/shared/sites/data-access';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
 
 describe('PurchaseOrdersComponent', () => {
   let component: PurchaseOrdersComponent;
