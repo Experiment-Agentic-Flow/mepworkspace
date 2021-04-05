@@ -8,7 +8,8 @@ describe('Annotations Selectors', () => {
     storeState = { annotations: { 
       annotationsTemplate: {test:"12345"},
       isAnnotationGroupError: true,
-      isAnnotationGroupUpdated: true
+      isAnnotationGroupUpdated: true,
+      isCanvasRefreshEnabled: true
      } };
   });
 
@@ -140,4 +141,10 @@ describe('Annotations Selectors', () => {
      expect(result.length).toEqual(1);
     });
   });
+
+  it("getIsCanvasRefreshEnabled() should return isCanvasRefreshEnabled value", () => {
+    const result = annotationsQuery.getIsCanvasRefreshEnabled(storeState);
+    expect(result).toBe(true);
+  });
+
 });
