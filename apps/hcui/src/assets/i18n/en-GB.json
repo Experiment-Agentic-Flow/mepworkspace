@@ -1546,7 +1546,10 @@
   },
   "directCosts": {
     "createCost": "Create Cost",
-    "cancel": "Cancel",
-    "create": "Create"
+    "directCostsPanel": {
+      "panelTitleCreate": "Create Cost",
+      "cancelButton": "Cancel",
+      "createButton": "Create"
+    }
   }
 }

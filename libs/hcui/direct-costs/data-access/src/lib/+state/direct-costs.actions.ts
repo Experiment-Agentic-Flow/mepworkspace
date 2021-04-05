@@ -1,11 +1,9 @@
-import { createAction, props } from '@ngrx/store';
-import { DirectCostsEntity } from './direct-costs.models';
+import { createAction, props, union } from '@ngrx/store';
 
-export const loadDirectCosts = createAction('[DirectCosts] Load DirectCosts');
+export const togglePanel = createAction('[Direct Costs] Toggle Panel', props<{ opened: boolean }>());
 
-export const loadDirectCostsSuccess = createAction(
-  '[DirectCosts] Load DirectCosts Success',
-  props<{ directCosts: DirectCostsEntity[] }>()
-);
+const directCostsActions = union({
+  togglePanel,
+});
 
-export const loadDirectCostsFailure = createAction('[DirectCosts] Load DirectCosts Failure', props<{ error: any }>());
+export type DirectCostsActionsUnion = typeof directCostsActions;
