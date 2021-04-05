@@ -49,7 +49,9 @@ describe('GraphicalTakeoffStateService', () => {
       persistAnnotation(item){},
       updateAnnotationGroup(annotationGroup: any){},
       isAnnotationGroupUpdated$: of(false),
-      isAnnotationGroupError$: of(false)
+      isAnnotationGroupError$: of(false),
+      deleteAnnotationGroupById(){}
+
     };
 
     const annotationsService = {
@@ -152,6 +154,18 @@ describe('GraphicalTakeoffStateService', () => {
     const subject = TestBed.inject(GraphicalTakeoffStateService);
 
     subject.addCanvasCommand({} as CanvasCommand);
+
+    expect(facadeSpy).toHaveBeenCalled();
+  });
+
+  it('should call deleteAnnotationGroupById on the takeoffFacade when deleteAnnotationGroupById is called', () => {
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    annotationsFacadeStub.deleteAnnotationGroupById = () => {};
+
+    const facadeSpy = spyOn(annotationsFacadeStub, 'deleteAnnotationGroupById');
+    const subject = TestBed.inject(GraphicalTakeoffStateService);
+
+    subject.deleteAnnotationGroupById('groupid');
 
     expect(facadeSpy).toHaveBeenCalled();
   });
