@@ -7,8 +7,8 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
-import { catchError, filter, tap } from 'node_modules/rxjs/operators';
-import { combineLatest, concat, EMPTY, forkJoin, Observable, throwError } from 'rxjs';
+import { catchError, delay, filter, tap } from 'node_modules/rxjs/operators';
+import { combineLatest, concat, EMPTY, forkJoin, merge, Observable, race, throwError } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
@@ -153,11 +153,40 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
         if (itemDescription) {
           this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
         }
+        else {
+          this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
+        }
       }),
     );
   };
 
-  deleteAnnotationGroupById = (id: string) => this.annotationsFacade.deleteAnnotationGroupById(id);
+  deleteAnnotationGroupById = (id: string) => {
+    const { isAnnotationGroupDeleted$, isAnnotationGroupDeletedError$ } = this.annotationsFacade;
+
+    //attempt like 203.
+    const annotationDeleted$ = isAnnotationGroupDeleted$.pipe(
+      take(1),
+      map((deleted) => {
+        if(deleted) {
+          this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
+        }
+      })
+    );
+
+    const annotationError$ = isAnnotationGroupDeletedError$.pipe(
+      take(1),
+      map((error) => {
+        if(error) {
+          throw new Error('Annotation deletion failed');
+        }
+      })
+    );
+
+    this.annotationsFacade.deleteAnnotationGroupById(id);
+
+    // race(annotationDeleted$, annotationError$).subscribe();
+    annotationDeleted$.subscribe();
+  }
 
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
   createEstimateLineItem = (estimateLineItemCreationConfig: EstimateLineItemCreationConfig) => this.estimateLineItemService.createEstimateLineItemFromCatalog(

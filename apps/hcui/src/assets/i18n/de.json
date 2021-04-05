@@ -711,7 +711,8 @@
       "commit": "Erstellen und festlegen"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht"
+      "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
+      "successDeleteGeneric": "Erfolgreich gelöscht"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
