@@ -30,7 +30,8 @@ describe('AnnotationEffects', () => {
     saveAnnotationGroup(group) {},
     loadAnnotationsForDrawing(drawingId) {},
     deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId) {},
-    saveNonTakeoffAnnotationGroup() {}
+    saveNonTakeoffAnnotationGroup() {},
+    deleteAnnotationGroupById() {}
   };
 
   let annotationsFacade = {
@@ -338,6 +339,31 @@ describe('AnnotationEffects', () => {
 
       expect(effects.updateAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.annotationsError() }));
       expect(serviceSpy).toHaveBeenCalledWith(<any>{id: "test"});
+    });
+  });
+
+  describe('deleteAnnotationGroupById$', () => {
+    it('should call deleteAnnotationGroupById() and dispatch deleteAnnotationGroupByIdSuccess action when service result is valid', () => {
+      
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById("groupid_489783") });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(of(null));
+     
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.deleteAnnotationGroupById$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdSuccess("groupid_489783") }));
+      expect(serviceSpy).toHaveBeenCalledWith("groupid_489783");
+    });
+
+    it('should call deleteAnnotationGroupById() and dispatch deleteAnnotationGroupByIdError when the service errors', () => {
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById("test") });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(throwError("save error"));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.deleteAnnotationGroupById$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError() }));
+      expect(serviceSpy).toHaveBeenCalledWith("test");
     });
   });
 });

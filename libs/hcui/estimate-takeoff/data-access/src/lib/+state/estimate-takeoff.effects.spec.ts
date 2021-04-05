@@ -20,7 +20,7 @@ describe('EstimateTakeoffEffects', () => {
       createLuckinsItemWithPrice() { },
       createEstimateLineItem() { },
       calculateAssemblyPriceLabor() {return of()},
-      updateEstimateLineItemQuantity(){}
+      updateEstimateLineItemQuantity(){return of()}
     };
 
     let toastServiceStub: ToastService = <any>{
@@ -104,7 +104,7 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
-      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor');
+      estimateItemService.calculateAssemblyPriceLabor = jasmine.createSpy('calculateAssemblyPriceLabor').and.returnValue(of({}));
       lineItemfacade.selectedEstimateLineItem$ = of(<any>{ isAssembly: false });
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -202,21 +202,21 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem()', () => {
-      actions$.next(EstimateTakeoffActions.createEstimateLineItem({ item: <any>{} }));
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-
-      const errorMessage = { message: 'Server error' };
-      spyOn(estimateItemService, 'updateEstimateLineItemQuantity').and.returnValue(throwError(errorMessage));
-
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
 
-      const effect = TestBed.inject(EstimateTakeoffEffects);
+      const errorMessage = { message: 'Server error' };
+      estimateItemService.updateEstimateLineItemQuantity = jasmine.createSpy('updateEstimateLineItemQuantity').and.returnValue(throwError(errorMessage));
 
-      effect.updateEstimateLineItemQuantity$.subscribe((result) => {
-        expect(createToastSpy).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      });
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      actions$.next(EstimateTakeoffActions.updateEstimateLineItemQuantity({ itemId: "12345", quantity: 789 }));
+
+      const emits = [];
+      effect.updateEstimateLineItemQuantity$.subscribe(action => emits.push(action));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      expect(createToastSpy).toHaveBeenCalled();
     });
   });
 });

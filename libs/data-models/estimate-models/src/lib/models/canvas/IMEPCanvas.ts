@@ -1,6 +1,7 @@
 import { InjectionToken, ValueProvider } from '@angular/core';
 
 interface IMEPCanvas {
+  clearSelection: () => void;
   init: (options: any) => boolean;
   setViewport: (viewport: any, isListExpanded: boolean, centerDrawing: boolean) => void;
   setActiveRevisionId: (id: string) => void;
@@ -13,6 +14,7 @@ interface IMEPCanvas {
   drawTestShape: (testShapes: any, backgroundUrl: string) => void;
   setBackgroundImage: (imageUrl: string) => void;
   loadAnnotations: (annotations: any, drawing: any, defaultSelectedId: string) => void;
+  loadAnnotationsWithoutRefresh: (annotations: any, defaultSelectedId: string) => void;
   loadDrawing: (drawing: any) => void;
   toggleShadows: (state: boolean) => void;
   setPolarMode: (state: boolean) => void;
