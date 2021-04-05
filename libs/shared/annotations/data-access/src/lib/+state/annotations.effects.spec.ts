@@ -20,6 +20,7 @@ import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationGroup } from '../models/annotation-group.model';
 import { AnnotationsFacade } from './annotations.facade';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -79,7 +80,7 @@ describe('AnnotationEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
         AnnotationsEffects,
         { provide: AnnotationsService, useFactory: () => annotationsService },
@@ -213,11 +214,11 @@ describe('AnnotationEffects', () => {
 
   describe('deleteAnnotationGroupByEstimateLineItemId$', () => {
     it('should call deleteAnnotationGroupByEstimateLineItemId and dispatch deleteAnnotationGroupByEstimateLineItemIdSuccess() action when service result is valid', () => {
-      
+
       actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemId('lineItemId') });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupByEstimateLineItemId').and.returnValue(of(true));
-     
+
       effects = TestBed.inject(AnnotationsEffects);
 
       expect(effects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdSuccess('lineItemId')}));
@@ -250,7 +251,7 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotations(annotationGroup) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(of(null));
-     
+
       effects = TestBed.inject(AnnotationsEffects);
 
       expect(effects.saveNonTakeoffAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsSuccess(annotationGroup) }));
@@ -323,7 +324,7 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroup(annotationGroup) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(null));
-     
+
       effects = TestBed.inject(AnnotationsEffects);
 
       expect(effects.updateAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationGroupSuccess(annotationGroup) }));
@@ -344,11 +345,11 @@ describe('AnnotationEffects', () => {
 
   describe('deleteAnnotationGroupById$', () => {
     it('should call deleteAnnotationGroupById() and dispatch deleteAnnotationGroupByIdSuccess action when service result is valid', () => {
-      
+
       actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById("groupid_489783") });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(of(null));
-     
+
       effects = TestBed.inject(AnnotationsEffects);
 
       expect(effects.deleteAnnotationGroupById$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdSuccess("groupid_489783") }));
