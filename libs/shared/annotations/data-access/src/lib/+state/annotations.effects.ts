@@ -130,6 +130,22 @@ export class AnnotationsEffects {
     })
   ));
 
+  deleteAnnotationGroupById$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.deleteAnnotationGroupById),
+    concatMap(action => {
+      return this.annotationsService.deleteAnnotationGroupById(action.payload).pipe(
+        map(() => {
+          return AnnotationActions.deleteAnnotationGroupByIdSuccess(action.payload);
+        }),
+        catchError(_ => {
+          return of(
+            AnnotationActions.deleteAnnotationGroupByIdError()
+          );
+        })
+      )
+    })
+  ));
+
   updateAnnotationGroup$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.updateAnnotationGroup),
     concatMap(action => {
