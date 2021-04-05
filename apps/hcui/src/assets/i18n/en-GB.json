@@ -1154,8 +1154,22 @@
       "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns"
+    },
+    "workBreakdownData": {
+      "requestCustomerWBSForestFailed": "Failed to create customer Work Breakdown repository",
+      "requestCustomerWBSForestFailedStatus": "Failed to create customer Work Breakdown repository. Status: {{resultStatus}}",
+      "requestWorkBreakdownDataFailed": "Failed to load Work Breakdown data",
+      "customerWorkBreakdownDataFailed": "Failed to setup Work Breakdown data",
+      "referenceData": "Reference data not found for region {{region}} and industry {{industry}}",
+      "requestWorkBreakdownValueFailed": "Failed to create Work Breakdown value {{statusNumber}}, {{statusText}}",
+      "requestListWorkBreakdownCategoriesFailed": "Failed to list Work Breakdown categories",
+      "requestAdditionalWorkBreakdownCategoriesFailed": "Failed to create additional Work Breakdown categories",
+      "referenceDataCategory": "Work Breakdown data reference category not defined",
+      "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository"
     }
   },
+
+
   "countries": {
     "AF": "Afghanistan",
     "AX": "Åland Islands",
