@@ -657,6 +657,32 @@ export class CanvasManager implements IMEPCanvas {
     });
   }
 
+  loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {
+    if (annotations) {
+      const canvasSnapshot: any = ActiveCanvas.canvas; // loadFromJSON() will call "clear()" so we need to preserve the backgroundImage first
+      canvasSnapshot.objects = annotations.objects;
+      ActiveCanvas.processEvent.select = false;
+      ActiveCanvas.canvas.loadFromJSON(canvasSnapshot, undefined);
+      this.updateAnnotationVersion();
+      ActiveCanvas.processEvent.select = true;
+      ActiveCanvas.activeSelectionGroupId = null;
+      this.bindConnectedObjects();
+      this.bindObjectDecorations();
+      this.toggleShadows(Config.renderShadows);
+
+      if (defaultSelectedId) {
+        var groupId = Selector.getObjectGroupIdById(defaultSelectedId);
+        this.selectObjectsByGroupId(groupId, false);
+      }
+
+      if (ActiveCanvas.detached) {
+        //lock all takeoff if user is running in detached mode (no signaLR)
+        this.disableAllTakeoff(false);
+        this.disableByGroupType("linkedView", false);
+      }
+    }
+  }
+
   rotateDrawing(drawing: any) {
     if (!drawing.rotation) drawing.rotation = 0;
     this.setBackgroundImage(drawing.imagePath, drawing.rotation);
