@@ -30,6 +30,7 @@ apps/hcui-e2e/                 @@QAGroup
 apps/hcui/                                                        @@EstimationGroup
 apps/hcui/src/app/+state/                                         @@Quantum
 apps/livecount/                                                   @@Panthers
+canvaslib/                                                        @@Panthers @@Phoenix william_thomas@trimble.com
 libs/adminpicklist/                                               @@EstimationGroup
 libs/application-settings/                                        @@Quantum @@Phoenix
 libs/canvas/                                                      @@EstimationGroup
@@ -74,6 +75,7 @@ libs/schedule-items/                                              @@EstimationGr
 libs/share/                                                       @@EstimationGroup
 libs/shared/	                                                    @@EstimationGroup
 libs/shared/annotations/	                                        @@Phoenix
+libs/shared/canvas-framework/	                                  @@Panthers @@Phoenix william_thomas@trimble.com
 libs/shared/contacts/	                                            @@Bizet
 libs/shared/content-providers/                                    @@Willow
 libs/shared/content-search/	                                      @@Willow
