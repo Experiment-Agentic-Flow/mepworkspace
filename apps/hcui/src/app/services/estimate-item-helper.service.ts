@@ -31,6 +31,11 @@ export class EstimateItemHelper {
         //the selected tag exists
         this.buildItemWbsMetadata(estimateLineItem, node);
         this.wbsFacade.setLastUserWbsNode(node);
+        if(estimateLineItem.isAssembly) {
+          estimateLineItem.children.forEach((estimateItem) => {
+            this.buildItemWbsMetadata(estimateItem, node);
+          })
+        }
         this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
       } else {
         //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
@@ -42,6 +47,11 @@ export class EstimateItemHelper {
           )
           .subscribe((createdNode) => {
             this.buildItemWbsMetadata(estimateLineItem, createdNode);
+            if(estimateLineItem.isAssembly) {
+              estimateLineItem.children.forEach((estimateItem) => {
+                this.buildItemWbsMetadata(estimateItem, createdNode);
+              });
+            }
             this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
           });
       }

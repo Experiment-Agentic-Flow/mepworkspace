@@ -241,6 +241,6 @@
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
-  (estimateLineItemSubmitted)="commitTakeoff()"
+  (estimateLineItemSubmitted)="handleEstimateLineItemFormSubmitted($event)"
   [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
 ></mep-takeoff-add-item>

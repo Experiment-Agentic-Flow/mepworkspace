@@ -958,7 +958,12 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.stateService.setSelectedEstimateLineItem({...eventObject.estimateItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name });
     this.newCustomItem.quantity = eventObject.estimateItem.quantity;
     this.commitTakeoff();
-}
+  }
+
+  handleEstimateLineItemFormSubmitted (eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    this.stateService.addEstimateItem(eventObject.estimateItem, eventObject.node);
+    this.commitTakeoff();
+  }
 
   //When the custom item form is updated, set the emitted customItem as the selected item.
   handleCustomItemFormUpdated = (customItem: EstimateLineItem) => {
