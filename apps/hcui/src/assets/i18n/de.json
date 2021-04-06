@@ -298,7 +298,9 @@
       "singleFileTooLarge": "Datei zu gross: Die maximale Dateigrösse beträgt 10 MB. Diese Datei ist {{fileSizeMB}} MB gross",
       "totalFilesTooLarge": "Die maximal zulässige Grösse für alle Anhänge beträgt 25 MB. Die aktuelle Gesamtgrösse beträgt {{totalFileSizeMB}} MB",
       "tooManyAttachments": "Bitte laden Sie höchstens {{maximum}} Anhänge hoch",
-      "contacts": "Kontakte"
+      "contacts": "Kontakte",
+      "quoteRequestSuccessMessage": "Angebotsanfrage gesendet",
+      "quoteRequestFailedMessage": "Fehler beim Senden der Angebotsanforderung"
     }
   },
   "error": {
@@ -710,7 +712,8 @@
       "commit": "Erstellen und festlegen"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht"
+      "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
+      "successDeleteGeneric": "Erfolgreich gelöscht"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",

@@ -298,7 +298,9 @@
       "singleFileTooLarge": "Fichier trop volumineux: la taille maximum du fichier est de 10 MB. La taille de ce fichier est de {{fileSizeMB}} MB",
       "totalFilesTooLarge": "La taille maximum des pièces jointes est de 25 MB. Le total actuel est de {{totalFileSizeMB}} MB",
       "tooManyAttachments": "Veuillez télécharger {{maximum}} ou moins de pièces jointes",
-      "contacts": "Contacts"
+      "contacts": "Contacts",
+      "quoteRequestSuccessMessage": "Demande d'offre envoyée",
+      "quoteRequestFailedMessage": "Erreur lors de l'envoi de demande du devis"
     }
   },
   "error": {
@@ -709,7 +711,8 @@
       "commit": "Créer et valider"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} a bien été supprimé de votre offre"
+      "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
+      "successDeleteGeneric": "Supprimé avec succès"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
