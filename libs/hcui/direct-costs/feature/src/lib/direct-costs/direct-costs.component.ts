@@ -3,7 +3,7 @@ import { DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'hcworkspace-direct-costs',
+  selector: 'mep-direct-costs',
   templateUrl: './direct-costs.component.html',
   styleUrls: ['./direct-costs.component.scss'],
 })

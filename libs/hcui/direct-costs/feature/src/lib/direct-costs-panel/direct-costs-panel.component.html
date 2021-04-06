@@ -13,11 +13,11 @@
     <h2 class="title">{{ t('panelTitleCreate') }}</h2>
   </ng-template>
   <ng-template #panelFooter *transloco="let t; read: 'directCosts.directCostsPanel'">
-    <div class="panel-footer-right">
-      <button class="theme-button-secondary" id="cancelCreateNewDirectCost" (click)="onClosePanel()">
+    <div>
+      <button class="theme-button-secondary" id="cancelCreateDirectCost" (click)="onClosePanel()">
         {{ t('cancelButton') }}
       </button>
-      <button class="theme-button-primary" id="createNewDirectCost" type="submit">
+      <button class="theme-button-primary" id="createDirectCost">
         {{ t('createButton') }}
       </button>
     </div>
