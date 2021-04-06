@@ -875,7 +875,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.stateService.updateCustomItemSpinnerSource(true);
     }
 
-    this.stateService.commitTakeoff().pipe(take(1))
+    this.stateService.saveAnnotations().pipe(take(1))
       .subscribe(
         {
           next: (x) => {
@@ -955,14 +955,17 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   //Only when you click the Submit button inside the custom item form.
   handleCustomItemFormSubmitted (eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-    this.stateService.setSelectedEstimateLineItem({...eventObject.estimateItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name });
     this.newCustomItem.quantity = eventObject.estimateItem.quantity;
+    this.stateService.addEstimateItem(eventObject.estimateItem, eventObject.node);
+    this.stateService.setSelectedEstimateLineItem({...eventObject.estimateItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name });
     this.commitTakeoff();
   }
 
   //Only when you click the Commit button inside the assembly takeoff form
   handleEstimateLineItemFormSubmitted (eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.stateService.addEstimateItem(eventObject.estimateItem, eventObject.node);
+    this.stateService.setSelectedEstimateLineItem({...eventObject.estimateItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name });
+    this.commitTakeoff();
   }
 
   //When the custom item form is updated, set the emitted customItem as the selected item.
