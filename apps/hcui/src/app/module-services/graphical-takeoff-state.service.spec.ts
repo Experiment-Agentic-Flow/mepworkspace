@@ -296,7 +296,7 @@ describe('GraphicalTakeoffStateService', () => {
 
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 
-      service.commitTakeoff().subscribe();
+      service.saveAnnotations().subscribe();
 
       getTestScheduler().flush();
 
@@ -409,7 +409,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 
-    service.commitTakeoff().subscribe();
+    service.saveAnnotations().subscribe();
 
     getTestScheduler().flush();
 
@@ -497,7 +497,7 @@ describe('GraphicalTakeoffStateService', () => {
     annotationsFacade.currentAnnotation$ = hot(              'a', { a: <AnnotationGroup> {id: '1', annotations: []} });
 
     const service = TestBed.inject(GraphicalTakeoffStateService);
-    service.commitTakeoff().subscribe();
+    service.saveAnnotations().subscribe();
 
     getTestScheduler().flush();
 
@@ -522,7 +522,7 @@ describe('GraphicalTakeoffStateService', () => {
     spyOn(estimateTakeoffFacade, 'createEstimateLineItem');
 
     const service = TestBed.inject(GraphicalTakeoffStateService);
-    service.commitTakeoff().subscribe();
+    service.saveAnnotations().subscribe();
 
     getTestScheduler().flush();
 

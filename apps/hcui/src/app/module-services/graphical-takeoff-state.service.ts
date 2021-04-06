@@ -85,33 +85,12 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   clearSelectedEstimateLineItem = () => this.estimateTakeoffFacade.clearSelectedEstimateLineItem();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
 
-  commitTakeoff(): Observable<any> {
-    const { selectedEstimateLineItem$, isEstimateItemCreated$, isEstimateItemError$ } = this.estimateTakeoffFacade;
+  saveAnnotations(): Observable<any> {
+    const { isEstimateItemError$, isEstimateItemCreated$ } = this.estimateTakeoffFacade;
 
-    let itemDescription = '';
+    const errorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemCreated$]).pipe(take(1));
 
-    selectedEstimateLineItem$.pipe(take(1)).subscribe(item => {
-      itemDescription = item.itemDescription;
-      this.estimateTakeoffFacade.createEstimateLineItem(item)
-    });
-
-    const errorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemCreated$]).pipe(
-      filter(([error, success]) => error || success),
-      take(1),
-      tap(([error, success])=> {
-        if (error) {
-          this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'))
-          throwError('');
-        }
-        if (success) {
-          this.toastService.success(
-            this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
-          );
-        }
-      })
-    );
-
-    const saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
+    const saveAnnotation$ =  this.annotationsFacade.currentAnnotation$.pipe(
       take(1),
       filter(currentAnnotation => currentAnnotation.annotations.length > 0),
       switchMap( item => this.annotationsService.saveAnnotationGroup(item).pipe(
