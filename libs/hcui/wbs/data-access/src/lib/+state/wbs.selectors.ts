@@ -33,6 +33,7 @@ const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded)
 
 const getAdditionalTreesToCreate = createSelector(getWbsState, (state) => state.additionalTreesToCreate);
 const getLastUsedNode = createSelector(getWbsState, (state) => state.lastUsedNode);
+const getIsManageWbsSliderOpened = createSelector(getWbsState, (state) => state.isManageWbsSliderOpened);
 
 export const wbsQuery = {
   getAllWbsReferenceData,
@@ -43,5 +44,6 @@ export const wbsQuery = {
   getForestId,
   getNodesLoaded,
   getAdditionalTreesToCreate,
-  getLastUsedNode
+  getLastUsedNode,
+  getIsManageWbsSliderOpened
 };

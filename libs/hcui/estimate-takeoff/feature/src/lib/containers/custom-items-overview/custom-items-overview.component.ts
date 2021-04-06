@@ -40,6 +40,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isCustomFormSubmitted = false;
   selectedWbsNode$: Observable<WbsNode>;
   isFeatureBaseManageWBS$: Observable<boolean>;
+  isManageWbsSliderOpened$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -100,7 +101,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.isEUContent$ = this.stateService.isEUContent$;
     this.estimateIndustry$ = this.stateService.estimateIndustry$;
     this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
-  }
+    this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
+}
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.estimateItemService.updateCustomItemSpinnerSource(true);
@@ -154,6 +156,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.selectedCustomItem = rowEventObject;
     this.selectedCustomItem.quantity = null;
     this.selectedCustomItem.wbsMetadata = null;
+    this.toggleManageWbsSlider(false);
   }
 
   onCancelForm() {
@@ -161,7 +164,12 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.shouldDeselectRow.next(true);
   }
 
+  toggleManageWbsSlider(isOpened: boolean) {
+    this.stateService.toggleManageWbsSlider(isOpened);
+  }
+
   ngOnDestroy(): void {
     this.isAlive = false;
+    this.toggleManageWbsSlider(false);
   }
 }

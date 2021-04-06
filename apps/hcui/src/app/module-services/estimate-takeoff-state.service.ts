@@ -34,6 +34,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   nodesLoaded$: Observable<boolean>;
   lastUsedNode$: Observable<WbsNode>;
   isFeatureBaseManageWBS$: Observable<boolean>;
+  isManageWbsSliderOpened$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -80,6 +81,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
     this.isFeatureBaseManageWBS$ = this.licenseFacade.featureBaseManageWBS$;
+    this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
   }
 
   prepareWbsNodeCreation(nodeName: string) {
@@ -92,6 +94,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode){
     this.estimateItemHelper.addEstimateItem(estimateLineItem, node);
+  }
+
+  toggleManageWbsSlider(isOpened: boolean) {
+    this.wbsFacade.toggleManageWbsSlider(isOpened);
   }
 
   ngOnDestroy() {

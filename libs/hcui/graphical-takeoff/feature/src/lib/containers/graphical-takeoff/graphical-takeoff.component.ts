@@ -175,6 +175,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
   isFeatureBaseManageWBS$: Observable<boolean>;
+  isManageWbsSliderOpened$: Observable<boolean>;
 
   constructor(
     private toolsService: ToolsService,
@@ -193,6 +194,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
     this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
+    this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
 
     this.stateService.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe(groups => this.annotationGroups = groups);
   }
@@ -719,6 +721,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   onTakeOffToolbarSearch() {
     this.setActiveBottomPanel('search');
     this.addCustomItemSliderOpen = false;
+    this.stateService.toggleAddTakeoffItemSlider(false);
     this.takeoffMode = TakeoffMode.ContentSearch;
   }
 
@@ -727,6 +730,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.setActiveBottomPanel('addCustomItem');
     this.addCustomItemSliderOpen = true;
     this.stateService.toggleAddTakeoffItemSlider(false);
+    this.stateService.toggleAddTakeoffItemSlider(false);
     this.takeoffMode = TakeoffMode.NewCustomItem;
     this.newCustomItem = this.emptyNewCustomItemObject();
   }
@@ -734,6 +738,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   onTakeOffToolbarAuditTrail() {
     this.setActiveBottomPanel('auditTrail');
     this.addCustomItemSliderOpen = false;
+    this.stateService.toggleAddTakeoffItemSlider(false);
   }
 
   setActiveBottomPanel(panel: string) {
@@ -756,6 +761,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   closeActiveBottomPanel() {
     this.isBottomPanelOpen = false;
     this.toolbar?.resetActiveElement();
+    this.stateService.toggleAddTakeoffItemSlider(false);
   }
 
   //When you toggle the toolbar button. E.g. You are on Custom-Item and you click that button again.
@@ -765,6 +771,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.alive = false;
+    this.toggleManageWbsSlider(false);
   }
 
   onDrawingUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
@@ -1005,5 +1012,9 @@ export class GraphicalTakeoffComponent implements OnInit {
       }
 
     }
+  }
+
+  toggleManageWbsSlider(isOpened: boolean) {
+    this.stateService.toggleManageWbsSlider(isOpened);
   }
 }

@@ -1,6 +1,7 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-work-breakdown-selection',
@@ -10,9 +11,10 @@ import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 export class WorkBreakdownSelectionComponent implements OnInit {
   @Input() form: FormGroup;
   @Input() items: WbsNode[];
-  @Input() isFeatureBaseManageWBS: boolean = false;
+  @Input() isFeatureBaseManageWBS$: Observable<boolean>;
 
   @Input() selectedItem: WbsNode;
+  @Output() manageWbsClicked = new EventEmitter();
 
   constructor() {}
 
@@ -36,5 +38,9 @@ export class WorkBreakdownSelectionComponent implements OnInit {
       this.items = [...this.items, event];
       this.items = this.items.sort((a, b) => (a.nodeName.toLowerCase() < b.nodeName.toLowerCase() ? -1 : 1));
     }
+  }
+
+  onManageWbsClicked() {
+    this.manageWbsClicked.emit();
   }
 }

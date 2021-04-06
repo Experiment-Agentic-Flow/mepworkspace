@@ -17,7 +17,6 @@
       [clearable]="false"
       (change)="onNodeChange($event)"
       [(ngModel)]="selectedItem">
-    >
       <ng-template ng-label-tmp let-item="item" let-clear="clear">
         <div class="wbs-tag">
           <div class="wbs-tag-wrapper">
@@ -28,9 +27,11 @@
           </div>
         </div>
       </ng-template>
-      <ng-container *ngIf="isFeatureBaseManageWBS">
+      <ng-container *ngIf="isFeatureBaseManageWBS$ | async">
         <ng-template ng-footer-tmp class="p-0">
-          <div class="ng-tag-label">
+          <div class="ng-tag-label"
+            (click)="onManageWbsClicked()"
+          >
             {{ t('manageWorkBreakdownOption') }}
           </div>
         </ng-template>
