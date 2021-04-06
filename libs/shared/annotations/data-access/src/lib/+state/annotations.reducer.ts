@@ -106,7 +106,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         isCanvasRefreshEnabled: false
       };
       break;
-    }    
+    }
     case deleteAnnotationGroupByIdSuccess.type: {
       const listWithDeletedGroupRemoved = state.annotationGroups.filter(item => item.id !== action.payload);
       state = {
@@ -115,13 +115,12 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         isCanvasRefreshEnabled: false
       };
       break;
-    }    
-    
+    }
     case updateAnnotationGroupSuccess.type: {
       const groupIndex = state.annotationGroups.findIndex(x => x.id === action.payload.id);
       const updatedList = [...state.annotationGroups];
-      updatedList[groupIndex] = action.payload;    
-      
+      updatedList[groupIndex] = action.payload;
+
       state = {
         ...state,
         annotationGroups: updatedList,
@@ -137,7 +136,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         isAnnotationGroupUpdated: false
       };
       break;
-    } 
+    }
     case annotationsError.type: {
       state = {
         ...state,
