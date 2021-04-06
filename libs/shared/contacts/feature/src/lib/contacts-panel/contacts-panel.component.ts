@@ -12,6 +12,7 @@ export class ContactsPanelComponent implements OnInit {
   private currentSelectedContact: Contact;
   @Input() isSpinnerVisible: boolean;
   @Input() isPanelOpen: boolean;
+  @Input() isFormChanged: boolean;
   @Output() public closeContactsPanel = new EventEmitter<any>();
   @Output() public saveContact = new EventEmitter<Contact>();
   @Output() public deleteContact = new EventEmitter<string>();
@@ -37,41 +38,58 @@ export class ContactsPanelComponent implements OnInit {
     this.initForm();
   }
 
+  // //Happens when you change any field on the form.
+  // public onChange($event) {
+  //   if (this.isEdit) {
+  //     this.updateCreateItemFormState.emit(this.contactForm.getRawValue()); // getRawValue includes disabled sizes, .value does not (https://stackoverflow.com/questions/40148102/angular-2-disabled-controls-do-not-get-included-in-the-form-value)
+  //   }
+  // }
+
   onClosePanel() {
-    if (this.safeForDeactivate()) {
-      this.closeContactsPanel.emit('close');
-    }
+    this.dialogResult(this.closeContactsPanelEmit.bind(this));
   }
 
-  private safeForDeactivate() {
-    if (this.contactForm && !this.isOnSubmit && this.contactForm.dirty && this.contactForm.touched) {
-      const quitDialog = this.isEdit
-        ? this.confirmationDialog.quitEditConfirmation()
-        : this.confirmationDialog.quitCreateConfirmation();
+  private closeContactsPanelEmit() {
+    this.closeContactsPanel.emit('close');
+  }
 
-      quitDialog.then((dialogResult: any) => {
+  private quitDialog() {
+    return this.isEdit
+      ? this.confirmationDialog.quitEditConfirmation()
+      : this.confirmationDialog.quitCreateConfirmation();
+  }
+
+  private isContactFormChanged() {
+    return this.contactForm && !this.isOnSubmit && this.contactForm.dirty && this.contactForm.touched;
+  }
+
+  private dialogResult(callback: () => any): void {
+    if (this.isContactFormChanged()) {
+      this.quitDialog().then((dialogResult: any) => {
         if (!dialogResult) {
-          return true;
+          callback();
+        } else {
+          this.currentSelectedContact = this.getContactFromForm();
         }
       });
     } else {
-      return true;
+      callback();
     }
-    return false;
-  }
-
-  canDeactivate(): Promise<boolean> | boolean {
-    return this.safeForDeactivate();
   }
 
   onOpenPanel() {
     if (this.currentSelectedContact && this.currentSelectedContact.id) {
       this.isEdit = true;
-      this.contactForm.patchValue(this.currentSelectedContact);
+      this.dialogResult(this.resetAndPatch.bind(this));
     } else {
       this.isEdit = false;
-      this.reset();
+      this.dialogResult(this.reset.bind(this));
     }
+  }
+
+  private resetAndPatch() {
+    this.contactForm.reset();
+    this.contactForm.patchValue(this.currentSelectedContact);
   }
 
   reset() {
@@ -86,7 +104,13 @@ export class ContactsPanelComponent implements OnInit {
     if (this.contactForm.invalid) {
       return;
     }
-    const contact: Contact = {
+    const contact: Contact = this.getContactFromForm();
+    this.saveContact.emit(contact);
+    this.onClosePanel();
+  }
+
+  private getContactFromForm(): Contact {
+    return {
       id: this.getFormValue('id'),
       firstName: this.getFormValue('firstName'),
       lastName: this.getFormValue('lastName'),
@@ -100,8 +124,6 @@ export class ContactsPanelComponent implements OnInit {
       postalCode: this.getFormValue('postalCode'),
       country: this.getFormValue('country'),
     };
-    this.saveContact.emit(contact);
-    this.onClosePanel();
   }
 
   private getFormValue(formControl: string): string {

@@ -1,19 +1,25 @@
 import { Component, OnInit } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Router } from '@angular/router';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-contacts',
   templateUrl: './contacts.component.html',
   styleUrls: ['./contacts.component.scss'],
 })
-export class ContactsComponent implements OnInit {
+export class ContactsComponent implements OnInit, CanComponentDeactivate {
   contacts$: Observable<Contact[]>;
   isSpinnerVisible$: Observable<boolean>;
   isPanelOpen$: Observable<boolean>;
+  isFormChanged$: Observable<boolean>;
   selectedContact: Contact;
+  alive = true;
+  isFormChanged = false;
+
+  private sub: Subscription;
 
   constructor(
     private contactsFacade: ContactsFacade,
@@ -25,6 +31,13 @@ export class ContactsComponent implements OnInit {
     this.contacts$ = this.contactsFacade.contacts$;
     this.isSpinnerVisible$ = this.contactsFacade.isBusy$;
     this.isPanelOpen$ = this.contactsFacade.isPanelOpen$;
+    this.isFormChanged$ = this.contactsFacade.isFormChanged$;
+
+    this.isFormChanged$.pipe(map((formState) => formState)).subscribe((state) => (this.isFormChanged = state));
+  }
+
+  ngOnDestroy() {
+    this.sub.unsubscribe();
   }
 
   calculateName(contact: Contact) {
@@ -42,6 +55,10 @@ export class ContactsComponent implements OnInit {
   openContactPanelForEdit(event) {
     this.selectedContact = event.data;
     this.contactsFacade.openPanel();
+  }
+
+  canDeactivate(): Promise<boolean> | boolean {
+    return !this.isFormChanged;
   }
 
   onOpenContactsPanel() {

@@ -77,6 +77,7 @@
       <div>
         <mep-contacts-panel
           [isPanelOpen]="isPanelOpen$ | async"
+          [isFormChanged]="isFormChanged$ | async"
           [isSpinnerVisible]="isSpinnerVisible$ | async"
           [selectedContact]="selectedContact"
           (closeContactsPanel)="onCloseContactsPanel()"
