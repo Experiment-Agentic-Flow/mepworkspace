@@ -63,7 +63,6 @@ export class WbsEffects {
         if (action.referenceTreeIdList.length > 1) {
           additionalTreesForForest = action.referenceTreeIdList.slice(1, action.referenceTreeIdList.length);
         }
-
         return this.organizerService
           .createCustomerForest(`${this.WBS_CUSTOMER_KEY}_${action.customerId}`, firstTreeInForest)
           .pipe(
@@ -74,17 +73,30 @@ export class WbsEffects {
                   additionalTreesToCreate: additionalTreesForForest,
                 });
               } else {
-                const resultStatus = result.response.status 
+                const resultStatus = result.response.status;
                 return WbsActions.wbsSetupError({
-                  message: this.translocoService.translate('workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailedStatus', {resultStatus: resultStatus}),
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailedStatus',
+                    { resultStatus: resultStatus }
+                  ),
                   error: result.response.statusText,
                 });
               }
             }),
-            catchError( (error) => of(WbsActions.wbsSetupError({ message: this.translocoService.translate('workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailed'), error })))
+            catchError((error) =>
+              of(
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailed'
+                  ),
+                  error,
+                })
+              )
+            )
           );
-      }),
-  ));
+      })
+    )
+  );
 
   loadReferenceData$ = createEffect(() =>
     this.actions$.pipe(
@@ -95,7 +107,14 @@ export class WbsEffects {
             return WbsActions.loadWbsReferenceDataSuccess(data);
           }),
           catchError((error) =>
-            of(WbsActions.wbsSetupError( {message: this.translocoService.translate('workBreakdownStructure.workBreakdownData.requestWorkBreakdownDataFailed'), error }))
+            of(
+              WbsActions.wbsSetupError({
+                message: this.translocoService.translate(
+                  'workBreakdownStructure.workBreakdownData.requestWorkBreakdownDataFailed'
+                ),
+                error,
+              })
+            )
           )
         );
       })
@@ -114,7 +133,11 @@ export class WbsEffects {
               const treeIdList = data.map((item) => item.treeId);
               return WbsActions.checkForCustomerWbsForest({ referenceTreeIdList: treeIdList });
             } else {
-              return WbsActions.wbsSetupError( {message: this.translocoService.translate('workBreakdownStructure.sworkBreakdownData.customerWorkBreakdownDataFailed')});
+              return WbsActions.wbsSetupError({
+                message: this.translocoService.translate(
+                  'workBreakdownStructure.workBreakdownData.customerWorkBreakdownDataFailed'
+                ),
+              });
             }
           })
         );
@@ -155,7 +178,12 @@ export class WbsEffects {
           take(1),
           map((wbsRefData: WbsReferenceData) => {
             if (wbsRefData == null) {
-              throw new Error(this.translocoService.translate('workBreakdownStructure.workBreakdownData.referenceData', { region: region, industry: industry } ));
+              throw new Error(
+                this.translocoService.translate('workBreakdownStructure.workBreakdownData.referenceData', {
+                  region: region,
+                  industry: industry,
+                })
+              );
             } else {
               const newNode: WbsNode = {
                 nodeName: action.nodeName,
@@ -190,9 +218,14 @@ export class WbsEffects {
               };
               return WbsActions.createNodeSuccess({ node: resultNode });
             } else {
-              const status = result.response.status
-              const statusText = result.response.statusText
-              throw new Error(this.translocoService.translate('workBreakdownStructure.workBreakdownData.requestWorkBreakdownValueFailed',{statusNumber: status, statusText: statusText} ));
+              const status = result.response.status;
+              const statusText = result.response.statusText;
+              throw new Error(
+                this.translocoService.translate(
+                  'workBreakdownStructure.workBreakdownData.requestWorkBreakdownValueFailed',
+                  { statusNumber: status, statusText: statusText }
+                )
+              );
             }
           }),
           catchError((error) => {
@@ -240,7 +273,14 @@ export class WbsEffects {
             });
           }),
           catchError((error) =>
-            of(WbsActions.wbsSetupError({message: this.translocoService.translate('workBreakdownStructure.workBreakdownData.requestListWorkBreakdownCategoriesFailed'), error }))
+            of(
+              WbsActions.wbsSetupError({
+                message: this.translocoService.translate(
+                  'workBreakdownStructure.workBreakdownData.requestListWorkBreakdownCategoriesFailed'
+                ),
+                error,
+              })
+            )
           )
         );
       })
@@ -260,7 +300,14 @@ export class WbsEffects {
             WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: result.map((item) => item.data) })
           ),
           catchError((error) =>
-            of(WbsActions.wbsSetupError({message: this.translocoService.translate('workBreakdownStructure.workBreakdownData.aditionalTrees.requestAdditionalWorkBreakdownCategoriesFailed'), error }))
+            of(
+              WbsActions.wbsSetupError({
+                message: this.translocoService.translate(
+                  'workBreakdownStructure.workBreakdownData.requestAdditionalWorkBreakdownCategoriesFailed'
+                ),
+                error,
+              })
+            )
           )
         );
       })
