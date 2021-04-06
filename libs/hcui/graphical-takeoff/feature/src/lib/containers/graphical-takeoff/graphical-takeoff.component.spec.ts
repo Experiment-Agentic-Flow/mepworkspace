@@ -2370,7 +2370,9 @@ describe('GraphicalTakeoffComponent', () => {
     it('should return an array of parsed raw shape objects with the takeoff id set', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
+      fixture.detectChanges();
       component.estimateLineItem = <any>{ id: "e1" };
+      
       const mockObject = <any>{
         id: "a1",
         rawShape: '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}'
@@ -2388,9 +2390,49 @@ describe('GraphicalTakeoffComponent', () => {
       expect(result.length).toEqual(3);
     });
 
+    it('should not call getItemId if this is an update', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component,"getItemId");
+      component.estimateLineItem = <any>{ id: "e1" };
+      const mockObject = <any>{
+        id: "a1",
+        rawShape: '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1","takeoffId":"takeoff_123"}'
+      };
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: "a2" }, { ...mockObject, id: "a3" }];
+
+      const result = <any>component.extractRawShapes(mockCanvasObjects, true,true);
+      
+      expect(result[0].takeoffId).toEqual("takeoff_123");
+      expect(component.getItemId).not.toHaveBeenCalled();
+    });
+
+    it('should call getItemId if this is not an update', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component,"getItemId");
+      component.estimateLineItem = <any>{ id: "e1" };
+      const mockObject = <any>{
+        id: "a1",
+        rawShape: '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1","takeoffId":"takeoff_123"}'
+      };
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: "a2" }, { ...mockObject, id: "a3" }];
+
+      const result = <any>component.extractRawShapes(mockCanvasObjects, true,false);
+      
+      expect(component.getItemId).toHaveBeenCalled();
+    });
+
+
     it('should return an array of parsed raw shape objects with the takeoff id NOT set', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
+      fixture.detectChanges();
+
       component.estimateLineItem = <any>{ id: "e1" };
       const mockObject = <any>{
         id: "a1",
