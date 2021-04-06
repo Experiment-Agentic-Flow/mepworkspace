@@ -5252,7 +5252,7 @@
           "options": {
             "tsConfig": [
               "apps/contentbrowser/tsconfig.app.json",
-              "apps/contentbrowser/tsconfig.spec.json",
+              "apps/contentbrowser/tsconfig.spec.json"
             ],
             "exclude": ["**/node_modules/**"]
           }
