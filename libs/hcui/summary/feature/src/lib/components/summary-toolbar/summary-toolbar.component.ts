@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { SelectionGroupingModel } from '@hcworkspace/shared/ui';
 import { NotificationService } from '../../services/notification.service';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
@@ -7,37 +7,28 @@ import { GroupPickerService } from '../../services/grouping.service';
 @Component({
   selector: 'mep-summary-toolbar',
   templateUrl: './summary-toolbar.component.html',
-  styleUrls: ['./summary-toolbar.component.scss']
+  styleUrls: ['./summary-toolbar.component.scss'],
 })
 export class SummaryToolbarComponent implements OnInit {
-  groupingIds: string[] = [];
   @Output() groupingIdsChanged = new EventEmitter<string[]>();
 
+  groupingIds: string[] = [];
   allGroups$: Observable<SelectionGroupingModel[]>;
-  itemGroupingsVisible = false;
   toolbarPopupVisible = false;
   activeToolbarPopupTarget;
   activeToolbarButton;
   notifications$: Observable<SummaryNotificationModel[]>;
-  
-  constructor(
-    private notificationService: NotificationService, private groupingService: GroupPickerService) { }
+
+  constructor(private notificationService: NotificationService, private groupingService: GroupPickerService) {}
 
   ngOnInit() {
     this.allGroups$ = this.groupingService.allGroups$;
     this.notifications$ = this.notificationService.notifications$;
-  }
-
-  onItemGroupingsClick() {
-    this.itemGroupingsVisible = true;
+    this.groupingService.selectedGroupIds$.subscribe((data) => { this.groupingIds = data; });
   }
 
   onItemGroupingsChanged() {
     this.groupingService.setSelectedGroups(this.groupingIds);
-  }
-
-  onItemGroupingsHidden() {
-    this.itemGroupingsVisible = false;
   }
 
   onToolbarButtonClicked = (_, toolbarButtonKey) => {
@@ -47,7 +38,7 @@ export class SummaryToolbarComponent implements OnInit {
   };
 
   onShown(event) {
-    setTimeout(_ => event.component.repaint()); // Immediately redraw popup in order to resize to contents
+    setTimeout((_) => event.component.repaint()); // Immediately redraw popup in order to resize to contents
   }
 
   onContentReady(e) {
