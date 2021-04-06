@@ -16,13 +16,19 @@ export class ProcurementListGridNaMechanicalConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
     });
+    this.stateService.currencySymbol$.subscribe(symbol => {
+      this.options.currencySymbol = symbol;
+    });
   }
 
   private getGridColumns() {
     return [
-      this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
+      this.columnDefinitions.catalogNumber,
+      this.columnDefinitions.supplier,
+
+
       this.columnDefinitions.price,
       this.columnDefinitions.netPrice,
     ];

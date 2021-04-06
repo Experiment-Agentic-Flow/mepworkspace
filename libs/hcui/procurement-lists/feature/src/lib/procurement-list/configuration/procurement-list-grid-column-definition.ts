@@ -8,17 +8,9 @@ import { createColumnOptions } from '@hcworkspace/hcui/shared/ui';
 export class ProcurementListGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
-  catalogNumber = createColumnOptions({
-    dataField: 'catalogNumber',
-    caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
-    cssClass: 'read-only-cell',
-    allowSorting: false,
-    allowFiltering: true
-  });
-
   itemDescription = createColumnOptions({
     dataField: 'itemDescription',
-    caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
+    caption: this.translocoService.translate('procurementLists.grid.itemDescription'),
     width: 300,
     cssClass: 'read-only-cell',
     allowSorting: false,
@@ -27,7 +19,23 @@ export class ProcurementListGridColumnDefinition {
 
   size = createColumnOptions({
     dataField: 'sizeString',
-    caption: this.translocoService.translate('estimateTakeoff.grid.size'),
+    caption: this.translocoService.translate('procurementLists.grid.size'),
+    cssClass: 'read-only-cell',
+    allowSorting: false,
+    allowFiltering: true
+  });
+
+  catalogNumber = createColumnOptions({
+    dataField: 'catalogNumber',
+    caption: this.translocoService.translate('procurementLists.grid.catalogNumber'),
+    cssClass: 'read-only-cell',
+    allowSorting: false,
+    allowFiltering: true
+  });
+
+  supplier = createColumnOptions({
+    dataField: 'supplier',
+    caption: this.translocoService.translate('procurementLists.grid.supplier'),
     cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: true
@@ -37,7 +45,7 @@ export class ProcurementListGridColumnDefinition {
     alignment: 'right',
     dataField: 'unitPrice',
     allowFiltering: true,
-    caption: this.translocoService.translate('estimateTakeoff.grid.price'),
+    caption: this.translocoService.translate('procurementLists.grid.price'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     cssClass: 'read-only-cell',
@@ -47,7 +55,7 @@ export class ProcurementListGridColumnDefinition {
   netPrice = createColumnOptions({
     alignment: 'right',
     dataField: 'netPrice',
-    caption: this.translocoService.translate('estimateTakeoff.grid.netPrice'),
+    caption: this.translocoService.translate('procurementLists.grid.netPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     cssClass: 'read-only-cell',

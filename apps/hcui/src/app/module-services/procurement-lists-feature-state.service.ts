@@ -29,6 +29,12 @@ export class ProcurementListsFeatureStateService extends StateService implements
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.contentViewType$ = this.contentViewTypeService.viewType$;
+    this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
+      takeWhile(() => this.alive),
+      map((data) => {
+        return getCurrencySymbol(data.toString(), 'narrow');
+      })
+    );
   }
 
   ngOnDestroy() {
