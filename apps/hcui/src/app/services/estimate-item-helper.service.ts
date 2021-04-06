@@ -29,13 +29,7 @@ export class EstimateItemHelper {
         this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
       } else if (node.id != null) {
         //the selected tag exists
-        this.buildItemWbsMetadata(estimateLineItem, node);
-        this.wbsFacade.setLastUserWbsNode(node);
-        if(estimateLineItem.isAssembly) {
-          estimateLineItem.children.forEach((estimateItem) => {
-            this.buildItemWbsMetadata(estimateItem, node);
-          })
-        }
+        this.buildItemWbsMetadataForAssemblyItems(estimateLineItem, node);
         this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
       } else {
         //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
@@ -46,12 +40,7 @@ export class EstimateItemHelper {
             take(1)
           )
           .subscribe((createdNode) => {
-            this.buildItemWbsMetadata(estimateLineItem, createdNode);
-            if(estimateLineItem.isAssembly) {
-              estimateLineItem.children.forEach((estimateItem) => {
-                this.buildItemWbsMetadata(estimateItem, createdNode);
-              });
-            }
+            this.buildItemWbsMetadataForAssemblyItems(estimateLineItem, createdNode);
             this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
           });
       }
@@ -68,5 +57,14 @@ export class EstimateItemHelper {
       nodeId: node.id,
       forestId: node.forestId,
     };
+  }
+
+  public buildItemWbsMetadataForAssemblyItems(estimateLineItem: EstimateLineItem, node: WbsNode) {
+    this.buildItemWbsMetadata(estimateLineItem, node);
+    if(estimateLineItem.isAssembly) {
+      estimateLineItem.children.forEach((item) => {
+        this.buildItemWbsMetadata(item, node);
+      });
+    }
   }
 }
