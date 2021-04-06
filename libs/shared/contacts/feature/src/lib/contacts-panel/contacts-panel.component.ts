@@ -50,6 +50,7 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   private closeContactsPanelEmit() {
+    this.reset();
     this.closeContactsPanel.emit('close');
   }
 
@@ -66,7 +67,7 @@ export class ContactsPanelComponent implements OnInit {
   private dialogResult(callback: () => any): void {
     if (this.isContactFormChanged()) {
       this.quitDialog().then((dialogResult: any) => {
-        if (!dialogResult) {
+        if (dialogResult) {
           callback();
         } else {
           this.currentSelectedContact = this.getContactFromForm();
