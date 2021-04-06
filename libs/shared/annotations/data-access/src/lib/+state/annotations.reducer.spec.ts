@@ -172,6 +172,7 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
       expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
+      expect(result.isCanvasRefreshEnabled).toBe(false);
     })
   })
 
@@ -208,6 +209,46 @@ describe('Annotations Reducer', () => {
         estimateLineItemId: '999',
         measureType: 'count'
       }]);
+      expect(result.isCanvasRefreshEnabled).toBe(false);
+    });
+  });
+
+  describe('deleteAnnotationGroupByIdSuccess', () => {
+    it('should remove the deleted annotation group with the passed in group id when deleteAnnotationGroupByIdSuccess action is executed', () => {
+      
+      const state = {...initialState, annotationGroups: [{
+        id: '111',
+        annotations:[],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: '999',
+        measureType: 'count'
+      },
+      {
+        id: '156',
+        annotations:[],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: '123456',
+        measureType: 'count'
+      }
+    ]};
+      
+
+      const action = annotationsActions.deleteAnnotationGroupByIdSuccess("111");
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '156',
+          annotations:[],
+          drawingId:'222',
+          estimateId: '333',
+          estimateLineItemId: '123456',
+          measureType: 'count'
+        }
+      ]);
+      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
   });
 
@@ -228,6 +269,7 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
       expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
+      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
     it('should find and replace an existing non-takeoff annotation group in annotationGroups', () => {
@@ -261,6 +303,7 @@ describe('Annotations Reducer', () => {
       const found = result.annotationGroups.find(a => a.id === "g1");
       expect(found.annotations.length).toEqual(3);
       expect(found.annotations[1].height).toEqual(4242);
+      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
   });
@@ -295,12 +338,13 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups.length).toEqual(2);
       expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
       expect(result.isAnnotationGroupUpdated).toBe(true);
+      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
     
   });
 
   describe('updateAnnotationGroup', () => {
-    it('should set is isAnnotationGroupUpdated and isAnnotationGroupError to false ', () => {
+    it('should set isAnnotationGroupUpdated and isAnnotationGroupError to false ', () => {
      
       const action = annotationsActions.updateAnnotationGroup(<any>{});
       const result: AnnotationsState = annotationsReducer(initialState, action);
@@ -310,4 +354,23 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('annotationsError', () => {
+    it('should set isAnnotationGroupError to true', () => {
+      const state = <any>{...initialState, isAnnotationGroupError: false};     
+      const action = annotationsActions.annotationsError();
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.isAnnotationGroupError).toBe(true);
+    });
+  });
+
+  describe('toggleCanvasRefresh', () => {
+    it('should set isCanvasRefreshEnabled using the payload value', () => {
+      const state = <any>{...initialState, isCanvasRefreshEnabled: false};
+      const action = annotationsActions.toggleCanvasRefresh(false);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.isCanvasRefreshEnabled).toBe(false);
+    });
+  });
 });
