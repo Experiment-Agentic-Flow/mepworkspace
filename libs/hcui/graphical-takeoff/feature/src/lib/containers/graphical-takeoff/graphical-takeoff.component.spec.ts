@@ -504,6 +504,16 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isBottomPanelOpen).toBe(true);
     });
 
+    it('should set isBottomPanelOpen to true and activeBottomPanel to the panel argument if the bottom panel is open and the activepanel is not the panel argument call', () => {
+      component.isBottomPanelOpen = true;
+      component.activeBottomPanel = "test"
+      component.setActiveBottomPanel("not test");
+
+      expect(component.isBottomPanelOpen).toBe(true);
+      expect(component.activeBottomPanel).toBe("not test");
+
+    });
+
     it('should set isBottomPanelOpen to false on second onTakeOffToolbarSearch call', () => {
       component.activeBottomPanel = null;
 

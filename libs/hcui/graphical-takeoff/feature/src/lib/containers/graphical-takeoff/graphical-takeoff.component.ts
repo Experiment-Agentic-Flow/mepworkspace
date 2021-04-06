@@ -858,6 +858,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   getItemId(): string {
     switch(this.takeoffMode){
       case TakeoffMode.ContentSearch:
+      case TakeoffMode.ExistingCustomItem:
         return this.estimateLineItem?.id;
       case TakeoffMode.NewCustomItem:
         return this.newCustomItem?.id;
