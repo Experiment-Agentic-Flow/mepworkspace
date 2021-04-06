@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 interface GroupInfo {
   id: string; 
   name: string
@@ -15,12 +16,16 @@ export class GroupPickerService {
   selectedGroupIds$: Observable<string[]>
   allGroups$: Observable<GroupInfo[]>
   
-  constructor() {
+  constructor(private stateService: StateService) {
     this.selectedGroupIds$ = this.selectedGroupsSubject.asObservable();
 
     this.allGroups$ = this.allGroupsSubject.asObservable().pipe(
       map(groups => groups.sort((a, b) => (a.name > b.name ? 1 : -1)))
     )
+
+    this.stateService.selectedEstimateId$.subscribe((estimateId) => { 
+      this.setSelectedGroups([]);
+    });
   }
 
   addGroups(groups: { id: string, name: string}[]) {

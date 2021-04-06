@@ -5116,14 +5116,23 @@
             "assets": [
               "apps/contentbrowser/src/favicon.ico",
               "apps/contentbrowser/src/assets",
+              "apps/contentbrowser/src/index",
               {
                 "glob": "*",
                 "input": "libs/teklamep/shared/translations/i18n",
                 "output": "assets/i18n"
               }
             ],
-            "styles": ["apps/contentbrowser/src/styles.scss"],
-            "scripts": []
+            "styles": [              
+              "node_modules/devextreme/dist/css/dx.common.css",
+              "node_modules/devextreme/dist/css/dx.light.css",
+              "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+              "apps/contentbrowser/src/styles.scss"],
+            "scripts": ["node_modules/jquery/dist/jquery.min.js", "node_modules/bootstrap/dist/js/bootstrap.bundle.js"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/contentbrowser/src/styles"]
+            },
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "dev": {
@@ -5133,24 +5142,25 @@
                   "with": "apps/contentbrowser/src/environments/environment.dev.ts"
                 }
               ],
+              "index": "apps/contentselector/src/index/prod/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
               "extractCss": true,
               "namedChunks": false,
+              "aot": true,
               "extractLicenses": true,
               "vendorChunk": false,
               "buildOptimizer": true,
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2mb",
-                  "maximumError": "5mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
+                  "maximumWarning": "6kb"
                 }
               ]
             }
