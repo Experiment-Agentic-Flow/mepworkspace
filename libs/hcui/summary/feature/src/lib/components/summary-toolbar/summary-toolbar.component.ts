@@ -24,6 +24,7 @@ export class SummaryToolbarComponent implements OnInit {
   ngOnInit() {
     this.allGroups$ = this.groupingService.allGroups$;
     this.notifications$ = this.notificationService.notifications$;
+    this.groupingService.selectedGroupIds$.subscribe((data) => { this.groupingIds = data; });
   }
 
   onItemGroupingsChanged() {
