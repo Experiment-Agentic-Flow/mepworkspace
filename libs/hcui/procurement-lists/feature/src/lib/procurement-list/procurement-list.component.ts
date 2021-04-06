@@ -32,29 +32,17 @@ export class ProcurementListComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.currencySymbol$ = this.stateService.currencySymbol$;
     const filter = { estimateId: '75db3ee2-c57b-456f-850a-8d92f4f20d2f' };
     const requestOptions: RequestOptions = {
       filterOptions: filter,
     };
-    this.dataSource = this.estimateLineItemService.loadItems(
-      this.dataSource,
-      '6f4d20ce2a8966d1a2cbca1589f963fd',
-      requestOptions
-    );
+    combineLatest([this.stateService.accessToken$])
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([accessToken]) => {
+        this.dataSource = this.estimateLineItemService.loadItems(this.dataSource, accessToken, requestOptions);
+      });
     this.gridOptions.dataSource = this.dataSource;
-
-    // combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
-    //   .pipe(takeWhile(() => this.alive))
-    //   .subscribe(([selectedEstimateId, accessToken]) => {
-    //     this.filter = {
-    //       estimateId: selectedEstimateId,
-    //     };
-    //     const requestOptions: RequestOptions = {
-    //       filterOptions: this.filter,
-    //     };
-    //     this.dataSource = this.estimateLineItemService.loadItems(this.dataSource, accessToken, requestOptions);
-    //   });
-    // this.gridOptions.dataSource = this.dataSource;
   }
   createGridOptions() {
     this.gridOptions.remoteOperations = true;

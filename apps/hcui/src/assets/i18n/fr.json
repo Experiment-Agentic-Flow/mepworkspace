@@ -1538,8 +1538,8 @@
     "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
   },
   "procurementLists": {
-    "createProcurementListButton": "[Create Procurement List]",
-    "itemType": "Type d'élément",
+    "grid":{
+      "itemType": "Type d'élément",
     "catalogNumber": "Référence catalogue",
     "itemDescription": "Description de l'élément",
     "size": "Taille",
@@ -1553,7 +1553,9 @@
     "orderedQuantity": "Quantité commandée",
     "supplier": "Fournisseur",
     "manufacturer": "Fabricant",
-    "notes": "Notes",
+    "notes": "Notes"
+    },
+    "createProcurementListButton": "[Create Procurement List]",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Annuler"
