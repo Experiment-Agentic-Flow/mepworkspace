@@ -94,22 +94,22 @@ describe('SharedConfirmationDialog', () => {
       expect(dialogButtons.length).toEqual(2);
     });
 
-    it('quitEditConfirmation should return false on first button click', () => {
+    it('quitEditConfirmation should return true on first button click', () => {
       const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
       confirmationDialog.quitEditConfirmation();
 
       const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-      expect(dialogButtons[0].onClick(null)).toBeFalsy();
+      expect(dialogButtons[0].onClick(null)).toBeTruthy();
     });
 
-    it('quitEditConfirmation should return true on second button click', () => {
+    it('quitEditConfirmation should return false on second button click', () => {
       const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
       confirmationDialog.quitEditConfirmation();
 
       const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-      expect(dialogButtons[1].onClick(null)).toBeTruthy();
+      expect(dialogButtons[1].onClick(null)).toBeFalsy();
     });
 
     it('quitEditConfirmation should have modal blue button style on second button', () => {
@@ -133,22 +133,22 @@ describe('SharedConfirmationDialog', () => {
       expect(dialogButtons.length).toEqual(2);
     });
 
-    it('quitCreateConfirmation should return false on first button click', () => {
+    it('quitCreateConfirmation should return true on first button click', () => {
       const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
       confirmationDialog.quitCreateConfirmation();
 
       const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-      expect(dialogButtons[0].onClick(null)).toBeFalsy();
+      expect(dialogButtons[0].onClick(null)).toBeTruthy();
     });
 
-    it('quitCreateConfirmation should return true on second button click', () => {
+    it('quitCreateConfirmation should return false on second button click', () => {
       const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
       confirmationDialog.quitCreateConfirmation();
 
       const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-      expect(dialogButtons[1].onClick(null)).toBeTruthy();
+      expect(dialogButtons[1].onClick(null)).toBeFalsy();
     });
 
     it('quitCreateConfirmation should have modal blue button style on second button', () => {
