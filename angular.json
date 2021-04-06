@@ -5108,7 +5108,7 @@
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
             "outputPath": "dist/apps/contentbrowser",
-            "index": "apps/contentbrowser/src/index.html",
+            "index": "apps/contentbrowser/src/index/index.html",
             "main": "apps/contentbrowser/src/main.ts",
             "polyfills": "apps/contentbrowser/src/polyfills.ts",
             "tsConfig": "apps/contentbrowser/tsconfig.app.json",
@@ -5135,11 +5135,11 @@
             "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
-            "dev": {
+            "production": {
               "fileReplacements": [
                 {
                   "replace": "apps/contentbrowser/src/environments/environment.ts",
-                  "with": "apps/contentbrowser/src/environments/environment.dev.ts"
+                  "with": "apps/contentbrowser/src/environments/environment.prod.ts"
                 }
               ],
               "index": "apps/contentselector/src/index/prod/index.html",
@@ -5155,13 +5155,70 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2mb",
-                  "maximumError": "5mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
+                  "maximumWarning": "6kb"
+                }
+              ]
+            },
+            "stg": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/contentbrowser/src/environments/environment.ts",
+                  "with": "apps/contentbrowser/src/environments/environment.stg.ts"
+                }
+              ],
+              "index": "apps/contentselector/src/index/stg/index.html",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ]
+            },
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/contentbrowser/src/environments/environment.ts",
+                  "with": "apps/contentbrowser/src/environments/environment.prod.ts"
+                }
+              ],
+              "index": "apps/contentselector/src/index/dev/index.html",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
                 }
               ]
             }
@@ -5175,6 +5232,12 @@
           "configurations": {
             "production": {
               "browserTarget": "contentbrowser:build:production"
+            },
+            "dev": {
+              "browserTarget": "contentbrowser:build:dev"
+            },
+            "stg": {
+              "browserTarget": "contentbrowser:build:stg"
             }
           }
         },
@@ -5189,10 +5252,9 @@
           "options": {
             "tsConfig": [
               "apps/contentbrowser/tsconfig.app.json",
-              "apps/contentbrowser/tsconfig.spec.json",
-              "apps/contentbrowser/tsconfig.editor.json"
+              "apps/contentbrowser/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!apps/contentbrowser/**/*"]
+            "exclude": ["**/node_modules/**"]
           }
         },
         "test": {
@@ -5204,7 +5266,8 @@
             "polyfills": "apps/contentbrowser/src/polyfills.ts",
             "styles": [],
             "scripts": [],
-            "assets": []
+            "assets": [],
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           },
           "outputs": ["testreports/contentbrowser"]
         }
