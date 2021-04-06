@@ -960,9 +960,9 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.commitTakeoff();
   }
 
+  //Only when you click the Commit button inside the assembly takeoff form
   handleEstimateLineItemFormSubmitted (eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.stateService.addEstimateItem(eventObject.estimateItem, eventObject.node);
-    this.commitTakeoff();
   }
 
   //When the custom item form is updated, set the emitted customItem as the selected item.
