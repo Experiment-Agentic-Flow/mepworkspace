@@ -904,7 +904,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     return estimateItem?.id.length > 0
         && estimateItem.itemDescription.length > 0
         && estimateItem.measureType.length > 0
-        && estimateItem.quantity > 0;
+        && !isNaN(estimateItem.quantity);
   }
 
   //Custom Item Related
