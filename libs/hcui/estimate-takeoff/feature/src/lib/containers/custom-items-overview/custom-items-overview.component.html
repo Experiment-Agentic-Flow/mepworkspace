@@ -19,7 +19,10 @@
   [selectedEstimateId]="selectedEstimateId"
   [featureWbs]="featureWbs"
   [panelWidth]="382"
-  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
+  [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
+  [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
+  (manageWbsClicked)="toggleManageWbsSlider(true)"
+  (cancelManageWbs)="toggleManageWbsSlider(false)"
 ></mep-takeoff-add-custom-item>
 <mep-takeoff-add-item
   id="takeoffItemSlider"
@@ -28,10 +31,14 @@
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isTakeoffItemSliderOpened"
   [panelTopPosition]="'95px'"
+  [panelHeight]="'calc(100% - 108px)'"
   [wbsNodes]="wbsNodes$ | async"
   [selectedWbsNode]="selectedWbsNode$ | async"
   [featureWbs]="featureWbs"
   (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
   (formCanceled)="onCancelForm()"
-  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
+  [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
+  [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
+  (manageWbsClicked)="toggleManageWbsSlider(true)"
+  (cancelManageWbs)="toggleManageWbsSlider(false)"
 ></mep-takeoff-add-item>

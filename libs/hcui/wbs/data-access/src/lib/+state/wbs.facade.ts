@@ -17,6 +17,8 @@ export class WbsFacade {
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   additionalTreesToCreate$ = this.store.select(wbsQuery.getAdditionalTreesToCreate);
   lastUsedNode$ = this.store.select(wbsQuery.getLastUsedNode);
+  isManageWbsSliderOpened$ = this.store.select(wbsQuery.getIsManageWbsSliderOpened);
+
   constructor(private store: Store<WbsPartialState>) {}
 
   getWbsReferenceData(region: string, industry: string, treeName: string): Observable<WbsReferenceData> {
@@ -48,5 +50,9 @@ export class WbsFacade {
 
   resetLastUserWbsNode() {
     this.store.dispatch(WbsActions.resetLastUserWbsNode());
+  }
+
+  toggleManageWbsSlider(opened: boolean) {
+    this.store.dispatch(WbsActions.toggleManageWbsSlider({ isOpened: opened }));
   }
 }

@@ -33,6 +33,7 @@ import { AssemblyDetailsComponent } from './components/assembly-details/assembly
 import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
+import { ManageWorkBreakdownsComponent } from './components/manage-work-breakdowns/manage-work-breakdowns.component';
 
 @NgModule({
   imports: [
@@ -74,7 +75,8 @@ import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive
     AssemblyDetailsComponent,
     MEPCellNotificationDirective,
     ScrollIntoViewDirective,
-    AutoFocusDirective
+    AutoFocusDirective,
+    ManageWorkBreakdownsComponent
   ],
 
   exports: [
@@ -94,7 +96,8 @@ import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive
     AssemblyDetailsComponent,
     MEPCellNotificationDirective,
     ScrollIntoViewDirective,
-    AutoFocusDirective
+    AutoFocusDirective,
+    ManageWorkBreakdownsComponent
   ],
 })
 export class HcuiSharedUiModule {}
