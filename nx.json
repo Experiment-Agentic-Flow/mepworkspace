@@ -378,6 +378,9 @@
     "livecount-e2e": {
       "tags": [],
       "implicitDependencies": ["livecount"]
+    },
+    "teklamep-contentbrowser-util": {
+      "tags": []
     }
   }
 }

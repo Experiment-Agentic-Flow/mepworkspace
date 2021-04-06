@@ -12,6 +12,7 @@ import { DetailsComponent } from './details/details.component';
 import { SelectorComponent } from './selector/selector.component';
 import { NavbarComponent } from './navbar/navbar.component';
 import { GridSelectionListComponent } from './grid-selection-list/grid-selection-list.component';
+import { ContentDataService } from 'libs/teklamep/contentbrowser/util/src/lib/content-data.service'
 
 const routes: Routes = [
   { path: '', redirectTo: '/selector', pathMatch: 'full' },
@@ -30,5 +31,6 @@ const routes: Routes = [
     GridSelectionListComponent,
   ],
   exports: [ContentBrowserShellComponent, RouterModule],
+  providers: [ContentDataService]
 })
 export class TeklamepContentBrowserShellModule {}
