@@ -9,6 +9,7 @@ export interface ContactsState {
   loadedContactsStatus: boolean;
   isBusy: boolean; // used for busy spinner
   isPanelOpen: boolean;
+  isFormChanged: boolean;
 }
 
 export const initialContactsState: ContactsState = {
@@ -16,6 +17,7 @@ export const initialContactsState: ContactsState = {
   loadedContactsStatus: false,
   isBusy: false,
   isPanelOpen: false,
+  isFormChanged: false,
 };
 
 export interface ContactsPartialState {

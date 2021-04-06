@@ -11,6 +11,7 @@ export class ContactsFacade {
   loadedContactsStatus$ = this.store.select(contactsQuery.getLoadedContactsStatus);
   isBusy$ = this.store.select(contactsQuery.getStatus);
   isPanelOpen$ = this.store.select(contactsQuery.getStatusPanel);
+  isFormChanged$ = this.store.select(contactsQuery.getFormStatus);
 
   constructor(private store: Store<ContactsPartialState>) {}
 
