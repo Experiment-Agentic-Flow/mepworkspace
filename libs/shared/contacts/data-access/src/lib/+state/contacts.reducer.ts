@@ -54,6 +54,7 @@ const reducer = createReducer(
       contacts: updatedContacts,
       isBusy: false,
       isPanelOpen: false,
+      isFormChanged: false,
     };
   }),
   on(ContactsActions.saveContactFailure, (state) => {
@@ -75,6 +76,7 @@ const reducer = createReducer(
     contacts: state.contacts.filter((f) => f.id !== action.payload),
     isBusy: false,
     isPanelOpen: false,
+    isFormChanged: false,
   })),
   on(ContactsActions.deleteContactFailure, (state) => ({
     ...state,

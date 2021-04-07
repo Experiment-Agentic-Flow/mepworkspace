@@ -22,6 +22,7 @@
     <form
       [formGroup]="contactForm"
       id="contactForm"
+      (change)="onChange($event)"
       (ngSubmit)="onSubmit()"
       #submitContactForm="ngForm"
       *transloco="let t; read: 'contacts'"
