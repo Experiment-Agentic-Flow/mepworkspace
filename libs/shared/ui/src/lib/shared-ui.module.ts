@@ -19,7 +19,6 @@ import { ClearButtonDirective } from './components/directives/clear-button.direc
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    DxPopupModule,
     DxListModule,
     DxSelectBoxModule,
     TranslocoModule,

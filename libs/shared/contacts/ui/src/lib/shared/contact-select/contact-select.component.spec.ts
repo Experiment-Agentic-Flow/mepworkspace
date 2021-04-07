@@ -186,12 +186,42 @@ describe('ContactSelectComponent', () => {
       [
         'ike',
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        true,
+        true
       ],
       [
         'aln',
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        false,
+        false
+      ],
+      [
+        'Trim',
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' },
+        true
+      ],
+      [
+        'Abcd',
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' },
+        false
+      ],
+      [
+        'mike.ral',
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: null },
+        true
+      ],
+      [
+        'abc.def@gmail.com',
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: null },
+        false
+      ],
+      [
+        'mik',
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: null },
+        true
+      ],
+      [
+        'xyz',
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: null },
+        false
       ]
     )
     .it('searchContactFn should match searched name within the existing contacts', (searchTerm, contact, isMatched) => {
@@ -255,10 +285,11 @@ describe('ContactSelectComponent', () => {
   describe('hasValidEmail', () => {
     using
       .cases(
+        [{ id: ' ', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' }],
         [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: '', company: 'Trimble' }],
-        [{ id: ' ', firstName: '', lastName: '', email: ' ', company: '' }]
+        [{ id: ' ', firstName: '', lastName: '', email: ' ', company: '' }],
       )
-      .it('should return false on  or whitespace email assigned to the input contact', (contact) => {
+      .it('should return false on null or whitespace email assigned to the input contact', (contact) => {
         const result = component.hasValidEmail(contact);
         expect(result).toBe(false);
       });

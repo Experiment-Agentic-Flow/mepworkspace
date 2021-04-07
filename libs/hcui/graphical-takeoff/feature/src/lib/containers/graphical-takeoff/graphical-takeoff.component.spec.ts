@@ -504,6 +504,16 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isBottomPanelOpen).toBe(true);
     });
 
+    it('should set isBottomPanelOpen to true and activeBottomPanel to the panel argument if the bottom panel is open and the activepanel is not the panel argument call', () => {
+      component.isBottomPanelOpen = true;
+      component.activeBottomPanel = "test"
+      component.setActiveBottomPanel("not test");
+
+      expect(component.isBottomPanelOpen).toBe(true);
+      expect(component.activeBottomPanel).toBe("not test");
+
+    });
+
     it('should set isBottomPanelOpen to false on second onTakeOffToolbarSearch call', () => {
       component.activeBottomPanel = null;
 
@@ -2442,7 +2452,7 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.estimateLineItem = <any>{ id: "e1" };
-      
+
       const mockObject = <any>{
         id: "a1",
         rawShape: '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}'
@@ -2474,7 +2484,7 @@ describe('GraphicalTakeoffComponent', () => {
       const mockCanvasObjects = [mockObject, { ...mockObject, id: "a2" }, { ...mockObject, id: "a3" }];
 
       const result = <any>component.extractRawShapes(mockCanvasObjects, true,true);
-      
+
       expect(result[0].takeoffId).toEqual("takeoff_123");
       expect(component.getItemId).not.toHaveBeenCalled();
     });
@@ -2493,7 +2503,7 @@ describe('GraphicalTakeoffComponent', () => {
       const mockCanvasObjects = [mockObject, { ...mockObject, id: "a2" }, { ...mockObject, id: "a3" }];
 
       const result = <any>component.extractRawShapes(mockCanvasObjects, true,false);
-      
+
       expect(component.getItemId).toHaveBeenCalled();
     });
 
@@ -2586,7 +2596,10 @@ describe('GraphicalTakeoffComponent', () => {
         itemDescription: 'Item',
         quantity: 1,
         measureType: 'count'
-      }
+      };
+
+      component.newCustomItem = <any> {id: 'estimate-item-id', measureType: 'count'};
+
       const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
       component.newCustomItem  = <any> {};
       component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
@@ -2621,7 +2634,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       spyOn(stateService, 'setSelectedEstimateLineItem');
-
+      component.newCustomItem = <any>{};
       expect(component.takeoffMode).toEqual(TakeoffMode.ContentSearch);
 
       component.handleCustomItemSelected(null);

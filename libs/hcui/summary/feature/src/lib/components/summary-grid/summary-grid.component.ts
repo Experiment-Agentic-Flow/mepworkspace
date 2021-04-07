@@ -85,10 +85,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, sessionToken]) => {
-        const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(
-          selectedEstimateId,
-          sessionToken.accessToken
-        );
+        const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration({
+          estimateId: selectedEstimateId,
+          authorizationToken: sessionToken.accessToken
+        });
         this.gridOptions.dataSource = dataSourceConfig.dataSource;
       });
 
