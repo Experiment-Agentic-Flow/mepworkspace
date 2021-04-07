@@ -16,8 +16,6 @@ export default class Selector {
 
     /**
     * Returns a group of objects by id in ordinal order.
-    * Sets active group id in active canvas state
-    * @param {groupId} id.
     */
     static getObjectGroup(groupId: string) {
         ActiveCanvas.activeSelectionGroupId = "";
@@ -30,8 +28,6 @@ export default class Selector {
                 }
             }
         }
-
-        if(group.length > 0) ActiveCanvas.activeSelectionGroupId = groupId;
 
         group = _.sortBy(group, 'ordinal'); //always return groups in an ordinal order
         return group;

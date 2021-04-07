@@ -4,7 +4,7 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../../karma.conf');
 
-module.exports = function(config) {
+module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
@@ -16,18 +16,27 @@ module.exports = function(config) {
       nameFormatter: undefined,
       classNameFormatter: undefined,
       properties: {},
-      xmlVersion: null
+      xmlVersion: null,
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       reports: ['html', 'lcovonly', 'clover', 'text-summary'],
       'report-config': {
         html: {
-          subdir: 'html'
-        }
+          subdir: 'html',
+        },
       },
-      dir: join(__dirname, '../../../testreports/shared-ui/coverage')
+      dir: join(__dirname, '../../../testreports/shared-ui/coverage'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 99,
+          branches: 89,
+          functions: 100,
+          lines: 99,
+        },
+      },
     },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
   });
 };
