@@ -808,6 +808,9 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.stateService.clearSelectedEstimateLineItem();
         this.stateService.cancelCurrentTakeoff();
         this.formCancelled = true;
+        this.newCustomItem = this.emptyNewCustomItemObject();
+        //when an existing custom item is cancelled the form reverts to the new custom item form
+        this.takeoffMode = TakeoffMode.NewCustomItem;
         this.shouldDeselectCustomItemRow.next(true);
         break;
     }
