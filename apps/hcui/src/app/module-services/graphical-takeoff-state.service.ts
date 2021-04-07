@@ -90,7 +90,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
 
     const errorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemCreated$]).pipe(take(1));
 
-    const saveAnnotation$ =  this.annotationsFacade.currentAnnotation$.pipe(
+    const saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
       take(1),
       filter(currentAnnotation => currentAnnotation.annotations.length > 0),
       switchMap( item => this.annotationsService.saveAnnotationGroup(item).pipe(
