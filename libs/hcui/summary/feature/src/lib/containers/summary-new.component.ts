@@ -115,7 +115,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
         concatMap((quoteCreateRequest) => this.lineItemSummaryService.createAndSendQuote(quoteCreateRequest))
       )
       .subscribe(() => {
-        this.lineItemSummaryService.reloadGridData();
+        this.summaryGrid.reloadGridData();
       });
 
     this.isQuotePanelVisible = false;

@@ -31,19 +31,19 @@ describe('SummaryGridComponent', () => {
 
   const estimateLineItemSummaryServiceStub = {
     getDataSourceConfiguration: () => EMPTY,
-    setGroupKeys() {},
+    setGroupKeys() { },
   };
 
   const translocoServiceStub = {
-    translate() {},
+    translate() { },
   };
 
   const translocoLocaleServiceStub = {
-    localizeNumber() {},
+    localizeNumber() { },
   };
 
   const routerStub = {
-    navigate() {},
+    navigate() { },
   };
 
   const summaryGridColumnDefinitionStub = {
@@ -99,7 +99,7 @@ describe('SummaryGridComponent', () => {
   };
 
   const groupingServiceStub = {
-    addGroups() {},
+    addGroups() { },
     selectedGroupIds$: of([]),
   };
 
@@ -582,7 +582,7 @@ describe('SummaryGridComponent', () => {
           element() {
             return grid;
           },
-          refresh() {},
+          refresh() { },
         },
       };
 
@@ -602,7 +602,7 @@ describe('SummaryGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 0 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -619,7 +619,7 @@ describe('SummaryGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 1 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -635,7 +635,7 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -973,5 +973,24 @@ describe('SummaryGridComponent', () => {
 
       expect(result.visible).toBeFalsy();
     });
+  });
+
+  describe('reloadGridData', () => {
+    it('should reload the gird data', () => {
+      const summaryGridComponent = TestBed.inject(SummaryGridComponent)
+
+      const service = TestBed.inject(EstimateLineItemSummaryService)
+      const dataSourceConfig = <any>{
+        dataSource: {
+          reload: jasmine.createSpy('reload')
+        }
+      }
+      service.getDataSourceConfiguration = () => dataSourceConfig
+
+      summaryGridComponent.reloadGridData();
+
+      expect(dataSourceConfig.dataSource.reload).toHaveBeenCalled();
+    });
+
   });
 });

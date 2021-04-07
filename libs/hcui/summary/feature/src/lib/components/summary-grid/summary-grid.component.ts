@@ -22,6 +22,8 @@ import { formatDate } from '@angular/common';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import CustomStore from 'devextreme/data/custom_store';
+import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -37,6 +39,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   @Output() recordsCountChanged: EventEmitter<any> = new EventEmitter();
   @Output() selectedItems: EventEmitter<any> = new EventEmitter();
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  private gridDataSourceConfig: { store: CustomStore; dataSource: DataSource };
 
   constructor(
     private stateService: StateService,
@@ -47,7 +50,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
     private groupingService: GroupPickerService,
     private translocoLocaleService: TranslocoLocaleService,
-    private summaryFacade: SummaryFacade
+    private summaryFacade: SummaryFacade,
+
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -80,6 +84,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       })
     );
   }
+  reloadGridData() {
+    this.gridDataSourceConfig.dataSource.reload();
+  }
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
@@ -91,6 +98,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         );
         this.gridOptions.dataSource = dataSourceConfig.dataSource;
       });
+
 
     this.summaryFacade.priceUpdateEstimateLineItems$
       .pipe(

@@ -450,13 +450,13 @@ describe('SummaryNewComponent', () => {
       it('should reload the summary grid after the quote has been sent so that the quote information is displayed', () => {
         const lineItemService = TestBed.inject(EstimateLineItemSummaryService);
         lineItemService.createAndSendQuote = jasmine.createSpy('createAndSendQuote').and.returnValue(of(<any>{}));
-        lineItemService.reloadGridData = jasmine.createSpy('reloadGridData');
 
         const stateService = TestBed.inject(StateService);
         stateService.selectedEstimate$ = of(<any>{});
         stateService.selectedCustomer$ = of(<any>{});
 
         const fixture = TestBed.createComponent(SummaryNewComponent);
+        fixture.componentInstance.summaryGrid.reloadGridData = jasmine.createSpy('reloadGridData');
         fixture.componentInstance.isQuotePanelVisible = true;
         fixture.componentInstance.newQuoteModel = <any>{};
         fixture.componentInstance.selectedItemIds = [
@@ -471,7 +471,8 @@ describe('SummaryNewComponent', () => {
         quoteComponent.sendQuotePanel.emit({ vendors: [] });
         fixture.detectChanges();
 
-        expect(lineItemService.reloadGridData).toHaveBeenCalled();
+
+        expect(fixture.componentInstance.summaryGrid.reloadGridData).toHaveBeenCalled();
       });
     });
 
