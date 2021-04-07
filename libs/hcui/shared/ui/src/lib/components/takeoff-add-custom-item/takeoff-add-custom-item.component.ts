@@ -96,7 +96,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         itemType: '',
         manufacturer: '',
         material: '',
-        measureType:'',
+        measureType:'count',
       },
       { validators: sizeValidator }
     );
@@ -110,6 +110,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   handleCustomItemDescriptionChanged($event) {
     this.itemDescriptionChanged.emit($event);
+    this.formUpdated.emit(this.mapToEstimateItem());
   }
 
   onFormSubmit() {
@@ -125,6 +126,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         this.selectedWbsNode = selectedNode;
       }
       this.formSubmitEvent.emit({ estimateItem, node: selectedNode });
+
     }
   }
 
