@@ -1,13 +1,21 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
+import { EMPTY, Subject } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 import { GroupPickerService } from './grouping.service';
 
 describe('Grouping Service', () => {
+  const stateServiceStub = {
+    selectedEstimateId$: EMPTY,
+  };
+
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [],
         declarations: [],
-        providers: [],
+        providers: [
+          { provide: StateService, useFactory: () => stateServiceStub },
+        ],
       });
     })
   );
@@ -59,5 +67,24 @@ describe('Grouping Service', () => {
 
     expect(emittedGroups).toEqual(['group-id']);
     expect(emittedGroups).not.toBe(selectedGroups);
+  });
+
+  it('should reset selected group ids', () => {
+    const stateService = TestBed.inject(StateService);
+    const selectedEstimateId = new Subject<string>();
+    stateService.selectedEstimateId$ = selectedEstimateId.asObservable();
+
+    const subject = TestBed.inject(GroupPickerService);
+    const selectedGroups = ['group-id'];
+
+    //act
+    const emittedGroups = [];
+    subject.selectedGroupIds$.subscribe((groups) => (emittedGroups.push(groups)));        
+    subject.setSelectedGroups(selectedGroups);
+    selectedEstimateId.next("new-estimate-id");
+
+    //assert
+    expect(emittedGroups[1]).toEqual(['group-id']);
+    expect(emittedGroups[2]).toEqual([]);
   });
 });

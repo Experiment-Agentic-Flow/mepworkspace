@@ -53,4 +53,8 @@
     height: 260px;
     max-height: 260px;
   }
+
+  .side-panel-right.open {
+    z-index: 1600 !important;
+  }
 }
