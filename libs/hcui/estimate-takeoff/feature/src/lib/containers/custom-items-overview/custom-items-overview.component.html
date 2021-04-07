@@ -6,6 +6,7 @@
   ></mep-custom-item-grid>
 </div>
 <mep-takeoff-add-custom-item
+  id="takeoffAddCustomItem"
   (formSubmitEvent)="onCustomItemFormSubmit($event)"
   [isFormSubmitted$]="isCustomItemSubmitted$"
   [isSpinnerVisible$]="isCustomItemSpinnerVisible$"
@@ -14,9 +15,11 @@
   [estimateIndustry$]="estimateIndustry$"
   [currencySymbol$]="currencySymbol$"
   [wbsNodes$]="wbsNodes$"
+  [selectedWbsNode]="selectedWbsNode$ | async"
   [selectedEstimateId]="selectedEstimateId"
   [featureWbs]="featureWbs"
   [panelWidth]="382"
+  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
 ></mep-takeoff-add-custom-item>
 <mep-takeoff-add-item
   id="takeoffItemSlider"
@@ -26,7 +29,9 @@
   [isSliderOpened]="isTakeoffItemSliderOpened"
   [panelTopPosition]="'95px'"
   [wbsNodes]="wbsNodes$ | async"
+  [selectedWbsNode]="selectedWbsNode$ | async"
   [featureWbs]="featureWbs"
   (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
   (formCanceled)="onCancelForm()"
+  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
 ></mep-takeoff-add-item>

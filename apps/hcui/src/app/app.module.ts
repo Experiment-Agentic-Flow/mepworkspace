@@ -100,7 +100,8 @@ import { purchaseOrdersConfig} from './module-configs/purchase-orders.config';
 import { HcuiPurchaseOrdersDataAccessModule } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { HcuiPurchaseOrdersFeatureModule} from '@hcworkspace/hcui/purchase-orders/feature';
 import { HcuiProcurementListsDataAccessModule } from '@hcworkspace/hcui/procurement-lists/data-access';
-import { HcuiProcurementListsFeatureModule} from '@hcworkspace/hcui/procurement-lists/feature';
+import { HcuiProcurementListsFeatureModule } from '@hcworkspace/hcui/procurement-lists/feature';
+import { procurementListsConfig } from './module-configs/procurement-lists.config'
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
@@ -267,7 +268,7 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
     SharedSitesDataAccessModule.forRoot(sitesConfig),
     HcuiPurchaseOrdersDataAccessModule.forRoot(purchaseOrdersConfig),
     HcuiPurchaseOrdersFeatureModule,
-    HcuiProcurementListsDataAccessModule,
+    HcuiProcurementListsDataAccessModule.forRoot(procurementListsConfig),
     HcuiProcurementListsFeatureModule,
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),

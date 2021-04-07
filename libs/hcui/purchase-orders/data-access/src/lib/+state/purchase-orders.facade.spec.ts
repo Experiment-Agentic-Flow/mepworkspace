@@ -186,4 +186,15 @@ describe('PurchaseOrdersFacade', () => {
 
     expect(action).toEqual(PurchaseOrdersAction.loadSites());
   });
+
+  it('loadContacts() should dispatch a LoadContacts action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch');
+    const facade = new PurchaseOrdersFacade(store);
+
+    facade.loadContacts();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(PurchaseOrdersAction.loadContacts());
+  });
+
 });

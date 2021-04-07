@@ -11,10 +11,14 @@ import { Annotation } from "../models/annotation.model";
 @Injectable()
 export class AnnotationsFacade {
 
+  annotationGroups$ = this.store.select(annotationsQuery.getAnnotationGroups);
   annotationsTemplate$ = this.store.select(annotationsQuery.getAnnotationsTemplate);
   currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentLineItemQuantity);
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
   flattenedAnnotations$ = this.store.select(annotationsQuery.getFlattenedAnnotations);
+  isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
+  isAnnotationGroupError$ = this.store.select(annotationsQuery.getIsAnnotationGroupError);
+  isCanvasRefreshEnabled$ = this.store.select(annotationsQuery.getIsCanvasRefreshEnabled);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -28,6 +32,10 @@ export class AnnotationsFacade {
 
   updateCurrentAnnotationGroup(shapes: Annotation[]){
     this.store.dispatch(AnnotationActions.updateCurrentAnnotationGroup(shapes));
+  }
+
+  updateAnnotationGroup(annotationGroup){
+    this.store.dispatch(AnnotationActions.updateAnnotationGroup(annotationGroup));
   }
 
   cancelTakeoff() {
@@ -50,7 +58,16 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId));
   }
 
+  deleteAnnotationGroupById(id: string) {
+    this.store.dispatch(AnnotationActions.deleteAnnotationGroupById(id));
+  }
+
+
   saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {
     this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup))
+  }
+
+  toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {
+    this.store.dispatch(AnnotationActions.toggleCanvasRefresh(isCanvasRefreshEnabled));
   }
 }

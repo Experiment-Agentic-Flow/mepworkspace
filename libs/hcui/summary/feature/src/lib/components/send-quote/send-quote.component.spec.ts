@@ -13,6 +13,7 @@ import { MockDirective } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
+import { Contact } from '@hcworkspace/shared/contacts/data-access';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -21,9 +22,9 @@ import { By } from '@angular/platform-browser';
     {
       provide: NG_ASYNC_VALIDATORS,
       useExisting: forwardRef(() => UniqueQuoteNameValidatorStubDirective),
-      multi: true
-    }
-  ]
+      multi: true,
+    },
+  ],
 })
 class UniqueQuoteNameValidatorStubDirective {
   // tslint:disable-next-line: no-input-rename
@@ -44,13 +45,13 @@ describe('SendQuoteComponent', () => {
     config: {
       availableLangs: ['ro-ro'],
       defaultLang: 'ro-ro',
-      reRenderOnLangChange: false
+      reRenderOnLangChange: false,
     },
-    langChanges$: of()
+    langChanges$: of(),
   };
 
   const summaryFacadeStub = <any>{
-    loadContacts() {}
+    loadContacts() {},
   };
 
   @Component({ selector: 'mep-contact-select', template: '' })
@@ -63,7 +64,7 @@ describe('SendQuoteComponent', () => {
       return of([]);
     },
     selectedEstimate$: of({}),
-    selectedCustomer$: of({}),    
+    selectedCustomer$: of({}),
   };
 
   beforeEach(async(() => {
@@ -72,21 +73,21 @@ describe('SendQuoteComponent', () => {
         SendQuoteComponent,
         UniqueQuoteNameValidatorStubDirective,
         ContactSelectStubComponent,
-        MockDirective(FeatureToggleDirective)
+        MockDirective(FeatureToggleDirective),
       ],
       imports: [
         FormsModule,
         TranslocoModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
-        RouterTestingModule
+        RouterTestingModule,
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub }
-      ]
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
     }).compileComponents();
   }));
 
@@ -98,8 +99,8 @@ describe('SendQuoteComponent', () => {
       vendors: [
         {
           vendorName: '',
-          vendorEmail: ''
-        }
+          vendorEmail: '',
+        },
       ],
       textContent: '',
       htmlContent: '',
@@ -111,14 +112,14 @@ describe('SendQuoteComponent', () => {
       estimateId: '',
       dueDate: null,
       estimate: null,
-      drawings: []
+      drawings: [],
     };
 
     fixture = TestBed.createComponent(SendQuoteComponent);
     component = fixture.componentInstance;
     const contactSelectViewChildSpyObj = jasmine.createSpyObj('ContactSelectComponent', [
       'clearSelectedContacts',
-      'validateSelectedContacts'
+      'validateSelectedContacts',
     ]);
     component.contactSelectComponent = contactSelectViewChildSpyObj;
     component.sendQuoteModel = sendQuoteModel;
@@ -127,11 +128,11 @@ describe('SendQuoteComponent', () => {
     const fb = new FormBuilder();
     const formGroup = fb.group({
       'send-quote-title': {
-        valid: true
-      }
+        valid: true,
+      },
     });
     component.submitQuoteForm = <NgForm>{
-      form: formGroup
+      form: formGroup,
     };
 
     jasmine.getEnv().allowRespy(true);
@@ -145,7 +146,7 @@ describe('SendQuoteComponent', () => {
     fixture = TestBed.createComponent(SendQuoteComponent);
     component = fixture.componentInstance;
     component.sendQuoteModel = <any>{};
-    spyOn(component, 'startEditSubject')
+    spyOn(component, 'startEditSubject');
 
     fixture.detectChanges();
 
@@ -286,14 +287,20 @@ describe('SendQuoteComponent', () => {
       { id: '2', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@gmail.com', company: '' },
       { id: '3', firstName: '', lastName: '', email: 'mike.ralph@gmail.com', company: 'Trimble' },
       { id: '4', firstName: '', lastName: '', email: 'mike.ralph@gmail.com', company: '' },
-      { id: '5', firstName: '', lastName: '', email: '  mike.ralph@gmail.com  ', company: '' }
+      { id: '5', firstName: '', lastName: '', email: '  mike.ralph@gmail.com  ', company: '' },
+      { id: '6', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@gmail.com', company: null },
+      { id: '7', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' },
+      { id: '8', firstName: 'Mike', lastName: 'Ralph', email: null, company: null },
     ];
     const vendors = [
       { vendorName: 'Alan Harper (Trimble)', vendorEmail: 'alan.harper@trimble.com' },
       { vendorName: 'Mike Ralph', vendorEmail: 'mike.ralph@gmail.com' },
       { vendorName: '(Trimble)', vendorEmail: 'mike.ralph@gmail.com' },
       { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com' },
-      { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com' }
+      { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com' },
+      { vendorName: 'Mike Ralph', vendorEmail: 'mike.ralph@gmail.com' },
+      { vendorName: 'Mike Ralph (Trimble)', vendorEmail: undefined },
+      { vendorName: 'Mike Ralph', vendorEmail: undefined },
     ];
 
     component.onSelectedContactsChange(contacts);
@@ -382,7 +389,6 @@ describe('SendQuoteComponent', () => {
     });
   });
 
-
   it('startEditSubject should call translateTemplate', () => {
     const translocoService = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translocoService, 'translate');
@@ -425,10 +431,13 @@ describe('SendQuoteComponent', () => {
     it('it should block submission if the contact selection is invalid', () => {
       const testForm = <NgForm>{
         valid: true,
-        value: {}
+        value: {},
       };
 
-      const contactSelectViewChildSpy = spyOn(component.contactSelectComponent, 'validateSelectedContacts').and.returnValue(false);
+      const contactSelectViewChildSpy = spyOn(
+        component.contactSelectComponent,
+        'validateSelectedContacts'
+      ).and.returnValue(false);
 
       expect(component.submitForm(testForm)).toBe(false);
       expect(contactSelectViewChildSpy).toHaveBeenCalledTimes(1);
@@ -437,7 +446,7 @@ describe('SendQuoteComponent', () => {
     it('should block submission if form is not valid', () => {
       const testForm = <NgForm>{
         valid: false,
-        value: {}
+        value: {},
       };
 
       spyOn(component.contactSelectComponent, 'validateSelectedContacts').and.returnValue(true);
@@ -450,7 +459,7 @@ describe('SendQuoteComponent', () => {
     it('should allow submission if form is valid', () => {
       const testForm = <NgForm>{
         valid: true,
-        value: {}
+        value: {},
       };
 
       spyOn(component.contactSelectComponent, 'validateSelectedContacts').and.returnValue(true);
@@ -464,7 +473,7 @@ describe('SendQuoteComponent', () => {
     it('should block submission with if text has not been entered', () => {
       const testForm = <NgForm>{
         valid: false,
-        value: {}
+        value: {},
       };
 
       spyOn(component.contactSelectComponent, 'validateSelectedContacts').and.returnValue(true);
@@ -477,7 +486,7 @@ describe('SendQuoteComponent', () => {
     it('should allow submission if text has been entered', () => {
       const testForm = <NgForm>{
         valid: true,
-        value: {}
+        value: {},
       };
 
       spyOn(component.contactSelectComponent, 'validateSelectedContacts').and.returnValue(true);
@@ -521,14 +530,14 @@ describe('SendQuoteComponent', () => {
   it('uploadedFilesChange should call processFileForModel for each file', () => {
     const mockEvent = {
       srcElement: {
-        files: [{}, {}, {}]
-      }
+        files: [{}, {}, {}],
+      },
     };
 
     const mockEl = {
       nativeElement: {
-        value: null
-      }
+        value: null,
+      },
     };
 
     component.additionalAttachmentUpload = mockEl;
@@ -542,14 +551,14 @@ describe('SendQuoteComponent', () => {
   it("uploadedFilesChange should null the additionalAttachmentUpload element's value so change event fires on reupload of same file", () => {
     const mockEvent = {
       srcElement: {
-        files: [{}, {}, {}]
-      }
+        files: [{}, {}, {}],
+      },
     };
 
     const mockEl = {
       nativeElement: {
-        value: 'RANDOM VALUEEEE'
-      }
+        value: 'RANDOM VALUEEEE',
+      },
     };
 
     component.additionalAttachmentUpload = mockEl;
@@ -681,7 +690,7 @@ describe('SendQuoteComponent', () => {
     expect(component.allFilesUnderLimit()).toBeTruthy();
   });
 
-  it('should load contacts', () => {  
+  it('should load contacts', () => {
     const summaryFacade = TestBed.inject(SummaryFacade);
     const summarySpy = spyOn<any>(summaryFacade, 'loadContacts');
 
@@ -689,5 +698,23 @@ describe('SendQuoteComponent', () => {
 
     expect(summarySpy).toHaveBeenCalledTimes(1);
   });
-  
+
+  it('addCustomEmailOnlyContactTag should return a contact object which contains just an id and an email with identical values', () => {
+    const expectedContact: Contact = {
+      id: 'mike.ralph@trimble.com',
+      email: 'mike.ralph@trimble.com',
+      phoneNumber: '',
+      firstName: '',
+      lastName: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    const emailOnlyContact: Contact = component.addCustomEmailOnlyContactTag('mike.ralph@trimble.com');
+    expect(emailOnlyContact).toEqual(expectedContact);
+  });
 });
