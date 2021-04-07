@@ -9,44 +9,42 @@ import { combineLatest } from 'rxjs';
   providedIn: 'root',
 })
 export class NotificationService {
-  constructor(private summaryFacade: SummaryFacade, private transloco: TranslocoService) { }
+  constructor(private summaryFacade: SummaryFacade, private transloco: TranslocoService) {}
 
-  priceUpdateNotification$ = combineLatest([this.summaryFacade.priceUpdateEstimateLineItemsLoaded$, this.summaryFacade.priceUpdateEstimateLineItems$])
-    .pipe(
-      filter(([isloaded, _]) => !!isloaded),
-      map(([_, priceUpdatedEstimateLineItems]) => {
-        if (priceUpdatedEstimateLineItems.length > 0) {
-          return [
-            {
-              heading: this.transloco.translate('newSummary.notifications.pricingUpdateHeading'),
-              message: `${priceUpdatedEstimateLineItems.length} ${this.transloco.translate(
-                'newSummary.notifications.pricingUpdateMessage'
-              )}`,
-              type: 'info',
-              priority: 1,
-              key: 'pricingUpdate',
-            } as SummaryNotificationModel,
-          ];
-        }
-        return [];
-      })
-    );
+  priceUpdateNotification$ = this.summaryFacade.priceUpdateEstimateLineItems$.pipe(
+    map((priceUpdatedEstimateLineItems) => {
+      if (priceUpdatedEstimateLineItems.length > 0) {
+        return [
+          {
+            heading: this.transloco.translate('newSummary.notifications.pricingUpdateHeading'),
+            message: `${priceUpdatedEstimateLineItems.length} ${this.transloco.translate(
+              'newSummary.notifications.pricingUpdateMessage'
+            )}`,
+            type: 'info',
+            priority: 1,
+            key: 'pricingUpdate',
+          } as SummaryNotificationModel,
+        ];
+      }
+      return [];
+    })
+  );
 
   missingPriceNotification$ = this.summaryFacade.summaryNotifications$.pipe(
     map((notification) => notification.missingNetPriceCount),
     map((missingPriceCount) => {
       return missingPriceCount
         ? [
-          {
-            heading: this.transloco.translate('newSummary.notifications.missingPriceHeading'),
-            message: `${missingPriceCount} ${this.transloco.translate(
-              'newSummary.notifications.missingPriceMessage'
-            )}`,
-            type: 'warning',
-            priority: 2,
-            key: 'missingPrice',
-          } as SummaryNotificationModel,
-        ]
+            {
+              heading: this.transloco.translate('newSummary.notifications.missingPriceHeading'),
+              message: `${missingPriceCount} ${this.transloco.translate(
+                'newSummary.notifications.missingPriceMessage'
+              )}`,
+              type: 'warning',
+              priority: 2,
+              key: 'missingPrice',
+            } as SummaryNotificationModel,
+          ]
         : [];
     })
   );
@@ -56,16 +54,16 @@ export class NotificationService {
     map((missingLaborCount) => {
       return missingLaborCount
         ? [
-          {
-            heading: this.transloco.translate('newSummary.notifications.missingLaborHeading'),
-            message: `${missingLaborCount} ${this.transloco.translate(
-              'newSummary.notifications.missingLaborMessage'
-            )}`,
-            type: 'warning',
-            priority: 2,
-            key: 'missingLabor',
-          } as SummaryNotificationModel,
-        ]
+            {
+              heading: this.transloco.translate('newSummary.notifications.missingLaborHeading'),
+              message: `${missingLaborCount} ${this.transloco.translate(
+                'newSummary.notifications.missingLaborMessage'
+              )}`,
+              type: 'warning',
+              priority: 2,
+              key: 'missingLabor',
+            } as SummaryNotificationModel,
+          ]
         : [];
     })
   );
