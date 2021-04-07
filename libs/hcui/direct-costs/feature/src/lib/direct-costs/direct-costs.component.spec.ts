@@ -1,9 +1,8 @@
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
 import { of } from 'rxjs';
 import { Component, Input } from '@angular/core';
-
 import { DirectCostsComponent } from './direct-costs.component';
 
 describe('DirectCostsComponent', () => {
@@ -23,8 +22,11 @@ describe('DirectCostsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DirectCostsComponent, DirectCostsPanelStub],
-      imports: [TranslocoModule],
-      providers: [{ provide: DirectCostsFacade, useFactory: () => directCostsFacadeStub }],
+      imports: [TranslocoTestingModule],
+      providers: [
+        { provide: DirectCostsFacade, useFactory: () => directCostsFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     }).compileComponents();
   });
 

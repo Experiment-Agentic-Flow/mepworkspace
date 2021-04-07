@@ -4,19 +4,23 @@
   .title {
     font-size: 18px;
     color: $col_gray_8;
-    margin: 3px 0 0 0;
+    margin: 0;
     padding: $spacing-02;
   }
 
   .header {
     background-color: $col_trimble_gray_light;
     height: 44px;
+    align-items: center;
   }
 
   #closePanel {
     background-color: $col_trimble_gray_light;
     padding: $spacing-02;
-    margin: 4px 0 0 0;
+  }
+
+  .close-icon-holder {
+    margin: 0;
   }
 
   .side-panel-right.open {

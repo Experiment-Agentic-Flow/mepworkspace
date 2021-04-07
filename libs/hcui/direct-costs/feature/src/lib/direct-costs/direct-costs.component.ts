@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
-
 import { DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
 
 @Component({
@@ -10,6 +9,7 @@ import { DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
 })
 export class DirectCostsComponent implements OnInit {
   isPanelOpened$: Observable<boolean>;
+
   constructor(private directCostsFacade: DirectCostsFacade) {}
 
   ngOnInit(): void {

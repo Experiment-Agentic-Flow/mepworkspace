@@ -2,7 +2,6 @@ import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route } from '@angular/router';
 import { TranslocoModule } from '@ngneat/transloco';
-
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { DirectCostsConfig, DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';

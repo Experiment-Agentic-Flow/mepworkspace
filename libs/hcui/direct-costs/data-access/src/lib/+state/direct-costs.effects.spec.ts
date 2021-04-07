@@ -3,7 +3,6 @@ import { Observable } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule, DataPersistence } from '@nrwl/angular';
-
 import { DirectCostsEffects } from './direct-costs.effects';
 
 describe('DirectCostsEffects', () => {

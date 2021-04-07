@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-
 import { HcuiDirectCostsFeatureModule } from './hcui-direct-costs-feature.module';
 
-describe('HcuiEstimateTakeoffFeatureModule', () => {
+describe('HcuiDirectCostsFeatureModule', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HcuiDirectCostsFeatureModule.forRoot(<any>{})],

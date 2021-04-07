@@ -1,7 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoModule } from '@ngneat/transloco';
-
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DirectCostsPanelComponent } from './direct-costs-panel.component';
 
 describe('DirectCostsPanelComponent', () => {
@@ -21,7 +20,8 @@ describe('DirectCostsPanelComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DirectCostsPanelComponent, SliderPanelStub],
-      imports: [TranslocoModule],
+      imports: [TranslocoTestingModule],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 

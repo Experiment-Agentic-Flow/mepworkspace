@@ -1,5 +1,4 @@
 import { using } from 'jasmine-test-cases';
-
 import * as DirectCostsActions from './direct-costs.actions';
 import { directCostsReducer, DirectCostsState, initialState } from './direct-costs.reducer';
 
