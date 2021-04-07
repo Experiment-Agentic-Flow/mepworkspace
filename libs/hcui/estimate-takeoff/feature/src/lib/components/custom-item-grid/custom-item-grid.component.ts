@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { StateService } from '../../application-services/state.service';
-import { takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
@@ -31,6 +31,12 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       this.gridOptions.scrolling.mode = 'virtual';
       this.gridOptions.paging.pageSize = 100;
     });
+    this.stateService.userId$
+      .pipe(
+        take(1),
+        map(userId => `custom-item-grid-user-state-${userId}`)
+      )
+      .subscribe(gridStorageKey => this.gridOptions.stateStoring.storageKey = gridStorageKey);
   }
 
   ngOnInit() {
