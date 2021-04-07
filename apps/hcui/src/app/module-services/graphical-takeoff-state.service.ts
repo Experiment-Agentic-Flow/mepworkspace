@@ -133,33 +133,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     );
   };
 
-  deleteTakeoff(estimateLineItemId: string, itemDescription: string): Observable<any> {
-    const deleteAnnotationGroup$ = this.annotationsFacade.flattenedAnnotations$.pipe(
-      take(1)
-    );
-
-    const deleteEstimateLineItem$ = this.estimateLineItemService.deleteEstimateLineItem(estimateLineItemId).pipe(
-      take(1),
-      retry(3),
-      map((complete) => complete)
-    );
-
-    this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId);
-
-    return forkJoin([concat(deleteEstimateLineItem$, deleteAnnotationGroup$)]).pipe(
-      take(1),
-      tap(_ => {
-        this.estimateLineItemService.reloadItems();
-        if (itemDescription) {
-          this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
-        }
-        else {
-          this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
-        }
-      }),
-    );
-  };
-
   deleteAnnotationGroupById = (id: string) => this.annotationsFacade.deleteAnnotationGroupById(id);
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
   createEstimateLineItem = (estimateLineItemCreationConfig: EstimateLineItemCreationConfig) => this.estimateLineItemService.createEstimateLineItemFromCatalog(
@@ -207,6 +180,61 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
         return EMPTY;
       }));
   }
+
+  deleteTakeoff(estimateLineItemId: string, itemDescription: string): Observable<any> {
+    const { isEstimateItemDeleted$, isEstimateItemError$ } = this.estimateTakeoffFacade;
+    const { isAnnotationGroupDeleted$, isAnnotationGroupError$ } = this.annotationsFacade;
+    console.log("here");
+    this.estimateTakeoffFacade.deleteEstimateLineItem(estimateLineItemId);
+
+    const estimateLineItemErrorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemDeleted$]).pipe(
+      filter(([error, success]) => error || success),
+      take(1),
+      map(([error, success])=> {
+        if (error) {
+          this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'))
+          throw new Error('Estimate line item deletion failed');
+        }
+        if (success) {
+          this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId);
+          return true;
+        }
+      })
+    );
+
+    const annotationGroupErrorOrSuccess$ = combineLatest([isAnnotationGroupError$, isAnnotationGroupDeleted$]).pipe(
+      filter(([error, success]) => error || success),
+      take(1),
+      tap(([error, success])=> {
+        if (error) {
+          this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'))
+          throw new Error('Annotation deletion failed');
+        }
+        if (success) {
+          return true;
+        }
+      })
+    );
+
+    //wait for isEstimateItemQuantityDeleted to complete, then isAnnotationGroupDeleted to complete and then emit the final value from the last observable i.e 'true'.
+    return forkJoin([concat(estimateLineItemErrorOrSuccess$, annotationGroupErrorOrSuccess$)]).pipe(
+      tap((success) => {
+        if(success) {
+          console.log("success", success);
+          if (itemDescription) {
+            this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
+          }
+          else {
+            this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
+          }
+          this.estimateLineItemService.reloadItems();
+        }
+      }),
+      catchError(error => {
+        return throwError(error);
+      })
+    );
+  };
 
   updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number) {
     const { isEstimateItemQuantityUpdated$, isEstimateItemError$ } = this.estimateTakeoffFacade;
