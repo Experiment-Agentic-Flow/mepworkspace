@@ -6,7 +6,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   styleUrls: ['./direct-costs-panel.component.scss'],
 })
 export class DirectCostsPanelComponent implements OnInit {
-  @Input() isPanelOpen: boolean;
+  @Input() isPanelOpened: boolean;
   @Output() public closeDirectCostsPanel = new EventEmitter<any>();
 
   constructor() {}

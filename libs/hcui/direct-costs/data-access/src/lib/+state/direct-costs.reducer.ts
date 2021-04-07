@@ -14,7 +14,7 @@ export const initialState: DirectCostsState = {
   isPanelOpened: false,
 };
 
-export function estimatesTakeoffReducer(
+export function directCostsReducer(
   state: DirectCostsState = initialState,
   action: DirectCostsActions.DirectCostsActionsUnion
 ): DirectCostsState {

@@ -7,10 +7,11 @@ import { directCostsQuery } from './direct-costs.selectors';
 
 @Injectable()
 export class DirectCostsFacade {
-  isPanelOpen$ = this.store.select(directCostsQuery.getIsPanelOpened);
+  isPanelOpened$ = this.store.select(directCostsQuery.getIsPanelOpened);
+
   constructor(private store: Store<DirectCostsPartialState>) {}
 
-  toggleSlider(opened: boolean) {
+  togglePanel(opened: boolean) {
     this.store.dispatch(DirectCostsActions.togglePanel({ opened }));
   }
 }

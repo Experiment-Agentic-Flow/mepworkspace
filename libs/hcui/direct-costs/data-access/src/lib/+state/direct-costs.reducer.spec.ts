@@ -1,35 +1,25 @@
-import { DirectCostsEntity } from './direct-costs.models';
+import { using } from 'jasmine-test-cases';
+
 import * as DirectCostsActions from './direct-costs.actions';
-import { State, initialState, reducer } from './direct-costs.reducer';
+import { directCostsReducer, DirectCostsState, initialState } from './direct-costs.reducer';
 
 describe('DirectCosts Reducer', () => {
-  const createDirectCostsEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as DirectCostsEntity);
-
   beforeEach(() => {});
 
-  describe('valid DirectCosts actions', () => {
-    it('loadDirectCostsSuccess should return set the list of known DirectCosts', () => {
-      const directCosts = [createDirectCostsEntity('PRODUCT-AAA'), createDirectCostsEntity('PRODUCT-zzz')];
-      const action = DirectCostsActions.loadDirectCostsSuccess({ directCosts });
+  using
+    .cases([true, false])
+    .it("should open or hide the Direct Costs side panel based on togglePanel action's payload", (payload: boolean) => {
+      const action = DirectCostsActions.togglePanel({ opened: payload });
+      const result: DirectCostsState = directCostsReducer(initialState, action);
 
-      const result: State = reducer(initialState, action);
-
-      expect(result.loaded).toBe(true);
-      expect(result.ids.length).toBe(2);
+      expect(result).toBeDefined();
+      expect(result.isPanelOpened).toBe(payload);
     });
-  });
 
-  describe('unknown action', () => {
-    it('should return the previous state', () => {
-      const action = {} as any;
+  it('should return the previous state', () => {
+    const action = {} as any;
+    const result = directCostsReducer(undefined, action);
 
-      const result = reducer(initialState, action);
-
-      expect(result).toBe(initialState);
-    });
+    expect(result).toBe(initialState);
   });
 });

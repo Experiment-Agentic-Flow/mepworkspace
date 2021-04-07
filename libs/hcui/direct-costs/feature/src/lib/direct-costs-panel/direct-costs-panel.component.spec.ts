@@ -1,4 +1,6 @@
+import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoModule } from '@ngneat/transloco';
 
 import { DirectCostsPanelComponent } from './direct-costs-panel.component';
 
@@ -6,9 +8,20 @@ describe('DirectCostsPanelComponent', () => {
   let component: DirectCostsPanelComponent;
   let fixture: ComponentFixture<DirectCostsPanelComponent>;
 
+  @Component({ selector: 'mep-slider-panel', template: '' })
+  class SliderPanelStub {
+    @Input() canTrapFocus = true;
+    @Input() isOpen = false;
+    @Input() isFooterHidden = false;
+    @Input() isHeaderHidden = false;
+    @Input() showCloseBtn = true;
+    @Input() panelWidth = 320;
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DirectCostsPanelComponent],
+      declarations: [DirectCostsPanelComponent, SliderPanelStub],
+      imports: [TranslocoModule],
     }).compileComponents();
   });
 
@@ -20,5 +33,14 @@ describe('DirectCostsPanelComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit an event which indicates closing of the Direct Costs side panel', () => {
+    spyOn(component.closeDirectCostsPanel, 'emit');
+    fixture.detectChanges();
+
+    component.onClosePanel();
+
+    expect(component.closeDirectCostsPanel.emit).toHaveBeenCalledWith('close');
   });
 });
