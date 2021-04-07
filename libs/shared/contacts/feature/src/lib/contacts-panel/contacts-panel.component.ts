@@ -12,11 +12,10 @@ export class ContactsPanelComponent implements OnInit {
   private currentSelectedContact: Contact;
   @Input() isSpinnerVisible: boolean;
   @Input() isPanelOpen: boolean;
-  @Input() isFormChanged: boolean;
   @Output() public closeContactsPanel = new EventEmitter<any>();
   @Output() public saveContact = new EventEmitter<Contact>();
   @Output() public deleteContact = new EventEmitter<string>();
-  @Output() public isFormContactChanged = new EventEmitter<any>();
+  @Output() public contactChanged = new EventEmitter<any>();
 
   @Input('selectedContact') set selectedContact(value: Contact) {
     this.currentSelectedContact = value;
@@ -45,10 +44,10 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   onClosePanel() {
-    this.dialogResult(this.closeContactsPanelEmit.bind(this));
+    this.dialogResult(this.closePanel.bind(this));
   }
 
-  private closeContactsPanelEmit() {
+  private closePanel() {
     this.reset();
     this.closeContactsPanel.emit('close');
   }
@@ -67,7 +66,7 @@ export class ContactsPanelComponent implements OnInit {
 
   private emitChangedObject(isChangedForm: boolean) {
     const changedObject = { isChangedForm: isChangedForm, isEdit: this.isEdit };
-    this.isFormContactChanged.emit(changedObject);
+    this.contactChanged.emit(changedObject);
   }
 
   private dialogResult(callback: () => any): void {

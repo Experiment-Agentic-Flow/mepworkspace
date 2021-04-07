@@ -6,12 +6,10 @@ const getContacts = createSelector(getContactsState, (state) => state.contacts);
 const getLoadedContactsStatus = createSelector(getContactsState, (state) => state.loadedContactsStatus);
 const getStatus = createSelector(getContactsState, (state) => state.isBusy);
 const getStatusPanel = createSelector(getContactsState, (state) => state.isPanelOpen);
-const getFormStatus = createSelector(getContactsState, (state) => state.isFormChanged);
 
 export const contactsQuery = {
   getContacts,
   getLoadedContactsStatus,
   getStatus,
   getStatusPanel,
-  getFormStatus,
 };
