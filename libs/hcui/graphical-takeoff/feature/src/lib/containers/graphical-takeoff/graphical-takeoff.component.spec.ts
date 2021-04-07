@@ -1063,6 +1063,12 @@ describe('GraphicalTakeoffComponent', () => {
         expect(result).toEqual(1000 / 500 / 96);
       });
 
+      it('getScaleMultiplier should return null if no scale set', () => {
+        const result = component.getScaleMultiplier(null);
+
+        expect(result).toEqual(null);
+      });
+
       it('getScaleMultiplier should return the scale multiplier for metric', () => {
         const mockScale = {
           id: 'test-scale-1',
@@ -1710,7 +1716,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isBottomPanelOpen).toEqual(true);
     });
 
-    it('onCancelForm should call State Service and cancel current takeoff and emit deselectRow when takeoff mode is existing custom item', () => {
+    it('onCancelForm should call State Service and cancel current takeoff and emit deselectRow and set Takeoff mode back to newCustomItem when takeoff mode is existing custom item', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -1730,6 +1736,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.clearSelectedEstimateLineItem).toHaveBeenCalled();
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       expect(component.shouldDeselectCustomItemRow.next).toHaveBeenCalledWith(true);
+      expect(component.takeoffMode.toString()).toBe(TakeoffMode.NewCustomItem.toString());
     });
 
     it('onCancelForm should call handleEstimateLineItemQuantityCleared when takeoff mode is new custom item', () => {
