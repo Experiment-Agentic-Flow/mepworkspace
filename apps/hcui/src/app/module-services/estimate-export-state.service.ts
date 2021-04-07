@@ -26,7 +26,7 @@ export class EstimateExportStateService extends StateService {
     return this.summaryService.getSummaryWithDrawings(drawingList, estimate);
   }
 
-  getSummary(estimateId: string) {
-    return this.estimateLineItemSummaryService.getSummary(estimateId);
+  getSummary(estimateId: string, rollUpKeys: string[]) {
+    return this.estimateLineItemSummaryService.getSummary(estimateId, rollUpKeys);
   }
 }
