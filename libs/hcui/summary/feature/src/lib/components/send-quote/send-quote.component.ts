@@ -12,7 +12,7 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'mep-send-quote',
   templateUrl: './send-quote.component.html',
-  styleUrls: ['./send-quote.component.scss']
+  styleUrls: ['./send-quote.component.scss'],
 })
 export class SendQuoteComponent implements OnInit {
   @Output() closeSendQuotePanel = new EventEmitter<any>();
@@ -30,7 +30,7 @@ export class SendQuoteComponent implements OnInit {
   editingSubject = false;
   isTranslationNeeded = true;
   isQuoteMessageInvalid = false;
-  sender: { name: string, email: string };  
+  sender: { name: string; email: string };
   attachedFiles: File[] = []; // Separate array of the raw (pre-base64 conversion) "File" types so we can keep track of their size
   totalFileSizeMB = 0;
   maxNumAttachments = 50; // Currently 50 but made this a variable so we don't have to ctrl+f 50 everywhere if we change this
@@ -41,14 +41,12 @@ export class SendQuoteComponent implements OnInit {
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
     private router: Router
-  ) {
-  }
+  ) {}
 
   ngOnInit() {
-    
     this.summaryFacade.loadContacts();
 
-    if(!this.sendQuoteModel.subject) {
+    if (!this.sendQuoteModel.subject) {
       this.startEditSubject();
     }
 
@@ -96,7 +94,8 @@ export class SendQuoteComponent implements OnInit {
   startEditSubject() {
     this.translateTemplate();
     this.editingSubject = true;
-    setTimeout(() => { // For some reason this doesn't work if called inline but always works with 0 timeout
+    setTimeout(() => {
+      // For some reason this doesn't work if called inline but always works with 0 timeout
       this.selectVendorQuoteTitleInput();
     }, 0);
   }
@@ -104,8 +103,7 @@ export class SendQuoteComponent implements OnInit {
   endEditSubject() {
     if (this.submitQuoteForm?.form.controls['send-quote-title'].valid) {
       this.editingSubject = false;
-    }
-    else {
+    } else {
       this.selectVendorQuoteTitleInput();
     }
   }
@@ -143,14 +141,12 @@ export class SendQuoteComponent implements OnInit {
     if (exists) {
       //console.log("Duplicate file '" + file.name + "' already attached to quote request");
       return;
-    }
-    else {
-      this.convertToBase64String(file).then(result => {
+    } else {
+      this.convertToBase64String(file).then((result) => {
         this.sendQuoteModel.attachments.push({
           fileName: file.name,
-          fileData: <string>result
-        }
-        );
+          fileData: <string>result,
+        });
         this.attachedFiles.push(file);
         this.updateTotalFileSize();
       });
@@ -168,11 +164,11 @@ export class SendQuoteComponent implements OnInit {
       const reader = new FileReader();
       reader.readAsDataURL(file); // This converts to base64 string (with some extra stuff in front)
       reader.onload = () => {
-        let stringResult = (<string>reader.result);
+        let stringResult = <string>reader.result;
         stringResult = stringResult.substring(stringResult.indexOf(',') + 1); // Strips out preceding info in base64 string
         resolve(stringResult);
-      }
-      reader.onerror = error => reject(error);
+      };
+      reader.onerror = (error) => reject(error);
     });
   }
 
@@ -182,8 +178,8 @@ export class SendQuoteComponent implements OnInit {
   }
 
   convertToMB(bytes: number) {
-    const sizeKB = (bytes / 1024);
-    const sizeMB = (sizeKB / 1024);
+    const sizeKB = bytes / 1024;
+    const sizeMB = sizeKB / 1024;
     return sizeMB;
   }
 
@@ -207,8 +203,10 @@ export class SendQuoteComponent implements OnInit {
 
   translateTemplate() {
     if (this.isTranslationNeeded) {
-      this.sendQuoteModel.htmlContent = this.translocoService.translate('summary.template',
-        { name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress });
+      this.sendQuoteModel.htmlContent = this.translocoService.translate('summary.template', {
+        name: this.sendQuoteModel.fromName,
+        email: this.sendQuoteModel.fromAddress,
+      });
       this.sender = { name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress };
     }
   }
@@ -219,7 +217,11 @@ export class SendQuoteComponent implements OnInit {
       return;
     }
     if (this.sendQuoteModel.htmlContent.toLocaleLowerCase().includes(this.sender.name.toLocaleLowerCase())) {
-      this.sendQuoteModel.htmlContent = this.replaceAll(this.sendQuoteModel.htmlContent, this.sender.name, this.sendQuoteModel.fromName);
+      this.sendQuoteModel.htmlContent = this.replaceAll(
+        this.sendQuoteModel.htmlContent,
+        this.sender.name,
+        this.sendQuoteModel.fromName
+      );
     }
     this.sender.name = this.sendQuoteModel.fromName;
   }
@@ -230,13 +232,17 @@ export class SendQuoteComponent implements OnInit {
       return;
     }
     if (this.sendQuoteModel.htmlContent.toLocaleLowerCase().includes(this.sender.email.toLocaleLowerCase())) {
-      this.sendQuoteModel.htmlContent = this.replaceAll(this.sendQuoteModel.htmlContent, this.sender.email, this.sendQuoteModel.fromAddress);
+      this.sendQuoteModel.htmlContent = this.replaceAll(
+        this.sendQuoteModel.htmlContent,
+        this.sender.email,
+        this.sendQuoteModel.fromAddress
+      );
     }
     this.sender.email = this.sendQuoteModel.fromAddress;
   }
 
   onSelectedContactsChange(event) {
-    const contacts = event.map(contact => {
+    const contacts = event.map((contact) => {
       let name = [contact.firstName, contact.lastName].join(' ');
       if (contact.company) {
         name = [name, `(${contact.company})`].join(' ');
@@ -247,8 +253,8 @@ export class SendQuoteComponent implements OnInit {
       }
       return {
         vendorName: name.trim(),
-        vendorEmail: contact.email.trim()
-      }
+        vendorEmail: contact.email?.trim(),
+      };
     });
     this.sendQuoteModel.vendors = contacts;
   }
@@ -281,7 +287,7 @@ export class SendQuoteComponent implements OnInit {
       const text = textArea.value;
       const before = text.substring(0, start);
       const after = text.substring(end, text.length);
-      textArea.value = (before + newText + after);
+      textArea.value = before + newText + after;
       textArea.selectionStart = textArea.selectionEnd = start + newText.length;
       textArea.focus();
     }
@@ -296,20 +302,21 @@ export class SendQuoteComponent implements OnInit {
     return textArea.value.trim() ? false : true;
   }
 
-  addCustomEmailOnlyContactTag = (customEmail: string) => {   
-      const contactWithCustomEmail: Contact = {
-        id: customEmail,
-        email: customEmail,
-        firstName: '',
-        lastName: '',
-        company: '',
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-        country: '',
-      };
-      return contactWithCustomEmail;         
+  addCustomEmailOnlyContactTag = (customEmail: string) => {
+    const contactWithCustomEmail: Contact = {
+      id: customEmail,
+      email: customEmail,
+      phoneNumber: '',
+      firstName: '',
+      lastName: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    return contactWithCustomEmail;
   };
 }
