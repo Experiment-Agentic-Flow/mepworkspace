@@ -1,15 +1,19 @@
 <div class="col-12 content-search-container px-0" id="contentSearchContainer">
   <mep-content-search data-test="new-content-search"></mep-content-search>
   <mep-takeoff-add-item
+    id="takeoffAddItem"
     [estimateLineItem]="estimateLineItem"
     [viewType]="viewType$ | async"
     [currencySymbol]="currencySymbol$ | async"
     [isSliderOpened]="isSliderOpened$ | async"
     [wbsNodes]="wbsNodes$ | async"
+    [selectedWbsNode]="selectedWbsNode$ | async"
     [featureWbs]="featureWbs"
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
     (formCanceled)="onCancelForm()"
     [showBusy]="isAddTakeoffBusy"
+    [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
+    [panelHeight]="'100%'"
   ></mep-takeoff-add-item>
 </div>

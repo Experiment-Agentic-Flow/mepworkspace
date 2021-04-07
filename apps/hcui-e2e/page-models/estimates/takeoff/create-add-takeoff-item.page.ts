@@ -22,6 +22,9 @@ export interface CustomItemPageDataModel {
     PriceLaborUnitLaborTab?: string;
     TotalLabor?: string
 }
+export interface TakeoffItemDataModel {
+    Quantity: string
+}
 
 export class TakeoffPricingLaborGrid extends CommonGridsPage {
     constructor(gridId: string, columns: {}) {
@@ -43,10 +46,16 @@ export class CreateAndAddTakeoffItemPage {
     eventHandler: EventHandler;
 
     itemDescriptionInputBox = element(by.id('txtItemDescription'));
+    descriptionClearButton = element(by.id('txtItemDescriptionClearBtn'));
     catalogNumberInputBox = element(by.id('txtCatalogNumber'));
-    quantityInputBox = element(by.id('quantityInput'));
+    quantityInputBox = element(by.id('customItemSidePanel')).element(by.id('quantityInput'));
+    takeoffItemQuantityInputBox = element(by.id('addTakeoffItemSlider')).element(by.id('quantityInput'));
+    quantityClearButton = element(by.id('customItemSidePanel')).element(by.id('quantityInputClearBtn'));
+    takeoffitemquantityClearButton = element(by.id('addTakeoffItemSlider')).element(by.id('quantityInputClearBtn'));
+    itemIsDropDown = element(by.id('customItemSidePanel')).element(by.id('measureTypeSelect'));
 
-    createAndCommitButton = element(by.id('submitQuantityForm'));
+    createAndCommitButton = element(by.id('customItemSidePanel')).element(by.id('submitQuantityForm'));
+    takeoffItemCommitButton = element(by.id('addTakeoffItemSlider')).element(by.id('submitQuantityForm'));
 
     //Item Details
     sizeOneInputBox = element(by.id('txtSizeOne'));
@@ -58,22 +67,26 @@ export class CreateAndAddTakeoffItemPage {
     manufacturerInputBox = element(by.id('manufacturerInput'));
 
     //Pricing and Labor
-    priceGridCell = element(by.id('takeoffPricingGrid')).element(by.css('div[data-test-field="price"]'));
+    priceGridCell = element(by.id('customItemSidePanel')).element(by.id('takeoffPricingGrid')).element(by.css('div[data-test-field="price"]'));
     priceInputBox = element(by.id('tbPrice')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
 
-    pricingGridTable = element(by.id('takeoffPricingGrid')).element(by.css('[class="dx-datagrid dx-gridbase-container]')).element(by.css('div[class^="dx-datagrid-rowsview]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
+    pricingGridTable = element(by.id('customItemSidePanel')).element(by.id('takeoffPricingGrid')).element(by.css('[class="dx-datagrid dx-gridbase-container]')).element(by.css('div[class^="dx-datagrid-rowsview]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
     priceLaborUnitPriceTabGridCell = this.pricingGridTable.element('tr[class="dx-row dx-data-row dx-column-lines"]').all(by.tagName('td')).get(1);
     priceLaborUnitPriceTabInputBox = element(by.id('tbPriceLaborUnit')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
 
-    laborGridCell = element(by.id('takeoffLaborGrid')).element(by.css('div[data-test-field="labor"]'));
+    laborGridCell = element(by.id('customItemSidePanel')).element(by.id('takeoffLaborGrid')).element(by.css('div[data-test-field="labor"]'));
     laborInputBox = element(by.id('tbLabor')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
-    priceLaborUnitLaborTabGridCell = element(by.id('takeoffPricingGrid')).element(by.css('td[aria-colindex="2"]'));
+    priceLaborUnitLaborTabGridCell = element(by.id('customItemSidePanel')).element(by.id('takeoffPricingGrid')).element(by.css('td[aria-colindex="2"]'));
     priceLaborUnitLaborTabInputBox = element(by.id('tbPriceLaborUnit')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
     priceLaborPanel = element(by.id('priceLaborPanel')).element(by.css('div[class="panel-body"]'));
 
     async clickPricePanel(): Promise<void> {
         await this.priceLaborPanel.click();
     }
+
+    quantityWarningMessage = element(by.id('customItemSidePanel')).element(by.id('quantityForm')).element(by.css('div[class="t-input-error-message"]'));
+    takeoffQuantityWarningMessage = element(by.id('addTakeoffItemSlider')).element(by.id('quantityForm')).element(by.css('div[class="t-input-error-message"]'));
+    itemDescriptionWarningMessage = element(by.id('item-catalog-description')).element(by.css('div[class="t-input-error-message"]'));
 
     async enterItemDescription(description: string): Promise<void> {
         await this.eventHandler.sendKeys(description, this.itemDescriptionInputBox);
@@ -87,11 +100,21 @@ export class CreateAndAddTakeoffItemPage {
         await this.eventHandler.sendKeys(quantity, this.quantityInputBox);
     }
 
+    async enterTakeOffItemQuantity(quantity: string): Promise<void> {
+        await this.eventHandler.sendKeys(quantity, this.takeoffItemQuantityInputBox);
+    }
+
     async clickCreateAndCommitButton(): Promise<void> {
         await browser.executeScript("arguments[0].scrollIntoView()", this.createAndCommitButton);
         await this.eventHandler.Click(this.createAndCommitButton);
         await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(new EstimateTakeoffPage().grid.getAllDataRowsInGrid().first(), 10000);
     }
+
+    async clickTakeoffItemCommitButton(): Promise<void> {
+        await this.eventHandler.Click(this.takeoffItemCommitButton);
+        await new BrowserWaitHelper().BrowserWaitUntilVisibilityOf(new EstimateTakeoffPage().grid.getAllDataRowsInGrid().first(), 10000);
+    }
+
 
     async enterSizeOne(sizeOne: string): Promise<void> {
         await this.eventHandler.sendKeys(sizeOne, this.sizeOneInputBox);
@@ -118,9 +141,8 @@ export class CreateAndAddTakeoffItemPage {
     }
 
     async enterPrice(price: string): Promise<void> {
-        // await browser.executeScript("arguments[0].scrollIntoView()", this.priceGridCell);
-        // await this.eventHandler.Click(this.priceGridCell);
-        // await this.eventHandler.sendKeys(price, this.priceInputBox);
+        await browser.executeScript("arguments[0].scrollIntoView()", new CreateAndAddTakeoffItemPage().takeoffPricingGrid.getGridCell(1, TakeoffPricingGridColumns.Price));
+        await new CreateAndAddTakeoffItemPage().takeoffPricingGrid.enterNewValueInGridCell(1, TakeoffPricingGridColumns.Price, price, protractor.Key.ENTER);
     }
 
     async enterPriceLaborUnitPriceTab(priceLaborUnit: string): Promise<void> {
@@ -131,14 +153,40 @@ export class CreateAndAddTakeoffItemPage {
 
     async enterLabor(labor: string): Promise<void> {
         await browser.executeScript("arguments[0].scrollIntoView()", this.laborGridCell);
-        //await this.eventHandler.Click(this.laborGridCell);
         await this.laborGridCell.click();
-        //await this.eventHandler.sendKeys(labor + protractor.Key.ENTER, this.laborInputBox);
         await this.laborInputBox.sendKeys(labor + protractor.Key.ENTER)
     }
 
     async enterPriceLaborUnitLaborTab(priceLaborUnit: string): Promise<void> {
         await this.eventHandler.Click(this.priceLaborUnitLaborTabGridCell);
         await this.eventHandler.sendKeys(priceLaborUnit, this.priceLaborUnitLaborTabInputBox);
+    }
+
+    async getItemDescriptionWarningMessage(): Promise<string> {
+        return await (await this.itemDescriptionWarningMessage.getText()).trim();
+    }
+
+    async getQuantityWarningMessage(): Promise<string> {
+        return await (await this.quantityWarningMessage.getText()).trim();
+    }
+
+    async getTakeoffQuantityWarningMessage(): Promise<string> {
+        return await (await this.takeoffQuantityWarningMessage.getText()).trim();
+    }
+
+    async clickQuantityClearButton(): Promise<void> {
+        await this.eventHandler.Click(this.quantityClearButton);
+    }
+
+    async clickTakeoffItemQuantityClearButton(): Promise<void> {
+        await this.eventHandler.Click(this.takeoffitemquantityClearButton);
+    }
+
+    async clickDescriptionClearButton(): Promise<void> {
+        await this.eventHandler.Click(this.descriptionClearButton);
+    }
+
+    async clickCreateAndCommitButtonForValidation(): Promise<void> {
+        await this.eventHandler.Click(this.createAndCommitButton);
     }
 }

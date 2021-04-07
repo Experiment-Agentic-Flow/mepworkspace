@@ -38,12 +38,14 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isTakeoffItemSliderOpened = false;
   shouldDeselectRow = new BehaviorSubject(false);
   isCustomFormSubmitted = false;
+  selectedWbsNode$: Observable<WbsNode>;
+  isFeatureBaseManageWBS$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade
-  ) { }
+  ) {}
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -65,8 +67,10 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       this.featureWbs = featureWBS;
       if (featureWBS) {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
+        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
       } else {
         this.wbsNodes$ = EMPTY;
+        this.selectedWbsNode$ = EMPTY;
       }
     });
 
@@ -95,6 +99,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
     this.isEUContent$ = this.stateService.isEUContent$;
     this.estimateIndustry$ = this.stateService.estimateIndustry$;
+    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
@@ -128,7 +133,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       unitPrice: null,
       quantity: null,
       wbsMetadata: null,
-      isAssembly: false
+      isAssembly: false,
     };
 
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem;

@@ -31,7 +31,8 @@ describe('LicenseFacade', () => {
         'TruEst_Dev_SetCountLength',
         'TruEst_Summary',
         'TruEst_Assemblies',
-        'TruEst_NewApplicationNavigation'
+        'TruEst_NewApplicationNavigation',
+        'TruEst_ContractManagement'
       ])
     };
 
@@ -324,6 +325,21 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);
     });
 
+    it('featureContractManagement$ should return whether the current user has the TruEst_ContractManagement feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_ContractManagement: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureContractManagement$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
     it('fetchInitialFeatureFlags() should dispatch a RequestInitialFeatureFlags action', () => {
       const facade = TestBed.inject(LicenseFacade);
       const store = TestBed.inject(Store);
@@ -390,4 +406,18 @@ describe('LicenseFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(new NewCustomerSelection(<any>{ accountId: '1' }));
   });
 
+  it('featureBaseManageWBS$ should return whether the current user has the TruEst_Dev_BaseManageWBS feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake(selector => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_Dev_BaseManageWBS: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureBaseManageWBS$.subscribe(data => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
 });

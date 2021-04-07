@@ -1,5 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WorkBreakdownSelectionComponent } from './work-breakdown-selection.component';
 
 describe('WorkBreakdownSelectionComponent', () => {
@@ -25,6 +29,7 @@ describe('WorkBreakdownSelectionComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), NgSelectModule],
       declarations: [WorkBreakdownSelectionComponent]
     }).compileComponents();
   }));
@@ -97,7 +102,7 @@ describe('WorkBreakdownSelectionComponent', () => {
       treeName: ''
     };
     const expectedWbsNode = [newWbsNode, ...wbsMockData];
-    component.onChanges(newWbsNode);
+    component.onNodeChange(newWbsNode);
 
     expect(component.items).toEqual(expectedWbsNode);
   });
@@ -110,7 +115,7 @@ describe('WorkBreakdownSelectionComponent', () => {
 
     const existingWbsNode: WbsNode = wbsMockData[0];
     const expectedWbsNode = wbsMockData;
-    component.onChanges(existingWbsNode);
+    component.onNodeChange(existingWbsNode);
 
     expect(component.items).toEqual(expectedWbsNode);
   });
@@ -122,7 +127,7 @@ describe('WorkBreakdownSelectionComponent', () => {
     fixture.detectChanges();
 
     const expectedWbsNode = wbsMockData;
-    component.onChanges(null);
+    component.onNodeChange(null);
 
     expect(component.items).toEqual(expectedWbsNode);
   });
