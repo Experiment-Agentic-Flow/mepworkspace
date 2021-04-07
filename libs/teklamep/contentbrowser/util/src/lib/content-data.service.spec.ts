@@ -19,14 +19,14 @@ describe('ContentDataService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should spy on getData', () => {
+  it('getData', () => {
     const testDataList = (service.dataList = 'Test Data List');
     const testServiceCall = service.getData();
 
     expect(testServiceCall).toBe(testDataList);
   });
 
-  it('should spy on getAllCategories', () => {
+  it('getAllCategories', () => {
     const testData = [
       {
         stabiGUID: '1',
@@ -47,7 +47,7 @@ describe('ContentDataService', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('should spy on getAllManufacturers', () => {
+  it('getAllManufacturers', () => {
     const testData = [
       {
         stabiGUID: '1',
@@ -70,7 +70,7 @@ describe('ContentDataService', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('should spy on getManufacturerOrCategoryFilteredList', async () => {
+  it('getManufacturerOrCategoryFilteredList', async () => {
     const testData = [
       {
         stabiGUID: '1',
@@ -95,7 +95,7 @@ describe('ContentDataService', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('should spy on getFilteredDataByManufacturerOrCategory', () => {
+  it('getFilteredDataByManufacturer', () => {
     const testData = [
       {
         stabiGUID: '1',
@@ -121,7 +121,53 @@ describe('ContentDataService', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('should spy on getComponentGroupFilteredList', async () => {
+  it('getFilteredDataByCategory', () => {
+    const testData = [
+      {
+        stabiGUID: '1',
+        category: 'pipe',
+      },
+      {
+        stabiGUID: '2',
+        category: 'valve',
+      },
+    ];
+
+    const spy = spyOn(service as any, 'getData').and.returnValues(testData);
+
+    const testGetFilteredList = (service as any).getFilteredDataByManufacturerOrCategory('category', 'pipe');
+    const expectedGetFilteredList = [
+      {
+        stabiGUID: '1',
+        category: 'pipe',
+      },
+    ];
+
+    expect(testGetFilteredList).toEqual(expectedGetFilteredList);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('getFilteredDataByInvalidValue', () => {
+    const testData = [
+      {
+        stabiGUID: '1',
+        category: 'pipe',
+      },
+      {
+        stabiGUID: '2',
+        category: 'valve',
+      },
+    ];
+
+    const spy = spyOn(service as any, 'getData').and.returnValues(testData);
+
+    const testGetFilteredList = (service as any).getFilteredDataByManufacturerOrCategory('invalidValue', 'pipe');
+
+    expect(testGetFilteredList).toEqual(undefined);
+    expect(spy).toHaveBeenCalledTimes(0);
+  });
+
+  it('getComponentGroupFilteredList', async () => {
     const testData = [
       {
         stabiGUID: '1',
@@ -144,7 +190,7 @@ describe('ContentDataService', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('should spy on getFilteredDataByComponentGroup', () => {
+  it('getFilteredDataByComponentGroup', () => {
     const testData = [
       {
         stabiGUID: '1',
@@ -173,7 +219,7 @@ describe('ContentDataService', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('should spy on getProductClassFilteredList', async () => {
+  it('getProductClassFilteredList', async () => {
     const testData = [
       {
         stabiGUID: '1',
@@ -196,7 +242,7 @@ describe('ContentDataService', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('should spy on getFilteredDataByProductClass', () => {
+  it('getFilteredDataByProductClass', () => {
     const testData = [
       {
         stabiGUID: '1',
@@ -225,7 +271,7 @@ describe('ContentDataService', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('should spy on getFilteredDataByProductType', async () => {
+  it('getFilteredDataByProductType', async () => {
     const testData = [
       {
         stabiGUID: '1',
