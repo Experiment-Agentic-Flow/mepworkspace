@@ -66,6 +66,14 @@
       </dxi-column>
 
       <dxi-column
+        *ngIf="isSizeVisible"
+        headerCellTemplate="defaultHeaderCell"
+        cellTemplate="defaultCell"
+        dataField="sizeString"
+        [allowEditing]="false">
+      </dxi-column>
+
+      <dxi-column
         *ngIf="isMaterialVisible"
         headerCellTemplate="defaultHeaderCell"
         cellTemplate="defaultCell"
@@ -78,14 +86,6 @@
         headerCellTemplate="defaultHeaderCell"
         cellTemplate="defaultCell"
         dataField="itemType"
-        [allowEditing]="false">
-      </dxi-column>
-
-      <dxi-column
-        *ngIf="isSizeVisible"
-        headerCellTemplate="defaultHeaderCell"
-        cellTemplate="defaultCell"
-        dataField="sizeString"
         [allowEditing]="false">
       </dxi-column>
 
