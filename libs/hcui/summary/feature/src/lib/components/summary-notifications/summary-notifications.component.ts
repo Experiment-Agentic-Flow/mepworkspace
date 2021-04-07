@@ -5,6 +5,7 @@ import { takeWhile } from 'rxjs/operators';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { NotificationService } from '../../services/notification.service';
+import { FilteringService } from '../../services/filtering.service';
 
 @Component({
   selector: 'mep-summary-notifications',
@@ -33,6 +34,7 @@ export class SummaryNotificationsComponent implements OnDestroy {
   }
 
   constructor(
+    private filteringService: FilteringService,
     private notificationService: NotificationService,
     private summaryFacade: SummaryFacade,
     private transloco: TranslocoService) {
@@ -45,13 +47,13 @@ export class SummaryNotificationsComponent implements OnDestroy {
         this.buildPricingUpdateViewMenu(filtered);
       });
 
-    summaryFacade.areMissingPriceItemsFiltered$.pipe(takeWhile(() => this.isAlive))
+      summaryFacade.areMissingPriceItemsFiltered$.pipe(takeWhile(() => this.isAlive))
       .subscribe(filtered => {
         this.areMissingPriceItemsFiltered = filtered;
         this.buildMissingPriceViewMenu(filtered);
       });
 
-    summaryFacade.areMissingLaborItemsFiltered$.pipe(takeWhile(() => this.isAlive))
+      summaryFacade.areMissingLaborItemsFiltered$.pipe(takeWhile(() => this.isAlive))
       .subscribe(filtered => {
         this.areMissingLaborItemsFiltered = filtered;
         this.buildMissingLaborViewMenu(filtered);
@@ -125,16 +127,19 @@ export class SummaryNotificationsComponent implements OnDestroy {
   onPricingUpdateViewMenuItemClick(index: number) {
     this.showPricingUpdateViewMenu = false;
     this.summaryFacade.filterSummaryPricingUpdateItems(!this.arePricingUpdateItemsFiltered);
+    //this.filteringService.applyPriceUpdateFilter(!this.arePricingUpdateItemsFiltered);
   }
 
   onMissingPriceViewMenuItemClick(index: number) {
     this.showMissingPriceViewMenu = false;
     this.summaryFacade.filterSummaryMissingPriceItems(!this.areMissingPriceItemsFiltered);
+    //this.filteringService.applyMissingNetPriceFilter(!this.areMissingPriceItemsFiltered);
   }
 
   onMissingLaborViewMenuItemClick(index: number) {
     this.showMissingLaborViewMenu = false;
     this.summaryFacade.filterSummaryMissingLaborItems(!this.areMissingLaborItemsFiltered);
+    //this.filteringService.applyMissingLaborFilter(!this.areMissingPriceItemsFiltered);
   }
 
   onUpdateAll() {

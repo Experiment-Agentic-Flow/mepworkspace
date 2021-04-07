@@ -153,14 +153,12 @@ export class SummaryEffects {
         }),
         mergeMap((data) => {
           const result: any[] = [new SummaryNotificationLoaded(data)];
-
-          if (
-            (summaryQuery.getAreMissingLaborItemsFiltered(state) && data.missingLaborCount === 0) ||
-            (summaryQuery.getAreMissingPriceItemsFiltered(state) && data.missingNetPriceCount === 0)
-          ) {
-            result.push(new SummaryFilterApplied());
-          }
-
+          // if (
+          //   (summaryQuery.getAreMissingLaborItemsFiltered(state) && data.missingLaborCount === 0) ||
+          //   (summaryQuery.getAreMissingPriceItemsFiltered(state) && data.missingNetPriceCount === 0)
+          // ) {
+          //   result.push(new SummaryFilterApplied());
+          // }
           return result;
         })
       );
@@ -198,37 +196,6 @@ export class SummaryEffects {
       },
     }
   );
-
-  @Effect()
-  applySummaryPricingUpdateItemsFilter$ = this.dataPersistence.fetch(
-    SummaryActionTypes.FilterSummaryPricingUpdateItems,
-    {
-      run: (action: FilterSummaryPricingUpdateItems, state: any) => {
-        return new SummaryFilterApplied();
-      },
-    }
-  );
-
-  @Effect()
-  applySummaryMissingPriceFilter$ = this.dataPersistence.fetch(SummaryActionTypes.FilterSummaryMissingPriceItems, {
-    run: (action: FilterSummaryMissingPriceItems, state: any) => {
-      return new SummaryFilterApplied();
-    },
-  });
-
-  @Effect()
-  applySummaryMissingLaborFilter$ = this.dataPersistence.fetch(SummaryActionTypes.FilterSummaryMissingLaborItems, {
-    run: (action: FilterSummaryMissingLaborItems, state: any) => {
-      return new SummaryFilterApplied();
-    },
-  });
-
-  @Effect({ dispatch: false })
-  summaryFilterApplied$ = this.dataPersistence.fetch(SummaryActionTypes.SummaryFilterApplied, {
-    run: (action: SummaryFilterApplied, state: any) => {
-      this.lineItemSummaryService.applySummaryItemsFilter();
-    },
-  });
 
   saveSummary(state: any) {
     return combineLatest([

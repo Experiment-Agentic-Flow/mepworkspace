@@ -22,6 +22,7 @@ import { formatDate } from '@angular/common';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import { FilteringService } from '../../services/filtering.service';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -46,6 +47,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private summaryGridColumnDefinition: SummaryGridColumnDefinition,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
     private groupingService: GroupPickerService,
+    private filteringService: FilteringService,
     private translocoLocaleService: TranslocoLocaleService,
     private summaryFacade: SummaryFacade
   ) {
@@ -87,7 +89,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       .subscribe(([selectedEstimateId, sessionToken]) => {
         const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration({
           estimateId: selectedEstimateId,
-          authorizationToken: sessionToken.accessToken
+          authorizationToken: sessionToken.accessToken,
         });
         this.gridOptions.dataSource = dataSourceConfig.dataSource;
       });
@@ -105,6 +107,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         });
         this.mepGrid.dxGrid?.instance.repaint();
       });
+
+    this.filteringService.filter$.pipe(takeWhile(() => this.isAlive)).subscribe((filter) => {
+      this.mepGrid.dxGrid?.instance.filter(filter);
+    });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
@@ -185,6 +191,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     });
 
   private setupGridOptions() {
+    this.gridOptions.filterSyncEnabled = true;
     this.gridOptions.remoteOperations = true;
     this.gridOptions.onRowUpdating = this.rowUpdating;
     this.gridOptions.onExporting = (event) => this.onGridExporting(event);
