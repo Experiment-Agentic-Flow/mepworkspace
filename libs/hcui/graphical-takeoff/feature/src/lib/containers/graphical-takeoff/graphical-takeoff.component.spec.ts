@@ -257,7 +257,7 @@ describe('GraphicalTakeoffComponent', () => {
         clearCanvasCommand(id: string) { },
         clearSession() { },
         convertDrawing() { },
-        commitTakeoff() {
+        saveAnnotations() {
           return of();
         },
         createAnnotationGroup(payload: any) { },
@@ -1980,7 +1980,7 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(stateService, 'clearSelectedEstimateLineItem');
         spyOn(stateService, 'cancelCurrentTakeoff');
         spyOn(stateService, 'toggleAddTakeoffItemSlider');
-        spyOn(stateService, 'commitTakeoff').and.returnValue(of({}));
+        spyOn(stateService, 'saveAnnotations').and.returnValue(of({}));
         spyOn(component, 'isItemValid').and.returnValue(true);
   
         component.takeoffMode = TakeoffMode.ContentSearch;
@@ -2001,7 +2001,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       it('should busy the add takeoff panel after a line item is submitted', () => {
         const stateService = TestBed.inject(StateService);
-        spyOn(stateService, 'commitTakeoff').and.returnValue(NEVER);
+        spyOn(stateService, 'saveAnnotations').and.returnValue(NEVER);
   
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
@@ -2023,7 +2023,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       it('should unbusy the add takeoff panel when a line item failed to be saved', () => {
         const stateService = TestBed.inject(StateService);
-        spyOn(stateService, 'commitTakeoff').and.returnValue(throwError(''));
+        spyOn(stateService, 'saveAnnotations').and.returnValue(throwError(''));
   
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
@@ -2237,7 +2237,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'updateCustomItemSpinnerSource');
       spyOn(stateService, 'updateCustomItemSubmittedSource');
 
-      spyOn(stateService, 'commitTakeoff').and.returnValue(of({}));
+      spyOn(stateService, 'saveAnnotations').and.returnValue(of({}));
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.estimateLineItem = <any> { id: null};
@@ -2262,7 +2262,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'cancelCurrentTakeoff');
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
 
-      spyOn(stateService, 'commitTakeoff').and.returnValue(of({}));
+      spyOn(stateService, 'saveAnnotations').and.returnValue(of({}));
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.estimateLineItem = <any> { id: null};
@@ -2628,6 +2628,37 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(stateService.setSelectedEstimateLineItem).toHaveBeenCalled();
       expect(component.takeoffMode).toEqual(TakeoffMode.NewCustomItem);
+    });
+
+    it('should submit the estimate line item assembly form', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const mockEstimateLineItem = <any> {
+        id:'estimate-item-id',
+        itemDescription: 'Item',
+        quantity: 1,
+        measureType: 'count',
+        isAssembly: true,
+        children: [
+          <any>{ itemDescription: 'child item', drawingName: 'drawing'}
+        ],
+      };
+      const mockWbsNode = <any> {
+        id: 'nodeId', 
+        nodeName: 'wbsNode'
+      };
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
+      const addEstimateItemSpy = spyOn(stateService, 'addEstimateItem');
+
+      component.handleEstimateLineItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: mockWbsNode});
+
+      expect(commitTakeoffSpy).toHaveBeenCalled();
+      expect(addEstimateItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
+
     });
   });
 
