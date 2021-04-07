@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-
 import * as DirectCostsActions from './direct-costs.actions';
 import { directCostsQuery } from './direct-costs.selectors';
 import { DirectCostsFacade } from './direct-costs.facade';

@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-
 import * as DirectCostsActions from './direct-costs.actions';
 import { DirectCostsPartialState } from './direct-costs.reducer';
 import { directCostsQuery } from './direct-costs.selectors';
