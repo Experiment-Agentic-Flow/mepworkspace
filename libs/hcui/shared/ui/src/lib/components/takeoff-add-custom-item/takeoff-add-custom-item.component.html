@@ -43,7 +43,7 @@
         ></mep-item-quantity>
       </div>
       <div class="wbs-form" *ngIf="featureWbs">
-        <mep-work-breakdown-selection *ngIf="featureWbs" #workBreakdownSelection [form]="itemForm" [items]="wbsNodes$ | async" [selectedItem]="selectedWbsNode" [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$" (manageWbsClicked)="onManageWbsClicked()">
+        <mep-work-breakdown-selection *ngIf="featureWbs" #workBreakdownSelection [form]="itemForm" [items]="wbsNodes$ | async" [selectedItem]="selectedWbsNode" [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async" (onManageWbsOptionClicked)="onManageWbsClicked()">
         </mep-work-breakdown-selection>
       </div>
       <mep-item-details
@@ -71,5 +71,5 @@
   [panelTopPosition]="panelTopPosition"
   [panelHeight]="panelHeight"
   [wbsNodes]="wbsNodes$ | async"
-  (cancelManageWbs)="onCancelManageWbs()"
+  (onCancelManageWbs)="cancelManageWbs()"
 ></mep-manage-work-breakdowns>

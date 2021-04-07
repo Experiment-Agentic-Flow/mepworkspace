@@ -721,7 +721,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   onTakeOffToolbarSearch() {
     this.setActiveBottomPanel('search');
     this.addCustomItemSliderOpen = false;
-    this.stateService.toggleAddTakeoffItemSlider(false);
+    this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.ContentSearch;
   }
 
@@ -730,7 +730,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.setActiveBottomPanel('addCustomItem');
     this.addCustomItemSliderOpen = true;
     this.stateService.toggleAddTakeoffItemSlider(false);
-    this.stateService.toggleAddTakeoffItemSlider(false);
+    this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.NewCustomItem;
     this.newCustomItem = this.emptyNewCustomItemObject();
   }
@@ -738,7 +738,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   onTakeOffToolbarAuditTrail() {
     this.setActiveBottomPanel('auditTrail');
     this.addCustomItemSliderOpen = false;
-    this.stateService.toggleAddTakeoffItemSlider(false);
+    this.toggleManageWbsSlider(false);
   }
 
   setActiveBottomPanel(panel: string) {
@@ -761,7 +761,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   closeActiveBottomPanel() {
     this.isBottomPanelOpen = false;
     this.toolbar?.resetActiveElement();
-    this.stateService.toggleAddTakeoffItemSlider(false);
+    this.toggleManageWbsSlider(false);
   }
 
   //When you toggle the toolbar button. E.g. You are on Custom-Item and you click that button again.

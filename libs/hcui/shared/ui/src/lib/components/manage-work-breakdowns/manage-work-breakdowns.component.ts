@@ -11,6 +11,14 @@ import ArrayStore from 'devextreme/data/array_store';
   styleUrls: ['./manage-work-breakdowns.component.scss'],
 })
 export class ManageWorkBreakdownsComponent implements OnInit {
+  @Input() isSliderOpened: boolean;
+  @Input() wbsNodes: WbsNode[];
+  @Input('panelHeight') public panelHeight: string = null;
+  @Input('panelTopPosition') public panelTopPosition: string = null;
+  @Input() showBusy: boolean;
+
+  @Output() onCancelManageWbs = new EventEmitter();
+
   tagName = createColumnOptions({
     dataField: 'nodeName',
     cssClass: 'read-only-cell',
@@ -20,13 +28,8 @@ export class ManageWorkBreakdownsComponent implements OnInit {
     columns: [this.tagName]
   });
 
-  @Input() isSliderOpened: boolean;
-  @Input() wbsNodes: WbsNode[];
-  @Input('panelHeight') public panelHeight: string = null;
-  @Input('panelTopPosition') public panelTopPosition: string = null;
-  @Input() showBusy: boolean;
+
   dataSource: DataSource;
-  @Output() cancelManageWbs = new EventEmitter();
 
   constructor() { }
 
@@ -41,7 +44,8 @@ export class ManageWorkBreakdownsComponent implements OnInit {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.mode = 'cell';
   }
+
   onCancel() {
-    this.cancelManageWbs.emit();
+    this.onCancelManageWbs.emit();
   }
 }

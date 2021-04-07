@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ManageWorkBreakdownsComponent } from './manage-work-breakdowns.component';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
 
 describe('ManageWorkBreakdownsComponent', () => {
   let component: ManageWorkBreakdownsComponent;
@@ -27,9 +29,26 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('onCancel() should emit cancelManageWbs', () => {
-    spyOn(component.cancelManageWbs, 'emit');
+  it('onCancel() should emit onCancelManageWbs', () => {
+    spyOn(component.onCancelManageWbs, 'emit');
     component.onCancel()
-    expect(component.cancelManageWbs.emit).toHaveBeenCalledTimes(1);
+    expect(component.onCancelManageWbs.emit).toHaveBeenCalledTimes(1);
+  });
+
+  it('should set the grid options', () => {
+    component.gridOptions = <any>{
+      editing: {
+        mode: '',
+      },
+      scrolling: {
+        showScrollbar: ''
+      }
+    };
+    component.dataSource = <any>{};
+
+    component.ngOnInit();
+
+    expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+    expect(component.gridOptions.editing.mode).toEqual('cell');
   });
 });

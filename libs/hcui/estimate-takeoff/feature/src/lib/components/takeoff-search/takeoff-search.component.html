@@ -14,8 +14,8 @@
     [showBusy]="isAddTakeoffBusy"
     [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
     [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
-    (manageWbsClicked)="toggleManageWbsSlider(true)"
-    (cancelManageWbs)="toggleManageWbsSlider(false)"
+    (onManageWbsOptionClicked)="toggleManageWbsSlider(true)"
+    (onCancelManageWbs)="toggleManageWbsSlider(false)"
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
   ></mep-takeoff-add-item>
 </div>

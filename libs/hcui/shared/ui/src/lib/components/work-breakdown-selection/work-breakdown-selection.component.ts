@@ -11,10 +11,10 @@ import { Observable } from 'rxjs';
 export class WorkBreakdownSelectionComponent implements OnInit {
   @Input() form: FormGroup;
   @Input() items: WbsNode[];
-  @Input() isFeatureBaseManageWBS$: Observable<boolean>;
+  @Input() isFeatureBaseManageWBS = false;
 
   @Input() selectedItem: WbsNode;
-  @Output() manageWbsClicked = new EventEmitter();
+  @Output() onManageWbsOptionClicked = new EventEmitter();
 
   constructor() {}
 
@@ -41,6 +41,6 @@ export class WorkBreakdownSelectionComponent implements OnInit {
   }
 
   onManageWbsClicked() {
-    this.manageWbsClicked.emit();
+    this.onManageWbsOptionClicked.emit();
   }
 }

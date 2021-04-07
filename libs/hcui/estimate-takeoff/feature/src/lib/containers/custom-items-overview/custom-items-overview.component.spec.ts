@@ -16,6 +16,7 @@ import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemGridComponent } from '../../components/custom-item-grid/custom-item-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { using } from 'jasmine-test-cases';
 
 describe('CustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
@@ -36,6 +37,7 @@ describe('CustomItemsOverviewComponent', () => {
       return of();
     },
     addEstimateItem() {},
+    toggleManageWbsSlider() {},
   };
 
   const estimateLineItemServiceStub: EstimateLineItemService = <any>{
@@ -319,4 +321,22 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(component.selectedWbsNode$).toBe(EMPTY);
   });
+
+  using
+  .cases([true, false])
+  .it(
+    "should open or hide the manage wbs slider",
+    (isOpened: boolean) => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
+
+      const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.toggleManageWbsSlider(isOpened);
+
+      expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
+      }
+  );
 });
