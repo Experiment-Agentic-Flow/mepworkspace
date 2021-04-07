@@ -672,4 +672,20 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(controls.description.errors.required).toBeTruthy();
     expect(controls.description.status).toEqual('INVALID');
   });
+
+  it('should emit onManageWbsOptionClicked on onManageWbsClicked()', () => {
+    spyOn(component.onManageWbsOptionClicked, 'emit');
+
+    component.onManageWbsClicked();
+
+    expect(component.onManageWbsOptionClicked.emit).toHaveBeenCalled();
+  });
+
+  it('should emit onCancelManageWbs on cancelManageWbs()', () => {
+    spyOn(component.onCancelManageWbs, 'emit');
+
+    component.cancelManageWbs();
+
+    expect(component.onCancelManageWbs.emit).toHaveBeenCalled();
+  });
 });

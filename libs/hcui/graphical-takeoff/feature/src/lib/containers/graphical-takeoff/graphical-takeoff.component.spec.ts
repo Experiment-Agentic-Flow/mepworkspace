@@ -297,6 +297,7 @@ describe('GraphicalTakeoffComponent', () => {
         updateNewRunQuantity(quantity: number, isUkLicense: boolean) { },
         updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean) { },
         updateSelectedEstimateLineItemMeasureType() { },
+        toggleManageWbsSlider() { },
       };
       const mockEstimateTakeoffConfig = {};
 
@@ -2488,7 +2489,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'setSelectedEstimateLineItem');
 
       expect(component.takeoffMode).toEqual(TakeoffMode.ContentSearch);
-      
+
       component.handleCustomItemSelected(null);
 
       expect(stateService.setSelectedEstimateLineItem).toHaveBeenCalled();
@@ -2587,4 +2588,21 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
+  using
+  .cases([true, false])
+  .it(
+    "should open or hide the manage wbs slider",
+    (isOpened: boolean) => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.toggleManageWbsSlider(isOpened);
+
+      expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
+      }
+  );
 });

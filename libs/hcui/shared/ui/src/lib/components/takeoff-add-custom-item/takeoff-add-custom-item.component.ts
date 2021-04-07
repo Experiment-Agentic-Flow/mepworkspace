@@ -21,8 +21,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Output() formSubmitEvent = new EventEmitter();
   @Output() itemDescriptionChanged = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
-  @Output() manageWbsClicked = new EventEmitter();
-  @Output() cancelManageWbs = new EventEmitter();
+  @Output() onManageWbsOptionClicked = new EventEmitter();
+  @Output() onCancelManageWbs = new EventEmitter();
 
   @Input() isFormSubmitted$: Observable<boolean>;
   @Input() isSpinnerVisible$: Observable<boolean>;
@@ -240,10 +240,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onManageWbsClicked() {
-    this.manageWbsClicked.emit();
+    this.onManageWbsOptionClicked.emit();
   }
 
-  onCancelManageWbs() {
-    this.cancelManageWbs.emit();
+  cancelManageWbs() {
+    this.onCancelManageWbs.emit();
   }
 }
