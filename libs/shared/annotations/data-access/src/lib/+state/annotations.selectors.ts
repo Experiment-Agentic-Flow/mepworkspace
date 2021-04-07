@@ -36,6 +36,11 @@ export const getIsAnnotationGroupUpdated = createSelector(
   (state: AnnotationsState) => state.isAnnotationGroupUpdated
 );
 
+export const getIsAnnotationGroupDeleted = createSelector(
+  getAnnotationsState,
+  (state: AnnotationsState) => state.isAnnotationGroupDeleted
+);
+
 export const getIsAnnotationGroupError = createSelector(
   getAnnotationsState,
   (state: AnnotationsState) => state.isAnnotationGroupError
@@ -50,6 +55,7 @@ export const annotationsQuery = {
   getFlattenedAnnotations,
   getAnnotationGroups,
   getIsAnnotationGroupUpdated,
+  getIsAnnotationGroupDeleted,
   getIsAnnotationGroupError,
   getIsCanvasRefreshEnabled
 };

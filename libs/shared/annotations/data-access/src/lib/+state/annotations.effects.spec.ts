@@ -20,7 +20,8 @@ import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationGroup } from '../models/annotation-group.model';
 import { AnnotationsFacade } from './annotations.facade';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -235,6 +236,21 @@ describe('AnnotationEffects', () => {
       expect(effects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdError() }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('should display an error toast message when the service errors', () => {
+
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemId('errortest') });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(ToastService);
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupByEstimateLineItemId').and.returnValue(throwError("Delete annotations error"));
+      const toastSpy = spyOn(toastService, "error");
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdError() }));
+      expect(toastSpy).toHaveBeenCalledWith(translocoService.translate('estimateTakeoff.deleteItem.failureDelete'), 'error');
+    });
   });
 
   describe('saveNonTakeoffAnnotations$', () => {
@@ -356,6 +372,21 @@ describe('AnnotationEffects', () => {
       expect(serviceSpy).toHaveBeenCalledWith("groupid_489783");
     });
 
+    it('should display a successful toast message when service result is valid', () => {
+
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById("successtest") });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(ToastService);
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(of(null));
+      const toastSpy = spyOn(toastService, "success");
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.deleteAnnotationGroupById$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdSuccess("successtest") }));
+      expect(toastSpy).toHaveBeenCalledWith(translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
+    });
+
     it('should call deleteAnnotationGroupById() and dispatch deleteAnnotationGroupByIdError when the service errors', () => {
       actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById("test") });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -365,6 +396,21 @@ describe('AnnotationEffects', () => {
 
       expect(effects.deleteAnnotationGroupById$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError() }));
       expect(serviceSpy).toHaveBeenCalledWith("test");
+    });
+
+    it('should display an error toast message when the service errors', () => {
+
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById("errortest") });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(ToastService);
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(throwError("save error"));
+      const toastSpy = spyOn(toastService, "error");
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.deleteAnnotationGroupById$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError() }));
+      expect(toastSpy).toHaveBeenCalledWith(translocoService.translate('estimateTakeoff.deleteItem.failureDelete'), 'error');
     });
   });
 });

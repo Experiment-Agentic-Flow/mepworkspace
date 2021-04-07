@@ -712,7 +712,8 @@
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
-      "successDeleteGeneric": "Erfolgreich gelöscht"
+      "successDeleteGeneric": "Erfolgreich gelöscht",
+      "failureDelete": "Fehler beim Löschen aus der Offerte"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
