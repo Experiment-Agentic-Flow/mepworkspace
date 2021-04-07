@@ -18,6 +18,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   selectedContact: Contact;
   alive = true;
   isFormChanged = false;
+  isEdit = false;
 
   private sub: Subscription;
 
@@ -31,14 +32,14 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
     this.contacts$ = this.contactsFacade.contacts$;
     this.isSpinnerVisible$ = this.contactsFacade.isBusy$;
     this.isPanelOpen$ = this.contactsFacade.isPanelOpen$;
-    this.isFormChanged$ = this.contactsFacade.isFormChanged$;
+    // this.isFormChanged$ = this.contactsFacade.isFormChanged$;
 
-    this.isFormChanged$.pipe(map((formState) => formState)).subscribe((state) => (this.isFormChanged = state));
+    // this.isFormChanged$.pipe(map((formState) => formState)).subscribe((state) => (this.isFormChanged = state));
   }
 
-  ngOnDestroy() {
-    this.sub.unsubscribe();
-  }
+  // ngOnDestroy() {
+  //   this.sub.unsubscribe();
+  // }
 
   calculateName(contact: Contact) {
     return [contact.firstName, contact.lastName].join(' ').trim();
@@ -58,7 +59,25 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   }
 
   canDeactivate(): Promise<boolean> | boolean {
-    return !this.isFormChanged;
+    debugger;
+    if (this.isFormChanged) {
+      this.quitDialog().then((dialogResult: any) => {
+        if (dialogResult) {
+          this.contactsFacade.closePanel();
+          // return dialogResult;
+        }
+        return !dialogResult;
+      });
+      // return false;
+    } else {
+      return true;
+    }
+  }
+
+  private quitDialog() {
+    return this.isEdit
+      ? this.confirmationDialog.quitEditConfirmation()
+      : this.confirmationDialog.quitCreateConfirmation();
   }
 
   onOpenContactsPanel() {
@@ -95,5 +114,10 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
         this.contactsFacade.deleteContact(contactId);
       }
     });
+  }
+
+  onFormContactChanged(formChanged: any) {
+    this.isFormChanged = formChanged.isChangedForm;
+    this.isEdit = formChanged.isEdit;
   }
 }

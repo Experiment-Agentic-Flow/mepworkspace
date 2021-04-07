@@ -16,6 +16,7 @@ export class ContactsPanelComponent implements OnInit {
   @Output() public closeContactsPanel = new EventEmitter<any>();
   @Output() public saveContact = new EventEmitter<Contact>();
   @Output() public deleteContact = new EventEmitter<string>();
+  @Output() public isFormContactChanged = new EventEmitter<any>();
 
   @Input('selectedContact') set selectedContact(value: Contact) {
     this.currentSelectedContact = value;
@@ -38,12 +39,10 @@ export class ContactsPanelComponent implements OnInit {
     this.initForm();
   }
 
-  // //Happens when you change any field on the form.
-  // public onChange($event) {
-  //   if (this.isEdit) {
-  //     this.updateCreateItemFormState.emit(this.contactForm.getRawValue()); // getRawValue includes disabled sizes, .value does not (https://stackoverflow.com/questions/40148102/angular-2-disabled-controls-do-not-get-included-in-the-form-value)
-  //   }
-  // }
+  //Happens when you change any field on the form.
+  public onChange($event) {
+    this.emitChangedObject(true);
+  }
 
   onClosePanel() {
     this.dialogResult(this.closeContactsPanelEmit.bind(this));
@@ -61,13 +60,21 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   private isContactFormChanged() {
-    return this.contactForm && !this.isOnSubmit && this.contactForm.dirty && this.contactForm.touched;
+    const isChangedForm = this.contactForm && !this.isOnSubmit && this.contactForm.dirty && this.contactForm.touched;
+    this.emitChangedObject(isChangedForm);
+    return isChangedForm;
+  }
+
+  private emitChangedObject(isChangedForm: boolean) {
+    const changedObject = { isChangedForm: isChangedForm, isEdit: this.isEdit };
+    this.isFormContactChanged.emit(changedObject);
   }
 
   private dialogResult(callback: () => any): void {
     if (this.isContactFormChanged()) {
       this.quitDialog().then((dialogResult: any) => {
         if (dialogResult) {
+          this.emitChangedObject(false);
           callback();
         } else {
           this.currentSelectedContact = this.getContactFromForm();
