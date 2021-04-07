@@ -219,5 +219,4 @@ describe('EstimateTakeoffEffects', () => {
       expect(createToastSpy).toHaveBeenCalled();
     });
   });
-
 });
