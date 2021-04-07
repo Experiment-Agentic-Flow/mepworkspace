@@ -1,4 +1,8 @@
+import { TranslocoModule } from '@ngneat/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
+import { of } from 'rxjs';
+import { Component, Input } from '@angular/core';
 
 import { DirectCostsComponent } from './direct-costs.component';
 
@@ -6,11 +10,22 @@ describe('DirectCostsComponent', () => {
   let component: DirectCostsComponent;
   let fixture: ComponentFixture<DirectCostsComponent>;
 
+  const directCostsFacadeStub = <any>{
+    isPanelOpened$: of(false),
+    togglePanel() {},
+  };
+
+  @Component({ selector: 'mep-direct-costs-panel', template: '' })
+  class DirectCostsPanelStub {
+    @Input() isPanelOpened = false;
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ DirectCostsComponent ]
-    })
-    .compileComponents();
+      declarations: [DirectCostsComponent, DirectCostsPanelStub],
+      imports: [TranslocoModule],
+      providers: [{ provide: DirectCostsFacade, useFactory: () => directCostsFacadeStub }],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -21,5 +36,19 @@ describe('DirectCostsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('Direct Costs side panel', () => {
+    it('should open', () => {
+      spyOn(directCostsFacadeStub, 'togglePanel');
+      component.openDirectCostsPanel();
+      expect(directCostsFacadeStub.togglePanel).toHaveBeenCalledWith(true);
+    });
+
+    it('should close', () => {
+      spyOn(directCostsFacadeStub, 'togglePanel');
+      component.closeDirectCostsPanel();
+      expect(directCostsFacadeStub.togglePanel).toHaveBeenCalledWith(false);
+    });
   });
 });

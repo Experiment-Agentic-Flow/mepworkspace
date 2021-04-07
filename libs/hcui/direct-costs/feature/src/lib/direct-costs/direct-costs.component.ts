@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
 import { Observable } from 'rxjs';
+
+import { DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
 
 @Component({
   selector: 'mep-direct-costs',
@@ -8,18 +9,18 @@ import { Observable } from 'rxjs';
   styleUrls: ['./direct-costs.component.scss'],
 })
 export class DirectCostsComponent implements OnInit {
-  isPanelOpen$: Observable<boolean>;
+  isPanelOpened$: Observable<boolean>;
   constructor(private directCostsFacade: DirectCostsFacade) {}
 
   ngOnInit(): void {
-    this.isPanelOpen$ = this.directCostsFacade.isPanelOpen$;
+    this.isPanelOpened$ = this.directCostsFacade.isPanelOpened$;
   }
 
-  openDirectCostsSlider() {
-    this.directCostsFacade.toggleSlider(true);
+  openDirectCostsPanel() {
+    this.directCostsFacade.togglePanel(true);
   }
 
-  closeDirectCostsSlider() {
-    this.directCostsFacade.toggleSlider(false);
+  closeDirectCostsPanel() {
+    this.directCostsFacade.togglePanel(false);
   }
 }

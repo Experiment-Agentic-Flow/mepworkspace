@@ -1,7 +1,7 @@
 <div *transloco="let t; read: 'directCosts'">
-  <button class="theme-button-primary" id="createDirectCost" (click)="openDirectCostsSlider()">
+  <button class="theme-button-primary" id="createDirectCost" (click)="openDirectCostsPanel()">
     {{ t('createCost') }}
   </button>
-  <mep-direct-costs-panel [isPanelOpen]="isPanelOpen$ | async" (closeDirectCostsPanel)="closeDirectCostsSlider()">
+  <mep-direct-costs-panel [isPanelOpened]="isPanelOpened$ | async" (closeDirectCostsPanel)="closeDirectCostsPanel()">
   </mep-direct-costs-panel>
 </div>
