@@ -1,9 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subject, Subscription } from 'rxjs';
 import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Router } from '@angular/router';
 import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-contacts',
@@ -14,13 +13,11 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   contacts$: Observable<Contact[]>;
   isSpinnerVisible$: Observable<boolean>;
   isPanelOpen$: Observable<boolean>;
-  isFormChanged$: Observable<boolean>;
+  navigateAway$: Subject<boolean> = new Subject<boolean>();
   selectedContact: Contact;
-  alive = true;
+
   isFormChanged = false;
   isEdit = false;
-
-  private sub: Subscription;
 
   constructor(
     private contactsFacade: ContactsFacade,
@@ -32,14 +29,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
     this.contacts$ = this.contactsFacade.contacts$;
     this.isSpinnerVisible$ = this.contactsFacade.isBusy$;
     this.isPanelOpen$ = this.contactsFacade.isPanelOpen$;
-    // this.isFormChanged$ = this.contactsFacade.isFormChanged$;
-
-    // this.isFormChanged$.pipe(map((formState) => formState)).subscribe((state) => (this.isFormChanged = state));
   }
-
-  // ngOnDestroy() {
-  //   this.sub.unsubscribe();
-  // }
 
   calculateName(contact: Contact) {
     return [contact.firstName, contact.lastName].join(' ').trim();
@@ -58,20 +48,18 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
     this.contactsFacade.openPanel();
   }
 
-  canDeactivate(): Promise<boolean> | boolean {
-    debugger;
-    if (this.isFormChanged) {
-      this.quitDialog().then((dialogResult: any) => {
-        if (dialogResult) {
-          this.contactsFacade.closePanel();
-          // return dialogResult;
-        }
-        return !dialogResult;
-      });
-      // return false;
-    } else {
+  canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
+    if (!this.isFormChanged) {
       return true;
     }
+
+    this.quitDialog().then((dialogResult: any) => {
+      if (dialogResult) {
+        this.contactsFacade.closePanel();
+      }
+      this.navigateAway$.next(dialogResult);
+    });
+    return this.navigateAway$;
   }
 
   private quitDialog() {

@@ -9,7 +9,6 @@ export interface ContactsState {
   loadedContactsStatus: boolean;
   isBusy: boolean; // used for busy spinner
   isPanelOpen: boolean;
-  isFormChanged: boolean;
 }
 
 export const initialContactsState: ContactsState = {
@@ -17,7 +16,6 @@ export const initialContactsState: ContactsState = {
   loadedContactsStatus: false,
   isBusy: false,
   isPanelOpen: false,
-  isFormChanged: false,
 };
 
 export interface ContactsPartialState {
@@ -54,7 +52,6 @@ const reducer = createReducer(
       contacts: updatedContacts,
       isBusy: false,
       isPanelOpen: false,
-      isFormChanged: false,
     };
   }),
   on(ContactsActions.saveContactFailure, (state) => {
@@ -76,7 +73,6 @@ const reducer = createReducer(
     contacts: state.contacts.filter((f) => f.id !== action.payload),
     isBusy: false,
     isPanelOpen: false,
-    isFormChanged: false,
   })),
   on(ContactsActions.deleteContactFailure, (state) => ({
     ...state,
