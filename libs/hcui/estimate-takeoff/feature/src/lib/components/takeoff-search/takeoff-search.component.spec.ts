@@ -66,7 +66,8 @@ describe('TakeoffSearchComponent', () => {
     featureWBS$: of(false),
     lastUsedNode$: EMPTY,
     customerWbsNodes$: of(),
-    addEstimateItem() {},
+    addEstimateItem() { },
+    userId$: of(''),
   };
 
   const estimateTakeoffFacadeStub = <any>{
@@ -304,7 +305,7 @@ describe('TakeoffSearchComponent', () => {
 
   it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
+    const wbsNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' }
     stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
     stateService.featureWBS$ = of(true);
 

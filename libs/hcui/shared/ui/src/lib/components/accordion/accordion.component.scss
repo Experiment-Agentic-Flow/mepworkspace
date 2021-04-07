@@ -1,0 +1,13 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#sectionContentsTemplate {
+  width: 100%;
+}
+
+:host ::ng-deep {
+  .dx-accordion-item-body {
+    padding: 0 18px 0 0;
+    margin-top: -10px;
+    margin-left: -1px;
+  }
+}
