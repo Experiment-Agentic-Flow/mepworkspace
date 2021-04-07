@@ -10,101 +10,101 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { GroupPickerService } from '../../services/grouping.service';
+import { GroupingService } from '../../services/grouping.service';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 
 describe('SummaryGridComponent', () => {
-  const stateServiceStub = {
-    contentViewType$: of(ContentViewType.NAMechanical),
-    selectedEstimateId$: of('estimate-1'),
-    sessionToken$: of({ accessToken: 'accessToken' }),
-  };
-
-  const summaryFacadeStub = {
-    priceUpdateEstimateLineItemsLoaded$: EMPTY,
-    priceUpdateEstimateLineItems$: EMPTY,
-  };
-
-  const estimateLineItemSummaryServiceStub = {
-    getDataSourceConfiguration: () => EMPTY,
-    setGroupKeys() {},
-  };
-
-  const translocoServiceStub = {
-    translate() {},
-  };
-
-  const translocoLocaleServiceStub = {
-    localizeNumber() {},
-  };
-
-  const routerStub = {
-    navigate() {},
-  };
-
-  const summaryGridColumnDefinitionStub = {
-    laborTotal: {
-      dataField: 'laborTotal',
-    },
-    priceTotal: {
-      dataField: 'priceTotal',
-    },
-    unitPrice: {
-      dataField: 'unitPrice',
-    },
-    labor: {
-      dataField: 'labor',
-    },
-    netPrice: {
-      dataField: 'netPrice',
-    },
-  };
-
-  const gridConfig = {
-    options: {
-      editing: {
-        mode: undefined,
-      },
-      scrolling: {
-        showScrollbar: undefined,
-      },
-      selection: {
-        mode: 'none',
-      },
-      sorting: {
-        mode: 'none',
-      },
-      onContentReady: undefined,
-      onEditorPreparing: undefined,
-      onSelectionChanged: undefined,
-      columns: [
-        {
-          dataField: 'vendor',
-          lookup: undefined,
-        },
-      ],
-      summary: {},
-      dataSource: {},
-    },
-  };
-
-  const gridConfigFactoryStub = {
-    getGridOptions() {
-      return gridConfig.options;
-    },
-  };
-
-  const groupingServiceStub = {
-    addGroups() {},
-    selectedGroupIds$: of([]),
-  };
-
-  beforeEach(
+ beforeEach(
     waitForAsync(() => {
+      const stateServiceStub = {
+        contentViewType$: of(ContentViewType.NAMechanical),
+        selectedEstimateId$: of('estimate-1'),
+        sessionToken$: of({ accessToken: 'accessToken' }),
+      };
+    
+      const summaryFacadeStub = {
+        priceUpdateEstimateLineItemsLoaded$: EMPTY,
+        priceUpdateEstimateLineItems$: EMPTY,
+      };
+    
+      const estimateLineItemSummaryServiceStub = {
+        getDataSourceConfiguration: () => EMPTY,
+        setGroupKeys() {},
+      };
+    
+      const translocoServiceStub = {
+        translate() {},
+      };
+    
+      const translocoLocaleServiceStub = {
+        localizeNumber() {},
+      };
+    
+      const routerStub = {
+        navigate() {},
+      };
+    
+      const summaryGridColumnDefinitionStub = {
+        laborTotal: {
+          dataField: 'laborTotal',
+        },
+        priceTotal: {
+          dataField: 'priceTotal',
+        },
+        unitPrice: {
+          dataField: 'unitPrice',
+        },
+        labor: {
+          dataField: 'labor',
+        },
+        netPrice: {
+          dataField: 'netPrice',
+        },
+      };
+    
+      const gridConfig = {
+        options: {
+          editing: {
+            mode: undefined,
+          },
+          scrolling: {
+            showScrollbar: undefined,
+          },
+          selection: {
+            mode: 'none',
+          },
+          sorting: {
+            mode: 'none',
+          },
+          onContentReady: undefined,
+          onEditorPreparing: undefined,
+          onSelectionChanged: undefined,
+          columns: [
+            {
+              dataField: 'vendor',
+              lookup: undefined,
+            },
+          ],
+          summary: {},
+          dataSource: {},
+        },
+      };
+    
+      const gridConfigFactoryStub = {
+        getGridOptions() {
+          return gridConfig.options;
+        },
+      };
+    
+      const groupingServiceStub = {
+        addGroups() {},
+        selectedGroupIds$: of([]),
+      };
+
       TestBed.configureTestingModule({
         declarations: [SummaryGridComponent, MockComponent(MEPGridComponent)],
         providers: [
@@ -116,7 +116,7 @@ describe('SummaryGridComponent', () => {
           { provide: Router, useFactory: () => routerStub },
           { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
           { provide: SummaryDataAccessConfig, useValue: {} },
-          { provide: GroupPickerService, useFactory: () => groupingServiceStub },
+          { provide: GroupingService, useFactory: () => groupingServiceStub },
           { provide: TranslocoLocaleService, useFactory: () => translocoLocaleServiceStub },
         ],
       }).compileComponents();
@@ -182,7 +182,7 @@ describe('SummaryGridComponent', () => {
     it('should use selectedEstimateId to create the custom store for the summary datagrid', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
       spyOn(estimateLineItemSummaryService, 'getDataSourceConfiguration')
-        .withArgs({ estimateId: 'estimate-1', authorizationToken: 'accessToken'})
+        .withArgs({ estimateId: 'estimate-1', authorizationToken: 'accessToken', rollUpKeys: ['itemId', 'sizeString'] })
         .and.returnValue({ dataSource: <any>['item 1', 'item 2'], store: <any>{} });
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -647,7 +647,7 @@ describe('SummaryGridComponent', () => {
 
   describe('group picker', () => {
     it('should register only those columns that are configured to be allowed for grouping with the group picker', () => {
-      const groupingService = TestBed.inject(GroupPickerService);
+      const groupingService = TestBed.inject(GroupingService);
       const addGroupsSpy = spyOn(groupingService, 'addGroups');
 
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
@@ -669,7 +669,7 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should apply the updated grouping when the selected groups are changed', () => {
-      const groupingService = TestBed.inject(GroupPickerService);
+      const groupingService = TestBed.inject(GroupingService);
       const selectedGroupSubject = new BehaviorSubject([]);
       groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
@@ -696,11 +696,9 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should set group keys for rollup grid items', () => {
-      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      const groupingService = TestBed.inject(GroupPickerService);
-      const selectedGroupSubject = new BehaviorSubject([]);
+      const groupingService = TestBed.inject(GroupingService);
+      const selectedGroupSubject = new Subject<string[]>();
       groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
-      spyOn(estimateLineItemSummaryService, 'setGroupKeys');
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
       configFactory.getGridOptions = () => {
         return {
@@ -719,11 +717,11 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      expect(estimateLineItemSummaryService.setGroupKeys).toHaveBeenCalledWith(['columnA']);
+      expect(fixture.componentInstance.requestOptions.rollUpKeys).toEqual(['itemId', 'sizeString', 'columnA']);
     });
 
     it('should disable column editing while grouping is applied', () => {
-      const groupingService = TestBed.inject(GroupPickerService);
+      const groupingService = TestBed.inject(GroupingService);
       const selectedGroupSubject = new BehaviorSubject([]);
       groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
@@ -748,7 +746,7 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should add readonly styles to editable column while grouping is applied', () => {
-      const groupingService = TestBed.inject(GroupPickerService);
+      const groupingService = TestBed.inject(GroupingService);
       const selectedGroupSubject = new BehaviorSubject([]);
       groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
@@ -768,7 +766,7 @@ describe('SummaryGridComponent', () => {
               },
             ],
           }),
-        }
+        };
       };
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -786,7 +784,7 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should not add readonly styles to editable column while grouping applied already', () => {
-      const groupingService = TestBed.inject(GroupPickerService);
+      const groupingService = TestBed.inject(GroupingService);
       const selectedGroupSubject = new BehaviorSubject([]);
       groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
@@ -806,7 +804,7 @@ describe('SummaryGridComponent', () => {
               },
             ],
           }),
-        }
+        };
       };
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -828,7 +826,7 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should enable column editing and remove readonly styles for editable column', () => {
-      const groupingService = TestBed.inject(GroupPickerService);
+      const groupingService = TestBed.inject(GroupingService);
       const selectedGroupSubject = new BehaviorSubject(['columnA']);
       groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
@@ -840,7 +838,7 @@ describe('SummaryGridComponent', () => {
               {
                 dataField: 'labor',
                 allowEditing: true,
-                cssClass: 'read-only-cell'
+                cssClass: 'read-only-cell',
               },
               {
                 dataField: 'netPrice',
@@ -849,7 +847,7 @@ describe('SummaryGridComponent', () => {
               },
             ],
           }),
-        }
+        };
       };
 
       const fixture = TestBed.createComponent(SummaryGridComponent);

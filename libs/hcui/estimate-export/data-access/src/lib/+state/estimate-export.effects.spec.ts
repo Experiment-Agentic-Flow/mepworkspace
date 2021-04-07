@@ -182,7 +182,7 @@ describe('ExportEstimateEffects', () => {
       const bomList = <Bom[]> {};
 
       const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'getSummary').and.returnValue(of(estimateLineItemList));
+      spyOn(stateService, 'getSummary').withArgs('id', ['itemId', 'sizeString']).and.returnValue(of(estimateLineItemList));
 
       const estimateExportService = TestBed.inject(EstimateExportService);
       spyOn(estimateExportService, 'getBomListSummaryV2').and.returnValue(bomList);

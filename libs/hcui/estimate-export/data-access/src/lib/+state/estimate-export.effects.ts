@@ -92,7 +92,7 @@ export class ExportEstimateEffects {
     this.actions$.pipe(
       ofType(EstimateActions.GetSummaryInfoV2),
       switchMap((action) => {
-        return this.stateService.getSummary(action.selectedEstimate.id).pipe(
+        return this.stateService.getSummary(action.selectedEstimate.id, ['itemId', 'sizeString']).pipe(
           map((estimateLineItemList) => {
             return EstimateActions.ExportEstimate({
               resource: action.resource,

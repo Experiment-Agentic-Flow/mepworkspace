@@ -18,28 +18,31 @@ import { SummaryRequestOptions } from '../models/summary-request-options';
   providedIn: 'root',
 })
 export class EstimateLineItemSummaryService {
-  private rollUpKeys = ['itemId', 'sizeString'];
-  private groupKeys = [];
   private gridDataSourceConfig: { store: CustomStore; dataSource: DataSource };
   private estimateFilter = [];
+  private requestOptions: SummaryRequestOptions;
 
   constructor(
     private httpClient: HttpClient,
     private summaryConfig: SummaryDataAccessConfig,
     private logsFacade: LogsFacade,
     private summaryFacade: SummaryFacade
-  ) { }
+  ) {}
 
   getDataSourceConfiguration(requestOptions: SummaryRequestOptions): { store: CustomStore; dataSource: DataSource } {
-    if(!requestOptions.authorizationToken) throw new Error('invalid options: authorization token was not provided');
-    if(!requestOptions.estimateId) throw new Error('invalid options: estimate id was not provided');
-    
+    if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token was not provided');
+    if (!requestOptions.estimateId) throw new Error('invalid options: estimate id was not provided');
+    if (!(requestOptions.rollUpKeys?.length > 0)) throw new Error('invalid options: rollup keys was not provided');
+
+    this.requestOptions = requestOptions;
+
     const options: Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions.authorizationToken),
+      onBeforeSend: (method: any, options: any) =>
+        this.onBeforeSend(method, options, requestOptions.authorizationToken),
       loadUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records/summary/${requestOptions.estimateId}`,
       updateUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records`,
-      errorHandler: (error) => this.onErrorHandler(error)
+      errorHandler: (error) => this.onErrorHandler(error),
     };
 
     const store = createStore(options);
@@ -60,41 +63,49 @@ export class EstimateLineItemSummaryService {
       this.summaryFacade.arePricingUpdateItemsFiltered$,
       this.summaryFacade.areMissingPriceItemsFiltered$,
       this.summaryFacade.areMissingLaborItemsFiltered$,
-      this.summaryFacade.priceUpdateEstimateLineItems$
-    ]).pipe(
-      take(1),
-      map(([arePricingUpdateItemsFiltered, areMissingPriceItemsFiltered, areMissingLaborItemsFiltered, priceUpdateEstimateLineItems]) => {
-        const filter = [...this.estimateFilter];
+      this.summaryFacade.priceUpdateEstimateLineItems$,
+    ])
+      .pipe(
+        take(1),
+        map(
+          ([
+            arePricingUpdateItemsFiltered,
+            areMissingPriceItemsFiltered,
+            areMissingLaborItemsFiltered,
+            priceUpdateEstimateLineItems,
+          ]) => {
+            const filter = [...this.estimateFilter];
 
-        if (arePricingUpdateItemsFiltered) {
-          filter.push('and');
-          const itemsFilter = [];
-          priceUpdateEstimateLineItems.forEach((item, i) => {
-            if (i > 0) {
-              itemsFilter.push('or');
+            if (arePricingUpdateItemsFiltered) {
+              filter.push('and');
+              const itemsFilter = [];
+              priceUpdateEstimateLineItems.forEach((item, i) => {
+                if (i > 0) {
+                  itemsFilter.push('or');
+                }
+                itemsFilter.push(['itemId', '=', item.itemId]);
+              });
+              filter.push(itemsFilter);
             }
-            itemsFilter.push(['itemId', '=', item.itemId]);
-          });
-          filter.push(itemsFilter);
-        }
 
-        if (areMissingPriceItemsFiltered) {
-          filter.push('and');
-          filter.push(['netPrice', '=', 0]);
-        }
+            if (areMissingPriceItemsFiltered) {
+              filter.push('and');
+              filter.push(['netPrice', '=', 0]);
+            }
 
-        if (areMissingLaborItemsFiltered) {
-          filter.push('and');
-          filter.push(['labor', '=', 0]);
-        }
+            if (areMissingLaborItemsFiltered) {
+              filter.push('and');
+              filter.push(['labor', '=', 0]);
+            }
 
-        return filter;
-      })
-    )
-      .subscribe(filter => {
+            return filter;
+          }
+        )
+      )
+      .subscribe((filter) => {
         this.gridDataSourceConfig.dataSource.filter(filter);
         this.reloadGridData();
-      })
+      });
   }
 
   reloadGridData() {
@@ -104,8 +115,8 @@ export class EstimateLineItemSummaryService {
   getNotifications(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
       this.summaryConfig.estimateLineItemURI +
-      '/estimatelineitem/records/summary/notifications?estimateID=' +
-      estimateId,
+        '/estimatelineitem/records/summary/notifications?estimateID=' +
+        estimateId,
       { headers: { 'No-Toast-On-Error': 'true' } }
     );
   }
@@ -114,10 +125,10 @@ export class EstimateLineItemSummaryService {
     return this.httpClient
       .get<QuoteGetModel>(
         this.summaryConfig.estimateLineItemURI +
-        '/quote/records?estimateID=' +
-        estimateId +
-        '&quoteName=' +
-        encodeURIComponent(quoteName),
+          '/quote/records?estimateID=' +
+          estimateId +
+          '&quoteName=' +
+          encodeURIComponent(quoteName),
         { headers: { 'No-Toast-On-Error': 'true' } }
       )
       .pipe(
@@ -137,7 +148,8 @@ export class EstimateLineItemSummaryService {
     catalogs: string[]
   ): Observable<EstimateLineItemPriceUpdate[]> {
     return this.httpClient.get<EstimateLineItemPriceUpdate[]>(
-      `${this.summaryConfig.estimateLineItemURI
+      `${
+        this.summaryConfig.estimateLineItemURI
       }/estimatelineitem/records/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(catalogs)}`,
       { headers: { 'No-Toast-On-Error': 'true' } }
     );
@@ -154,17 +166,13 @@ export class EstimateLineItemSummaryService {
     );
   }
 
-  setGroupKeys(groupKeys: string[]) {
-    this.groupKeys = groupKeys;
-  }
-
   private onBeforeSend(method: any, options: any, accessToken: string): any {
     options.headers = {
       Authorization: accessToken,
     };
 
     if (method === 'load') {
-      options.url = `${options.url}?rollUpKeys=${JSON.stringify([...this.rollUpKeys, ...this.groupKeys])}`;
+      options.url = `${options.url}?rollUpKeys=${JSON.stringify([...this.requestOptions.rollUpKeys])}`;
     }
 
     return options;
@@ -174,7 +182,12 @@ export class EstimateLineItemSummaryService {
     this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
   }
 
-  getSummary(estimateId: string) {
-    return this.httpClient.get<any>(this.summaryConfig.estimateLineItemURI + '/estimatelineitem/records/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`);
+  getSummary(estimateId: string, rollUpKeys: string[]) {
+    return this.httpClient.get<any>(
+      this.summaryConfig.estimateLineItemURI +
+        '/estimatelineitem/records/summary/' +
+        estimateId +
+        `?rollUpKeys=${JSON.stringify([...rollUpKeys])}`
+    );
   }
 }
