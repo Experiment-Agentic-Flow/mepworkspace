@@ -2671,7 +2671,6 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(commitTakeoffSpy).toHaveBeenCalled();
       expect(addEstimateItemSpy).toHaveBeenCalledWith(mockEstimateLineItem, mockWbsNode);
-
     });
   });
 
