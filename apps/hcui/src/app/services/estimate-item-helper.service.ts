@@ -29,6 +29,7 @@ export class EstimateItemHelper {
         this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
       } else if (node.id != null) {
         //the selected tag exists
+        this.wbsFacade.setLastUserWbsNode(node);
         this.buildWbsMetadataForAssemblyItems(estimateLineItem, node);
         this.estimateTakeoffFacade.createEstimateLineItem(estimateLineItem);
       } else {
@@ -62,7 +63,7 @@ export class EstimateItemHelper {
   private buildWbsMetadataForAssemblyItems(estimateLineItem: EstimateLineItem, node: WbsNode) {
     this.buildItemWbsMetadata(estimateLineItem, node);
     if(estimateLineItem.isAssembly) {
-      estimateLineItem.children.forEach((item) => {
+      estimateLineItem.children?.forEach((item) => {
         this.buildItemWbsMetadata(item, node);
       });
     }

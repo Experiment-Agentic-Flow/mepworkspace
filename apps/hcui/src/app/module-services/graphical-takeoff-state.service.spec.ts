@@ -1,6 +1,6 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { CanvasCommand, ContentProvider, EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, EstimateLineItem, EstimateLineItemCreationConfig, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade, AnnotationsService} from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { getTestScheduler } from 'jasmine-marbles';
@@ -20,6 +20,7 @@ import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { EstimateItemHelper } from '../services/estimate-item-helper.service';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -213,6 +214,20 @@ describe('GraphicalTakeoffStateService', () => {
     subject.currencySymbol$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual('$');
+  });
+
+  it('should call addEstimateItem on the estimateItemHelper when addEstimateItem is called', () => {
+    const estimateItemHelperStub = TestBed.inject(EstimateItemHelper) as EstimateItemHelper;
+    estimateItemHelperStub.addEstimateItem = () => {};
+
+    const addEstimateItemSpy = spyOn(estimateItemHelperStub, 'addEstimateItem');
+    const subject = TestBed.inject(GraphicalTakeoffStateService);
+    const wbsNode = <WbsNode>{ id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' };
+    const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
+
+    subject.addEstimateItem(estimateItem, wbsNode);
+
+    expect(addEstimateItemSpy).toHaveBeenCalledWith(estimateItem, wbsNode);
   });
 
   describe('SetScale', () => {
@@ -478,8 +493,6 @@ describe('GraphicalTakeoffStateService', () => {
 
     });
   });
-
-
 
   it('should return featureWBS$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
