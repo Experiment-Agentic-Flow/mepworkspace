@@ -1782,7 +1782,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isBottomPanelOpen).toEqual(true);
     });
 
-    it('onCancelForm should call State Service and cancel current takeoff and emit deselectRow when takeoff mode is existing custom item', () => {
+    it('onCancelForm should call State Service and cancel current takeoff and emit deselectRow and set Takeoff mode back to newCustomItem when takeoff mode is existing custom item', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -1802,6 +1802,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.clearSelectedEstimateLineItem).toHaveBeenCalled();
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       expect(component.shouldDeselectCustomItemRow.next).toHaveBeenCalledWith(true);
+      expect(component.takeoffMode.toString()).toBe(TakeoffMode.NewCustomItem.toString());
     });
 
     it('onCancelForm should call handleEstimateLineItemQuantityCleared when takeoff mode is new custom item', () => {
