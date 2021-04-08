@@ -43,13 +43,13 @@ describe('DirectCostsComponent', () => {
   describe('Direct Costs side panel', () => {
     it('should open', () => {
       spyOn(directCostsFacadeStub, 'togglePanel');
-      component.openDirectCostsPanel();
+      component.onOpenDirectCostsPanel();
       expect(directCostsFacadeStub.togglePanel).toHaveBeenCalledWith(true);
     });
 
     it('should close', () => {
       spyOn(directCostsFacadeStub, 'togglePanel');
-      component.closeDirectCostsPanel();
+      component.onCloseDirectCostsPanel();
       expect(directCostsFacadeStub.togglePanel).toHaveBeenCalledWith(false);
     });
   });

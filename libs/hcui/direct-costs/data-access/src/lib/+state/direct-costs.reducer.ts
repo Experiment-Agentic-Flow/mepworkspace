@@ -1,3 +1,4 @@
+import { Action, createReducer, on } from '@ngrx/store';
 import * as DirectCostsActions from './direct-costs.actions';
 
 export const DIRECT_COSTS_FEATURE_KEY = 'directCosts';
@@ -14,18 +15,14 @@ export const initialState: DirectCostsState = {
   isPanelOpened: false,
 };
 
-export function directCostsReducer(
-  state: DirectCostsState = initialState,
-  action: DirectCostsActions.DirectCostsActionsUnion
-): DirectCostsState {
-  switch (action.type) {
-    case DirectCostsActions.togglePanel.type: {
-      state = {
-        ...state,
-        isPanelOpened: action.opened,
-      };
-      break;
-    }
-  }
-  return state;
+export const directCostsReducer = createReducer(
+  initialState,
+  on(DirectCostsActions.togglePanel, (state, action) => ({
+    ...state,
+    isPanelOpened: action.opened,
+  }))
+);
+
+export function reducer(state: DirectCostsState | undefined, action: Action) {
+  return directCostsReducer(state, action);
 }
