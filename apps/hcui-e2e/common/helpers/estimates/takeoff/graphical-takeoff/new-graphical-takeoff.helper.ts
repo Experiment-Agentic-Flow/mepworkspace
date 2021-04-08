@@ -6,14 +6,18 @@ import { SystemsPage } from '../../../../../page-models/estimates/estimate-setup
 import { AuditTrailPage } from '../../../../../page-models/estimates/takeoff/audit-trail.page';
 import { NewGraphicalTakeoffPage } from '../../../../../page-models/estimates/takeoff/new-graphical-takeoff.page';
 import { AnnotationHelper } from '../../../common/annotations.helper';
+import { CustomItemPage } from '../../../../../page-models/item-manager/item-library/custom-item.page';
+import * as CompanySettingsResources from '../../../../../common/resources/company-settings/company-settings.resources.json';
 
 export class NewGraphicalTakeoffHelper {
   constructor() {
     this.AnnotationHelper = new AnnotationHelper();
+    this.CustomItemPage = new CustomItemPage();
     this.NewGraphicalTakeoffPage = new NewGraphicalTakeoffPage();
   }
 
   AnnotationHelper: AnnotationHelper;
+  CustomItemPage: CustomItemPage;
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
 
   public async AddAnyNewGraphicalTakeoffWithSearch(estimate, drawing, scale, item, xArray, yArray, source, region) {
@@ -49,6 +53,66 @@ export class NewGraphicalTakeoffHelper {
     await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
     await browser.sleep(3000);
+  }
+
+  public async CreateCustomItemInTakeoff(estimate, drawing, scale, xArray, yArray, region) {
+    await new EstimatesHelper().CreateFirstEstimate(estimate, region);
+    await browser.sleep(3000);
+    await new DrawingsHelper().UploadAnyDrawingFile(drawing);
+    await browser.sleep(3000);
+    await new SystemsPage().ClickNextBeginTakeoffButton();
+    await browser.sleep(3000);
+    await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
+    await browser.sleep(3000);
+    await this.NewGraphicalTakeoffPage.ClickCustomItemButton();
+    await browser.sleep(3000);
+    await this.CustomItemPage.EnterValueInItemDescriptionTextbox('a1');
+    await browser.sleep(3000);
+    await this.CustomItemPage.EnterValueInCatalogNumber('a2');
+    await browser.sleep(3000);
+    // await this.CustomItemPage.ClickQuantityIsSelectorDropdown();
+    await this.CustomItemPage.ClickQuantityIsGraphicalSelectorDropdown();
+    await browser.sleep(3000);
+    // await this.CustomItemPage.SelectLengthBased();
+    await this.CustomItemPage.SelectLengthBasedGraphical();
+    await browser.sleep(3000);
+
+    switch (region) {
+      case CompanySettingsResources.UnitedStatesCompanyElectrical:
+      case CompanySettingsResources.CanadaCompanyElectrical:
+      case CompanySettingsResources.UnitedKingdomCompanyElectrical:
+      case CompanySettingsResources.UnitedKingdomCompanyMechanical:
+        await this.CustomItemPage.EnterValueInSizeOneTextbox('3');
+        await browser.sleep(3000);
+        await this.CustomItemPage.EnterValueInSizeTwoTextbox('4');
+        await browser.sleep(3000);
+        await this.CustomItemPage.EnterValueInSizeThreeTextbox('5');
+        await browser.sleep(3000);
+        await this.CustomItemPage.EnterValueInItemTypeGraphicalTextbox('a6');
+        await browser.sleep(3000);
+        break;
+      default:
+        break;
+    }
+
+    await this.CustomItemPage.EnterValueInManufacturerGraphicalTextbox('a7');
+    await browser.sleep(3000);
+    await this.CustomItemPage.EnterValueInPriceGraphicalTextbox('8');
+    await browser.sleep(3000);
+    await this.CustomItemPage.EnterValueInPriceLaborUnitGraphicalTextbox('9');
+    await browser.sleep(3000);
+    await this.CustomItemPage.EnterValueInLaborGraphicalTextbox('10');
+    await browser.sleep(3000);
+    await this.AnnotationHelper.MoveMouseToXYCoordsArrayClick(xArray, yArray);
+    await browser.sleep(3000);
+    await this.CustomItemPage.ClickCreateAndCommitGraphicalButton();
+    await browser.sleep(3000);
+    await new AuditTrailPage().WaitForBusySpinnerInSearchToDisappear(10000);
+    await browser.sleep(3000);
+    await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
+    await browser.sleep(3000);
+
+    // await browser.sleep(10000);
   }
 
   public async SearchForManufacturers(scale, itemToSearch, source) {
