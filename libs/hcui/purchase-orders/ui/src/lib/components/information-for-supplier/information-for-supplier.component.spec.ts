@@ -18,6 +18,7 @@ describe('InformationForSupplierComponent', () => {
     firstName: 'Alin',
     lastName: 'Mihai',
     email: 'alin.mihai@yahoo.com',
+    phoneNumber: '',
     company: 'dev-rot',
     addressLine1: '',
     addressLine2: '',

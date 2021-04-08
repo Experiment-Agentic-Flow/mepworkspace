@@ -15,7 +15,6 @@ export interface IFeatureToggle {
   TruEst_Summary: boolean;
   TruEst_Dev_BaseWBS: boolean;
   TruEst_Contracts: boolean;
-  TruEst_Dev_EstimateExport: boolean;
   TruEst_PurchaseOrders: boolean;
   TruEst_Assemblies: boolean;
   TruEst_EditItem: boolean;
