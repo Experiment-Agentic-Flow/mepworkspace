@@ -44,7 +44,7 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   onClosePanel() {
-    this.dialogResult(this.closePanel.bind(this));
+    this.dialogResult(this.closePanel.bind(this), this.isEdit);
   }
 
   private closePanel() {
@@ -69,28 +69,29 @@ export class ContactsPanelComponent implements OnInit {
     this.contactChanged.emit(changedObject);
   }
 
-  private dialogResult(callback: () => any): void {
+  private dialogResult(callback: () => any, isEdit:boolean): void {
     if (this.isContactFormChanged()) {
       this.quitDialog().then((dialogResult: any) => {
         if (dialogResult) {
-          this.emitChangedObject(false);
+          this.isEdit = isEdit;
+          this.emitChangedObject(false);          
           callback();
         } else {
-          this.currentSelectedContact = this.getContactFromForm();
+          this.currentSelectedContact = this.getContactFromForm();          
         }
       });
     } else {
       callback();
+      this.isEdit = isEdit;
     }
   }
 
   onOpenPanel() {
-    if (this.currentSelectedContact && this.currentSelectedContact.id) {
-      this.isEdit = true;
-      this.dialogResult(this.resetAndPatch.bind(this));
+    if (this.currentSelectedContact && this.currentSelectedContact.id) {   
+      this.dialogResult(this.resetAndPatch.bind(this), true);
     } else {
-      this.isEdit = false;
-      this.dialogResult(this.reset.bind(this));
+    
+      this.dialogResult(this.reset.bind(this), false);
     }
   }
 
