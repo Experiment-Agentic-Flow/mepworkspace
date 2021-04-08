@@ -7,6 +7,7 @@
 
 @@@Bizet                  raluca_lapusneanu@trimble.com danut_iarca@trimble.com nicolae_tipeiu@trimble.com luminita_bobu@trimble.com mugurel_cinjauionut@trimble.com dragosmihai_stancioi@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
 @@@Beethoven              marian_stefan@trimble.com alin_popescu@trimble.com sabin_pruna@trimble.com ralucaioana_borcea@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
+@@@Panthers               alexandru_basangeac@trimble.com andrei_coconasu@trimble.com constantin_dede@trimble.com matthew_dexter@trimble.com
 @@@Phoenix                christopher_s_johnson@trimble.com kevin_hoffman@trimble.com mihir_kale@trimble.com neil_clayton@trimble.com william_peck@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
 @@@Willow                 edmund_covington@trimble.com mike_warden@trimble.com satbir_bains@trimble.com vasistan_shakkaravarthi@trimble.com vijayabaskar_e@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
 @@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com raluca_corb@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
@@ -28,6 +29,8 @@ apps/hcui-e2e/                 @@QAGroup
 
 apps/hcui/                                                        @@EstimationGroup
 apps/hcui/src/app/+state/                                         @@Quantum
+apps/livecount/                                                   @@Panthers
+canvaslib/                                                        @@Panthers @@Phoenix william_thomas@trimble.com
 libs/adminpicklist/                                               @@EstimationGroup
 libs/application-settings/                                        @@Quantum @@Phoenix
 libs/canvas/                                                      @@EstimationGroup
@@ -72,6 +75,7 @@ libs/schedule-items/                                              @@EstimationGr
 libs/share/                                                       @@EstimationGroup
 libs/shared/	                                                    @@EstimationGroup
 libs/shared/annotations/	                                        @@Phoenix
+libs/shared/canvas-framework/	                                  @@Panthers @@Phoenix william_thomas@trimble.com
 libs/shared/contacts/	                                            @@Bizet
 libs/shared/content-providers/                                    @@Willow
 libs/shared/content-search/	                                      @@Willow
