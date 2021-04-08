@@ -689,6 +689,15 @@ describe('GraphicalTakeoffComponent', () => {
       });
     });
 
+    it('should set the top position and height of add takeoff item slider panel', () => {
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+  
+      expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 48px)');
+      expect(takeoffAddItemComponent.panelTopPosition).toEqual('48px');
+    });
+
     describe('streamActiveScale', () => {
       it('should set isScaleSet to true if active scale is truthy', () => {
         const stateService = TestBed.inject(StateService);
