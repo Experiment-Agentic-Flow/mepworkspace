@@ -99,6 +99,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   isDeleteTakeoffDialogVisible
   isEUContent: boolean;
   isMetric = false;
+  isNoDrawing = false;
   isRemoveDialogVisible = false;
   isScaleSet = false;
   isAddTakeoffBusy = false;
@@ -507,6 +508,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       if (selectedDrawing) {
         this.stateService.loadAnnotationsForDrawing(selectedDrawing.id);
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
+        this.isNoDrawing = this.activeDrawing.name === 'No drawing';
         this.stateService.loadAllScales();
       }
     });
