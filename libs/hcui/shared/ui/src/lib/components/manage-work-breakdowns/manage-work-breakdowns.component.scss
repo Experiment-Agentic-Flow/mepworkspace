@@ -20,7 +20,7 @@
     background-color: $col_gray_light;
     padding: 0px;
   }
-  
+
   .panel-footer {
     height: 60px;
   }
@@ -28,4 +28,8 @@
   #btnSaveManageWbs {
     margin-left: 10px;
   }
+}
+
+.manage-wbs-grid-container {
+  height: 100%;
 }
