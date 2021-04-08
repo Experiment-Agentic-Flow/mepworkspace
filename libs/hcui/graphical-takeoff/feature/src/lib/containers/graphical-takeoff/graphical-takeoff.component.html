@@ -159,6 +159,8 @@
     [rotationChange]="currentRotation"
     [notifyOnDelete]="true"
     (dataChangedEvent)="onDataChanged($event)"
+    [isCanvasRefreshEnabled]="isCanvasRefreshEnabled$ | async"
+    (toggleCanvasRefresh)="onEnableCanvasRefresh()"
   >
   </mep-canvas>
 
@@ -233,7 +235,7 @@
   [alwaysShowClearButtonOnQuantity]="true"
   (formCanceled)="onCancelForm()"
   [panelTopPosition]="'48px'"
-  [panelHeight]="'calc(100% - 98px)'"
+  [panelHeight]="'100%'"
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   (measureTypeChanged)="onMeasureTypeChanged($event)"

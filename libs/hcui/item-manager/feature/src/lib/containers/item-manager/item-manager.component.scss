@@ -24,12 +24,17 @@
 }
 
 #itemMgrAddNewDropDownMenu {
-  min-width: 150px;
+  width: 105px;
+  min-width: 105px;
   border-radius: 0;
   padding: 4px 0;
   margin: 4px 0;
 
   box-shadow: 0 0 4px rgba(54, 53, 69, 0.4);
+
+  &:lang(de) {
+    min-width: 150px;
+  }
 
   & .dropdown-item {
     font-size: 12px;
@@ -40,37 +45,47 @@
   }
 }
 
-.add-new-button {
-  min-width: 150px;
-  height: 40px;
-  margin: 8px;
-
-  color: $col_white;
+.action-bar-button {
+  min-width: 105px; // using min width to force width when breadcrumbs set to 100% width
+  height: 32px;
+  margin: 0 4px;
   font-family: $primary-font;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 19px;
+  line-height: 17px;
   text-align: center;
+  align-self: center;
+  &:last-of-type {
+    margin: 0 8px 0 4px;
+  }
 }
 
-.button-container {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  position: fixed;
-  right: 0;
-  margin: 0 16px;
-  height: 56px;
+#itemMgrAddNewDropDown {
+  &:lang(de) {
+    min-width: 150px;
+  }
+}
 
-  & button {
-    height: 32px;
-    margin: 0 4px;
+#createListButton {
+  &:lang(de), &:lang(fr) {
+    min-width: 132px;
+  }
+}
 
-    font-family: $primary-font;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 17px;
-    text-align: center;
+#btnCreateCustomItem {
+  min-width: 145px;
+  &:lang(fr) {
+    min-width: 166px;
+  }
+  &:lang(de) {
+    min-width: 170px;
+  }
+}
+
+#editNameButton {
+  &:lang(de) {
+    min-width: 152px;
+  }
+  &:lang(fr) {
+    min-width: 142px;
   }
 }
 
