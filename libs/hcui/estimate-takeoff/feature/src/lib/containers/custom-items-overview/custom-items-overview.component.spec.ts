@@ -12,10 +12,11 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent } from 'ng-mocks';
-import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffAddCustomItemComponent, TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemGridComponent } from '../../components/custom-item-grid/custom-item-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { By } from '@angular/platform-browser';
 
 describe('CustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
@@ -65,6 +66,7 @@ describe('CustomItemsOverviewComponent', () => {
       declarations: [
         CustomItemsOverviewComponent,
         MockComponent(TakeoffAddCustomItemComponent),
+        MockComponent(TakeoffAddItemComponent),
         MockComponent(CustomItemGridComponent),
       ],
       providers: [
@@ -318,5 +320,29 @@ describe('CustomItemsOverviewComponent', () => {
     fixture.detectChanges();
 
     expect(component.selectedWbsNode$).toBe(EMPTY);
+  });
+
+  it('should set the top position and height of selected custom item slider panel', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 95px)');
+    expect(takeoffAddItemComponent.panelTopPosition).toEqual('95px');
+  });
+
+  it('should set the top position and height of create custom item slider panel', () => {
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    fixture.detectChanges();
+
+    const takeoffAddCustomItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddCustomItemComponent))
+      .injector.get(TakeoffAddCustomItemComponent);
+
+    expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 95px)');
+    expect(takeoffAddCustomItemComponent.panelTopPosition).toEqual('95px');
   });
 });
