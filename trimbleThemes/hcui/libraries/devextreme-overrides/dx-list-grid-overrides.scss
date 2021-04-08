@@ -4,13 +4,13 @@
       &.dx-header-row td {
         height: auto;
         min-height: $tb_list_header_height;
-        margin-right: $tb_list_header_width;
+        margin-right: $tb_list_spacer_column;
 
         div.dx-datagrid-text-content {
           height: auto;
           min-height: $tb_list_header_height;
           padding: $tb_compact_header_padding_top_bottom $tb_list_header_padding_left_right;
-          margin-right: $tb_list_header_width;
+          margin-right: $tb_list_spacer_column;
         }
       }
     }
@@ -48,7 +48,7 @@
             line-height: $tb_list_row_height;
             font-size: $tb_list_row_font-size;
             font-weight: $tb_list_row_font_weight;
-            margin-right: $tb_list_header_width;
+            margin-right: $tb_list_spacer_column;
 
             &.cell-value-manually-changed {
               font-weight: bold;
@@ -75,7 +75,7 @@
 
           &.read-only-cell {
             background-color: $col_white;
-            margin-right: $tb_list_header_width;
+            margin-right: $tb_list_spacer_column;
             > div.dx-template-wrapper {
               background-color: $col_white;
 
