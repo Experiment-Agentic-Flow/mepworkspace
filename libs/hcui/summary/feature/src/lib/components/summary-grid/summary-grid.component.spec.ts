@@ -182,7 +182,7 @@ describe('SummaryGridComponent', () => {
     it('should use selectedEstimateId to create the custom store for the summary datagrid', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
       spyOn(estimateLineItemSummaryService, 'getDataSourceConfiguration')
-        .withArgs({ estimateId: 'estimate-1', authorizationToken: 'accessToken'})
+        .withArgs({ estimateId: 'estimate-1', authorizationToken: 'accessToken' })
         .and.returnValue({ dataSource: <any>['item 1', 'item 2'], store: <any>{} });
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -977,19 +977,20 @@ describe('SummaryGridComponent', () => {
 
   describe('reloadGridData', () => {
     it('should reload the gird data', () => {
-      const summaryGridComponent = TestBed.inject(SummaryGridComponent)
-
       const service = TestBed.inject(EstimateLineItemSummaryService)
-      const dataSourceConfig = <any>{
-        dataSource: {
-          reload: jasmine.createSpy('reload')
+      const fixture = TestBed.createComponent(SummaryGridComponent)
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh')
         }
       }
-      service.getDataSourceConfiguration = () => dataSourceConfig
+      component.reloadGridData();
 
-      summaryGridComponent.reloadGridData();
-
-      expect(dataSourceConfig.dataSource.reload).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
 
   });
