@@ -1,3 +1,4 @@
+import { ESTIMATETAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
 import * as fromRouter from '@ngrx/router-store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
@@ -57,6 +58,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       WBS_FEATURE_KEY,
       ANNOTATIONS_FEATURE_KEY,
       ORCHESTRATION_FEATURE_KEY,
+      ESTIMATETAKEOFF_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
