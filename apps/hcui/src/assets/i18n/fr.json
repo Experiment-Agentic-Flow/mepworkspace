@@ -1161,13 +1161,13 @@
       "requestCustomerWBSForestFailed": "Erreur lors de la création du répertoire de répartition du travail du client",
       "requestCustomerWBSForestFailedStatus": "Erreur lors de la création du répertoire de répartition du travail du client. Statut: {{resultStatus}}",
       "requestWorkBreakdownDataFailed": "Erreur lors du chargement des données de répartition du travail",
-      "customerWorkBreakdownDataFailed": "Failed to setup Work Breakdown data",
-      "referenceData": "Reference data not found for region {{region}} and industry {{industry}}",
-      "requestWorkBreakdownValueFailed": "Failed to create Work Breakdown value {{statusNumber}}, {{statusText}}",
-      "requestListWorkBreakdownCategoriesFailed": "Failed to list Work Breakdown categories",
-      "requestAdditionalWorkBreakdownCategoriesFailed": "Failed to create additional Work Breakdown categories",
-      "referenceDataCategory": "Work Breakdown data reference category not defined",
-      "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository"
+      "customerWorkBreakdownDataFailed": "Erreur lors de la configuration des données de répartition du travail",
+      "referenceData": "Aucune donnée de référence trouvée pour la région {{region}} et le secteur industriel{{industry}}",
+      "requestWorkBreakdownValueFailed": "Erreur lors de la création d'une valeur de répartition du travail {{statusNumber}}, {{statusText}}",
+      "requestListWorkBreakdownCategoriesFailed": "Erreur lors de l'affichage de la liste des catégories de répartition du travail",
+      "requestAdditionalWorkBreakdownCategoriesFailed": "Erreur lors de la création de catégories supplémentaires de répartition du travail",
+      "referenceDataCategory": "La catégorie de données de référence de répartition du travail n'est pas définie.",
+      "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail"
     }
   },
   "countries": {

@@ -1161,13 +1161,13 @@
       "requestCustomerWBSForestFailed": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden",
       "requestCustomerWBSForestFailedStatus": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden. Status: {{resultStatus}}",
       "requestWorkBreakdownDataFailed": "Fehler beim Laden der Arbeitsaufschlüsselungsdaten",
-      "customerWorkBreakdownDataFailed": "Failed to setup Work Breakdown data",
-      "referenceData": "Reference data not found for region {{region}} and industry {{industry}}",
-      "requestWorkBreakdownValueFailed": "Failed to create Work Breakdown value {{statusNumber}}, {{statusText}}",
-      "requestListWorkBreakdownCategoriesFailed": "Failed to list Work Breakdown categories",
-      "requestAdditionalWorkBreakdownCategoriesFailed": "Failed to create additional Work Breakdown categories",
-      "referenceDataCategory": "Work Breakdown data reference category not defined",
-      "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository"
+      "customerWorkBreakdownDataFailed": "Fehler beim Einrichten der Gliederungen",
+      "referenceData": "Referenzdaten für Region {{region}} und Branche {{industry}} nicht gefunden",
+      "requestWorkBreakdownValueFailed": "Gliederungswert konnte nicht erstellt werden {{statusNumber}}, {{statusText}}",
+      "requestListWorkBreakdownCategoriesFailed": "Fehler beim Auflisten der Gliederungskategorien",
+      "requestAdditionalWorkBreakdownCategoriesFailed": "Zusätzliche Gliederungskategorien konnten nicht erstellt werden",
+      "referenceDataCategory": "Referenzkategorie für Gliederungsdaten nicht definiert",
+      "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden"
     }
   },
   "countries": {
