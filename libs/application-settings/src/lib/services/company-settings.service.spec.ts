@@ -9,7 +9,6 @@ import { ApplicationSettingsConfigService } from '../config/application-settings
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 const config: ApplicationSettingsConfig = <any> {
-  companySettingsURI: 'https://companyserviceTest',
   applicationSettingsURI: 'https://applicationsettingsTest'
 };
 
@@ -35,34 +34,7 @@ describe('CompanySettingsService', () => {
   });
 
   describe('getcompanySettings', () => {
-    it('should call getCompanySettings(accountId) and httpClient get with correct URL', () => {
-      const service: CompanySettingsService = TestBed.inject(CompanySettingsService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const accountId = '123456';
-      const results = [];
-
-      service.getCompanySettings(accountId).subscribe(result => {
-        results.push(result);
-      });
-
-      const resultToReturn = <any>{
-        region: 'UK',
-        tenant: accountId,
-        luckinsIdentifier: '94940055004600E4989D000059DF01070007B70037AAD565'
-      };
-
-      const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/companydata/' + accountId);
-      testRequest.flush(resultToReturn);
-
-      expect(results.length).toEqual(1);
-      expect(results[0]).toEqual(resultToReturn);
-
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/companydata/' + accountId);
-    });
-
-    it('should call getCompanySettings(accountId) from applicationsettings when featureAppSettings is true', () => {
+    it('should call getCompanySettings(accountId) from applicationsettings URL', () => {
       const service: CompanySettingsService = TestBed.inject(CompanySettingsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -120,34 +92,6 @@ describe('CompanySettingsService', () => {
   });
 
   describe('saveCompanySettings', () => {
-    it('should call saveCompanySettings(settings) and httpClient POST with correct URL.', () => {
-      const service: CompanySettingsService = TestBed.inject(CompanySettingsService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const settings = <any>{
-        region: 'UK',
-        tenant: '12345',
-        luckinsIdentifier: '123456789101121321313131314534208018010'
-      };
-
-      const results = [];
-      service.saveCompanySettings(settings).subscribe(result => {
-        results.push(result);
-      });
-
-      const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/companydata/', settings);
-      testRequest.flush(settings);
-
-      expect(results).toBeDefined();
-      expect(results[0]).toBeDefined();
-      expect(results[0].region).toEqual(settings.region);
-      expect(results[0].tenant).toEqual(settings.tenant);
-      expect(results[0].luckinsIdentifier).toEqual(settings.luckinsIdentifier);
-
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/companydata/', settings);
-    });
-
     it('should call saveCompanySettings(settings) from applicationsettings', () => {
       const service: CompanySettingsService = TestBed.inject(CompanySettingsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
