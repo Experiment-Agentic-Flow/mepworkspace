@@ -38,27 +38,7 @@ export default class PointGroupTool {
     var additionStarted = false;
     var draggedPoint: any = null;
 
-    var options = {
-      groupId: '',
-      groupType: 'pointGroup',
-      ordinal: 0,
-      counted: true,
-      radius: 3,
-      takeoffId: undefined,
-      takeoffItem: undefined,
-      fill: undefined,
-      stroke: undefined,
-      baseFill: undefined,
-      baseStroke: undefined,
-      strokeWidth: undefined,
-      baseVertexStroke: undefined,
-      vertexStroke: undefined,
-      jobId: undefined,
-      jobName: undefined,
-      svgPath: undefined,
-      width: undefined,
-      height: undefined,
-    };
+    const options = resetOptions();
 
     ActiveCanvas.canvas.on("mouse:up", function (event: any) {
       if (isPointGroup() && event.e.button === 0 && !draggedPoint) {
@@ -215,22 +195,35 @@ export default class PointGroupTool {
     }
 
     function resetToolState() {
-      options.groupId = "";
-      options.counted = true;
-      options.takeoffId = null;
-      options.takeoffItem = null;
       objectsToSave.length = 0;
-      options.ordinal = 0;
-      options.fill = undefined;
-      options.baseFill = undefined;
-      options.baseStroke = undefined;
-      options.baseVertexStroke = undefined;
-      options.stroke = undefined;
-      options.vertexStroke = undefined;
-      options.radius = 3;
+      resetOptions(options);
       additionStarts = 0;
       additionStarted = false;
       Utilities.resetActiveTool();
+    }
+
+    function resetOptions(options = {}) {
+      return Object.assign(options, {
+        groupId: '',
+        groupType: 'pointGroup',
+        ordinal: 0,
+        counted: true,
+        radius: 3,
+        takeoffId: null,
+        takeoffItem: null,
+        fill: undefined,
+        stroke: undefined,
+        baseFill: undefined,
+        baseStroke: undefined,
+        strokeWidth: undefined,
+        baseVertexStroke: undefined,
+        vertexStroke: undefined,
+        jobId: undefined,
+        jobName: undefined,
+        svgPath: undefined,
+        width: undefined,
+        height: undefined,
+      });
     }
   };
 }
