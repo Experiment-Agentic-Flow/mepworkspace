@@ -17,7 +17,7 @@ import { ContentViewTypeService } from '../services/content-view-type.service';
 import { EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
 import { MockService } from 'ng-mocks';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
@@ -455,10 +455,11 @@ describe('GraphicalTakeoffStateService', () => {
       expect(toastSuccessSpy).toHaveBeenCalled();
     });
 
-    it('should not toast a success message when the line item has been deleted and the Item description is null', () => {
+    it('should toast a generic success message when the line item has been deleted and the Item description is null', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const toastService = TestBed.inject(ToastService);
+      const translocoService = TestBed.inject(TranslocoService);
 
       spyOn(estimateLineItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
       spyOn(estimateLineItemService, 'reloadItems');
@@ -467,7 +468,7 @@ describe('GraphicalTakeoffStateService', () => {
 
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
       service.deleteTakeoff("123","").subscribe();
-      expect(toastSuccessSpy).not.toHaveBeenCalled();
+      expect(toastSuccessSpy).toHaveBeenCalledWith(translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
     });
 
   });

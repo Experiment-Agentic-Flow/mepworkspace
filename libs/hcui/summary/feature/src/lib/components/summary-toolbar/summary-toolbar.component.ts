@@ -4,6 +4,7 @@ import { NotificationService } from '../../services/notification.service';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
 import { Observable } from 'rxjs';
 import { GroupPickerService } from '../../services/grouping.service';
+import { tap } from 'rxjs/operators';
 @Component({
   selector: 'mep-summary-toolbar',
   templateUrl: './summary-toolbar.component.html',
@@ -23,7 +24,16 @@ export class SummaryToolbarComponent implements OnInit {
 
   ngOnInit() {
     this.allGroups$ = this.groupingService.allGroups$;
-    this.notifications$ = this.notificationService.notifications$;
+    this.notifications$ = this.notificationService.notifications$.pipe(
+      tap((notifications) => {
+        if (this.toolbarPopupVisible) {
+          this.toolbarPopupVisible = notifications.length > 0;
+        }
+      })
+    );
+    this.groupingService.selectedGroupIds$.subscribe((data) => {
+      this.groupingIds = data;
+    });
   }
 
   onItemGroupingsChanged() {
