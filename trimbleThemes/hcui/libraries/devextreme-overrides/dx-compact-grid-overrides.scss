@@ -1,4 +1,9 @@
 :host ::ng-deep .mep-grid-compact {
+  .dx-datagrid-focus-overlay {
+    border: $tb_compact_edit_cell_border_width $tb_compact_edit_cell_border_style $tb_compact_edit_cell_border_color;
+    box-shadow: 0px 0px 4px rgba(54, 53, 69, 0.2);
+  }
+
   .dx-datagrid {
     tr.dx-row {
       &.dx-header-row td {
@@ -8,7 +13,7 @@
         div.dx-datagrid-text-content {
           height: auto;
           min-height: $tb_compact_header_height;
-          padding: $tb_compact_header_padding_top_bottom $tb_compact_header_padding_left_right;
+          padding: $tb_common_header_padding_top_bottom $tb_compact_header_padding_left_right;
         }
       }
 

@@ -9,7 +9,7 @@
         div.dx-datagrid-text-content {
           height: auto;
           min-height: $tb_list_header_height;
-          padding: $tb_compact_header_padding_top_bottom $tb_list_header_padding_left_right;
+          padding: $tb_common_header_padding_top_bottom $tb_list_header_padding_left_right;
           margin-right: $tb_list_spacer_column;
         }
       }
@@ -53,24 +53,6 @@
             &.cell-value-manually-changed {
               font-weight: bold;
             }
-
-            .amber-notification {
-              margin-top: -$tb_compact_row_padding_top_bottom;
-              margin-bottom: -$tb_compact_row_padding_top_bottom;
-              margin-left: -$tb_list_row_padding_left_right;
-              margin-right: -$tb_list_row_padding_left_right;
-              padding: $tb_compact_row_padding_top_bottom $tb_list_row_padding_left_right;
-              background-color: $tb_compact_cell_amber_notification_backgroud_color;
-            }
-
-            .green-notification {
-              margin: -$tb_compact_row_padding_top_bottom;
-              margin-bottom: -$tb_compact_row_padding_top_bottom;
-              margin-left: -$tb_list_row_padding_left_right;
-              margin-right: -$tb_list_row_padding_left_right;
-              padding: $tb_compact_row_padding_top_bottom $tb_list_row_padding_left_right;
-              background-color: $tb_compact_cell_green_notification_backgroud_color;
-            }
           }
 
           &.read-only-cell {
@@ -78,14 +60,6 @@
             margin-right: $tb_list_spacer_column;
             > div.dx-template-wrapper {
               background-color: $col_white;
-
-              .amber-notification {
-                background-color: $tb_compact_cell_read_only_amber_notification_backgroud_color;
-              }
-
-              .green-notification {
-                background-color: $tb_compact_cell_read_only_green_notification_backgroud_color;
-              }
             }
           }
 
@@ -104,14 +78,6 @@
               &.read-only-cell {
                 background-color: $tb_list_hover_row_background_color;
               }
-
-              .amber-notification {
-                background-color: $tb_list_hover_row_background_color;
-              }
-
-              .green-notification {
-                background-color: $tb_list_hover_row_background_color;
-              }
             }
 
             &.read-only-cell {
@@ -119,14 +85,6 @@
 
               > div.dx-template-wrapper {
                 background-color: $tb_list_hover_row_background_color;
-
-                .amber-notification {
-                  background-color: $tb_list_hover_row_background_color;
-                }
-
-                .green-notification {
-                  background-color: $tb_list_hover_row_background_color;
-                }
               }
             }
           }
@@ -146,14 +104,6 @@
 
             div.dx-template-wrapper {
               background-color: $tb_list_selected_row_background_color;
-
-              .amber-notification {
-                background-color: $tb_list_selected_row_background_color;
-              }
-
-              .green-notification {
-                background-color: $tb_list_selected_row_background_color;
-              }
             }
           }
         }
