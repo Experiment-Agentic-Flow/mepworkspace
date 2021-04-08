@@ -85,7 +85,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     );
   }
   reloadGridData() {
-    this.gridDataSourceConfig.dataSource.reload();
+    this.mepGrid.dxGrid.instance.refresh();
   }
 
   ngOnInit() {

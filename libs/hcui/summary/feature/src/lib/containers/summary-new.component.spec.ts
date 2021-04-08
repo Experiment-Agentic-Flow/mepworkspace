@@ -31,13 +31,13 @@ describe('SummaryNewComponent', () => {
       };
       const priceUpdateServiceStub = {
         checkForPriceUpdate() { },
-      };      
+      };
       const toastServiceStub = {
         success() { },
-        error() {}
+        error() { }
       };
       const translocoServiceStub = {
-        translate() {},
+        translate() { },
         config: {
           availableLangs: ['en-GB', 'en-US'],
           defaultLang: 'en-US',
@@ -472,7 +472,9 @@ describe('SummaryNewComponent', () => {
         stateService.selectedCustomer$ = of(<any>{});
 
         const fixture = TestBed.createComponent(SummaryNewComponent);
-        fixture.componentInstance.summaryGrid.reloadGridData = jasmine.createSpy('reloadGridData');
+        const component = fixture.componentInstance;
+
+        component.summaryGrid.reloadGridData = jasmine.createSpy('refresh');
         fixture.componentInstance.isQuotePanelVisible = true;
         fixture.componentInstance.newQuoteModel = <any>{};
         fixture.componentInstance.selectedItemIds = [
@@ -487,8 +489,7 @@ describe('SummaryNewComponent', () => {
         quoteComponent.sendQuotePanel.emit({ vendors: [] });
         fixture.detectChanges();
 
-
-        expect(fixture.componentInstance.summaryGrid.reloadGridData).toHaveBeenCalled();
+        expect(component.summaryGrid.reloadGridData).toHaveBeenCalled();
       });
 
       it('should show success toast message on successfull quote sent', () => {
@@ -500,13 +501,15 @@ describe('SummaryNewComponent', () => {
         stateService.selectedCustomer$ = of(<any>{});
 
         const toastService = TestBed.inject(ToastService);
-        spyOn(toastService,'success');
+        spyOn(toastService, 'success');
 
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translate').and.returnValue('success message');
 
         const fixture = TestBed.createComponent(SummaryNewComponent);
-        fixture.componentInstance.summaryGrid.reloadGridData = jasmine.createSpy('reloadGridData');
+        const component = fixture.componentInstance;
+
+        component.summaryGrid.reloadGridData = jasmine.createSpy('refresh');
         fixture.componentInstance.isQuotePanelVisible = true;
         fixture.componentInstance.newQuoteModel = <any>{};
         fixture.componentInstance.selectedItemIds = [
@@ -521,7 +524,7 @@ describe('SummaryNewComponent', () => {
         quoteComponent.sendQuotePanel.emit({ vendors: [] });
         fixture.detectChanges();
 
-        expect(fixture.componentInstance.summaryGrid.reloadGridData).toHaveBeenCalled();
+        expect(component.summaryGrid.reloadGridData).toHaveBeenCalled();
         expect(toastService.success).toHaveBeenCalled();
       });
 
@@ -534,13 +537,15 @@ describe('SummaryNewComponent', () => {
         stateService.selectedCustomer$ = of(<any>{});
 
         const toastService = TestBed.inject(ToastService);
-        spyOn(toastService,'error');
+        spyOn(toastService, 'error');
 
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translate').and.returnValue('success message');
 
         const fixture = TestBed.createComponent(SummaryNewComponent);
-        fixture.componentInstance.summaryGrid.reloadGridData = jasmine.createSpy('reloadGridData');
+        const component = fixture.componentInstance;
+
+        component.summaryGrid.reloadGridData = jasmine.createSpy('refresh');
         fixture.componentInstance.isQuotePanelVisible = true;
         fixture.componentInstance.newQuoteModel = <any>{};
         fixture.componentInstance.selectedItemIds = [
@@ -555,7 +560,7 @@ describe('SummaryNewComponent', () => {
         quoteComponent.sendQuotePanel.emit({ vendors: [] });
         fixture.detectChanges();
 
-        expect(fixture.componentInstance.summaryGrid.reloadGridData).not.toHaveBeenCalled();
+        expect(component.summaryGrid.reloadGridData).not.toHaveBeenCalled();
         expect(toastService.error).toHaveBeenCalled();
       });
 
