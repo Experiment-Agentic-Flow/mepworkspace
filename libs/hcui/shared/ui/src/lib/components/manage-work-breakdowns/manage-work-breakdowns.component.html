@@ -19,13 +19,12 @@
   </ng-template>
 
   <ng-template #panelContent>
-    <mep-grid
-    id="manageWbsGrid"
-    [gridOptions]="gridOptions"
-  ></mep-grid>
+    <div class="manage-wbs-grid-container mep-grid mep-grid-compact">
+      <mep-grid id="manageWbsGrid" [gridOptions]="gridOptions"></mep-grid>
+    </div>
   </ng-template>
 
-  <ng-template #panelFooter *transloco="let t;">
+  <ng-template #panelFooter *transloco="let t">
     <button id="btnCancelManageWbs" type="button" class="btn btn-secondary --small" (click)="onCancel()">
       {{ t('cancel') }}
     </button>
@@ -34,4 +33,3 @@
     </button>
   </ng-template>
 </mep-slider-panel>
-
