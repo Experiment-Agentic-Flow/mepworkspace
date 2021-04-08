@@ -50,16 +50,17 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
     if (!this.isFormChanged) {
+      this.contactsFacade.closePanel();
       return true;
     }
-
-    this.quitDialog().then((dialogResult: any) => {
+    let navigateAway$: Subject<boolean> = new Subject<boolean>();
+    this.quitDialog().then((dialogResult: any) => {      
       if (dialogResult) {
         this.contactsFacade.closePanel();
       }
-      this.navigateAway$.next(dialogResult);
+      navigateAway$.next(dialogResult);
     });
-    return this.navigateAway$;
+    return navigateAway$;
   }
 
   private quitDialog() {
