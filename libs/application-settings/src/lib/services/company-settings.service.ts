@@ -6,7 +6,6 @@ import { catchError, take } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
 import { ApplicationSettingsConfig } from '../config/application-settings.config';
-import { AppSettingsStateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root'
@@ -16,30 +15,18 @@ export class CompanySettingsService {
   constructor(
     @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig,
     private httpClient: HttpClient,
-    private logsFacade: LogsFacade,
-    private appSettingsStateService: AppSettingsStateService,
+    private logsFacade: LogsFacade
   ) {
-    this.serviceURI = this.env.companySettingsURI + '/companysettings/';
+    this.serviceURI = this.env.applicationSettingsURI + '/companydata/';
   }
 
   getCompanySettings(accountId: string): Observable<CompanySettings> {
-    this.appSettingsStateService.featureAppSettings$.pipe(take(1)).subscribe(isFlagAvailable => {
-      if (isFlagAvailable) {
-        this.serviceURI = this.env.applicationSettingsURI + '/companydata/';
-      }
-    });
     return this.httpClient
       .get<CompanySettings>(this.serviceURI + accountId)
       .pipe(catchError(error => this.handleError('get Company Settings', error)));
   }
 
   saveCompanySettings(settings: CompanySettings): Observable<CompanySettings> {
-    this.appSettingsStateService.featureAppSettings$.pipe(take(1)).subscribe(isFlagAvailable => {
-      if (isFlagAvailable) {
-        this.serviceURI = this.env.applicationSettingsURI + '/companydata/';
-      }
-    });
-
     const headers = settings.isEditMode ? { headers: { "No-Toast-On-Error" : "true" }} : {} ;
 
     return this.httpClient
