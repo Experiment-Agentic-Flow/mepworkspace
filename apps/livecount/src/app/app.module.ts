@@ -7,7 +7,7 @@ import { DataPersistence } from '@nrwl/angular';
 import { HttpClientModule } from '@angular/common/http';
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-authenticate-data-access.config';
-
+import { reducers, metaReducers } from './+state/app.reducer';
 import * as env from '../environments/environment';
 
 import { AppComponent } from './app.component';
@@ -18,7 +18,15 @@ import { LoginEffects } from './+state/login/login.effects'
   declarations: [AppComponent],
   imports: [
     HttpClientModule,
-    StoreModule.forRoot([]),
+    StoreModule.forRoot(reducers, {
+      metaReducers,
+      runtimeChecks: {
+        strictStateImmutability: false,
+        strictActionImmutability: false,
+        strictStateSerializability: false,
+        strictActionSerializability: false
+      }
+    }),
     EffectsModule.forRoot([DataPersistence, LoginEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     AppRoutingModule,

@@ -9,7 +9,7 @@ import { SelectionGroupingComponent } from '@hcworkspace/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxToolbarComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { of } from 'rxjs';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
 import { GroupPickerService } from '../../services/grouping.service';
@@ -26,6 +26,7 @@ describe('SummaryToolbarComponent', () => {
 
       const groupPickerServiceStub = {
         setSelectedGroups() {},
+        selectedGroupIds$: of([]),
       };
 
       TestBed.configureTestingModule({
@@ -78,6 +79,18 @@ describe('SummaryToolbarComponent', () => {
       let emittedGroups;
       component.allGroups$.subscribe((groups) => (emittedGroups = groups));
       expect(emittedGroups).toEqual([{ id: 'group-id', name: 'group-name' }]);
+    });
+
+    it('should load the existing selected groupIds from the group picker service', () => {
+      const groupPickerService = TestBed.inject(GroupPickerService);
+      groupPickerService.selectedGroupIds$ = of(['group-id1', 'group-id2']);
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.groupingIds.length).toEqual(2);
     });
 
     it('show the popup when the grouping button is clicked', () => {
@@ -283,6 +296,31 @@ describe('SummaryToolbarComponent', () => {
       expect(notificationsIcon).toBeNull();
     });
 
+    it('should hide the notification popup when there is no notifications', () => {
+      const notificationService = TestBed.inject(NotificationService);
+      const notificationsSubject = new BehaviorSubject([
+        {
+          heading: 'Price Update Heading',
+          message: 'Price Update Message',
+          type: 'info',
+          priority: 1,
+        } as SummaryNotificationModel,
+      ]);
+      notificationService.notifications$ = notificationsSubject.asObservable();
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      fixture.componentInstance.toolbarPopupVisible = true;
+      fixture.detectChanges();
+
+      notificationsSubject.next([]);
+      fixture.detectChanges();
+
+      const notificationsPopup = fixture.debugElement
+        .query(By.directive(DxPopupTestDoubleComponent))
+        .injector.get(DxPopupTestDoubleComponent);
+      expect(notificationsPopup.visible).toEqual(false);
+    });
+
     it('should disable shading on popup for the notifications', () => {
       const notificationService = TestBed.inject(NotificationService);
       notificationService.notifications$ = of([
@@ -304,9 +342,5 @@ describe('SummaryToolbarComponent', () => {
 
       expect(popup.shading).toBeFalsy();
     });
-  });
-
-  describe('Shading', () => {
-  
   });
 });

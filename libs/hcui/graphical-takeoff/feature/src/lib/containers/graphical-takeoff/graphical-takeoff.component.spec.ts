@@ -504,6 +504,16 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isBottomPanelOpen).toBe(true);
     });
 
+    it('should set isBottomPanelOpen to true and activeBottomPanel to the panel argument if the bottom panel is open and the activepanel is not the panel argument call', () => {
+      component.isBottomPanelOpen = true;
+      component.activeBottomPanel = "test"
+      component.setActiveBottomPanel("not test");
+
+      expect(component.isBottomPanelOpen).toBe(true);
+      expect(component.activeBottomPanel).toBe("not test");
+
+    });
+
     it('should set isBottomPanelOpen to false on second onTakeOffToolbarSearch call', () => {
       component.activeBottomPanel = null;
 
@@ -1772,7 +1782,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isBottomPanelOpen).toEqual(true);
     });
 
-    it('onCancelForm should call State Service and cancel current takeoff and emit deselectRow when takeoff mode is existing custom item', () => {
+    it('onCancelForm should call State Service and cancel current takeoff and emit deselectRow and set Takeoff mode back to newCustomItem when takeoff mode is existing custom item', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -1792,6 +1802,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.clearSelectedEstimateLineItem).toHaveBeenCalled();
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       expect(component.shouldDeselectCustomItemRow.next).toHaveBeenCalledWith(true);
+      expect(component.takeoffMode.toString()).toBe(TakeoffMode.NewCustomItem.toString());
     });
 
     it('onCancelForm should call handleEstimateLineItemQuantityCleared when takeoff mode is new custom item', () => {
@@ -2442,7 +2453,7 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.estimateLineItem = <any>{ id: "e1" };
-      
+
       const mockObject = <any>{
         id: "a1",
         rawShape: '{"str":"str", "num":-42.42, "bit":false, "obj":{"key":"val"}, "groupType":"rectangle", "groupId":"g1"}'
@@ -2474,7 +2485,7 @@ describe('GraphicalTakeoffComponent', () => {
       const mockCanvasObjects = [mockObject, { ...mockObject, id: "a2" }, { ...mockObject, id: "a3" }];
 
       const result = <any>component.extractRawShapes(mockCanvasObjects, true,true);
-      
+
       expect(result[0].takeoffId).toEqual("takeoff_123");
       expect(component.getItemId).not.toHaveBeenCalled();
     });
@@ -2493,7 +2504,7 @@ describe('GraphicalTakeoffComponent', () => {
       const mockCanvasObjects = [mockObject, { ...mockObject, id: "a2" }, { ...mockObject, id: "a3" }];
 
       const result = <any>component.extractRawShapes(mockCanvasObjects, true,false);
-      
+
       expect(component.getItemId).toHaveBeenCalled();
     });
 
@@ -2525,6 +2536,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
+      const onMeasureTypeChangedSpy = spyOn(component, 'onMeasureTypeChanged');
 
       component.selectedEstimateId = 'estimate-id';
       component.activeDrawing = { id: 'drawing-id'};
@@ -2537,6 +2549,8 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.newCustomItem.itemDescription).toEqual(mockCustomItem.itemDescription);
       expect(component.newCustomItem.measureType).toEqual(mockCustomItem.measureType);
 
+      expect(onMeasureTypeChangedSpy).toHaveBeenCalledWith('count');
+
       expect(createAnnotationGroupSpy).toHaveBeenCalledWith({
         drawingId: 'drawing-id',
         estimateId: 'estimate-id',
@@ -2545,6 +2559,25 @@ describe('GraphicalTakeoffComponent', () => {
         systemColor: '#084A91'
       });
     });
+
+    it('should not update the measure type when the custom item measure type hasnt changed', () => {
+      const mockCustomItem = { itemDescription: 'Item 1', measureType: 'count' };
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      const onMeasureTypeChangedSpy = spyOn(component, 'onMeasureTypeChanged');
+
+      component.selectedEstimateId = 'estimate-id';
+      component.activeDrawing = { id: 'drawing-id'};
+      component.newCustomItem = <any>{ id: 'custom-item-id', measureType: 'count' };
+
+      component.handleCustomItemChanged(mockCustomItem);
+
+      fixture.detectChanges();
+
+      expect(onMeasureTypeChangedSpy).not.toHaveBeenCalled();
+    });
+
 
     it('should clear the quantity when the quantity is cleared in the custom item form', () => {
       const mockCustomItem = { id: 'custom-item-id', itemDescription: 'Item 1', measureType: 'count' };
@@ -2586,7 +2619,10 @@ describe('GraphicalTakeoffComponent', () => {
         itemDescription: 'Item',
         quantity: 1,
         measureType: 'count'
-      }
+      };
+
+      component.newCustomItem = <any> {id: 'estimate-item-id', measureType: 'count'};
+
       const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
       component.newCustomItem  = <any> {};
       component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
@@ -2621,7 +2657,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       spyOn(stateService, 'setSelectedEstimateLineItem');
-
+      component.newCustomItem = <any>{};
       expect(component.takeoffMode).toEqual(TakeoffMode.ContentSearch);
 
       component.handleCustomItemSelected(null);
