@@ -1,14 +1,24 @@
-import { ComponentFixture, TestBed, async} from '@angular/core/testing';
+import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 import { CloseoutComponent } from './closeout.component';
 import { Store } from '@ngrx/store';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { EquipmentPayloadModel, EquipmentViewModel, GeneralExpenseViewModel, GeneralExpensePayloadModel, LaborPayloadModel,
-  SubContractorGroup, LaborRateType, LaborCrewItemModel, IndirectLaborCrewItemModel, LaborBlendedModel,
-  FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import {
+  EquipmentPayloadModel,
+  EquipmentViewModel,
+  GeneralExpenseViewModel,
+  GeneralExpensePayloadModel,
+  LaborPayloadModel,
+  SubContractorGroup,
+  LaborRateType,
+  LaborCrewItemModel,
+  IndirectLaborCrewItemModel,
+  LaborBlendedModel,
+  FinalPricingPayloadModel,
+} from '@hcworkspace/hcui/closeout/data-access';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { Directive, Input, Component} from '@angular/core';
+import { Directive, Input, Component } from '@angular/core';
 import { of, Observable } from 'rxjs';
 import * as _ from 'lodash';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -20,133 +30,148 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 
 @Directive({
   // tslint:disable-next-line:directive-selector
-  selector: '[routerLink]'
+  selector: '[routerLink]',
 })
 class RouterLinkTestDoubleDirective {
   @Input() routerLink;
 }
 
- @Component({ template: '', selector: 'mep-labor' })
-  class LaborMockComponent {
-    @Input() currencySymbol$: Observable<string>;
-    @Input() currency$: Observable<string>;
-    @Input() subSection: string;
-  }
+@Component({ template: '', selector: 'mep-labor' })
+class LaborMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() currency$: Observable<string>;
+  @Input() subSection: string;
+}
 
-  @Component({ template: '', selector: 'mep-equipmenttab' })
-  class EquipmentMockComponent {
-    @Input() currencySymbol$: Observable<string>;
-    @Input() currency$: Observable<string>;
-    @Input() payloadModel: EquipmentPayloadModel;
-  }
+@Component({ template: '', selector: 'mep-equipmenttab' })
+class EquipmentMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() currency$: Observable<string>;
+  @Input() payloadModel: EquipmentPayloadModel;
+}
 
-  @Component({ template: '', selector: 'mep-getab' })
-  class GetabMockComponent {
-    @Input() currencySymbol$: Observable<string>;
-    @Input() payloadModel: GeneralExpensePayloadModel;
-    @Input() currency$: Observable<string>;
-  }
+@Component({ template: '', selector: 'mep-getab' })
+class GetabMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() payloadModel: GeneralExpensePayloadModel;
+  @Input() currency$: Observable<string>;
+}
 
-  @Component({ template: '', selector: 'mep-subgrouplist' })
-  class SubgrouplistMockComponent {
-    @Input() currencySymbol$: Observable<string>;
-    @Input() subContractorGroups: SubContractorGroup[];
-  }
+@Component({ template: '', selector: 'mep-subgrouplist' })
+class SubgrouplistMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() subContractorGroups: SubContractorGroup[];
+}
 
-  @Component({ template: '', selector: 'mep-finalmaster' })
-  class FinalmasterMockComponent {
-    @Input() currencySymbol$: Observable<string>;
-  }
+@Component({ template: '', selector: 'mep-finalmaster' })
+class FinalmasterMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+}
 
 describe('CloseoutComponent', () => {
-
   let component: CloseoutComponent;
   let fixture: ComponentFixture<CloseoutComponent>;
 
   const storeStub = {
     select() {},
     pipe() {},
-    dispatch() {}
-  }
-  const router: Router = <any>{ navigate() { }, getCurrentNavigation() { } };
+    dispatch() {},
+  };
+  const router: Router = <any>{ navigate() {}, getCurrentNavigation() {} };
   const closeoutFacade: CloseoutFacade = <any>{
-    loadAllLaborTotals() { },
-    loadEquipment() { },
-    loadGeneralExpenses() { },
-    loadSubContractors() { },
-    loadFinalPricing() { },
-    saveEquipment() { },
-    saveGeneralExpense() { },
-    saveLabor() { },
-    DirectLaborTotalsShow() { },
-    LaborLandingShow () {},
-    resetFinalPricing(){},
-    updateTotals(){},
+    loadAllLaborTotals() {},
+    loadEquipment() {},
+    loadGeneralExpenses() {},
+    loadSubContractors() {},
+    loadFinalPricing() {},
+    saveEquipment() {},
+    saveGeneralExpense() {},
+    saveLabor() {},
+    DirectLaborTotalsShow() {},
+    LaborLandingShow() {},
+    resetFinalPricing() {},
+    updateTotals() {},
     setCloseoutNavModel() {},
-    get laborTotals() { return; },
-    get equipment() { return; },
-    get generalExpenses() { return; },
-    get subContractors() { return; },
-    get laborfinalPricingTotals() { return; },
-    get loadedFinalPricing$() { return of(); },
-    get finalPricing$() { return of({footerTax:0}); },
-    get equipment$() { return of(); },
-    get generalExpense$() { return of(); },
-    get labor$() { return of();},
-    get closeoutNavModel$() { return of(); }
-  }
+    get laborTotals() {
+      return;
+    },
+    get equipment() {
+      return;
+    },
+    get generalExpenses() {
+      return;
+    },
+    get subContractors() {
+      return;
+    },
+    get laborfinalPricingTotals() {
+      return;
+    },
+    get loadedFinalPricing$() {
+      return of();
+    },
+    get finalPricing$() {
+      return of({ footerTax: 0 });
+    },
+    get equipment$() {
+      return of();
+    },
+    get generalExpense$() {
+      return of();
+    },
+    get labor$() {
+      return of();
+    },
+    get closeoutNavModel$() {
+      return of();
+    },
+  };
 
   const estimatesStub = <any>{
     get currency$() {
       return of();
-    }
-  }
+    },
+  };
 
-  const translocoServiceStub: TranslocoService = <any> {
-    translate() { },
-    getActiveLang() {return ""},
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    getActiveLang() {
+      return '';
+    },
     config: {
       availableLangs: ['en-GB', 'en-US'],
       defaultLang: 'en-US',
-      reRenderOnLangChange: false
+      reRenderOnLangChange: false,
     },
-    langChanges$: of()
+    langChanges$: of(),
   };
-  const aptrinsicStub = <any> {
+  const aptrinsicStub = <any>{
     aptrinsicTrack(e, o) {},
 
-    CL_ChangeDirectLaborType:  "Closeout - Change Direct Labor Type",
-    NewType: "NewType",
-    WasOldFilledIn: "Was Old Filled In",
-    IsNewFilledIn: "Is New Filled In",
+    CL_ChangeDirectLaborType: 'Closeout - Change Direct Labor Type',
+    NewType: 'NewType',
+    WasOldFilledIn: 'Was Old Filled In',
+    IsNewFilledIn: 'Is New Filled In',
 
-    CL_ChangeTax: "Closeout - Change Tax",
-    CL_ChangeOverhead: "Closeout - Change Overhead",
-    CL_ChangeMarkup: "Closeout - Change Markup",
-    CL_ChangeAdjustment:"Closeout - Change Adjustment",
+    CL_ChangeTax: 'Closeout - Change Tax',
+    CL_ChangeOverhead: 'Closeout - Change Overhead',
+    CL_ChangeMarkup: 'Closeout - Change Markup',
+    CL_ChangeAdjustment: 'Closeout - Change Adjustment',
 
-    Activity: "Activity",
-    Level: "Level",
-    IsChange: "Is Change",
-    Value: "Value",
+    Activity: 'Activity',
+    Level: 'Level',
+    IsChange: 'Is Change',
+    Value: 'Value',
 
-    CL_ChangeBurden: "Closeout - Change Burden",
-    CL_ChangeFringe: "Closeout - Change Fringe",
-    TableType: "Table Type",
-    AreBothPopulated: "Are Both Populated",
+    CL_ChangeBurden: 'Closeout - Change Burden',
+    CL_ChangeFringe: 'Closeout - Change Fringe',
+    TableType: 'Table Type',
+    AreBothPopulated: 'Are Both Populated',
 
-    CL_ChangeCalcLaborName: "Closeout - Change Calculated Labor Name",
-    RowNum: "Row #",
-    NewName: "New Name"
-  }
-
-  const featureToggleData: any = {
-    TruEst_Dev_EstimateExport: true
+    CL_ChangeCalcLaborName: 'Closeout - Change Calculated Labor Name',
+    RowNum: 'Row #',
+    NewName: 'New Name',
   };
-
-  const closeoutStateServiceStub = {
-    featureFlagData$: of(featureToggleData)
-  }
 
   beforeEach(async(() => {
     const activatedRoute: ActivatedRoute = <any>{};
@@ -160,21 +185,20 @@ describe('CloseoutComponent', () => {
         GetabMockComponent,
         SubgrouplistMockComponent,
         FinalmasterMockComponent,
-        RouterLinkTestDoubleDirective
+        RouterLinkTestDoubleDirective,
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ActivatedRoute, useFactory: () => activatedRoute },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: Store, useFactory: () => storeStub },
         { provide: Router, useFactory: () => router },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
-        { provide: AptrinsicService, useFactory: () => aptrinsicStub},
-        { provide: CloseoutStateService, useFactory: () => closeoutStateServiceStub}
-      ]
-    })
-      .compileComponents();
-    }));
+        { provide: AptrinsicService, useFactory: () => aptrinsicStub },
+        { provide: CloseoutStateService },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CloseoutComponent);
@@ -197,7 +221,7 @@ describe('CloseoutComponent', () => {
   });
 
   it('should get finalPricingPayloadModel', () => {
-    let model = {id: "1", footerTax: 0, footerProjectTotal: undefined} as FinalPricingPayloadModel;
+    let model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
     component.finalPricingPayloadModel = model;
     expect(component.finalPricingPayloadModel).toEqual(model);
   });
@@ -235,7 +259,7 @@ describe('CloseoutComponent', () => {
   });
 
   it('should update finalPricingState on ngOnInit', () => {
-    let model = {id: "1", footerTax: 0, footerProjectTotal: undefined} as FinalPricingPayloadModel;
+    let model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
     spyOnProperty(closeoutFacade, 'finalPricing$').and.returnValue(of(model));
     component.finalPricingState = null;
     component.ngOnInit();
@@ -262,7 +286,7 @@ describe('CloseoutComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
 
-    expect(showSpy).toHaveBeenCalledWith( model.startTab, model.subSection );
+    expect(showSpy).toHaveBeenCalledWith(model.startTab, model.subSection);
   });
 
   it('should save equipment', () => {
@@ -281,12 +305,11 @@ describe('CloseoutComponent', () => {
 
   it('should save general expense', () => {
     class GeneralExpensePayloadModelMock implements GeneralExpensePayloadModel {
-      id: string; estimateId: string;
+      id: string;
+      estimateId: string;
       generalExpenseList: GeneralExpenseViewModel[];
       generalExpenseInitialCost: number;
       generalExpenseTotalCost: number;
-
-
     }
     const generalExpensePayloadModel = new GeneralExpensePayloadModelMock();
     spyOn(closeoutFacade, 'saveGeneralExpense');
@@ -296,7 +319,8 @@ describe('CloseoutComponent', () => {
 
   it('should save general labor', () => {
     class LaborPayloadModelMock implements LaborPayloadModel {
-      id: string; estimateId: string;
+      id: string;
+      estimateId: string;
       rateType: LaborRateType;
       crewItemList: LaborCrewItemModel[];
       indirectLaborCrewItemList: IndirectLaborCrewItemModel[];
@@ -313,7 +337,6 @@ describe('CloseoutComponent', () => {
       breakdownStarted: boolean;
       factoredHours: number;
       totalCost: number;
-
     }
 
     var mock = new LaborPayloadModelMock();
@@ -322,7 +345,7 @@ describe('CloseoutComponent', () => {
       cost: 0,
       burden: 0,
       fringe: 0,
-      total: 0
+      total: 0,
     };
     component.laborState = mock;
 
@@ -332,7 +355,7 @@ describe('CloseoutComponent', () => {
       cost: 0,
       burden: 1,
       fringe: 0,
-      total: 0
+      total: 0,
     };
 
     spyOn(closeoutFacade, 'saveLabor');
@@ -342,7 +365,8 @@ describe('CloseoutComponent', () => {
 
   it('should save general labor fringe', () => {
     class LaborPayloadModelMock implements LaborPayloadModel {
-      id: string; estimateId: string;
+      id: string;
+      estimateId: string;
       rateType: LaborRateType;
       crewItemList: LaborCrewItemModel[];
       indirectLaborCrewItemList: IndirectLaborCrewItemModel[];
@@ -359,7 +383,6 @@ describe('CloseoutComponent', () => {
       breakdownStarted: boolean;
       factoredHours: number;
       totalCost: number;
-
     }
 
     var mock = new LaborPayloadModelMock();
@@ -368,7 +391,7 @@ describe('CloseoutComponent', () => {
       cost: 0,
       burden: 0,
       fringe: 0,
-      total: 0
+      total: 0,
     };
     component.laborState = mock;
 
@@ -378,7 +401,7 @@ describe('CloseoutComponent', () => {
       cost: 0,
       burden: 0,
       fringe: 1,
-      total: 0
+      total: 0,
     };
 
     spyOn(closeoutFacade, 'saveLabor');
@@ -388,7 +411,8 @@ describe('CloseoutComponent', () => {
 
   it('should save general labor fringe crew list', () => {
     class LaborPayloadModelMock implements LaborPayloadModel {
-      id: string; estimateId: string;
+      id: string;
+      estimateId: string;
       rateType: LaborRateType;
       crewItemList: LaborCrewItemModel[];
       indirectLaborCrewItemList: IndirectLaborCrewItemModel[];
@@ -405,36 +429,39 @@ describe('CloseoutComponent', () => {
       breakdownStarted: boolean;
       factoredHours: number;
       totalCost: number;
-
     }
 
     var mock = new LaborPayloadModelMock();
     mock.rateType = LaborRateType.Crew;
-    mock.crewItemList =  [  {
-      id: '',
-      description: '',
-      cost: 0,
-      quantity: 0,
-      burden: 0,
-      fringe: 0,
-      total: 0,
-      delete: false
-    }  ];
+    mock.crewItemList = [
+      {
+        id: '',
+        description: '',
+        cost: 0,
+        quantity: 0,
+        burden: 0,
+        fringe: 0,
+        total: 0,
+        delete: false,
+      },
+    ];
 
     component.laborState = mock;
 
     const laborPayloadModel = new LaborPayloadModelMock();
     laborPayloadModel.rateType = LaborRateType.Crew;
-    laborPayloadModel.crewItemList = [ {
-      id: '',
-      description: '',
-      cost: 0,
-      quantity: 0,
-      burden: 0,
-      fringe: 1,
-      total: 0,
-      delete: false
-    }];
+    laborPayloadModel.crewItemList = [
+      {
+        id: '',
+        description: '',
+        cost: 0,
+        quantity: 0,
+        burden: 0,
+        fringe: 1,
+        total: 0,
+        delete: false,
+      },
+    ];
 
     spyOn(closeoutFacade, 'saveLabor');
     component.onSaveLabor(laborPayloadModel);
@@ -443,7 +470,8 @@ describe('CloseoutComponent', () => {
 
   it('should save general labor description', () => {
     class LaborPayloadModelMock implements LaborPayloadModel {
-      id: string; estimateId: string;
+      id: string;
+      estimateId: string;
       rateType: LaborRateType;
       crewItemList: LaborCrewItemModel[];
       indirectLaborCrewItemList: IndirectLaborCrewItemModel[];
@@ -460,36 +488,39 @@ describe('CloseoutComponent', () => {
       breakdownStarted: boolean;
       factoredHours: number;
       totalCost: number;
-
     }
 
     var mock = new LaborPayloadModelMock();
     mock.rateType = LaborRateType.Crew;
-    mock.crewItemList =  [  {
-      id: '',
-      description: '',
-      cost: 0,
-      quantity: 0,
-      burden: 0,
-      fringe: 0,
-      total: 0,
-      delete: false
-    }  ];
+    mock.crewItemList = [
+      {
+        id: '',
+        description: '',
+        cost: 0,
+        quantity: 0,
+        burden: 0,
+        fringe: 0,
+        total: 0,
+        delete: false,
+      },
+    ];
 
     component.laborState = mock;
 
     const laborPayloadModel = new LaborPayloadModelMock();
     laborPayloadModel.rateType = LaborRateType.Crew;
-    laborPayloadModel.crewItemList = [ {
-      id: '',
-      description: 'smokey',
-      cost: 0,
-      quantity: 0,
-      burden: 0,
-      fringe: 0,
-      total: 0,
-      delete: false
-    }];
+    laborPayloadModel.crewItemList = [
+      {
+        id: '',
+        description: 'smokey',
+        cost: 0,
+        quantity: 0,
+        burden: 0,
+        fringe: 0,
+        total: 0,
+        delete: false,
+      },
+    ];
 
     spyOn(closeoutFacade, 'saveLabor');
     component.onSaveLabor(laborPayloadModel);
@@ -498,7 +529,8 @@ describe('CloseoutComponent', () => {
 
   it('should save general labor calc burden', () => {
     class LaborPayloadModelMock implements LaborPayloadModel {
-      id: string; estimateId: string;
+      id: string;
+      estimateId: string;
       rateType: LaborRateType;
       crewItemList: LaborCrewItemModel[];
       indirectLaborCrewItemList: IndirectLaborCrewItemModel[];
@@ -515,35 +547,38 @@ describe('CloseoutComponent', () => {
       breakdownStarted: boolean;
       factoredHours: number;
       totalCost: number;
-
     }
 
     var mock = new LaborPayloadModelMock();
     mock.rateType = LaborRateType.Crew;
-    mock.crewItemList = [  {
-      id: '',
-      description: '',
-      cost: 0,
-      quantity: 0,
-      burden: 0,
-      fringe: 0,
-      total: 0,
-      delete: false
-    }  ];
+    mock.crewItemList = [
+      {
+        id: '',
+        description: '',
+        cost: 0,
+        quantity: 0,
+        burden: 0,
+        fringe: 0,
+        total: 0,
+        delete: false,
+      },
+    ];
     component.laborState = mock;
 
     const laborPayloadModel = new LaborPayloadModelMock();
     laborPayloadModel.rateType = LaborRateType.Crew;
-    laborPayloadModel.crewItemList =  [  {
-      id: '',
-      description: '',
-      cost: 0,
-      quantity: 0,
-      burden: 1,
-      fringe: 0,
-      total: 0,
-      delete: false
-    }  ];
+    laborPayloadModel.crewItemList = [
+      {
+        id: '',
+        description: '',
+        cost: 0,
+        quantity: 0,
+        burden: 1,
+        fringe: 0,
+        total: 0,
+        delete: false,
+      },
+    ];
 
     spyOn(closeoutFacade, 'saveLabor');
     component.onSaveLabor(laborPayloadModel);
@@ -554,7 +589,7 @@ describe('CloseoutComponent', () => {
     const callingComponentMock = 'mep-crewrate';
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
-   // const spynavToLaborLanding = spyOn(component, 'navToLaborLanding');
+    // const spynavToLaborLanding = spyOn(component, 'navToLaborLanding');
     component.navToLaborLanding = false;
     const translationSpy = spyOn(translocoService, 'translate');
 
@@ -563,15 +598,15 @@ describe('CloseoutComponent', () => {
     //expect(component.navToLaborLanding).toBeTruthy();
     expect(component.navToLaborLanding).toBeTruthy();
     expect(translationSpy).toHaveBeenCalledTimes(1);
-   // expect(saveSpy).toHaveBeenCalled();
-   // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
+    // expect(saveSpy).toHaveBeenCalled();
+    // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
   });
 
   it('should update footer nav for mep-indirectlabor', () => {
     const callingComponentMock = 'mep-indirectlabor';
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
-   // const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
+    // const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
     component.navToLaborLanding = false;
     const translationSpy = spyOn(translocoService, 'translate');
 
@@ -580,15 +615,15 @@ describe('CloseoutComponent', () => {
     //expect(component.navToLaborLanding).toBeTruthy();
     expect(component.navToLaborLanding).toBeTruthy();
     expect(translationSpy).toHaveBeenCalledTimes(1);
-   // expect(saveSpy).toHaveBeenCalled();
-   // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
+    // expect(saveSpy).toHaveBeenCalled();
+    // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
   });
 
   it('should update footer nav for mep-breakmaster', () => {
     const callingComponentMock = 'mep-breakmaster';
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
-  //  const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
+    //  const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
     component.navToLaborLanding = false;
     const translationSpy = spyOn(translocoService, 'translate');
 
@@ -597,12 +632,11 @@ describe('CloseoutComponent', () => {
     //expect(component.navToLaborLanding).toBeTruthy();
     expect(component.navToLaborLanding).toBeTruthy();
     expect(translationSpy).toHaveBeenCalledTimes(1);
-   // expect(saveSpy).toHaveBeenCalled();
-   // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
+    // expect(saveSpy).toHaveBeenCalled();
+    // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
   });
 
   it('should showPanel when equipment passed', () => {
-
     const panel = 'equipment';
     //const spyshowLabor = spyOn(component, 'showLabor')
     const translocoService = TestBed.inject(TranslocoService);
@@ -614,60 +648,50 @@ describe('CloseoutComponent', () => {
 
     expect(component.showEquipment).toBeTruthy();
     expect(translateSpy).toHaveBeenCalled();
-
   });
 
   it('should showPanel when ge passed', () => {
-
-    const panel = 'ge'
-   // const spyshowLabor = spyOn(component, 'showLabor')
+    const panel = 'ge';
+    // const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showPanel(panel);
     component.selectedPanel = panel;
     fixture.detectChanges();
     expect(component.showGE).toBeTruthy();
-
   });
 
   it('should showPanel when subContractors passed', () => {
-
-    const panel = 'subContractors'
-   // const spyshowLabor = spyOn(component, 'showLabor')
+    const panel = 'subContractors';
+    // const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showPanel(panel);
     component.selectedPanel = panel;
     fixture.detectChanges();
     expect(component.showSubContractors).toBeTruthy();
-
   });
 
   it('should showPanel when final passed', () => {
-
-    const panel = 'final'
-   // const spyshowLabor = spyOn(component, 'showLabor')
+    const panel = 'final';
+    // const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showPanel(panel);
     component.selectedPanel = panel;
     fixture.detectChanges();
     expect(component.showFinal).toBeTruthy();
-
   });
 
   it('should showPanel when  labor passed', () => {
-
-    const panel = 'labor'
-   // const spyshowLabor = spyOn(component, 'showLabor')
+    const panel = 'labor';
+    // const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showPanel(panel);
     component.selectedPanel = panel;
     fixture.detectChanges();
     expect(component.showLabor).toBeTruthy();
-
   });
 
   it('should set showLabor to true when labor passed and navToLaborLanding is true', () => {
-
-    const panel = 'labor'
+    const panel = 'labor';
     component.navToLaborLanding = true;
     const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     const laborSpy = spyOn(closeoutFacadeStub, 'LaborLandingShow');
@@ -679,8 +703,7 @@ describe('CloseoutComponent', () => {
   });
 
   it('should showNextPanelNext when labor passed', () => {
-
-    const panel = 'labor'
+    const panel = 'labor';
     component.selectedPanel = panel;
 
     const callingComponentMock = 'mep-crewrate';
@@ -692,21 +715,17 @@ describe('CloseoutComponent', () => {
 
     expect(component.showLabor).toBeFalsy();
     expect(translateSpy).toHaveBeenCalled();
-
   });
 
   it('should showNextPanel when equipment passed', () => {
-
-    const panel = 'equipment'
+    const panel = 'equipment';
     component.selectedPanel = panel;
     component.showNextPanel();
     expect(component.showGE).toBeTruthy();
-
   });
 
   it('should not update showNextPanel when final passed', () => {
-
-    let panel = 'equipment'
+    let panel = 'equipment';
     component.selectedPanel = panel;
     component.showNextPanel();
     expect(component.showGE).toBeTruthy();
@@ -718,26 +737,22 @@ describe('CloseoutComponent', () => {
   });
 
   it('should showNextPanel when ge passed', () => {
-
-    const panel = 'ge'
+    const panel = 'ge';
     component.selectedPanel = panel;
     component.showNextPanel();
     fixture.detectChanges();
 
     expect(component.showSubContractors).toBeTruthy();
-
   });
 
   it('should showNextPanel when subContractors passed', () => {
-
-    const panel = 'subContractors'
+    const panel = 'subContractors';
     component.selectedPanel = panel;
 
     component.showNextPanel();
     fixture.detectChanges();
 
     expect(component.showFinal).toBeTruthy();
-
   });
 
   it('should call aptrinsicHandleDataChange on onDataChange', () => {
@@ -748,7 +763,7 @@ describe('CloseoutComponent', () => {
   });
 
   it('should call closeoutFacade.updateTotals on onDataChange', () => {
-    let model = {id: "1", footerTax: 0, footerProjectTotal: undefined} as FinalPricingPayloadModel;
+    let model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
     component.finalPricingPayloadModel = model;
 
     let aptrinsicSpy = spyOn(component, 'aptriniscHandleDataChange');
@@ -759,164 +774,163 @@ describe('CloseoutComponent', () => {
   });
 
   it('should select element onFocusInAction', () => {
-    const mockParentEl = document.createElement("div");
-    const mockEl = document.createElement("input");
-    mockEl.className = "dx-texteditor-input";
-    mockEl.value = "testword";
+    const mockParentEl = document.createElement('div');
+    const mockEl = document.createElement('input');
+    mockEl.className = 'dx-texteditor-input';
+    mockEl.value = 'testword';
     mockParentEl.appendChild(mockEl);
 
-    component.onFocusInAction({element: mockParentEl});
+    component.onFocusInAction({ element: mockParentEl });
 
     expect(mockEl.selectionStart).toEqual(0);
     expect(mockEl.selectionEnd).toEqual(8);
   });
 
-  describe("aptriniscHandleDataChange", () => {
+  describe('aptriniscHandleDataChange', () => {
     it('should set changed to false if previousValue is 0', () => {
-      let model = {id: "1", footerTax: 0} as FinalPricingPayloadModel;
+      let model = { id: '1', footerTax: 0 } as FinalPricingPayloadModel;
       component.finalPricingPayloadModel = model;
       component.ngOnInit();
 
-      let state = {id: "1", footerTax: 9} as FinalPricingPayloadModel;
+      let state = { id: '1', footerTax: 9 } as FinalPricingPayloadModel;
       component.finalPricingState = state;
 
       fixture.detectChanges();
 
-      let testObj = {previousValue: 0};
+      let testObj = { previousValue: 0 };
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.aptriniscHandleDataChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
       //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-      expect(args[1]["Is Change"]).toBe(false);
+      expect(args[1]['Is Change']).toBe(false);
     });
 
     it('should set changed to true if previousValue is 1', () => {
-      let model = {id: "1", footerTax: 0} as FinalPricingPayloadModel;
+      let model = { id: '1', footerTax: 0 } as FinalPricingPayloadModel;
       component.finalPricingPayloadModel = model;
       component.ngOnInit();
 
-      let state = {id: "1", footerTax: 9} as FinalPricingPayloadModel;
+      let state = { id: '1', footerTax: 9 } as FinalPricingPayloadModel;
       component.finalPricingState = state;
 
       fixture.detectChanges();
 
-      let testObj = {previousValue: 1};
+      let testObj = { previousValue: 1 };
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.aptriniscHandleDataChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
       //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-      expect(args[1]["Is Change"]).toBe(true);
+      expect(args[1]['Is Change']).toBe(true);
     });
 
     it('should call footerOverhead if changed', () => {
-      let model = {id: "1", footerOverhead: 0} as FinalPricingPayloadModel;
+      let model = { id: '1', footerOverhead: 0 } as FinalPricingPayloadModel;
       component.finalPricingPayloadModel = model;
       component.ngOnInit();
 
-      let state = {id: "1", footerOverhead: 9} as FinalPricingPayloadModel;
+      let state = { id: '1', footerOverhead: 9 } as FinalPricingPayloadModel;
       component.finalPricingState = state;
 
       fixture.detectChanges();
 
-      let testObj = {previousValue: 1};
+      let testObj = { previousValue: 1 };
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.aptriniscHandleDataChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
       //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-      expect(args[1]["Is Change"]).toBe(true);
+      expect(args[1]['Is Change']).toBe(true);
     });
 
     it('should call footerMarkup if changed', () => {
-      let model = {id: "1", footerMarkup: 0} as FinalPricingPayloadModel;
+      let model = { id: '1', footerMarkup: 0 } as FinalPricingPayloadModel;
       component.finalPricingPayloadModel = model;
       component.ngOnInit();
 
-      let state = {id: "1", footerMarkup: 9} as FinalPricingPayloadModel;
+      let state = { id: '1', footerMarkup: 9 } as FinalPricingPayloadModel;
       component.finalPricingState = state;
 
       fixture.detectChanges();
 
-      let testObj = {previousValue: 1};
+      let testObj = { previousValue: 1 };
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.aptriniscHandleDataChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
       //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-      expect(args[1]["Is Change"]).toBe(true);
+      expect(args[1]['Is Change']).toBe(true);
     });
   });
 
-  describe("handleEquipmentChange", () => {
-
+  describe('handleEquipmentChange', () => {
     beforeEach(() => {
-      let state = {equipmentList: [{tax: 0, overhead: 0, markup: 0}]} as EquipmentPayloadModel;
+      let state = { equipmentList: [{ tax: 0, overhead: 0, markup: 0 }] } as EquipmentPayloadModel;
       component.equipmentState = state;
 
       fixture.detectChanges();
     });
 
     it('should set changed to false if tax === 0 and key === tax', () => {
-      let testObj = {equipmentList: [{tax: 1, overhead: 0, markup: 0}]} as EquipmentPayloadModel;
+      let testObj = { equipmentList: [{ tax: 1, overhead: 0, markup: 0 }] } as EquipmentPayloadModel;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.handleEquipmentChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
-      expect(args[1]["Is Change"]).toBe(false);
+      expect(args[1]['Is Change']).toBe(false);
     });
 
     it('should set changed to true if tax === 2 and key === tax', () => {
-      let testObj = {equipmentList: [{tax: 1, overhead: 0, markup: 0}]} as EquipmentPayloadModel;
+      let testObj = { equipmentList: [{ tax: 1, overhead: 0, markup: 0 }] } as EquipmentPayloadModel;
       component.equipmentState.equipmentList[0].tax = 2;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.handleEquipmentChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
-      expect(args[1]["Is Change"]).toBe(true);
+      expect(args[1]['Is Change']).toBe(true);
     });
 
     it('should set changed to false if overhead === 0 and key === overhead', () => {
-      let testObj = {equipmentList: [{tax: 0, overhead: 1, markup: 0}]} as EquipmentPayloadModel;
+      let testObj = { equipmentList: [{ tax: 0, overhead: 1, markup: 0 }] } as EquipmentPayloadModel;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.handleEquipmentChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
-      expect(args[1]["Is Change"]).toBe(false);
+      expect(args[1]['Is Change']).toBe(false);
     });
 
     it('should set changed to true if overhead === 2 and key === overhead', () => {
-      let testObj = {equipmentList: [{tax: 0, overhead: 1, markup: 0}]} as EquipmentPayloadModel;
+      let testObj = { equipmentList: [{ tax: 0, overhead: 1, markup: 0 }] } as EquipmentPayloadModel;
       component.equipmentState.equipmentList[0].overhead = 2;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.handleEquipmentChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
-      expect(args[1]["Is Change"]).toBe(true);
+      expect(args[1]['Is Change']).toBe(true);
     });
 
     it('should set changed to false if markup === 0 and key === markup', () => {
-      let testObj = {equipmentList: [{tax: 0, overhead: 0, markup: 1}]} as EquipmentPayloadModel;
+      let testObj = { equipmentList: [{ tax: 0, overhead: 0, markup: 1 }] } as EquipmentPayloadModel;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.handleEquipmentChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
-      expect(args[1]["Is Change"]).toBe(false);
+      expect(args[1]['Is Change']).toBe(false);
     });
 
     it('should set changed to true if markup === 2 and key === markup', () => {
-      let testObj = {equipmentList: [{tax: 0, overhead: 0, markup: 1}]} as EquipmentPayloadModel;
+      let testObj = { equipmentList: [{ tax: 0, overhead: 0, markup: 1 }] } as EquipmentPayloadModel;
       component.equipmentState.equipmentList[0].markup = 2;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.handleEquipmentChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
-      expect(args[1]["Is Change"]).toBe(true);
+      expect(args[1]['Is Change']).toBe(true);
     });
 
     it('should not call aptrinsic if key === delete', () => {
-      let testObj = {equipmentList: [{delete: false, tax: 0, overhead: 0, markup: 0}]} as EquipmentPayloadModel;
+      let testObj = { equipmentList: [{ delete: false, tax: 0, overhead: 0, markup: 0 }] } as EquipmentPayloadModel;
       component.equipmentState.equipmentList[0].delete = true;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.handleEquipmentChange(testObj);
@@ -924,8 +938,8 @@ describe('CloseoutComponent', () => {
     });
 
     it('should log any errors', () => {
-      let errorText = "error!";
-      let testObj = {equipmentList: [{delete: false, tax: 0, overhead: 0, markup: 0}]} as EquipmentPayloadModel;
+      let errorText = 'error!';
+      let testObj = { equipmentList: [{ delete: false, tax: 0, overhead: 0, markup: 0 }] } as EquipmentPayloadModel;
       component.equipmentState.equipmentList[0].delete = true;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       let iterateSpy = spyOn(component, 'iterate').and.throwError(errorText);
@@ -937,74 +951,75 @@ describe('CloseoutComponent', () => {
     });
   });
 
-  describe("handleExpenseChange", () => {
-
+  describe('handleExpenseChange', () => {
     beforeEach(() => {
-      let state = {generalExpenseList: [{tax: 0, overhead: 0, markup: 0}]} as GeneralExpensePayloadModel;
+      let state = { generalExpenseList: [{ tax: 0, overhead: 0, markup: 0 }] } as GeneralExpensePayloadModel;
       component.expenseState = state;
 
       fixture.detectChanges();
     });
 
     it('should set changed to false if tax === 0 and key === tax', () => {
-      let testObj = {generalExpenseList: [{tax: 1, overhead: 0, markup: 0}]} as GeneralExpensePayloadModel;
+      let testObj = { generalExpenseList: [{ tax: 1, overhead: 0, markup: 0 }] } as GeneralExpensePayloadModel;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.handleExpenseChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
-      expect(args[1]["Is Change"]).toBe(false);
+      expect(args[1]['Is Change']).toBe(false);
     });
 
     it('should set changed to true if tax === 2 and key === tax', () => {
-      let testObj = {generalExpenseList: [{tax: 1, overhead: 0, markup: 0}]} as GeneralExpensePayloadModel;
+      let testObj = { generalExpenseList: [{ tax: 1, overhead: 0, markup: 0 }] } as GeneralExpensePayloadModel;
       component.expenseState.generalExpenseList[0].tax = 2;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.handleExpenseChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
-      expect(args[1]["Is Change"]).toBe(true);
+      expect(args[1]['Is Change']).toBe(true);
     });
 
     it('should set changed to false if overhead === 0 and key === overhead', () => {
-      let testObj = {generalExpenseList: [{tax: 0, overhead: 1, markup: 0}]} as GeneralExpensePayloadModel;
+      let testObj = { generalExpenseList: [{ tax: 0, overhead: 1, markup: 0 }] } as GeneralExpensePayloadModel;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.handleExpenseChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
-      expect(args[1]["Is Change"]).toBe(false);
+      expect(args[1]['Is Change']).toBe(false);
     });
 
     it('should set changed to true if overhead === 2 and key === overhead', () => {
-      let testObj = {generalExpenseList: [{tax: 0, overhead: 1, markup: 0}]} as GeneralExpensePayloadModel;
+      let testObj = { generalExpenseList: [{ tax: 0, overhead: 1, markup: 0 }] } as GeneralExpensePayloadModel;
       component.expenseState.generalExpenseList[0].overhead = 2;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.handleExpenseChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
-      expect(args[1]["Is Change"]).toBe(true);
+      expect(args[1]['Is Change']).toBe(true);
     });
 
     it('should set changed to false if markup === 0 and key === markup', () => {
-      let testObj = {generalExpenseList: [{tax: 0, overhead: 0, markup: 1}]} as GeneralExpensePayloadModel;
+      let testObj = { generalExpenseList: [{ tax: 0, overhead: 0, markup: 1 }] } as GeneralExpensePayloadModel;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.handleExpenseChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
-      expect(args[1]["Is Change"]).toBe(false);
+      expect(args[1]['Is Change']).toBe(false);
     });
 
     it('should set changed to true if markup === 2 and key === markup', () => {
-      let testObj = {generalExpenseList: [{tax: 0, overhead: 0, markup: 1}]} as GeneralExpensePayloadModel;
+      let testObj = { generalExpenseList: [{ tax: 0, overhead: 0, markup: 1 }] } as GeneralExpensePayloadModel;
       component.expenseState.generalExpenseList[0].markup = 2;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.handleExpenseChange(testObj);
       let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
       expect(aptrinsicSpy).toHaveBeenCalled();
-      expect(args[1]["Is Change"]).toBe(true);
+      expect(args[1]['Is Change']).toBe(true);
     });
 
     it('should not call aptrinsic if key === delete', () => {
-      let testObj = {generalExpenseList: [{delete: false, tax: 0, overhead: 0, markup: 0}]} as GeneralExpensePayloadModel;
+      let testObj = {
+        generalExpenseList: [{ delete: false, tax: 0, overhead: 0, markup: 0 }],
+      } as GeneralExpensePayloadModel;
       component.expenseState.generalExpenseList[0].delete = true;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       component.handleExpenseChange(testObj);
@@ -1012,8 +1027,10 @@ describe('CloseoutComponent', () => {
     });
 
     it('should log any errors', () => {
-      let errorText = "error!";
-      let testObj = {generalExpenseList: [{delete: false, tax: 0, overhead: 0, markup: 0}]} as GeneralExpensePayloadModel;
+      let errorText = 'error!';
+      let testObj = {
+        generalExpenseList: [{ delete: false, tax: 0, overhead: 0, markup: 0 }],
+      } as GeneralExpensePayloadModel;
       component.expenseState.generalExpenseList[0].delete = true;
       let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       let iterateSpy = spyOn(component, 'iterate').and.throwError(errorText);
@@ -1026,7 +1043,7 @@ describe('CloseoutComponent', () => {
   });
 
   it('should log any errors in aptrinsicHandleLaborChange', () => {
-    let errorText = "error!";
+    let errorText = 'error!';
     let testObj = {} as LaborPayloadModel;
     let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
     let iterateSpy = spyOn(component, 'iterate').and.throwError(errorText);
@@ -1052,7 +1069,7 @@ describe('CloseoutComponent', () => {
     //verify currency value from facade
     expect(component.currency$).toBeDefined();
     const emits = [];
-    component.currency$.subscribe(data => {
+    component.currency$.subscribe((data) => {
       emits.push(data);
     });
 
@@ -1062,7 +1079,7 @@ describe('CloseoutComponent', () => {
     //verify currency symbol value
     expect(component.currencySymbol$).toBeDefined();
     const emitsSymbol = [];
-    component.currencySymbol$.subscribe(data => {
+    component.currencySymbol$.subscribe((data) => {
       emitsSymbol.push(data);
     });
 
@@ -1089,10 +1106,8 @@ describe('CloseoutComponent', () => {
     expect(component.alive).toEqual(false);
   });
 
-  describe("export estimate button ", () => {
-    it("should appear on TruEst_Dev_EstimateExport flag true ", () => {
-      const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_Dev_EstimateExport: true})
+  describe('export estimate button ', () => {
+    it('should appear on finalPricing page ', () => {
       const closeoutFacade = TestBed.inject(CloseoutFacade);
 
       const model = { startTab: 'final', subSection: null };
@@ -1104,27 +1119,9 @@ describe('CloseoutComponent', () => {
       const exportButton = fixture.debugElement.query(By.css('#exportButton')).nativeElement;
 
       expect(exportButton).not.toBeNull();
-    })
+    });
 
-    it("should be invisible on TruEst_Dev_EstimateExport flag false", () => {
-      const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_Dev_EstimateExport: false})
-      const closeoutFacade = TestBed.inject(CloseoutFacade);
-
-      const model = { startTab: 'final', subSection: null };
-      spyOnProperty(closeoutFacade, 'closeoutNavModel$').and.returnValue(of(model));
-
-      const fixture = TestBed.createComponent(CloseoutComponent);
-
-      fixture.detectChanges();
-      const exportButton = fixture.debugElement.query(By.css('#exportButton'));
-
-      expect(exportButton).toBeNull();
-    })
-
-    it("should not exist on other pages than finalPricing", () => {
-      const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_Dev_EstimateExport: true})
+    it('should not exist on other pages than finalPricing', () => {
       const closeoutFacade = TestBed.inject(CloseoutFacade);
 
       const model = { startTab: 'labor', subSection: null };
@@ -1136,7 +1133,6 @@ describe('CloseoutComponent', () => {
       const exportButton = fixture.debugElement.query(By.css('#exportButton'));
 
       expect(exportButton).toBeNull();
-    })
-  })
-
+    });
+  });
 });

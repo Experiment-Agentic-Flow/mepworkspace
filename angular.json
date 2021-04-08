@@ -5142,7 +5142,7 @@
                   "with": "apps/contentbrowser/src/environments/environment.prod.ts"
                 }
               ],
-              "index": "apps/contentselector/src/index/prod/index.html",
+              "index": "apps/contentbrowser/src/index/prod/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -5171,7 +5171,7 @@
                   "with": "apps/contentbrowser/src/environments/environment.stg.ts"
                 }
               ],
-              "index": "apps/contentselector/src/index/stg/index.html",
+              "index": "apps/contentbrowser/src/index/stg/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -5200,7 +5200,7 @@
                   "with": "apps/contentbrowser/src/environments/environment.prod.ts"
                 }
               ],
-              "index": "apps/contentselector/src/index/dev/index.html",
+              "index": "apps/contentbrowser/src/index/dev/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
