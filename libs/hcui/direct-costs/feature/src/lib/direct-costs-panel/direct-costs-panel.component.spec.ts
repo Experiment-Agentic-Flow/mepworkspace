@@ -36,11 +36,11 @@ describe('DirectCostsPanelComponent', () => {
   });
 
   it('should emit an event which indicates closing of the Direct Costs side panel', () => {
-    spyOn(component.closeDirectCostsPanel, 'emit');
+    spyOn(component.onCloseDirectCostsPanel, 'emit');
     fixture.detectChanges();
 
     component.onClosePanel();
 
-    expect(component.closeDirectCostsPanel.emit).toHaveBeenCalledWith('close');
+    expect(component.onCloseDirectCostsPanel.emit).toHaveBeenCalledWith('close');
   });
 });
