@@ -21,17 +21,51 @@
     height: 32px;
     padding: 4px 16px;
   }
+}
 
-  #quantityInputClearBtn {
-    right: 20px !important;
+:host #quantityForm ::ng-deep #quantityInputClearBtn {
+  right: 20px;
+}
+:host #quantityForm ::ng-deep #quantityInput.dx-state-focused {
+  border-bottom: 2px solid $col_trimble_blue;
+}
+
+:host #quantityForm ::ng-deep #quantityInput.invalid {
+  border-bottom: 2px solid $col_red;
+}
+
+:host #quantityForm ::ng-deep #quantityInput div.dx-placeholder::before {
+  padding: 1px 2px 2px 8px;
+}
+
+:host #quantityForm ::ng-deep #quantityInput {
+  border-radius: 0;
+  outline: none;
+  border: 1px solid $col_gray_1;
+  height: 32px;
+
+  & div.dx-texteditor-container {
+    height: 32px;
   }
 
-  #quantityInput {
-    padding-left: 8px;
-    padding-right: 30px;
+  & div.dx-texteditor-input-container {
+    height: 32px;
+    width: 100%;
+    & input {
+      height: 32px;
+      min-height: 32px;
+      width: 100%;
+      border-radius: 0px;
+      font-weight: 400;
+      font-size: 14px;
+      color: $col_trimble_gray;
+    }
   }
-  .quantity-active {
-    border-bottom: 2px solid $col_trimble_blue;
-    padding-top: 2px;
+
+  & div.dx-placeholder {
+    color: $col_gray_5;
+    font-size: $font-size-14;
+    font-style: $font-style-italic;
+    font-weight: $font-weight-regular;
   }
 }

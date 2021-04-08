@@ -7,7 +7,7 @@ import {
   Renderer2,
   Self,
   OnDestroy,
-  Optional, Input,
+  Optional, Input, AfterViewInit,
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
 
@@ -15,9 +15,9 @@ import { NgControl } from '@angular/forms';
   selector: '[clearButton]',
   exportAs: 'clearButton',
 })
-export class ClearButtonDirective implements OnInit, OnDestroy {
+export class ClearButtonDirective implements OnDestroy, AfterViewInit {
   $clearButton: HTMLElement;
-  $hostField: HTMLInputElement | HTMLTextAreaElement;
+  $hostField: HTMLElement;
   isAlive = true;
   @Input('alwaysShowClearButton') alwaysShowClearButton = false;
 
@@ -37,7 +37,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
 
   constructor(private elementRef: ElementRef, private renderer: Renderer2, @Optional() @Self() private ngControl: NgControl) {}
 
-  ngOnInit(): void {
+  ngAfterViewInit(): void {
     this.$hostField = this.elementRef.nativeElement;
     this.$clearButton = this.renderer.createElement('span') as HTMLElement;
 

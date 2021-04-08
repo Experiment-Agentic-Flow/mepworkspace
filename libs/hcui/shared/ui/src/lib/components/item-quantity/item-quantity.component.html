@@ -19,24 +19,23 @@
       <label class="quantity-label" for="quantityInput"
         >{{ t('itemQuantity.quantity') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
       >
-      <input
+      <dx-number-box
         #quantityInput
         id="quantityInput"
-        class="t-input"
-        [class.quantity-active]="alwaysShowClearButton"
-        [class.invalid]="quantity.errors && (quantity.dirty || quantity.touched)"
-        (keypress)="onlyNumbers($event)"
-        (click)="onClickFormatQuantity()"
-        (keyup)="emitCurrentQuantity($event)"
-        (change)="formatQuantity()"
-        formControlName="quantity"
-        [placeholder]="t('itemQuantity.quantityPlaceholder')"
-        [readonly]="forceReadonly"
         clearButton
+        [ngClass]="{
+          invalid: quantity.errors && (quantity.dirty || quantity.touched)
+        }"
+        [readOnly]="forceReadonly"
+        [placeholder]="t('itemQuantity.quantityPlaceholder')"
         [alwaysShowClearButton]="alwaysShowClearButton"
-        (focus)="onQuantityFocusChanged(true)"
-        (blur)="onQuantityFocusChanged(false)"
-      />
+        (onValueChanged)="onValueChanged($event)"
+        (onFocusOut)="onFocusOut()"
+        valueChangeEvent="keyup"
+        formControlName="quantity"
+        format="#,##0.##"
+      >
+      </dx-number-box>
       <div
         class="t-input-error-message"
         *ngIf="quantity.invalid && quantity.errors && (quantity.dirty || quantity.touched)"
