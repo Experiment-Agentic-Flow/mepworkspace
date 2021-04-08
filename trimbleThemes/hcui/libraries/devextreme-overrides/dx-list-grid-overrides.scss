@@ -1,0 +1,174 @@
+:host ::ng-deep .mep-grid-list {
+  .dx-datagrid {
+    tr.dx-row {
+      &.dx-header-row td {
+        height: auto;
+        min-height: $tb_list_header_height;
+        margin-right: $tb_list_header_width;
+
+        div.dx-datagrid-text-content {
+          height: auto;
+          min-height: $tb_list_header_height;
+          padding: $tb_compact_header_padding_top_bottom $tb_list_header_padding_left_right;
+          margin-right: $tb_list_header_width;
+        }
+      }
+    }
+
+    &.dx-gridbase-container {
+      div.dx-datagrid-headers {
+        border: none;
+
+        .dx-datagrid-rowsview {
+          border: none;
+        }
+        .dx-datagrid-table .dx-row {
+          > td {
+            border: none;
+          }
+        }
+      }
+    }
+    &.dx-gridbase-container.dx-datagrid-borders {
+      .dx-datagrid-rowsview {
+        border-top: 1px solid transparent;
+        border-bottom: 1px solid transparent;
+      }
+    }
+
+    .dx-datagrid-content {
+      tr.dx-data-row {
+        td {
+          height: $tb_list_row_height;
+          padding: $tb_compact_row_padding_top_bottom $tb_list_row_padding_left_right;
+          background-color: $col_white;
+
+          div.dx-template-wrapper {
+            height: $tb_list_row_height;
+            line-height: $tb_list_row_height;
+            font-size: $tb_list_row_font-size;
+            font-weight: $tb_list_row_font_weight;
+            margin-right: $tb_list_header_width;
+
+            &.cell-value-manually-changed {
+              font-weight: bold;
+            }
+
+            .amber-notification {
+              margin-top: -$tb_compact_row_padding_top_bottom;
+              margin-bottom: -$tb_compact_row_padding_top_bottom;
+              margin-left: -$tb_list_row_padding_left_right;
+              margin-right: -$tb_list_row_padding_left_right;
+              padding: $tb_compact_row_padding_top_bottom $tb_list_row_padding_left_right;
+              background-color: $tb_compact_cell_amber_notification_backgroud_color;
+            }
+
+            .green-notification {
+              margin: -$tb_compact_row_padding_top_bottom;
+              margin-bottom: -$tb_compact_row_padding_top_bottom;
+              margin-left: -$tb_list_row_padding_left_right;
+              margin-right: -$tb_list_row_padding_left_right;
+              padding: $tb_compact_row_padding_top_bottom $tb_list_row_padding_left_right;
+              background-color: $tb_compact_cell_green_notification_backgroud_color;
+            }
+          }
+
+          &.read-only-cell {
+            background-color: $col_white;
+            margin-right: $tb_list_header_width;
+            > div.dx-template-wrapper {
+              background-color: $col_white;
+
+              .amber-notification {
+                background-color: $tb_compact_cell_read_only_amber_notification_backgroud_color;
+              }
+
+              .green-notification {
+                background-color: $tb_compact_cell_read_only_green_notification_backgroud_color;
+              }
+            }
+          }
+
+          &.dx-editor-cell {
+            padding: 0px;
+          }
+        }
+
+        &.dx-state-hover:not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) {
+          > td:not(.dx-focused) {
+            background-color: $tb_list_hover_row_background_color;
+
+            > div.dx-template-wrapper {
+              background-color: $tb_list_hover_row_background_color;
+
+              &.read-only-cell {
+                background-color: $tb_list_hover_row_background_color;
+              }
+
+              .amber-notification {
+                background-color: $tb_list_hover_row_background_color;
+              }
+
+              .green-notification {
+                background-color: $tb_list_hover_row_background_color;
+              }
+            }
+
+            &.read-only-cell {
+              background-color: $tb_list_hover_row_background_color;
+
+              > div.dx-template-wrapper {
+                background-color: $tb_list_hover_row_background_color;
+
+                .amber-notification {
+                  background-color: $tb_list_hover_row_background_color;
+                }
+
+                .green-notification {
+                  background-color: $tb_list_hover_row_background_color;
+                }
+              }
+            }
+          }
+        }
+
+        &.dx-selection {
+          &.dx-row:not(.dx-row-focused):not(.dx-row-lines) > td {
+            border: none;
+          }
+
+          &.dx-row:not(.dx-row-focused):hover:not(.dx-row-lines) > td {
+            border: none;
+          }
+
+          td {
+            background-color: $tb_list_selected_row_background_color;
+
+            div.dx-template-wrapper {
+              background-color: $tb_list_selected_row_background_color;
+
+              .amber-notification {
+                background-color: $tb_list_selected_row_background_color;
+              }
+
+              .green-notification {
+                background-color: $tb_list_selected_row_background_color;
+              }
+            }
+          }
+        }
+
+        &.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) {
+          & > td:not(.dx-focused) {
+            background-color: $tb_list_hover_row_background_color;
+          }
+        }
+      }
+    }
+
+    .dx-column-lines > td {
+      border-left: none;
+      border-right: none;
+    }
+  }
+}
