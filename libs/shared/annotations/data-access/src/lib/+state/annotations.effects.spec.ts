@@ -236,21 +236,6 @@ describe('AnnotationEffects', () => {
       expect(effects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdError() }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
-
-    it('should display an error toast message when the service errors', () => {
-
-      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemId('errortest') });
-      annotationsService = TestBed.inject(AnnotationsService);
-      const translocoService = TestBed.inject(TranslocoService);
-      const toastService = TestBed.inject(ToastService);
-      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupByEstimateLineItemId').and.returnValue(throwError("Delete annotations error"));
-      const toastSpy = spyOn(toastService, "error");
-
-      effects = TestBed.inject(AnnotationsEffects);
-
-      expect(effects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdError() }));
-      expect(toastSpy).toHaveBeenCalledWith(translocoService.translate('estimateTakeoff.deleteItem.failureDelete'), 'error');
-    });
   });
 
   describe('saveNonTakeoffAnnotations$', () => {

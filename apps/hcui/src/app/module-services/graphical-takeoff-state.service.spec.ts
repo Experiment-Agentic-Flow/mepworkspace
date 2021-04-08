@@ -34,6 +34,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const estimateTakeoffFacadeStub = {
       createEstimateLineItem(item){},
+      deleteEstimateLineItem(itemId: string) {},
       selectedEstimateLineItem$: of(),
       isEstimateItemCreated$: of(),
       isEstimateItemError$: of(),
@@ -422,19 +423,25 @@ describe('GraphicalTakeoffStateService', () => {
     it('should call estimate-line-item service and annotations facade and call reloadItems on the estimate-line-item service when finished', fakeAsync(() => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
       annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{id: '1', annotations: []})
 
-      spyOn(estimateLineItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
+      spyOn(estimateTakeoffFacade, 'deleteEstimateLineItem');
       spyOn(estimateLineItemService, 'reloadItems');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+
+      estimateTakeoffFacade.isEstimateItemError$ = of(false);
+      estimateTakeoffFacade.isEstimateItemDeleted$ = of(true);
+      annotationsFacade.isAnnotationGroupError$ = of(false);
+      annotationsFacade.isAnnotationGroupDeleted$ = of(true);
 
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
       const result = [];
       service.deleteTakeoff("123","").subscribe((res) => result.push(res));
 
       flush();
-      expect(estimateLineItemService.deleteEstimateLineItem).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.deleteEstimateLineItem).toHaveBeenCalled();
       expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalled();
       expect(estimateLineItemService.reloadItems).toHaveBeenCalled();
     }));
@@ -442,12 +449,18 @@ describe('GraphicalTakeoffStateService', () => {
     it('should toast a success message when the line item has been deleted and the Item description is not null', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const toastService = TestBed.inject(ToastService);
 
       spyOn(estimateLineItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
       spyOn(estimateLineItemService, 'reloadItems');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
       const toastSuccessSpy = spyOn(toastService, 'success');
+
+      estimateTakeoffFacade.isEstimateItemError$ = of(false);
+      estimateTakeoffFacade.isEstimateItemDeleted$ = of(true);
+      annotationsFacade.isAnnotationGroupError$ = of(false);
+      annotationsFacade.isAnnotationGroupDeleted$ = of(true);
 
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
       service.deleteTakeoff("123","Test description").subscribe();
@@ -458,6 +471,7 @@ describe('GraphicalTakeoffStateService', () => {
     it('should toast a generic success message when the line item has been deleted and the Item description is null', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const toastService = TestBed.inject(ToastService);
       const translocoService = TestBed.inject(TranslocoService);
 
@@ -465,6 +479,11 @@ describe('GraphicalTakeoffStateService', () => {
       spyOn(estimateLineItemService, 'reloadItems');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
       const toastSuccessSpy = spyOn(toastService, 'success');
+
+      estimateTakeoffFacade.isEstimateItemError$ = of(false);
+      estimateTakeoffFacade.isEstimateItemDeleted$ = of(true);
+      annotationsFacade.isAnnotationGroupError$ = of(false);
+      annotationsFacade.isAnnotationGroupDeleted$ = of(true);
 
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
       service.deleteTakeoff("123","").subscribe();

@@ -124,11 +124,12 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {
         ...state,
         annotationGroups: [...listWithDeletedGroupRemoved],
-        isCanvasRefreshEnabled: false
+        isCanvasRefreshEnabled: false,
+        isAnnotationGroupDeleted: true
       };
       break;
     }
-    case deleteAnnotationGroupById.type: {
+    case deleteAnnotationGroupByIdError.type: {
       state = {
         ...state,
         isAnnotationGroupError: true,

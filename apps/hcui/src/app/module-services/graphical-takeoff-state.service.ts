@@ -184,7 +184,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   deleteTakeoff(estimateLineItemId: string, itemDescription: string): Observable<any> {
     const { isEstimateItemDeleted$, isEstimateItemError$ } = this.estimateTakeoffFacade;
     const { isAnnotationGroupDeleted$, isAnnotationGroupError$ } = this.annotationsFacade;
-    console.log("here");
+
     this.estimateTakeoffFacade.deleteEstimateLineItem(estimateLineItemId);
 
     const estimateLineItemErrorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemDeleted$]).pipe(
@@ -220,7 +220,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     return forkJoin([concat(estimateLineItemErrorOrSuccess$, annotationGroupErrorOrSuccess$)]).pipe(
       tap((success) => {
         if(success) {
-          console.log("success", success);
           if (itemDescription) {
             this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
           }
