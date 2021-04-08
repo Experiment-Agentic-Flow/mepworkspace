@@ -111,11 +111,11 @@ export default class RectangleTool {
                     Calculate.rectangleDimensions(rectangle, Math.abs(width), Math.abs(height));
                     // render the dimensions text on the object
                     if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
-                        ActiveCanvas.rectangleAreaText.set({ left: rectangle.left, top: rectangle.top, text: 'area' + ': ' + rectangle.area + Config.DRAWINGSCALE.drawingUoM.abbreviation });
+                        ActiveCanvas.rectangleAreaText.set({ left: rectangle.left, top: rectangle.top, text: Config.area + ': ' + rectangle.area + Config.DRAWINGSCALE.drawingUoM.abbreviation });
                         // self.rectangleAreaText.setText('Area: ' + rectangle.area + self.DRAWINGSCALE.drawingUoM.abbreviation);
                         ActiveCanvas.canvas.add(ActiveCanvas.rectangleAreaText);
 
-                        ActiveCanvas.rectangleLengthText.set({ left: rectangle.left, top: rectangle.top + 25, text: 'perimeter' + ': ' + rectangle.length + Config.DRAWINGSCALE.drawingUoM.abbreviation });
+                        ActiveCanvas.rectangleLengthText.set({ left: rectangle.left, top: rectangle.top + 25, text: Config.perimeter + ': ' + rectangle.length + Config.DRAWINGSCALE.drawingUoM.abbreviation });
                         //self.rectangleLengthText.setText('Perimeter: ' + rectangle.length + self.DRAWINGSCALE.drawingUoM.abbreviation);
                         ActiveCanvas.canvas.add(ActiveCanvas.rectangleLengthText);
                     }
