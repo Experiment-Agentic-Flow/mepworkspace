@@ -14,7 +14,6 @@ describe('Notification Service', () => {
       const summaryFacadeStub = {
         summaryNotifications$: EMPTY,
         summaryNotificationLoaded$: EMPTY,
-        priceUpdateEstimateLineItemsLoaded$: EMPTY,
         priceUpdateEstimateLineItems$: EMPTY,
       };
 
@@ -36,7 +35,6 @@ describe('Notification Service', () => {
   describe('Summary Notications', () => {
     it('should not show notications there is no missing labor/price', (done) => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
       summaryFacade.priceUpdateEstimateLineItems$ = of([]);
       summaryFacade.summaryNotificationLoaded$ = of(true);
       summaryFacade.summaryNotifications$ = of(<any>{});
@@ -55,7 +53,6 @@ describe('Notification Service', () => {
       translateSpy.withArgs('newSummary.notifications.missingLaborMessage').and.returnValue('labor missing message');
 
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
       summaryFacade.priceUpdateEstimateLineItems$ = of([]);
       summaryFacade.summaryNotificationLoaded$ = of(true);
       summaryFacade.summaryNotifications$ = of(<any>{
@@ -85,7 +82,6 @@ describe('Notification Service', () => {
       translateSpy.withArgs('newSummary.notifications.missingPriceMessage').and.returnValue('price missing message');
 
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
       summaryFacade.priceUpdateEstimateLineItems$ = of([]);
       summaryFacade.summaryNotificationLoaded$ = of(true);
       summaryFacade.summaryNotifications$ = of(<any>{
@@ -111,7 +107,6 @@ describe('Notification Service', () => {
     it('should ONLY emit once notifications have been loaded', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
       const loadedSubject = new BehaviorSubject(false);
-      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
       summaryFacade.priceUpdateEstimateLineItems$ = of([]);
       summaryFacade.summaryNotificationLoaded$ = loadedSubject.asObservable();
       summaryFacade.summaryNotifications$ = of(<any>{
@@ -132,7 +127,6 @@ describe('Notification Service', () => {
     it('should ONLY emit once updated price of estimate line items have been loaded', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
       const loadedSubject = new BehaviorSubject(false);
-      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
       summaryFacade.priceUpdateEstimateLineItems$ = of([
         {
           itemId: '1',
@@ -167,7 +161,6 @@ describe('Notification Service', () => {
       translateSpy.withArgs('newSummary.notifications.missingPriceMessage').and.returnValue('price missing message');
 
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.priceUpdateEstimateLineItemsLoaded$ = of(true);
       summaryFacade.priceUpdateEstimateLineItems$ = of([
         {
           itemId: '1',

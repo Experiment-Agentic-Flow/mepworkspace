@@ -7,17 +7,13 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./measure-type.component.scss']
 })
 export class MeasureTypeComponent implements OnInit {
-
   _selectedMeasureType: string;
+
   @Input() set selectedMeasureType(value: string) {
-    if (!value) {
-      this._selectedMeasureType = 'count';
-    }
-    else {
-      this._selectedMeasureType = value.toLocaleLowerCase();
-    }
-    this.onMeasureTypeChanged(this._selectedMeasureType);
+    this._selectedMeasureType = !value ? 'count' : value.toLocaleLowerCase();
+    this.measureTypeChanged.emit(this._selectedMeasureType);
   }
+
   get selectedMeasureType(): string {
     return this._selectedMeasureType;
   }
@@ -32,10 +28,6 @@ export class MeasureTypeComponent implements OnInit {
   types = [];
 
   constructor(private translation: TranslocoService) { }
-
-  onMeasureTypeChanged($event) {
-    this.measureTypeChanged.emit(this.selectedMeasureType);
-  }
 
   ngOnInit(): void {
     this.countTranslation = this.translation.translate<string>('takeoff.countBased');

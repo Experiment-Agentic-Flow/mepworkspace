@@ -17,6 +17,7 @@ export abstract class StateService {
   abstract regionIndustryReferenceTreeId$: Observable<string>;
   abstract customerForest$: Observable<string>;
   abstract nodesLoaded$: Observable<boolean>;
+  abstract userId$: Observable<string>;
   abstract lastUsedNode$: Observable<WbsNode>;
   abstract isFeatureBaseManageWBS$: Observable<boolean>;
   abstract isManageWbsSliderOpened$: Observable<boolean>;

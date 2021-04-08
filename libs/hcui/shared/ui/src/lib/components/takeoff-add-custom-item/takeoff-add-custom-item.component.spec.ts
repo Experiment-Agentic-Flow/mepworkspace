@@ -540,10 +540,12 @@ describe('TakeoffAddCustomItemComponent', () => {
   });
 
   describe('handleCustomItemDescriptionChanged()', () => {
-    it('should emit item descirption changed', () => {
+    it('should emit item description changed and form updated events', () => {
       spyOn(component.itemDescriptionChanged, 'emit');
+      spyOn(component.formUpdated, 'emit');
       component.handleCustomItemDescriptionChanged('asdf');
       expect(component.itemDescriptionChanged.emit).toHaveBeenCalledWith('asdf');
+      expect(component.formUpdated.emit).toHaveBeenCalled();
     });
   });
 
