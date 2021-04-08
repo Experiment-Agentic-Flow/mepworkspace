@@ -5444,7 +5444,10 @@
             "tsConfig": "apps/livecount/tsconfig.app.json",
             "aot": true,
             "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"],
-            "styles": ["apps/livecount/src/styles.scss"],
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "apps/livecount/src/styles.scss"
+            ],
             "scripts": []
           },
           "configurations": {

@@ -873,6 +873,7 @@
     "addNewItemList": "Neue Artikelliste hinzufügen",
     "addNewTakeoffList": "Neue Artikelliste hinzufügen",
     "createItem": "Artikel erstellen",
+    "createList": "Liste erstellen",
     "editFolder": "Ordner bearbeiten",
     "editItemList": "Artikelliste bearbeiten",
     "editTakeoffList": "Artikelliste bearbeiten",
@@ -900,7 +901,7 @@
     "createTakeoffList": "Artikelliste erstellen",
     "takeoffListName": "Name der Artikelliste",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
-    "takeoffLists": "Artikellisten",
+    "takeoffLists": "Favoritenlisten",
     "takeoffListsDuplicateNameMessage": "Die Artikelliste ist bereits vorhanden. Bitte geben Sie einen neuen Namen ein.",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
@@ -938,7 +939,7 @@
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
     "assemblyLibrary": "Baugruppenbibliothek",
-    "takeoffLists": "Favoriten"
+    "takeoffLists": "Favoritenlisten"
   },
   "eula": {
     "decline": "Ablehnen",
