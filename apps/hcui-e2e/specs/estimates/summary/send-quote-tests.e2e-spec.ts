@@ -67,7 +67,7 @@ describe('Full screen takeoff and send quote tests', () => {
         it('default attachment should have correct column values', async () => {
             const worksheet = await new EmailHelper().getWorksheetInDefaultAttachment(emailInfo[3]);
             const columnValues = await new EmailHelper().getColumnValuesInAttachedFile(worksheet)
-            expect(columnValues).toEqual([null, SwissCustomItem1.ItemDescription, null, SwissCustomItem1.Quantity, null, null]);
+            expect(columnValues).toEqual([null, SwissCustomItem1.ItemDescription, null, '5', null, null]);
         })
 
         afterAll(async () => {
@@ -109,7 +109,7 @@ describe('Full screen takeoff and send quote tests', () => {
         it('default attachment should have correct column values', async () => {
             const worksheet = await new EmailHelper().getWorksheetInDefaultAttachment(emailInfo[3]);
             const columnValues = await new EmailHelper().getColumnValuesInAttachedFile(worksheet)
-            expect(columnValues).toEqual([UKCustomItem1.ItemType, UKCustomItem1.ItemDescription, UKCustomItem1.SizeOne+'x'+UKCustomItem1.SizeTwo+'x'+UKCustomItem1.SizeThree, UKCustomItem1.Quantity, null, null]);
+            expect(columnValues).toEqual([UKCustomItem1.ItemType, UKCustomItem1.ItemDescription, UKCustomItem1.SizeOne+'x'+UKCustomItem1.SizeTwo+'x'+UKCustomItem1.SizeThree, '5', null, null]);
         })
 
         afterAll(async () => {
@@ -152,7 +152,7 @@ describe('Full screen takeoff and send quote tests', () => {
         it('default attachment should have correct column values', async () => {
             const worksheet = await new EmailHelper().getWorksheetInDefaultAttachment(emailInfo[3]);
             const columnValues = await new EmailHelper().getColumnValuesInAttachedFile(worksheet)
-            expect(columnValues).toEqual([USCustomItem1.ItemType, USCustomItem1.ItemDescription, USCustomItem1.SizeOne+'x'+USCustomItem1.SizeTwo+'x'+USCustomItem1.SizeThree, USCustomItem1.Quantity, null, null]);
+            expect(columnValues).toEqual([USCustomItem1.ItemType, USCustomItem1.ItemDescription, USCustomItem1.SizeOne+'x'+USCustomItem1.SizeTwo+'x'+USCustomItem1.SizeThree, '5', null, null]);
         })
 
         afterAll(async () => {

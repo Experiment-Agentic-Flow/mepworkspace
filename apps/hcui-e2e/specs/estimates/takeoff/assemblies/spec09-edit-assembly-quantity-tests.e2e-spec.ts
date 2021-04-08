@@ -39,6 +39,7 @@ describe('Full screen takeoff, Edit assemblies tests', () => {
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
             await new EstimateTakeoffPage().clickAuditTrailButton();
+            await browser.sleep(2500);
             await new AuditTrailPage().gridUSElectrical.enterNewValueInGridCell(1,AuditTrailGridUSElectricalColumns.Quantity, '5.00');
         })
 
@@ -66,7 +67,7 @@ describe('Full screen takeoff, Edit assemblies tests', () => {
         })
 
         it('should display correct total price on the footer of the summary page', async () => {
-            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$386.43');
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$386.42'); //=386.43 ? 
         })
 
         it('should display correct total labor on the footer of the summary page', async () => {
