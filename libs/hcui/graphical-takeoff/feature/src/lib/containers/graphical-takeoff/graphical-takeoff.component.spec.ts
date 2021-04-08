@@ -2194,7 +2194,7 @@ describe('GraphicalTakeoffComponent', () => {
     expect(expectedMeasureType).toEqual(component.newCustomItem.measureType);
   });
 
-  it('getItemId() should return estimate item id or custom item id based on takeoff mode', () => {
+  it('getItemId() should return custom item id if takeoff mode is new custom item', () => {
     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     component = fixture.componentInstance;
     component.estimateLineItem = <any> { id:'estimate-item-id', measureType: 'count'};
@@ -2203,6 +2203,28 @@ describe('GraphicalTakeoffComponent', () => {
 
     const expectedMeasureType = component.getItemId();
     expect(expectedMeasureType).toEqual(component.newCustomItem.id);
+  });
+
+  it('getItemId() should return estimate id if takeoff mode is existing custom item', () => {
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    component.estimateLineItem = <any> { id:'estimate-item-id', measureType: 'count'};
+    component.newCustomItem = <any> { id: 'custom-item-id', measureType: 'length'};
+    component.takeoffMode = TakeoffMode.ExistingCustomItem;
+
+    const expectedMeasureType = component.getItemId();
+    expect(expectedMeasureType).toEqual(component.estimateLineItem.id);
+  });
+
+  it('getItemId() should return estimate id if takeoff mode is content search', () => {
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    component.estimateLineItem = <any> { id:'estimate-item-id', measureType: 'count'};
+    component.newCustomItem = <any> { id: 'custom-item-id', measureType: 'length'};
+    component.takeoffMode = TakeoffMode.ContentSearch;
+
+    const expectedMeasureType = component.getItemId();
+    expect(expectedMeasureType).toEqual(component.estimateLineItem.id);
   });
 
   it('isItemValid() should return true if the item has id, itemDescription, measureType and quantity defined', () => {
@@ -2267,7 +2289,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.updateCustomItemSubmittedSource).toHaveBeenCalledWith(true);
     }));
 
-    it('should clear line item, cancel takeoff, and toggle slider when the takeoff mode is existing custom item', fakeAsync(() => {
+    it('should clear line item, cancel takeoff, and toggle slider when the takeoff mode is existing custom item and set takeoff mode back to new custom item', fakeAsync(() => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'clearSelectedEstimateLineItem');
       spyOn(stateService, 'cancelCurrentTakeoff');
@@ -2291,6 +2313,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.clearSelectedEstimateLineItem).toHaveBeenCalled();
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
+      expect(component.takeoffMode.toString()).toBe(TakeoffMode.NewCustomItem.toString());
     }));
   });
 
