@@ -1548,6 +1548,44 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('test defaults overwritten', () => {
+    it('should set isNoDrawing to true, if selectedDrawing name is No drawing', () => {
+      const stateService = TestBed.inject(StateService);    
+
+      const newDrawing = <any>{
+        id: 'mockDrawingId2',
+        name: 'No drawing',
+      };
+
+      stateService.selectedDrawing$ = of(newDrawing);
+
+      // Now create component
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isNoDrawing = false;
+      fixture.detectChanges();
+     
+      expect(component.isNoDrawing).toBe(true);
+    });
+
+    it('should set isNoDrawing to false, if selectedDrawing name is not No drawing', () => {
+      const stateService = TestBed.inject(StateService);    
+
+      const newDrawing = <any>{
+        id: 'mockDrawingId2',
+        name: 'other Drawing',
+      };
+
+      stateService.selectedDrawing$ = of(newDrawing);
+
+      // Now create component
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isNoDrawing = true;
+      fixture.detectChanges();
+     
+      expect(component.isNoDrawing).toBe(false);
+    });
+
     it('should call stateService, set activeDrawing, and load all scales, when drawingsFacade emits new selectedDrawing$', () => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'loadAllScales');
