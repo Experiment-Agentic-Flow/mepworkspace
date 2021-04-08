@@ -844,6 +844,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   getItemId(): string {
     switch(this.takeoffMode){
       case TakeoffMode.ContentSearch:
+      case TakeoffMode.ExistingCustomItem:
         return this.estimateLineItem?.id;
       case TakeoffMode.NewCustomItem:
         return this.newCustomItem?.id;
@@ -891,6 +892,7 @@ export class GraphicalTakeoffComponent implements OnInit {
                 this.isAddTakeoffBusy = false;
                 this.stateService.toggleAddTakeoffItemSlider(false);
                 this.formCancelled = true;
+                this.takeoffMode = TakeoffMode.NewCustomItem;
                 break;
             }
           },
