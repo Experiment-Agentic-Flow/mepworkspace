@@ -1157,6 +1157,18 @@
       "workBreakdownSection": "Gliederung",
       "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]",
       "manageWorkBreakdownOption": "Gliederungen verwalten"
+    },
+    "workBreakdownData": {
+      "requestCustomerWBSForestFailed": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden",
+      "requestCustomerWBSForestFailedStatus": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden. Status: {{resultStatus}}",
+      "requestWorkBreakdownDataFailed": "Fehler beim Laden der Arbeitsaufschlüsselungsdaten",
+      "customerWorkBreakdownDataFailed": "Fehler beim Einrichten der Gliederungen",
+      "referenceData": "Referenzdaten für Region {{region}} und Branche {{industry}} nicht gefunden",
+      "requestWorkBreakdownValueFailed": "Gliederungswert konnte nicht erstellt werden {{statusNumber}}, {{statusText}}",
+      "requestListWorkBreakdownCategoriesFailed": "Fehler beim Auflisten der Gliederungskategorien",
+      "requestAdditionalWorkBreakdownCategoriesFailed": "Zusätzliche Gliederungskategorien konnten nicht erstellt werden",
+      "referenceDataCategory": "Referenzkategorie für Gliederungsdaten nicht definiert",
+      "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden"
     }
   },
   "countries": {
