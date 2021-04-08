@@ -2,6 +2,6 @@
   <button class="theme-button-primary" id="createDirectCost" (click)="onOpenDirectCostsPanel()">
     {{ t('createCost') }}
   </button>
-  <mep-direct-costs-panel [isPanelOpened]="isPanelOpened$ | async" (closeDirectCostsPanel)="onCloseDirectCostsPanel()">
+  <mep-direct-costs-panel [isPanelOpened]="isPanelOpened$ | async" (onCloseDirectCostsPanel)="onCloseDirectCostsPanel()">
   </mep-direct-costs-panel>
 </div>
