@@ -1,4 +1,5 @@
 import _ from "lodash";
+import * as $ from 'jquery';
 import ActiveCanvas from "../+state/active-canvas";
 import { ActiveKeys } from "../+state/active-keys";
 import ActiveMode from "../+state/active-mode";
@@ -37,36 +38,7 @@ export default class ConnectedLineTool {
       return ActiveTool.tool && "connectedLine" === ActiveTool.tool.name && ActiveKeys.keys.activeCode !== 32 && ActiveMode.mode.name !== Constants.MODES.pan;
     };
 
-    var options = {
-      groupId: "" as any,
-      groupType: "connectedLine",
-      ordinal: 0,
-      counted: true,
-      detailScaleMultiplier: 0,
-      workspaceId: "",
-      elevation: 0,
-      radius: 1,
-      takeoffId: '' as any,
-      takeoffItem: null as any,
-      fill: '',
-      stroke: '',
-      baseFill: '',
-      baseStroke: '',
-      strokeWidth: '',
-      baseVertexStroke: '',
-      vertexStroke: '',
-      jobId: '',
-      jobName: '',
-      svgPath: '' as any,
-      width: 0,
-      height: 0,
-      baseStrokeDashArray: null as any,
-      styleId: '',
-      strokeDashArray: null as any,
-      isIsometric: false,
-      layer: '',
-      layerId: ''
-    };
+    let options = resetOptions();
 
     var circle = null;
     var line: any = null;
@@ -713,26 +685,7 @@ export default class ConnectedLineTool {
       lines.length = 0;
       circle = null;
       line = null;
-      options.groupId = "";
-      options.takeoffId = null;
-      options.takeoffItem = null;
-      options.layer = '';
-      options.layerId = '';
-      options.styleId = '';
-      options.counted = true;
-      options.ordinal = 0;
-      options.elevation = 0;
-      options.fill = '';
-      options.baseFill = '';
-      options.baseStroke = '';
-      options.baseVertexStroke = '';
-      options.stroke = '';
-      options.strokeWidth = '';
-      options.radius = 1;
-      options.vertexStroke = '';
-      options.strokeDashArray = null;
-      options.detailScaleMultiplier = 0;
-      options.workspaceId = "";
+      resetOptions(options);
       checkedDetailScale = false;
       isoLengthEntries = [];
       lineWithoutLength = false;
@@ -746,6 +699,39 @@ export default class ConnectedLineTool {
      // self.sendKeyboardInfo("clear", { category: "", isCapturing: false, capture: "" }); todo refactored out
       Utilities.resetActiveTool();
       CallbackHandler.invoke({ name: Constants.CALLBACK.displayVerticalInputCallback, type: "notify", data: { displayState: false } });
+    }
+
+    function resetOptions(options = {}) {
+      return Object.assign(options, {
+        groupId: "",
+        groupType: "connectedLine",
+        ordinal: 0,
+        counted: true,
+        detailScaleMultiplier: null,
+        workspaceId: "",
+        elevation: 0,
+        radius: 1,
+        takeoffId: null,
+        takeoffItem: null,
+        fill: undefined,
+        stroke: undefined,
+        baseFill: undefined,
+        baseStroke: undefined,
+        strokeWidth: undefined,
+        baseVertexStroke: undefined,
+        vertexStroke: undefined,
+        jobId: undefined,
+        jobName: undefined,
+        svgPath: undefined,
+        width: undefined,
+        height: undefined,
+        baseStrokeDashArray: undefined,
+        styleId: undefined,
+        strokeDashArray: undefined,
+        isIsometric: false,
+        layer: undefined,
+        layerId: undefined,
+      });
     }
   };
 
