@@ -1,0 +1,55 @@
+import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
+import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
+import {
+  MepAuthenticateActionTypes,
+  MEP_AUTHENTICATE_FEATURE_KEY,
+} from '@hcworkspace/shared/mep-authenticate/data-access';
+
+export interface AppState { }
+
+export const reducers: ActionReducerMap<AppState> = {};
+
+// Ngrx Store Resets after browser refresh, How to make the application preserve the state?
+// https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
+// https://stackoverflow.com/questions/47581804/angular-ngrx-store-localstorage-dont-stored-data-after-reload
+// a middleware which should achieve what we are wanting:
+// https://github.com/btroncone/ngrx-store-localstorage
+// usage npm install ngrx-store-localstorage --save
+const STORAGE = '@ngrx/store/storage';
+
+export class Storage implements Action {
+  readonly type = STORAGE;
+  constructor(readonly payload: string) { }
+}
+
+export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
+  return (state: State<AppState>, action: any) => {
+    const keys = [
+      MEP_AUTHENTICATE_FEATURE_KEY,
+    ];
+
+    if (action.type === STORAGE && keys.includes(action.payload)) {
+      // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
+      // restoreDates is false because we want to prevent dates from being converted to Date objects when rehydrated from localStorage so they are compatible with JSON dates (represented as strings in ISO format)
+      const rehydratedState = rehydrateApplicationState([action.payload], localStorage, (k) => k, false);
+      return { ...state, ...rehydratedState };
+    }
+
+    return localStorageSync({
+      keys,
+      rehydrate: true,
+      removeOnUndefined: true,
+    })(reducer)(state, action);
+  };
+}
+
+export function clearState(reducer) {
+  return function (state, action) {
+    if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
+      state = undefined;
+    }
+    return reducer(state, action);
+  };
+}
+
+export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer, clearState];

@@ -63,6 +63,6 @@ import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
     ProductSelectorShellComponent
   ],
   providers: [ErrorHandlerService, { provide: ErrorHandler, useClass: ErrorHandlerService }],
-  exports: [ProductSelectorShellComponent]
+  exports: [ProductSelectorShellComponent, ProductListComponent]
 })
 export class TeklamepProductselectorShellModule {}
