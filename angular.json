@@ -5610,7 +5610,7 @@
       "projectType": "library",
       "root": "libs/teklamep/contentbrowser/util",
       "sourceRoot": "libs/teklamep/contentbrowser/util/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
