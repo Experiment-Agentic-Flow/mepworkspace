@@ -1,6 +1,6 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -48,6 +48,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         component: this.mepGrid.dxGrid.instance,
       });
     };
+
+    this.stateService.userId$
+      .pipe(
+        take(1),
+        map(userId => `audit-trail-grid-user-state-${userId}`)
+      )
+      .subscribe(gridStorageKey => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
   }
 
   private createGridOptions() {

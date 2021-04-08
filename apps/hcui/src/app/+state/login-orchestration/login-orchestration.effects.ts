@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType } from '@ngrx/effects';
+import { Effect, Actions, ofType, USER_PROVIDED_EFFECTS } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -43,6 +43,7 @@ import {
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import { OrchestrationFacade } from '../orchestration.facade';
 import * as OrchestrationActions from '../orchestration.actions';
+import jwt_decode from 'jwt-decode';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
@@ -69,6 +70,8 @@ import * as OrchestrationActions from '../orchestration.actions';
 
 @Injectable()
 export class LoginOrchestrationEffects {
+  _jwt_decode = jwt_decode;
+
   constructor(
     private actions$: Actions,
     private router: Router,
@@ -333,9 +336,26 @@ export class LoginOrchestrationEffects {
     ),
     map(([_, sessionToken, license, customer, companySettings]) => {
       const userFields = new GainsightUser();
+      let userDetails;
+
+      try {
+        userDetails = this._jwt_decode<{
+          given_name;
+          family_name;
+          ['http://wso2.org/claims/firstname'];
+          ['http://wso2.org/claims/lastname'];
+        }>(sessionToken.jwt);
+      } catch {
+        userDetails = {
+          given_name: 'unknown',
+          family_name: 'unknown',
+        };
+      }
+      
       userFields.id = sessionToken.uuid;
       userFields.email = sessionToken.email;
-      userFields.lastName = sessionToken.name;
+      userFields.lastName = userDetails.family_name ?? userDetails['http://wso2.org/claims/lastname'];
+      userFields.firstName = userDetails.given_name ?? userDetails['http://wso2.org/claims/firstname'];
       // don't have sign up date
       // userFields.plan = license.productSku;
       userFields.subscriptionId = license.productSku;
