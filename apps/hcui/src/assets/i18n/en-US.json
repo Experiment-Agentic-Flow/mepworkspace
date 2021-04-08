@@ -873,6 +873,7 @@
     "addNewItemList": "Add New Item List",
     "addNewTakeoffList": "Add New Takeoff List",
     "createItem": "Create Item",
+    "createList": "Create List",
     "editFolder": "Edit Folder",
     "editItemList": "Edit Item List",
     "editTakeoffList": "Edit Takeoff List",
@@ -900,7 +901,7 @@
     "createTakeoffList": "Create Takeoff List",
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
-    "takeoffLists": "Takeoff Lists",
+    "takeoffLists": "Favorites Lists",
     "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
@@ -938,7 +939,7 @@
   "sidebar": {
     "itemLibrary": "Item Library",
     "assemblyLibrary": "Assembly Library",
-    "takeoffLists": "Favorites"
+    "takeoffLists": "Favorites Lists"
   },
   "eula": {
     "decline": "Decline",
