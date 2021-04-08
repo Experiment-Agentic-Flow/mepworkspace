@@ -1,28 +1,30 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
-import {ToolsService} from '@hcworkspace/canvas';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { ToolsService } from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
   CanvasCommand,
   COMMAND,
   EstimateLineItem,
   EstimateLineItemCreationConfig,
-  WbsNode
+  ItemMeasureType,
+  WbsNode,
 } from '@hcworkspace/data-models/estimate-models';
-import {Scale} from '@hcworkspace/hcui/drawings/data-access';
-import {DrawingListModel, FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/hcui/drawings/feature';
-import {TakeoffToolbarComponent} from '@hcworkspace/hcui/estimate-takeoff/ui';
-import {Annotation, AnnotationGroup} from '@hcworkspace/shared/annotations/data-access';
-import {ContentSearchService} from '@hcworkspace/shared/content-search/feature';
-import {TranslocoService} from '@ngneat/transloco';
-import {DxPopupComponent} from 'devextreme-angular';
+import { Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
+import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { TranslocoService } from '@ngneat/transloco';
+import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
-import {Guid} from 'guid-typescript';
-import {BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
-import {distinctUntilChanged, filter, map, take, takeWhile} from 'rxjs/operators';
-import {StateService} from '../../application-services/state.service';
-import {CalibrateDrawingPaneComponent} from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
-import {CanvasToolbarComponent} from '../../components/canvas-toolbar/canvas-toolbar.component';
-import {TakeoffMode} from '../../models/TakeoffMode';
+import { Guid } from 'guid-typescript';
+import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
+import { distinctUntilChanged, filter, map, take, takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
+import { TakeoffMode } from '../../models/TakeoffMode';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -175,6 +177,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
   isFeatureBaseManageWBS$: Observable<boolean>;
+  isCanvasRefreshEnabled$ = this.stateService.isCanvasRefreshEnabled$;
 
   constructor(
     private toolsService: ToolsService,
@@ -201,6 +204,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.activeUserSettings = this.stateService.getDefaultUserSettings('UserId');
     this.keybindings = this.activeUserSettings.keybindings;
 
+    this.stateService.toggleCanvasRefresh(true);
     this.streamSelectedDrawing();
     this.streamActiveCanvasCommand();
 
@@ -294,7 +298,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       // Data coming from state should be treated as an immutable object, meaning we will have a new reference when
       // any property on that object is changed.
       // Added check to verify if we are still dealing with the a new item.
-      if (selectedItem && selectedItem.id !== this.estimateLineItem?.id) {
+      if (selectedItem && (selectedItem.id !== this.estimateLineItem?.id || selectedItem.measureType !== this.estimateLineItem?.measureType)) {
         this.formCancelled = false;
         this.formSubmitted = false;
 
@@ -303,7 +307,7 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.closeActiveBottomPanel();
         }
         // If this was from a custom item, open the add item slider
-        if(this.takeoffMode == TakeoffMode.ExistingCustomItem) {
+        if (this.takeoffMode == TakeoffMode.ExistingCustomItem) {
           this.stateService.toggleAddTakeoffItemSlider(true);
         }
         this.isAddTakeoffBusy = false;
@@ -316,7 +320,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         });
       }
 
-      this.estimateLineItem = selectedItem;
+      this.estimateLineItem = { ...selectedItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name };
     });
 
     this.currentLineItemQuantity$.pipe(
@@ -342,11 +346,6 @@ export class GraphicalTakeoffComponent implements OnInit {
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$?.pipe(takeWhile(() => this.alive)).subscribe(scale => this.currentScale = scale);
 
-    // used to clear out any lingering takeoffs if cancellation was interrupted (throws console error without timeout)
-    setTimeout(() => {
-      this.stateService.cancelCurrentTakeoff();
-    }, 1);
-
     // Necessary to clear any cached commands on the canvas
     this.clearActiveCommand(this.activeCommandId);
   }
@@ -362,6 +361,10 @@ export class GraphicalTakeoffComponent implements OnInit {
       blocking: false
     });
     this.setActiveCommand(command);
+  }
+
+  onEnableCanvasRefresh() {
+    this.stateService.toggleCanvasRefresh(true);
   }
 
   onNotifyUser(event: any) {
@@ -391,8 +394,14 @@ export class GraphicalTakeoffComponent implements OnInit {
         }
         break;
       case CANVAS_CALLBACK.deleteAnnotationCallBack:
-        this.takeoffIdToDelete = event.data?.takeoffId;
-        this.isDeleteTakeoffDialogVisible = true;
+        if (event.data?.takeoffId){
+          this.takeoffIdToDelete = event.data?.takeoffId
+          this.isDeleteTakeoffDialogVisible = true;
+        }
+        else{
+          this.stateService.deleteAnnotationGroupById(event.data.groupId);
+        }
+
         break;
     }
   }
@@ -403,11 +412,13 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   updateAnnotationGroup(data){
     if (data.objects.length > 0 && data.objects[0].takeoffId){
-      const annotationGroup = this.annotationGroups.find(group => group.estimateLineItemId === data.objects[0].takeoffId);
+      // Avoid canvas refresh when annoationGroups.annotationGroup.annotations is updated. Use a new object, avoids ngOnChanges in canvas.
+      const annotationGroupsCopy = _.cloneDeep(this.annotationGroups);
+      const annotationGroup = annotationGroupsCopy.find(group => group.estimateLineItemId === data.objects[0].takeoffId);
       const quantity = data.groupCount.countedLength === 0 ? data.groupCount.countedCount : data.groupCount.countedLength;
 
       if (annotationGroup){
-        annotationGroup.annotations = <any>this.extractRawShapes(data.objects,true);
+        annotationGroup.annotations = <any>this.extractRawShapes(data.objects,true, true);
         this.stateService.updateAnnotationGroup(annotationGroup,quantity);
       }
     }
@@ -428,11 +439,11 @@ export class GraphicalTakeoffComponent implements OnInit {
     }
   }
 
-  extractRawShapes(objects, isTakeoffAnnotation) {
+  extractRawShapes(objects, isTakeoffAnnotation, isAnUpdate = false) {
     const rawShapes: Annotation[] = [];
     for (const obj of objects) {
       const parsedObject: Annotation = JSON.parse(obj.rawShape);
-      if ( isTakeoffAnnotation ) {
+      if ( isTakeoffAnnotation && !isAnUpdate) {
         parsedObject.takeoffId = this.getItemId();
       }
       rawShapes.push(parsedObject);
@@ -583,6 +594,8 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   onselectedDrawingChanged = (selectedDrawing) => {
+    // ensure we do a full refresh in case anything else incorrectly set refresh to false
+    this.stateService.toggleCanvasRefresh(true);
     this.activeAnnotations = null;
     this.stateService.toggleAddTakeoffItemSlider(false);
     this.stateService.selectDrawing(selectedDrawing.id);
@@ -795,6 +808,9 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.stateService.clearSelectedEstimateLineItem();
         this.stateService.cancelCurrentTakeoff();
         this.formCancelled = true;
+        this.newCustomItem = this.emptyNewCustomItemObject();
+        //when an existing custom item is cancelled the form reverts to the new custom item form
+        this.takeoffMode = TakeoffMode.NewCustomItem;
         this.shouldDeselectCustomItemRow.next(true);
         break;
     }
@@ -845,6 +861,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   getItemId(): string {
     switch(this.takeoffMode){
       case TakeoffMode.ContentSearch:
+      case TakeoffMode.ExistingCustomItem:
         return this.estimateLineItem?.id;
       case TakeoffMode.NewCustomItem:
         return this.newCustomItem?.id;
@@ -882,6 +899,8 @@ export class GraphicalTakeoffComponent implements OnInit {
                 this.newCustomItem = this.emptyNewCustomItemObject();
                 this.stateService.updateCustomItemSpinnerSource(false);
                 this.stateService.updateCustomItemSubmittedSource(true);
+                this.stateService.clearSelectedEstimateLineItem();
+                this.stateService.cancelCurrentTakeoff();
                 break;
               case TakeoffMode.ExistingCustomItem:
                 this.stateService.clearSelectedEstimateLineItem();
@@ -905,19 +924,25 @@ export class GraphicalTakeoffComponent implements OnInit {
     const estimateItem = this.takeoffMode === TakeoffMode.NewCustomItem ? this.newCustomItem : this.estimateLineItem;
 
     return estimateItem?.id.length > 0
-        && estimateItem.itemDescription.length > 0
-        && estimateItem.measureType.length > 0
-        && estimateItem.quantity > 0;
+        && estimateItem?.itemDescription.length > 0
+        && estimateItem?.measureType.length > 0
+        && !isNaN(estimateItem?.quantity);
   }
 
   //Custom Item Related
-
   public handleCustomItemSelected(customItem: EstimateLineItem) {
     // If customItemSelected emits an object, existing item is being taken off. If null we should take off new custom item
-    this.takeoffMode = customItem ? TakeoffMode.ExistingCustomItem : TakeoffMode.NewCustomItem;
+    if (customItem) {
+      this.takeoffMode = TakeoffMode.ExistingCustomItem
+      customItem =  {...customItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name} as EstimateLineItem;
+    } else {
+      this.takeoffMode = TakeoffMode.NewCustomItem;
+      const { id, measureType } = this.newCustomItem
+      customItem =  {...customItem, id, measureType, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name} as EstimateLineItem;
+    }
+
     this.stateService.setSelectedEstimateLineItem(customItem);
   }
-
   //Only when you change the Item description or Measure Type(Count/Length) on the custom item form.
   public handleCustomItemChanged(customItem:  { itemDescription: string; measureType: string }){
     this.newCustomItem.itemDescription = customItem.itemDescription;
@@ -941,12 +966,19 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   //Only when you click the Submit button inside the custom item form.
-  handleCustomItemFormSubmitted = (eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) => this.commitTakeoff();
+  handleCustomItemFormSubmitted (eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    const { id, measureType } = this.newCustomItem
+    const customItem = { ...eventObject.estimateItem, id, measureType, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name} as EstimateLineItem;
+    this.stateService.setSelectedEstimateLineItem(customItem);
+    this.newCustomItem.quantity = eventObject.estimateItem.quantity;
+    this.commitTakeoff();
+  }
 
   //When the custom item form is updated, set the emitted customItem as the selected item.
   handleCustomItemFormUpdated = (customItem: EstimateLineItem) => {
     customItem.id = this.newCustomItem.id;
-    this.stateService.setSelectedEstimateLineItem(customItem);
+    customItem.measureType = this.newCustomItem.measureType as ItemMeasureType;
+    this.stateService.setSelectedEstimateLineItem({...customItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name });
   };
 
   onDataChanged(event: any) {
