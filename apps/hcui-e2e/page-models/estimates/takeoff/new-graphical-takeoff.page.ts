@@ -21,6 +21,7 @@ export class NewGraphicalTakeoffPage {
   CommitButton = element(by.id('submitQuantityForm'));
   ContentSource = element(by.id('content-sources'));
   ContentSourceToSelect = element.all(by.css('[class="ng-option-label"]'));
+  CustomItemButton = element(by.id('estimateTakeoffCustomItem'));
   EnterQuantityTextbox = element(by.id('quantityInput'));
   FirstRecordReturnedFromSearch = element(by.css('[data-test-row="0"]'));
   ItemToSelectInScaleDropdown = element.all(by.css('[class="ng-option-label"]'));
@@ -56,6 +57,10 @@ export class NewGraphicalTakeoffPage {
 
   public async ClickContentSourceToSelect(source) {
     await this.EventHandler.SelectValueFromElement(this.ContentSourceToSelect, source);
+  }
+
+  public async ClickCustomItemButton() {
+    await this.EventHandler.Click(this.CustomItemButton);
   }
 
   public async ClickFirstRecordReturnedFromSearch() {
