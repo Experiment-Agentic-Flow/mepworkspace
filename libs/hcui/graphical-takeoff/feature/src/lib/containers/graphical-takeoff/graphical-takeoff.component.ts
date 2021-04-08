@@ -909,6 +909,7 @@ export class GraphicalTakeoffComponent implements OnInit {
                 this.isAddTakeoffBusy = false;
                 this.stateService.toggleAddTakeoffItemSlider(false);
                 this.formCancelled = true;
+                this.takeoffMode = TakeoffMode.NewCustomItem;
                 break;
             }
           },
