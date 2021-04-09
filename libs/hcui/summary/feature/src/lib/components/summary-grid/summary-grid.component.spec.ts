@@ -18,7 +18,7 @@ import { SummaryGridColumnDefinition } from './configuration/summary-grid-column
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 
-fdescribe('SummaryGridComponent', () => {
+describe('SummaryGridComponent', () => {
  beforeEach(
     waitForAsync(() => {
       const stateServiceStub = {
@@ -180,7 +180,7 @@ fdescribe('SummaryGridComponent', () => {
     it('should use selectedEstimateId to create the custom store for the summary datagrid', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
       spyOn(estimateLineItemSummaryService, 'getDataSourceConfiguration')
-        .withArgs({ estimateId: 'estimate-1', authorizationToken: 'accessToken', rollUpKeys: ['itemId', 'sizeString'] })
+        .withArgs({ estimateId: 'estimate-1', authorizationToken: 'accessToken' })
         .and.returnValue({ dataSource: <any>['item 1', 'item 2'], store: <any>{} });
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -580,7 +580,7 @@ fdescribe('SummaryGridComponent', () => {
           element() {
             return grid;
           },
-          refresh() {},
+          refresh() { },
         },
       };
 
@@ -600,7 +600,7 @@ fdescribe('SummaryGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 0 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -617,7 +617,7 @@ fdescribe('SummaryGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 1 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -633,7 +633,7 @@ fdescribe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -987,6 +987,24 @@ fdescribe('SummaryGridComponent', () => {
       fixture.componentInstance.ngOnInit();
 
       expect(component.mepGrid.dxGrid.instance.filter).toHaveBeenCalledWith(['estimateId', '=', 'selected-estimate-id']);
+    });
+  });
+
+  describe('reloadGridData', () => {
+    it('should reload the gird data', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent)
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh')
+        }
+      }
+      component.reloadGridData();
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
   });
 });
