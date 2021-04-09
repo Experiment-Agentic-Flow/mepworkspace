@@ -9,6 +9,8 @@
     [wbsNodes]="wbsNodes$ | async"
     [selectedWbsNode]="selectedWbsNode$ | async"
     [featureWbs]="featureWbs"
+    [panelHeight]="'calc(100% - 95px)'"
+    [panelTopPosition]="'95px'"
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
     (formCanceled)="onCancelForm()"
     [showBusy]="isAddTakeoffBusy"
@@ -17,7 +19,6 @@
     (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
     (cancelManageWbs)="toggleManageWbsSlider(false)"
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
-    [panelHeight]="'100%'"
     [userId]="userId"
   ></mep-takeoff-add-item>
 </div>
