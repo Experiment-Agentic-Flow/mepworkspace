@@ -5,7 +5,6 @@ import { takeWhile } from 'rxjs/operators';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { NotificationService } from '../../services/notification.service';
-import { FilteringService } from '../../services/filtering.service';
 
 @Component({
   selector: 'mep-summary-notifications',
