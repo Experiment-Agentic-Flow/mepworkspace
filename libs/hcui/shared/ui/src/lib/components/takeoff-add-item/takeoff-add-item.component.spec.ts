@@ -355,18 +355,18 @@ describe('TakeoffAddItemComponent', () => {
   });
 
   it('should emit onManageWbsOptionClicked on onManageWbsClicked()', () => {
-    spyOn(component.onManageWbsOptionClicked, 'emit');
+    spyOn(component.manageWbsOptionClicked, 'emit');
 
     component.onManageWbsClicked();
 
-    expect(component.onManageWbsOptionClicked.emit).toHaveBeenCalled();
+    expect(component.manageWbsOptionClicked.emit).toHaveBeenCalled();
   });
 
   it('should emit onCancelManageWbs on cancelManageWbs()', () => {
-    spyOn(component.onCancelManageWbs, 'emit');
+    spyOn(component.cancelManageWbs, 'emit');
 
-    component.cancelManageWbs();
+    component.onCancelManageWbs();
 
-    expect(component.onCancelManageWbs.emit).toHaveBeenCalled();
+    expect(component.cancelManageWbs.emit).toHaveBeenCalled();
   });
 });
