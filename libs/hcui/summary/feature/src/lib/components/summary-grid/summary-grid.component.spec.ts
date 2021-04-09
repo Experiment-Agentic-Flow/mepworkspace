@@ -644,7 +644,7 @@ fdescribe('SummaryGridComponent', () => {
   });
 
   describe('grouping', () => {
-    it('should register those columns that are configured to be allowed for grouping with the grouping service', () => {
+    it('should register only those columns that are configured to be allowed for grouping with the group picker', () => {
       const groupingService = TestBed.inject(GroupingService);
       const addGroupsSpy = spyOn(groupingService, 'addGroups');
 
@@ -695,7 +695,7 @@ fdescribe('SummaryGridComponent', () => {
 
     it('should set group keys for rollup grid items', () => {
       const groupingService = TestBed.inject(GroupingService);
-      const selectedGroupSubject = new Subject<string[]>();
+      const selectedGroupSubject = new BehaviorSubject([]);
       groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
       configFactory.getGridOptions = () => {
@@ -715,7 +715,7 @@ fdescribe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      expect(fixture.componentInstance.requestOptions.rollUpKeys).toEqual(['itemId', 'sizeString', 'columnA']);
+      expect(fixture.componentInstance.requestOptions.groupKeys).toEqual(['columnA']);
     });
 
     it('should disable column editing while grouping is applied', () => {
