@@ -34,7 +34,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   isAlive = true;
   gridOptions: MEPGridOptions;
   groupByColumns$;
-  private requestOptions: SummaryRequestOptions;
+  requestOptions: SummaryRequestOptions;
   private priceUpdateItems: { [key: string]: boolean } = {};
   private rollUpKeys = ['itemId', 'sizeString'];
   @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
@@ -113,7 +113,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         this.mepGrid.dxGrid?.instance.repaint();
       });
 
-    this.filteringService.filter$.pipe(takeWhile(() => this.isAlive)).subscribe((filter) => {
+    this.filteringService.filter$.pipe(takeWhile(() => this.isAlive)).subscribe(filter => {
       this.mepGrid.dxGrid?.instance.filter(filter);
     });
 
