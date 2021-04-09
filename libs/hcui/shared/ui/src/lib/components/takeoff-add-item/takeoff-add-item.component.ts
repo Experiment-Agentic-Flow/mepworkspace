@@ -34,8 +34,8 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Output() estimateLineItemQuantityCleared = new EventEmitter();
   @Output() estimateLineItemQuantityChanged = new EventEmitter<number>();
   @Output() measureTypeChanged = new EventEmitter();
-  @Output() onManageWbsOptionClicked = new EventEmitter();
-  @Output() onCancelManageWbs = new EventEmitter();
+  @Output() manageWbsOptionClicked = new EventEmitter();
+  @Output() cancelManageWbs = new EventEmitter();
 
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
@@ -81,11 +81,11 @@ export class TakeoffAddItemComponent implements OnChanges {
   }
 
   onManageWbsClicked() {
-    this.onManageWbsOptionClicked.emit();
+    this.manageWbsOptionClicked.emit();
   }
 
-  cancelManageWbs() {
-    this.onCancelManageWbs.emit();
+  onCancelManageWbs() {
+    this.cancelManageWbs.emit();
   }
 
   onMeasureTypeChanged($event) {
