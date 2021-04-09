@@ -26,6 +26,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   selectedWbsNode$: Observable<WbsNode>;
   isFeatureBaseManageWBS$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
+  userId: string = undefined;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -78,16 +79,20 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         }
       });
 
-      this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-        this.featureWbs = featureWBS;
-        if (featureWBS) {
-          this.wbsNodes$ = this.stateService.customerWbsNodes$;
-          this.selectedWbsNode$ = this.stateService.lastUsedNode$;
-        } else {
-          this.wbsNodes$ = EMPTY;
-          this.selectedWbsNode$ = EMPTY;
-        }
-      });
+    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
+      this.featureWbs = featureWBS;
+      if (featureWBS) {
+        this.wbsNodes$ = this.stateService.customerWbsNodes$;
+        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
+      } else {
+        this.wbsNodes$ = EMPTY;
+        this.selectedWbsNode$ = EMPTY;
+      }
+    });
+
+    this.stateService.userId$.pipe(
+      take(1),
+    ).subscribe(userId => this.userId = userId);
   }
 
   onEstimateLineItemQuantityChanged(quantity: number) {

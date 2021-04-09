@@ -10,7 +10,7 @@ interface GroupInfo {
 @Injectable({
   providedIn: 'root',
 })
-export class GroupPickerService {
+export class GroupingService {
   private selectedGroupsSubject = new BehaviorSubject<string[]>([]);
   private allGroupsSubject = new BehaviorSubject<GroupInfo[]>([]);
   selectedGroupIds$: Observable<string[]>

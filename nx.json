@@ -379,6 +379,9 @@
       "tags": [],
       "implicitDependencies": ["livecount"]
     },
+    "teklamep-contentbrowser-util": {
+      "tags": []
+    },
     "shared-canvas-framework-util": {
       "tags": ["scope:shared", "type:util"]
     }
