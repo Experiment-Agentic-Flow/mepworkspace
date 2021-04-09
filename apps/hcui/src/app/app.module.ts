@@ -151,9 +151,11 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { NewLayoutComponent } from './new-layout/new-layout.component';
+import { WrapperAppComponent } from './wrapper-app/wrapper-app.component';
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
+  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent, NewLayoutComponent, WrapperAppComponent],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: PurchaseOrdersStateServiceInterface, useExisting: PurchaseOrdersFeatureStateService },
@@ -285,7 +287,7 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer)
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [WrapperAppComponent]
 })
 export class AppModule {
   constructor() {}

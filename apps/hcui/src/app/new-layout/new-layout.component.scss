@@ -1,0 +1,123 @@
+#homepage{
+
+  .navbar-global {
+    background-color: indigo;
+  }
+
+.nav{
+   height: auto;
+  }
+.navbar-header{
+  .navbar-user{
+    ul {
+      display: block;
+    }
+    li {
+      padding-right: 5px;
+    }
+  }
+}
+
+  .navbar-global .navbar-brand {
+    color: white;
+  }
+
+  .navbar-global .navbar-user > li > a
+  {
+    color: white;
+  }
+
+  .navbar-primary-trimble {
+    background-color: #333;
+    bottom: 0px;
+    left: 0px;
+    position: absolute;
+    top: 49px;
+    width: 200px;
+    z-index: 8;
+    overflow: hidden;
+    -webkit-transition: all 0.1s ease-in-out;
+    -moz-transition: all 0.1s ease-in-out;
+    transition: all 0.1s ease-in-out;
+  }
+
+  .navbar-primary-trimble.collapsed {
+    width: 60px;
+  }
+
+  .navbar-primary-trimble.collapsed .ticons {
+    font-size: 22px;
+  }
+
+  .navbar-primary-trimble.collapsed .nav-label {
+    display: none;
+  }
+
+  .btn-expand-collapse {
+      left: 0px;
+      bottom:0;
+      width: 100%;
+      padding: 8px 0;
+      border-top:solid 1px #666;
+      color: grey;
+      font-size: 20px;
+      text-align: center;
+  }
+
+  .btn-expand-collapse:hover,
+  .btn-expand-collapse:focus {
+      background-color: #222;
+      color: white;
+  }
+
+  .btn-expand-collapse:active {
+      background-color: #111;
+  }
+
+  .navbar-primary-menu,
+  .navbar-primary-menu li {
+    margin:0; padding:0;
+    list-style: none;
+  }
+
+  .navbar-primary-menu li a {
+    display: block;
+    padding: 10px 18px;
+    text-align: left;
+    border-bottom:solid 1px #444;
+    color: #ccc;
+  }
+
+  .navbar-primary-menu li a:hover {
+    background-color: #000;
+    text-decoration: none;
+    color: white;
+  }
+
+  .navbar-primary-menu li a .glyphicon {
+    margin-right: 6px;
+  }
+
+  .main-content {
+    margin-left: 200px;
+    padding: 20px;
+    overflow: auto;
+    height:800px ;
+  }
+
+  .collapsed + .main-content {
+    margin-left: 60px;
+  }
+
+  .navbar-toggler-icon{
+    background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba(255,102,203, 0.5)' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 8h24M4 16h24M4 24h24'/%3E%3C/svg%3E");
+  }
+  .ticons {
+    line-height: 1;
+    font-size: 20px;
+   }
+
+   button:focus{
+     outline: none;
+   }
+}
