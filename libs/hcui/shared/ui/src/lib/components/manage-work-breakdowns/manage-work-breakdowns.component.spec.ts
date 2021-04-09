@@ -30,12 +30,13 @@ describe('ManageWorkBreakdownsComponent', () => {
   });
 
   it('onCancel() should emit onCancelManageWbs', () => {
-    spyOn(component.onCancelManageWbs, 'emit');
+    spyOn(component.cancelManageWbs, 'emit');
     component.onCancel()
-    expect(component.onCancelManageWbs.emit).toHaveBeenCalledTimes(1);
+    expect(component.cancelManageWbs.emit).toHaveBeenCalledTimes(1);
   });
 
   it('should set the grid options', () => {
+    const updateDataSourceSpy = spyOn(component, 'updateDataSource');
     component.gridOptions = <any>{
       editing: {
         mode: '',
@@ -48,7 +49,14 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     component.ngOnInit();
 
+    expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
     expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     expect(component.gridOptions.editing.mode).toEqual('cell');
+  });
+
+  it('ngOnChanges() should call updateDataSource', () => {
+    const updateDataSourceSpy = spyOn(component, 'updateDataSource');
+    component.ngOnChanges()
+    expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
   });
 });
