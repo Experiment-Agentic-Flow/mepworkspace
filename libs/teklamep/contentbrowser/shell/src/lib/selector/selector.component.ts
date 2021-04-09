@@ -6,8 +6,6 @@ import { Component, OnInit } from '@angular/core';
 import { FilterCategory } from 'libs/shared/content-search/ui/src/lib/interfaces/filter-category';
 import { combineLatest } from 'rxjs';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
-import { ContentSearchFacade } from '../+state/content-search.facade';
-import { SearchProviderFacade } from '../+state/search-provider.facade';
 
 @Component({
   selector: 'mep-selector',
@@ -16,6 +14,7 @@ import { SearchProviderFacade } from '../+state/search-provider.facade';
 })
 export class SelectorComponent implements OnInit {
   filterCategories: FilterCategory[] = [];
+  selectedFilterIds: string[] = [];
   mockedFilterCategories: FilterCategory[] = [
     {
       filterKey: 'manufacturers',
@@ -35,7 +34,7 @@ export class SelectorComponent implements OnInit {
           filterKey: 'electrical',
           filterHeading: 'Electrical',
           filterValue: 'electrical',
-          hasChildren: false,
+          hasChildren: true,
           id: 'electrical_id',
         },
         {
@@ -48,7 +47,22 @@ export class SelectorComponent implements OnInit {
       ],
     },
   ];
-  selectedFilterIds: string[] = [];
+  mockedChildrenCategories: FilterCategory[] = [
+    {
+      filterKey: 'electricalchild1',
+      filterHeading: 'ElectricalChild1',
+      filterValue: 'electricalChild1',
+      hasChildren: false,
+      id: 'electrical_child_1_id',
+    },
+    {
+      filterKey: 'electricalchild2',
+      filterHeading: 'ElectricalChild2',
+      filterValue: 'electricalChild2',
+      hasChildren: false,
+      id: 'electrical_child_2_id',
+    },
+  ];
 
   constructor(private contentBrowserFacade: ContentBrowserFacade) {
     combineLatest([
@@ -56,8 +70,9 @@ export class SelectorComponent implements OnInit {
       this.contentBrowserFacade.selectedFilterCategories$,
     ]).subscribe(([filterCategories, selectedFilterCategories]) => {
       this.selectedFilterIds = selectedFilterCategories.map((filter) => filter?.id);
-      this.filterCategories = this.mockedFilterCategories;
+      this.filterCategories = filterCategories;
     });
+    this.contentBrowserFacade.updateFiltersCategories(this.mockedFilterCategories);
   }
 
   ngOnInit(): void {}
@@ -74,6 +89,7 @@ export class SelectorComponent implements OnInit {
   }
   selectionChanged(event: any) {
     this.contentBrowserFacade.updateSelectedFilters(event);
+    this.contentBrowserFacade.updateFiltersCategories(this.mockedChildrenCategories);
     console.log(event);
   }
 }

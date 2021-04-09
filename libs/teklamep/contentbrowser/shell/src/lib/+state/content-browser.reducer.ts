@@ -36,16 +36,54 @@ const treeViewReducer = createReducer(
     ContentBrowserActions.updateSelectedFilters,
     (state, { selection }): TreeViewState => ({
       ...state,
-      selectedFilterKeys: selection,
+      selectedFilterKeys: [...selection],
     })
   ),
   on(
+    ContentBrowserActions.loadFilterCategoriesSuccess,
+    (state, { selectionElementChildren }): TreeViewState => {
+      if (state.selectedFilterKeys.length <= 0) {
+        return { ...state, filterCategories: selectionElementChildren };
+      }
+      let lastSelectedId = state.selectedFilterKeys[state.selectedFilterKeys.length - 1];
+      updateFilterWithsubcategories(state.filterCategories, selectionElementChildren, lastSelectedId);
+      return state;
+    }
+  ),
+  on(
     ContentBrowserActions.updateFilterLoading,
-    (state, { loadingState }): TreeViewState => ({ ...state, isLoadingFilters: loadingState })
+    (state, { loadingState }): TreeViewState => ({
+      ...state,
+      isLoadingFilters: loadingState,
+    })
   )
 );
 
 // reducers functions
 export function reducerTreeView(state: TreeViewState | undefined, action: Action): TreeViewState {
   return treeViewReducer(state, action);
+}
+
+/**
+ * Find and replace a filter in the tree with a copy that includes the loaded subcategories.
+ * */
+function updateFilterWithsubcategories(
+  allFilters: SearchFilterCategory[],
+  children: SearchFilterCategory[],
+  parentFilterId: string
+) {
+  const categoryFilters = [...allFilters];
+  const parentFilterIndex = categoryFilters.findIndex((filter) => filter.id === parentFilterId);
+
+  if (parentFilterIndex > -1) {
+    categoryFilters[parentFilterIndex].children = children;
+  } else {
+    const childFilters = [];
+    categoryFilters.forEach((filter) => {
+      if (!!filter.children) {
+        childFilters.push(...filter.children);
+      }
+    });
+    updateFilterWithsubcategories(childFilters, children, parentFilterId);
+  }
 }
