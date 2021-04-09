@@ -9,7 +9,7 @@ import {
   MEPGridComponent,
   MEPGridOptions,
 } from '@hcworkspace/hcui/shared/ui';
-import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService, SummaryFacade, SummaryRequestOptions } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -21,9 +21,8 @@ import { formatDate } from '@angular/common';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
-import { FilteringService } from '../../services/filtering.service';
-import { SummaryRequestOptions } from 'libs/hcui/summary/data-access/src/lib/models/summary-request-options';
 import { GroupingService } from '../../services/grouping.service';
+import { FilteringService } from '../../services/filtering.service';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -34,9 +33,11 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   isAlive = true;
   gridOptions: MEPGridOptions;
   groupByColumns$;
-  requestOptions: SummaryRequestOptions;
   private priceUpdateItems: { [key: string]: boolean } = {};
-  private rollUpKeys = ['itemId', 'sizeString'];
+  requestOptions: SummaryRequestOptions = {
+    estimateId: undefined,
+    authorizationToken: undefined
+  };
   @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
   @Output() recordsCountChanged: EventEmitter<any> = new EventEmitter();
   @Output() selectedItems: EventEmitter<any> = new EventEmitter();
@@ -81,7 +82,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
             });
         }
 
-        this.requestOptions.rollUpKeys = [...this.rollUpKeys, ...selectedGroupIds];
+        this.requestOptions.groupKeys = [...selectedGroupIds]
       })
     );
   }
@@ -90,11 +91,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, sessionToken]) => {
-        this.requestOptions = {
-          estimateId: selectedEstimateId,
-          authorizationToken: sessionToken.accessToken,
-          rollUpKeys: [...this.rollUpKeys]
-        };
+        this.requestOptions.estimateId = selectedEstimateId;
+        this.requestOptions.authorizationToken = sessionToken.accessToken;
         const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions);
         this.gridOptions.dataSource = dataSourceConfig.dataSource;
       });
