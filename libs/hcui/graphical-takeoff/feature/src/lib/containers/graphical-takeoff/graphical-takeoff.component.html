@@ -235,6 +235,7 @@
   [showBusy]="isAddTakeoffBusy"
   [alwaysShowClearButtonOnQuantity]="true"
   (formCanceled)="onCancelForm()"
+  [selectedWbsNode]="selectedWbsNode$ | async"
   [panelTopPosition]="'48px'"
   [panelHeight]="'calc(100% - 48px)'"
   [wbsNodes]="wbsNodes$ | async"

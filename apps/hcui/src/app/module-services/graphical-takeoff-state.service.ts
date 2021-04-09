@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
-import { catchError, delay, filter, tap } from 'node_modules/rxjs/operators';
+import { catchError, filter, tap } from 'node_modules/rxjs/operators';
 import { combineLatest, concat, EMPTY, forkJoin, merge, Observable, race, throwError } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
@@ -65,6 +65,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   featureWBS$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   isFeatureBaseManageWBS$: Observable<boolean>;
+  lastUsedNode$: Observable<WbsNode>;
 
   isCustomItemSpinnerVisible$: Observable<any> = this.estimateLineItemService.isCustomItemSpinnerVisible$;
   isCustomItemSubmitted$: Observable<any> = this.estimateLineItemService.isCustomItemSubmitted$;
@@ -74,7 +75,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   estimateIndustry$: Observable<any> = this.estimatesFacade.selectedEstimateIndustry$;
   isEUContent$: Observable<boolean> = this.licenseFacade.isEUContent$;
   isSwissRegion$: Observable<boolean> = this.licenseFacade.isCHLicenseFlag$;
-
 
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
   addEstimateItem = (estimateLineItem: EstimateLineItem, node: WbsNode) => this.estimateItemHelper.addEstimateItem(estimateLineItem, node);
@@ -259,13 +259,14 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     super();
 
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
-    this.allScales$ = this.drawingsFacade.allScales$
-    this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$
+    this.allScales$ = this.drawingsFacade.allScales$;
+    this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.convertingDrawings$ = this.drawingsFacade.convertingDrawings$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticationFacade.token$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
+    this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
 
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
 

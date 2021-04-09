@@ -12,7 +12,7 @@ import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { of, throwError} from 'rxjs';
+import { EMPTY, of, throwError} from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -66,9 +66,6 @@ describe('GraphicalTakeoffStateService', () => {
       reloadItems(){},
       updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier){},
       updateEstimateLineItemQuantity(itemId: string,quantity: number){}
-
-
-
     };
 
     const licenseFacadeStub = <any> {
@@ -77,7 +74,10 @@ describe('GraphicalTakeoffStateService', () => {
     }
 
     const wbsFacadeStub = <any> {
-      customerWbsNodes$: of()
+      customerWbsNodes$: of(),
+      get lastUsedNode$() {
+        return EMPTY;
+      },
     }
 
     TestBed.configureTestingModule({
@@ -228,6 +228,18 @@ describe('GraphicalTakeoffStateService', () => {
     subject.addEstimateItem(estimateItem, wbsNode);
 
     expect(addEstimateItemSpy).toHaveBeenCalledWith(estimateItem, wbsNode);
+  });
+
+  it('should set lastUsedNode$ with the lastUsedNode$ from WbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const expected: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
+    spyOnProperty(wbsFacade, 'lastUsedNode$').and.returnValue(of(expected));
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    service.lastUsedNode$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
   });
 
   describe('SetScale', () => {

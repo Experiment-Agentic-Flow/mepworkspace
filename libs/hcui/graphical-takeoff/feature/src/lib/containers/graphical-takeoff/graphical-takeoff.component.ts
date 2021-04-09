@@ -179,6 +179,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
   isFeatureBaseManageWBS$: Observable<boolean>;
   isCanvasRefreshEnabled$ = this.stateService.isCanvasRefreshEnabled$;
+  selectedWbsNode$: Observable<WbsNode>;
 
   constructor(
     private toolsService: ToolsService,
@@ -339,8 +340,10 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.featureWbs = featureWBS;
       if (featureWBS) {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
+        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
       } else {
         this.wbsNodes$ = EMPTY;
+        this.selectedWbsNode$ = EMPTY;
       }
     });
 
@@ -974,7 +977,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   //Only when you click the Submit button inside the custom item form.
   handleCustomItemFormSubmitted (eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-    const { id, measureType } = this.newCustomItem
+    const { id, measureType } = this.newCustomItem;
     const customItem = { ...eventObject.estimateItem, id, measureType, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name} as EstimateLineItem;
     this.stateService.setSelectedEstimateLineItem(customItem);
     this.stateService.addEstimateItem(eventObject.estimateItem, eventObject.node);
