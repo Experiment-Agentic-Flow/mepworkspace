@@ -1,6 +1,6 @@
 <div class="takeoff-lists-view-container" data-dismiss="selected">
   <mep-grid-view
-    *ngIf="(takeoffLists$ | async) && (takeoffLists$ | async).length > 0; else showNoItems"
+    *ngIf="(takeoffLists$ | async)?.length > 0; else showNoItems"
     id="takeoffLists"
     gridStyle="card"
     [title]="takeoffListsTitle"
@@ -15,7 +15,7 @@
   </mep-grid-view>
 
   <ng-template #showNoItems>
-    <mep-no-items *ngIf="!(takeoffLists$ | async) || (takeoffLists$ | async).length <= 0" [message]="'itemManager.noFavoritesMessage' | transloco"></mep-no-items>
+    <mep-no-items [message]="'itemManager.noFavoritesMessage' | transloco"></mep-no-items>
   </ng-template>
 </div>
 
