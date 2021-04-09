@@ -1,3 +1,4 @@
+import { ProcurementListGridComponent } from './procurement-list-grid/procurement-list-grid.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { ProcurementListsFacade } from '@hcworkspace/hcui/procurement-lists/data-access';
 import { Route } from '@angular/router';
@@ -32,7 +33,7 @@ export const procurementListRoutes: Route[] = [
 
 @NgModule({
   imports: [CommonModule, TranslocoModule, HcuiSharedUiModule, ShareModule],
-  declarations: [ProcurementListsComponent, ProcurementListsPanelComponent, ProcurementListComponent],
+  declarations: [ProcurementListsComponent, ProcurementListsPanelComponent, ProcurementListComponent, ProcurementListGridComponent],
   providers: [ProcurementListsFacade],
 })
 export class HcuiProcurementListsFeatureModule {}

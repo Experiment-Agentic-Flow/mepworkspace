@@ -1,3 +1,28 @@
-.procurement-list-grid-container {
-  height: 100%;
+@import 'theme.scss';
+
+.procurement-list-container {
+  height: 83vh;
+  ::ng-deep.dx-toolbar-before {
+    right: 0 !important;
+    left: auto;
+    padding-right: 0px;
+  }
+  ::ng-deep.dx-toolbar-after {
+    left: 0 !important;
+    padding-left: 0px;
+  }
+  ::ng-deep.dx-datagrid {
+    .dx-datagrid-rowsview {
+      border-bottom: 0;
+    }
+    .dx-column-indicators {
+      margin-top: 10px;
+      padding: 5px;
+    }
+  }
+  ::ng-deep.dx-datagrid-header-panel {
+    .dx-toolbar {
+      margin-bottom: 0px;
+    }
+  }
 }
