@@ -16,11 +16,7 @@ export class DirectCostsComponent implements OnInit {
     this.isPanelOpened$ = this.directCostsFacade.isPanelOpened$;
   }
 
-  onOpenDirectCostsPanel() {
-    this.directCostsFacade.togglePanel(true);
-  }
-
-  onCloseDirectCostsPanel() {
-    this.directCostsFacade.togglePanel(false);
+  onToggleDirectCostsPanel(isPanelOpened: boolean) {
+    this.directCostsFacade.togglePanel(isPanelOpened);
   }
 }
