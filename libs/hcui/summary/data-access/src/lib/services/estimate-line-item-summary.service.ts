@@ -129,12 +129,7 @@ export class EstimateLineItemSummaryService {
     this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
   }
 
-  getSummary(estimateId: string, rollUpKeys: string[]) {
-    return this.httpClient.get<any>(
-      this.summaryConfig.estimateLineItemURI +
-        '/estimatelineitem/records/summary/' +
-        estimateId +
-        `?rollUpKeys=${JSON.stringify([...rollUpKeys])}`
-    );
+  getSummary(estimateId: string) {
+    return this.httpClient.get<any>(this.summaryConfig.estimateLineItemURI + '/estimatelineitem/records/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`);
   }
 }
