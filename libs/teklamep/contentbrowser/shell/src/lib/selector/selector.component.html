@@ -6,9 +6,12 @@
         (itemCollapsed)="itemCollapsed($event)"
         (itemExpanded)="itemExpanded($event)"
         (selectionChanged)="selectionChanged($event)"
+        [selectedFilterIds]="selectedFilterIds"
       ></mep-content-search-filter>
     </div>
-    <div class="favorites-area"><span> Favorites</span></div>
+    <div class="favorites-area">
+      <span> Favorites</span>
+    </div>
   </div>
   <div class="grid-selection-area">
     <mep-grid-selection-list></mep-grid-selection-list>

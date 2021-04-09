@@ -14,4 +14,10 @@ export class ContentBrowserFacade {
   updateSelectedFilters(selection: string[]) {
     this.treeViewStore.dispatch(ContentBrowserActions.updateSelectedFilters({ selection }));
   }
+
+  updateFiltersCategories(selection: any[]) {
+    this.treeViewStore.dispatch(
+      ContentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: selection })
+    );
+  }
 }
