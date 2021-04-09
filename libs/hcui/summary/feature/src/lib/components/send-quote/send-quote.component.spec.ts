@@ -288,6 +288,9 @@ describe('SendQuoteComponent', () => {
       { id: '3', firstName: '', lastName: '', email: 'mike.ralph@gmail.com', company: 'Trimble' },
       { id: '4', firstName: '', lastName: '', email: 'mike.ralph@gmail.com', company: '' },
       { id: '5', firstName: '', lastName: '', email: '  mike.ralph@gmail.com  ', company: '' },
+      { id: '6', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@gmail.com', company: null },
+      { id: '7', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' },
+      { id: '8', firstName: 'Mike', lastName: 'Ralph', email: null, company: null },
     ];
     const vendors = [
       { vendorName: 'Alan Harper (Trimble)', vendorEmail: 'alan.harper@trimble.com' },
@@ -295,6 +298,9 @@ describe('SendQuoteComponent', () => {
       { vendorName: '(Trimble)', vendorEmail: 'mike.ralph@gmail.com' },
       { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com' },
       { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com' },
+      { vendorName: 'Mike Ralph', vendorEmail: 'mike.ralph@gmail.com' },
+      { vendorName: 'Mike Ralph (Trimble)', vendorEmail: undefined },
+      { vendorName: 'Mike Ralph', vendorEmail: undefined },
     ];
 
     component.onSelectedContactsChange(contacts);
