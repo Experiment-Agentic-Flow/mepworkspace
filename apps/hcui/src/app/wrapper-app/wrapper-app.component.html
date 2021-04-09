@@ -1,0 +1,11 @@
+<div [ngClass]="!isNewLayout ? 'container-fluid' : ''">
+
+  <div class="app-container" >
+    <mep-root *ngIf="!isNewLayout"></mep-root>
+  </div>
+
+  <div class="new-app-container">
+    <mep-new-layout *ngIf="isNewLayout"></mep-new-layout>
+  </div>
+
+</div>
