@@ -19,7 +19,6 @@ import { SummaryRequestOptions } from '../models/summary-request-options';
 })
 export class EstimateLineItemSummaryService {
   private rollUpKeys = ['itemId', 'sizeString'];
-  private groupKeys = [];
   private gridDataSourceConfig: { store: CustomStore; dataSource: DataSource };
   private estimateFilter = [];
 
@@ -36,7 +35,7 @@ export class EstimateLineItemSummaryService {
     
     const options: Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions.authorizationToken),
+      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
       loadUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records/summary/${requestOptions.estimateId}`,
       updateUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records`,
       errorHandler: (error) => this.onErrorHandler(error)
@@ -154,17 +153,13 @@ export class EstimateLineItemSummaryService {
     );
   }
 
-  setGroupKeys(groupKeys: string[]) {
-    this.groupKeys = groupKeys;
-  }
-
-  private onBeforeSend(method: any, options: any, accessToken: string): any {
+  private onBeforeSend(method: any, options: any, requestOptions: SummaryRequestOptions): any {
     options.headers = {
-      Authorization: accessToken,
+      Authorization: requestOptions.authorizationToken,
     };
 
     if (method === 'load') {
-      options.url = `${options.url}?rollUpKeys=${JSON.stringify([...this.rollUpKeys, ...this.groupKeys])}`;
+      options.url = `${options.url}?rollUpKeys=${JSON.stringify([...this.rollUpKeys, ...(requestOptions.groupKeys || [])])}`;
     }
 
     return options;

@@ -12,7 +12,7 @@
 >
   <ng-template #headerTitleTemplate>
     <h2 class="title">
-      {{ selectedItemId != null && canEdit ? t('editItemPanelTitle') : t('createNewItemPanelTitle') }}
+      {{ inEditMode ? t('editItemPanelTitle') : t('createNewItemPanelTitle') }}
     </h2>
   </ng-template>
 

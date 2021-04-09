@@ -24,7 +24,6 @@ describe('LicenseFacade', () => {
         'TruEst_MCAA_Labor',
         'TruEst_Schedule_Items',
         'TruEst_TakeoffListMgmt',
-        'TruEst_Application_Settings',
         'TruEst_IndustrySetting',
         'TruEst_CompanySetting',
         'TruEst_NewTakeoff',
@@ -181,29 +180,11 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);
     });
 
-    it('featureAppSettings$ should return true when current user has the TruEst_Application_Settings feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagsAcquired) {
-          return of(true);
-        }
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_Application_Settings: true });
-        }
-      });
-      const facade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureAppSettings$.subscribe(data => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
     it('flagsLoaded$ should return true when a FeatureFlagSuccess action was dipatched', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake(selector => {
         if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_Application_Settings: true });
+          return of(<FeatureToggleData>{ TruEst_Assemblies: true });
         }
         if (selector === licenseQuery.getFlagsLoaded) {
           return of(true);
