@@ -234,9 +234,14 @@ export default class Utilities {
     return group;
   }
 
-  static getDetailScale(object: any) {
+  static getDetailScale(
+    object: any
+  ): {
+    detailScaleMultiplier?: number;
+    workspaceId: string;
+  } {
     var detailScale = {
-      detailScaleMultiplier: 1,
+      detailScaleMultiplier: null,
       workspaceId: ""
     };
     var workspaces = ActiveCanvas.canvas.getObjects("rectangleWorkspace") as any;
@@ -620,7 +625,7 @@ export default class Utilities {
 
   static isDisconnectedGroupValid(object: any) {
     var disconnectedGroups = [];
-    var disconnectedGroup = { lines: 0, circles: Array<any>() };
+    var disconnectedGroup = { lines: 0, circles: [] };
     var connectedObjects = Selector.getObjectGroup(object.groupId);
 
     for (var i = 0; i < connectedObjects.length; i++) {
@@ -628,6 +633,7 @@ export default class Utilities {
         disconnectedGroup.lines++;
       } else if (connectedObjects[i].type === "line" && !connectedObjects[i].counted) {
         disconnectedGroups.push(disconnectedGroup);
+        disconnectedGroup = { lines: 0, circles: [] };
       } else if (connectedObjects[i].type === "circle") {
         disconnectedGroup.circles.push(connectedObjects[i]);
       }

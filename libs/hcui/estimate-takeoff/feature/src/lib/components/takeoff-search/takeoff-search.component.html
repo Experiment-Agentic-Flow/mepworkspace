@@ -14,5 +14,7 @@
     [showBusy]="isAddTakeoffBusy"
     [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
+    [panelHeight]="'100%'"
+    [userId]="userId"
   ></mep-takeoff-add-item>
 </div>

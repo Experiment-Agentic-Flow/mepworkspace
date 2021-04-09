@@ -112,8 +112,7 @@ describe('License Reducer', () => {
   it('should populate featureData from payload and set flagsLoaded true on InitialFeatureFlagSuccess action', () => {
     const expectedFlags: FeatureToggleData = <any>{
       IndirectLabor: false,
-      TruestEventLog: true,
-      TruEst_Application_Settings: true
+      TruestEventLog: true
     };
 
     const action = new InitialFeatureFlagSuccess(expectedFlags);
@@ -132,8 +131,7 @@ describe('License Reducer', () => {
   it('should populate featureData from payload and set flagsLoaded true on FeatureFlagSuccess action', () => {
     const expectedFlags: FeatureToggleData = <any>{
       IndirectLabor: true,
-      TruestEventLog: false,
-      TruEst_Application_Settings: true
+      TruestEventLog: false
     };
 
     const action = new FeatureFlagsByGroupSuccess(expectedFlags);
@@ -158,8 +156,7 @@ describe('License Reducer', () => {
       flagsByGroupLoaded: true,
       featureData: <any>{
         IndirectLabor: true,
-        TruestEventLog: false,
-        TruEst_Application_Settings: true
+        TruestEventLog: false
       }
     };
 

@@ -253,7 +253,7 @@ export class SendQuoteComponent implements OnInit {
       }
       return {
         vendorName: name.trim(),
-        vendorEmail: contact.email.trim(),
+        vendorEmail: contact.email?.trim(),
       };
     });
     this.sendQuoteModel.vendors = contacts;
