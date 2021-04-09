@@ -353,6 +353,15 @@
     "teklamep-quickconnector-shell": {
       "tags": []
     },
+    "hcui-procurement-lists-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-procurement-lists-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "hcui-procurement-lists-ui": {
+      "tags": ["scope:hcui", "type:ui"]
+    },
     "contentbrowser": {
       "tags": []
     },
@@ -369,6 +378,12 @@
     "livecount-e2e": {
       "tags": [],
       "implicitDependencies": ["livecount"]
+    },
+    "teklamep-contentbrowser-util": {
+      "tags": []
+    },
+    "shared-canvas-framework-util": {
+      "tags": ["scope:shared", "type:util"]
     }
   }
 }

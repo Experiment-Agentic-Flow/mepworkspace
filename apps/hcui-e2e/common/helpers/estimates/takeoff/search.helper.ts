@@ -2,9 +2,7 @@ import { SearchPage } from "../../../../page-models/estimates/takeoff/search.pag
 import * as ContentSourceResources from '../../../../common/resources/estimates/takeoff/content-source.resources.json';
 import { EstimateTakeoffPage } from "../../../../page-models/estimates/takeoff/estimate-takeoff.page";
 import { AddTakeoffItemSliderPage } from "../../../../page-models/estimates/takeoff/add-takeoff-item-slider.page";
-import { EventHandler } from "../../../handlers/event-handler";
-import { protractor } from "protractor/built/ptor";
-
+import { browser } from "protractor";
 export class SearchHelper {
     async selectContentSource(contentSource: string): Promise<void> {
         await new SearchPage().clickSearchButton();
@@ -26,17 +24,17 @@ export class SearchHelper {
         }
     }
 
-    async searchAndTakeoffFirstRow(searchText: string, quantity: string): Promise<void> {
+    async selectSourceAndSearch(searchText: string, contentSource: string): Promise<void> {
+        await this.selectContentSource(contentSource);
         await new SearchPage().enterSearchText(searchText);
-        await new SearchPage().grid.selectRow(1);
-        await new EstimateTakeoffPage().clickTakeoffButton();
-        await new AddTakeoffItemSliderPage().enterQuantity(quantity);
-        await new AddTakeoffItemSliderPage().clickCommitButton();
     }
 
-    async enterQuantityAndCommitTakeoff(quantity: string): Promise<void> {
+    async selectAndTakeoff(quantity: string, rowNumber: number = 1): Promise<void> {
+        await new SearchPage().grid.selectRow(rowNumber);
         await new EstimateTakeoffPage().clickTakeoffButton();
+        await browser.sleep(1500);
         await new AddTakeoffItemSliderPage().enterQuantity(quantity);
         await new AddTakeoffItemSliderPage().clickCommitButton();
+        await browser.sleep(2500);
     }
 }

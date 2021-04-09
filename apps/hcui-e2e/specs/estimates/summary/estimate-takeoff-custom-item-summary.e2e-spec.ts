@@ -40,19 +40,7 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
         it('should display correct column values on summary page of custom item - takeoff from full screeen takeoff page', async () => {
             await new EstimateTakeoffPage().clickNextSummaryButton();
             const cellValuesForRow = await new SummaryPage().gridSwiss.getAllCellValuesForRow(0);
-            expect(cellValuesForRow).toEqual([
-                SwissCustomItem1.CatalogNumber,
-                SwissCustomItem1.ItemDescription,
-                SwissCustomItem1.Manufacturer,
-                SwissCustomItem1.Quantity,
-                SwissCustomItem1.Price,
-                SwissCustomItem1.DiscountMultiplier,
-                SwissCustomItem1.NetPrice,
-                SwissCustomItem1.Labor,
-                SwissCustomItem1.PriceTabPricePerLaborUnit,
-                SwissCustomItem1.TotalPrice,
-                SwissCustomItem1.TotalLabor
-            ])
+            expect(cellValuesForRow).toEqual(Object.values(SwissCustomItem1));
         })
 
         afterAll(async ()=>{
@@ -75,22 +63,7 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
 
         it('should display correct column values on summary page of custom item - takeoff from full screeen takeoff page', async () => {
             await new EstimateTakeoffPage().clickNextSummaryButton();
-            const cellValuesForRow = await new SummaryPage().gridUK.getAllCellValuesForRow(0);
-            expect(cellValuesForRow).toEqual([
-                UKCustomItem1.ItemType,
-                UKCustomItem1.CatalogNumber,
-                UKCustomItem1.ItemDescription,
-                UKCustomItem1.SizeOne+'x'+UKCustomItem1.SizeTwo+'x'+UKCustomItem1.SizeThree,
-                UKCustomItem1.Manufacturer,
-                UKCustomItem1.Quantity,
-                UKCustomItem1.Price,
-                UKCustomItem1.DiscountMultiplier,
-                UKCustomItem1.NetPrice,
-                UKCustomItem1.Labor,
-                UKCustomItem1.PriceTabPricePerLaborUnit,
-                UKCustomItem1.TotalPrice,
-                UKCustomItem1.TotalLabor
-            ])
+            expect(await new SummaryPage().gridUK.getAllCellValuesForRow(0)).toEqual(Object.values(UKCustomItem1).slice(0,15));
         })
 
         afterAll(async ()=>{
@@ -115,25 +88,10 @@ describe('Full screen takeoff , Custom Item and Summary Tests', () => {
         it('should display correct column values on summary page of custom item - takeoff from full screeen takeoff page', async () => {
             await new EstimateTakeoffPage().clickNextSummaryButton();
             const cellValuesForRow = await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(0);
-            expect(cellValuesForRow).toEqual([
-                USCustomItem1.ItemType,
-                USCustomItem1.CatalogNumber,
-                USCustomItem1.ItemDescription,
-                USCustomItem1.SizeOne+'x'+USCustomItem1.SizeTwo+'x'+USCustomItem1.SizeThree,
-                USCustomItem1.Manufacturer,
-                USCustomItem1.Quantity,
-                USCustomItem1.Price,
-                USCustomItem1.DiscountMultiplier,
-                USCustomItem1.NetPrice,
-                USCustomItem1.Labor,
-                USCustomItem1.PriceTabPricePerLaborUnit,
-                USCustomItem1.TotalPrice,
-                USCustomItem1.TotalLabor
-            ])
+            expect(cellValuesForRow).toEqual(Object.values(USCustomItem1).slice(0,15));
         })
 
         afterAll(async ()=>{
-            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Mechanical);
             await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         })
     })

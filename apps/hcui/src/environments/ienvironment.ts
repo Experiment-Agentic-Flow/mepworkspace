@@ -20,7 +20,6 @@ export interface IEnvironment {
     readonly authenticationURI: string;
     readonly authenticationURIv2: string;
     readonly closeoutURI: string;
-    readonly companySettingsURI: string;
     readonly consumerURI: string;
     readonly contactsURI: string;
     readonly contractManagementAppURI: string;
@@ -45,6 +44,7 @@ export interface IEnvironment {
     readonly organizerURI: string;
     readonly picklistURI: string;
     readonly pricingUpdateURI: string;
+    readonly procurementListsURI: string;
     readonly purchaseOrderURI: string;
     readonly scheduleItemsURI: string;
     readonly sitesURI: string;
@@ -59,7 +59,7 @@ export interface IEnvironment {
     readonly wbsReferenceDataURI: string;
 }
 
-// This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it 
+// This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
     production = null;
@@ -81,7 +81,6 @@ export class IEnvironmentTest implements IEnvironment {
     authenticationURI = null;
     authenticationURIv2 = null;
     closeoutURI = null;
-    companySettingsURI = null;
     consumerURI = null;
     contactsURI = null;
     contractManagementAppURI = null;
@@ -106,6 +105,7 @@ export class IEnvironmentTest implements IEnvironment {
     organizerURI = null;
     picklistURI = null;
     pricingUpdateURI = null;
+    procurementListsURI = null;
     purchaseOrderURI = null;
     scheduleItemsURI = null;
     sitesURI = null;

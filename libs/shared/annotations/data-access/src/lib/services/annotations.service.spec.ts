@@ -104,6 +104,22 @@ describe('AnnotationsService', () => {
     });
   });
 
+  describe('deleteAnnotationGroupById', () => {
+    it('should call the annotations service with the id to delete', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      subject.deleteAnnotationGroupById("123456").subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/annotations/123456');
+      expect(req.request.method).toEqual('DELETE');
+    });
+  });
+
   it('should update the annotations for the drawing when the scale is changed', () => {
     const mockDrawingId = 'mock-drawing-id';
     const mockScaleMultiplier = 10;
@@ -119,6 +135,25 @@ describe('AnnotationsService', () => {
     const request = httpTestingController.expectOne(`http://annotations.service/annotations/change-scale/${mockDrawingId}`);
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(mockScaleMultiplier);
+  });
+
+
+  describe('saveNonTakeoffAnnotationGroup', () => {
+    it('should call the annotations service with the non-takeoff annotation group to add or modify', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+      const expected = <any>{id:"test"};
+
+      subject.saveNonTakeoffAnnotationGroup(expected).subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/annotations/nontakeoffannotations');
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(expected);
+    });
   });
 
 });

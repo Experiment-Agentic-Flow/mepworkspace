@@ -13,7 +13,7 @@ import { CommonCellTemplatesComponent } from './components/mep-grid/templates/co
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
-import { DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
+import { DxAccordionModule, DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
 import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
@@ -31,6 +31,9 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
 import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
 import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
+import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
+import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
+import { AccordionComponent } from './components/accordion/accordion.component';
 
 @NgModule({
   imports: [
@@ -44,6 +47,7 @@ import { MEPCellNotificationDirective } from './components/mep-grid/templates/me
     DxDataGridModule,
     DxNumberBoxModule,
     DxPopupModule,
+    DxAccordionModule,
     NgbTooltipModule,
     A11yModule,
     UtilsCommonModule,
@@ -71,6 +75,9 @@ import { MEPCellNotificationDirective } from './components/mep-grid/templates/me
     MeasureTypeComponent,
     AssemblyDetailsComponent,
     MEPCellNotificationDirective,
+    ScrollIntoViewDirective,
+    AutoFocusDirective,
+    AccordionComponent,
   ],
 
   exports: [
@@ -89,6 +96,8 @@ import { MEPCellNotificationDirective } from './components/mep-grid/templates/me
     TakeoffAddCustomItemComponent,
     AssemblyDetailsComponent,
     MEPCellNotificationDirective,
+    ScrollIntoViewDirective,
+    AutoFocusDirective
   ],
 })
 export class HcuiSharedUiModule {}

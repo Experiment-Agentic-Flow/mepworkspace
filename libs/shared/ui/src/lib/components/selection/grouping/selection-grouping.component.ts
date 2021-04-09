@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { DxPopupComponent } from 'devextreme-angular';
 import { SelectionGroupingModel } from './selection-grouping.model';
 import { GroupItemChange } from './group-item-selector/group-item-selector.component';
+import { DxSelectBoxComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-selection-grouping',
@@ -9,20 +9,16 @@ import { GroupItemChange } from './group-item-selector/group-item-selector.compo
   styleUrls: ['./selection-grouping.component.scss'],
 })
 export class SelectionGroupingComponent implements OnInit {
-  @Input() positionTarget: string;
   @Input() title = 'Items Grouping';
   @Input() addGroupingPlaceholder = 'Add grouping';
   @Input() clearAllButtonLabel = 'Clear All';
-  @Input() visible: boolean;
   @Input() availableList: SelectionGroupingModel[] = [];
   @Input() selectedIds: string[] = [];
-  @Input() shading = true;
 
   @Output() selectedIdsChange = new EventEmitter<string[]>();
-  @Output() selectionChanged = new EventEmitter<void>();
-  @Output() dialogHidden = new EventEmitter<void>();
+  @Output() onSelectionChange = new EventEmitter<void>();
 
-  @ViewChild(DxPopupComponent, { static: true }) dxPopup: DxPopupComponent;
+  @ViewChild('addGrouping') addGrouping: DxSelectBoxComponent;
 
   dropdownLists: { [key: string]: SelectionGroupingModel[] };
   addGroupingList: SelectionGroupingModel[] = [];
@@ -33,16 +29,7 @@ export class SelectionGroupingComponent implements OnInit {
     this.buildDropdownLists();
   }
 
-  onContentReady(e) {
-    const contentElement = e.component.content();
-    contentElement.style.padding = '0';
-  }
-
-  onDialogHidden(e) {
-    this.dialogHidden.emit();
-  }
-
-  buildDropdownLists() {
+  private buildDropdownLists() {
     const newDropdownLists: { [key: string]: SelectionGroupingModel[] } = {};
     for (let i = 0; i < this.selectedIds.length; i++) {
       const selectedId = this.selectedIds[i];
@@ -54,52 +41,35 @@ export class SelectionGroupingComponent implements OnInit {
     this.addGroupingList = this.availableList.filter((al) => !this.selectedIds.includes(al.id));
   }
 
+  private emitSelectedIds() {
+    this.selectedIdsChange.emit(this.selectedIds);
+    this.onSelectionChange.emit();
+    this.buildDropdownLists();
+  }
+
   onItemSelectionChanged(e: GroupItemChange) {
     this.selectedIds[e.index] = e.newId;
-    this.buildDropdownLists();
-    this.selectedIdsChange.emit(this.selectedIds);
-    this.selectionChanged.emit();
+    this.emitSelectedIds();
   }
 
   onDeleteItem(index: number) {
     this.selectedIds.splice(index, 1);
     this.addGroupingList = [];
-    setTimeout(() => {
-      // Note: Necessary to prevent DX console errors
-      this.buildDropdownLists();
-      this.resizePopup();
-      this.selectedIdsChange.emit(this.selectedIds);
-      this.selectionChanged.emit();
-    }, 100);
+    this.emitSelectedIds();
   }
 
   onAddGroupingValueChanged(e) {
     if (e.value) {
       this.selectedIds.push(e.value);
       this.addGroupingList = [];
-      setTimeout(() => {
-        // Note: Necessary to prevent DX console errors
-        this.buildDropdownLists();
-        this.resizePopup();
-        this.selectedIdsChange.emit(this.selectedIds);
-        this.selectionChanged.emit();
-      }, 100);
+      this.emitSelectedIds();
+      this.addGrouping.value = null;
     }
   }
 
   onClearAll() {
     this.selectedIds = [];
     this.addGroupingList = [];
-    setTimeout(() => {
-      // Note: Necessary to prevent DX console errors
-      this.buildDropdownLists();
-      this.resizePopup();
-      this.selectedIdsChange.emit(this.selectedIds);
-      this.selectionChanged.emit();
-    }, 100);
-  }
-
-  resizePopup() {
-    this.dxPopup.instance.repaint();
+    this.emitSelectedIds();
   }
 }

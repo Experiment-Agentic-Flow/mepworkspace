@@ -12,6 +12,10 @@
   "statusLabel": "Status",
   "ok": "OK",
   "clear": "Löschen",
+  "cancelButton": "Abbrechen",
+  "deleteButton": "Löschen",
+  "deleteItem": "Artikel löschen?",
+  "warningDelete": "Dadurch wird das Artikel endgültig gelöscht",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -49,7 +53,7 @@
     "estimateNameLength": "Der Offerten-Name darf nicht länger als 100 Zeichen sein",
     "estimateNameRequired": "Der Offerten-Name ist erforderlich",
     "estimatorNameRequired": "Der Name des Kalkulators ist erforderlich",
-    "invalidFormatDateAndTime": "Das Datum muss das folgende Format haben: mm.dd.yyyy",
+    "invalidFormatDateAndTime": "Das Datum muss das folgende Format haben: dd.mm.yyyy",
     "invalidDateTooLittle": "Der Eingabetermin muss das Erstellungsdatum der Offerte oder ein späteres Datum haben.",
     "invalidDateMessage": "Der Eingabetermin muss innerhalb eines Jahres nach dem heutigen Tag liegen",
     "unitsRequired": "Einheiten sind erforderlich",
@@ -209,7 +213,8 @@
       "singleFileTooLarge": "Datei zu gross: Die maximale Dateigrösse beträgt 10 MB. Diese Datei ist {{fileSizeMB}} MB gross",
       "totalFilesTooLarge": "Die maximal zulässige Grösse für alle Anhänge beträgt 25 MB. Die aktuelle Gesamtgrösse beträgt {{totalFileSizeMB}} MB",
       "tooManyAttachments": "Bitte laden Sie höchstens {{maximum}} Anhänge hoch",
-      "contacts": "Kontakte"
+      "contacts": "Kontakte",
+      "typeToFilterOrEnter": "Filterbegriff oder eine E-Mail-Adresse eingeben"
     },
     "saveSummary": "Zusammenfassende Informationen können nicht gespeichert werden",
     "requestVendorQuote": "Angebotsanfrage gesendet.",
@@ -293,7 +298,9 @@
       "singleFileTooLarge": "Datei zu gross: Die maximale Dateigrösse beträgt 10 MB. Diese Datei ist {{fileSizeMB}} MB gross",
       "totalFilesTooLarge": "Die maximal zulässige Grösse für alle Anhänge beträgt 25 MB. Die aktuelle Gesamtgrösse beträgt {{totalFileSizeMB}} MB",
       "tooManyAttachments": "Bitte laden Sie höchstens {{maximum}} Anhänge hoch",
-      "contacts": "Kontakte"
+      "contacts": "Kontakte",
+      "quoteRequestSuccessMessage": "Angebotsanfrage gesendet",
+      "quoteRequestFailedMessage": "Fehler beim Senden der Angebotsanforderung"
     }
   },
   "error": {
@@ -628,7 +635,9 @@
       "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
       "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update quantities after scale change",
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
-      "saveAnnotationsFailed": "Failed to save the annotations"
+      "saveAnnotationsFailed": "Failed to save the annotations",
+      "updateAnnotationsFailed": "Failed to update annotations",
+      "updateTakeoffSuccess": "Takeoff successfully updated"
     },
     "upload": "Hochladen",
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen",
@@ -647,6 +656,8 @@
     "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
     "laborGreater": "Die Arbeit muss einen Wert von 0.0 oder höher haben",
     "quantityMessage": "Die Menge muss eine Zahl zwischen 0.00 und 99999.00 liegen",
+    "linkedAnnotation": "Dieser Wert ist mit einer Anmerkung verknüpft und kann nur in der Zeichnung bearbeitet werden.",
+    "assemblyQuantityMessage": "Die Menge kan niet 0 zijn",
     "grid": {
       "catalogueNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",
@@ -700,11 +711,16 @@
       "commit": "Erstellen und festlegen"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht"
+      "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
+      "successDeleteGeneric": "Erfolgreich gelöscht"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
       "failedInsert": "Fehler beim Hinzufügen zur Stückliste"
+    },
+    "updateItem": {
+      "successUpdate": "Successfully updated the Audit Trail",
+      "failedUpdate": "Failed to update the Audit Trail"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
@@ -857,6 +873,7 @@
     "addNewItemList": "Neue Artikelliste hinzufügen",
     "addNewTakeoffList": "Neue Artikelliste hinzufügen",
     "createItem": "Artikel erstellen",
+    "createList": "Liste erstellen",
     "editFolder": "Ordner bearbeiten",
     "editItemList": "Artikelliste bearbeiten",
     "editTakeoffList": "Artikelliste bearbeiten",
@@ -884,7 +901,7 @@
     "createTakeoffList": "Artikelliste erstellen",
     "takeoffListName": "Name der Artikelliste",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
-    "takeoffLists": "Artikellisten",
+    "takeoffLists": "Favoritenlisten",
     "takeoffListsDuplicateNameMessage": "Die Artikelliste ist bereits vorhanden. Bitte geben Sie einen neuen Namen ein.",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
@@ -922,7 +939,7 @@
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
     "assemblyLibrary": "Baugruppenbibliothek",
-    "takeoffLists": "Favoriten"
+    "takeoffLists": "Favoritenlisten"
   },
   "eula": {
     "decline": "Ablehnen",
@@ -962,6 +979,7 @@
     "company": "Unternehmen",
     "name": "Name",
     "email": "E-Mail",
+    "phoneNumber":"Telefonnummer",
     "category": "Kategorie",
     "details": "Details",
     "createNewContact": "Neuen Kontakt Erstellen",
@@ -971,6 +989,7 @@
     "firstNamePlaceholder":"Vorname eingeben",
     "lastNamePlaceholder":"Nachname eingeben",
     "emailPlaceholder":"E-Mail eingeben",
+    "phoneNumberPlaceholder":"Telefonnummer eingeben",
     "companyPlaceholder":"Firma eingeben",
     "create": "Erstellen",
     "save": "Speichern",
@@ -983,7 +1002,6 @@
     "delete": "Löschen",
     "deleteContact": "Kontakt Löschen",
     "warningDelete": "Wollen Sie diesen Kontakt wirklich löschen?",
-    "typeToFilterOrEnter": "Filterbegriff oder eine E-Mail-Adresse eingeben",
     "noContactsFound": "Keine Kontakte gefunden",
     "failedDeleteContact": "Fehler beim Löschen des Kontakts",
     "failedSaveContact": "Fehler beim Speichern des Kontakts",
@@ -994,7 +1012,9 @@
     "pleaseAddContact": "Bitte fügen Sie zuerst einen Kontakt hinzu",
     "sidePanelButton": "Kontakt erstellen",
     "contactsPanel": {
-      "panelTitle": "Kontakt erstellen",
+      "titleForCreate": "Kontakt erstellen",
+      "titleForEdit": "Kontakt bearbeiten",
+      "saveButton": "Speichern",
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen"
     }
@@ -1063,8 +1083,8 @@
   },
   "sites": {
     "title": "Standorte",
-    "createNew": "Neu Erstellen",
-    "noSite": "Es sind keine Baustellen zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Neu Erstellen\" eine Baustelle an.",
+    "createNew": "Standorte erstellen",
+    "noSite": "Es sind keine Baustellen zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Standorte erstellen\" eine Baustelle an.",
     "createNewSite": "Neuen Standort erstellen",
     "siteNameColumn": "Name",
     "backToSites": "Zurück zu Baustellen",
@@ -1086,7 +1106,7 @@
     "stateProvince": "Bundesland / Landkreis / Region",
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
-    "siteNamePlaceholder":"[Enter site name]",
+    "siteNamePlaceholder":"Name des Standorts eingeben",
     "addressLine1Placeholder":"[Enter address line 1]",
     "addressLine2Placeholder":"[Enter address line 2]",
     "cityPlaceholder":"[Enter city]",
@@ -1098,7 +1118,12 @@
     "deleteSite": "Baustelle löschen",
     "warningDelete": "Soll diese Baustelle wirklich gelöscht werden?",
     "noSitesFound": "Keine Standorte gefunden",
-    "typeToFilterOrEnter": "Filterbegriff eingeben"
+    "typeToFilterOrEnter": "Filterbegriff eingeben",
+    "sitesPanel": {
+      "panelTitle": "Standorte erstellen",
+      "cancelButton": "Abbrechen",
+      "createButton": "Erstellen"
+    }
   },
   "country-select":{
     "countryPlaceholder":"Land eingeben",
@@ -1130,7 +1155,20 @@
   "workBreakdownStructure": {
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
-      "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]"
+      "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]",
+      "manageWorkBreakdownOption": "Gliederungen verwalten"
+    },
+    "workBreakdownData": {
+      "requestCustomerWBSForestFailed": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden",
+      "requestCustomerWBSForestFailedStatus": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden. Status: {{resultStatus}}",
+      "requestWorkBreakdownDataFailed": "Fehler beim Laden der Arbeitsaufschlüsselungsdaten",
+      "customerWorkBreakdownDataFailed": "Fehler beim Einrichten der Gliederungen",
+      "referenceData": "Referenzdaten für Region {{region}} und Branche {{industry}} nicht gefunden",
+      "requestWorkBreakdownValueFailed": "Gliederungswert konnte nicht erstellt werden {{statusNumber}}, {{statusText}}",
+      "requestListWorkBreakdownCategoriesFailed": "Fehler beim Auflisten der Gliederungskategorien",
+      "requestAdditionalWorkBreakdownCategoriesFailed": "Zusätzliche Gliederungskategorien konnten nicht erstellt werden",
+      "referenceDataCategory": "Referenzkategorie für Gliederungsdaten nicht definiert",
+      "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden"
     }
   },
   "countries": {
@@ -1498,14 +1536,28 @@
         "draft": "In Bearbeitung",
         "confirmed": "Bestätigt"
       },
-      "creationDate":"Datum der Erstellung"
+      "creationDate":"Datum der Erstellung",
+      "informationForSupplier": {
+        "title" : "Informationen für den Zulieferer",
+        "supplier": "Lieferant",
+        "supplierPlaceholder": "Filterbegriff eingeben",
+        "dateRequired": "Datum erforderlich",
+        "dateRequiredPlaceholder": "TT.MM.JJJJ",
+        "dateRequiredDisplayFormat": "dd.MM.yyyy",
+        "deliverySite": "Lieferort",
+        "externalNotes": "Externe Notizen",
+        "externalNotesPlaceholder": "Externe Notizen eingeben"
+      }
     },
-    "cancelButton": "Abbrechen",
-    "deleteButton": "Löschen",
-    "deletePurchaseOrder": "Bestellung löschen",
-    "warningDelete": "Soll diese Bestellung wirklich gelöscht werden?",
     "failedSavePurchaseOrder": "Bestellung konnte nicht gespeichert werden",
     "failedLoadPurchaseOrders": "Bestellungen konnten nicht geladen werden",
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
+  },
+  "procurementLists": {
+    "createProcurementListButton": "[Create Procurement List]",
+    "procurementListsPanel": {
+      "panelTitleCreate": "[Create Procurement List]",
+      "cancelButton": "Abbrechen"
+    }
   }
 }

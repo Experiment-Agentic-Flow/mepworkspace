@@ -15,7 +15,10 @@ describe('EstimateTakeoffStateService', () => {
   const licenseFacadeStub = <any>{
     get featureWBS$() {
       return EMPTY;
-    }
+    },
+    get featureBaseManageWBS$() {
+      return EMPTY;
+    },
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -28,7 +31,11 @@ describe('EstimateTakeoffStateService', () => {
       return EMPTY;
     },
   };
-  const mepAuthenticateFacadeStub = <any>{};
+  const mepAuthenticateFacadeStub = <any>{
+    get userId$() {
+      return EMPTY;
+    },
+  };
   const contentViewTypeServiceStub = <any>{};
   const wbsFacadeStub = <any>{
     get customerForestId$() {
@@ -37,7 +44,11 @@ describe('EstimateTakeoffStateService', () => {
     get nodesLoaded$() {
       return EMPTY;
     },
+    get lastUsedNode$() {
+      return EMPTY;
+    },
     getWbsReferenceData() {},
+    setLastUsedNode() {},
   };
 
   const estimateItemHelperStub: EstimateItemHelper = <any>{
@@ -73,9 +84,9 @@ describe('EstimateTakeoffStateService', () => {
           provide: WbsFacade,
           useFactory: () => wbsFacadeStub,
         },
-        { 
+        {
           provide: EstimateItemHelper,
-          useFactory: () => estimateItemHelperStub 
+          useFactory: () => estimateItemHelperStub
         },
       ],
     })
@@ -144,6 +155,18 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(expected);
   });
 
+  it('should set userId$ with the userId$ from MepAuthenticateFacade', () => {
+    const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const expected = 'user-id-1';
+    spyOnProperty(mepAuthenticateFacade, 'userId$').and.returnValue(of(expected));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.userId$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
+  });
+
   it('should call addEstimateItem method from estimateItemHelper when addEstimateItem is called ', () => {
     const estimateItemHelper: EstimateItemHelper = TestBed.inject(EstimateItemHelper);
     const addEstimateItemSpy = spyOn(estimateItemHelper, 'addEstimateItem');
@@ -157,5 +180,29 @@ describe('EstimateTakeoffStateService', () => {
     service.addEstimateItem(estimateLineItem, node);
 
     expect(addEstimateItemSpy).toHaveBeenCalledWith(estimateLineItem, node);
+  });
+
+  it('should set lastUsedNode$ with the lastUsedNode$ from WbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const expected: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
+    spyOnProperty(wbsFacade, 'lastUsedNode$').and.returnValue(of(expected));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.lastUsedNode$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
+  });
+
+  it('should set isFeatureBaseManageWBS$ with the isFeatureBaseManageWBS$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    const expected = true;
+    spyOnProperty(licenseFacade, 'featureBaseManageWBS$').and.returnValue(of(expected));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.isFeatureBaseManageWBS$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
   });
 });

@@ -82,6 +82,7 @@
     <div>
       <mep-purchase-orders-panel
         [sites]="sites$ | async"
+        [contacts$]="contacts$"        
         [isPanelOpen]="isPanelOpen$ | async"
         [isSpinnerVisible]="isBusy$ | async"
         [selectedPurchaseOrder]="selectedPurchaseOrder"

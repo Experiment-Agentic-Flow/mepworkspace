@@ -27,9 +27,29 @@ export const getFlattenedAnnotations = createSelector(getAnnotationsState, (stat
   return {objects: annotations};
 });
 
+const getAnnotationGroups = createSelector(getAnnotationsState, (state: AnnotationsState) => {
+  return state.annotationGroups;
+});
+
+export const getIsAnnotationGroupUpdated = createSelector(
+  getAnnotationsState,
+  (state: AnnotationsState) => state.isAnnotationGroupUpdated
+);
+
+export const getIsAnnotationGroupError = createSelector(
+  getAnnotationsState,
+  (state: AnnotationsState) => state.isAnnotationGroupError
+);
+
+const getIsCanvasRefreshEnabled = createSelector(getAnnotationsState, (state: AnnotationsState) => state.isCanvasRefreshEnabled )
+
 export const annotationsQuery = {
   getAnnotationsTemplate,
   getCurrentAnnotationGroup,
   getCurrentLineItemQuantity,
-  getFlattenedAnnotations
+  getFlattenedAnnotations,
+  getAnnotationGroups,
+  getIsAnnotationGroupUpdated,
+  getIsAnnotationGroupError,
+  getIsCanvasRefreshEnabled
 };
