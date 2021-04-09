@@ -1,52 +1,35 @@
-import { EstimateLineItemService, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { EstimateLineItemService, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
-import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { StateService } from '../application-services/state.service';
+import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { ProcurementListConfigFactory } from './configuration/procurement-list-grid-config-factory';
-import { combineLatest, Observable } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 
 @Component({
-  selector: 'hcworkspace-procurement-list',
+  selector: 'mep-procurement-list',
   templateUrl: './procurement-list.component.html',
   styleUrls: ['./procurement-list.component.scss'],
 })
 export class ProcurementListComponent implements OnInit, OnDestroy {
-  gridOptions: MEPGridOptions;
-  dataSource: DataSource;
-
-  currencySymbol$: Observable<string>;
-  filter: FilterOptions;
   alive = true;
+  auditTrail: DataSource;
 
-  constructor(
-    private stateService: StateService,
-    private estimateLineItemService: EstimateLineItemService,
-    private gridConfigFactory: ProcurementListConfigFactory
-  ) {
-    this.stateService.contentViewType$.pipe(takeWhile(() => this.alive)).subscribe((viewType) => {
-      this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
-      this.createGridOptions();
-    });
-  }
+  constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
 
-  ngOnInit(): void {
-    this.currencySymbol$ = this.stateService.currencySymbol$;
-    const filter = { estimateId: '75db3ee2-c57b-456f-850a-8d92f4f20d2f' };
-    const requestOptions: RequestOptions = {
-      filterOptions: filter,
-    };
-    combineLatest([this.stateService.accessToken$])
+  ngOnInit() {
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([accessToken]) => {
-        this.dataSource = this.estimateLineItemService.loadItems(this.dataSource, accessToken, requestOptions);
+      .subscribe(([selectedEstimateId, accessToken]) => {
+        const filter = {
+          estimateId: selectedEstimateId,
+        };
+        const requestOptions: RequestOptions = {
+          filterOptions: filter,
+        };
+        this.auditTrail = this.estimateLineItemService.loadItems(this.auditTrail, accessToken, requestOptions);
       });
-    this.gridOptions.dataSource = this.dataSource;
   }
-  createGridOptions() {
-    this.gridOptions.remoteOperations = true;
-  }
+
   ngOnDestroy() {
     this.alive = false;
   }

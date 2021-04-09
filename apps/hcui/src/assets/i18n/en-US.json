@@ -1546,6 +1546,7 @@
       "remainingQuantity": "Remaining Quantity",
       "priceUnit": "Price Unit",
       "estimatedPrice": "Estimated Price",
+      "estimatedQuantity": "Estimated Quantity",
       "price": "Price",
       "discount%": "Discount %",
       "netPrice": "Net Price",

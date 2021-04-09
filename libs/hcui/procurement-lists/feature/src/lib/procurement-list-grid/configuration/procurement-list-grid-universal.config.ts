@@ -9,28 +9,35 @@ import { ProcurementListGridColumnDefinition } from './procurement-list-grid-col
 @Injectable({
   providedIn: 'root',
 })
-export class ProcurementListGridNaMechanicalConfig {
+export class ProcurementListGridUniversalConfig {
   options: MEPGridOptions;
 
   constructor(private columnDefinitions: ProcurementListGridColumnDefinition, private stateService: StateService) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
     });
-    this.stateService.currencySymbol$.subscribe(symbol => {
+    this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
     });
   }
 
   private getGridColumns() {
     return [
+      this.columnDefinitions.itemType,
+      this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
-      this.columnDefinitions.catalogNumber,
-      this.columnDefinitions.supplier,
-
-
-      this.columnDefinitions.price,
+      this.columnDefinitions.remainingQuantity,
+      this.columnDefinitions.estimatedPrice,
+      this.columnDefinitions.priceUnit,
+      this.columnDefinitions.discountMultiplier,
       this.columnDefinitions.netPrice,
+      this.columnDefinitions.estimatedQuantity,
+      this.columnDefinitions.procureQuantity,
+      this.columnDefinitions.orderedQuantity,
+      this.columnDefinitions.supplier,
+      this.columnDefinitions.manufacturer,
+      this.columnDefinitions.notes,
     ];
   }
 }

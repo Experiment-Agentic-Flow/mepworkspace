@@ -1,6 +1,6 @@
-<div class="procurement-list-grid-container mep-grid mep-grid-compact" *transloco="let t; read: 'procurementLists'">
-  <mep-grid
-    id="procurementListGrid"
-    [gridOptions]="gridOptions"
-  ></mep-grid>
+<div class="procurement-list-container">
+  <mep-procurement-list-grid
+    [dataSource]="auditTrail"
+  >
+</mep-procurement-list-grid>
 </div>
