@@ -27,6 +27,8 @@
     [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
     (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
     (cancelManageWbs)="toggleManageWbsSlider(false)"
+    [panelHeight]="'calc(100% - 48px)'"
+    [panelTopPosition]="'48px'"
     [quantity]="customItemQuantity"
     [forGraphicalTakeoff]="true"
 ></mep-takeoff-add-custom-item>

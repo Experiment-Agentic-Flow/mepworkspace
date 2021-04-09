@@ -347,6 +347,18 @@ describe('TakeoffSearchComponent', () => {
     expect(estimateTakeoffFacade.takeoffQuantityChanged).toHaveBeenCalledWith(100);
   });
 
+  it('should set the top position and height of add takeoff item slider panel', () => {
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 95px)');
+    expect(takeoffAddItemComponent.panelTopPosition).toEqual('95px');
+  });
+
   describe('Show add item slider', () => {
     it('should set add item slider open status as true when select the item from search results', () => {
       const stateService = TestBed.inject(StateService);

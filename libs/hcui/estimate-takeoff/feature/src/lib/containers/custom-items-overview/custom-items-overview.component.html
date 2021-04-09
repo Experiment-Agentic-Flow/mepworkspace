@@ -23,6 +23,8 @@
   [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   (cancelManageWbs)="toggleManageWbsSlider(false)"
+  [panelTopPosition]="'95px'"
+  [panelHeight]="'calc(100% - 95px)'"
 ></mep-takeoff-add-custom-item>
 <mep-takeoff-add-item
   id="takeoffItemSlider"
@@ -31,7 +33,7 @@
   [currencySymbol]="currencySymbol$ | async"
   [isSliderOpened]="isTakeoffItemSliderOpened"
   [panelTopPosition]="'95px'"
-  [panelHeight]="'calc(100% - 108px)'"
+  [panelHeight]="'calc(100% - 95px)'"
   [wbsNodes]="wbsNodes$ | async"
   [selectedWbsNode]="selectedWbsNode$ | async"
   [featureWbs]="featureWbs"
