@@ -17,11 +17,12 @@ import { SummaryGridConfigFactory } from './configuration/summary-grid-config-fa
 import * as $ from 'jquery';
 import { combineLatest } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { GroupPickerService } from '../../services/grouping.service';
+import { GroupingService } from '../../services/grouping.service';
 import { formatDate } from '@angular/common';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import { SummaryRequestOptions } from 'libs/hcui/summary/data-access/src/lib/models/summary-request-options';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 
@@ -35,6 +36,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   gridOptions: MEPGridOptions;
   groupByColumns$;
   private priceUpdateItems: { [key: string]: boolean } = {};
+  requestOptions: SummaryRequestOptions = {
+    estimateId: undefined,
+    authorizationToken: undefined
+  };
   @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
   @Output() recordsCountChanged: EventEmitter<any> = new EventEmitter();
   @Output() selectedItems: EventEmitter<any> = new EventEmitter();
@@ -48,7 +53,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private router: Router,
     private summaryGridColumnDefinition: SummaryGridColumnDefinition,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
-    private groupingService: GroupPickerService,
+    private groupingService: GroupingService,
     private translocoLocaleService: TranslocoLocaleService,
     private summaryFacade: SummaryFacade,
 
@@ -80,7 +85,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
             });
         }
 
-        this.estimateLineItemSummaryService.setGroupKeys(selectedGroupIds);
+        this.requestOptions.groupKeys = [...selectedGroupIds]
       })
     );
   }
@@ -92,10 +97,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, sessionToken]) => {
-        const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration({
-          estimateId: selectedEstimateId,
-          authorizationToken: sessionToken.accessToken
-        });
+        this.requestOptions.estimateId = selectedEstimateId;
+        this.requestOptions.authorizationToken = sessionToken.accessToken;
+        const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions);
         this.gridOptions.dataSource = dataSourceConfig.dataSource;
       });
 

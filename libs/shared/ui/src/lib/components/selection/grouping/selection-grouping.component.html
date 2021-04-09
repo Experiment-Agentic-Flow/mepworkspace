@@ -31,6 +31,7 @@
 
     <div id="addGroupingContainer" class="grouping-item" [ngClass]="{ 'no-selected-group': selectedIds.length === 0 }" *ngIf="addGroupingList.length > 0">
       <dx-select-box
+        #addGrouping
         id="addGroupingSelector"
         data-test="add-grouping-selector"
         [dataSource]="addGroupingList"

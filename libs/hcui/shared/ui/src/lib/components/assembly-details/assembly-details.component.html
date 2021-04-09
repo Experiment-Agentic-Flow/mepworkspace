@@ -1,8 +1,12 @@
-<div id="assembleDetailsSection">
-  <div class="assembly-section" *transloco="let t">
-    <h3 class="section-title">{{ t('estimateTakeoff.addItem.assemblyDetails') }}</h3>
-  </div>
-  <div class="assembly-details-container">
-    <mep-grid id="assemblyDetailsGrid" class="mep-grid mep-grid-compact" [gridOptions]="gridOptions"></mep-grid>
-  </div>
+<div id="assemblyDetailsSection">
+  <mep-accordion
+    id="assemblyDetailsAccordion"
+    [heading]="assemblyDetailsHeading"
+    [storageKey]="assemblyDetailsStorageKey">
+    <ng-template #sectionContents>
+      <div class="assembly-details-container">
+        <mep-grid id="assemblyDetailsGrid" class="mep-grid mep-grid-compact" [gridOptions]="gridOptions"></mep-grid>
+      </div>
+    </ng-template>
+  </mep-accordion>
 </div>

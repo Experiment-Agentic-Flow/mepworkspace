@@ -26,6 +26,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Input() showBusy;
   @Input() selectedWbsNode: WbsNode;
   @Input() isFeatureBaseManageWBS: boolean = false;
+  @Input() userId: string = undefined;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();

@@ -205,7 +205,7 @@ describe('ItemManagerComponent', () => {
       tick(50);
       fixture.detectChanges();
 
-      const addNewButton = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNew');
+      const addNewButton = fixture.debugElement.nativeElement.querySelector('#createListButton');
       addNewButton.click();
       fixture.detectChanges();
 
