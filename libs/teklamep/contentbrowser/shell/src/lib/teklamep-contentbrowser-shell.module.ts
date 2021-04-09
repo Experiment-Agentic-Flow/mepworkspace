@@ -10,12 +10,14 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button';
 import { DetailsComponent } from './details/details.component';
 import { SelectorComponent } from './selector/selector.component';
-import { NavbarComponent } from './navbar/navbar.component';
 import { GridSelectionListComponent } from './grid-selection-list/grid-selection-list.component';
 import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 
 import { TeklamepProductselectorShellModule } from 'libs/teklamep/productselector/shell/src';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
+import { NavbarSelectorComponent } from './navbar-selector/navbar-selector.component';
+import { NavbarDetailsComponent } from './navbar-details/navbar-details.component';
+import { DxButtonModule } from 'devextreme-angular/ui/button';
 const routes: Routes = [
   { path: '', redirectTo: '/selector', pathMatch: 'full' },
   { path: 'selector', component: SelectorComponent },
@@ -25,6 +27,7 @@ const routes: Routes = [
 
 @NgModule({
   imports: [
+    DxButtonModule,
     CommonModule,
     RouterModule.forRoot(routes),
     TranslocoModule,
@@ -35,7 +38,8 @@ const routes: Routes = [
     ContentBrowserShellComponent,
     DetailsComponent,
     SelectorComponent,
-    NavbarComponent,
+    NavbarDetailsComponent,
+    NavbarSelectorComponent,
     GridSelectionListComponent,
   ],
   exports: [ContentBrowserShellComponent, RouterModule],
