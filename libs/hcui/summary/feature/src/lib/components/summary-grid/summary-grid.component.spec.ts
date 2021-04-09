@@ -7,17 +7,18 @@ import {
   SummaryDataAccessConfig,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
-import { TranslocoService } from '@ngneat/transloco';
-import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { MockComponent } from 'ng-mocks';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { NumberTypes, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { FilteringService } from '../../services/filtering.service';
 import { GroupingService } from '../../services/grouping.service';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 
-describe('SummaryGridComponent', () => {
+fdescribe('SummaryGridComponent', () => {
  beforeEach(
     waitForAsync(() => {
       const stateServiceStub = {
@@ -34,14 +35,6 @@ describe('SummaryGridComponent', () => {
       const estimateLineItemSummaryServiceStub = {
         getDataSourceConfiguration: () => EMPTY,
         setGroupKeys() {},
-      };
-    
-      const translocoServiceStub = {
-        translate() {},
-      };
-    
-      const translocoLocaleServiceStub = {
-        localizeNumber() {},
       };
     
       const routerStub = {
@@ -105,19 +98,24 @@ describe('SummaryGridComponent', () => {
         selectedGroupIds$: of([]),
       };
 
+      const filteringService = MockService(FilteringService, {
+        filter$: of()
+      })
+
       TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [SummaryGridComponent, MockComponent(MEPGridComponent)],
         providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
           { provide: SummaryGridColumnDefinition, useFactory: () => summaryGridColumnDefinitionStub },
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: SummaryGridConfigFactory, useFactory: () => gridConfigFactoryStub },
           { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: Router, useFactory: () => routerStub },
           { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
           { provide: SummaryDataAccessConfig, useValue: {} },
           { provide: GroupingService, useFactory: () => groupingServiceStub },
-          { provide: TranslocoLocaleService, useFactory: () => translocoLocaleServiceStub },
+          { provide: FilteringService, useFactory: () => filteringService },
         ],
       }).compileComponents();
 
@@ -645,8 +643,8 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  describe('group picker', () => {
-    it('should register only those columns that are configured to be allowed for grouping with the group picker', () => {
+  describe('grouping', () => {
+    it('should register those columns that are configured to be allowed for grouping with the grouping service', () => {
       const groupingService = TestBed.inject(GroupingService);
       const addGroupsSpy = spyOn(groupingService, 'addGroups');
 
@@ -970,6 +968,25 @@ describe('SummaryGridComponent', () => {
       });
 
       expect(result.visible).toBeFalsy();
+    });
+  });
+
+  describe('Filtering', () => {
+    it('should apply generated filters', () => {
+      const filteringService = TestBed.inject(FilteringService);
+      filteringService.filter$ = of(['estimateId', '=', 'selected-estimate-id']);
+      
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          filter: jasmine.createSpy('filter')
+        }
+      }
+      fixture.componentInstance.ngOnInit();
+
+      expect(component.mepGrid.dxGrid.instance.filter).toHaveBeenCalledWith(['estimateId', '=', 'selected-estimate-id']);
     });
   });
 });

@@ -27,7 +27,9 @@ describe('SummaryNewComponent', () => {
       const stateServiceStub = <any>{
         sessionToken$: of({ name: 'test', email: 'test@test.test' }),
         contentViewType$: EMPTY,
+        selectedEstimate$: EMPTY,
         selectedEstimateId$: EMPTY,
+        selectedCustomer$: EMPTY,
       };
       const priceUpdateServiceStub = {
         checkForPriceUpdate() { },
@@ -220,6 +222,7 @@ describe('SummaryNewComponent', () => {
       const quoteComponent = fixture.debugElement
         .query(By.directive(SendQuoteComponent))
         ?.injector.get(SendQuoteComponent);
+      
       expect(quoteComponent).toBeTruthy();
       expect(quoteComponent.showSendQuotePanel).toBeTruthy();
     });
@@ -232,6 +235,7 @@ describe('SummaryNewComponent', () => {
       let quoteComponent = fixture.debugElement
         .query(By.directive(SendQuoteComponent))
         ?.injector.get(SendQuoteComponent);
+      
       quoteComponent.closeSendQuotePanel.emit('close');
       fixture.detectChanges();
 
@@ -248,6 +252,7 @@ describe('SummaryNewComponent', () => {
       let quoteComponent = fixture.debugElement
         .query(By.directive(SendQuoteComponent))
         ?.injector.get(SendQuoteComponent);
+      
       quoteComponent.sendQuotePanel.emit({ vendors: [] });
       fixture.detectChanges();
 

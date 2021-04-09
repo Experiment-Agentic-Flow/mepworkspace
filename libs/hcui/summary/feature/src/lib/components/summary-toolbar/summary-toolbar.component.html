@@ -1,11 +1,7 @@
 <div class="summary-toolbar-container">
   <dx-toolbar class="summary-toolbar" [height]="32">
-    <dxi-item [template]="'itemsGroupingTemplate'" location="before"></dxi-item>
-    <dxi-item
-      [template]="'showNotificationsTemplate'"
-      location="before"
-      [visible]="(notifications$ | async)?.length >= 1"
-    ></dxi-item>
+    <dxi-item [template]="'itemsGroupingTemplate'" location="before"> </dxi-item>
+    <dxi-item [template]="'notificationsTemplate'" location="before" [visible]="showNotifications$ | async"></dxi-item>
 
     <div *dxTemplate="let data of 'itemsGroupingTemplate'" id="itemGroupingBtn">
       <button
@@ -18,7 +14,7 @@
       </button>
     </div>
 
-    <div *dxTemplate="let data of 'showNotificationsTemplate'" id="notificationsBtn">
+    <div *dxTemplate="let data of 'notificationsTemplate'" id="notificationsBtn">
       <button
         id="summaryNoticationsToolbarItem"
         class="btn btn-light summary-toolbar-button"
@@ -53,6 +49,7 @@
   <ng-template #notificationsTemplate>
     <mep-summary-notifications></mep-summary-notifications>
   </ng-template>
+  
   <ng-template #itemGroupingTemplate>
     <ng-container *transloco="let t; read: 'newSummary.grouping'">
       <mep-selection-grouping

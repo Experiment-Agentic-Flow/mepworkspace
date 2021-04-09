@@ -34,7 +34,6 @@ export class SummaryNotificationsComponent implements OnDestroy {
   }
 
   constructor(
-    private filteringService: FilteringService,
     private notificationService: NotificationService,
     private summaryFacade: SummaryFacade,
     private transloco: TranslocoService) {
@@ -127,19 +126,16 @@ export class SummaryNotificationsComponent implements OnDestroy {
   onPricingUpdateViewMenuItemClick(index: number) {
     this.showPricingUpdateViewMenu = false;
     this.summaryFacade.filterSummaryPricingUpdateItems(!this.arePricingUpdateItemsFiltered);
-    //this.filteringService.applyPriceUpdateFilter(!this.arePricingUpdateItemsFiltered);
   }
 
   onMissingPriceViewMenuItemClick(index: number) {
     this.showMissingPriceViewMenu = false;
     this.summaryFacade.filterSummaryMissingPriceItems(!this.areMissingPriceItemsFiltered);
-    //this.filteringService.applyMissingNetPriceFilter(!this.areMissingPriceItemsFiltered);
   }
 
   onMissingLaborViewMenuItemClick(index: number) {
     this.showMissingLaborViewMenu = false;
     this.summaryFacade.filterSummaryMissingLaborItems(!this.areMissingLaborItemsFiltered);
-    //this.filteringService.applyMissingLaborFilter(!this.areMissingPriceItemsFiltered);
   }
 
   onUpdateAll() {

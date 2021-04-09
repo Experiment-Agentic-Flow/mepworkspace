@@ -143,9 +143,40 @@ describe('UniqueQuoteNameValidatorDirective', () => {
     });
 
     describe('Estimate V2', () => {
-      it('should pass validation if the current quote name does not already exist', () => {});
+      it('should pass validation if the current quote name does not already exist', fakeAsync(() => {
+        const summaryFacade = <any>{
+          summary$: of({}),
+        };
+        const stateService = <any>{
+          selectedEstimate$: of(<any>{ version: 2 }),
+        };
+        const lineItemService = <any>{
+          isQuoteNameUnique() { return of(true) },
+        };
+        const subject = new UniqueQuoteNameValidatorDirective(summaryFacade, stateService, lineItemService);
+        let validationResult = { nonUniqueName: true };
+        subject.validate(<any>{ value: 'unique-name'}).subscribe(result => validationResult = result)
+        tick(501);
 
-      it('should fail validation if the current quote name already exist', () => {});
+        expect(validationResult).toBeFalsy();
+      }));
+
+      it('should fail validation if the current quote name already exist', fakeAsync(() => {
+        const summaryFacade = <any>{
+          summary$: of({}),
+        };
+        const stateService = <any>{
+          selectedEstimate$: of(<any>{ version: 2 }),
+        };
+        const lineItemService = <any>{
+          isQuoteNameUnique() { return of(false) },
+        };
+        const subject = new UniqueQuoteNameValidatorDirective(summaryFacade, stateService, lineItemService);
+        let validationResult = { nonUniqueName: false };
+        subject.validate(<any>{ value: 'unique-name'}).subscribe(result => validationResult = result)
+        tick(501);
+        expect(validationResult.nonUniqueName).toBeTruthy();
+      }));
 
       it('should delay validation until the user has finished typing for at least 0.5 seconds', fakeAsync(() => {
         const summaryFacade = <any>{

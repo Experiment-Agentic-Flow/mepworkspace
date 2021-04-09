@@ -26,13 +26,12 @@ export class EstimateLineItemSummaryService {
     private httpClient: HttpClient,
     private summaryConfig: SummaryDataAccessConfig,
     private logsFacade: LogsFacade,
-    private summaryFacade: SummaryFacade
   ) {}
 
   getDataSourceConfiguration(requestOptions: SummaryRequestOptions): { store: CustomStore; dataSource: DataSource } {
-    if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token was not provided');
-    if (!requestOptions.estimateId) throw new Error('invalid options: estimate id was not provided');
-    if (!(requestOptions.rollUpKeys?.length > 0)) throw new Error('invalid options: rollup keys was not provided');
+    if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token not provided');
+    if (!requestOptions.estimateId) throw new Error('invalid options: estimate id not provided');
+    if (!(requestOptions.rollUpKeys?.length > 0)) throw new Error('invalid options: rollup keys not provided');
 
     this.requestOptions = requestOptions;
 
@@ -56,56 +55,6 @@ export class EstimateLineItemSummaryService {
 
     this.gridDataSourceConfig = { store, dataSource };
     return this.gridDataSourceConfig;
-  }
-
-  applySummaryItemsFilter() {
-    combineLatest([
-      this.summaryFacade.arePricingUpdateItemsFiltered$,
-      this.summaryFacade.areMissingPriceItemsFiltered$,
-      this.summaryFacade.areMissingLaborItemsFiltered$,
-      this.summaryFacade.priceUpdateEstimateLineItems$,
-    ])
-      .pipe(
-        take(1),
-        map(
-          ([
-            arePricingUpdateItemsFiltered,
-            areMissingPriceItemsFiltered,
-            areMissingLaborItemsFiltered,
-            priceUpdateEstimateLineItems,
-          ]) => {
-            const filter = [...this.estimateFilter];
-
-            if (arePricingUpdateItemsFiltered) {
-              filter.push('and');
-              const itemsFilter = [];
-              priceUpdateEstimateLineItems.forEach((item, i) => {
-                if (i > 0) {
-                  itemsFilter.push('or');
-                }
-                itemsFilter.push(['itemId', '=', item.itemId]);
-              });
-              filter.push(itemsFilter);
-            }
-
-            if (areMissingPriceItemsFiltered) {
-              filter.push('and');
-              filter.push(['netPrice', '=', 0]);
-            }
-
-            if (areMissingLaborItemsFiltered) {
-              filter.push('and');
-              filter.push(['labor', '=', 0]);
-            }
-
-            return filter;
-          }
-        )
-      )
-      .subscribe((filter) => {
-        this.gridDataSourceConfig.dataSource.filter(filter);
-        this.reloadGridData();
-      });
   }
 
   reloadGridData() {

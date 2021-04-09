@@ -38,7 +38,6 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryFacade } from './summary.facade';
-import { summaryQuery } from './summary.selectors';
 
 @Injectable()
 export class SummaryEffects {
@@ -151,16 +150,7 @@ export class SummaryEffects {
         switchMap((estimate) => {
           return this.lineItemSummaryService.getNotifications(estimate.id);
         }),
-        mergeMap((data) => {
-          const result: any[] = [new SummaryNotificationLoaded(data)];
-          // if (
-          //   (summaryQuery.getAreMissingLaborItemsFiltered(state) && data.missingLaborCount === 0) ||
-          //   (summaryQuery.getAreMissingPriceItemsFiltered(state) && data.missingNetPriceCount === 0)
-          // ) {
-          //   result.push(new SummaryFilterApplied());
-          // }
-          return result;
-        })
+        map((data) => new SummaryNotificationLoaded(data))
       );
     },
     onError: (action: LoadSummaryNotification, error) => {
