@@ -89,6 +89,10 @@ export class ItemLibraryContentProvider implements ContentProvider {
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.itemDescription`),
       },
       {
+        dataField: 'sizeString',
+        caption: this.translocoService.translate(`${scopeName}.itemLibrary.size`),
+      },
+      {
         dataField: 'material',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.material`),
         allowFiltering: true,
@@ -97,10 +101,6 @@ export class ItemLibraryContentProvider implements ContentProvider {
         dataField: 'itemType',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.itemType`),
         allowFiltering: true,
-      },
-      {
-        dataField: 'sizeString',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.size`),
       },
       {
         dataField: 'manufacturer',

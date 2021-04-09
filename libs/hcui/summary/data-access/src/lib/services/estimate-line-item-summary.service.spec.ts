@@ -348,9 +348,8 @@ describe('Estimate Line Item Summary Service', () => {
 
       const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
 
-      estimateLineItemSummaryService.getDataSourceConfiguration({ estimateId: 'estimate-id', authorizationToken: 'token' });
+      estimateLineItemSummaryService.getDataSourceConfiguration({ estimateId: 'estimate-id', authorizationToken: 'token', groupKeys: ['manufacturer', 'material'] });
       const beforeSendOptions = { headers: <any>{}, url: config.estimateLineItemURI };
-      estimateLineItemSummaryService.setGroupKeys(['manufacturer', 'material']);
       createStoreSpy.calls.first().args[0].onBeforeSend('load', beforeSendOptions);
 
       expect(beforeSendOptions.url).toEqual(

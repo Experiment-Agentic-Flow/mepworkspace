@@ -99,6 +99,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   isDeleteTakeoffDialogVisible
   isEUContent: boolean;
   isMetric = false;
+  isNoDrawing = false;
   isRemoveDialogVisible = false;
   isScaleSet = false;
   isAddTakeoffBusy = false;
@@ -507,6 +508,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       if (selectedDrawing) {
         this.stateService.loadAnnotationsForDrawing(selectedDrawing.id);
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
+        this.isNoDrawing = this.activeDrawing.name === 'No drawing';
         this.stateService.loadAllScales();
       }
     });
@@ -808,6 +810,9 @@ export class GraphicalTakeoffComponent implements OnInit {
         this.stateService.clearSelectedEstimateLineItem();
         this.stateService.cancelCurrentTakeoff();
         this.formCancelled = true;
+        this.newCustomItem = this.emptyNewCustomItemObject();
+        //when an existing custom item is cancelled the form reverts to the new custom item form
+        this.takeoffMode = TakeoffMode.NewCustomItem;
         this.shouldDeselectCustomItemRow.next(true);
         break;
     }
@@ -906,6 +911,7 @@ export class GraphicalTakeoffComponent implements OnInit {
                 this.isAddTakeoffBusy = false;
                 this.stateService.toggleAddTakeoffItemSlider(false);
                 this.formCancelled = true;
+                this.takeoffMode = TakeoffMode.NewCustomItem;
                 break;
             }
           },
@@ -943,7 +949,11 @@ export class GraphicalTakeoffComponent implements OnInit {
   //Only when you change the Item description or Measure Type(Count/Length) on the custom item form.
   public handleCustomItemChanged(customItem:  { itemDescription: string; measureType: string }){
     this.newCustomItem.itemDescription = customItem.itemDescription;
-    this.newCustomItem.measureType = customItem.measureType;
+  
+    if (this.newCustomItem.measureType !== customItem.measureType){
+      this.onMeasureTypeChanged(customItem.measureType);
+      this.newCustomItem.measureType = customItem.measureType;
+    }   
 
    // if (customItem.itemDescription?.trim().length && customItem.measureType) {
       this.stateService.createAnnotationGroup({
@@ -982,7 +992,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   //When the custom item form is updated, set the emitted customItem as the selected item.
   handleCustomItemFormUpdated = (customItem: EstimateLineItem) => {
     customItem.id = this.newCustomItem.id;
-    customItem.measureType = this.newCustomItem.measureType as ItemMeasureType;
     this.stateService.setSelectedEstimateLineItem({...customItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name });
   };
 

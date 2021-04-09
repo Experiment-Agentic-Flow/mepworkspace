@@ -59,7 +59,7 @@ export default class ActiveCanvas {
   // TEMPORARY until ts refactor is complete.
   static polygonAreaText = new fabric.Text("", {
     fontSize: 16,
-    fontStyle: "normal",
+    fontStyle: "bold" as any,
     padding: 6,
     backgroundColor: "#ffffff",
     selectable: false
@@ -67,14 +67,14 @@ export default class ActiveCanvas {
 
   static circleLengthText = new fabric.Text("", {
     fontSize: 16,
-    fontStyle: "normal",
+    fontStyle: "bold" as any,
     padding: 6,
     backgroundColor: "#ffffff",
     selectable: false
   });
   static circleAreaText = new fabric.Text("", {
     fontSize: 16,
-    fontStyle: "normal",
+    fontStyle: "bold" as any,
     padding: 6,
     backgroundColor: "#ffffff",
     selectable: false
@@ -82,14 +82,14 @@ export default class ActiveCanvas {
 
   static rectangleLengthText = new fabric.Text("", {
     fontSize: 16,
-    fontStyle: "normal",
+    fontStyle: "bold" as any,
     padding: 6,
     backgroundColor: "#ffffff",
     selectable: false
   });
   static rectangleAreaText = new fabric.Text("", {
     fontSize: 16,
-    fontStyle: "normal",
+    fontStyle: "bold" as any,
     padding: 6,
     backgroundColor: "#ffffff",
     selectable: false

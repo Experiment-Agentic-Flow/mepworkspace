@@ -5123,11 +5123,12 @@
                 "output": "assets/i18n"
               }
             ],
-            "styles": [              
+            "styles": [
               "node_modules/devextreme/dist/css/dx.common.css",
               "node_modules/devextreme/dist/css/dx.light.css",
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
-              "apps/contentbrowser/src/styles.scss"],
+              "apps/contentbrowser/src/styles.scss"
+            ],
             "scripts": ["node_modules/jquery/dist/jquery.min.js", "node_modules/bootstrap/dist/js/bootstrap.bundle.js"],
             "stylePreprocessorOptions": {
               "includePaths": ["apps/contentbrowser/src/styles"]
@@ -5250,10 +5251,7 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "apps/contentbrowser/tsconfig.app.json",
-              "apps/contentbrowser/tsconfig.spec.json"
-            ],
+            "tsConfig": ["apps/contentbrowser/tsconfig.app.json", "apps/contentbrowser/tsconfig.spec.json"],
             "exclude": ["**/node_modules/**"]
           }
         },
@@ -5444,7 +5442,10 @@
             "tsConfig": "apps/livecount/tsconfig.app.json",
             "aot": true,
             "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"],
-            "styles": ["apps/livecount/src/styles.scss"],
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "apps/livecount/src/styles.scss"
+            ],
             "scripts": []
           },
           "configurations": {
@@ -5577,10 +5578,7 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "apps/livecount/tsconfig.app.json",
-              "apps/livecount/tsconfig.spec.json"
-            ],
+            "tsConfig": ["apps/livecount/tsconfig.app.json", "apps/livecount/tsconfig.spec.json"],
             "exclude": ["**/node_modules/**"]
           }
         }
@@ -5608,6 +5606,37 @@
             "tsConfig": ["apps/livecount-e2e/tsconfig.e2e.json"],
             "exclude": ["**/node_modules/**", "!apps/livecount-e2e/**/*"]
           }
+        }
+      }
+    },
+    "teklamep-contentbrowser-util": {
+      "projectType": "library",
+      "root": "libs/teklamep/contentbrowser/util",
+      "sourceRoot": "libs/teklamep/contentbrowser/util/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/contentbrowser/util/tsconfig.lib.json",
+              "libs/teklamep/contentbrowser/util/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/contentbrowser/util/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/contentbrowser/util/src/test.ts",
+            "tsConfig": "libs/teklamep/contentbrowser/util/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/contentbrowser/util/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
         }
       }
     },

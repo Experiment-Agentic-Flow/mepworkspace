@@ -4,8 +4,3 @@
   background-color: $col_gray_light;
 }
 
-:host ::ng-deep #customItemSidePanel .side-panel-right.open {
-  margin-top: 95px;
-  height: calc(100% - 166px);
-}
-
