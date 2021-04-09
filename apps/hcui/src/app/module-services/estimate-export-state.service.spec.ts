@@ -90,8 +90,8 @@ describe('EstimateExportStateService', () => {
 
     const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
 
-    subject.getSummary(estimateId, ['itemId', 'sizeString']);
+    subject.getSummary(estimateId);
 
-    expect(getSummarySpy).toHaveBeenCalledWith('estimateId', ['itemId', 'sizeString']);
+    expect(getSummarySpy).toHaveBeenCalledWith('estimateId');
   });
 });
