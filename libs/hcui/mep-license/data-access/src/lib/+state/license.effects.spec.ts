@@ -79,7 +79,7 @@ describe('LicenseEffects', () => {
   describe('requestFlagsWithoutGroup$', () => {
     it('should return a InitialFeatureFlagSuccess action with the featureData result from the flags service', () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
-      const initialFlags = <any>['TruEst_Application_Settings', 'TruestEventLog'];
+      const initialFlags = <any>['TruestEventLog'];
       const mepFeatureServiceSpy = spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(of(initialFlags));
 
       const expectedFlags: FeatureToggleData = initialFeatureData;
@@ -109,7 +109,7 @@ describe('LicenseEffects', () => {
   describe('loadFeatureFlagsByGroup$', () => {
     it('should return FeatureFlagSuccess with the feature flags on LoadFeatureFlagsByGroup when the service returns results', () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
-      const flagsByGroup = <any>['TruEst_Application_Settings', 'TruEst_UKLicense'];
+      const flagsByGroup = <any>['TruEst_UKLicense'];
       spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(of(flagsByGroup));
 
       const expectedFlags: FeatureToggleData = initialFeatureData;

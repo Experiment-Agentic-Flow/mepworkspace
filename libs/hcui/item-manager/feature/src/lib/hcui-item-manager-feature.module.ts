@@ -28,7 +28,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { TakeoffListsComponent } from './containers/takeoff-lists/takeoff-lists.component';
 import { TakeoffListComponent } from './components/takeoff-list/takeoff-list.component';
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
-import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
 import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { NoItemsComponent } from './components/no-items/no-items.component';
@@ -52,7 +51,6 @@ export const itemManagerRoutes: Routes = [
         pathMatch: 'full',
         component: TakeoffListComponent,
         canActivate: [FeatureFlagGuard, MepAuthenticateGuard],
-        resolve: [TakeoffListsResolverService],
         data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } }
       },
       {
@@ -60,7 +58,6 @@ export const itemManagerRoutes: Routes = [
         component: TakeoffListsComponent,
         data: { itemSelected: 'false', featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } },
         canActivate: [FeatureFlagGuard, MepAuthenticateGuard],
-        resolve: [TakeoffListsResolverService]
       },
 
       {
@@ -113,7 +110,7 @@ export const itemManagerRoutes: Routes = [
     HcuiSharedUiModule,
     FeatureToggleModule
   ],
-  providers: [TakeoffListsResolverService, DecimalPipe],
+  providers: [DecimalPipe],
   declarations: [
     ItemManagerComponent,
     ContentPaneComponent,

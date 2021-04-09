@@ -874,6 +874,7 @@
     "addNewItemList": "Neue Artikelliste hinzufügen",
     "addNewTakeoffList": "Neue Artikelliste hinzufügen",
     "createItem": "Artikel erstellen",
+    "createList": "Liste erstellen",
     "editFolder": "Ordner bearbeiten",
     "editItemList": "Artikelliste bearbeiten",
     "editTakeoffList": "Artikelliste bearbeiten",
@@ -901,7 +902,7 @@
     "createTakeoffList": "Artikelliste erstellen",
     "takeoffListName": "Name der Artikelliste",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
-    "takeoffLists": "Artikellisten",
+    "takeoffLists": "Favoritenlisten",
     "takeoffListsDuplicateNameMessage": "Die Artikelliste ist bereits vorhanden. Bitte geben Sie einen neuen Namen ein.",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
@@ -921,7 +922,8 @@
       "cancelButton": "Abbrechen",
       "deleteItemListErrorMessage": "Fehler beim Löschen der Artikelliste"
     },
-    "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen."
+    "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen.",
+    "noFavoritesMessage": "Hier gibt es keine Listen! Tippen Sie auf „Liste erstellen“, um Ihre erste Favoritenliste hinzuzufügen."
   },
   "itemList": {
     "description": "Artikel Bezeichnung",
@@ -939,7 +941,7 @@
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
     "assemblyLibrary": "Baugruppenbibliothek",
-    "takeoffLists": "Favoriten"
+    "takeoffLists": "Favoritenlisten"
   },
   "eula": {
     "decline": "Ablehnen",
@@ -1157,6 +1159,18 @@
       "workBreakdownSection": "Gliederung",
       "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]",
       "manageWorkBreakdownOption": "Gliederungen verwalten"
+    },
+    "workBreakdownData": {
+      "requestCustomerWBSForestFailed": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden",
+      "requestCustomerWBSForestFailedStatus": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden. Status: {{resultStatus}}",
+      "requestWorkBreakdownDataFailed": "Fehler beim Laden der Arbeitsaufschlüsselungsdaten",
+      "customerWorkBreakdownDataFailed": "Fehler beim Einrichten der Gliederungen",
+      "referenceData": "Referenzdaten für Region {{region}} und Branche {{industry}} nicht gefunden",
+      "requestWorkBreakdownValueFailed": "Gliederungswert konnte nicht erstellt werden {{statusNumber}}, {{statusText}}",
+      "requestListWorkBreakdownCategoriesFailed": "Fehler beim Auflisten der Gliederungskategorien",
+      "requestAdditionalWorkBreakdownCategoriesFailed": "Zusätzliche Gliederungskategorien konnten nicht erstellt werden",
+      "referenceDataCategory": "Referenzkategorie für Gliederungsdaten nicht definiert",
+      "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden"
     }
   },
   "countries": {
