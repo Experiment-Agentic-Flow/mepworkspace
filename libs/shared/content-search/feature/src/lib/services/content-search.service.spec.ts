@@ -86,7 +86,7 @@ describe('ContentSearchService', () => {
     const eventPublisherServiceStub = {}
 
     const configurationServiceStub = {
-      get options() { return undefined; },
+      get options() { return new ContentSearchOptions(); },
       validateProviderConfig() { }
     }
 
@@ -107,6 +107,7 @@ describe('ContentSearchService', () => {
     expect(subject).toBeTruthy();
   });
 
+
   describe('AddSearchProviders', () => {
     it('should call addSearchProvider for every provider in the list', () => {
       const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
@@ -126,9 +127,7 @@ describe('ContentSearchService', () => {
 
       expect(searchProviderStub.addSearchProvider).toHaveBeenCalledWith('mock-provider', 'mock-provider-key', mockContentSearchAdapter);
     });
-  });
 
-  describe('AddSearchProvider', () => {
     it('should check that the specified provider configuration is valid', () => {
       const configService = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
       configService.validateProviderConfig = jasmine.createSpy('validateProviderConfig');
@@ -137,7 +136,7 @@ describe('ContentSearchService', () => {
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'mock-provider';
 
-      subject.addSearchProvider(providerConfig);
+      subject.addSearchProviders([providerConfig]);
 
       expect(configService.validateProviderConfig).toHaveBeenCalledWith(providerConfig);
     });
@@ -153,30 +152,15 @@ describe('ContentSearchService', () => {
       providerConfig.providerKey = 'mock-provider-key';
       providerConfig.searchAdapter = mockContentSearchAdapter;
 
-      subject.addSearchProvider(providerConfig);
+      subject.addSearchProviders([providerConfig]);
 
       expect(searchProviderStub.addSearchProvider).toHaveBeenCalledWith('mock-provider', 'mock-provider-key', mockContentSearchAdapter);
-    });
-
-    it('should NOT re-register providers that have already been added', () => {
-      const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
-      const searchProviderStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
-      searchProviderStub.searchProviders$ = of(<any>[{ name: 'mock-provider' }]);
-      const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
-      searchProviderStub.addSearchProvider = jasmine.createSpy('addSearchProvider');
-      const providerConfig = new MockProviderConfig();
-      providerConfig.providerName = 'mock-provider';
-      providerConfig.providerKey = 'mock-provider-key';
-      providerConfig.searchAdapter = mockContentSearchAdapter;
-
-      subject.addSearchProvider(providerConfig);
-
-      expect(searchProviderStub.addSearchProvider).not.toHaveBeenCalled();
     });
 
     it('should select a provider that has already been added if there is no provider selected', () => {
       const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
       const searchProviderStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderStub.addSearchProvider = () => 'provider-id';
       searchProviderStub.searchProviders$ = of(<any>[{ id: 'provider-id', name: 'mock-provider' }]);
       searchProviderStub.selectedSearchProviderId$ = of('');
       const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
@@ -185,7 +169,7 @@ describe('ContentSearchService', () => {
       providerConfig.providerName = 'mock-provider';
       providerConfig.searchAdapter = mockContentSearchAdapter;
 
-      subject.addSearchProvider(providerConfig);
+      subject.addSearchProviders([providerConfig]);
 
       expect(searchProviderStub.selectSearchProvider).toHaveBeenCalledWith('provider-id');
     });
@@ -193,41 +177,58 @@ describe('ContentSearchService', () => {
     it('should set the first provider that is registered as being selected by default', () => {
       const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
       const searchProviderStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderStub.searchProviders$ = of(<any>[{ id: '1', key: 'key', name: 'mock-provider' }, { id: '2', key: 'key2', name: 'mock-provider-2' }]);
+      const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
+      searchProviderStub.selectSearchProvider = jasmine.createSpy('selectSearchProvider');
+
+      const providerConfig = new MockProviderConfig();
+      providerConfig.providerName = 'mock-provider';
+      providerConfig.providerKey = 'key';
+      providerConfig.searchAdapter = mockContentSearchAdapter;
+
+      const providerConfig2 = new MockProviderConfig();
+      providerConfig2.providerName = 'mock-provider-2';
+      providerConfig2.providerKey = 'key2';
+      providerConfig2.searchAdapter = mockContentSearchAdapter;
+
+      subject.addSearchProviders([providerConfig, providerConfig2]);
+
+      expect(searchProviderStub.selectSearchProvider).toHaveBeenCalledWith('1');
+    });
+
+    it('should select the provider that is set in the contentSearchOptions as being selected by default', () => {
+      const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
+      const searchProviderStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderStub.addSearchProvider = () => '2';
+
+      const configService = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+      spyOnProperty(configService, 'options', 'get').and.returnValue(<any>{
+        selectedProviderKey: 'key2'
+      });
 
       const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
       searchProviderStub.selectSearchProvider = jasmine.createSpy('selectSearchProvider');
 
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'mock-provider';
+      providerConfig.providerKey = 'key';
       providerConfig.searchAdapter = mockContentSearchAdapter;
 
-      subject.addSearchProvider(providerConfig);
+      const providerConfig2 = new MockProviderConfig();
+      providerConfig2.providerName = 'mock-provider-2';
+      providerConfig2.providerKey = 'key2';
+      providerConfig2.searchAdapter = mockContentSearchAdapter;
 
-      expect(searchProviderStub.selectSearchProvider).toHaveBeenCalled();
-    });
+      subject.addSearchProviders([providerConfig, providerConfig2]);
 
-    it('should NOT set subsequent registered providers as being selected by default', () => {
-      const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
-      const searchProviderStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
-      const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
-      searchProviderStub.selectSearchProvider = jasmine.createSpy('selectContentCatalog');
-
-      const providerConfig = new MockProviderConfig();
-      providerConfig.providerName = 'first-mock-provider';
-      providerConfig.searchAdapter = mockContentSearchAdapter;
-
-      subject.addSearchProvider(providerConfig);
-      providerConfig.providerName = 'second-mock-provider';
-      providerConfig.searchAdapter = mockContentSearchAdapter;
-
-      subject.addSearchProvider(providerConfig);
-
-      expect(searchProviderStub.selectSearchProvider).toHaveBeenCalledTimes(1);
+      expect(configService.options.selectedProviderKey).toEqual(providerConfig2.providerKey);
+      expect(searchProviderStub.selectSearchProvider).toHaveBeenCalledWith('2');
     });
 
     describe('Component Registration', () => {
       it('should register the custom search bar component when specified', () => {
         const providerfacadeStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        providerfacadeStub.searchProviders$ = of(<any>[{ id: 'provider-id', name: 'mock-provider' }]);
         providerfacadeStub.addSearchProvider = () => 'provider-id';
         const componentRegistrationServiceStub = TestBed.inject(
           ComponentRegistrationService
@@ -243,7 +244,7 @@ describe('ContentSearchService', () => {
         providerConfig.searchAdapter = mockContentSearchAdapter;
         providerConfig.components.searchComponent.componentOverride = MockSearchBarComponent;
 
-        subject.addSearchProvider(providerConfig);
+        subject.addSearchProviders([providerConfig]);
 
         expect(componentRegistrationServiceStub.registerComponent).toHaveBeenCalledWith(
           jasmine.any(String),
@@ -268,7 +269,7 @@ describe('ContentSearchService', () => {
         providerConfig.providerName = 'mock-provider';
         providerConfig.searchAdapter = mockContentSearchAdapter;
 
-        subject.addSearchProvider(providerConfig);
+        subject.addSearchProviders([providerConfig]);
 
         expect(componentRegistrationServiceStub.registerComponent).toHaveBeenCalledWith(
           jasmine.any(String),
@@ -301,7 +302,7 @@ describe('ContentSearchService', () => {
             }
           }
         };
-        subject.addSearchProvider(<any>providerConfig);
+        subject.addSearchProviders([<any>providerConfig]);
 
         expect(registerSpy.calls.all()[3].args).toEqual([
           jasmine.any(String),
@@ -333,7 +334,7 @@ describe('ContentSearchService', () => {
             resultsComponent: {}
           }
         };
-        subject.addSearchProvider(<any>providerConfig);
+        subject.addSearchProviders([<any>providerConfig]);
 
         expect(registerSpy.calls.all()[3].args).toEqual([
           jasmine.any(String),
@@ -367,7 +368,7 @@ describe('ContentSearchService', () => {
             }
           }
         };
-        subject.addSearchProvider(<any>providerConfig);
+        subject.addSearchProviders([<any>providerConfig]);
 
         expect(registerSpy.calls.all()[3].args).toEqual([
           jasmine.any(String),
