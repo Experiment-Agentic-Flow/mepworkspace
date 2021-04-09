@@ -3,13 +3,15 @@ import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { DirectCostsEffects } from './+state/direct-costs.effects';
-import { DIRECT_COSTS_FEATURE_KEY, directCostsReducer } from './+state/direct-costs.reducer';
+import * as fromDirectCosts from './+state/direct-costs.reducer';
 import { DirectCostsConfig } from './config/direct-costs.config';
 
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(DIRECT_COSTS_FEATURE_KEY, directCostsReducer),
+    StoreModule.forFeature(fromDirectCosts.DIRECT_COSTS_FEATURE_KEY, fromDirectCosts.reducer, {
+      initialState: fromDirectCosts.initialState,
+    }),
     EffectsModule.forFeature([DirectCostsEffects]),
   ],
 })

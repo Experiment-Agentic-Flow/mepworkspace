@@ -1,8 +1,8 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { DirectCostsState } from './direct-costs.reducer';
+import { DirectCostsState, DIRECT_COSTS_FEATURE_KEY } from './direct-costs.reducer';
 
 // Lookup the 'DirectCosts' feature state managed by NgRx
-export const getDirectCostsState = createFeatureSelector<DirectCostsState>('directCosts');
+export const getDirectCostsState = createFeatureSelector<DirectCostsState>(DIRECT_COSTS_FEATURE_KEY);
 
 export const getIsPanelOpened = createSelector(getDirectCostsState, (state: DirectCostsState) => state.isPanelOpened);
 

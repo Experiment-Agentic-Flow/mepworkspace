@@ -1,3 +1,4 @@
+import { using } from 'jasmine-test-cases';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
@@ -41,16 +42,10 @@ describe('DirectCostsComponent', () => {
   });
 
   describe('Direct Costs side panel', () => {
-    it('should open', () => {
+    using.cases([true, false]).it('should open or close the Direct Costs side panel', (isPanelOpened: boolean) => {
       spyOn(directCostsFacadeStub, 'togglePanel');
-      component.onOpenDirectCostsPanel();
+      component.onToggleDirectCostsPanel(isPanelOpened);
       expect(directCostsFacadeStub.togglePanel).toHaveBeenCalledWith(true);
-    });
-
-    it('should close', () => {
-      spyOn(directCostsFacadeStub, 'togglePanel');
-      component.onCloseDirectCostsPanel();
-      expect(directCostsFacadeStub.togglePanel).toHaveBeenCalledWith(false);
     });
   });
 });

@@ -7,13 +7,13 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 })
 export class DirectCostsPanelComponent implements OnInit {
   @Input() isPanelOpened: boolean;
-  @Output() public onCloseDirectCostsPanel = new EventEmitter<any>();
+  @Output() closeDirectCostsPanel = new EventEmitter<any>();
 
   constructor() {}
 
   ngOnInit(): void {}
 
   onClosePanel() {
-    this.onCloseDirectCostsPanel.emit('close');
+    this.closeDirectCostsPanel.emit('close');
   }
 }

@@ -5123,11 +5123,12 @@
                 "output": "assets/i18n"
               }
             ],
-            "styles": [              
+            "styles": [
               "node_modules/devextreme/dist/css/dx.common.css",
               "node_modules/devextreme/dist/css/dx.light.css",
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
-              "apps/contentbrowser/src/styles.scss"],
+              "apps/contentbrowser/src/styles.scss"
+            ],
             "scripts": ["node_modules/jquery/dist/jquery.min.js", "node_modules/bootstrap/dist/js/bootstrap.bundle.js"],
             "stylePreprocessorOptions": {
               "includePaths": ["apps/contentbrowser/src/styles"]
@@ -5250,10 +5251,7 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "apps/contentbrowser/tsconfig.app.json",
-              "apps/contentbrowser/tsconfig.spec.json"
-            ],
+            "tsConfig": ["apps/contentbrowser/tsconfig.app.json", "apps/contentbrowser/tsconfig.spec.json"],
             "exclude": ["**/node_modules/**"]
           }
         },
@@ -5691,7 +5689,10 @@
           "options": {
             "main": "libs/hcui/direct-costs/feature/src/test.ts",
             "tsConfig": "libs/hcui/direct-costs/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/direct-costs/feature/karma.conf.js"
+            "karmaConfig": "libs/hcui/direct-costs/feature/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           }
         }
       },
@@ -5719,7 +5720,10 @@
           "options": {
             "main": "libs/hcui/direct-costs/ui/src/test.ts",
             "tsConfig": "libs/hcui/direct-costs/ui/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/direct-costs/ui/karma.conf.js"
+            "karmaConfig": "libs/hcui/direct-costs/ui/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           }
         }
       },
