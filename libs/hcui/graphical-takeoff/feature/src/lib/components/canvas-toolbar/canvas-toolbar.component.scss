@@ -16,6 +16,15 @@
   }
 }
 
+
+:host ::ng-deep .canvas-toolbar-controls.toolbar-disabled * {
+  pointer-events: none !important;
+  color: gray !important;
+  & button.btnactive {
+    background-color: #ffffff !important;
+  }
+}
+
 .canvas-toolbar-controls {
   display: flex;
   justify-content: flex-start;

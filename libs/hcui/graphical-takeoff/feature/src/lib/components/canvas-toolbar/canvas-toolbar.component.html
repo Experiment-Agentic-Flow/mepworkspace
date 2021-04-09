@@ -1,4 +1,4 @@
-<div class="canvas-toolbar-controls">
+<div class="canvas-toolbar-controls" [class.toolbar-disabled]="disabled">
   <div class="control-section">
     <div class="inner-container scale-container right-separator">
       <ng-select
@@ -15,7 +15,7 @@
         [placeholder]="scaleDropDownPlaceholderText"
         [closeOnSelect]="true"
         [class.no-scale-set]="!_selectedScaleId"
-        [disabled]="isScaleSelectorDisabled"
+        [disabled]="isScaleSelectorDisabled || disabled"
       >
         <ng-template ng-loadingspinner-tmp>
           <span class="compass-icon-x"></span>

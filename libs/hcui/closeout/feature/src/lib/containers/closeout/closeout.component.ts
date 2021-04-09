@@ -1,4 +1,3 @@
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -44,7 +43,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   laborAsync = this.closeoutFacade.labor$;
   breakdownAsync = this.closeoutFacade.breakdown$;
   finalPricingState: FinalPricingPayloadModel;
-  featureFlagData$: Observable<FeatureToggleData>;
 
   paramObj = {};
   currency$ = this.estimatesFacade.currency$;
@@ -140,7 +138,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     this.nextButtonText = this.nextButtonTranslation = this.translocoService.translate(
       'closeout.header.rentalEquipment'
     );
-    this.featureFlagData$ = this.closeoutStateService.featureFlagData$;
 
     combineLatest([this.estimatesFacade.allEstimates$, this.closeoutFacade.finalPricing$])
       .pipe(

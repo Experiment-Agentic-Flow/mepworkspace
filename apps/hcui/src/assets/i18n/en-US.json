@@ -874,6 +874,7 @@
     "addNewItemList": "Add New Item List",
     "addNewTakeoffList": "Add New Takeoff List",
     "createItem": "Create Item",
+    "createList": "Create List",
     "editFolder": "Edit Folder",
     "editItemList": "Edit Item List",
     "editTakeoffList": "Edit Takeoff List",
@@ -901,11 +902,12 @@
     "createTakeoffList": "Create Takeoff List",
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
-    "takeoffLists": "Takeoff Lists",
+    "takeoffLists": "Favorites Lists",
     "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
+    "createItemList": "Create Item List",
     "deleteFolderDialog": {
       "title": "Delete Folder?",
       "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from \"My Content\", and any custom items within them will not be able to be taken off in future estimates.",
@@ -921,7 +923,7 @@
       "deleteItemListErrorMessage": "Error with item list deletion"
     },
     "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.",
-    "createItemList": "Create Item List"
+    "noFavoritesMessage": "There are no lists here! Click \"Create List\" to add your first favorite list."
   },
   "itemList": {
     "description": "Item Description",
@@ -939,7 +941,7 @@
   "sidebar": {
     "itemLibrary": "Item Library",
     "assemblyLibrary": "Assembly Library",
-    "takeoffLists": "Favorites"
+    "takeoffLists": "Favorites Lists"
   },
   "eula": {
     "decline": "Decline",
@@ -1157,6 +1159,18 @@
       "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns"
+    },
+    "workBreakdownData": {
+      "requestCustomerWBSForestFailed": "Failed to create customer Work Breakdown repository",
+      "requestCustomerWBSForestFailedStatus": "Failed to create customer Work Breakdown repository. Status: {{resultStatus}}",
+      "requestWorkBreakdownDataFailed": "Failed to load Work Breakdown data",
+      "customerWorkBreakdownDataFailed": "Failed to setup Work Breakdown data",
+      "referenceData": "Reference data not found for region {{region}} and industry {{industry}}",
+      "requestWorkBreakdownValueFailed": "Failed to create Work Breakdown value {{statusNumber}}, {{statusText}}",
+      "requestListWorkBreakdownCategoriesFailed": "Failed to list Work Breakdown categories",
+      "requestAdditionalWorkBreakdownCategoriesFailed": "Failed to create additional Work Breakdown categories",
+      "referenceDataCategory": "Work Breakdown data reference category not defined",
+      "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository"
     }
   },
   "countries": {
