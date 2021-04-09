@@ -23,6 +23,10 @@
     [selectedEstimateId]="selectedEstimateId"
     [featureWbs]="featureWbs"
     [panelWidth]="382"
+    [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
+    [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
+    (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
+    (cancelManageWbs)="toggleManageWbsSlider(false)"
     [quantity]="customItemQuantity"
     [forGraphicalTakeoff]="true"
 ></mep-takeoff-add-custom-item>

@@ -33,11 +33,7 @@
 }
 
 :host ::ng-deep #takeoffAddItem .manage-work-breakdowns {
-  .panel-footer {
-    margin-bottom: 72px;
-  }
-
   .panel-content {
-    height: calc(100% - 108px);
+    height: calc(100% - 190px);
   }
 }

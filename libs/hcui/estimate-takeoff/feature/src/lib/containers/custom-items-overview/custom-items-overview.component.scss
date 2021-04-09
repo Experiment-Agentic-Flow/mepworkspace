@@ -4,11 +4,7 @@
 }
 
 :host ::ng-deep #takeoffItemSlider .manage-work-breakdowns {
-  .panel-footer {
-    margin-bottom: 72px;
-  }
-
   .panel-content {
-    height: calc(100% - 167px);
+    height: calc(100% - 82px);
   }
 }

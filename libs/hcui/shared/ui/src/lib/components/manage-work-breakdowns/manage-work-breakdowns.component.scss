@@ -22,11 +22,16 @@
   }
 
   .panel-footer {
-    height: 60px;
+    height: 48px;
+    min-height: 48px;
   }
 
   #btnSaveManageWbs {
     margin-left: 10px;
+  }
+
+  .side-panel-right.open {
+    z-index: 1601 !important;
   }
 }
 
