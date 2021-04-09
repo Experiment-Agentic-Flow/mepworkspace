@@ -25,6 +25,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
   private isAlive = true;
+  
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,

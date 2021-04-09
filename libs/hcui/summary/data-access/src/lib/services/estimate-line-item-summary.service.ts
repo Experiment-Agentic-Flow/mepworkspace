@@ -55,10 +55,6 @@ export class EstimateLineItemSummaryService {
     return this.gridDataSourceConfig;
   }
 
-  reloadGridData() {
-    this.gridDataSourceConfig?.dataSource.reload();
-  }
-
   getNotifications(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
       this.summaryConfig.estimateLineItemURI +
