@@ -122,7 +122,6 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
         (result) => {
           this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
           this.lineItemSummaryService.reloadGridData();
-
         }, 
         (error) => {
           this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
