@@ -249,6 +249,7 @@ describe('GraphicalTakeoffComponent', () => {
         selectedEstimateLineItem$: of(),
         userId$: of(),
         featureWBS$: EMPTY,
+        lastUsedNode$: EMPTY,
 
         addCanvasCommand(command: CanvasCommand) { },
         addEstimateItem (estimateLineItem: EstimateLineItem, node: WbsNode){},
@@ -2182,6 +2183,7 @@ describe('GraphicalTakeoffComponent', () => {
   it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(true);
+    stateService.lastUsedNode$ = of(null);
     stateService.customerWbsNodes$ = of(<WbsNode[]>{});
 
     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -2197,12 +2199,40 @@ describe('GraphicalTakeoffComponent', () => {
   it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(false);
+    stateService.lastUsedNode$ = of(null);
 
     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(component.wbsNodes$).toBe(EMPTY);
+  });
+
+  it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
+    stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
+    stateService.featureWBS$ = of(true);
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emit = [];
+    component.selectedWbsNode$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(wbsNode);
+  });
+
+  it('should set selectedWbsNode$ to EMPTY when featureWBS$ is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(false);
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.selectedWbsNode$).toBe(EMPTY);
   });
 
   it('should cancel the current takeoff when no buttons are active on the takeoff toolbar', () => {
