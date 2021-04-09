@@ -53,7 +53,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private filteringService: FilteringService,
     private groupingService: GroupingService,
     private translocoLocaleService: TranslocoLocaleService,
-    private summaryFacade: SummaryFacade
+    private summaryFacade: SummaryFacade,
+
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -86,6 +87,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       })
     );
   }
+  reloadGridData() {
+    this.mepGrid.dxGrid.instance.refresh();
+  }
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
@@ -96,6 +100,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions);
         this.gridOptions.dataSource = dataSourceConfig.dataSource;
       });
+
 
     this.summaryFacade.priceUpdateEstimateLineItems$
       .pipe(
