@@ -187,7 +187,10 @@ describe('TakeoffListsComponent', () => {
     });
   });
 
-  it('should display a title for the take off lists', async () => {
+  it('should display a title for the take off lists if takeoffLists$ has elements', async () => {
+    const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+    spyOnProperty(itemManagerFacade, "takeoffLists$").and.returnValue(of([{}, {}]));
+
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
     fixture.whenStable();
@@ -196,7 +199,10 @@ describe('TakeoffListsComponent', () => {
     expect(listComponent.title).toBeDefined();
   });
 
-  it('should display the take off lists as a card view', () => {
+  it('should display the take off lists as a card view if takeoffLists$ has elements', () => {
+    const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+    spyOnProperty(itemManagerFacade, "takeoffLists$").and.returnValue(of([{}, {}]));
+    
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
 

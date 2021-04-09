@@ -1,0 +1,38 @@
+[
+  {
+    "stabiGUID": "1",
+    "manufacturer": "Belimo",
+    "category": "pipe",
+    "componentGroup": "Pipes",
+    "productClass": "",
+    "productType": "",
+    "productName": ""
+  },
+  {
+    "stabiGUID": "2",
+    "manufacturer": "Trimble Generic",
+    "category": "valve",
+    "componentGroup": "Valves",
+    "productClass": "Valve",
+    "productType": "Ball Valve",
+    "productName": "Ball Valve Nickel plated brass"
+  },
+  {
+    "stabiGUID": "3",
+    "manufacturer": "Grundfos",
+    "category": "pipe",
+    "componentGroup": "Pipes",
+    "productClass": "Pipe",
+    "productType": "Pipe",
+    "productName": "Welded pipe galvanized Pipe Steel"
+  },
+  {
+    "stabiGUID": "4",
+    "manufacturer": "Belimo",
+    "category": "other",
+    "componentGroup": "Accessories",
+    "productClass": "Accessories",
+    "productType": "Electric Actuator",
+    "productName": "Pneumatic servomotor Electric Acuator"
+  }
+]

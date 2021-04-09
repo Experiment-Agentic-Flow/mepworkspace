@@ -1,0 +1,95 @@
+import { TestBed } from '@angular/core/testing';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { AccordionComponent } from './accordion.component';
+
+describe('AccordionComponent', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [DevextremeTestDoublesModule],
+      declarations: [AccordionComponent],
+    })
+      .compileComponents();
+  });
+
+  beforeEach(() => {
+  });
+
+  it('should create', () => {
+    const fixture = TestBed.createComponent(AccordionComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(component).toBeTruthy();
+  });
+
+  it('should initialize expanded if no previous state is read from local storage', () => {
+    const fixture = TestBed.createComponent(AccordionComponent);
+    const component = fixture.componentInstance;
+
+    component.storageKey = undefined;
+    window.localStorage.getItem = jasmine.createSpy('getItem');
+    fixture.detectChanges();
+
+    expect(window.localStorage.getItem).not.toHaveBeenCalled();
+    expect(component.selectedItems).toEqual([{}]);
+  });
+
+  it('should initialize expanded if expanded state is read from local storage', () => {
+    const fixture = TestBed.createComponent(AccordionComponent);
+    const component = fixture.componentInstance;
+
+    component.storageKey = 'storage-key';
+    window.localStorage.getItem = jasmine.createSpy('getItem').withArgs(component.storageKey).and.returnValue('expand');
+    fixture.detectChanges();
+
+    expect(window.localStorage.getItem).toHaveBeenCalled();
+    expect(component.selectedItems).toEqual([{}]);
+  });
+
+  it('should initialize collapsed if collapsed state is read from local storage', () => {
+    const fixture = TestBed.createComponent(AccordionComponent);
+    const component = fixture.componentInstance;
+
+    component.storageKey = 'storage-key';
+    window.localStorage.getItem = jasmine.createSpy('getItem').withArgs(component.storageKey).and.returnValue('collapse');
+    fixture.detectChanges();
+
+    expect(window.localStorage.getItem).toHaveBeenCalled();
+    expect(component.selectedItems).toEqual([]);
+  });
+
+  it('should not store state in local storage when no storage key is set and accordion is opened/closed', () => {
+    const fixture = TestBed.createComponent(AccordionComponent);
+    const component = fixture.componentInstance;
+
+    component.storageKey = undefined;
+    window.localStorage.setItem = jasmine.createSpy('setItem');
+    component.onSelectionChanged({ removedItems: [] });
+    fixture.detectChanges();
+
+    expect(window.localStorage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('should store expanded state in local storage when accordion is closed', () => {
+    const fixture = TestBed.createComponent(AccordionComponent);
+    const component = fixture.componentInstance;
+
+    component.storageKey = 'storage-key';
+    window.localStorage.setItem = jasmine.createSpy('setItem');
+    component.onSelectionChanged({ removedItems: [] });
+    fixture.detectChanges();
+
+    expect(window.localStorage.setItem).toHaveBeenCalledWith(component.storageKey, 'expand');
+  });
+
+  it('should store collapsed state in local storage when accordion is closed', () => {
+    const fixture = TestBed.createComponent(AccordionComponent);
+    const component = fixture.componentInstance;
+
+    component.storageKey = 'storage-key';
+    window.localStorage.setItem = jasmine.createSpy('setItem');
+    component.onSelectionChanged({ removedItems: [{}] });
+    fixture.detectChanges();
+
+    expect(window.localStorage.setItem).toHaveBeenCalledWith(component.storageKey, 'collapse');
+  });
+});

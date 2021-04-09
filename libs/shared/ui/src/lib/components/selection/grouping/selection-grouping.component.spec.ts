@@ -341,6 +341,34 @@ describe('SelectionGroupingComponent', () => {
       expect(selectedGroupings.length).toEqual(1);
     });
 
+    it('should reset selected item on new grouping selection box', () => {
+      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const component = fixture.componentInstance;
+      component.availableList = [
+        {
+          id: '1',
+          name: 'Group 1',
+        },
+        {
+          id: '2',
+          name: 'Group 2',
+        },
+      ];
+      fixture.detectChanges();
+
+      let newGroupingSelectionBox = fixture.debugElement
+        .query(By.directive(DxSelectBoxComponent))
+        .injector.get(DxSelectBoxComponent);
+      newGroupingSelectionBox.value = '1';
+      newGroupingSelectionBox.onValueChanged.emit({ value: '1' });
+      fixture.detectChanges();
+
+      newGroupingSelectionBox = fixture.debugElement
+        .query(By.directive(DxSelectBoxComponent))
+        .injector.get(DxSelectBoxComponent);
+      expect(newGroupingSelectionBox.value).toBeNull();
+    });
+
     it('should not add the item for grouping if selected id is null', () => {
       const fixture = TestBed.createComponent(SelectionGroupingComponent);
       const component = fixture.componentInstance;

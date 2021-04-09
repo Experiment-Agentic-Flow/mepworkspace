@@ -12,7 +12,7 @@ import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { GroupPickerService } from '../../services/grouping.service';
+import { GroupingService } from '../../services/grouping.service';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
@@ -116,7 +116,7 @@ describe('SummaryGridComponent', () => {
           { provide: Router, useFactory: () => routerStub },
           { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
           { provide: SummaryDataAccessConfig, useValue: {} },
-          { provide: GroupPickerService, useFactory: () => groupingServiceStub },
+          { provide: GroupingService, useFactory: () => groupingServiceStub },
           { provide: TranslocoLocaleService, useFactory: () => translocoLocaleServiceStub },
         ],
       }).compileComponents();
@@ -647,7 +647,7 @@ describe('SummaryGridComponent', () => {
 
   describe('group picker', () => {
     it('should register only those columns that are configured to be allowed for grouping with the group picker', () => {
-      const groupingService = TestBed.inject(GroupPickerService);
+      const groupingService = TestBed.inject(GroupingService);
       const addGroupsSpy = spyOn(groupingService, 'addGroups');
 
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
@@ -669,7 +669,7 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should apply the updated grouping when the selected groups are changed', () => {
-      const groupingService = TestBed.inject(GroupPickerService);
+      const groupingService = TestBed.inject(GroupingService);
       const selectedGroupSubject = new BehaviorSubject([]);
       groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
@@ -696,11 +696,9 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should set group keys for rollup grid items', () => {
-      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      const groupingService = TestBed.inject(GroupPickerService);
+      const groupingService = TestBed.inject(GroupingService);
       const selectedGroupSubject = new BehaviorSubject([]);
       groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
-      spyOn(estimateLineItemSummaryService, 'setGroupKeys');
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
       configFactory.getGridOptions = () => {
         return {
@@ -719,11 +717,11 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      expect(estimateLineItemSummaryService.setGroupKeys).toHaveBeenCalledWith(['columnA']);
+      expect(fixture.componentInstance.requestOptions.groupKeys).toEqual(['columnA']);
     });
 
     it('should disable column editing while grouping is applied', () => {
-      const groupingService = TestBed.inject(GroupPickerService);
+      const groupingService = TestBed.inject(GroupingService);
       const selectedGroupSubject = new BehaviorSubject([]);
       groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
@@ -748,7 +746,7 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should add readonly styles to editable column while grouping is applied', () => {
-      const groupingService = TestBed.inject(GroupPickerService);
+      const groupingService = TestBed.inject(GroupingService);
       const selectedGroupSubject = new BehaviorSubject([]);
       groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
@@ -786,7 +784,7 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should not add readonly styles to editable column while grouping applied already', () => {
-      const groupingService = TestBed.inject(GroupPickerService);
+      const groupingService = TestBed.inject(GroupingService);
       const selectedGroupSubject = new BehaviorSubject([]);
       groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
@@ -828,7 +826,7 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should enable column editing and remove readonly styles for editable column', () => {
-      const groupingService = TestBed.inject(GroupPickerService);
+      const groupingService = TestBed.inject(GroupingService);
       const selectedGroupSubject = new BehaviorSubject(['columnA']);
       groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
       const configFactory = TestBed.inject(SummaryGridConfigFactory);
