@@ -1,7 +1,7 @@
 import { ActionsOptions } from "../components/content-panels/action-panel/action-panel-options";
 
 /**
- * Options to customize the look and functionality of content search
+ * Options to customize the look and functionality of content search at initialisation
  */
 export class ContentSearchOptions {
   constructor() { }
@@ -9,6 +9,8 @@ export class ContentSearchOptions {
   showFilterPanel = true;
   /** Allow search results to be retained after the search window/screen is no longer displayed  */
   persistSearchState = false;
+
+  selectedProviderKey: string = '';
 
   private _searchTerm = '';
   get searchTerm() {
