@@ -24,16 +24,3 @@
     padding: 8px;
   }
 }
-
-:host ::ng-deep #takeoffAddItem {
-  .side-panel-right.open {
-    height: calc(100% - 166px);
-    margin-top: 95px;
-  }
-}
-
-:host ::ng-deep #takeoffAddItem .manage-work-breakdowns {
-  .panel-content {
-    height: calc(100% - 190px);
-  }
-}

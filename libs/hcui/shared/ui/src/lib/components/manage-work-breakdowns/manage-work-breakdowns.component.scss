@@ -20,6 +20,10 @@
     background-color: $col_gray_light;
     padding: 0px;
   }
+  
+  .panel-content {
+    height: calc(100% - 95px);
+  }
 
   .panel-footer {
     height: 48px;
@@ -31,7 +35,7 @@
   }
 
   .side-panel-right.open {
-    z-index: 1601 !important;
+    z-index: 2001 !important;
   }
 }
 
