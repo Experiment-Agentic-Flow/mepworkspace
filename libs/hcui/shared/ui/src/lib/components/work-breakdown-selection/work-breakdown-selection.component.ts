@@ -12,6 +12,8 @@ export class WorkBreakdownSelectionComponent implements OnInit {
   @Input() items: WbsNode[];
   @Input() isFeatureBaseManageWBS: boolean = false;
 
+  @Input() selectedItem: WbsNode;
+
   constructor() {}
 
   ngOnInit() {
@@ -28,7 +30,7 @@ export class WorkBreakdownSelectionComponent implements OnInit {
     return wbsNode;
   }
 
-  onChanges(event: WbsNode) {
+  onNodeChange(event: WbsNode) {
     //when a new wbs is created, the items list is sorted alphabetically
     if (event != null && !this.items.find(item => item.nodeName === event.nodeName)) {
       this.items = [...this.items, event];

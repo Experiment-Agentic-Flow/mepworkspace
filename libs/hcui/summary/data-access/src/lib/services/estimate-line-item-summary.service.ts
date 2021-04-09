@@ -12,13 +12,13 @@ import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { QuoteGetModel } from '../models/quote-get.model';
 import { SummaryNotification } from '../models/summary-notification-model';
+import { SummaryRequestOptions } from '../models/summary-request-options';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateLineItemSummaryService {
   private rollUpKeys = ['itemId', 'sizeString'];
-  private groupKeys = [];
   private gridDataSourceConfig: { store: CustomStore; dataSource: DataSource };
   private estimateFilter = [];
 
@@ -29,18 +29,21 @@ export class EstimateLineItemSummaryService {
     private summaryFacade: SummaryFacade
   ) { }
 
-  getDataSourceConfiguration(estimateId: string, accessToken: string): { store: CustomStore; dataSource: DataSource } {
+  getDataSourceConfiguration(requestOptions: SummaryRequestOptions): { store: CustomStore; dataSource: DataSource } {
+    if(!requestOptions.authorizationToken) throw new Error('invalid options: authorization token was not provided');
+    if(!requestOptions.estimateId) throw new Error('invalid options: estimate id was not provided');
+    
     const options: Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
-      loadUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records/summary/${estimateId}`,
+      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
+      loadUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records/summary/${requestOptions.estimateId}`,
       updateUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records`,
       errorHandler: (error) => this.onErrorHandler(error)
     };
 
     const store = createStore(options);
 
-    this.estimateFilter = [['estimateId', '=', estimateId]];
+    this.estimateFilter = [['estimateId', '=', requestOptions.estimateId]];
     const dataSource = new DataSource({
       store: store,
       reshapeOnPush: true,
@@ -150,17 +153,13 @@ export class EstimateLineItemSummaryService {
     );
   }
 
-  setGroupKeys(groupKeys: string[]) {
-    this.groupKeys = groupKeys;
-  }
-
-  private onBeforeSend(method: any, options: any, accessToken: string): any {
+  private onBeforeSend(method: any, options: any, requestOptions: SummaryRequestOptions): any {
     options.headers = {
-      Authorization: accessToken,
+      Authorization: requestOptions.authorizationToken,
     };
 
     if (method === 'load') {
-      options.url = `${options.url}?rollUpKeys=${JSON.stringify([...this.rollUpKeys, ...this.groupKeys])}`;
+      options.url = `${options.url}?rollUpKeys=${JSON.stringify([...this.rollUpKeys, ...(requestOptions.groupKeys || [])])}`;
     }
 
     return options;

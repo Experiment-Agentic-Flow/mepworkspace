@@ -24,6 +24,7 @@ describe('CustomItemsOverviewComponent', () => {
     prepareWbsNodeCreation() {},
     wbsLastCreatedNode$: EMPTY,
     featureWBS$: EMPTY,
+    lastUsedNode$: EMPTY,
     currencySymbol$: of(),
     get isEUContent$() {
       return of();
@@ -34,7 +35,7 @@ describe('CustomItemsOverviewComponent', () => {
     get isSwissRegion$() {
       return of();
     },
-    addEstimateItem() {}
+    addEstimateItem() {},
   };
 
   const estimateLineItemServiceStub: EstimateLineItemService = <any>{
@@ -219,6 +220,7 @@ describe('CustomItemsOverviewComponent', () => {
   it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(true);
+    stateService.lastUsedNode$ = of(null);
     stateService.customerWbsNodes$ = of(<WbsNode[]>{});
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
@@ -234,6 +236,7 @@ describe('CustomItemsOverviewComponent', () => {
   it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureWBS$ = of(false);
+    stateService.lastUsedNode$ = of(null);
 
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
@@ -288,5 +291,32 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(spinnerSubmittedSourceSpy).toHaveBeenCalledWith(false);
     expect(spinnerSourceSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
+    stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
+    stateService.featureWBS$ = of(true);
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emit = [];
+    component.selectedWbsNode$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(wbsNode);
+  });
+
+  it('should set selectedWbsNode$ to EMPTY when featureWBS$ is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(false);
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.selectedWbsNode$).toBe(EMPTY);
   });
 });

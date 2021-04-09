@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { ErrorHandler, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ContentBrowserShellComponent } from './content-browser-shell/content-browser-shell.component';
 import { RouterModule, Routes } from '@angular/router';
@@ -17,7 +17,10 @@ import { EffectsModule } from '@ngrx/effects';
 import { ContentBrowserEffects } from './+state/content-browser.effects';
 import { StoreModule } from '@ngrx/store';
 import { reducerTreeView } from './+state/content-browser.reducer';
+import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 
+import { TeklamepProductselectorShellModule } from 'libs/teklamep/productselector/shell/src';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 const routes: Routes = [
   { path: '', redirectTo: '/selector', pathMatch: 'full' },
   { path: 'selector', component: SelectorComponent },
@@ -34,6 +37,7 @@ const routes: Routes = [
     SharedContentSearchUiModule,
     StoreModule.forFeature('TreeView', reducerTreeView),
     EffectsModule.forFeature([ContentBrowserEffects]),
+    TeklamepProductselectorShellModule,
   ],
   declarations: [
     ContentBrowserShellComponent,
@@ -43,5 +47,6 @@ const routes: Routes = [
     GridSelectionListComponent,
   ],
   exports: [ContentBrowserShellComponent, RouterModule],
+  providers: [ContentDataService, ErrorHandlerService, { provide: ErrorHandler, useClass: ErrorHandlerService }],
 })
 export class TeklamepContentBrowserShellModule {}

@@ -9,9 +9,11 @@ import { AppComponent } from './app.component';
 import { httpLoader } from './transloco.loader';
 import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
 import { environment } from '../environments/environment';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
+import { ErrorHandlerService, HttpErrorInterceptor } from '@hcworkspace/teklamep/shared/error';
+import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 @NgModule({
@@ -36,6 +38,19 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
     StoreDevtoolsModule.instrument({ name: 'Content Browser', maxAge: 50 }),
   ],
   providers: [
+    ErrorHandlerService,
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: AuthorizationInterceptor,
+      multi: true,
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpErrorInterceptor,
+      multi: true,
+    },
+    { provide: 'msdsApiUrl', useValue: environment.apiUrl },
+    { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
     httpLoader,
     {
       provide: TRANSLOCO_CONFIG,
