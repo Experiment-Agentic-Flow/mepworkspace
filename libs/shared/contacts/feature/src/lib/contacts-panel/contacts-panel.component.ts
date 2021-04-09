@@ -69,15 +69,15 @@ export class ContactsPanelComponent implements OnInit {
     this.contactChanged.emit(changedObject);
   }
 
-  private dialogResult(callback: () => any, isEdit:boolean): void {
+  private dialogResult(callback: () => any, isEdit: boolean): void {
     if (this.isContactFormChanged()) {
       this.quitDialog().then((dialogResult: any) => {
         if (dialogResult) {
           this.isEdit = isEdit;
-          this.emitChangedObject(false);          
+          this.emitChangedObject(false);
           callback();
         } else {
-          this.currentSelectedContact = this.getContactFromForm();          
+          this.currentSelectedContact = this.getContactFromForm();
         }
       });
     } else {
@@ -87,10 +87,9 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   onOpenPanel() {
-    if (this.currentSelectedContact && this.currentSelectedContact.id) {   
+    if (this.currentSelectedContact && this.currentSelectedContact.id) {
       this.dialogResult(this.resetAndPatch.bind(this), true);
     } else {
-    
       this.dialogResult(this.reset.bind(this), false);
     }
   }

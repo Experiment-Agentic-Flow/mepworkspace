@@ -44,7 +44,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   }
 
   openContactPanelForEdit(event) {
-    this.selectedContact = event.data;
+    this.selectedContact = {...event.data}; //need for detect changes when select again same row 
     this.contactsFacade.openPanel();
   }
 
@@ -53,7 +53,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
       this.contactsFacade.closePanel();
       return true;
     }
-    let navigateAway$: Subject<boolean> = new Subject<boolean>();
+    const navigateAway$: Subject<boolean> = new Subject<boolean>();
     this.quitDialog().then((dialogResult: any) => {      
       if (dialogResult) {
         this.contactsFacade.closePanel();

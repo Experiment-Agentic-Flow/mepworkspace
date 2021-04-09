@@ -51,7 +51,7 @@ export class ConfirmationDialog {
     title: string,
     message: string,
     firstButtonText: string,
-    firstButtonresponse:any,
+    firstButtonResponse:any,
     secondButtonText: string,
     secondButtonCssClass: string,
     secondButtonResponse:any,
@@ -63,7 +63,7 @@ export class ConfirmationDialog {
         {
           text: this.translocoService.translate(firstButtonText),
           onClick: (e) => {
-            return firstButtonresponse;
+            return firstButtonResponse;
           },
         },
         {
