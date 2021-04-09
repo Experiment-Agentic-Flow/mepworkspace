@@ -1,11 +1,11 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { FilteringService } from './filtering.service';
 
-fdescribe('Filtering Service', () => {
+describe('Filtering Service', () => {
   beforeEach(
     waitForAsync(() => {
       const stateService = MockService(StateService, {
