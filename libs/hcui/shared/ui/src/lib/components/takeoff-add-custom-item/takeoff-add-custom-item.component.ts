@@ -36,6 +36,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() isSliderOpen: boolean = true;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
+  @Input() selectedWbsNode: WbsNode;
   @Input() isFeatureBaseManageWBS: boolean = false;
 
   @Input() forGraphicalTakeoff: boolean = false;
@@ -95,7 +96,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         itemType: '',
         manufacturer: '',
         material: '',
-        measureType:'',
+        measureType:'count',
       },
       { validators: sizeValidator }
     );
@@ -109,6 +110,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   handleCustomItemDescriptionChanged($event) {
     this.itemDescriptionChanged.emit($event);
+    this.formUpdated.emit(this.mapToEstimateItem());
   }
 
   onFormSubmit() {
@@ -120,7 +122,11 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         ? this.itemForm.value.workBreakdown
         : { id: null, treeId: null, nodeName: null, forestId: null };
 
+      if (this.featureWbs) {
+        this.selectedWbsNode = selectedNode;
+      }
       this.formSubmitEvent.emit({ estimateItem, node: selectedNode });
+
     }
   }
 
@@ -199,7 +205,13 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   clearForm() {
-    this.itemForm.reset();
+    if (this.featureWbs) {
+      this.itemForm.reset({
+        workBreakdown: this.selectedWbsNode,
+      });
+    } else {
+      this.itemForm.reset();
+    }
     this.initPriceLaborQuantity();
     this.isFormSubmitted = false;
     setTimeout(() => {

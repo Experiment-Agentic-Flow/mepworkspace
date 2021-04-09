@@ -123,6 +123,7 @@ describe('Wbs Reducer', () => {
 
     expect(newState.nodes.length).toBe(2);
     expect(newState.lastCreatedNode).toEqual(node);
+    expect(newState.lastUsedNode).toEqual(node);
   });
 
   it('wbsError action should clear lastCreatedNode', () => {
@@ -172,5 +173,28 @@ describe('Wbs Reducer', () => {
 
     expect(newState.customerForest).toBeNull();
     expect(newState.customerTrees).toEqual([]);
+  });
+
+  it('setLastUsedNode action should set lastUsedNode in state', () => {
+    const initialState: WbsState = <any>{
+      lastUsedNode: null
+    };
+    const expectedNode: WbsNode = <any>{ nodeName: 'testNode' };
+    const action = WbsActions.setLastUserWbsNode({ lastUsedNode: expectedNode });
+
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.lastUsedNode).toEqual(expectedNode);
+  });
+
+  it('resetLastUsedNode action should set lastUsedNode in state', () => {
+    const initialState: WbsState = <any>{
+      lastUsedNode: <any>{ nodeName: 'testNode' }
+    };
+    const action = WbsActions.resetLastUserWbsNode();
+
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.lastUsedNode).toEqual(null);
   });
 });

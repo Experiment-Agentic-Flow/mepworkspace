@@ -9,16 +9,23 @@
   grid-template-columns: 250px 1fr 250px;
   grid-template-rows: 1fr;
   grid-column-gap: 8px;
-  grid-template-areas: 'filters product-list details';
+  grid-template-areas: 'filters products details';
+  font-family: 'Segoe UI', 'Open Sans', sans-serif !important;
 
   .filters-area {
-    background-color: $col_gray_1;
+    background: $col_gray_light;
     grid-area: filters;
   }
-  .product-list-area {
-    background-color: $col_gray_1;
-    grid-area: product-list;
+
+  .products-area {
+    grid-area: products;
+    .product-list {
+      ::ng-deep .list-container {
+        height: calc(100vh - 122px);
+      }
+    }
   }
+
   .details-area {
     grid-area: details;
     background-color: $col_gray_1;
