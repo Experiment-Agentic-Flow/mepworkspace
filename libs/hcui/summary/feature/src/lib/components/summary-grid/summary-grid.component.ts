@@ -228,7 +228,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         startsWith: this.translocoService.translate('newSummary.grid.options.startsWith'),
       },
     };
-    this.gridOptions.filterSyncEnabled = true;
     this.gridOptions.remoteOperations = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.selection = createSelectionOptions({

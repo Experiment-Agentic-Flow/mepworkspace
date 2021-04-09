@@ -19,8 +19,6 @@ import { SummaryRequestOptions } from '../models/summary-request-options';
 export class EstimateLineItemSummaryService {
   private rollUpKeys = ['itemId', 'sizeString'];
   private gridDataSourceConfig: { store: CustomStore; dataSource: DataSource };
-  private estimateFilter = [];
-  private requestOptions: SummaryRequestOptions;
 
   constructor(
     private httpClient: HttpClient,
@@ -32,8 +30,6 @@ export class EstimateLineItemSummaryService {
     if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token not provided');
     if (!requestOptions.estimateId) throw new Error('invalid options: estimate id not provided');
 
-    this.requestOptions = requestOptions;
-
     const options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
@@ -44,11 +40,9 @@ export class EstimateLineItemSummaryService {
 
     const store = createStore(options);
 
-    this.estimateFilter = [['estimateId', '=', requestOptions.estimateId]];
     const dataSource = new DataSource({
       store: store,
       reshapeOnPush: true,
-      filter: [...this.estimateFilter],
     });
 
     this.gridDataSourceConfig = { store, dataSource };
