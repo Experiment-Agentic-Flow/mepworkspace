@@ -59,11 +59,6 @@
   cursor: crosshair !important;
 }
 
-#takeoff-toolbar {
-  z-index: 1000;
-  position: relative;
-}
-
 :host ::ng-deep #takeoff-toolbar.disabled .takeoff-toolbar-container .trimble-icon-anchor {
   border-color: #d3d3d3;
   background-color: white;

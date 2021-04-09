@@ -236,7 +236,7 @@
   [alwaysShowClearButtonOnQuantity]="true"
   (formCanceled)="onCancelForm()"
   [panelTopPosition]="'48px'"
-  [panelHeight]="'100%'"
+  [panelHeight]="'calc(100% - 48px)'"
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
