@@ -920,7 +920,8 @@
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item list deletion"
     },
-    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
+    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.",
+    "noFavoritesMessage": "There are no lists here! Click \"Create List\" to add your first favourite list."
   },
   "itemList": {
     "description": "Item Description",
