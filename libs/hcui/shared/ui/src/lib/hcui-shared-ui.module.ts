@@ -13,7 +13,7 @@ import { CommonCellTemplatesComponent } from './components/mep-grid/templates/co
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
-import { DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
+import { DxAccordionModule, DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
 import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
@@ -34,6 +34,7 @@ import { MEPCellNotificationDirective } from './components/mep-grid/templates/me
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { ManageWorkBreakdownsComponent } from './components/manage-work-breakdowns/manage-work-breakdowns.component';
+import { AccordionComponent } from './components/accordion/accordion.component';
 
 @NgModule({
   imports: [
@@ -47,6 +48,7 @@ import { ManageWorkBreakdownsComponent } from './components/manage-work-breakdow
     DxDataGridModule,
     DxNumberBoxModule,
     DxPopupModule,
+    DxAccordionModule,
     NgbTooltipModule,
     A11yModule,
     UtilsCommonModule,
@@ -76,7 +78,8 @@ import { ManageWorkBreakdownsComponent } from './components/manage-work-breakdow
     MEPCellNotificationDirective,
     ScrollIntoViewDirective,
     AutoFocusDirective,
-    ManageWorkBreakdownsComponent
+    ManageWorkBreakdownsComponent,
+    AccordionComponent,
   ],
 
   exports: [

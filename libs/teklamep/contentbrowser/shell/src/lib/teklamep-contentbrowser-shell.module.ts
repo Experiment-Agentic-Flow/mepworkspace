@@ -12,6 +12,8 @@ import { DetailsComponent } from './details/details.component';
 import { SelectorComponent } from './selector/selector.component';
 import { NavbarComponent } from './navbar/navbar.component';
 import { GridSelectionListComponent } from './grid-selection-list/grid-selection-list.component';
+import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
+
 import { TeklamepProductselectorShellModule } from 'libs/teklamep/productselector/shell/src';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 const routes: Routes = [
@@ -27,16 +29,16 @@ const routes: Routes = [
     RouterModule.forRoot(routes),
     TranslocoModule,
     TeklamepSharedButtonModule,
-    TeklamepProductselectorShellModule
+    TeklamepProductselectorShellModule,
   ],
   declarations: [
     ContentBrowserShellComponent,
     DetailsComponent,
     SelectorComponent,
     NavbarComponent,
-    GridSelectionListComponent
+    GridSelectionListComponent,
   ],
-  providers: [ErrorHandlerService, { provide: ErrorHandler, useClass: ErrorHandlerService }],
-  exports: [ContentBrowserShellComponent, RouterModule]
+  exports: [ContentBrowserShellComponent, RouterModule],
+  providers: [ContentDataService, ErrorHandlerService, { provide: ErrorHandler, useClass: ErrorHandlerService }],
 })
 export class TeklamepContentBrowserShellModule {}
