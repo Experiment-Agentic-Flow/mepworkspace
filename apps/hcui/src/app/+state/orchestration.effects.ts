@@ -178,6 +178,14 @@ export class OrchestrationEffects {
     )
   );
 
+  loadContactsForPurchaseOrders$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(PurchaseOrdersActionTypes.LoadContacts),
+      map(() => ContactsLoadContactsAction())
+      )
+  );
+
+
   @Effect()
   loadEstimateFinalPricing$ = this.actions$.pipe(
     ofType(EstimatesActionTypes.LoadEstimateFinalPricing),
@@ -208,7 +216,7 @@ export class OrchestrationEffects {
       return url.startsWith('/estimate-takeoff/search') || url.startsWith('/graphical-takeoff');
     }),
     mergeMap(() => [
-      EstimateTakeoffActions.resetSelectedEstimateLineItem(),
+      EstimateTakeoffActions.clearSelectedEstimateLineItem(),
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
       ContentSearchActions.clearSearchResultsKeys()
     ])

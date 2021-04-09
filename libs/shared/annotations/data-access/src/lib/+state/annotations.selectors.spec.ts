@@ -5,13 +5,28 @@ import { annotationsQuery, getFlattenedAnnotations } from './annotations.selecto
 describe('Annotations Selectors', () => {
   let storeState;
   beforeEach(() => {
-    storeState = { annotations: { annotationsTemplate: {test:"12345"} } };
+    storeState = { annotations: { 
+      annotationsTemplate: {test:"12345"},
+      isAnnotationGroupError: true,
+      isAnnotationGroupUpdated: true,
+      isCanvasRefreshEnabled: true
+     } };
   });
 
   describe('Annotation Selectors', () => {
     it("getAnnotationsTemplate() should return the annotations template", () => {
       const result = annotationsQuery.getAnnotationsTemplate(storeState);
       expect(result).toEqual({test:"12345"} );
+    });
+
+    it("getIsAnnotationGroupUpdatedSuccess() should return isAnnotationGroupUpdated value", () => {
+      const result = annotationsQuery.getIsAnnotationGroupUpdated(storeState);
+      expect(result).toBe(true);
+    });
+
+    it("getIsAnnotationGroupError() should return the isAnnotationGroupError value", () => {
+      const result = annotationsQuery.getIsAnnotationGroupError(storeState);
+      expect(result).toBe(true);
     });
 
     it('should return the quantity for the current count based item', () => {
@@ -106,5 +121,30 @@ describe('Annotations Selectors', () => {
       const result = annotationsQuery.getCurrentAnnotationGroup(storeState);
       expect(result).toEqual(mockCurrentAnnotation)
     });
+
+    it('should return all annotationGroups', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          annotationGroups: <AnnotationGroup[]> [{
+            annotations: [
+              <Annotation>{ type: 'line', length: 25 },
+              <Annotation> { type: 'line', length: 75 }
+            ]
+         }]
+       }
+     }
+     
+     const result = annotationsQuery.getAnnotationGroups(storeState);
+     
+     expect(result).toBe(storeState.annotations.annotationGroups)
+     expect(result.length).toEqual(1);
+    });
   });
+
+  it("getIsCanvasRefreshEnabled() should return isCanvasRefreshEnabled value", () => {
+    const result = annotationsQuery.getIsCanvasRefreshEnabled(storeState);
+    expect(result).toBe(true);
+  });
+
 });

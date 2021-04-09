@@ -5,6 +5,7 @@ import { Store } from '@ngrx/store';
 import { WbsPartialState } from './wbs.reducer';
 import * as WbsActions from './wbs.actions';
 import { WbsReferenceData } from '../models/wbsReferenceData';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +16,7 @@ export class WbsFacade {
   customerForestId$ = this.store.select(wbsQuery.getForestId);
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   additionalTreesToCreate$ = this.store.select(wbsQuery.getAdditionalTreesToCreate);
-
+  lastUsedNode$ = this.store.select(wbsQuery.getLastUsedNode);
   constructor(private store: Store<WbsPartialState>) {}
 
   getWbsReferenceData(region: string, industry: string, treeName: string): Observable<WbsReferenceData> {
@@ -39,5 +40,13 @@ export class WbsFacade {
 
   loadNodes(forestId: string, treeId: string) {
     this.store.dispatch(WbsActions.loadNodes({ forestId: forestId, treeId: treeId }));
+  }
+
+  setLastUserWbsNode(lastUsedNode: WbsNode) {
+    this.store.dispatch(WbsActions.setLastUserWbsNode({ lastUsedNode: lastUsedNode }));
+  }
+
+  resetLastUserWbsNode() {
+    this.store.dispatch(WbsActions.resetLastUserWbsNode());
   }
 }

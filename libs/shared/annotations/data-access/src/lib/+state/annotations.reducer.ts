@@ -8,7 +8,13 @@ import {
   saveAnnotationGroupSuccess,
   updateCurrentAnnotationGroup,
   loadDrawingAnnotationsSuccess,
-  deleteAnnotationGroupByEstimateLineItemIdSuccess
+  deleteAnnotationGroupByEstimateLineItemIdSuccess,
+  updateAnnotationGroupSuccess,
+  saveNonTakeoffAnnotationsSuccess,
+  annotationsError,
+  updateAnnotationGroup,
+  deleteAnnotationGroupByIdSuccess,
+  toggleCanvasRefresh
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -18,13 +24,19 @@ export interface AnnotationsState {
   annotationsTemplateLoaded: boolean;
   annotationsTemplate: any;
   currentAnnotation: AnnotationGroup;
+  isAnnotationGroupUpdated: boolean;
+  isAnnotationGroupError: boolean;
+  isCanvasRefreshEnabled: boolean;
 }
 
 export const initialState: AnnotationsState = {
   annotationGroups: [],
   annotationsTemplate: null,
   annotationsTemplateLoaded: false,
-  currentAnnotation: null
+  currentAnnotation: null,
+  isAnnotationGroupUpdated: false,
+  isAnnotationGroupError: false,
+  isCanvasRefreshEnabled: true
 };
 
 export interface AnnotationsPartialState {
@@ -72,17 +84,70 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     }
 
     case saveAnnotationGroupSuccess.type:{
-      state = {...state, annotationGroups:[ ...state.annotationGroups, action.payload] , currentAnnotation: null };
+      state = {...state, annotationGroups:[ ...state.annotationGroups, action.payload] , currentAnnotation: null, isCanvasRefreshEnabled: false };
       break;
     }
+
+    case saveNonTakeoffAnnotationsSuccess.type:{
+      const newState = {...state};
+      const oldIndex = newState.annotationGroups.findIndex(a => a.id === action.payload.id);
+      if ( oldIndex > -1 ) {
+        newState.annotationGroups.splice(oldIndex, 1);
+      }
+      state = {...newState, annotationGroups:[ ...newState.annotationGroups, action.payload], isCanvasRefreshEnabled: false };
+      break;
+    }
+
     case deleteAnnotationGroupByEstimateLineItemIdSuccess.type: {
       const listWithDeletedGroupRemoved = state.annotationGroups.filter(item => item.estimateLineItemId !== action.payload);
       state = {
         ...state,
         annotationGroups: [...listWithDeletedGroupRemoved],
+        isCanvasRefreshEnabled: false
       };
       break;
-    }    
+    }
+    case deleteAnnotationGroupByIdSuccess.type: {
+      const listWithDeletedGroupRemoved = state.annotationGroups.filter(item => item.id !== action.payload);
+      state = {
+        ...state,
+        annotationGroups: [...listWithDeletedGroupRemoved],
+        isCanvasRefreshEnabled: false
+      };
+      break;
+    }
+    case updateAnnotationGroupSuccess.type: {
+      const groupIndex = state.annotationGroups.findIndex(x => x.id === action.payload.id);
+      const updatedList = [...state.annotationGroups];
+      updatedList[groupIndex] = action.payload;
+
+      state = {
+        ...state,
+        annotationGroups: updatedList,
+        isAnnotationGroupUpdated: true,
+        isCanvasRefreshEnabled: false
+      };
+      break;
+    }
+    case updateAnnotationGroup.type: {
+      state = {
+        ...state,
+        isAnnotationGroupError: false,
+        isAnnotationGroupUpdated: false
+      };
+      break;
+    }
+    case annotationsError.type: {
+      state = {
+        ...state,
+        isAnnotationGroupError: true
+      };
+      break;
+    }
+    case toggleCanvasRefresh.type: {
+      state = { ...state, isCanvasRefreshEnabled: action.payload };
+      break;
+    }
   }
   return state;
 }

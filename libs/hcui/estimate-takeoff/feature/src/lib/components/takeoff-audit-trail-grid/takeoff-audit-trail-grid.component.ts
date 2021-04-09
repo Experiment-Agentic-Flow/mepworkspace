@@ -1,6 +1,6 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -27,7 +27,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
-  
+
   @Output() removeRow = new EventEmitter<any>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -48,6 +48,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         component: this.mepGrid.dxGrid.instance,
       });
     };
+
+    this.stateService.userId$
+      .pipe(
+        take(1),
+        map(userId => `audit-trail-grid-user-state-${userId}`)
+      )
+      .subscribe(gridStorageKey => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
   }
 
   private createGridOptions() {
@@ -146,7 +153,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     //Let Graphical takeoff handle deleteing the row
     if (this.hasGraphicalTakeoff){
       const selectedRowsData = dxGridInstance.getSelectedRowsData();
-      this.removeRow.emit(selectedRowsData[0]); 
+      this.removeRow.emit(selectedRowsData[0]);
       this.showDeleteButtonSource.next(false);
     }
     else{
@@ -159,6 +166,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (e.dataField === 'discountMultiplier' && e.row?.data.unitPrice === 0) {
       e.component.cancelEditData();
     }
+
+    if (e.dataField === 'quantity' && !!e.row?.data.drawingId ) {
+      e.component.cancelEditData();
+    }
   }
 
   onRowRemoved(e) {
@@ -168,7 +179,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     {
       this.toastService.createToast(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
     }
-    
+
     this.showDeleteButtonSource.next(false);
   }
 

@@ -1,59 +1,58 @@
 export const SearchItemUK = {
-    CatalogNumber: '06630201000',
-    ItemDescription: 'SES 06630201000 Parallel Connector Blue',
-    Size: '4.5x25.5mm',
-    Quantity: '5.00',
-    Price: '16.62',
-    DiscountMultiplier: '1.000',
-    NetPrice: '16.62',
-    Labor: '0.000',
-    PriceLaborUnit: '100 EACH',
-    TotalPrice: '0.83', //price * quantity
-    TotalLabor: '0.000',
-    PriceTabPricePerLaborUnit: '100 EACH',
-    LaborTabPricePerLaborUnit: '100 EACH'
-  };
+  CatalogNumber: '06630201000',
+  ItemDescription: 'SES 06630201000 Parallel Connector Blue',
+  Size: '4.5x25.5mm',
+  Quantity: '5.00',
+  Price: '16.62',
+  DiscountMultiplier: '1.000',
+  NetPrice: '16.62',
+  Labor: '0.000',
+  PriceLaborUnit: '100',
+  TotalPrice: '0.83', //price * quantity
+  TotalLabor: '0.000',
+  PriceTabPricePerLaborUnit: '100',
+  LaborTabPricePerLaborUnit: '100'
+};
 
-  export const SearchItemCH = {
-    CatalogNumber: '06630201000',
-    ItemDescription: 'SES 06630201000 Parallel Connector Blue',
-    Size: '4.5x25.5mm',
-    Quantity: '5.00',
-    Price: '16.62',
-    DiscountMultiplier: '1.000',
-    NetPrice: '16.62',
-    Labor: '0.000',
-    PriceLaborUnit: '100 EACH',
-    TotalPrice: '0.83', //price * quantity
-    TotalLabor: '0.000',
-    PriceTabPricePerLaborUnit: '100 EACH',
-    LaborTabPricePerLaborUnit: '100 EACH'
-  };
+export const SearchItemCH = {
+  CatalogNumber: 'PB1010',
+  ItemDescription: 'Polypipe PB1010 90Deg 10mm Elbow&Sleeve',
+  Size: '4.5x25.5mm',
+  Quantity: '5.00',
+  Price: '5.55',
+  DiscountMultiplier: '1.000',
+  NetPrice: '5.55',
+  Labor: '0.170',
+  PriceLaborUnit: '1',
+  TotalPrice: '27.75', //price * quantity
+  TotalLabor: '0.850',
+  PriceTabPricePerLaborUnit: '1',
+  LaborTabPricePerLaborUnit: '1'
+};
 
-  export const SearchItemUS = {
-    CatalogNumber: '089008',
-    ItemDescription: 'Connector - ENT Snap-In to Threaded Blue',
-    Size: '1',
-    Quantity: '5.00',
-    Price: '805.49',
-    DiscountMultiplier: '1.000',
-    NetPrice: '805.49',
-    Labor: '5.200',
-    PriceLaborUnit: '100 C',
-    TotalPrice: '40.27', //price * quantity
-    TotalLabor: '0.260',
-    PriceTabPricePerLaborUnit: '1 E',
-    LaborTabPricePerLaborUnit: '1 E'
-  };
+export const SearchItemUSElectrical = {
+  Keyword: 'elbow',
+  CatalogNumber: '2-1/2_45DEG_EMT',
+  ItemDescription: 'Elbow 45 Degree - EMT',
+  Size: '2-1/2',
+  Quantity: '5.00',
+  Price: '5,054.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '5,054.00',
+  Labor: '50.000',
+  PriceLaborUnit: '100',
+  TotalPrice: '252.70', //price * quantity
+  TotalLabor: '2.500',
+  PriceTabPricePerLaborUnit: '100',
+  LaborTabPricePerLaborUnit: '100'
+};
 
 export const searchData = {
-    "keywords": {
-        "validKeyword": "SES 06630201000 Parallel Connector Blue",
-        "invalidKeyword": "testaaa",
-    },
-    "defaultTextMessages": {
-        "noResultsText": "No results found"
-      },
+  "keywords": {
+    "invalidKeyword": "testaaa",
+  },
+  "defaultTextMessages": {
+    "noResultsText": "No results found"
+  },
 }
 
-  

@@ -12,6 +12,10 @@
   "statusLabel": "Statut",
   "ok": "Ok",
   "clear": "Supprimer",
+  "cancelButton": "Annuler",
+  "deleteButton": "Supprimer",
+  "deleteItem": "Supprimer l'article?",
+  "warningDelete": "L'article sera supprimé définitivement.",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -49,7 +53,7 @@
     "estimateNameLength": "Le nom de l'offre ne doit pas excéder les 100 caractères",
     "estimateNameRequired": "Le nom de l'offre est requis",
     "estimatorNameRequired": "Le nom du calculateur est requis",
-    "invalidFormatDateAndTime": "La date doit avoir le format suivant : mm.jj.aaaa",
+    "invalidFormatDateAndTime": "La date doit avoir le format suivant : jj/mm/aaaa",
     "invalidDateTooLittle": "Le délai d'envoi doit correspondre à la date de création de l'offre ou une date ultérieure",
     "invalidDateMessage": "La date de l'offre doit se situer dans un délai d'un an à compter d'aujourd'hui",
     "unitsRequired": "Les unités sont requises",
@@ -209,7 +213,8 @@
       "singleFileTooLarge": "Fichier trop volumineux: la taille maximum du fichier est de 10 MB. La taille de ce fichier est de {{fileSizeMB}} MB",
       "totalFilesTooLarge": "La taille maximum des pièces jointes est de 25 MB. Le total actuel est de {{totalFileSizeMB}} MB",
       "tooManyAttachments": "Veuillez télécharger {{maximum}} ou moins de pièces jointes",
-      "contacts": "Contacts"
+      "contacts": "Contacts",
+      "typeToFilterOrEnter": "Tapez pour filtrer ou entrer une adresse mail"
     },
     "saveSummary": "Les informations du résumé ne peuvent pas être enregistrées",
     "requestVendorQuote": "Demande d'offre envoyée.",
@@ -293,7 +298,9 @@
       "singleFileTooLarge": "Fichier trop volumineux: la taille maximum du fichier est de 10 MB. La taille de ce fichier est de {{fileSizeMB}} MB",
       "totalFilesTooLarge": "La taille maximum des pièces jointes est de 25 MB. Le total actuel est de {{totalFileSizeMB}} MB",
       "tooManyAttachments": "Veuillez télécharger {{maximum}} ou moins de pièces jointes",
-      "contacts": "Contacts"
+      "contacts": "Contacts",
+      "quoteRequestSuccessMessage": "Demande d'offre envoyée",
+      "quoteRequestFailedMessage": "Erreur lors de l'envoi de demande du devis"
     }
   },
   "error": {
@@ -628,7 +635,9 @@
       "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
       "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update quantities after scale change",
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
-      "saveAnnotationsFailed": "Failed to save the annotations"
+      "saveAnnotationsFailed": "Failed to save the annotations",
+      "updateAnnotationsFailed": "Failed to update annotations",
+      "updateTakeoffSuccess": "Takeoff successfully updated"
     },
     "upload": "Télécharger",
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
@@ -647,6 +656,7 @@
     "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
     "laborGreater": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
     "quantityMessage": "La quantité doit être un nombre compris entre 0,00 et 99999,00",
+    "assemblyQuantityMessage": "Quantité ne peut pas être égale à 0",
     "grid": {
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
@@ -700,15 +710,21 @@
       "commit": "Créer et valider"
     },
     "deleteItem": {
-      "successDelete": "{{itemDescription}} a bien été supprimé de votre offre"
+      "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
+      "successDeleteGeneric": "Supprimé avec succès"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
       "failedInsert": "Erreur lors de l'ajout à la liste d'articles"
     },
+    "updateItem": {
+      "successUpdate": "Successfully updated the Audit Trail",
+      "failedUpdate": "Failed to update the Audit Trail"
+    },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
-    }
+    },
+    "linkedAnnotation": "Cette valeur est associée à une annotation et peut être uniquement modifiée sur le dessin."
   },
   "takeoff": {
     "countBased": "Coût",
@@ -857,6 +873,7 @@
     "addNewItemList": "Ajouter une nouvelle liste d'articles",
     "addNewTakeoffList": "Ajouter une nouvelle liste de saisie",
     "createItem": "Créer un article",
+    "createList": "Créer une liste",
     "editFolder": "Modifier le dossier",
     "editItemList": "Modifier la liste d'articles",
     "editTakeoffList": "Modifier la liste de saisie",
@@ -884,7 +901,7 @@
     "createTakeoffList": "Créer une liste de saisie",
     "takeoffListName": "Nom de la liste de saisie",
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
-    "takeoffLists": "Listes de saisie",
+    "takeoffLists": "Listes préférées",
     "takeoffListsDuplicateNameMessage": "Cette liste de saisie existe déjà. Veuillez entrer un nouveau nom.",
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
     "folderDuplicateNameMessage": "Veuillez entrer un nom de dossier unique.",
@@ -922,7 +939,7 @@
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
     "assemblyLibrary": "Bibliothèque d'assemblages",
-    "takeoffLists": "Favoris"
+    "takeoffLists": "Listes préférées"
   },
   "eula": {
     "decline": "Refuser",
@@ -962,6 +979,7 @@
     "company": "Entreprise",
     "name": "Nom",
     "email": "E-mail",
+    "phoneNumber":"Numéro de téléphone",
     "category": "Catégorie",
     "details": "Détails",
     "createNewContact": "Nouveau Contact",
@@ -971,6 +989,7 @@
     "firstNamePlaceholder":"Entrer le prénom",
     "lastNamePlaceholder":"Entrer le nom",
     "emailPlaceholder":"Entrer l'e-mail",
+    "phoneNumberPlaceholder":"Entrer le numéro de téléphone",
     "companyPlaceholder":"Entrer la raison sociale",
     "create": "Créer",
     "save": "Enregistrer",
@@ -983,7 +1002,6 @@
     "delete": "Supprimer",
     "deleteContact": "Supprimer le Contact",
     "warningDelete": "Êtes-vous sûr de vouloir supprimer ce contact ?",
-    "typeToFilterOrEnter": "Tapez pour filtrer ou entrer une adresse mail",
     "noContactsFound": "Aucun contact trouvé",
     "failedDeleteContact": "Échec de la suppression du contact",
     "failedSaveContact": "Échec de l'enregistrement du contact",
@@ -994,7 +1012,9 @@
     "pleaseAddContact": "Veuillez ajouter tout d'abord un contact",
     "sidePanelButton": "Créer un contact",
     "contactsPanel": {
-      "panelTitle": "Créer un contact",
+      "titleForCreate": "Créer un contact",
+      "titleForEdit": "Modifier le contact",
+      "saveButton": "Enregistrer",
       "cancelButton": "Annuler",
       "createButton": "Créer"
     }
@@ -1063,8 +1083,8 @@
   },
   "sites": {
     "title": "Sites",
-    "createNew": "Créer",
-    "noSite": "Il n'y a aucun site à afficher. Créez un site en cliquant sur le bouton \"Créer\".",
+    "createNew": "Créer un site",
+    "noSite": "Il n'y a aucun site à afficher. Créez un site en appuyant sur le bouton \"Créer un site\".",
     "createNewSite": "Créer un nouveau site",
     "siteNameColumn": "Nom",
     "backToSites": "Revenir aux sites",
@@ -1086,7 +1106,7 @@
     "stateProvince": "État / Province / Région",
     "postalCode": "CP / Code postal",
     "country": "Pays",
-    "siteNamePlaceholder":"[Enter site name]",
+    "siteNamePlaceholder":"Entrer le nom du site",
     "addressLine1Placeholder":"[Enter address line 1]",
     "addressLine2Placeholder":"[Enter address line 2]",
     "cityPlaceholder":"[Enter city]",
@@ -1098,7 +1118,12 @@
     "deleteSite": "Supprimer le site",
     "warningDelete": "Voulez-vous vraiment supprimer ce site?",
     "noSitesFound": "Aucun site trouvé",
-    "typeToFilterOrEnter": "Taper pour filtrer"
+    "typeToFilterOrEnter": "Taper pour filtrer",
+    "sitesPanel": {
+      "panelTitle": "Créer un site",
+      "cancelButton": "Annuler",
+      "createButton": "Créer"
+    }
   },
   "country-select":{
     "countryPlaceholder":"Entrer un pays",
@@ -1130,7 +1155,20 @@
   "workBreakdownStructure": {
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
-      "workBreakdownPlaceholder": "[Filtrer ou ajouter une nouvelle balise]"
+      "workBreakdownPlaceholder": "[Filtrer ou ajouter une nouvelle balise]",
+      "manageWorkBreakdownOption": "Gérer les groupes de subdivision"
+    },
+    "workBreakdownData": {
+      "requestCustomerWBSForestFailed": "Erreur lors de la création du répertoire de répartition du travail du client",
+      "requestCustomerWBSForestFailedStatus": "Erreur lors de la création du répertoire de répartition du travail du client. Statut: {{resultStatus}}",
+      "requestWorkBreakdownDataFailed": "Erreur lors du chargement des données de répartition du travail",
+      "customerWorkBreakdownDataFailed": "Erreur lors de la configuration des données de répartition du travail",
+      "referenceData": "Aucune donnée de référence trouvée pour la région {{region}} et le secteur industriel{{industry}}",
+      "requestWorkBreakdownValueFailed": "Erreur lors de la création d'une valeur de répartition du travail {{statusNumber}}, {{statusText}}",
+      "requestListWorkBreakdownCategoriesFailed": "Erreur lors de l'affichage de la liste des catégories de répartition du travail",
+      "requestAdditionalWorkBreakdownCategoriesFailed": "Erreur lors de la création de catégories supplémentaires de répartition du travail",
+      "referenceDataCategory": "La catégorie de données de référence de répartition du travail n'est pas définie.",
+      "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail"
     }
   },
   "countries": {
@@ -1498,14 +1536,28 @@
         "draft": "En traitement",
         "confirmed": "Confirmé"
       },
-      "creationDate":"Date de création"
+      "creationDate":"Date de création",
+      "informationForSupplier": {
+        "title" : "Informations pour le fournisseur",
+        "supplier": "Fournisseur",
+        "supplierPlaceholder": "Taper pour filtrer",
+        "dateRequired": "Date requise",
+        "dateRequiredPlaceholder": "jj/mm/aaaa",
+        "dateRequiredDisplayFormat": "dd/MM/yyyy",
+        "deliverySite": "Site de livraison",
+        "externalNotes": "Notes externes",
+        "externalNotesPlaceholder": "Entrer les notes externes"
+      }
     },
-    "cancelButton": "Annuler",
-    "deleteButton": "Supprimer",
-    "deletePurchaseOrder": "Supprimer le bon de commande",
-    "warningDelete": "Voulez-vous vraiment supprimer ce bon de commande?",
     "failedSavePurchaseOrder": "Erreur lors de l'enregistrement du bon de commande",
     "failedLoadPurchaseOrders": "Erreur lors du chargement des bons de commande",
     "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
+  },
+  "procurementLists": {
+    "createProcurementListButton": "[Create Procurement List]",
+    "procurementListsPanel": {
+      "panelTitleCreate": "[Create Procurement List]",
+      "cancelButton": "Annuler"
+    }
   }
 }

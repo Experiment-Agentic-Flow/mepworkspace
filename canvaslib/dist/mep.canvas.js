@@ -425,6 +425,7 @@ var MEPCanvas = (function(self) {
   self.setRunValid = setRunValid;
   self.loadAnnotations = loadAnnotations;
   self.loadDrawing = loadDrawing;
+  self.loadAnnotationsWithoutRefresh = loadAnnotationsWithoutRefresh;
   self.rotateDrawing = rotateDrawing;
   self.clearAnnotations = clearAnnotations;
   self.changeTool = changeTool;
@@ -816,6 +817,32 @@ var MEPCanvas = (function(self) {
       data: { notifyConnectedClient: true }
     });
   }
+
+  function loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {
+    if (annotations) {
+      const canvasSnapshot = self.canvas; // loadFromJSON() will call "clear()" so we need to preserve the backgroundImage first
+      canvasSnapshot.objects = annotations.objects;
+      self.processEvent.select = false;
+      self.canvas.loadFromJSON(canvasSnapshot);
+      self.updateAnnotationVersion();
+      self.processEvent.select = true;
+      self.activeSelectionGroupId = null;
+      self.bindConnectedObjects();
+      self.bindObjectDecorations();
+      toggleShadows(self.renderShadows);
+
+      if (defaultSelectedId) {
+        var groupId = self.selectors.getObjectGroupIdById(defaultSelectedId);
+        selectObjectsByGroupId(groupId, false);
+      }
+
+      if (self.detached) {
+        //lock all takeoff if user is running in detached mode (no signaLR)
+        disableAllTakeoff(false);
+        disableByGroupType("linkedView", false);
+      }
+    }
+  }  
 
   function rotateDrawing(drawing) {
     if (!drawing.rotation) drawing.rotation = 0;

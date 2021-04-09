@@ -20,6 +20,7 @@ import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationGroup } from '../models/annotation-group.model';
 import { AnnotationsFacade } from './annotations.facade';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -29,7 +30,9 @@ describe('AnnotationEffects', () => {
     getAnnotationsTemplate() {},
     saveAnnotationGroup(group) {},
     loadAnnotationsForDrawing(drawingId) {},
-    deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId) {}
+    deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId) {},
+    saveNonTakeoffAnnotationGroup() {},
+    deleteAnnotationGroupById() {}
   };
 
   let annotationsFacade = {
@@ -77,7 +80,7 @@ describe('AnnotationEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
         AnnotationsEffects,
         { provide: AnnotationsService, useFactory: () => annotationsService },
@@ -211,11 +214,11 @@ describe('AnnotationEffects', () => {
 
   describe('deleteAnnotationGroupByEstimateLineItemId$', () => {
     it('should call deleteAnnotationGroupByEstimateLineItemId and dispatch deleteAnnotationGroupByEstimateLineItemIdSuccess() action when service result is valid', () => {
-      
+
       actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemId('lineItemId') });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupByEstimateLineItemId').and.returnValue(of(true));
-     
+
       effects = TestBed.inject(AnnotationsEffects);
 
       expect(effects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdSuccess('lineItemId')}));
@@ -231,6 +234,39 @@ describe('AnnotationEffects', () => {
 
       expect(effects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdError() }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('saveNonTakeoffAnnotations$', () => {
+    it('should call saveNonTakeoffAnnotationGroup() and dispatch saveNonTakeoffAnnotationsSuccess action when service result is valid', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations:[<any>{id: "test"}]
+      };
+
+      actions$ = hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotations(annotationGroup) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(of(null));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.saveNonTakeoffAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsSuccess(annotationGroup) }));
+      expect(serviceSpy).toHaveBeenCalledWith(annotationGroup);
+    });
+
+    it('should call saveNonTakeoffAnnotationGroup() and dispatch saveNonTakeoffAnnotationsError when the service errors', () => {
+      actions$ = hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotations(<any>{id: "test"}) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(throwError("save error"));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.saveNonTakeoffAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsError() }));
+      expect(serviceSpy).toHaveBeenCalledWith(<any>{id: "test"});
     });
   });
 
@@ -273,4 +309,62 @@ describe('AnnotationEffects', () => {
       );
     })
   })
+
+  describe('updateAnnotationGroup$', () => {
+    it('should call saveAnnotationGroup() and dispatch updateAnnotationGroupSuccess action when service result is valid', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations:[<any>{id: "test"}]
+      };
+
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroup(annotationGroup) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(null));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.updateAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationGroupSuccess(annotationGroup) }));
+      expect(serviceSpy).toHaveBeenCalledWith(annotationGroup);
+    });
+
+    it('should call saveAnnotationGroup() and dispatch annotationsError when the service errors', () => {
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroup(<any>{id: "test"}) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(throwError("save error"));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.updateAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.annotationsError() }));
+      expect(serviceSpy).toHaveBeenCalledWith(<any>{id: "test"});
+    });
+  });
+
+  describe('deleteAnnotationGroupById$', () => {
+    it('should call deleteAnnotationGroupById() and dispatch deleteAnnotationGroupByIdSuccess action when service result is valid', () => {
+
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById("groupid_489783") });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(of(null));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.deleteAnnotationGroupById$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdSuccess("groupid_489783") }));
+      expect(serviceSpy).toHaveBeenCalledWith("groupid_489783");
+    });
+
+    it('should call deleteAnnotationGroupById() and dispatch deleteAnnotationGroupByIdError when the service errors', () => {
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById("test") });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(throwError("save error"));
+
+      effects = TestBed.inject(AnnotationsEffects);
+
+      expect(effects.deleteAnnotationGroupById$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError() }));
+      expect(serviceSpy).toHaveBeenCalledWith("test");
+    });
+  });
 });

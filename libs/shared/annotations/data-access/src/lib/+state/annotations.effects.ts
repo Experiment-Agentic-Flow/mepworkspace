@@ -8,14 +8,19 @@ import { map, catchError, concatMap, mergeMap } from 'rxjs/operators';
 import { of} from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationGroup } from '../models/annotation-group.model';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class AnnotationsEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private annotationsService: AnnotationsService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
     private toolsService: ToolsService
   ) {}
+
 
    createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
      ofType(AnnotationActions.createAnnotationGroup),
@@ -124,6 +129,53 @@ export class AnnotationsEffects {
           return of(
             AnnotationActions.deleteAnnotationGroupByEstimateLineItemIdError()
           );
+        })
+      )
+    })
+  ));
+
+  deleteAnnotationGroupById$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.deleteAnnotationGroupById),
+    concatMap(action => {
+      return this.annotationsService.deleteAnnotationGroupById(action.payload).pipe(
+        map(() => {
+          this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
+          return AnnotationActions.deleteAnnotationGroupByIdSuccess(action.payload);
+        }),
+        catchError(_ => {
+          return of(
+            AnnotationActions.deleteAnnotationGroupByIdError()
+          );
+        })
+      )
+    })
+  ));
+
+  updateAnnotationGroup$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.updateAnnotationGroup),
+    concatMap(action => {
+      return this.annotationsService.saveAnnotationGroup(action.payload).pipe(
+        map(() => {
+          return AnnotationActions.updateAnnotationGroupSuccess(action.payload);
+        }),
+        catchError(_ => {
+          return of(
+            AnnotationActions.annotationsError()
+          );
+        })
+      )
+    })
+  ));
+
+  saveNonTakeoffAnnotations$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.saveNonTakeoffAnnotations),
+    concatMap(action => {
+      return this.annotationsService.saveNonTakeoffAnnotationGroup(action.payload).pipe(
+        map(_ => {
+          return AnnotationActions.saveNonTakeoffAnnotationsSuccess(action.payload);
+        }),
+        catchError(_ => {
+          return of(AnnotationActions.saveNonTakeoffAnnotationsError());
         })
       )
     })

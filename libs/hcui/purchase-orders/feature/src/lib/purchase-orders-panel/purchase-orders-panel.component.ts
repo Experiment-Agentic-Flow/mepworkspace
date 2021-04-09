@@ -2,7 +2,9 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { Site } from '@hcworkspace/shared/sites/data-access';
+import { Contact } from '@hcworkspace/shared/contacts/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-purchase-orders-panel',
@@ -15,6 +17,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   @Input() isSpinnerVisible: boolean;
   @Input() isPanelOpen: boolean;
   @Input() sites: Site[];
+  @Input() contacts$: Observable<Contact[]>;
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
   @Output() public savePurchaseOrder = new EventEmitter<PurchaseOrder>();
   @Output() public deletePurchaseOrder = new EventEmitter<string>();
@@ -53,6 +56,12 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       internalNotes: this.purchaseOrderForm.get('internalNotes').value.trim(),
     };
 
+    //TODO: remove log after complete the model and save
+    console.log(this.purchaseOrderForm.get('dateRequired').value);
+    console.log(this.purchaseOrderForm.get('contact').value);
+    console.log(this.purchaseOrderForm.get('externalNotes').value);
+    console.log(this.purchaseOrderForm.get('site').value);
+
     this.savePurchaseOrder.emit(purchaseOrder);
     this.onClosePanel();
   }
@@ -68,6 +77,10 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       description: '',
       internalNotes: '',
       creationDate: '',
+      contact: null,
+      dateRequired: null,
+      site: null,
+      externalNotes: ''
     });
 
     this.statuses = Object.entries(
@@ -95,6 +108,10 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       description: this.currentSelectedPurchaseOrder.description,
       internalNotes: this.currentSelectedPurchaseOrder.internalNotes,
       creationDate: this.currentSelectedPurchaseOrder.creationDate,
+      contact: null, //TODO: change it when update the model
+      dateRequired: null,
+      site: null,
+      externalNotes: ''
     };
     this.purchaseOrderForm.patchValue(newFormValues);
     if (this.currentSelectedPurchaseOrder.id) {

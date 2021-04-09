@@ -19,6 +19,7 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-ESTDEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-EST-ALL-D-NFR', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -32,7 +33,6 @@ export const environment: IEnvironment = {
   authenticationURI: "https://dev-services.trimbleplatform.ninja/authentications",
   authenticationURIv2: "https://dev-services.trimbleplatform.ninja/authentications/v2",
   closeoutURI: "https://dev-services.trimbleplatform.ninja/closeouts",
-  companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
   consumerURI: "https://dev-services.trimbleplatform.ninja/estimates/consumer",
   contactsURI: "https://dev-services.trimbleplatform.ninja/contacts/contact",
   contractManagementAppURI: "https://dev.mep-jasper.com",
@@ -57,6 +57,7 @@ export const environment: IEnvironment = {
   organizerURI: 'https://org-api.connect.trimble.com/v1/',
   picklistURI: "https://dev-services.trimbleplatform.ninja/estimates/picklist",
   pricingUpdateURI: "https://dev-services.trimbleplatform.ninja/priceupdates",
+  procurementListsURI: "https://dev-services.trimbleplatform.ninja/procurementlistservice/procurementlist",
   purchaseOrderURI: "https://dev-services.trimbleplatform.ninja/purchaseorderservice/purchaseorder",
   scheduleItemsURI: "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem",
   sitesURI: "https://dev-services.trimbleplatform.ninja/sites/site",

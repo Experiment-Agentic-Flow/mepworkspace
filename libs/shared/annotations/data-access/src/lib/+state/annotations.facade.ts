@@ -4,15 +4,21 @@ import { Store } from "@ngrx/store";
 import { AnnotationsPartialState } from "./annotations.reducer";
 import * as AnnotationActions from './annotations.actions';
 import { annotationsQuery } from "./annotations.selectors";
+import { AnnotationGroup } from "../models/annotation-group.model";
+import { Annotation } from "../models/annotation.model";
 
 
 @Injectable()
 export class AnnotationsFacade {
 
+  annotationGroups$ = this.store.select(annotationsQuery.getAnnotationGroups);
   annotationsTemplate$ = this.store.select(annotationsQuery.getAnnotationsTemplate);
   currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentLineItemQuantity);
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
   flattenedAnnotations$ = this.store.select(annotationsQuery.getFlattenedAnnotations);
+  isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
+  isAnnotationGroupError$ = this.store.select(annotationsQuery.getIsAnnotationGroupError);
+  isCanvasRefreshEnabled$ = this.store.select(annotationsQuery.getIsCanvasRefreshEnabled);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -24,8 +30,12 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.createAnnotationGroup(payload));
   }
 
-  updateCurrentAnnotationGroup(shapes: CanvasObject[]){
+  updateCurrentAnnotationGroup(shapes: Annotation[]){
     this.store.dispatch(AnnotationActions.updateCurrentAnnotationGroup(shapes));
+  }
+
+  updateAnnotationGroup(annotationGroup){
+    this.store.dispatch(AnnotationActions.updateAnnotationGroup(annotationGroup));
   }
 
   cancelTakeoff() {
@@ -46,5 +56,18 @@ export class AnnotationsFacade {
 
   deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId));
+  }
+
+  deleteAnnotationGroupById(id: string) {
+    this.store.dispatch(AnnotationActions.deleteAnnotationGroupById(id));
+  }
+
+
+  saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {
+    this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup))
+  }
+
+  toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {
+    this.store.dispatch(AnnotationActions.toggleCanvasRefresh(isCanvasRefreshEnabled));
   }
 }

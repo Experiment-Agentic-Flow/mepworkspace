@@ -36,6 +36,7 @@ import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { loadSites as PurchaseOrdersLoadSitesAction } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { loadSites as SitesLoadSitesAction } from '@hcworkspace/shared/sites/data-access';
+import { loadContacts as PurchaseOrdersLoadContactsAction} from '@hcworkspace/hcui/purchase-orders/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -435,6 +436,14 @@ describe('Orchestration effects', () => {
     expect(subject.loadSites$).toBeObservable(hot('a', { a: SitesLoadSitesAction() }));
   });
 
+  it('should dispatch [Contacts] loadContacts action on [PurchaseOrders] loadContacts action', () => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: PurchaseOrdersLoadContactsAction() });
+
+    expect(subject.loadContactsForPurchaseOrders$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
+  });
+
   describe('loadFinalPricing', () => {
     it('should return EstimateFinalPricingLoaded action with true when the footerProjectTotal is > 0', () => {
       const data = { footerProjectTotal: 100 };
@@ -500,7 +509,7 @@ describe('Orchestration effects', () => {
     using
       .cases('/estimate-takeoff/search', '/graphical-takeoff')
       .it(
-        'should dispatch resetSelectedEstimateLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
+        'should dispatch clearSelectedEstimateLineItem, toggleAddTakeoffItemSlider and clearSearchResultsKeys when navigating to',
         (urlValue) => {
           const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
           const routerNavigatedAction = {
@@ -514,7 +523,7 @@ describe('Orchestration effects', () => {
           actions$ = hot('-a', { a: routerNavigatedAction });
           expect(subject.hideTakeoffItemSliderAndTakeoffButton$).toBeObservable(
             hot('-(abc)', {
-              a: EstimateTakeoffActions.resetSelectedEstimateLineItem(),
+              a: EstimateTakeoffActions.clearSelectedEstimateLineItem(),
               b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
               c: ContentSearchActions.clearSearchResultsKeys(),
             })

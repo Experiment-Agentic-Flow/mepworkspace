@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { ErrorHandler, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ContentBrowserShellComponent } from './content-browser-shell/content-browser-shell.component';
 import { RouterModule, Routes } from '@angular/router';
@@ -12,7 +12,10 @@ import { DetailsComponent } from './details/details.component';
 import { SelectorComponent } from './selector/selector.component';
 import { NavbarComponent } from './navbar/navbar.component';
 import { GridSelectionListComponent } from './grid-selection-list/grid-selection-list.component';
+import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 
+import { TeklamepProductselectorShellModule } from 'libs/teklamep/productselector/shell/src';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 const routes: Routes = [
   { path: '', redirectTo: '/selector', pathMatch: 'full' },
   { path: 'selector', component: SelectorComponent },
@@ -21,7 +24,13 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule.forRoot(routes), TranslocoModule, TeklamepSharedButtonModule],
+  imports: [
+    CommonModule,
+    RouterModule.forRoot(routes),
+    TranslocoModule,
+    TeklamepSharedButtonModule,
+    TeklamepProductselectorShellModule,
+  ],
   declarations: [
     ContentBrowserShellComponent,
     DetailsComponent,
@@ -30,5 +39,6 @@ const routes: Routes = [
     GridSelectionListComponent,
   ],
   exports: [ContentBrowserShellComponent, RouterModule],
+  providers: [ContentDataService, ErrorHandlerService, { provide: ErrorHandler, useClass: ErrorHandlerService }],
 })
 export class TeklamepContentBrowserShellModule {}

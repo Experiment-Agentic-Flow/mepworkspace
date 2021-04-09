@@ -13,10 +13,20 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
   @Output() searchClicked = new EventEmitter<any>();
   @Output() addCustomItemClicked = new EventEmitter<any>();
   @Output() auditTrailClicked = new EventEmitter<any>();
+  @Output() noToolbarButtonsActive = new EventEmitter<any>();
+
   @Input() defaultActiveItem: string;
   @Input() showNextButton = false;
   @Input() nextButtonText: string;
   @Input() nextButtonRouterLink: string;
+  
+  _isAddTakeoffDisabled: boolean;
+  @Input() set isAddTakeoffDisabled(value: boolean){
+    if (value){
+      this.resetDisabledIcons();
+    }
+    this._isAddTakeoffDisabled = value;
+  } 
 
   ESTIMATE_TAKEOFF_URL = '/estimate-takeoff';
 
@@ -52,7 +62,9 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
 
   setActiveElement(element : Element) {
     const active = document.getElementsByClassName('active')[0];
-    if(active) {
+    //if active element found then toggle it? Most definitely only true when none of the buttons on the toolbar are active.
+    if (active) {
+      this.noToolbarButtonsActive.emit();
       if(active.classList == element.classList) {
         if(!this.window.location.href.includes(this.ESTIMATE_TAKEOFF_URL)) {
           active.classList.remove('active');
@@ -62,6 +74,18 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
       active.classList.remove('active');
     }
     element.classList.add('active');
+  }
+
+  //remove active on disabled icons.
+  resetDisabledIcons(){
+    const active = document.getElementsByClassName('active')[0];
+    if(active) {
+      if(active.id !== "estimateTakeoffAuditTrail") {
+        if(!this.window.location.href.includes(this.ESTIMATE_TAKEOFF_URL)) {
+          active.classList.remove('active');
+        }
+      }
+    }
   }
 
 
