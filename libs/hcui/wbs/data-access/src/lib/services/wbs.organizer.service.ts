@@ -13,6 +13,7 @@ import {
   NodeResponse,
 } from 'trimble-connect-sdk';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root',
@@ -21,7 +22,8 @@ export class WbsOrganizerService {
   constructor(
     @Inject(WbsConfig) private wbsConfig: WbsConfig,
     private organizerClient: OrganizerClient,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private translocoService: TranslocoService
   ) {}
 
   createCustomerForest(forestId: string, treeId: string): Observable<TC.ServiceResponse<WbsTreeResponse>> {
@@ -78,7 +80,7 @@ export class WbsOrganizerService {
 
   private validateConfiguration() {
     if (this.organizerClient.config.credentials?.token == null) {
-      const errorMessage = 'WbsOrganizerService setup failed: Organizer Client credentials are not initialized!';
+      const errorMessage =  this.translocoService.translate('workBreakdownStructure.workBreakdownData.requestAuthenticateWithWorkBreakdownFailed');
       this.logsFacade.saveLog(errorMessage, 'error');
       throw new Error(errorMessage);
     }
@@ -86,7 +88,7 @@ export class WbsOrganizerService {
 
   private validateWbsReferenceTreeId(treeId) {
     if (!treeId) {
-      throw new Error('Workbreakdown Reference Tree Id is not defined');
+      throw new Error( this.translocoService.translate('workBreakdownStructure.workBreakdownData.referenceDataCategory'));
     }
   }
 }

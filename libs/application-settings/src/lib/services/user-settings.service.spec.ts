@@ -9,7 +9,6 @@ import { ApplicationSettingsConfigService } from '../config/application-settings
 import { UserSettingsService } from './user-settings.service';
 
 const config: ApplicationSettingsConfig = <any> {
-  companySettingsURI: 'https://companyserviceTest',
   applicationSettingsURI: 'https://applicationsettingsTest'
 };
 
