@@ -136,6 +136,10 @@
       "@hcworkspace/hcui/procurement-lists/feature": ["libs/hcui/procurement-lists/feature/src/index.ts"],
       "@hcworkspace/hcui/procurement-lists/ui": ["libs/hcui/procurement-lists/ui/src/index.ts"],
       "@hcworkspace/teklamep/contentbrowser/shell": ["libs/teklamep/contentbrowser/shell/src/index.ts"],
+      "@hcworkspace/shared/canvas-framework/util": ["libs/shared/canvas-framework/util/src/index.ts"],
+      "@hcworkspace/hcui/direct-costs/data-access": ["libs/hcui/direct-costs/data-access/src/index.ts"],
+      "@hcworkspace/hcui/direct-costs/feature": ["libs/hcui/direct-costs/feature/src/index.ts"],
+      "@hcworkspace/hcui/direct-costs/ui": ["libs/hcui/direct-costs/ui/src/index.ts"],
       "@hcworkspace/teklamep/contentbrowser/util": ["libs/teklamep/contentbrowser/util/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/util": ["libs/shared/canvas-framework/util/src/index.ts"]
     }
