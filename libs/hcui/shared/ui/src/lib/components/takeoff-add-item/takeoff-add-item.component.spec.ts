@@ -353,4 +353,20 @@ describe('TakeoffAddItemComponent', () => {
     expect(component.wbsNodes).toEqual(undefined);
     expect(component.itemForm.controls.workBreakdown).toBeFalsy();
   });
+
+  it('should emit onManageWbsOptionClicked on onManageWbsClicked()', () => {
+    spyOn(component.manageWbsOptionClicked, 'emit');
+
+    component.onManageWbsClicked();
+
+    expect(component.manageWbsOptionClicked.emit).toHaveBeenCalled();
+  });
+
+  it('should emit onCancelManageWbs on cancelManageWbs()', () => {
+    spyOn(component.cancelManageWbs, 'emit');
+
+    component.onCancelManageWbs();
+
+    expect(component.cancelManageWbs.emit).toHaveBeenCalled();
+  });
 });

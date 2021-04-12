@@ -131,4 +131,12 @@ describe('WorkBreakdownSelectionComponent', () => {
 
     expect(component.items).toEqual(expectedWbsNode);
   });
+
+  it('should emit onManageWbsOptionClicked on onManageWbsClicked()', () => {
+    spyOn(component.onManageWbsOptionClicked, 'emit');
+
+    component.onManageWbsClicked();
+
+    expect(component.onManageWbsOptionClicked.emit).toHaveBeenCalled();
+  });
 });
