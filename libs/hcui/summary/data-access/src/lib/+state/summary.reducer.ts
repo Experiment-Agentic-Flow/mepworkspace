@@ -34,6 +34,7 @@ export interface SummaryState {
   summaryLoaded: boolean;
   error?: any;
   priceUpdateStatus: PriceUpdateStatus;
+  summaryGridLoaded: boolean;
   summaryNotificationLoaded: boolean;
   summaryNotification: SummaryNotification;
   priceUpdateEstimateLineItems: EstimateLineItemPriceUpdate[];
@@ -54,6 +55,7 @@ export const initialState: SummaryState = {
   summaryLoaded: false,
   selectedPricedItemIds: [],
   priceUpdateStatus: PriceUpdateStatus.Undefined,
+  summaryGridLoaded: false,
   summaryNotificationLoaded: false,
   summaryNotification: null,
   priceUpdateEstimateLineItems: [],
@@ -256,6 +258,22 @@ export function summaryReducer(
       break;
     }
 
+    case SummaryActionTypes.SummaryGridLoadSuccess: {
+      state = {
+        ...state,
+        summaryGridLoaded: true,
+      };
+      break;
+    }
+
+    case SummaryActionTypes.SummaryGridLoadError: {
+      state = {
+        ...state,
+        summaryGridLoaded: false,
+      };
+      break;
+    }
+
     case SummaryActionTypes.LoadSummaryNotification: {
       state = {
         ...state,
@@ -320,6 +338,7 @@ export function summaryReducer(
         priceUpdateEstimateLineItemsCompleted: true,
         priceUpdateEstimateLineItems: [],
         filterPricingUpdateItems: false,
+        summaryGridLoaded: false
       };
       break;
     }
@@ -339,6 +358,7 @@ export function summaryReducer(
         filterPricingUpdateItems: action.payload,
         filterMissingPriceItems: false,
         filterMissingLaborItems: false,
+        summaryGridLoaded: false
       };
       break;
     }
@@ -349,6 +369,7 @@ export function summaryReducer(
         filterPricingUpdateItems: false,
         filterMissingPriceItems: action.payload,
         filterMissingLaborItems: false,
+        summaryGridLoaded: false
       };
       break;
     }
@@ -359,6 +380,7 @@ export function summaryReducer(
         filterPricingUpdateItems: false,
         filterMissingPriceItems: false,
         filterMissingLaborItems: action.payload,
+        summaryGridLoaded: false
       };
       break;
     }

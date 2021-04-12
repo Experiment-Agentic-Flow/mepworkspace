@@ -1,11 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
+import { Store } from '@ngrx/store';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable, of } from 'rxjs';
 import { catchError, mapTo } from 'rxjs/operators';
+import { SummaryGridLoadSuccess } from '../+state/summary.actions';
+import { SummaryPartialState } from '../+state/summary.reducer';
 import { SummaryDataAccessConfig } from '../config/summary.config';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
@@ -24,6 +27,7 @@ export class EstimateLineItemSummaryService {
     private httpClient: HttpClient,
     private summaryConfig: SummaryDataAccessConfig,
     private logsFacade: LogsFacade,
+    private store: Store<SummaryPartialState>
   ) {}
 
   getDataSourceConfiguration(requestOptions: SummaryRequestOptions): { store: CustomStore; dataSource: DataSource } {
@@ -39,10 +43,10 @@ export class EstimateLineItemSummaryService {
     };
 
     const store = createStore(options);
-
     const dataSource = new DataSource({
       store: store,
       reshapeOnPush: true,
+      onChanged: () => this.store.dispatch(new SummaryGridLoadSuccess()),
     });
 
     this.gridDataSourceConfig = { store, dataSource };

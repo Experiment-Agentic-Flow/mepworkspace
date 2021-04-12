@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
-import { combineLatest, concat, merge, Observable } from 'rxjs';
-import { map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { merge, Observable } from 'rxjs';
+import { map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 enum FilterKey {
@@ -31,7 +31,6 @@ export class FilteringService {
     const missingLaborfilter$ = this.summaryFacade.areMissingLaborItemsFiltered$.pipe(
       map(filterActive => [<FilterInfo>{ key: FilterKey.MissingLabor, isActive: filterActive, filter: ['labor', '=', 0] }])
     );
-
 
     const missingPriceFilter$ = this.summaryFacade.areMissingPriceItemsFiltered$.pipe(
       map(filterActive => [<FilterInfo>{ key: FilterKey.MissingPrice, isActive: filterActive, filter: ['netPrice', '=', 0] }])
