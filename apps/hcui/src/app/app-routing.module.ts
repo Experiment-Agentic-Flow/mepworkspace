@@ -55,6 +55,7 @@ import { procurementListsRoutes } from '@hcworkspace/hcui/procurement-lists/feat
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AccessGuard } from './services/guards/access.guard';
 import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { directCostsRoutes } from '@hcworkspace/hcui/direct-costs/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -290,6 +291,11 @@ const appRoutes: Routes = [
     path: 'procurementlists',
     children: [...procurementListsRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard]
+  },
+  {
+    path: 'directcosts',
+    children: [...directCostsRoutes],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
   }
 ];
 

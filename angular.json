@@ -5670,6 +5670,102 @@
           "style": "scss"
         }
       }
+    },
+    "hcui-direct-costs-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/direct-costs/data-access",
+      "sourceRoot": "libs/hcui/direct-costs/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/direct-costs/data-access/tsconfig.lib.json",
+              "libs/hcui/direct-costs/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/direct-costs/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/direct-costs/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/direct-costs/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/direct-costs/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-direct-costs-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/direct-costs/feature",
+      "sourceRoot": "libs/hcui/direct-costs/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/direct-costs/feature/tsconfig.lib.json",
+              "libs/hcui/direct-costs/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/direct-costs/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/direct-costs/feature/src/test.ts",
+            "tsConfig": "libs/hcui/direct-costs/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/direct-costs/feature/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-direct-costs-ui": {
+      "projectType": "library",
+      "root": "libs/hcui/direct-costs/ui",
+      "sourceRoot": "libs/hcui/direct-costs/ui/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/hcui/direct-costs/ui/tsconfig.lib.json", "libs/hcui/direct-costs/ui/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hcui/direct-costs/ui/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/direct-costs/ui/src/test.ts",
+            "tsConfig": "libs/hcui/direct-costs/ui/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/direct-costs/ui/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
     }
   },
   "cli": {
