@@ -30,6 +30,7 @@ describe('SummaryGridComponent', () => {
       const summaryFacadeStub = {
         priceUpdateEstimateLineItemsLoaded$: EMPTY,
         priceUpdateEstimateLineItems$: EMPTY,
+        summaryGridLoaded$: of()
       };
     
       const estimateLineItemSummaryServiceStub = {
@@ -971,25 +972,6 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  describe('Filtering', () => {
-    it('should apply generated filters', () => {
-      const filteringService = TestBed.inject(FilteringService);
-      filteringService.filter$ = of(['estimateId', '=', 'selected-estimate-id']);
-      
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-      const component = fixture.componentInstance;
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          filter: jasmine.createSpy('filter')
-        }
-      }
-      fixture.componentInstance.ngOnInit();
-
-      expect(component.mepGrid.dxGrid.instance.filter).toHaveBeenCalledWith(['estimateId', '=', 'selected-estimate-id']);
-    });
-  });
-
   describe('reloadGridData', () => {
     it('should reload the gird data', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent)
@@ -1005,6 +987,98 @@ describe('SummaryGridComponent', () => {
       component.reloadGridData();
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+  });
+
+  describe('Grid Data Loading / Filtering', () => {
+    it('should load the grid data when grid is not loaded by applying the current default filters', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.summaryGridLoaded$ = of(false);
+
+      const filteringService = TestBed.inject(FilteringService);
+      filteringService.filter$ = of(['estimateId', '=', 'selected-estimate-id']);
+      
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          filter: jasmine.createSpy('filter')
+        }
+      }
+      fixture.componentInstance.ngOnInit();
+
+      expect(component.mepGrid.dxGrid.instance.filter).toHaveBeenCalledWith(['estimateId', '=', 'selected-estimate-id']);
+    });
+
+    it('should NOT attempt to reload the grid data when grid state is set as loaded', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const loadedSubject = new BehaviorSubject(false);
+      summaryFacade.summaryGridLoaded$ = loadedSubject.asObservable();
+
+      const filteringService = TestBed.inject(FilteringService);
+      filteringService.filter$ = of(['estimateId', '=', 'selected-estimate-id']);
+      
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          filter: jasmine.createSpy('filter')
+        }
+      }
+      fixture.componentInstance.ngOnInit();
+
+      loadedSubject.next(true);
+
+      expect(component.mepGrid.dxGrid.instance.filter).toHaveBeenCalledTimes(1);
+    });
+
+    it('should re-load the grid data as the filters are updated', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.summaryGridLoaded$ = of(false);
+
+      const filterSubject = new BehaviorSubject(['estimateId', '=', 'selected-estimate-id'])
+      const filteringService = TestBed.inject(FilteringService);
+      filteringService.filter$ = filterSubject.asObservable();
+      
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          filter: jasmine.createSpy('filter')
+        }
+      }
+      fixture.componentInstance.ngOnInit();
+
+      filterSubject.next(['netPrice', '=', '0']);
+
+      expect(component.mepGrid.dxGrid.instance.filter).toHaveBeenCalledWith(['netPrice', '=', '0']);
+    });
+
+    it('should stop trying to filter the grid data when the component has been destroyed', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.summaryGridLoaded$ = of(false);
+
+      const filterSubject = new BehaviorSubject(['estimateId', '=', 'selected-estimate-id'])
+      const filteringService = TestBed.inject(FilteringService);
+      filteringService.filter$ = filterSubject.asObservable();
+      
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          filter: jasmine.createSpy('filter')
+        }
+      }
+      fixture.componentInstance.ngOnInit();
+
+      fixture.componentInstance.isAlive = false;
+      filterSubject.next(['netPrice', '=', '0']);
+
+      expect(component.mepGrid.dxGrid.instance.filter).toHaveBeenCalledTimes(1);
     });
   });
 });
