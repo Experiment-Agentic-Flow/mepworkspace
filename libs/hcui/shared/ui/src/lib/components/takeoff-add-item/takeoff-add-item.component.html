@@ -39,7 +39,8 @@
       </div>
 
       <div class="quantity-form-container">
-        <mep-item-quantity #itemQuantity
+        <mep-item-quantity
+          #itemQuantity
           [forceReadonly]="forceQuantityReadonly"
           [value]="estimateLineItem?.quantity"
           [measureType]="estimateLineItem?.measureType"
@@ -55,7 +56,14 @@
         ></mep-item-quantity>
       </div>
 
-      <mep-work-breakdown-selection *ngIf="featureWbs" #workBreakdownSelection [form]="itemForm" [items]="wbsNodes" [selectedItem]="selectedWbsNode" [isFeatureBaseManageWBS]="isFeatureBaseManageWBS">
+      <mep-work-breakdown-selection
+        *ngIf="featureWbs"
+        #workBreakdownSelection
+        [form]="itemForm"
+        [items]="wbsNodes"
+        [selectedItem]="selectedWbsNode"
+        [isFeatureBaseManageWBS]="isFeatureBaseManageWBS"
+      >
       </mep-work-breakdown-selection>
 
       <div class="assembly-details" *ngIf="estimateLineItem?.isAssembly">
@@ -66,12 +74,12 @@
         ></mep-assembly-details>
       </div>
 
-      <mep-pricing-labor #pricingLabor
-        [(priceLaborQuantity)]="priceLaborQuantity"
-        [currencySymbol]="currencySymbol"
+      <mep-pricing-labor-read-only
+        [priceLaborQuantity]="priceLaborQuantity"
         [showPriceLaborUnitColumn]="!(estimateLineItem?.isAssembly)"
+        [currencySymbol]="currencySymbol"
         [totalsCalculationsEnabled]="!(estimateLineItem?.isAssembly)"
-      ></mep-pricing-labor>
+      ></mep-pricing-labor-read-only>
     </form>
   </ng-template>
 </mep-slider-panel>

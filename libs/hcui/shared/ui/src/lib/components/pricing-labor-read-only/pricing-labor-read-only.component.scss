@@ -1,0 +1,64 @@
+@import 'theme.scss';
+
+.takeoff-pricing-labor-container {
+  .panel-body {
+    font-weight: 600;
+    margin-bottom: 5px;
+    font-size: 10px;
+    line-height: 15px;
+  }
+
+  .panel-heading {
+    font-weight: 600;
+    height: 44px;
+    padding: 11px 0 0 8px;
+    background: $col_gray_half;
+    color: $col_gray_8;
+    margin-top: 10px;
+  }
+
+  .panel-default {
+    margin-top: 10px;
+  }
+
+  .panel-body-container {
+    margin-left: 10px;
+    margin-right: 10px;
+  }
+}
+
+:host ::ng-deep .takeoff-pricing-labor-grid {
+  table {
+    table-layout: fixed;
+    width: 100%;
+    text-align: right;
+  }
+
+  th,
+  td {
+    font-size: 12px;
+    border: 1px solid $col_gray_2;
+    cursor: default;
+    padding-left: $spacing-02;
+    padding-right: $spacing-02;
+  }
+
+  th {
+    font-weight: 600;
+    color: $col_gray_8;
+    background-color: $col_gray_half;
+    height: $spacing-04;
+  }
+
+  td {
+    font-weight: 400;
+    color: $col_trimble_gray;
+    background-color: $col_white;
+    background-color: $col_gray_light;
+    height: $spacing-05;
+  }
+
+  tr:hover td {
+    background-color: $col_blue_palest;
+  }
+}
