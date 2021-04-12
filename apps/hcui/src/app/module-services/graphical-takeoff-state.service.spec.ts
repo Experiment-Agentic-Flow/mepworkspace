@@ -508,10 +508,15 @@ describe('GraphicalTakeoffStateService', () => {
       annotationsFacade.isAnnotationGroupDeleted$ = of(false);
 
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-      service.deleteTakeoff("123","").subscribe();
-
+      service.deleteTakeoff("123","").subscribe({
+        error: (err) => {
+          expect(err).toEqual(new Error('Estimate line item deletion failed'));         
+        }
+      });
+     
       flush();
       expect(toastErrorSpy).toHaveBeenCalledWith(translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
+
       flush();
     }));
 
@@ -531,7 +536,11 @@ describe('GraphicalTakeoffStateService', () => {
       annotationsFacade.isAnnotationGroupDeleted$ = of(false);
 
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-      service.deleteTakeoff("123","").subscribe();
+      service.deleteTakeoff("123","").subscribe({
+        error: (err) => {
+          expect(err).toEqual(new Error('Annotation deletion failed'));         
+        }
+      });
 
       flush();
       expect(toastErrorSpy).toHaveBeenCalledWith(translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
@@ -572,7 +581,11 @@ describe('GraphicalTakeoffStateService', () => {
       annotationsFacade.isAnnotationGroupDeleted$ = of(false);
 
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-      service.deleteTakeoff("123","").subscribe();
+      service.deleteTakeoff("123","").subscribe({
+        error: (err) => {
+          expect(err).toEqual(new Error('Estimate line item deletion failed'));         
+        }
+      });
 
       flush();
       expect(estimateTakeoffFacade.deleteEstimateLineItem).toHaveBeenCalled();
