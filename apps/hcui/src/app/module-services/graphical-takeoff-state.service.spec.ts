@@ -78,6 +78,8 @@ describe('GraphicalTakeoffStateService', () => {
       get lastUsedNode$() {
         return EMPTY;
       },
+      isManageWbsSliderOpened$: of(),
+      toggleManageWbsSlider() {}
     }
 
     TestBed.configureTestingModule({
@@ -657,7 +659,6 @@ describe('GraphicalTakeoffStateService', () => {
     }));
   });
 
-
   it('should return featureBaseManageWBS$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureBaseManageWBS$ = of(true);
@@ -668,5 +669,27 @@ describe('GraphicalTakeoffStateService', () => {
     subject.isFeatureBaseManageWBS$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
+  });
+
+  it('should return isManageWbsSliderOpened$ from WbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    wbsFacade.isManageWbsSliderOpened$ = of(true);
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const emit = [];
+    subject.isManageWbsSliderOpened$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should call toggleManageWbsSlider on the WbsFacade',  () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    spyOn(wbsFacade, 'toggleManageWbsSlider');
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.toggleManageWbsSlider(true);
+
+    expect(wbsFacade.toggleManageWbsSlider).toHaveBeenCalledWith(true);
   });
 });

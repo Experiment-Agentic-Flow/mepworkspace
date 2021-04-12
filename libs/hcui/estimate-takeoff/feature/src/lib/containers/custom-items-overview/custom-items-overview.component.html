@@ -19,7 +19,10 @@
   [selectedEstimateId]="selectedEstimateId"
   [featureWbs]="featureWbs"
   [panelWidth]="382"
-  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
+  [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
+  [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
+  (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
+  (cancelManageWbs)="toggleManageWbsSlider(false)"
   [panelTopPosition]="'95px'"
   [panelHeight]="'calc(100% - 95px)'"
 ></mep-takeoff-add-custom-item>
@@ -36,5 +39,8 @@
   [featureWbs]="featureWbs"
   (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
   (formCanceled)="onCancelForm()"
-  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
+  [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
+  [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
+  (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
+  (cancelManageWbs)="toggleManageWbsSlider(false)"
 ></mep-takeoff-add-item>

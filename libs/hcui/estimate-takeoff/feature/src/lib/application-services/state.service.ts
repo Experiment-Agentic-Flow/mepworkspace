@@ -20,7 +20,9 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract lastUsedNode$: Observable<WbsNode>;
   abstract isFeatureBaseManageWBS$: Observable<boolean>;
+  abstract isManageWbsSliderOpened$: Observable<boolean>;
   abstract prepareWbsNodeCreation(nodeName: string);
   abstract loadNodes(forestId: string, treeId: string);
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode)
+  abstract toggleManageWbsSlider(isOpened: boolean);
 }
