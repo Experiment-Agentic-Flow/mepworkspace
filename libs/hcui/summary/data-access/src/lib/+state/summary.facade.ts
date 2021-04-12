@@ -51,6 +51,8 @@ export class SummaryFacade {
   areMissingPriceItemsFiltered$ = this.store.select(summaryQuery.getAreMissingPriceItemsFiltered);
   areMissingLaborItemsFiltered$ = this.store.select(summaryQuery.getAreMissingLaborItemsFiltered);
 
+  summaryGridLoaded$ = this.store.select(summaryQuery.getSummaryGridLoaded);
+
   constructor(private store: Store<SummaryPartialState>) { }
 
   loadSummary() {

@@ -85,14 +85,6 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   }
 
   onQuotePanelSendQuoteClicked(sendQuoteModel) {
-    this.createAndSendQuoteRequest(sendQuoteModel);
-  }
-
-  onQuotePanelCloseClicked() {
-    this.isQuotePanelVisible = false;
-  }
-
-  private createAndSendQuoteRequest(sendQuoteModel) {
     // Flatten the selected item Ids into a single array
     const itemIds: string[] = [];
     this.selectedItemIds.forEach((ids) => ids.forEach((id) => itemIds.push(id)));
@@ -128,6 +120,10 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
           this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
         });
 
+    this.isQuotePanelVisible = false;
+  }
+
+  onQuotePanelCloseClicked() {
     this.isQuotePanelVisible = false;
   }
 

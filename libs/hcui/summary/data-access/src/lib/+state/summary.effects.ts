@@ -175,7 +175,6 @@ export class SummaryEffects {
                 mergeMap(() => [
                   new ApplyPricingUpdateforEstimateLineItemsSuccess(estimateId),
                   new LoadSummaryNotification(),
-                  new SummaryFilterApplied(),
                 ])
               );
           })

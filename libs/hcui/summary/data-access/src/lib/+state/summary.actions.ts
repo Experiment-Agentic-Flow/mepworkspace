@@ -37,6 +37,8 @@ export enum SummaryActionTypes {
   FilterSummaryMissingPriceItems = '[Summary] Filter Missing Price Items',
   FilterSummaryMissingLaborItems = '[Summary] Filter Missing Labor Items',
   SummaryFilterApplied = '[Summary] Filter Applied',
+  SummaryGridLoadSuccess = '[Summary] Summary Grid Load Success',
+  SummaryGridLoadError = '[Summary] Summary Grid Load Error',
 }
 
 export class LoadSummary implements Action {
@@ -199,6 +201,16 @@ export class SummaryFilterApplied implements Action {
   constructor() {}
 }
 
+export class SummaryGridLoadSuccess implements Action {
+  readonly type = SummaryActionTypes.SummaryGridLoadSuccess;
+  constructor() {}
+}
+
+export class SummaryGridLoadError implements Action {
+  readonly type = SummaryActionTypes.SummaryGridLoadError;
+  constructor() {}
+}
+
 export type SummaryAction =
   | LoadSummary
   | SummaryLoaded
@@ -231,7 +243,10 @@ export type SummaryAction =
   | FilterSummaryPricingUpdateItems
   | FilterSummaryMissingPriceItems
   | FilterSummaryMissingLaborItems
-  | SummaryFilterApplied;
+  | SummaryFilterApplied
+  | SummaryGridLoadError
+  | SummaryGridLoadSuccess
+  
 
 export const fromSummaryActions = {
   LoadSummary,
@@ -263,4 +278,6 @@ export const fromSummaryActions = {
   FilterSummaryMissingPriceItems,
   FilterSummaryMissingLaborItems,
   SummaryFilterApplied,
+  SummaryGridLoadError,
+  SummaryGridLoadSuccess
 };

@@ -491,7 +491,7 @@ describe('SummaryEffects', () => {
   });
 
   describe('applyPricingUpdateforEstimateLineItems$', () => {
-    it('should dispatch a ApplyPricingUpdateforEstimateLineItemsSuccess action when updated was successfully', () => {
+    it('should dispatch a ApplyPricingUpdateforEstimateLineItemsSuccess action when the price update was successfull', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimateId$ = of('estimate-id');
 
@@ -520,11 +520,34 @@ describe('SummaryEffects', () => {
       actions$.next(new ApplyPricingUpdateforEstimateLineItems());
 
       // Assert
-      expect(emits).toEqual([
+      expect(emits).toEqual(jasmine.arrayContaining([
         new ApplyPricingUpdateforEstimateLineItemsSuccess('estimate-id'),
+      ]));
+    });
+
+    it('should dispatch a LoadSummaryNotifications action when the price update was successfull', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimateId$ = of('estimate-id');
+
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const update: EstimateLineItemPriceUpdate[] = [];
+      summaryFacade.priceUpdateEstimateLineItems$ = of(<any>update);
+
+      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate').and.returnValue(of(true));
+
+      const subject = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.applyPricingUpdateforEstimateLineItems$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new ApplyPricingUpdateforEstimateLineItems());
+
+      // Assert
+      expect(emits).toEqual(jasmine.arrayContaining([
         new LoadSummaryNotification(),
-        new SummaryFilterApplied(),
-      ]);
+      ]));
     });
 
     it('should catch error while pricing update for estimate line items', () => {

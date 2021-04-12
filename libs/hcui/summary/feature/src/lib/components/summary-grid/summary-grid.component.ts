@@ -9,9 +9,13 @@ import {
   MEPGridComponent,
   MEPGridOptions,
 } from '@hcworkspace/hcui/shared/ui';
-import { EstimateLineItemSummaryService, SummaryFacade, SummaryRequestOptions } from '@hcworkspace/hcui/summary/data-access';
+import {
+  EstimateLineItemSummaryService,
+  SummaryFacade,
+  SummaryRequestOptions,
+} from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
+import { distinct, filter, switchMap, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
@@ -36,7 +40,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private priceUpdateItems: { [key: string]: boolean } = {};
   requestOptions: SummaryRequestOptions = {
     estimateId: undefined,
-    authorizationToken: undefined
+    authorizationToken: undefined,
   };
   @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
   @Output() recordsCountChanged: EventEmitter<any> = new EventEmitter();
@@ -53,8 +57,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private filteringService: FilteringService,
     private groupingService: GroupingService,
     private translocoLocaleService: TranslocoLocaleService,
-    private summaryFacade: SummaryFacade,
-
+    private summaryFacade: SummaryFacade
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -83,7 +86,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
             });
         }
 
-        this.requestOptions.groupKeys = [...selectedGroupIds]
+        this.requestOptions.groupKeys = [...selectedGroupIds];
       })
     );
   }
@@ -101,7 +104,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         this.gridOptions.dataSource = dataSourceConfig.dataSource;
       });
 
-
     this.summaryFacade.priceUpdateEstimateLineItems$
       .pipe(
         takeWhile(() => this.isAlive),
@@ -116,9 +118,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         this.mepGrid.dxGrid?.instance.repaint();
       });
 
-    this.filteringService.filter$.pipe(takeWhile(() => this.isAlive)).subscribe(filter => {
-      this.mepGrid.dxGrid?.instance.filter(filter);
-    });
+    this.summaryFacade.summaryGridLoaded$
+      .pipe(
+        takeWhile(() => this.isAlive),
+        filter((loaded) => !loaded),
+        switchMap(() => this.filteringService.filter$)
+      )
+      .subscribe((filter) => {
+        this.mepGrid.dxGrid?.instance.filter(filter);
+      });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
@@ -196,7 +204,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
       minimumFractionDigits,
       maximumFractionDigits,
-  });
+    });
 
   private setupGridOptions() {
     this.gridOptions.editing.mode = 'cell';
@@ -268,7 +276,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         },
       ],
     };
-    
+
     this.gridOptions.sorting.mode = 'multiple';
 
     this.gridOptions.onContentReady = (event) => {
