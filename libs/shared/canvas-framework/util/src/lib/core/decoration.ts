@@ -1,4 +1,5 @@
 import { fabric } from "fabric";
+import * as $ from 'jquery';
 import Config from "../config/config";
 import Calculate from "./calculate";
 import ActiveCanvas from "../+state/active-canvas";

@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { DxPopupModule, DxListModule, DxSelectBoxModule } from 'devextreme-angular';
+import { DxListModule, DxSelectBoxModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 

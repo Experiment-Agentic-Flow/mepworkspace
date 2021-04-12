@@ -20,6 +20,7 @@ import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/mep-license/data-access';
 import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/annotations/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
+import { DIRECT_COSTS_FEATURE_KEY } from '@hcworkspace/hcui/direct-costs/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -58,7 +59,8 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       WBS_FEATURE_KEY,
       ANNOTATIONS_FEATURE_KEY,
       ORCHESTRATION_FEATURE_KEY,
-      ESTIMATETAKEOFF_FEATURE_KEY
+      ESTIMATETAKEOFF_FEATURE_KEY,
+      DIRECT_COSTS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
