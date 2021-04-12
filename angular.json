@@ -5121,6 +5121,21 @@
                 "glob": "*",
                 "input": "libs/teklamep/shared/translations/i18n",
                 "output": "assets/i18n"
+              },
+              {
+                "glob": "**/*",
+                "input": "webgl-viewer/images/",
+                "output": "/images/"
+              },
+              {
+                "glob": "**/*",
+                "input": "webgl-viewer/fonts/",
+                "output": "/fonts/"
+              },
+              {
+                "glob": "**/*",
+                "input": "webgl-viewer-plugin-trimbim/dist/workers/",
+                "output": "/dist/workers/"
               }
             ],
             "styles": [
@@ -5766,6 +5781,37 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/hcui/src/styles"]
             }
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "teklamep-shared-entity-details": {
+      "projectType": "library",
+      "root": "libs/teklamep/shared/entity-details",
+      "sourceRoot": "libs/teklamep/shared/entity-details/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/shared/entity-details/tsconfig.lib.json",
+              "libs/teklamep/shared/entity-details/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/entity-details/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/shared/entity-details/src/test.ts",
+            "tsConfig": "libs/teklamep/shared/entity-details/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/shared/entity-details/karma.conf.js"
           }
         }
       },
