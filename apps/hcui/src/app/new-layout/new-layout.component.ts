@@ -27,29 +27,21 @@ import { DxLoadMessages } from '../dx-load-message.model';
 })
 export class NewLayoutComponent implements OnInit, OnDestroy {
     isMenuHidden = false;
-    isLogoHidden = true;
-    itemManager = false;
     isGainsightIconHidden = true;
     isSettingsCogHidden = true;
-    showTopNav = false;
-    showVerticalMenu = false;
-    clickedInside = false;
+
     showBusy$: Observable<boolean>
     alive = true;
-    menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
     userName: string;
     userEmail: string;
-    headerIcon$: Observable<string>;
-    isCollapseMenu =false;
+
+    isCollapseMenu = false;
     constructor(
       private ipAddressFacade: IpAddressFacade,
       private mepAuthenticateFacade: MepAuthenticateFacade,
       private router: Router,
       private readonly renderer: Renderer2,
       private readonly store: Store<AppState>,
-      public navigationService: NavigationService,
-      private customerFacade: CustomerFacade,
-      private productSetup: ProductSetupService,
       private translation: TranslocoService,
       private translocoLocaleService: TranslocoLocaleService,
       private appSettingsFacade: ApplicationSettingsFacade,
@@ -63,36 +55,16 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
           filter(event => event instanceof NavigationEnd)
         )
         .subscribe((navEvent: NavigationEnd) => {
-          this.showVerticalMenu = false;
           if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
-            this.isLogoHidden = true;
             this.isGainsightIconHidden = true;
             this.isSettingsCogHidden = true;
           } else {
-            this.isLogoHidden = false;
             this.isGainsightIconHidden = false;
             this.isSettingsCogHidden = false;
           }
         });
 
       this.ipAddressFacade.loadIpAddress();
-
-      this.router.events
-        .pipe(
-          takeWhile(() => this.alive),
-          filter(event => event instanceof NavigationStart),
-          map((event: NavigationStart) => event),
-          withLatestFrom(customerFacade.sku$)
-        )
-        .subscribe(([navEvent, sku]) => {
-          this.itemManager = navEvent.url.startsWith('/mycontent');
-          if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
-            this.productSetup.setGenericPage();
-          } else {
-            const product = this.productSetup.getProduct(sku);
-            this.productSetup.setFavicon(product);
-          }
-        });
 
       this.appSettingsFacade.companySettings$.pipe(
         filter(companySettings => companySettings != null && companySettings.region !== null),
@@ -116,9 +88,6 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
         .subscribe(() => {
           this.loadDxMessages();
         });
-
-      this.menuItems$ = navigationService.menuItems$;
-      this.isMenuHidden = this.hideMenu(this.router.url);
     }
 
     ngOnInit() {
@@ -170,36 +139,10 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
       this.renderer.listen('window', 'storage', event => {
         this.store.dispatch(new Storage(event.key));
       });
-
-      this.headerIcon$ = this.customerFacade.sku$.pipe(
-        map(sku => {
-          const product = this.productSetup.getProduct(sku);
-          return this.productSetup.getHeaderIcon(product, this.isMenuHidden);
-        })
-      );
-    }
-
-    onCurrentRouteChanged(route) {
-      this.isMenuHidden = this.hideMenu(route);
-      this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' ||
-        route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
-    }
-
-    @HostListener("document:click", ["$event"])
-    click(event) {
-      if (!this.clickedInside) {
-        this.showVerticalMenu = false;
-      }
-      this.clickedInside = false;
     }
 
     ngOnDestroy() {
       this.alive = false;
-    }
-
-    hideMenu(route: string) {
-      // Show menu only on takeoff and ticksheet pages
-      return !(route === '/takeoff' || route === '/ticksheet' || route.startsWith('/estimate-takeoff') || route === '/graphical-takeoff');
     }
 
     loadDxMessages() {

@@ -153,9 +153,12 @@ import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { NewLayoutComponent } from './new-layout/new-layout.component';
 import { WrapperAppComponent } from './wrapper-app/wrapper-app.component';
+import { FlexLayoutModule } from '@angular/flex-layout';
+import { TopNavigationComponent } from './top-navigation/top-navigation.component';
+import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent, NewLayoutComponent, WrapperAppComponent],
+  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent, NewLayoutComponent, WrapperAppComponent, TopNavigationComponent, LeftNavigationComponent],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: PurchaseOrdersStateServiceInterface, useExisting: PurchaseOrdersFeatureStateService },
@@ -214,6 +217,7 @@ import { WrapperAppComponent } from './wrapper-app/wrapper-app.component';
     OrchestrationFacade
   ],
   imports: [
+    FlexLayoutModule,
     UtilsCommonModule,
     BrowserModule,
     HttpClientModule,
