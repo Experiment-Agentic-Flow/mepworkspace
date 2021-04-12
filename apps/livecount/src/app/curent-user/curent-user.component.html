@@ -1,0 +1,22 @@
+<div *ngIf="isAuthenticated$ | async" class="nav-current-user">
+    <ng-container>
+        <div id="current-user" class="current-user-icon-holder" [ngClass]="{'menu-active' : currentUserPopupVisible}"
+            (click)="openPopover()">
+            <i class="ticons ticons-account_circle"></i>
+        </div>
+
+        <div id="current-user-popover" class="current-user-popover" [hidden]="!currentUserPopupVisible">
+            <div class="current-user-container">
+                <i class="ticons ticons-account_circle user-photo"></i>
+                <div class="current-user-info">
+                    <div id="current-user-name" class="user-name">
+                        {{(userName$ | async)}}
+                    </div>
+                </div>
+            </div>
+            <div id="current-user-logout" class="current-user-logout" (click)="logout()">
+                <i class="ticons ticons-power"></i>Sign Out
+            </div>
+        </div>
+    </ng-container>
+</div>
