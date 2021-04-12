@@ -5144,13 +5144,7 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/contentbrowser/src/styles"]
             },
-            "allowedCommonJsDependencies": [
-              "devextreme",
-              "devextreme-angular",
-              "devextreme-aspnet-data-nojquery",
-              "jquery",
-              "flat"
-            ]
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "production": {

@@ -3,7 +3,7 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { FilterCategory } from 'libs/shared/content-search/ui/src/lib/interfaces/filter-category';
+import { FilterCategory } from '../../../../../../shared/content-search/ui/src/lib/interfaces/filter-category';
 import { combineLatest } from 'rxjs';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 
@@ -79,17 +79,14 @@ export class SelectorComponent implements OnInit {
 
   itemExpanded(event: any) {
     this.contentBrowserFacade.updateSelectedFilters([event]);
-    console.log(event);
   }
   itemCollapsed(event: any) {
     const index = this.selectedFilterIds.indexOf(event);
     const selectedIds = this.selectedFilterIds.slice(0, index);
     this.contentBrowserFacade.updateSelectedFilters(selectedIds);
-    console.log(event);
   }
   selectionChanged(event: any) {
     this.contentBrowserFacade.updateSelectedFilters(event);
     this.contentBrowserFacade.updateFiltersCategories(this.mockedChildrenCategories);
-    console.log(event);
   }
 }
