@@ -150,10 +150,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
 
-    //Let Graphical takeoff handle deleteing the row
+    //Let Graphical takeoff handle deleting the row
     if (this.hasGraphicalTakeoff){
       const selectedRowsData = dxGridInstance.getSelectedRowsData();
       this.removeRow.emit(selectedRowsData[0]);
+      // added deselect to resolve a possible broken state if the audit fails to delete with only one item
+      dxGridInstance.deselectAll();
       this.showDeleteButtonSource.next(false);
     }
     else{
