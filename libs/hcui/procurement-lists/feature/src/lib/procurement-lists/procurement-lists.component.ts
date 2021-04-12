@@ -5,13 +5,12 @@ import { Observable } from 'rxjs';
 @Component({
   selector: 'hcworkspace-procurement-lists',
   templateUrl: './procurement-lists.component.html',
-  styleUrls: ['./procurement-lists.component.scss']
+  styleUrls: ['./procurement-lists.component.scss'],
 })
 export class ProcurementListsComponent implements OnInit {
-
   isPanelOpen$: Observable<boolean>;
 
-  constructor(private procurementListsFacade: ProcurementListsFacade) { }
+  constructor(private procurementListsFacade: ProcurementListsFacade) {}
 
   ngOnInit(): void {
     this.isPanelOpen$ = this.procurementListsFacade.isPanelOpen$;
@@ -24,5 +23,4 @@ export class ProcurementListsComponent implements OnInit {
   closeProcurementListsPanel() {
     this.procurementListsFacade.closeSliderPanel();
   }
-
 }

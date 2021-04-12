@@ -8,7 +8,7 @@ describe('ProcurementListGridConfigFactory', () => {
     TestBed.configureTestingModule({
       providers: [
         ProcurementListGridConfigFactory,
-        { provide: ProcurementListGridUniversalConfig, useFactory: () => ({ options: { currentSymbol: '$m' } }) },
+        { provide: ProcurementListGridUniversalConfig, useFactory: () => ({ options: { currencySymbol: '$m' } }) },
       ],
     });
   });
@@ -28,7 +28,7 @@ describe('ProcurementListGridConfigFactory', () => {
     expect(gridConfigFactory.getGridOptions(ContentViewType.UK)).toEqual(<any>{ currencySymbol: '$m' });
   });
 
-  it('should show the universal grid config options when Content', () => {
+  it('should show the universal grid config options when Swiss Content', () => {
     const gridConfigFactory = TestBed.inject(ProcurementListGridConfigFactory);
     expect(gridConfigFactory.getGridOptions(ContentViewType.Swiss)).toEqual(<any>{ currencySymbol: '$m' });
   });

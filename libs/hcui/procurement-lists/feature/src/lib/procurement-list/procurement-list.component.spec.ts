@@ -1,8 +1,10 @@
+import { ProcurementListGridComponent } from './../procurement-list-grid/procurement-list-grid.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { ProcurementListComponent } from './procurement-list.component';
+import { MockComponent } from 'ng-mocks';
 
 describe('ProcurementListComponent', () => {
   let component: ProcurementListComponent;
@@ -26,7 +28,7 @@ describe('ProcurementListComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ProcurementListComponent],
+      declarations: [ProcurementListComponent, MockComponent(ProcurementListGridComponent)],
       providers: [
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },

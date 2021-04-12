@@ -52,7 +52,7 @@ describe('ProcurementListGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'sizeString',
+        propertyName: 'size',
         expected: {
           dataField: 'sizeString',
           alignment: 'left',
@@ -88,7 +88,7 @@ describe('ProcurementListGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'unitPrice',
+        propertyName: 'priceUnit',
         expected: {
           dataField: 'unitPrice',
           alignment: 'right',
@@ -127,7 +127,7 @@ describe('ProcurementListGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'quantity',
+        propertyName: 'estimatedQuantity',
         expected: {
           dataField: 'quantity',
           alignment: 'right',

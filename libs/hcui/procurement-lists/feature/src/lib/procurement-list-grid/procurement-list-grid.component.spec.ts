@@ -8,8 +8,9 @@ import { of } from 'rxjs';
 import { ProcurementListGridComponent } from './procurement-list-grid.component';
 import { StateService } from '../application-services/state.service';
 import { ProcurementListGridConfigFactory } from './configuration/procurement-list-grid-config-factory';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
-describe('ProcurementListComponent', () => {
+describe('ProcurementListGridComponent', () => {
   let component: ProcurementListGridComponent;
   let fixture: ComponentFixture<ProcurementListGridComponent>;
 
@@ -52,9 +53,11 @@ describe('ProcurementListComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ProcurementListGridComponent, MockComponent(MEPGridComponent)],
+      imports: [TranslocoTestingModule],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ProcurementListGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: ProcurementListGridConfigFactory, useFactory: () => gridConfig },
       ],
     }).compileComponents();
   });

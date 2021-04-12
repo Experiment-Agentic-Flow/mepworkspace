@@ -13,7 +13,7 @@ describe('ProcurementListsComponent', () => {
 
   @Component({ selector: 'mep-procurement-lists-panel', template: '' })
   class ProcurementListsPanelStub {
-    @Input() isPanelOpen$;
+    @Input() isPanelOpen;
   }
 
   procurementListsFacadeStub = <any>{

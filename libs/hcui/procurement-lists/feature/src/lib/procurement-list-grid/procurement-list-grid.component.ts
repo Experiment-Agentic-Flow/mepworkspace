@@ -18,10 +18,7 @@ export class ProcurementListGridComponent implements OnInit, OnDestroy {
 
   @Input() dataSource: DataSource;
 
-  constructor(
-    private stateService: StateService,
-    private gridConfigFactory: ProcurementListGridConfigFactory
-  ) {
+  constructor(private stateService: StateService, private gridConfigFactory: ProcurementListGridConfigFactory) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.createGridOptions();
@@ -40,5 +37,4 @@ export class ProcurementListGridComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.isAlive = false;
   }
-
 }
