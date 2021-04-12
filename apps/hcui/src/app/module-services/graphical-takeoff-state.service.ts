@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
-import { catchError, delay, filter, tap } from 'node_modules/rxjs/operators';
+import { catchError, filter, tap } from 'node_modules/rxjs/operators';
 import { combineLatest, concat, EMPTY, forkJoin, merge, Observable, race, throwError } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
@@ -65,6 +65,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   featureWBS$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   isFeatureBaseManageWBS$: Observable<boolean>;
+  lastUsedNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
 
   isCustomItemSpinnerVisible$: Observable<any> = this.estimateLineItemService.isCustomItemSpinnerVisible$;
@@ -76,7 +77,6 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   isEUContent$: Observable<boolean> = this.licenseFacade.isEUContent$;
   isSwissRegion$: Observable<boolean> = this.licenseFacade.isCHLicenseFlag$;
 
-
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
   addEstimateItem = (estimateLineItem: EstimateLineItem, node: WbsNode) => this.estimateItemHelper.addEstimateItem(estimateLineItem, node);
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
@@ -86,31 +86,10 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
   clearSelectedEstimateLineItem = () => this.estimateTakeoffFacade.clearSelectedEstimateLineItem();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
 
-  commitTakeoff(): Observable<any> {
-    const { selectedEstimateLineItem$, isEstimateItemCreated$, isEstimateItemError$ } = this.estimateTakeoffFacade;
+  saveAnnotations(): Observable<any> {
+    const { isEstimateItemError$, isEstimateItemCreated$ } = this.estimateTakeoffFacade;
 
-    let itemDescription = '';
-
-    selectedEstimateLineItem$.pipe(take(1)).subscribe(item => {
-      itemDescription = item.itemDescription;
-      this.estimateTakeoffFacade.createEstimateLineItem(item)
-    });
-
-    const errorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemCreated$]).pipe(
-      filter(([error, success]) => error || success),
-      take(1),
-      tap(([error, success])=> {
-        if (error) {
-          this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'))
-          throwError('');
-        }
-        if (success) {
-          this.toastService.success(
-            this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
-          );
-        }
-      })
-    );
+    const errorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemCreated$]).pipe(take(1));
 
     const saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
       take(1),
@@ -281,13 +260,14 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
     super();
 
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
-    this.allScales$ = this.drawingsFacade.allScales$
-    this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$
+    this.allScales$ = this.drawingsFacade.allScales$;
+    this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.convertingDrawings$ = this.drawingsFacade.convertingDrawings$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticationFacade.token$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
+    this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
 
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
 
