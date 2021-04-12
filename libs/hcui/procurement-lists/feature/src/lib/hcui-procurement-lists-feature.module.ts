@@ -33,7 +33,12 @@ export const procurementListRoutes: Route[] = [
 
 @NgModule({
   imports: [CommonModule, TranslocoModule, HcuiSharedUiModule, ShareModule],
-  declarations: [ProcurementListsComponent, ProcurementListsPanelComponent, ProcurementListComponent, ProcurementListGridComponent],
+  declarations: [
+    ProcurementListsComponent,
+    ProcurementListsPanelComponent,
+    ProcurementListComponent,
+    ProcurementListGridComponent,
+  ],
   providers: [ProcurementListsFacade],
 })
 export class HcuiProcurementListsFeatureModule {}

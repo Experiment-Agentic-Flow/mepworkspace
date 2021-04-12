@@ -3,10 +3,15 @@ import { ProcurementListGridUniversalConfig } from './procurement-list-grid-univ
 import { TestBed } from '@angular/core/testing';
 import { ReplaySubject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('ProcurementListGridUniversalConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
   beforeEach(() => {
+    const translocoServiceStub = {
+      translate() {},
+    };
+
     currencySymbolSubject = new ReplaySubject(1);
 
     const stateServiceStub = <any>{
@@ -16,6 +21,7 @@ describe('ProcurementListGridUniversalConfig', () => {
       providers: [
         ProcurementListGridUniversalConfig,
         ProcurementListGridColumnDefinition,
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
