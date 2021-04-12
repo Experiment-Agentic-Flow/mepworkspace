@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { CustomItemGridComponent} from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
-import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { HcuiSharedUiModule, TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -16,6 +16,7 @@ import { EMPTY, of } from 'rxjs';
 import * as _ from 'lodash';
 
 import { GraphicalTakeoffCustomItemsOverviewComponent } from './graphical-takeoff-custom-items-overview.component';
+import { By } from '@angular/platform-browser';
 
 describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
@@ -281,5 +282,14 @@ describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
         wbsMetadata: null, 
         quantity: null
       }));
+  });
+
+  it('should set the top position and height of add takeoff item slider panel', () => {
+    const takeoffAddCustomItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddCustomItemComponent))
+      .injector.get(TakeoffAddCustomItemComponent);
+
+    expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 48px)');
+    expect(takeoffAddCustomItemComponent.panelTopPosition).toEqual('48px');
   });
 });

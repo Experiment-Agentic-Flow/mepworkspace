@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -6,17 +7,21 @@ import { EffectsModule } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { HttpClientModule } from '@angular/common/http';
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
+
 import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-authenticate-data-access.config';
 import { reducers, metaReducers } from './+state/app.reducer';
 import * as env from '../environments/environment';
 
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
-import { LoginEffects } from './+state/login/login.effects'
+import { LoginEffects } from './+state/login/login.effects';
+import { NavHeaderComponent } from './nav-header/nav-header.component';
+import { CurentUserComponent } from './curent-user/curent-user.component'
 
 @NgModule({
-  declarations: [AppComponent],
+  declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
   imports: [
+    CommonModule,
     HttpClientModule,
     StoreModule.forRoot(reducers, {
       metaReducers,
@@ -35,7 +40,9 @@ import { LoginEffects } from './+state/login/login.effects'
     // initilize DevTools -> Redux
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
   ],
-  providers: [],
+  providers: [
+    { provide: Window, useFactory: () => window },
+  ],
   bootstrap: [AppComponent],
 })
 export class AppModule {}
