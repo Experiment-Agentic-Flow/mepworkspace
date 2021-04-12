@@ -1,0 +1,65 @@
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { PriceLaborQuantity } from './../../models/price-labor-quantity';
+
+@Component({
+  selector: 'mep-pricing-labor-read-only',
+  templateUrl: './pricing-labor-read-only.component.html',
+  styleUrls: ['./pricing-labor-read-only.component.scss'],
+})
+export class PricingLaborReadOnlyComponent implements OnInit {
+  @Input() priceLaborQuantity: PriceLaborQuantity;
+  @Input() showPriceLaborUnitColumn = true;
+  @Input() currencySymbol: string;
+  @Input() totalsCalculationsEnabled = true;
+
+  totalPrice: number;
+  totalLabor: number;
+
+  constructor() {}
+
+  ngOnInit() {}
+
+  ngOnChanges() {
+    this.calculateTotalPrice();
+    this.calculateTotalLabor();
+  }
+
+  calculateTotalPrice() {
+    if (!this.totalsCalculationsEnabled) {
+      this.totalPrice = this.priceLaborQuantity.price.totalPrice;
+    } else {
+      this.totalPrice = this.calculateTotal(
+        this.priceLaborQuantity.price.price,
+        this.priceLaborQuantity.quantity,
+        this.priceLaborQuantity.priceLaborUnit,
+        2
+      );
+    }
+
+    this.priceLaborQuantity.price.totalPrice = this.totalPrice;
+  }
+
+  calculateTotalLabor() {
+    if (!this.totalsCalculationsEnabled) {
+      this.totalLabor = this.priceLaborQuantity.labor.totalLabor;
+    } else {
+      this.totalLabor = this.calculateTotal(
+        this.priceLaborQuantity.labor.labor,
+        this.priceLaborQuantity.quantity,
+        this.priceLaborQuantity.priceLaborUnit,
+        3
+      );
+    }
+
+    this.priceLaborQuantity.labor.totalLabor = this.totalLabor;
+  }
+
+  private calculateTotal(unit: number, quantity: number, priceLaborUnit: number, decimals: number): number {
+    return unit && priceLaborUnit ? this.roundToDecimals((unit * quantity) / priceLaborUnit, decimals) : 0;
+  }
+
+  private roundToDecimals(value: number, decimals: number): number {
+    const p = Math.pow(10, decimals);
+    return Math.round(value * p) / p;
+  }
+}

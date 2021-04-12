@@ -1,0 +1,49 @@
+<div class="takeoff-pricing-labor-container" *transloco="let t; read: 'pricingLabor'">
+  <div id="priceLaborPanel">
+    <div class="panel-default panel-heading">{{ t('pricingAndLabor') }}</div>
+    <div class="panel-default panel-body-container">
+      <div class="panel-body">{{ t('price') }}</div>
+      <div class="takeoff-pricing-labor-grid">
+        <table>
+          <tr>
+            <th>{{ t(showPriceLaborUnitColumn ? 'price' : 'pricePerUnit') }} ({{ currencySymbol }})</th>
+            <th *ngIf="showPriceLaborUnitColumn">{{ t('priceLaborUnit') }}</th>
+            <th>{{ t('totalPrice') }} ({{ currencySymbol }})</th>
+          </tr>
+          <tr>
+            <td>
+              {{
+                priceLaborQuantity.price.price
+                  | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+              }}
+            </td>
+            <td *ngIf="showPriceLaborUnitColumn">{{ priceLaborQuantity.priceLaborUnit }}</td>
+            <td>{{ totalPrice | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    <div class="panel-default panel-body-container">
+      <div class="panel-body">{{ t('labor') }}</div>
+      <div class="takeoff-pricing-labor-grid">
+        <table>
+          <tr>
+            <th>{{ t(showPriceLaborUnitColumn ? 'labor' : 'pricePerUnit') }} ({{ currencySymbol }})</th>
+            <th *ngIf="showPriceLaborUnitColumn">{{ t('priceLaborUnit') }}</th>
+            <th>{{ t('totalLabor') }} ({{ currencySymbol }})</th>
+          </tr>
+          <tr>
+            <td>
+              {{
+                priceLaborQuantity.labor.labor
+                  | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
+              }}
+            </td>
+            <td *ngIf="showPriceLaborUnitColumn">{{ priceLaborQuantity.priceLaborUnit }}</td>
+            <td>{{ totalLabor | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
