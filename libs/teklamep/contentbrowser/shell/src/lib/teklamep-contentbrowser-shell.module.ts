@@ -23,6 +23,7 @@ import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { NavbarSelectorComponent } from './navbar-selector/navbar-selector.component';
 import { NavbarDetailsComponent } from './navbar-details/navbar-details.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 const routes: Routes = [
   { path: '', redirectTo: '/selector', pathMatch: 'full' },
   { path: 'selector', component: SelectorComponent },
@@ -41,6 +42,7 @@ const routes: Routes = [
     StoreModule.forFeature('TreeView', reducerTreeView),
     EffectsModule.forFeature([ContentBrowserEffects]),
     TeklamepProductselectorShellModule,
+    SharedUiModule,
   ],
   declarations: [
     ContentBrowserShellComponent,
