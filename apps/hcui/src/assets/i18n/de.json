@@ -353,7 +353,8 @@
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
     "contacts": "Kontakte",
-    "sites": "Standorte"
+    "sites": "Standorte",
+    "directCosts": "Einzelkosten"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -617,7 +618,7 @@
     },
     "auditTrail": "Stückliste"
   },
-  "graphicalTakeoff":{
+  "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
     "contextMenu": {
       "commit": "Übernehmen",
@@ -641,9 +642,9 @@
     },
     "upload": "Hochladen",
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen",
-    "deleteTakeoff":{
-      "title":"Artikel löschen",
-      "deleteButton":"Löschen",
+    "deleteTakeoff": {
+      "title": "Artikel löschen",
+      "deleteButton": "Löschen",
       "cancelButton": "Abbrechen",
       "deleteMessage": "Sollen alle mit dieser Stückliste verbundenen Anmerkungen wirklich gelöscht werden?"
     }
@@ -921,7 +922,8 @@
       "cancelButton": "Abbrechen",
       "deleteItemListErrorMessage": "Fehler beim Löschen der Artikelliste"
     },
-    "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen."
+    "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen.",
+    "noFavoritesMessage": "Hier gibt es keine Listen! Tippen Sie auf „Liste erstellen“, um Ihre erste Favoritenliste hinzuzufügen."
   },
   "itemList": {
     "description": "Artikel Bezeichnung",
@@ -979,18 +981,18 @@
     "company": "Unternehmen",
     "name": "Name",
     "email": "E-Mail",
-    "phoneNumber":"Telefonnummer",
+    "phoneNumber": "Telefonnummer",
     "category": "Kategorie",
     "details": "Details",
     "createNewContact": "Neuen Kontakt Erstellen",
     "editContact": "Kontakt Bearbeiten",
     "firstName": "Vorname",
     "lastName": "Nachname",
-    "firstNamePlaceholder":"Vorname eingeben",
-    "lastNamePlaceholder":"Nachname eingeben",
-    "emailPlaceholder":"E-Mail eingeben",
-    "phoneNumberPlaceholder":"Telefonnummer eingeben",
-    "companyPlaceholder":"Firma eingeben",
+    "firstNamePlaceholder": "Vorname eingeben",
+    "lastNamePlaceholder": "Nachname eingeben",
+    "emailPlaceholder": "E-Mail eingeben",
+    "phoneNumberPlaceholder": "Telefonnummer eingeben",
+    "companyPlaceholder": "Firma eingeben",
     "create": "Erstellen",
     "save": "Speichern",
     "cancel": "Abbrechen",
@@ -1073,13 +1075,13 @@
     "stateProvince": "Bundesland / Landkreis / Region",
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
-    "addressLine1Placeholder":"Adresszeile 1 eingeben",
-    "addressLine2Placeholder":"Adresszeile 2 eingeben",
-    "cityPlaceholder":"Stadt eingeben",
-    "stateProvincePlaceholder":"Bundesland / Provinz / Region eingeben",
-    "postalCodePlaceholder":"Postleitzahl eingeben",
-    "countryPlaceholder":"Land eingeben",
-    "noCountriesFound":"Kein Land gefunden"
+    "addressLine1Placeholder": "Adresszeile 1 eingeben",
+    "addressLine2Placeholder": "Adresszeile 2 eingeben",
+    "cityPlaceholder": "Stadt eingeben",
+    "stateProvincePlaceholder": "Bundesland / Provinz / Region eingeben",
+    "postalCodePlaceholder": "Postleitzahl eingeben",
+    "countryPlaceholder": "Land eingeben",
+    "noCountriesFound": "Kein Land gefunden"
   },
   "sites": {
     "title": "Standorte",
@@ -1106,12 +1108,12 @@
     "stateProvince": "Bundesland / Landkreis / Region",
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
-    "siteNamePlaceholder":"Name des Standorts eingeben",
-    "addressLine1Placeholder":"[Enter address line 1]",
-    "addressLine2Placeholder":"[Enter address line 2]",
-    "cityPlaceholder":"[Enter city]",
-    "stateProvincePlaceholder":"[Enter state / province / region]",
-    "postalCodePlaceholder":"[Enter ZIP / postal code]",
+    "siteNamePlaceholder": "Name des Standorts eingeben",
+    "addressLine1Placeholder": "[Enter address line 1]",
+    "addressLine2Placeholder": "[Enter address line 2]",
+    "cityPlaceholder": "[Enter city]",
+    "stateProvincePlaceholder": "[Enter state / province / region]",
+    "postalCodePlaceholder": "[Enter ZIP / postal code]",
     "failedLoadSites": "Fehler beim Laden der Standorte",
     "failedSaveSite": "Fehler beim Speichern des Standorts",
     "failedDeleteSite": "Fehler beim Löschen des Standorts",
@@ -1125,9 +1127,9 @@
       "createButton": "Erstellen"
     }
   },
-  "country-select":{
-    "countryPlaceholder":"Land eingeben",
-    "noCountriesFound":"Kein Land gefunden"
+  "country-select": {
+    "countryPlaceholder": "Land eingeben",
+    "noCountriesFound": "Kein Land gefunden"
   },
   "itemCatalogDescription": {
     "itemDescription": "Artikel Bezeichnung",
@@ -1157,6 +1159,18 @@
       "workBreakdownSection": "Gliederung",
       "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]",
       "manageWorkBreakdownOption": "Gliederungen verwalten"
+    },
+    "workBreakdownData": {
+      "requestCustomerWBSForestFailed": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden",
+      "requestCustomerWBSForestFailedStatus": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden. Status: {{resultStatus}}",
+      "requestWorkBreakdownDataFailed": "Fehler beim Laden der Arbeitsaufschlüsselungsdaten",
+      "customerWorkBreakdownDataFailed": "Fehler beim Einrichten der Gliederungen",
+      "referenceData": "Referenzdaten für Region {{region}} und Branche {{industry}} nicht gefunden",
+      "requestWorkBreakdownValueFailed": "Gliederungswert konnte nicht erstellt werden {{statusNumber}}, {{statusText}}",
+      "requestListWorkBreakdownCategoriesFailed": "Fehler beim Auflisten der Gliederungskategorien",
+      "requestAdditionalWorkBreakdownCategoriesFailed": "Zusätzliche Gliederungskategorien konnten nicht erstellt werden",
+      "referenceDataCategory": "Referenzkategorie für Gliederungsdaten nicht definiert",
+      "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden"
     }
   },
   "countries": {
@@ -1476,7 +1490,7 @@
       "drawing": "Zeichnung",
       "uploaded": "Hochgeladen"
     },
-    "bom":{
+    "bom": {
       "bomSheet": "Stückliste",
       "itemType": "Artikeltyp",
       "catalogNumber": "Katalognummer",
@@ -1493,7 +1507,7 @@
       "labor": "Arbeit",
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
-      "hrs" : "Std"
+      "hrs": "Std"
     }
   },
   "purchaseOrders": {
@@ -1503,9 +1517,9 @@
     "poNumber": "Bestellnummer",
     "status": "Status",
     "supplier": "Lieferant",
-    "description":"Bezeichnung",
+    "description": "Bezeichnung",
     "dateRequired": "Datum erforderlich",
-    "creationDate":"Datum der Erstellung",
+    "creationDate": "Datum der Erstellung",
     "purchaseOrdersPanel": {
       "panelTitleCreate": "Bestellung anlegen",
       "panelTitleEdit": "Bestellung bearbeiten",
@@ -1524,9 +1538,9 @@
         "draft": "In Bearbeitung",
         "confirmed": "Bestätigt"
       },
-      "creationDate":"Datum der Erstellung",
+      "creationDate": "Datum der Erstellung",
       "informationForSupplier": {
-        "title" : "Informationen für den Zulieferer",
+        "title": "Informationen für den Zulieferer",
         "supplier": "Lieferant",
         "supplierPlaceholder": "Filterbegriff eingeben",
         "dateRequired": "Datum erforderlich",
@@ -1546,6 +1560,14 @@
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Abbrechen"
+    }
+  },
+  "directCosts": {
+    "createCost": "Kosten erstellen",
+    "directCostsPanel": {
+      "panelTitleCreate": "Kosten erstellen",
+      "cancelButton": "Abbrechen",
+      "createButton": "Erstellen"
     }
   }
 }

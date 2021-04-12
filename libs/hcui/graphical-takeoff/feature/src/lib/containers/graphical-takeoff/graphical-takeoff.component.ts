@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
@@ -31,7 +31,7 @@ import * as _ from 'lodash';
   templateUrl: './graphical-takeoff.component.html',
   styleUrls: ['./graphical-takeoff.component.scss'],
 })
-export class GraphicalTakeoffComponent implements OnInit {
+export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('calibratePane') calibratePane: CalibrateDrawingPaneComponent;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
@@ -99,6 +99,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   isDeleteTakeoffDialogVisible
   isEUContent: boolean;
   isMetric = false;
+  isNoDrawing = false;
   isRemoveDialogVisible = false;
   isScaleSet = false;
   isAddTakeoffBusy = false;
@@ -177,7 +178,9 @@ export class GraphicalTakeoffComponent implements OnInit {
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
   isFeatureBaseManageWBS$: Observable<boolean>;
+  isManageWbsSliderOpened$: Observable<boolean>;
   isCanvasRefreshEnabled$ = this.stateService.isCanvasRefreshEnabled$;
+  selectedWbsNode$: Observable<WbsNode>;
 
   constructor(
     private toolsService: ToolsService,
@@ -196,6 +199,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
     this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
+    this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
 
     this.stateService.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe(groups => this.annotationGroups = groups);
   }
@@ -338,8 +342,10 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.featureWbs = featureWBS;
       if (featureWBS) {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
+        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
       } else {
         this.wbsNodes$ = EMPTY;
+        this.selectedWbsNode$ = EMPTY;
       }
     });
 
@@ -507,6 +513,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       if (selectedDrawing) {
         this.stateService.loadAnnotationsForDrawing(selectedDrawing.id);
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
+        this.isNoDrawing = this.activeDrawing.name === 'No drawing';
         this.stateService.loadAllScales();
       }
     });
@@ -732,6 +739,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   onTakeOffToolbarSearch() {
     this.setActiveBottomPanel('search');
     this.addCustomItemSliderOpen = false;
+    this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.ContentSearch;
   }
 
@@ -740,6 +748,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.setActiveBottomPanel('addCustomItem');
     this.addCustomItemSliderOpen = true;
     this.stateService.toggleAddTakeoffItemSlider(false);
+    this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.NewCustomItem;
     this.newCustomItem = this.emptyNewCustomItemObject();
   }
@@ -747,6 +756,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   onTakeOffToolbarAuditTrail() {
     this.setActiveBottomPanel('auditTrail');
     this.addCustomItemSliderOpen = false;
+    this.toggleManageWbsSlider(false);
   }
 
   setActiveBottomPanel(panel: string) {
@@ -769,6 +779,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   closeActiveBottomPanel() {
     this.isBottomPanelOpen = false;
     this.toolbar?.resetActiveElement();
+    this.toggleManageWbsSlider(false);
   }
 
   //When you toggle the toolbar button. E.g. You are on Custom-Item and you click that button again.
@@ -778,6 +789,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.alive = false;
+    this.toggleManageWbsSlider(false);
   }
 
   onDrawingUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
@@ -880,7 +892,7 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.stateService.updateCustomItemSpinnerSource(true);
     }
 
-    this.stateService.commitTakeoff().pipe(take(1))
+    this.stateService.saveAnnotations().pipe(take(1))
       .subscribe(
         {
           next: (x) => {
@@ -909,6 +921,7 @@ export class GraphicalTakeoffComponent implements OnInit {
                 this.isAddTakeoffBusy = false;
                 this.stateService.toggleAddTakeoffItemSlider(false);
                 this.formCancelled = true;
+                this.takeoffMode = TakeoffMode.NewCustomItem;
                 break;
             }
           },
@@ -946,11 +959,11 @@ export class GraphicalTakeoffComponent implements OnInit {
   //Only when you change the Item description or Measure Type(Count/Length) on the custom item form.
   public handleCustomItemChanged(customItem:  { itemDescription: string; measureType: string }){
     this.newCustomItem.itemDescription = customItem.itemDescription;
-  
+
     if (this.newCustomItem.measureType !== customItem.measureType){
       this.onMeasureTypeChanged(customItem.measureType);
       this.newCustomItem.measureType = customItem.measureType;
-    }   
+    }
 
    // if (customItem.itemDescription?.trim().length && customItem.measureType) {
       this.stateService.createAnnotationGroup({
@@ -971,10 +984,18 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   //Only when you click the Submit button inside the custom item form.
   handleCustomItemFormSubmitted (eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
-    const { id, measureType } = this.newCustomItem
+    const { id, measureType } = this.newCustomItem;
     const customItem = { ...eventObject.estimateItem, id, measureType, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name} as EstimateLineItem;
     this.stateService.setSelectedEstimateLineItem(customItem);
+    this.stateService.addEstimateItem(eventObject.estimateItem, eventObject.node);
     this.newCustomItem.quantity = eventObject.estimateItem.quantity;
+    this.commitTakeoff();
+  }
+
+  //Only when you click the Commit button inside the assembly takeoff form
+  handleEstimateLineItemFormSubmitted (eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    this.stateService.addEstimateItem(eventObject.estimateItem, eventObject.node);
+    this.stateService.setSelectedEstimateLineItem({...eventObject.estimateItem, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name });
     this.commitTakeoff();
   }
 
@@ -1040,5 +1061,9 @@ export class GraphicalTakeoffComponent implements OnInit {
       }
 
     }
+  }
+
+  toggleManageWbsSlider(isOpened: boolean) {
+    this.stateService.toggleManageWbsSlider(isOpened);
   }
 }

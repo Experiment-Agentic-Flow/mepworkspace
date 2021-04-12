@@ -49,10 +49,6 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/closeouts";
     //return "http://localhost:49792/closeouts";
   },
-  get companySettingsURI() {
-    return "https://dev-services.trimbleplatform.ninja/companysettings";
-    //return "http://localhost:49793/companysettings";
-  },
   get consumerURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/consumer";
     //return "http://localhost:49791/estimates/consumer";

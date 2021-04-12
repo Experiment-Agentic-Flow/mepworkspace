@@ -12,7 +12,7 @@ import { MockComponent } from 'ng-mocks';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { of } from 'rxjs';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
-import { GroupPickerService } from '../../services/grouping.service';
+import { GroupingService } from '../../services/grouping.service';
 import { NotificationService } from '../../services/notification.service';
 import { SummaryNotificationsComponent } from '../summary-notifications/summary-notifications.component';
 import { SummaryToolbarComponent } from './summary-toolbar.component';
@@ -39,7 +39,7 @@ describe('SummaryToolbarComponent', () => {
         ],
         providers: [
           { provide: NotificationService, useFactory: () => notificationServiceStub },
-          { provide: GroupPickerService, useFactory: () => groupPickerServiceStub },
+          { provide: GroupingService, useFactory: () => groupPickerServiceStub },
         ],
       }).compileComponents();
     })
@@ -55,8 +55,8 @@ describe('SummaryToolbarComponent', () => {
 
   describe('grouping', () => {
     it('should update the group picker service with the currently selected grouping when the item groupings changed event is emitted', () => {
-      const groupPickerService = TestBed.inject(GroupPickerService);
-      const selectedGroupsSpy = spyOn(groupPickerService, 'setSelectedGroups');
+      const groupingService = TestBed.inject(GroupingService);
+      const selectedGroupsSpy = spyOn(groupingService, 'setSelectedGroups');
 
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
       const component = fixture.componentInstance;
@@ -69,8 +69,8 @@ describe('SummaryToolbarComponent', () => {
     });
 
     it('should load the available groups from the group picker service', () => {
-      const groupPickerService = TestBed.inject(GroupPickerService);
-      groupPickerService.allGroups$ = of([{ id: 'group-id', name: 'group-name' }]);
+      const groupingService = TestBed.inject(GroupingService);
+      groupingService.allGroups$ = of([{ id: 'group-id', name: 'group-name' }]);
 
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
       const component = fixture.componentInstance;
@@ -82,8 +82,8 @@ describe('SummaryToolbarComponent', () => {
     });
 
     it('should load the existing selected groupIds from the group picker service', () => {
-      const groupPickerService = TestBed.inject(GroupPickerService);
-      groupPickerService.selectedGroupIds$ = of(['group-id1', 'group-id2']);
+      const groupingService = TestBed.inject(GroupingService);
+      groupingService.selectedGroupIds$ = of(['group-id1', 'group-id2']);
 
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
       const component = fixture.componentInstance;

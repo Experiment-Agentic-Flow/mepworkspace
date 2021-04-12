@@ -1,0 +1,32 @@
+import { ModuleWithProviders, NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Route } from '@angular/router';
+import { TranslocoModule } from '@ngneat/transloco';
+import { FeatureFlagGuard } from '@hcworkspace/utils-common';
+import { DirectCostsConfig, DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { DirectCostsPanelComponent } from './direct-costs-panel/direct-costs-panel.component';
+import { DirectCostsComponent } from './direct-costs/direct-costs.component';
+
+export const directCostsRoutes: Route[] = [
+  {
+    path: '',
+    component: DirectCostsComponent,
+    pathMatch: 'full',
+    canActivate: [FeatureFlagGuard],
+    data: { featureFlagGuard: { name: 'TruEst_ContractManagement', redirectTo: 'estimates' } },
+  },
+];
+@NgModule({
+  imports: [CommonModule, TranslocoModule, HcuiSharedUiModule],
+  declarations: [DirectCostsComponent, DirectCostsPanelComponent],
+  providers: [DirectCostsFacade],
+})
+export class HcuiDirectCostsFeatureModule {
+  static forRoot(config: DirectCostsConfig): ModuleWithProviders<HcuiDirectCostsFeatureModule> {
+    return {
+      ngModule: HcuiDirectCostsFeatureModule,
+      providers: [{ provide: DirectCostsConfig, useValue: config }],
+    };
+  }
+}

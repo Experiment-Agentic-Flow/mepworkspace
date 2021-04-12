@@ -78,6 +78,12 @@ export const setLastUserWbsNode = createAction(
 export const resetLastUserWbsNode = createAction(
   '[Wbs] Reset Last User Wbs Node'
 );
+
+export const toggleManageWbsSlider = createAction(
+  '[Wbs] Toggle Manage WBS Slider',
+  props<{ isOpened: boolean }>()
+);
+
 const wbsActions = union({
   checkForCustomerWbsForest,
   createCustomerWbsForest,
@@ -99,8 +105,9 @@ const wbsActions = union({
   setCustomerTrees,
   checkAdditionalTreesForForest,
   additionalTreesForForestChecked,
-  setLastUsedNode: setLastUserWbsNode,
-  resetLastUserWbsNode
+  setLastUserWbsNode,
+  resetLastUserWbsNode,
+  toggleManageWbsSlider
 });
 
 export type WbsActionsUnion = typeof wbsActions;

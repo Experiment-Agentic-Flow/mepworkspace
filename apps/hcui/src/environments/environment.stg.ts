@@ -33,7 +33,6 @@ export const environment: IEnvironment = {
   authenticationURI: "https://stg-services.trimbleplatform.ninja/authentications",
   authenticationURIv2: "https://stg-services.trimbleplatform.ninja/authentications/v2",
   closeoutURI: "https://stg-services.trimbleplatform.ninja/closeouts",
-  companySettingsURI: "https://stg-services.trimbleplatform.ninja/companysettings",
   consumerURI: "https://stg-services.trimbleplatform.ninja/estimates/consumer",
   contactsURI: "https://stg-services.trimbleplatform.ninja/contacts/contact",
   contractManagementAppURI: "https://test.mep-jasper.com",
