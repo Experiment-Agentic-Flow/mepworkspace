@@ -118,16 +118,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         this.mepGrid.dxGrid?.instance.repaint();
       });
 
-    this.summaryFacade.summaryGridLoaded$
+      this.summaryFacade.summaryGridLoaded$
       .pipe(
-        takeWhile(() => this.isAlive),
         filter((loaded) => !loaded),
-        switchMap(() => this.filteringService.filter$)
+        switchMap(() => this.filteringService.filter$),
+        takeWhile(() => this.isAlive),
       )
       .subscribe((filter) => {
         this.mepGrid.dxGrid?.instance.filter(filter);
       });
-
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 

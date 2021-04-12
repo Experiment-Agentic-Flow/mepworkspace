@@ -55,7 +55,7 @@ export const initialState: SummaryState = {
   summaryLoaded: false,
   selectedPricedItemIds: [],
   priceUpdateStatus: PriceUpdateStatus.Undefined,
-  summaryGridLoaded: false,
+  summaryGridLoaded: undefined,
   summaryNotificationLoaded: false,
   summaryNotification: null,
   priceUpdateEstimateLineItems: [],
@@ -77,6 +77,10 @@ export function summaryReducer(
       state = {
         ...state,
         summaryLoaded: false,
+        summaryGridLoaded: false,
+        filterMissingLaborItems: false,
+        filterMissingPriceItems: false,
+        filterPricingUpdateItems: false
       };
       break;
     }
@@ -266,14 +270,6 @@ export function summaryReducer(
       break;
     }
 
-    case SummaryActionTypes.SummaryGridLoadError: {
-      state = {
-        ...state,
-        summaryGridLoaded: false,
-      };
-      break;
-    }
-
     case SummaryActionTypes.LoadSummaryNotification: {
       state = {
         ...state,
@@ -358,7 +354,6 @@ export function summaryReducer(
         filterPricingUpdateItems: action.payload,
         filterMissingPriceItems: false,
         filterMissingLaborItems: false,
-        summaryGridLoaded: false
       };
       break;
     }
@@ -369,7 +364,6 @@ export function summaryReducer(
         filterPricingUpdateItems: false,
         filterMissingPriceItems: action.payload,
         filterMissingLaborItems: false,
-        summaryGridLoaded: false
       };
       break;
     }
@@ -380,7 +374,6 @@ export function summaryReducer(
         filterPricingUpdateItems: false,
         filterMissingPriceItems: false,
         filterMissingLaborItems: action.payload,
-        summaryGridLoaded: false
       };
       break;
     }

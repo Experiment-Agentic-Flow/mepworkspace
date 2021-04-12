@@ -47,9 +47,11 @@ export class EstimateLineItemSummaryService {
       store: store,
       reshapeOnPush: true,
       onChanged: () => this.store.dispatch(new SummaryGridLoadSuccess()),
+      filter: ['estimateId', '=', requestOptions.estimateId]
     });
 
     this.gridDataSourceConfig = { store, dataSource };
+    
     return this.gridDataSourceConfig;
   }
 
