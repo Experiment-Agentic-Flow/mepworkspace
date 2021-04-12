@@ -33,7 +33,6 @@ export const environment: IEnvironment = {
     authenticationURI : "https://services.trimbleplatform.com/authentications",
     authenticationURIv2 : "https://services.trimbleplatform.com/authentications/v2",
     closeoutURI : "https://services.trimbleplatform.com/closeouts",
-    companySettingsURI:  "https://services.trimbleplatform.com/companysettings",
     consumerURI : "https://services.trimbleplatform.com/estimates/consumer",
     contactsURI: "https://services.trimbleplatform.com/contacts/contact",
     contractManagementAppURI: 'https://contractmanagement.trimble.com',

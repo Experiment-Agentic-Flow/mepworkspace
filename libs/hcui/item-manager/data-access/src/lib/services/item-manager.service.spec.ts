@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { flush, TestBed } from '@angular/core/testing';
 import {TakeoffList} from '../models/takeoff-list.model';
 import { ItemManagerService } from './item-manager.service';
 import { ItemManagerConfig } from '../config/item-manager.config';
@@ -126,6 +126,21 @@ describe('ItemManagerService', () => {
 
       const req = httpTestingController.expectOne('http://itemmanager.service/takeofflists');
       expect(req.request.method).toEqual('GET');
+    });
+
+    it('should emit empty list when error fetching from API endpoint', () => {
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerFolderURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      let result = null;
+
+      subject.loadTakeoffLists().subscribe(res => result = res);
+      const req = httpTestingController.expectOne('http://itemmanager.service/takeofflists').error(new ErrorEvent(""));
+
+      expect(result).toEqual([]);
     });
   });
 

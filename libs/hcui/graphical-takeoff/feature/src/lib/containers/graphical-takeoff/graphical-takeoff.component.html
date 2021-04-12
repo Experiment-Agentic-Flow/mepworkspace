@@ -27,6 +27,7 @@
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible"
     [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
+    [disabled]="isNoDrawing"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
@@ -183,7 +184,7 @@
 <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
   <mep-takeoff-toolbar
     #takeofftoolbar
-    [isAddTakeoffDisabled]="!isScaleSet || (isSliderOpened$ | async)"
+    [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isSliderOpened$ | async)"
     [defaultActiveItem]="defaultTakeoffToolbarActiveItem"
     [showNextButton]="true"
     [nextButtonText]="t('nextSummary')"
@@ -195,7 +196,7 @@
   ></mep-takeoff-toolbar>
 </div>
 <takeoff-bottom-panel
-  [isPanelOpen]="isBottomPanelOpen && (isScaleSet || activeBottomPanel === 'auditTrail')"
+  [isPanelOpen]="isBottomPanelOpen && (isScaleSet || activeBottomPanel === 'auditTrail')  || isNoDrawing"
   [activePanel]="activeBottomPanel"
   [customItemsDataSource]="customItemsDataSource"
   [customItemQuantity] = "this.currentLineItemQuantity$ | async"
@@ -226,6 +227,7 @@
 </takeoff-bottom-panel>
 
 <mep-takeoff-add-item
+  id="takeoffAddItem"
   [forceQuantityReadonly]="isActiveTakeoff"
   [estimateLineItem]="estimateLineItem"
   [viewType]="viewType$ | async"
@@ -234,13 +236,17 @@
   [showBusy]="isAddTakeoffBusy"
   [alwaysShowClearButtonOnQuantity]="true"
   (formCanceled)="onCancelForm()"
+  [selectedWbsNode]="selectedWbsNode$ | async"
   [panelTopPosition]="'48px'"
-  [panelHeight]="'100%'"
+  [panelHeight]="'calc(100% - 48px)'"
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
-  (estimateLineItemSubmitted)="commitTakeoff()"
-  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
+  (estimateLineItemSubmitted)="handleEstimateLineItemFormSubmitted($event)"
+  [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
+  [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
+  (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
+  (cancelManageWbs)="toggleManageWbsSlider(false)"
 ></mep-takeoff-add-item>

@@ -3,6 +3,7 @@ import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-mod
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { ContentViewType } from '../../models/content-view-type';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-takeoff-add-item',
@@ -25,13 +26,17 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Input('panelTopPosition') public panelTopPosition: string = null;
   @Input() showBusy;
   @Input() selectedWbsNode: WbsNode;
-  @Input() isFeatureBaseManageWBS: boolean = false;
+  @Input() isFeatureBaseManageWBS$: Observable<boolean>;
+  @Input() isManageWbsSliderOpened$: Observable<boolean>;
+  @Input() userId: string = undefined;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
   @Output() estimateLineItemQuantityCleared = new EventEmitter();
   @Output() estimateLineItemQuantityChanged = new EventEmitter<number>();
   @Output() measureTypeChanged = new EventEmitter();
+  @Output() manageWbsOptionClicked = new EventEmitter();
+  @Output() cancelManageWbs = new EventEmitter();
 
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
@@ -74,6 +79,14 @@ export class TakeoffAddItemComponent implements OnChanges {
 
   onCancelForm() {
     this.formCanceled.emit();
+  }
+
+  onManageWbsClicked() {
+    this.manageWbsOptionClicked.emit();
+  }
+
+  onCancelManageWbs() {
+    this.cancelManageWbs.emit();
   }
 
   onMeasureTypeChanged($event) {
