@@ -193,7 +193,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
       map(([error, success])=> {
         if (error) {
           this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'))
-          return throwError('Estimate line item deletion failed');
+          throw new Error('Estimate line item deletion failed');
         }
         else if (success) {
           this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId);
@@ -208,7 +208,7 @@ export class GraphicalTakeoffStateService extends StateService implements OnDest
       tap(([error, success])=> {
         if (error) {
           this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'))
-          return throwError('Annotation deletion failed');
+          throw new Error('Annotation deletion failed');
         }
         else if (success) {
           return true;
