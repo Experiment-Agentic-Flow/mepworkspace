@@ -89,7 +89,6 @@ describe('PurchaseOrdersPanelComponent', () => {
       imports: [TranslocoTestingModule, ReactiveFormsModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: PurchaseOrdersFacade, useValue: purchaseOrdersFacadeStub },
       ],
     }).compileComponents();
   });
@@ -101,8 +100,6 @@ describe('PurchaseOrdersPanelComponent', () => {
   });
 
   it('should create', () => {
-    spyOnProperty(purchaseOrdersFacadeStub, 'purchaseOrders$').and.returnValue(of([]));
-    spyOnProperty(purchaseOrdersFacadeStub, 'isPanelOpen$').and.returnValue(of(false));
     fixture = TestBed.createComponent(PurchaseOrdersPanelComponent);
 
     component = fixture.componentInstance;
@@ -422,7 +419,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(component.purchaseOrderForm.get('internalNotes').value).toEqual('Notes');
     expect(component.purchaseOrderForm.get('creationDate').value).toEqual(new Date('2021-01-25T08:28:18.000Z'));
     expect(component.purchaseOrderForm.get('contact').value).toEqual(contactMock);
-    expect(component.purchaseOrderForm.get('dateRequired').value).toEqual(new Date('2021-01-25T08:28:18.000Z'));
+    expect(component.purchaseOrderForm.get('dateRequired').value).toEqual(new Date('2021-01-25T06:28:18.000Z'));
     expect(component.purchaseOrderForm.get('site').value).toEqual(siteMock);
     expect(component.purchaseOrderForm.get('externalNotes').value).toEqual('External Notes');
   });
