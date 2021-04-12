@@ -55,7 +55,7 @@
         ></mep-item-quantity>
       </div>
 
-      <mep-work-breakdown-selection *ngIf="featureWbs" #workBreakdownSelection [form]="itemForm" [items]="wbsNodes" [selectedItem]="selectedWbsNode" [isFeatureBaseManageWBS]="isFeatureBaseManageWBS">
+      <mep-work-breakdown-selection *ngIf="featureWbs" #workBreakdownSelection [form]="itemForm" [items]="wbsNodes" [selectedItem]="selectedWbsNode" [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async" (onManageWbsOptionClicked)="onManageWbsClicked()">
       </mep-work-breakdown-selection>
 
       <div class="assembly-details" *ngIf="estimateLineItem?.isAssembly">
@@ -75,3 +75,12 @@
     </form>
   </ng-template>
 </mep-slider-panel>
+<mep-manage-work-breakdowns
+  class="manage-work-breakdowns"
+  *ngIf="isFeatureBaseManageWBS$ | async"
+  [isSliderOpened]="isManageWbsSliderOpened$ | async"
+  [panelTopPosition]="panelTopPosition"
+  [panelHeight]="panelHeight"
+  [wbsNodes]="wbsNodes"
+  (cancelManageWbs)="onCancelManageWbs()"
+></mep-manage-work-breakdowns>
