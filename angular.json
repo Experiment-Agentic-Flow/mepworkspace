@@ -5124,12 +5124,23 @@
               }
             ],
             "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "node_modules/devextreme/dist/css/dx.common.css",
               "node_modules/devextreme/dist/css/dx.light.css",
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+              "node_modules/@ng-select/ng-select/themes/default.theme.css",
               "apps/contentbrowser/src/styles.scss"
             ],
-            "scripts": ["node_modules/jquery/dist/jquery.min.js", "node_modules/bootstrap/dist/js/bootstrap.bundle.js"],
+            "scripts": [
+              "node_modules/jquery/dist/jquery.min.js",
+              "node_modules/bootstrap/dist/js/bootstrap.bundle.js",
+              "node_modules/ngx-extended-pdf-viewer/assets/pdf.js",
+              "node_modules/ngx-extended-pdf-viewer/assets/viewer.js",
+              "node_modules/lodash/lodash.min.js",
+              "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
+              "node_modules/fabric/dist/fabric.min.js",
+              "canvaslib/dist/mep.canvas.js"
+            ],
             "stylePreprocessorOptions": {
               "includePaths": ["apps/contentbrowser/src/styles"]
             },
@@ -5442,10 +5453,7 @@
             "tsConfig": "apps/livecount/tsconfig.app.json",
             "aot": true,
             "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"],
-            "styles": [
-              "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "apps/livecount/src/styles.scss"
-            ],
+            "styles": ["node_modules/bootstrap/dist/css/bootstrap.min.css", "apps/livecount/src/styles.scss"],
             "scripts": []
           },
           "configurations": {
