@@ -161,7 +161,9 @@ describe('CustomItemsOverviewComponent', () => {
     expect(component.isCustomFormSubmitted).toBeFalsy();
   });
 
-  it('should set isTakeoffItemSliderOpened on true and reset quantity when a row is selected', () => {
+  it('should set isTakeoffItemSliderOpened on true, reset quantity and call toggleManageWbsSlider with false when a row is selected', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -175,6 +177,7 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(component.isTakeoffItemSliderOpened).toBe(true);
     expect(component.selectedCustomItem.quantity).toBe(null);
+    expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
   });
 
   it('should set isTakeoffItemSliderOpened on false when cancel button is pressed', () => {
@@ -341,7 +344,7 @@ describe('CustomItemsOverviewComponent', () => {
       expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
       }
   );
-  
+
   it('should set the top position and height of selected custom item slider panel', () => {
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
     fixture.detectChanges();
@@ -364,5 +367,18 @@ describe('CustomItemsOverviewComponent', () => {
 
     expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 95px)');
     expect(takeoffAddCustomItemComponent.panelTopPosition).toEqual('95px');
+  });
+
+  it('should call toggleManageWbsSlider with false on ngOnDestroy', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnDestroy();
+
+    expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
   });
 });

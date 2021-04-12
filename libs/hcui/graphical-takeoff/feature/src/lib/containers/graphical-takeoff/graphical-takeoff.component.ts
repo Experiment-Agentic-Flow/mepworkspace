@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
@@ -31,7 +31,7 @@ import * as _ from 'lodash';
   templateUrl: './graphical-takeoff.component.html',
   styleUrls: ['./graphical-takeoff.component.scss'],
 })
-export class GraphicalTakeoffComponent implements OnInit {
+export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('calibratePane') calibratePane: CalibrateDrawingPaneComponent;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
