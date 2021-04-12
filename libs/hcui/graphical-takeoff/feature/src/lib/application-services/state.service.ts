@@ -31,6 +31,7 @@ export abstract class StateService {
   abstract isEstimateItemError$: Observable<any>;
   abstract isEUContent$: Observable<boolean>;
   abstract isFeatureBaseManageWBS$: Observable<boolean>;
+  abstract isManageWbsSliderOpened$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
@@ -76,4 +77,5 @@ export abstract class StateService {
   abstract updateCustomItemSubmittedSource(shouldClearForm: boolean);
   abstract updateSelectedEstimateLineItemMeasureType(measureType: string);
   abstract takeoffQuantityChanged(quantity: number);
+  abstract toggleManageWbsSlider(isOpened: boolean);
 }
