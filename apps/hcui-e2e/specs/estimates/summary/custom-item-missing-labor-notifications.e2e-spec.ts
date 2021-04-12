@@ -145,6 +145,7 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
 
         it('should display correct number of rows when filter is removed', async () => {
             await new NotificationsHelper().showAllRows(NotificationsFor.MissingLabor);
+            await browser.sleep(1000);
             expect(await new SummaryPage().gridUSElectrical.getNumberOfAllDataRows()).toEqual(2);
         })
 
