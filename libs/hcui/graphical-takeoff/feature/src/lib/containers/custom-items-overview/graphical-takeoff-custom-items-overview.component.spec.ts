@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync} from '@angular/core/testing';
-import { Catalog, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateTakeoffConfig,
   FilterOptions,
@@ -16,9 +16,10 @@ import { EMPTY, of } from 'rxjs';
 import * as _ from 'lodash';
 
 import { GraphicalTakeoffCustomItemsOverviewComponent } from './graphical-takeoff-custom-items-overview.component';
+import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
 
-describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
+describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
     accessToken$: EMPTY,
     addEstimateItem() {},
@@ -42,6 +43,10 @@ describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
     updateCustomItemSpinnerSource() {},
     updateCustomItemSubmittedSource() {},
     wbsLastCreatedNode$: EMPTY,
+    toggleManageWbsSlider() {},
+    customerWbsNodes$: EMPTY,
+    isFeatureBaseManageWBS$: EMPTY,
+    isManageWbsSliderOpened$: EMPTY
   };
 
   const config: EstimateTakeoffConfig = <any>{
@@ -77,7 +82,6 @@ describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
     //these are the inputs to the component.
     component.selectedEstimateId$ = of('123');
     component.accessToken$ = of('1234567890');
-    component.customerWbsNodes$ = of(['']);
     component.featureWBS$ = of(false);
     component.isEstimateItemCreated$ = of();
     component.isEstimateItemError$ = of();
@@ -169,12 +173,13 @@ describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
   it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.customerWbsNodes$ = of(<WbsNode[]>[])
     //These are the inputs to the component
     component.isEstimateItemCreated$ = of();
     component.isEstimateItemError$ = of();
     component.featureWBS$ = of(true);
     component.isCustomItemSubmitted$ = of();
-    component.customerWbsNodes$ = of(<WbsNode[]>[]);
     fixture.detectChanges();
 
     const emit = [];
@@ -191,7 +196,6 @@ describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemError$ = of();
     component.featureWBS$ = of(false);
     component.isCustomItemSubmitted$ = of();
-    component.customerWbsNodes$ = of(<WbsNode[]>[]);
 
     fixture.detectChanges();
 
@@ -219,7 +223,6 @@ describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemError$ = of(false);
     component.featureWBS$ = of(false);
     component.isCustomItemSubmitted$ = of();
-    component.customerWbsNodes$ = of(<WbsNode[]>[]);
 
     fixture.detectChanges();
 
@@ -246,7 +249,6 @@ describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isEstimateItemError$ = of(true);
     component.featureWBS$ = of(false);
     component.isCustomItemSubmitted$ = of();
-    component.customerWbsNodes$ = of(<WbsNode[]>[]);
 
     fixture.detectChanges();
 
@@ -257,7 +259,7 @@ describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
   it('onCustomItemSelected should clone, edit, and emit the input element', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
-    
+
     spyOn(component.customItemSelected, 'emit');
 
     const mockEstimateItem = {
@@ -278,12 +280,26 @@ describe('GraphicalTakeoffGraphicalTakeoffCustomItemsOverviewComponent', () => {
 
     expect(_.cloneDeep).toHaveBeenCalled();
     expect(component.customItemSelected.emit).toHaveBeenCalledWith(jasmine.objectContaining(
-      { 
-        wbsMetadata: null, 
+      {
+        wbsMetadata: null,
         quantity: null
       }));
   });
 
+  using
+  .cases([true, false])
+  .it(
+    "should open or hide the manage wbs slider",
+    (isOpened: boolean) => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
+
+      component.toggleManageWbsSlider(isOpened);
+
+      expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
+      }
+  );
+  
   it('should set the top position and height of add takeoff item slider panel', () => {
     const takeoffAddCustomItemComponent = fixture.debugElement
       .query(By.directive(TakeoffAddCustomItemComponent))

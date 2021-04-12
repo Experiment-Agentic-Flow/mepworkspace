@@ -16,7 +16,8 @@ describe('WbsFacade', () => {
     lastCreatedNode: <any>{ treeName: 'treeName' },
     nodesLoaded: false,
     additionalTreesToCreate: [],
-    lastUsedNode: <any>{}
+    lastUsedNode: <any>{},
+    isManageWbsSliderOpened: false
   };
 
   let store: MockStore<WbsPartialState>;
@@ -191,5 +192,36 @@ describe('WbsFacade', () => {
     subject.resetLastUserWbsNode();
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.resetLastUserWbsNode());
+  });
+
+  describe('toggleManageWbsSlider', () => {
+    it('should dispatch an action to toggle the Manage WBS Slider', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(WbsFacade);
+
+      subject.toggleManageWbsSlider(true);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        WbsActions.toggleManageWbsSlider({ isOpened: true })
+      );
+    });
+  });
+
+  it('should return the toggle status of the manage wbs slider', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getIsManageWbsSliderOpened) {
+        return of(true);
+      }
+
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(WbsFacade);
+
+    const emits = [];
+    subject.isManageWbsSliderOpened$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(true);
   });
 });
