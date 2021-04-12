@@ -42,7 +42,8 @@ describe('Wbs Selectors', () => {
         customerTrees: [],
         nodesLoaded: true,
         additionalTreesToCreate: [],
-        lastUsedNode: <any>{ nodeName: 'testNode' }
+        lastUsedNode: <any>{ nodeName: 'testNode' },
+        isManageWbsSliderOpened: false
       },
     };
   });
@@ -150,5 +151,13 @@ describe('Wbs Selectors', () => {
   it('getLastUsedNode should return the last used node from state', () => {
     const result = wbsQuery.getLastUsedNode(storeState);
     expect(result).toEqual(<any>{ nodeName: 'testNode' });
+  });
+
+  it("getIsManageWbsSliderOpened() should return the current 'isManageWbsSliderOpened' status", () => {
+    const storeState = { workBreakdownStructures: { isManageWbsSliderOpened: true } };
+
+    const result = wbsQuery.getIsManageWbsSliderOpened(storeState);
+
+    expect(result).toBe(true);
   });
 });

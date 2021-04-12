@@ -33,6 +33,7 @@ export class CanvasToolbarComponent implements OnInit {
     this.previousScale = this.availableScales.find(x => x.id == this.previousScaleId);
     this._selectedScaleId = scale?.id || '';
   }
+  @Input() disabled = false;
 
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
