@@ -1,0 +1,24 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#sectionHeading {
+  font-family: 'Open Sans';
+  font-weight: 600;
+  font-size: 14px;
+  color: $col_gray_8;
+}
+
+#sectionContentsTemplate {
+  width: 100%;
+}
+
+:host ::ng-deep {
+  .dx-state-focused.dx-accordion-item {
+    border-color: #ddd;
+  }
+
+  .dx-accordion-item-body {
+    padding: 0 18px 0 0;
+    margin-top: -10px;
+    margin-left: -1px;
+  }
+}

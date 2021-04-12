@@ -16,3 +16,7 @@ body {
   font-size: $font-size-regular;
 }
 
+.nav.row.fixed-top {
+  z-index: 1600;
+}
+
