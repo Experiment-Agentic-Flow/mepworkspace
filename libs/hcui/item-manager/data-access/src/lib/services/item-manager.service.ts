@@ -10,19 +10,6 @@ import { CustomItemFormModel } from '../models/custom-item-form.model';
 @Injectable( )
 export class ItemManagerService {
 
-  mockTakeoffListData: TakeoffList[] = [
-      { id: "1", name: "PVC, DWV, SCH 40, Solvent Cement" },
-      { id: "2", name: "Cast Iron, DWV, Service Weight, Gasket" },
-      { id: "3", name: "Copper, Type L, 95/5 Solder" },
-      { id: "4", name: "Cast Iron, DWV, Class 100, No-Hub" },
-      { id: "5", name: "ABS, DWV, SCH 40, Solvent Cement" },
-      { id: "6", name: "Cast Iron, Black, 250#, Thread" },
-      { id: "7", name: "Carbon Steel, Galv, Std Wt, Groove" },
-      { id: "8", name: "PVC, DWV, SDR35, Gasket" },
-      { id: "9", name: "Copper, Type L, Press" },
-      { id: "10", name: "Malleable Iron, Black, 150#, Thread, Galv, Std Wt, Groove" }
-  ];
-
   constructor(@Inject(ItemManagerConfig) private config: ItemManagerConfig, private httpClient: HttpClient) { }
 
   loadFolder(parentId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
@@ -45,7 +32,7 @@ export class ItemManagerService {
   loadTakeoffLists(): Observable<TakeoffList[]> {
     const url = `${this.config.itemManagerFolderURI}/takeofflists`;
     return this.httpClient.get<any>(url).pipe(
-      catchError(()=> of(this.mockTakeoffListData)),
+      catchError(()=> of([]))
     );
   }
 
