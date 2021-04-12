@@ -9,6 +9,12 @@
     <hcworkspace-product-list class="product-list"></hcworkspace-product-list>
   </div>
   <div class="details-area">
-    <span>Details</span>
+    <hcworkspace-entity-details
+      class="details-area"
+      [label]="entityDetailsLabel"
+      [noSelectionText]="entityDetailsNoSelectionText"
+      [entity]="product"
+      [propertiesToShow]="showProperties"
+    ></hcworkspace-entity-details>
   </div>
 </div>
