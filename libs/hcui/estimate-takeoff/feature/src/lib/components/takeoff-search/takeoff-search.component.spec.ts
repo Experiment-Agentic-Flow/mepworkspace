@@ -10,6 +10,7 @@ import { Catalog, EstimateLineItem, WbsNode, EstimateLineItemCreationConfig } fr
 import { ContentViewType, TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { using } from 'jasmine-test-cases';
 
 describe('TakeoffSearchComponent', () => {
   const estimateLineItem: EstimateLineItem = {
@@ -67,6 +68,8 @@ describe('TakeoffSearchComponent', () => {
     lastUsedNode$: EMPTY,
     customerWbsNodes$: of(),
     addEstimateItem() {},
+    toggleManageWbsSlider() {},
+    userId$: of(''),
   };
 
   const estimateTakeoffFacadeStub = <any>{
@@ -304,7 +307,7 @@ describe('TakeoffSearchComponent', () => {
 
   it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
+    const wbsNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' }
     stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
     stateService.featureWBS$ = of(true);
 
@@ -342,6 +345,18 @@ describe('TakeoffSearchComponent', () => {
     addTakeoffPanel.estimateLineItemQuantityChanged.emit(100);
 
     expect(estimateTakeoffFacade.takeoffQuantityChanged).toHaveBeenCalledWith(100);
+  });
+
+  it('should set the top position and height of add takeoff item slider panel', () => {
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    fixture.detectChanges();
+
+    const takeoffAddItemComponent = fixture.debugElement
+      .query(By.directive(TakeoffAddItemComponent))
+      .injector.get(TakeoffAddItemComponent);
+
+    expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 95px)');
+    expect(takeoffAddItemComponent.panelTopPosition).toEqual('95px');
   });
 
   describe('Show add item slider', () => {
@@ -424,4 +439,22 @@ describe('TakeoffSearchComponent', () => {
       expect(addTakeoffPanel.showBusy).toBeFalsy();
     });
   });
+
+  using
+  .cases([true, false])
+  .it(
+    "should open or hide the manage wbs slider",
+    (isOpened: boolean) => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
+
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.toggleManageWbsSlider(isOpened);
+
+      expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
+      }
+  );
 });

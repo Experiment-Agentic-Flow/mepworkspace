@@ -40,7 +40,7 @@ export class ContactsPanelComponent implements OnInit {
 
   //Happens when you change any field on the form.
   public onChange($event) {
-    this.emitChangedObject(true);
+    this.updateChangedObject(true);
   }
 
   onClosePanel() {
@@ -62,7 +62,7 @@ export class ContactsPanelComponent implements OnInit {
     return this.contactForm && !this.isOnSubmit && this.contactForm.dirty && this.contactForm.touched;  
   }
 
-  private emitChangedObject(isChangedForm: boolean) {
+  private updateChangedObject(isChangedForm: boolean) {
     const changedObject = { isChangedForm: isChangedForm, isEdit: this.isEdit };
     this.contactChanged.emit(changedObject);
   }
@@ -72,7 +72,7 @@ export class ContactsPanelComponent implements OnInit {
       this.quitDialog().then((dialogResult: any) => {
         if (dialogResult) {
           this.isEdit = isEdit;
-          this.emitChangedObject(false);
+          this.updateChangedObject(false);
           callback();
         } else {
           this.currentSelectedContact = this.getContactFromForm();
