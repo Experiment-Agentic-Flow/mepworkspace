@@ -51,12 +51,12 @@ export class EstimateItemHelper {
   }
 
   public buildItemWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
-    const TREE_KEY = 'mepwbsbase';
-    estimateLineItem[`${TREE_KEY}${node.treeId}`] = node.nodeName;
+    estimateLineItem.workBreakdown = node.nodeName;
     estimateLineItem.wbsMetadata = {};
-    estimateLineItem.wbsMetadata[`${TREE_KEY}${node.treeId}`] = {
+    estimateLineItem.wbsMetadata[`workBreakdown`] = {
       nodeId: node.id,
       forestId: node.forestId,
+      treeId: node.treeId
     };
   }
 
