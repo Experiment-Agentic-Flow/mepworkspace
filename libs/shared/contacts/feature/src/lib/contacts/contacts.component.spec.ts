@@ -14,7 +14,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input } from '@angular/core';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import * as dialog from 'devextreme/ui/dialog';
-import { debug } from 'console';
 
 describe('ContactsComponent', () => {
   let component: ContactsComponent;
