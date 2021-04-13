@@ -162,7 +162,42 @@ describe('ContactSelectComponent', () => {
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
         0,
-      ]
+      ],
+      [
+        { firstName: 'Mike', lastName: 'Ralph', company: null },
+        { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
+        -1,
+      ],
+      [
+        { firstName: 'Mike', lastName: 'Ralph', company: null },
+        { firstName: 'Mike', lastName: 'Ralph', company: null },
+        0,
+      ],
+      [
+        { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
+        { firstName: 'Mike', lastName: 'Ralph', company: null },
+        1,
+      ],
+      [
+        { firstName: null, lastName: 'Anton', company: 'Trimble' },
+        { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
+        -1,
+      ],
+      [
+        { firstName: null, lastName: 'Ralph', company: 'Trimble' },
+        { firstName: null, lastName: 'Ralph', company: 'Trimble' },
+        0,
+      ],
+      [
+        { firstName: null, lastName: 'Ralph', company: 'Trimble' },
+        { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
+        1,
+      ],
+      [
+        { firstName: null, lastName: null, company: null },
+        { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
+        -1,
+      ],
     )
     .it(
       'compareContacts should compare two contacts by first name,last name and company',
