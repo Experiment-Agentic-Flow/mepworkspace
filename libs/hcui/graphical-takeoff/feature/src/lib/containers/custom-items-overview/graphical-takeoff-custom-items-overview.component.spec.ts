@@ -124,6 +124,8 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     const estimateItem = <EstimateLineItem>{};
 
     const eventObject = { estimateItem, node: selectedNode };
+    component.selectedEstimateId$ = of('123');
+    component.accessToken$ = of('1234567890');
 
     component.ngOnInit();
     fixture.detectChanges();
@@ -176,6 +178,8 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.customerWbsNodes$ = of(<WbsNode[]>[])
     //These are the inputs to the component
+    component.selectedEstimateId$ = of('123');
+    component.accessToken$ = of('1234567890');
     component.isEstimateItemCreated$ = of();
     component.isEstimateItemError$ = of();
     component.featureWBS$ = of(true);
@@ -192,6 +196,9 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
 
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
+
+    component.selectedEstimateId$ = of('123');
+    component.accessToken$ = of('1234567890');
     component.isEstimateItemCreated$ = of();
     component.isEstimateItemError$ = of();
     component.featureWBS$ = of(false);
@@ -216,6 +223,8 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
 
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
+    component.selectedEstimateId$ = of('123');
+    component.accessToken$ = of('1234567890');
     component.itemsDataSource = dataSource;
     component.isCustomFormSubmitted = true;
 
@@ -243,6 +252,8 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
 
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
+    component.selectedEstimateId$ = of('123');
+    component.accessToken$ = of('1234567890');
     component.itemsDataSource = dataSource;
     component.isCustomFormSubmitted = true;
     component.isEstimateItemCreated$ = of(false);
@@ -275,6 +286,8 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     }
 
     spyOn(_, 'cloneDeep').and.returnValue(mockEstimateItemClone);
+    component.selectedEstimateId$ = of('123');
+    component.accessToken$ = of('1234567890');
 
     component.onCustomItemSelected(mockEstimateItem);
 
@@ -299,7 +312,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
       }
   );
-  
+
   it('should set the top position and height of add takeoff item slider panel', () => {
     const takeoffAddCustomItemComponent = fixture.debugElement
       .query(By.directive(TakeoffAddCustomItemComponent))
