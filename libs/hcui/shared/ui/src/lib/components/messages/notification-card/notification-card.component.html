@@ -1,0 +1,21 @@
+<div *ngIf="visible" class="notification-box notification-stripe" [style.width]="width" [style.height]="height"
+  [ngClass]="{
+    'stripe-info': cardType === 'info',
+    'stripe-warn': cardType === 'warning',
+    'stripe-error': cardType === 'error'
+  }">
+  <div class="notification-heading" [ngClass]="{
+      'heading-info': cardType === 'info',
+      'heading-warn': cardType === 'warning',
+      'heading-error': cardType === 'error'
+    }">
+    {{ heading }}
+  </div>
+  <div class="notification-message">{{ message }}</div>
+  <div class="notification-footer">
+    <ng-container *ngTemplateOutlet="notificationActions ? notificationActions : defaultActionPanel"></ng-container>
+    <ng-template #defaultActionPanel>
+      <!-- this is default/empty action panel -->
+    </ng-template>
+  </div>
+</div>

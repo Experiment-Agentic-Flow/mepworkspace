@@ -84,15 +84,16 @@
           [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField"
         >
-         {{cell.text}}
+         {{cell.text | translocoDecimal: { minimumFractionDigits: 0, maximumFractionDigits: 3 } }}
         </div>
 
         <div *dxTemplate="let data of 'priceLaborUnitEditTemplate'">
           <dx-number-box
             #tbPriceLaborUnit
             id="tbPriceLaborUnit"
-            value="{{ data.data.priceLaborUnit }}"
+            [(value)]="data.data.priceLaborUnit"
             (onValueChanged)="onPricePerLaborUnitChanged(data, this.tbPriceLaborUnit.value, 'takeoffLaborGrid')"
+            format="#,##0.###"
             dataType="number"
           >
           </dx-number-box>
@@ -102,7 +103,7 @@
           <dx-number-box
             #tbPrice
             id="tbPrice"
-            value="{{ priceDataSource.data.price }}"
+            [(value)]="priceDataSource.data.price"
             (onValueChanged)="onPriceChanged(priceDataSource, this.tbPrice.value)"
             valueChangeEvent="change"
             format="#,##0.##"
@@ -175,7 +176,7 @@
           <dx-number-box
             #tbLabor
             id="tbLabor"
-            value="{{ laborDataSource.data.labor }}"
+            [(value)]="laborDataSource.data.labor"
             (onValueChanged)="onLaborChanged(laborDataSource, this.tbLabor.value)"
             format="#,##0.###"
             dataType="number"
@@ -186,8 +187,9 @@
           <dx-number-box
             #tbPriceLaborUnit
             id="tbPriceLaborUnit"
-            value="{{ data.data.priceLaborUnit }}"
+            [(value)]="data.data.priceLaborUnit"
             (onValueChanged)="onPricePerLaborUnitChanged(data, this.tbPriceLaborUnit.value, 'takeoffPricingGrid')"
+            format="#,##0.###"
             dataType="number"
           >
           </dx-number-box>
@@ -198,7 +200,7 @@
           [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField"
          >
-          {{cell.text}}
+          {{cell.text | translocoDecimal: { minimumFractionDigits: 0, maximumFractionDigits: 3 } }} 
         </div>
 
         <div

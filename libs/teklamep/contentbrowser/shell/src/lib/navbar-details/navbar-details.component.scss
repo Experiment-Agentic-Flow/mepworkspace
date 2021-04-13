@@ -1,0 +1,34 @@
+@import '../../../../../shared/styles/colors.scss';
+
+.label_spacing {
+  padding-left: 20px;
+}
+::ng-deep.navigate_button {
+  height: 24px;
+  width: 102px;
+  background-color: #d0d0d7;
+  color: #363545;
+  border-radius: 0%;
+  border: 0;
+
+  &.dx-state-focused,
+  &.dx-state-hover {
+    background-color: $col_gray_1;
+    border-radius: 0px;
+  }
+  &.dx-state-active {
+    background-color: $col_gray_4;
+  }
+
+  .dx-button-content {
+    padding: 3px 0px 5px 0px;
+    .dx-button-text {
+      background-color: inherit;
+      color: $col_trimble_gray;
+      font-family: 'Segoe UI', 'Open Sans', sans-serif;
+      font-size: 12px;
+      line-height: 10px;
+      text-align: center;
+    }
+  }
+}

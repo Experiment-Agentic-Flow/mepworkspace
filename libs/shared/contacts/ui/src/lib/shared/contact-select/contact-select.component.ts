@@ -96,27 +96,14 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   compareContacts(first: Contact, second: Contact) {
-    if (first.firstName < second.firstName) {
+    const firstContactKey = [first.firstName, first.lastName, first.company].join(' ').trim();
+    const secondContactKey = [second.firstName, second.lastName, second.company].join(' ').trim();
+
+    if(firstContactKey.toLocaleLowerCase() < secondContactKey.toLocaleLowerCase()) {
       return -1;
     }
-
-    if (first.firstName > second.firstName) {
-      return 1;
-    }
-
-    if (first.lastName < second.lastName) {
-      return -1;
-    }
-
-    if (first.lastName > second.lastName) {
-      return 1;
-    }
-
-    if (first.company < second.company) {
-      return -1;
-    }
-
-    if (first.company > second.company) {
+    
+    if(firstContactKey.toLocaleLowerCase() > secondContactKey.toLocaleLowerCase()) {
       return 1;
     }
 
@@ -130,10 +117,10 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   searchContactFn(term: string, item: any) {
     term = term.toLocaleLowerCase();
     const fullName = [item.firstName, item.lastName].join(' ').toLocaleLowerCase();
-    const company = item.company.toLocaleLowerCase();
-    const email = item.email.toLocaleLowerCase();
+    const company = item.company?.toLocaleLowerCase();
+    const email = item.email?.toLocaleLowerCase();
 
-    return fullName.indexOf(term) > -1 || company.indexOf(term) > -1 || email.indexOf(term) > -1;
+    return fullName.indexOf(term) > -1 || company?.indexOf(term) > -1 || email?.indexOf(term) > -1;
   }
 
   onSelectionChanged(event) {
@@ -155,7 +142,7 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   hasValidEmail(contact: Contact): boolean {
-    if (contact.email.trim().length === 0) {
+    if (contact.email == null || contact.email.trim().length === 0) {
       return false;
     }
     const emailFormControl = new FormControl(contact.email, Validators.email);

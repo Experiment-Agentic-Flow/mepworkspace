@@ -9,10 +9,16 @@
     [wbsNodes]="wbsNodes$ | async"
     [selectedWbsNode]="selectedWbsNode$ | async"
     [featureWbs]="featureWbs"
+    [panelHeight]="'calc(100% - 95px)'"
+    [panelTopPosition]="'95px'"
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
     (formCanceled)="onCancelForm()"
     [showBusy]="isAddTakeoffBusy"
-    [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
+    [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
+    [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
+    (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
+    (cancelManageWbs)="toggleManageWbsSlider(false)"
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
+    [userId]="userId"
   ></mep-takeoff-add-item>
 </div>

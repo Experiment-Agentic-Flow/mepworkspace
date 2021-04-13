@@ -25,6 +25,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
   isFeatureBaseManageWBS$: Observable<boolean>;
+  isManageWbsSliderOpened$: Observable<boolean>;
+  userId: string = undefined;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -34,7 +36,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService
   ) {
     this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
-  }
+    this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
+}
 
   ngOnInit() {
     const options = this.contentSearchService.options;
@@ -76,16 +79,20 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
         }
       });
 
-      this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-        this.featureWbs = featureWBS;
-        if (featureWBS) {
-          this.wbsNodes$ = this.stateService.customerWbsNodes$;
-          this.selectedWbsNode$ = this.stateService.lastUsedNode$;
-        } else {
-          this.wbsNodes$ = EMPTY;
-          this.selectedWbsNode$ = EMPTY;
-        }
-      });
+    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
+      this.featureWbs = featureWBS;
+      if (featureWBS) {
+        this.wbsNodes$ = this.stateService.customerWbsNodes$;
+        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
+      } else {
+        this.wbsNodes$ = EMPTY;
+        this.selectedWbsNode$ = EMPTY;
+      }
+    });
+
+    this.stateService.userId$.pipe(
+      take(1),
+    ).subscribe(userId => this.userId = userId);
   }
 
   onEstimateLineItemQuantityChanged(quantity: number) {
@@ -100,6 +107,10 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   onCancelForm() {
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
     this.estimateTakeoffFacade.clearSelectedEstimateLineItem();
+  }
+
+  toggleManageWbsSlider(isOpened: boolean) {
+    this.stateService.toggleManageWbsSlider(isOpened);
   }
 
   ngOnDestroy(): void {

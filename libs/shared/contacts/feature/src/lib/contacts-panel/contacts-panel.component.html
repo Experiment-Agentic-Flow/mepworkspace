@@ -71,6 +71,17 @@
       </div>
 
       <div class="form-group">
+        <label class="theme-input-label">{{ t('phoneNumber') }}</label>
+        <input
+          class="theme-input"
+          name="phoneNumber"
+          formControlName="phoneNumber"
+          [placeholder]="t('phoneNumberPlaceholder')"
+          clearButton
+        />
+      </div>
+
+      <div class="form-group">
         <label class="theme-input-label">{{ t('company') }}</label>
         <input
           class="theme-input"

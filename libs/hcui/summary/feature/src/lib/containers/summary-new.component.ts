@@ -9,6 +9,8 @@ import { EstimateLineItemSummaryService, MantaEmailRequestModel, QuoteCreateRequ
 import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceUpdateService } from '../services/price-update.service';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-summary-new',
@@ -23,11 +25,14 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
   private isAlive = true;
+  
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
     private lineItemSummaryService: EstimateLineItemSummaryService,
-    private priceUpdateService: PriceUpdateService
+    private priceUpdateService: PriceUpdateService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService
   ) { }
 
   ngOnInit() {
@@ -80,14 +85,6 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   }
 
   onQuotePanelSendQuoteClicked(sendQuoteModel) {
-    this.createAndSendQuoteRequest(sendQuoteModel);
-  }
-
-  onQuotePanelCloseClicked() {
-    this.isQuotePanelVisible = false;
-  }
-
-  private createAndSendQuoteRequest(sendQuoteModel) {
     // Flatten the selected item Ids into a single array
     const itemIds: string[] = [];
     this.selectedItemIds.forEach((ids) => ids.forEach((id) => itemIds.push(id)));
@@ -114,10 +111,19 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
         }),
         concatMap((quoteCreateRequest) => this.lineItemSummaryService.createAndSendQuote(quoteCreateRequest))
       )
-      .subscribe(() => {
-        this.lineItemSummaryService.reloadGridData();
-      });
+      .subscribe(
+        (result) => {
+          this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
+          this.summaryGrid.reloadGridData();
+        }, 
+        (error) => {
+          this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
+        });
 
+    this.isQuotePanelVisible = false;
+  }
+
+  onQuotePanelCloseClicked() {
     this.isQuotePanelVisible = false;
   }
 
