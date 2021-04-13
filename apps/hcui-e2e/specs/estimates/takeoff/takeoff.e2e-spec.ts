@@ -8,6 +8,7 @@ import { SystemsHelper } from '../../../common/helpers/estimates/estimate-setup/
 import { EstimatesHelper } from '../../../common/helpers/estimates/estimates.helper';
 import { GraphicalTakeoffHelper } from '../../../common/helpers/estimates/takeoff/graphical-takeoff/graphical-takeoff.helper';
 import { NewGraphicalTakeoffHelper } from '../../../common/helpers/estimates/takeoff/graphical-takeoff/new-graphical-takeoff.helper';
+import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import * as CoordinatesResources from '../../../common/resources/estimates/estimate-setup/drawings/coordinates.resources.json';
 import * as DrawingsResources from '../../../common/resources/estimates/estimate-setup/drawings/drawings.resources.json';
@@ -16,10 +17,8 @@ import * as PotableWaterColdResources from '../../../common/resources/estimates/
 import * as SystemsResources from '../../../common/resources/estimates/estimate-setup/systems/systems.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../../page-models/common/header.page';
-import { GraphicalTakeoffPage } from '../../../page-models/estimates/takeoff/graphical-takeoff.page';
-import { NewGraphicalTakeoffPage } from '../../../page-models/estimates/takeoff/new-graphical-takeoff.page';
-import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import { AuditTrailPage } from '../../../page-models/estimates/takeoff/audit-trail.page';
+import { GraphicalTakeoffPage } from '../../../page-models/estimates/takeoff/graphical-takeoff.page';
 
 describe('Graphical Takeoff', () => {
   const _auditTrailPage = new AuditTrailPage();
@@ -29,7 +28,6 @@ describe('Graphical Takeoff', () => {
   const _itemManagerHelper = new ItemManagerHelper();
   const _navigationHelper = new NavigationHelper();
   const _newGraphicalTakeoffHelper = new NewGraphicalTakeoffHelper();
-  const _newGraphicalTakeoffPage = new NewGraphicalTakeoffPage();
   const _screenshotHandler = new ScreenshotHandler();
 
   beforeAll(async () => {
@@ -106,7 +104,7 @@ describe('Graphical Takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('1,442.97');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('1,442.97');
-      expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('23.000');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('23.000');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('57.72');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.920');
@@ -154,7 +152,7 @@ describe('Graphical Takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('0.00');
-      expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('15.800');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('15.800');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('9.567');
