@@ -13,7 +13,6 @@ import { ProcurementListGridConfigFactory } from './configuration/procurement-li
 })
 export class ProcurementListGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
-  dataSource1: DataSource;
   isAlive = true;
 
   @Input() dataSource: DataSource;
