@@ -9,8 +9,8 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcu
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <span *ngFor="let wbsTag of cell.data.mepWbsTags | keyvalue">
-        {{ wbsTag.value }}
+      <span *ngIf="cell.data.workBreakdown">
+        {{ cell.data.workBreakdown }}
       </span>
     </div>
   `,

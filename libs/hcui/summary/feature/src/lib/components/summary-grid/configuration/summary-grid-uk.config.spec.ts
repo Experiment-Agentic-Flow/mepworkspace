@@ -56,6 +56,7 @@ describe('SummaryGridUkConfig', () => {
       'priceLaborUnitDisplayValue',
       'priceTotal',
       'laborTotal',
+      'workBreakdown'
     ];
     const config = TestBed.inject(SummaryGridUkConfig);
 
