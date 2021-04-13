@@ -5,7 +5,7 @@ import {
   SearchBarComponent,
   SearchFilterComponent,
   SearchBreadcrumbComponent,
-  ResultsGridComponent
+  ResultsGridComponent,
 } from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { ContentSearchProviderConfig } from '../models/content-search-provider-config';
@@ -21,9 +21,10 @@ import { ItemAddedEvent } from '../models/events/item-added-event';
  * */
 @Injectable({ providedIn: 'root' })
 export class ContentSearchService {
-
   /**
-   * Options to customize the look and functionality of content search.
+   * Options to customize the look and functionality of content search. 
+   * 
+   * These options will be used during initialization only.
    *
    * All options will be defaulted when the component is destroyed.
    **/
@@ -44,7 +45,7 @@ export class ContentSearchService {
       },
       get createNewItem$(): Observable<any> {
         return eventService.getEventObservable(ContentSearchEventKeys.actions.createNewItem);
-      }
+      },
     };
   }
 
@@ -53,35 +54,27 @@ export class ContentSearchService {
     private searchProviderFacade: SearchProviderFacade,
     private componentRegistrationService: ComponentRegistrationService,
     private configurationService: ContentSearchConfigurationService
-  ) { }
+  ) {}
 
-  async addSearchProviders(searchProviderConfigs: ContentSearchProviderConfig[]) {
+  /**
+ * Register search providers that can will be content sources for search queries
+ **/
+  addSearchProviders(searchProviderConfigs: ContentSearchProviderConfig[]) {
+    if(!searchProviderConfigs || searchProviderConfigs.length === 0 ) { throw new Error('Missing provider configuration: At least one provider must be specified') }
     this.searchProviderFacade.removeSearchProviders();
-    searchProviderConfigs.forEach(provider => {
+    
+    let defaultSelectedProviderId;
+    searchProviderConfigs.forEach((provider, index) => {
       let providerId: string = this.addSearchProvider(provider);
-      if (provider.providerKey == this.options.selectedProviderKey) {
-        this.searchProviderFacade.selectSearchProvider(providerId);
+      if (index === 0 || provider.providerKey === this.options.selectedProviderKey) {
+        defaultSelectedProviderId = providerId;
       }
     });
 
-    let isProviderSelected: boolean;
-    this.searchProviderFacade.selectedSearchProvider$.pipe(
-      take(1),
-      map(p => {
-        isProviderSelected = (p !== undefined);
-      })).subscribe();
-
-    if (!isProviderSelected) {
-      this.searchProviderFacade.searchProviders$.pipe(
-        first(),
-        map(sp => sp[0]?.id)
-      ).subscribe(providerId => this.searchProviderFacade.selectSearchProvider(providerId));
-    }
+    this.searchProviderFacade.selectSearchProvider(defaultSelectedProviderId);
   }
 
-  /**
-   * Register search providers that should be available to content search to perform searches against.
-   **/
+ 
   private addSearchProvider(searchProviderConfig: ContentSearchProviderConfig): string {
     this.configurationService.validateProviderConfig(searchProviderConfig);
 
