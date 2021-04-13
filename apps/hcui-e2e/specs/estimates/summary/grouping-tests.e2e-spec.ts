@@ -1,21 +1,23 @@
 import { browser } from "protractor";
 import { EstimatesHelper } from "../../../common/helpers/estimates/estimates.helper";
-import { estimateUK, estimateSwissFrench, estimateUS } from "../../../common/data-setup/estimates/create-estimate.data";
+import { estimateSwissFrench, estimateUK, estimateUS } from "../../../common/data-setup/estimates/create-estimate.data";
 import { CustomerHelper } from "../../../common/helpers/common/customer.helper";
 import { NavigationHelper } from "../../../common/helpers/common/navigation.helper";
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../../page-models/common/header.page';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import { NameHandler } from "../../../common/handlers/name-handler";
-import { SwissCustomItemWith0Labor, SwissCustomItemWith0Price, UKCustomItemWith0Labor, UKCustomItemWith0Price, UKCustomItemWith0Price0Labor, USCustomItem1, USCustomItemWith0Labor, USCustomItemWith0Price } from "../../../common/data-setup/estimates/takeoff/custom-item.data";
+import { SwissCustomItemWith0Labor, SwissCustomItemWith0Price, SwissGroupedByManufacturerCustomItem1, SwissGroupedByManufacturerCustomItem2, UKCustomItem1, UKCustomItem2, UKCustomItemWith0Labor, UKCustomItemWith0Price, UKGroupedByItemTypeCustomItem1, UKGroupedByItemTypeCustomItem2 } from "../../../common/data-setup/estimates/takeoff/custom-item.data";
 import { CreateCustomItemHelper } from "../../../common/helpers/estimates/takeoff/create-custom-item.helper";
-import { NotificationsFilterPopup, SummaryPage } from "../../../page-models/estimates/summary/summary.page";
+import { SummaryPage } from "../../../page-models/estimates/summary/summary.page";
 import { EstimateTakeoffPage } from "../../../page-models/estimates/takeoff/estimate-takeoff.page";
-import { CompanySettingsHelper } from "../../../common/helpers/company-settings/company-settings.helper";
-import { NotificationsFor, NotificationsHelper } from "../../../common/helpers/estimates/summary/notifications.helper";
-import { SearchHelper } from "../../../common/helpers/estimates/takeoff/search.helper";
 import * as ContentSourceResources from '../../../common/resources/estimates/takeoff/content-source.resources.json';
 import { TakeoffHelper } from "../../../common/helpers/estimates/takeoff/takeoff-helper";
+import { AddGroupingContainerPage } from "../../../page-models/estimates/summary/add-grouping-container.page";
+import { SummaryGroupByColumns } from "../../../page-models/estimates/summary/summary-grid.columns";
+import { CompanySettingsHelper } from "../../../common/helpers/company-settings/company-settings.helper";
+import { SwissGroupedByManufacturerDBItem1, SwissGroupedByManufacturerDBItem2, UKGroupedByItemTypeDBItem1, UKGroupedByItemTypeDBItem2 } from "../../../common/data-setup/estimates/takeoff/db-items.data";
+import { AssembliesTest1Data } from "../../../common/data-setup/estimates/takeoff/assemblies.data";
 
 describe('Full screen takeoff , Summary and grouping items tests', () => {
     beforeAll(async () => {
@@ -40,128 +42,175 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.IGH, '4503856', '10.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.IGH, '10343700', '10.00');
             await new EstimateTakeoffPage().clickNextSummaryButton();
-            await new 
+            await new AddGroupingContainerPage().groupByColumn(SummaryGroupByColumns.Manufacturer);
         })
 
-        it('should display correct missing price and labor notifications', async () => {
-            await new SummaryPage().clickNotificationsToolbarIcon();
-            expect(await new SummaryPage().getAllNotifications()).toEqual(jasmine.arrayContaining(['Missing Price\n1 item(s) without price\nView',
-                'Missing Labor\n1 item(s) without labor\nView']));
+        it('should display correct number of group header rows when grouped by a column', async () => {
+            await browser.sleep(2500);
+            expect(await new SummaryPage().gridSwiss.getNumberOfAllGroupHeaderRows()).toEqual(3);
         })
 
-    //     it('should display correct number of rows when rows with missing price are filtered', async () => {
-    //         await new NotificationsHelper().showRowsWithNotifications(NotificationsFor.MissingPrice);
-    //         expect(await new SummaryPage().gridSwiss.getNumberOfAllDataRows()).toEqual(1);
-    //     })
+        it('should display correct column values for group header row when grouped by a column - group1', async () => { 
+            expect(await new SummaryPage().gridSwiss.getCellValuesForGroupHeaderRow('Debrunner Acifer SA - Fixation / Outils')).toEqual(
+                ['', '', SwissGroupedByManufacturerDBItem1.Manufacture, SwissGroupedByManufacturerDBItem1.TotalPrice, SwissGroupedByManufacturerDBItem1.TotalLabor]);
+        })
 
-    //     it('should display correct rows when rows with missing price are filtered', async () => {
-    //         await browser.sleep(1000);
-    //         expect(await new SummaryPage().gridSwiss.getAllCellValuesForRow(1)).toEqual(Object.values(SwissCustomItemWith0Price));
-    //     })
+        it('should display correct grouped data rows when grouped by a column - group1', async () => { 
+            await new SummaryPage().gridSwiss.expandGroups('Debrunner Acifer SA - Fixation / Outils');
+            expect(await new SummaryPage().gridSwiss.getNumberOfAllDataRows()).toEqual(1);
+            expect(await new SummaryPage().gridSwiss.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.Manufacturer)).toEqual(Object.values(SwissGroupedByManufacturerDBItem1).slice(0,12));
+            await new SummaryPage().gridSwiss.collapseGroups('Debrunner Acifer SA - Fixation / Outils');
+        })
 
-    //     it('should display correct number of rows when filter is removed', async () => {
-    //         await new NotificationsHelper().showAllRows(NotificationsFor.MissingPrice);
-    //         expect(await new SummaryPage().gridSwiss.getNumberOfAllDataRows()).toEqual(2);
-    //     })
+        it('should display correct column values for group header row when grouped by a column - group2', async () => { 
+            expect(await new SummaryPage().gridSwiss.getCellValuesForGroupHeaderRow('Hoval AG')).toEqual(
+                ['', '', SwissGroupedByManufacturerDBItem2.Manufacture, SwissGroupedByManufacturerDBItem2.TotalPrice, SwissGroupedByManufacturerDBItem2.TotalLabor]);
+        })
 
-    //     it('should display correct rows when filter is removed', async () => {
-    //         await browser.sleep(2000);
-    //         expect(await new SummaryPage().gridSwiss.getAllCellValuesForRow(1)).toEqual(Object.values(SwissCustomItemWith0Labor));
-    //         expect(await new SummaryPage().gridSwiss.getAllCellValuesForRow(2)).toEqual(Object.values(SwissCustomItemWith0Price));
-    //     })
+        it('should display correct grouped data rows when grouped by a column - group2', async () => {
+            await new SummaryPage().gridSwiss.expandGroups('Hoval AG');
+            expect(await new SummaryPage().gridSwiss.getNumberOfAllDataRows()).toEqual(1);
+            expect(await new SummaryPage().gridSwiss.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.Manufacturer)).toEqual(Object.values(SwissGroupedByManufacturerDBItem2).slice(0,12));
+            await new SummaryPage().gridSwiss.collapseGroups('Hoval AG');
+        })
 
-    //     afterAll(async () => {
-    //         await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
-    //     })
-    // })
+        it('should display correct column values for group header row when grouped by a column - group3', async () => { 
+            expect(await new SummaryPage().gridSwiss.getCellValuesForGroupHeaderRow('Siemens')).toEqual(
+                ['', '', SwissGroupedByManufacturerCustomItem1.Manufacturer, '50.00', '10.000']);
+        })
 
-    // describe('UK Company - Full screen takeoff, Custom Item, missing price and summary tests', () => {
-    //     const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'MissingLaborNotificationTests', 'MissingLaborNotificationId');
-    //     beforeAll(async () => {
-    //         await new NavigationHelper().DirectlyTo(PagesResources.Customers)
-    //         await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
-    //         await new EstimatesHelper().createNewEstimate(testEstimate);
-    //         await new NavigationHelper().DirectlyTo('/estimate-takeoff');
-    //         await browser.sleep(1500);
-    //         await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Price);
-    //         await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Labor);
-    //         await new EstimateTakeoffPage().clickNextSummaryButton();
-    //     })
+        it('should display correct grouped data rows when grouped by a column - group3', async () => {
+            await new SummaryPage().gridSwiss.expandGroups('Siemens');
+            expect(await new SummaryPage().gridSwiss.getNumberOfAllDataRows()).toEqual(2);
+            expect(await new SummaryPage().gridSwiss.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.Manufacturer)).toEqual(Object.values(SwissGroupedByManufacturerCustomItem1).slice(0,12));
+            expect(await new SummaryPage().gridSwiss.getAllCellValuesForGroupedRow(2, SummaryGroupByColumns.Manufacturer)).toEqual(Object.values(SwissGroupedByManufacturerCustomItem2).slice(0,12));
+            await new SummaryPage().gridSwiss.collapseGroups('Siemens');
+        })
 
-    //     it('should display correct missing price and labor notifications', async () => {
-    //         await new SummaryPage().clickNotificationsToolbarIcon();
-    //         expect(await new SummaryPage().getAllNotifications()).toEqual(jasmine.arrayContaining(['Missing Price\n1 item(s) without price\nView',
-    //             'Missing Labor\n1 item(s) without labor\nView']));
-    //     })
+        it('should display correct total price on the footer of the summary page', async () => {
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('CHF12’674.60');
+        })
 
-    //     it('should display correct number of rows when rows with missing price are filtered', async () => {
-    //         await new NotificationsHelper().showRowsWithNotifications(NotificationsFor.MissingPrice);
-    //         expect(await new SummaryPage().gridUK.getNumberOfAllDataRows()).toEqual(1);
-    //     })
+        it('should display correct total labor on the footer of the summary page', async () => {
+            expect(await new SummaryPage().getFooterLaborTotal()).toEqual('10.000');
+        })
 
-    //     it('should display correct rows when rows with missing price are filtered', async () => {
-    //         await browser.sleep(1000);
-    //         expect(await new SummaryPage().gridUK.getAllCellValuesForRow(1)).toEqual(Object.values(UKCustomItemWith0Price).slice(0, 15));
-    //     })
+    })
 
-    //     it('should display correct number of rows when filter is removed', async () => {
-    //         await new NotificationsHelper().showAllRows(NotificationsFor.MissingPrice);
-    //         expect(await new SummaryPage().gridUK.getNumberOfAllDataRows()).toEqual(2);
-    //     })
+    describe('UK Company - Full screen takeoff, Custom Item, missing price and summary tests', () => {
+        const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'Gro', 'MissingLaborNotificationId');
+        beforeAll(async () => {
+            await new NavigationHelper().DirectlyTo(PagesResources.Customers)
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
+            await new EstimatesHelper().createNewEstimate(testEstimate);
+            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await browser.sleep(1500);
+            await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem1);
+            await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem2);
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Luckins, 'ACONLED/FBEND', '34.00');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Luckins, 'EPB110010', '34.00');
+            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new AddGroupingContainerPage().groupByColumn(SummaryGroupByColumns.ItemType);
+            await browser.sleep(3000);
+        })
 
-    //     it('should display correct rows when filter is removed', async () => {
-    //         await browser.sleep(2000);
-    //         expect(await new SummaryPage().gridUK.getAllCellValuesForRow(1)).toEqual(Object.values(UKCustomItemWith0Labor).slice(0, 15));
-    //         expect(await new SummaryPage().gridUK.getAllCellValuesForRow(2)).toEqual(Object.values(UKCustomItemWith0Price).slice(0, 15));
-    //     })
+        it('should display correct number of group header rows when grouped by a column', async () => {
+            expect(await new SummaryPage().gridUK.getNumberOfAllGroupHeaderRows()).toEqual(3);
+        })
 
-    //     afterAll(async () => {
-    //         await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
-    //     })
-    // })
+        it('should display correct column values for group header row when grouped by "Item Type" - group1', async () => {
+            expect(await new SummaryPage().gridUK.getCellValuesForGroupHeaderRow('Bend')).toEqual(
+                ['', '', UKGroupedByItemTypeDBItem1.ItemType, UKGroupedByItemTypeDBItem1.TotalPrice, UKGroupedByItemTypeDBItem1.TotalLabor]);
+        })
 
-    // describe('US Electrical Company - Full screen takeoff, Custom Item, missing price and summary tests', () => {
-    //     const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'MissingPriceNotificationTests', 'MissingPriceNotificationId');
-    //     beforeAll(async () => {
-    //         await new NavigationHelper().DirectlyTo(PagesResources.Customers)
-    //         await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
-    //         await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
-    //         await new EstimatesHelper().createNewEstimate(testEstimate);
-    //         await new NavigationHelper().DirectlyTo('/estimate-takeoff');
-    //         await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Price);
-    //         await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Labor);
-    //         await new EstimateTakeoffPage().clickNextSummaryButton();
-    //     })
+        it('should display correct grouped data rows when grouped by a column - group1', async () => {
+            await new SummaryPage().gridUK.expandGroups('Bend');
+            expect(await new SummaryPage().gridUK.getNumberOfAllDataRows()).toEqual(1);
+            expect(await new SummaryPage().gridUK.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.ItemType)).toEqual(Object.values(UKGroupedByItemTypeDBItem1).slice(0, 14));
+            await new SummaryPage().gridUK.collapseGroups('Bend');
+        })
 
-    //     it('should display correct missing price and labor notifications', async () => {
-    //         await new SummaryPage().clickNotificationsToolbarIcon();
-    //         expect(await new SummaryPage().getAllNotifications()).toEqual(jasmine.arrayContaining(['Missing Price\n1 item(s) without price\nView',
-    //             'Missing Labor\n1 item(s) without labor\nView']));
-    //     })
+        it('should display correct column values for group header row when grouped by "Item Type" - group2', async () => {
+            expect(await new SummaryPage().gridUK.getCellValuesForGroupHeaderRow('Elbow')).toEqual(
+                ['', '', UKGroupedByItemTypeCustomItem1.ItemType, UKGroupedByItemTypeCustomItem1.TotalPrice, UKGroupedByItemTypeCustomItem1.TotalLabor]);
+        })
 
-    //     it('should display correct number of rows when rows with missing price are filtered', async () => {
-    //         await new NotificationsHelper().showRowsWithNotifications(NotificationsFor.MissingPrice);
-    //         expect(await new SummaryPage().gridUSElectrical.getNumberOfAllDataRows()).toEqual(1);
-    //     })
+        it('should display correct grouped data rows when grouped by a column - group2', async () => {
+            await new SummaryPage().gridUK.expandGroups('Elbow');
+            expect(await new SummaryPage().gridUK.getNumberOfAllDataRows()).toEqual(1);
+            expect(await new SummaryPage().gridUK.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.ItemType)).toEqual(Object.values(UKGroupedByItemTypeCustomItem1).slice(0, 14));
+            await new SummaryPage().gridUK.collapseGroups('Elbow');
+        })
 
-    //     it('should display correct rows rows with missing price are filtered', async () => {
-    //         await browser.sleep(1000);
-    //         expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(1)).toEqual(Object.values(USCustomItemWith0Price).slice(0,15));
-    //     })
+        it('should display correct column values for group header row when grouped by "Item Type" - group3', async () => {
+            expect(await new SummaryPage().gridUK.getCellValuesForGroupHeaderRow('Pipe')).toEqual(
+                ['', '', UKGroupedByItemTypeDBItem2.ItemType, '130.21', '16.800']);
+        })
 
-    //     it('should display correct number of rows when filter is removed', async () => {
-    //         await new NotificationsHelper().showAllRows(NotificationsFor.MissingPrice);
-    //         expect(await new SummaryPage().gridUSElectrical.getNumberOfAllDataRows()).toEqual(2);
-    //     })
+        it('should display correct grouped data rows when grouped by a column - group2', async () => {
+            await new SummaryPage().gridUK.expandGroups('Pipe');
+            expect(await new SummaryPage().gridUK.getNumberOfAllDataRows()).toEqual(2);
+            expect(await new SummaryPage().gridUK.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.ItemType)).toEqual(Object.values(UKGroupedByItemTypeCustomItem2).slice(0, 14));
+            expect(await new SummaryPage().gridUK.getAllCellValuesForGroupedRow(2, SummaryGroupByColumns.ItemType)).toEqual(Object.values(UKGroupedByItemTypeDBItem2).slice(0, 14));
+            await new SummaryPage().gridUK.expandGroups('Pipe');
+        })
 
-    //     it('should display correct rows when filter is removed', async () => {
-    //         await browser.sleep(2000);
-    //         expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(1)).toEqual(Object.values(USCustomItemWith0Labor).slice(0,15));
-    //         expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(2)).toEqual(Object.values(USCustomItemWith0Price).slice(0,15));
-    //     })
+        it('should display correct total price on the footer of the summary page', async () => {
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('£317.91');
+        })
 
-    //     afterAll(async () => {
-    //         await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
-    //     })
+        it('should display correct total labor on the footer of the summary page', async () => {
+            expect(await new SummaryPage().getFooterLaborTotal()).toEqual('26.800');
+        })
+
+        afterAll(async () => {
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+        })
+    })
+
+    describe('US Electrical Company - Full screen takeoff, Custom Item, missing price and summary tests', () => {
+        const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'GroupingSummaryTests', 'GroupingSummaryTests');
+        beforeAll(async () => {
+            await new NavigationHelper().DirectlyTo(PagesResources.Customers)
+            await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
+            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
+            await new EstimatesHelper().createNewEstimate(testEstimate);
+            await new NavigationHelper().DirectlyTo('/estimate-takeoff');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel 4 x Beam Clamp + Bolt + Washer', '2.00');
+            await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'BH-502', '10.00');
+            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new AddGroupingContainerPage().groupByColumn(SummaryGroupByColumns.Supplier);
+            await browser.sleep(3000);
+        })
+
+        it('should display correct number of group header rows when grouped by a column', async () => {
+            expect(await new SummaryPage().gridUSElectrical.getNumberOfAllGroupHeaderRows()).toEqual(1);
+        })
+
+        it('should display correct column values for group header row when grouped by "Supplier"', async () => {
+            expect(await new SummaryPage().gridUSElectrical.getCellValuesForGroupHeaderRow('')).toEqual(
+                ['', '', '', '192.30', '1.904']);
+        })
+
+        it('should display correct grouped data rows when grouped by a column', async () => {
+            await new SummaryPage().gridUK.expandGroups('');
+            expect(await new SummaryPage().gridUSElectrical.getNumberOfAllDataRows()).toEqual(3);
+            expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForGroupedRow(1, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem1);
+            expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForGroupedRow(2, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem2);
+            expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForGroupedRow(3, SummaryGroupByColumns.Supplier)).toEqual(AssembliesTest1Data.GroupedBySupplierSummaryItem3);
+            await new SummaryPage().gridUK.collapseGroups('');
+        })
+
+        it('should display correct total price on the footer of the summary page', async () => {
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$192.30');
+        })
+
+        it('should display correct total labor on the footer of the summary page', async () => {
+            expect(await new SummaryPage().getFooterLaborTotal()).toEqual('1.904');
+        })
+
+        afterAll(async () => {
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
+        })
     })
 })

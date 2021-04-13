@@ -1,5 +1,5 @@
 import { browser, by, protractor, ElementArrayFinder, ElementFinder } from 'protractor';
-import { SummaryGridColumns } from './summary-grid.columns';
+import { SummaryGridColumns, SummaryGroupByColumns } from './summary-grid.columns';
 import { SummaryPage } from './summary.page';
 
 export class AddGroupingContainerPage {
@@ -15,28 +15,24 @@ export class AddGroupingContainerPage {
     }
 
 
-    async groupByColumn(column: SummaryGridColumns, clickFreeSpaceRow: boolean = true) {
+    async groupByColumn(column: SummaryGroupByColumns) {
         const summaryPage = new SummaryPage();
 
-        const groupingSelectorInputBoxDisplayed = await this.isAddGroupingSelectorInputBoxDisplayed();
+        await summaryPage.clickItemsGroupingButton();
 
-        if(groupingSelectorInputBoxDisplayed === false){
-            await summaryPage.clickItemsGroupingButton();
-        }
-        
         await this.clickAddGroupingSelectorInputBox();
 
         await this.filterAndSelectRequiredGroupOption(column);
 
-        if(clickFreeSpaceRow === true){
-            await summaryPage.grid.clickFreespaceRow();   
-        }
+        await browser.sleep(2500);
+
+        await summaryPage.grid.clickFreespaceRow();
     }
 
-    async filterAndSelectRequiredGroupOption(column: SummaryGridColumns): Promise<void> {
+    async filterAndSelectRequiredGroupOption(column: SummaryGroupByColumns): Promise<void> {
         const requiredColumn = await this.getAllGroupByColumnElementsInDropDownList().filter(async (group) => {
             const groupValue = await group.getText();
-            if (column === SummaryGridCommonColumns.Drawing) {
+            if (column === SummaryGroupByColumns.Drawing) {
                 return groupValue.replace(' ', '').toLowerCase() === 'drawing';
             } else {
                 return groupValue.replace(' ', '').toLowerCase() === column.toLowerCase();
@@ -46,12 +42,12 @@ export class AddGroupingContainerPage {
     }
 
     async isAddGroupingSelectorInputBoxDisplayed(): Promise<boolean> {
-        return await this.addGroupingSelectorInputBox.isDisplayed().then(()=>{
+        return await this.addGroupingSelectorInputBox.isDisplayed().then(() => {
             return true;
-        }, ()=>{
+        }, () => {
             return false;
         })
     }
 
-  
+
 }
