@@ -19,7 +19,7 @@ import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/Viewer/WebglVi
 import { TrimbimPlugin } from '@technology/webgl-viewer-plugin-trimbim/dist/esnext/TrimbimPlugin';
 
 @Component({
-  selector: 'hcworkspace-entity-details',
+  selector: 'mep-entity-details',
   templateUrl: './entity-details.component.html',
   styleUrls: ['./entity-details.component.scss'],
 })
