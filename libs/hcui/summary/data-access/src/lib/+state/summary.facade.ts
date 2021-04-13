@@ -51,6 +51,8 @@ export class SummaryFacade {
   areMissingPriceItemsFiltered$ = this.store.select(summaryQuery.getAreMissingPriceItemsFiltered);
   areMissingLaborItemsFiltered$ = this.store.select(summaryQuery.getAreMissingLaborItemsFiltered);
 
+  summaryGridLoaded$ = this.store.select(summaryQuery.getSummaryGridLoaded);
+
   constructor(private store: Store<SummaryPartialState>) { }
 
   loadSummary() {
@@ -117,15 +119,15 @@ export class SummaryFacade {
     this.store.dispatch(new ApplyPricingUpdateforEstimateLineItems());
   }
 
-  filterSummaryPricingUpdateItems(filterItems: boolean) {
-    this.store.dispatch(new FilterSummaryPricingUpdateItems(filterItems));
+  filterSummaryPricingUpdateItems(filterActive: boolean) {
+    this.store.dispatch(new FilterSummaryPricingUpdateItems(filterActive));
   }
 
-  filterSummaryMissingPriceItems(filterItems: boolean) {
-    this.store.dispatch(new FilterSummaryMissingPriceItems(filterItems));
+  filterSummaryMissingPriceItems(filterActive: boolean) {
+    this.store.dispatch(new FilterSummaryMissingPriceItems(filterActive));
   }
 
-  filterSummaryMissingLaborItems(filterItems: boolean) {
-    this.store.dispatch(new FilterSummaryMissingLaborItems(filterItems));
+  filterSummaryMissingLaborItems(filterActive: boolean) {
+    this.store.dispatch(new FilterSummaryMissingLaborItems(filterActive));
   }
 }
