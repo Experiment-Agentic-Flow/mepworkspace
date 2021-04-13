@@ -640,17 +640,19 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.activeCommandId).toEqual(dummyCanvasCommand.id);
     }));
 
-    it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item', () => {
+    it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item and the customItemQuantity', () => {
       const stateService = TestBed.inject(StateService);
       stateService.takeoffQuantityChanged = jasmine.createSpy('takeoffQuantityChanged');
 
       component.estimateLineItem = <EstimateLineItem>{ quantity: 0 };
       component.currentLineItemQuantity$ = of(3);
+      component.customItemQuantity = 0;
 
       component.ngOnInit();
       fixture.detectChanges();
 
       expect(stateService.takeoffQuantityChanged).toHaveBeenCalledWith(3);
+      expect(component.customItemQuantity).toBe(3);
     });
 
     it('should call convertDrawing on drawingUploadComplete', () => {
