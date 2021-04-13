@@ -5108,7 +5108,7 @@
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
             "outputPath": "dist/apps/contentbrowser",
-            "index": "apps/contentbrowser/src/index.html",
+            "index": "apps/contentbrowser/src/index/index.html",
             "main": "apps/contentbrowser/src/main.ts",
             "polyfills": "apps/contentbrowser/src/polyfills.ts",
             "tsConfig": "apps/contentbrowser/tsconfig.app.json",
@@ -5123,26 +5123,38 @@
                 "output": "assets/i18n"
               }
             ],
-            "styles": [              
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "node_modules/devextreme/dist/css/dx.common.css",
               "node_modules/devextreme/dist/css/dx.light.css",
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
-              "apps/contentbrowser/src/styles.scss"],
-            "scripts": ["node_modules/jquery/dist/jquery.min.js", "node_modules/bootstrap/dist/js/bootstrap.bundle.js"],
+              "node_modules/@ng-select/ng-select/themes/default.theme.css",
+              "apps/contentbrowser/src/styles.scss"
+            ],
+            "scripts": [
+              "node_modules/jquery/dist/jquery.min.js",
+              "node_modules/bootstrap/dist/js/bootstrap.bundle.js",
+              "node_modules/ngx-extended-pdf-viewer/assets/pdf.js",
+              "node_modules/ngx-extended-pdf-viewer/assets/viewer.js",
+              "node_modules/lodash/lodash.min.js",
+              "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
+              "node_modules/fabric/dist/fabric.min.js",
+              "canvaslib/dist/mep.canvas.js"
+            ],
             "stylePreprocessorOptions": {
               "includePaths": ["apps/contentbrowser/src/styles"]
             },
             "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
-            "dev": {
+            "production": {
               "fileReplacements": [
                 {
                   "replace": "apps/contentbrowser/src/environments/environment.ts",
-                  "with": "apps/contentbrowser/src/environments/environment.dev.ts"
+                  "with": "apps/contentbrowser/src/environments/environment.prod.ts"
                 }
               ],
-              "index": "apps/contentselector/src/index/prod/index.html",
+              "index": "apps/contentbrowser/src/index/prod/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -5155,13 +5167,70 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2mb",
-                  "maximumError": "5mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
+                  "maximumWarning": "6kb"
+                }
+              ]
+            },
+            "stg": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/contentbrowser/src/environments/environment.ts",
+                  "with": "apps/contentbrowser/src/environments/environment.stg.ts"
+                }
+              ],
+              "index": "apps/contentbrowser/src/index/stg/index.html",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ]
+            },
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/contentbrowser/src/environments/environment.ts",
+                  "with": "apps/contentbrowser/src/environments/environment.prod.ts"
+                }
+              ],
+              "index": "apps/contentbrowser/src/index/dev/index.html",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
                 }
               ]
             }
@@ -5175,6 +5244,12 @@
           "configurations": {
             "production": {
               "browserTarget": "contentbrowser:build:production"
+            },
+            "dev": {
+              "browserTarget": "contentbrowser:build:dev"
+            },
+            "stg": {
+              "browserTarget": "contentbrowser:build:stg"
             }
           }
         },
@@ -5187,12 +5262,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "apps/contentbrowser/tsconfig.app.json",
-              "apps/contentbrowser/tsconfig.spec.json",
-              "apps/contentbrowser/tsconfig.editor.json"
-            ],
-            "exclude": ["**/node_modules/**", "!apps/contentbrowser/**/*"]
+            "tsConfig": ["apps/contentbrowser/tsconfig.app.json", "apps/contentbrowser/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         },
         "test": {
@@ -5204,7 +5275,8 @@
             "polyfills": "apps/contentbrowser/src/polyfills.ts",
             "styles": [],
             "scripts": [],
-            "assets": []
+            "assets": [],
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           },
           "outputs": ["testreports/contentbrowser"]
         }
@@ -5381,7 +5453,7 @@
             "tsConfig": "apps/livecount/tsconfig.app.json",
             "aot": true,
             "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"],
-            "styles": ["apps/livecount/src/styles.scss"],
+            "styles": ["node_modules/bootstrap/dist/css/bootstrap.min.css", "apps/livecount/src/styles.scss"],
             "scripts": []
           },
           "configurations": {
@@ -5514,10 +5586,7 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "apps/livecount/tsconfig.app.json",
-              "apps/livecount/tsconfig.spec.json"
-            ],
+            "tsConfig": ["apps/livecount/tsconfig.app.json", "apps/livecount/tsconfig.spec.json"],
             "exclude": ["**/node_modules/**"]
           }
         }
@@ -5548,6 +5617,37 @@
         }
       }
     },
+    "teklamep-contentbrowser-util": {
+      "projectType": "library",
+      "root": "libs/teklamep/contentbrowser/util",
+      "sourceRoot": "libs/teklamep/contentbrowser/util/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/contentbrowser/util/tsconfig.lib.json",
+              "libs/teklamep/contentbrowser/util/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/contentbrowser/util/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/contentbrowser/util/src/test.ts",
+            "tsConfig": "libs/teklamep/contentbrowser/util/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/contentbrowser/util/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
     "shared-canvas-framework-util": {
       "projectType": "library",
       "root": "libs/shared/canvas-framework/util",
@@ -5570,6 +5670,102 @@
             "main": "libs/shared/canvas-framework/util/src/test.ts",
             "tsConfig": "libs/shared/canvas-framework/util/tsconfig.spec.json",
             "karmaConfig": "libs/shared/canvas-framework/util/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-direct-costs-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/direct-costs/data-access",
+      "sourceRoot": "libs/hcui/direct-costs/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/direct-costs/data-access/tsconfig.lib.json",
+              "libs/hcui/direct-costs/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/direct-costs/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/direct-costs/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/direct-costs/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/direct-costs/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-direct-costs-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/direct-costs/feature",
+      "sourceRoot": "libs/hcui/direct-costs/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/direct-costs/feature/tsconfig.lib.json",
+              "libs/hcui/direct-costs/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/direct-costs/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/direct-costs/feature/src/test.ts",
+            "tsConfig": "libs/hcui/direct-costs/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/direct-costs/feature/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-direct-costs-ui": {
+      "projectType": "library",
+      "root": "libs/hcui/direct-costs/ui",
+      "sourceRoot": "libs/hcui/direct-costs/ui/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/hcui/direct-costs/ui/tsconfig.lib.json", "libs/hcui/direct-costs/ui/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hcui/direct-costs/ui/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/direct-costs/ui/src/test.ts",
+            "tsConfig": "libs/hcui/direct-costs/ui/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/direct-costs/ui/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           }
         }
       },
