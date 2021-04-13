@@ -1,13 +1,13 @@
 <div *ngIf="visible" class="notification-box notification-stripe" [style.width]="width" [style.height]="height"
   [ngClass]="{
-    'stripe-info': boxType === 'info',
-    'stripe-warn': boxType === 'warning',
-    'stripe-error': boxType === 'error'
+    'stripe-info': cardType === 'info',
+    'stripe-warn': cardType === 'warning',
+    'stripe-error': cardType === 'error'
   }">
   <div class="notification-heading" [ngClass]="{
-      'heading-info': boxType === 'info',
-      'heading-warn': boxType === 'warning',
-      'heading-error': boxType === 'error'
+      'heading-info': cardType === 'info',
+      'heading-warn': cardType === 'warning',
+      'heading-error': cardType === 'error'
     }">
     {{ heading }}
   </div>

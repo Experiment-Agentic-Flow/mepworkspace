@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
@@ -10,7 +10,10 @@ describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
-      providers: [SummaryGridColumnDefinition],
+      providers: [
+        SummaryGridColumnDefinition, 
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ],
     });
   });
 

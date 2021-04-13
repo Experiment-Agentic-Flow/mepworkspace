@@ -1,0 +1,25 @@
+<mep-slider-panel
+  id="directCostsPanel"
+  [panelWidth]="320"
+  direction="right"
+  [canTrapFocus]="true"
+  [isOpen]="isPanelOpened"
+  [isFooterHidden]="false"
+  [isHeaderHidden]="false"
+  [showCloseBtn]="true"
+  (close)="onClosePanel()"
+>
+  <ng-template #headerTitleTemplate *transloco="let t; read: 'directCosts.directCostsPanel'">
+    <h2 class="title">{{ t('panelTitleCreate') }}</h2>
+  </ng-template>
+  <ng-template #panelFooter *transloco="let t; read: 'directCosts.directCostsPanel'">
+    <div>
+      <button class="theme-button-secondary" id="cancelCreateDirectCost" (click)="onClosePanel()">
+        {{ t('cancelButton') }}
+      </button>
+      <button class="theme-button-primary" id="createDirectCost">
+        {{ t('createButton') }}
+      </button>
+    </div>
+  </ng-template>
+</mep-slider-panel>

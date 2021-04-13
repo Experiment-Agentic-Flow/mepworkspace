@@ -29,6 +29,11 @@ export const getIsEstimateItemQuantityUpdated = createSelector(
   (state: EstimateTakeoffState) => state.isEstimateItemQuantityUpdated
 );
 
+export const getIsEstimateItemDeleted = createSelector(
+  getEstimateTakeoffState,
+  (state: EstimateTakeoffState) => state.isEstimateItemDeleted
+);
+
 export const getIsEstimateItemError = createSelector(
   getEstimateTakeoffState,
   (state: EstimateTakeoffState) => state.isEstimateItemError
@@ -40,5 +45,6 @@ export const estimateTakeoffQuery = {
   getSelectedEstimateLineItem,
   getIsEstimateItemCreated,
   getIsEstimateItemQuantityUpdated,
+  getIsEstimateItemDeleted,
   getIsEstimateItemError
 };

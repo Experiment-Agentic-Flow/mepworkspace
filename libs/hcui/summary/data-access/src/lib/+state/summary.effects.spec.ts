@@ -115,7 +115,6 @@ describe('SummaryEffects', () => {
       applyEstimateLineItemsForPriceUpdate() {
         return of();
       },
-      applySummaryItemsFilter() {},
     };
 
     const mepAuthenticateFacadeStub = {
@@ -472,126 +471,6 @@ describe('SummaryEffects', () => {
       expect(emits).toEqual([new SummaryNotificationLoaded(<any>summaryNotification)]);
     });
 
-    it('should dispatch a SummaryNotificationLoaded action and reset notification filter there is no missing labor notification', () => {
-      const store = TestBed.inject(Store) as MockStore<{ [SUMMARY_FEATURE_KEY]: SummaryState }>;
-      store.setState(<any>{
-        [SUMMARY_FEATURE_KEY]: {
-          ...initialState,
-          filterMissingLaborItems: true,
-        },
-      });
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-      const summaryNotification: SummaryNotification = {
-        missingLaborCount: 0,
-        missingNetPriceCount: 0,
-      };
-      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-
-      spyOn(estLineItemSummaryService, 'getNotifications').and.returnValue(of(summaryNotification));
-
-      const subject = TestBed.inject(SummaryEffects);
-
-      const emits = [];
-      subject.loadSummaryNotifications$.subscribe((result) => emits.push(result));
-
-      // Act
-      actions$.next(new LoadSummaryNotification());
-
-      // Assert
-      expect(emits).toEqual([new SummaryNotificationLoaded(<any>summaryNotification), new SummaryFilterApplied()]);
-    });
-
-    it('should dispatch a SummaryNotificationLoaded action and reset notification filter there is no missing price notification', () => {
-      const store = TestBed.inject(Store) as MockStore<{ [SUMMARY_FEATURE_KEY]: SummaryState }>;
-      store.setState(<any>{
-        [SUMMARY_FEATURE_KEY]: {
-          ...initialState,
-          filterMissingPriceItems: true,
-        },
-      });
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-      const summaryNotification: SummaryNotification = {
-        missingLaborCount: 0,
-        missingNetPriceCount: 0,
-      };
-      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-
-      spyOn(estLineItemSummaryService, 'getNotifications').and.returnValue(of(summaryNotification));
-
-      const subject = TestBed.inject(SummaryEffects);
-
-      const emits = [];
-      subject.loadSummaryNotifications$.subscribe((result) => emits.push(result));
-
-      // Act
-      actions$.next(new LoadSummaryNotification());
-
-      // Assert
-      expect(emits).toEqual([new SummaryNotificationLoaded(<any>summaryNotification), new SummaryFilterApplied()]);
-    });
-
-    it('should dispatch a SummaryNotificationLoaded action and not reset notification filter there is missing labor notification', () => {
-      const store = TestBed.inject(Store) as MockStore<{ [SUMMARY_FEATURE_KEY]: SummaryState }>;
-      store.setState(<any>{
-        [SUMMARY_FEATURE_KEY]: {
-          ...initialState,
-          filterMissingLaborItems: true,
-        },
-      });
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-      const summaryNotification: SummaryNotification = {
-        missingLaborCount: 1,
-        missingNetPriceCount: 0,
-      };
-      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-
-      spyOn(estLineItemSummaryService, 'getNotifications').and.returnValue(of(summaryNotification));
-
-      const subject = TestBed.inject(SummaryEffects);
-
-      const emits = [];
-      subject.loadSummaryNotifications$.subscribe((result) => emits.push(result));
-
-      // Act
-      actions$.next(new LoadSummaryNotification());
-
-      // Assert
-      expect(emits).toEqual([new SummaryNotificationLoaded(<any>summaryNotification)]);
-    });
-
-    it('should dispatch a SummaryNotificationLoaded action and not reset notification filter there is missing price notification', () => {
-      const store = TestBed.inject(Store) as MockStore<{ [SUMMARY_FEATURE_KEY]: SummaryState }>;
-      store.setState(<any>{
-        [SUMMARY_FEATURE_KEY]: {
-          ...initialState,
-          filterMissingPriceItems: true,
-        },
-      });
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-      const summaryNotification: SummaryNotification = {
-        missingLaborCount: 1,
-        missingNetPriceCount: 1,
-      };
-      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-
-      spyOn(estLineItemSummaryService, 'getNotifications').and.returnValue(of(summaryNotification));
-
-      const subject = TestBed.inject(SummaryEffects);
-
-      const emits = [];
-      subject.loadSummaryNotifications$.subscribe((result) => emits.push(result));
-
-      // Act
-      actions$.next(new LoadSummaryNotification());
-
-      // Assert
-      expect(emits).toEqual([new SummaryNotificationLoaded(<any>summaryNotification)]);
-    });
-
     it('should catch error while get summary missing price/labor notifications', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
@@ -612,7 +491,7 @@ describe('SummaryEffects', () => {
   });
 
   describe('applyPricingUpdateforEstimateLineItems$', () => {
-    it('should dispatch a ApplyPricingUpdateforEstimateLineItemsSuccess action when updated was successfully', () => {
+    it('should dispatch a ApplyPricingUpdateforEstimateLineItemsSuccess action when the price update was successfull', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimateId$ = of('estimate-id');
 
@@ -641,11 +520,34 @@ describe('SummaryEffects', () => {
       actions$.next(new ApplyPricingUpdateforEstimateLineItems());
 
       // Assert
-      expect(emits).toEqual([
+      expect(emits).toEqual(jasmine.arrayContaining([
         new ApplyPricingUpdateforEstimateLineItemsSuccess('estimate-id'),
+      ]));
+    });
+
+    it('should dispatch a LoadSummaryNotifications action when the price update was successfull', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimateId$ = of('estimate-id');
+
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const update: EstimateLineItemPriceUpdate[] = [];
+      summaryFacade.priceUpdateEstimateLineItems$ = of(<any>update);
+
+      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate').and.returnValue(of(true));
+
+      const subject = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.applyPricingUpdateforEstimateLineItems$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new ApplyPricingUpdateforEstimateLineItems());
+
+      // Assert
+      expect(emits).toEqual(jasmine.arrayContaining([
         new LoadSummaryNotification(),
-        new SummaryFilterApplied(),
-      ]);
+      ]));
     });
 
     it('should catch error while pricing update for estimate line items', () => {
@@ -678,79 +580,6 @@ describe('SummaryEffects', () => {
 
       // Assert
       expect(emits).toEqual([new ApplyPricingUpdateforEstimateLineItemsError('error')]);
-    });
-  });
-
-  describe('applySummaryPricingUpdateItemsFilter$', () => {
-    it('should dispatch a SummaryFilterApplied action when filter is changed', () => {
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimateId$ = of('estimate-id');
-
-      const subject = TestBed.inject(SummaryEffects);
-
-      const emits = [];
-      subject.applySummaryPricingUpdateItemsFilter$.subscribe((result) => emits.push(result));
-
-      // Act
-      actions$.next(new FilterSummaryPricingUpdateItems(true));
-
-      // Assert
-      expect(emits).toEqual([new SummaryFilterApplied()]);
-    });
-  });
-
-  describe('applySummaryMissingPriceFilter$', () => {
-    it('should dispatch a SummaryFilterApplied action when filter is changed', () => {
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimateId$ = of('estimate-id');
-
-      const subject = TestBed.inject(SummaryEffects);
-
-      const emits = [];
-      subject.applySummaryMissingPriceFilter$.subscribe((result) => emits.push(result));
-
-      // Act
-      actions$.next(new FilterSummaryMissingPriceItems(true));
-
-      // Assert
-      expect(emits).toEqual([new SummaryFilterApplied()]);
-    });
-  });
-
-  describe('applySummaryMissingLaborFilter$', () => {
-    it('should dispatch a SummaryFilterApplied action when filter is changed', () => {
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimateId$ = of('estimate-id');
-
-      const subject = TestBed.inject(SummaryEffects);
-
-      const emits = [];
-      subject.applySummaryMissingLaborFilter$.subscribe((result) => emits.push(result));
-
-      // Act
-      actions$.next(new FilterSummaryMissingLaborItems(true));
-
-      // Assert
-      expect(emits).toEqual([new SummaryFilterApplied()]);
-    });
-  });
-
-  describe('summaryFilterApplied$', () => {
-    it('should apply the summary filter once it has been changed', () => {
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimateId$ = of('estimate-id');
-
-      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      const applySummaryItemsFilterSpy = spyOn(estLineItemSummaryService, 'applySummaryItemsFilter');
-
-      const subject = TestBed.inject(SummaryEffects);
-      subject.summaryFilterApplied$.subscribe();
-
-      // Act
-      actions$.next(new SummaryFilterApplied());
-
-      // Assert
-      expect(applySummaryItemsFilterSpy).toHaveBeenCalled();
     });
   });
 });

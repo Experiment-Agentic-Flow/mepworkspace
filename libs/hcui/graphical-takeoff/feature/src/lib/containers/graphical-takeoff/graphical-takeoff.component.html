@@ -227,6 +227,7 @@
 </takeoff-bottom-panel>
 
 <mep-takeoff-add-item
+  id="takeoffAddItem"
   [forceQuantityReadonly]="isActiveTakeoff"
   [estimateLineItem]="estimateLineItem"
   [viewType]="viewType$ | async"
@@ -235,6 +236,7 @@
   [showBusy]="isAddTakeoffBusy"
   [alwaysShowClearButtonOnQuantity]="true"
   (formCanceled)="onCancelForm()"
+  [selectedWbsNode]="selectedWbsNode$ | async"
   [panelTopPosition]="'48px'"
   [panelHeight]="'calc(100% - 48px)'"
   [wbsNodes]="wbsNodes$ | async"
@@ -242,6 +244,9 @@
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
-  (estimateLineItemSubmitted)="commitTakeoff()"
-  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
+  (estimateLineItemSubmitted)="handleEstimateLineItemFormSubmitted($event)"
+  [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
+  [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
+  (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
+  (cancelManageWbs)="toggleManageWbsSlider(false)"
 ></mep-takeoff-add-item>
