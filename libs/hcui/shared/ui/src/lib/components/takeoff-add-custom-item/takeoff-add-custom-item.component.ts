@@ -21,6 +21,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Output() formSubmitEvent = new EventEmitter();
   @Output() itemDescriptionChanged = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
+  @Output() manageWbsOptionClicked = new EventEmitter();
+  @Output() cancelManageWbs = new EventEmitter();
 
   @Input() isFormSubmitted$: Observable<boolean>;
   @Input() isSpinnerVisible$: Observable<boolean>;
@@ -37,7 +39,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() selectedWbsNode: WbsNode;
-  @Input() isFeatureBaseManageWBS: boolean = false;
+  @Input() isFeatureBaseManageWBS$: Observable<boolean>;
+  @Input() isManageWbsSliderOpened$: Observable<boolean>;
 
   @Input() forGraphicalTakeoff: boolean = false;
   @Input() set quantity(value: number) {
@@ -96,7 +99,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         itemType: '',
         manufacturer: '',
         material: '',
-        measureType:'',
+        measureType:'count',
       },
       { validators: sizeValidator }
     );
@@ -110,6 +113,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   handleCustomItemDescriptionChanged($event) {
     this.itemDescriptionChanged.emit($event);
+    this.formUpdated.emit(this.mapToEstimateItem());
   }
 
   onFormSubmit() {
@@ -125,6 +129,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         this.selectedWbsNode = selectedNode;
       }
       this.formSubmitEvent.emit({ estimateItem, node: selectedNode });
+
     }
   }
 
@@ -234,5 +239,13 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   public onFormChange(){
     this.formUpdated.emit(this.mapToEstimateItem());
+  }
+
+  onManageWbsClicked() {
+    this.manageWbsOptionClicked.emit();
+  }
+
+  onCancelManageWbs() {
+    this.cancelManageWbs.emit();
   }
 }

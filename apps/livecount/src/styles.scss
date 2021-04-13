@@ -1,1 +1,22 @@
 /* You can add global styles to this file, and also import other style files */
+@import './styles/variables.scss';
+@import './styles/bootstrap-overrides.scss';
+@import './assets/icons/trimble-icons.css';
+
+@import '../../../trimbleStyles/ng-bootstrap-overrides/_tooltips.scss';
+@import '../../../trimbleStyles/font.scss';
+@import '../../../trimbleStyles/buttons.scss';
+@import '../../../trimbleStyles/inputs.scss';
+
+html,
+body {
+  color: $trimble_gray;
+  background-color: $honey_bg;
+  font-family: $primary-font;
+  font-size: $font-size-regular;
+}
+
+.nav.row.fixed-top {
+  z-index: 1600;
+}
+

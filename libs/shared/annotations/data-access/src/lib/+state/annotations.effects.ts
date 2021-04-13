@@ -8,12 +8,16 @@ import { map, catchError, concatMap, mergeMap } from 'rxjs/operators';
 import { of} from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationGroup } from '../models/annotation-group.model';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class AnnotationsEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private annotationsService: AnnotationsService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
     private toolsService: ToolsService
   ) {}
 
@@ -135,9 +139,11 @@ export class AnnotationsEffects {
     concatMap(action => {
       return this.annotationsService.deleteAnnotationGroupById(action.payload).pipe(
         map(() => {
+          this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
           return AnnotationActions.deleteAnnotationGroupByIdSuccess(action.payload);
         }),
         catchError(_ => {
+          this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'), 'error');
           return of(
             AnnotationActions.deleteAnnotationGroupByIdError()
           );

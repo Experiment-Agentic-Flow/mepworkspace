@@ -30,7 +30,25 @@ describe('AssemblyDetailsComponent', () => {
     fixture = TestBed.createComponent(AssemblyDetailsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
     expect(component).toBeTruthy();
+  });
+
+  it('should leave the assembly details storage key undefined when a user Id is NOT configured', () => {
+    fixture = TestBed.createComponent(AssemblyDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.assemblyDetailsStorageKey).toEqual(undefined);
+  });
+
+  it('should build the assembly details storage key when a user Id is configured', () => {
+    fixture = TestBed.createComponent(AssemblyDetailsComponent);
+    component = fixture.componentInstance;
+    component.userId = 'test-user-id'
+    fixture.detectChanges();
+
+    expect(component.assemblyDetailsStorageKey).toEqual('assembly-details-accordion-test-user-id');
   });
 
   it('should set grid columns', () => {
@@ -89,7 +107,7 @@ describe('AssemblyDetailsComponent', () => {
     expect(component.gridOptions.dataSource).toEqual(inputAssemblyItems);
   });
 
-  it('should re-calculate the assembly item total as the the overall assembly quantity is changed', () => {
+  it('should recalculate the assembly item total as the the overall assembly quantity is changed', () => {
     fixture = TestBed.createComponent(AssemblyDetailsComponent);
     component = fixture.componentInstance;
     component.assemblyQuantity = 0;
