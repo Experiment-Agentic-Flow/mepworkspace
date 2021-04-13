@@ -1,8 +1,8 @@
-import { element, by } from 'protractor';
+import { element, by, browser } from 'protractor';
 
 export class ContactsPage {
   //Locators for elements in 'Contacts' and 'Create New Contact' Screens
-  createNewButton = element(by.id('createNewContact'));
+  createNewButton = element(by.id('openSliderPanel'));
   labelHeaderName = element.all(by.css('.dx-datagrid-text-content')).get(1);
   labelHeaderEmail = element.all(by.css('.dx-datagrid-text-content')).get(2);
   labelHeaderCompany = element.all(by.css('.dx-datagrid-text-content')).get(3);
@@ -14,6 +14,7 @@ export class ContactsPage {
   //Method to click on Create New button
   async clickCreateNewButton(): Promise<void> {
     await this.createNewButton.click();
+    browser.sleep(5000);
   }
 
   //Methods to check elements are displayed
