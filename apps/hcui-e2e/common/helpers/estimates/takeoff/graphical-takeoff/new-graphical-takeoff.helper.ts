@@ -55,7 +55,7 @@ export class NewGraphicalTakeoffHelper {
     await browser.sleep(3000);
   }
 
-  public async CreateCustomItemInTakeoff(estimate, drawing, scale, xArray, yArray, region) {
+  public async CreateCustomItemInTakeoff(estimate, drawing, scale, xArray, yArray, region, customItems) {
     await new EstimatesHelper().CreateFirstEstimate(estimate, region);
     await browser.sleep(3000);
     await new DrawingsHelper().UploadAnyDrawingFile(drawing);
@@ -66,14 +66,12 @@ export class NewGraphicalTakeoffHelper {
     await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickCustomItemButton();
     await browser.sleep(3000);
-    await this.CustomItemPage.EnterValueInItemDescriptionTextbox('a1');
+    await this.CustomItemPage.EnterValueInItemDescriptionTextbox(customItems[0]);
     await browser.sleep(3000);
-    await this.CustomItemPage.EnterValueInCatalogNumber('a2');
+    await this.CustomItemPage.EnterValueInCatalogNumber(customItems[1]);
     await browser.sleep(3000);
-    // await this.CustomItemPage.ClickQuantityIsSelectorDropdown();
     await this.CustomItemPage.ClickQuantityIsGraphicalSelectorDropdown();
     await browser.sleep(3000);
-    // await this.CustomItemPage.SelectLengthBased();
     await this.CustomItemPage.SelectLengthBasedGraphical();
     await browser.sleep(3000);
 
@@ -82,26 +80,26 @@ export class NewGraphicalTakeoffHelper {
       case CompanySettingsResources.CanadaCompanyElectrical:
       case CompanySettingsResources.UnitedKingdomCompanyElectrical:
       case CompanySettingsResources.UnitedKingdomCompanyMechanical:
-        await this.CustomItemPage.EnterValueInSizeOneTextbox('3');
+        await this.CustomItemPage.EnterValueInSizeOneTextbox(customItems[2]);
         await browser.sleep(3000);
-        await this.CustomItemPage.EnterValueInSizeTwoTextbox('4');
+        await this.CustomItemPage.EnterValueInSizeTwoTextbox(customItems[3]);
         await browser.sleep(3000);
-        await this.CustomItemPage.EnterValueInSizeThreeTextbox('5');
+        await this.CustomItemPage.EnterValueInSizeThreeTextbox(customItems[4]);
         await browser.sleep(3000);
-        await this.CustomItemPage.EnterValueInItemTypeGraphicalTextbox('a6');
+        await this.CustomItemPage.EnterValueInItemTypeGraphicalTextbox(customItems[5]);
         await browser.sleep(3000);
         break;
       default:
         break;
     }
 
-    await this.CustomItemPage.EnterValueInManufacturerGraphicalTextbox('a7');
+    await this.CustomItemPage.EnterValueInManufacturerGraphicalTextbox(customItems[6]);
     await browser.sleep(3000);
-    await this.CustomItemPage.EnterValueInPriceGraphicalTextbox('8');
+    await this.CustomItemPage.EnterValueInPriceGraphicalTextbox(customItems[7]);
     await browser.sleep(3000);
-    await this.CustomItemPage.EnterValueInPriceLaborUnitGraphicalTextbox('9');
+    await this.CustomItemPage.EnterValueInPriceLaborUnitGraphicalTextbox(customItems[8]);
     await browser.sleep(3000);
-    await this.CustomItemPage.EnterValueInLaborGraphicalTextbox('10');
+    await this.CustomItemPage.EnterValueInLaborGraphicalTextbox(customItems[9]);
     await browser.sleep(3000);
     await this.AnnotationHelper.MoveMouseToXYCoordsArrayClick(xArray, yArray);
     await browser.sleep(3000);
@@ -109,10 +107,10 @@ export class NewGraphicalTakeoffHelper {
     await browser.sleep(3000);
     await new AuditTrailPage().WaitForBusySpinnerInSearchToDisappear(10000);
     await browser.sleep(3000);
+    await this.NewGraphicalTakeoffPage.ClickCustomItemButton();
+    await browser.sleep(3000);
     await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
     await browser.sleep(3000);
-
-    // await browser.sleep(10000);
   }
 
   public async SearchForManufacturers(scale, itemToSearch, source) {

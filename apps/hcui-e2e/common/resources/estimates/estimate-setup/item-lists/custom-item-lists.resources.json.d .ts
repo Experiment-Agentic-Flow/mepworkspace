@@ -117,6 +117,12 @@ interface CustomItemLists {
   CustomItemQuantityIsInitial: string;
   CustomItemQuantityIsUpdated: string;
   DiscountMultiplier: string;
+  ReturnedQuantity: string;
+  ReturnedQuantityMetric: string;
+  ReturnedTotalPrice: string;
+  ReturnedTotalPriceMetric: string;
+  ReturnedTotalLaborHrs: string;
+  ReturnedTotalLaborHrsMetric: string;
 }
 declare const value: CustomItemLists;
 export = value;
