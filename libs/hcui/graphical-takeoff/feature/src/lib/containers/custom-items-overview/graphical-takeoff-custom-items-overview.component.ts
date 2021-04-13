@@ -18,6 +18,8 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   isAlive = true;
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
+  isFeatureBaseManageWBS$: Observable<boolean>;
+  isManageWbsSliderOpened$: Observable<boolean>;
   selectedEstimateId: string;
 
   viewType$ = this.stateService.contentViewType$;
@@ -30,7 +32,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
 
   @Input() selectedEstimateId$: Observable<string>;
   @Input() accessToken$: Observable<string>;
-  @Input() customerWbsNodes$;
   @Input() featureWBS$;
   @Input() isEstimateItemCreated$;
   @Input() isEstimateItemError$;
@@ -70,7 +71,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
     this.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
       if (featureWBS) {
-        this.wbsNodes$ = this.customerWbsNodes$;
+        this.wbsNodes$ = this.stateService.customerWbsNodes$;
       } else {
         this.wbsNodes$ = EMPTY;
       }
@@ -94,6 +95,9 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
           this.stateService.updateCustomItemSpinnerSource(false);
         }
       });
+
+    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
+    this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
@@ -132,5 +136,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
     this.isAlive = false;
   }
 
-
+  toggleManageWbsSlider(isOpened: boolean) {
+    this.stateService.toggleManageWbsSlider(isOpened);
+  }
 }

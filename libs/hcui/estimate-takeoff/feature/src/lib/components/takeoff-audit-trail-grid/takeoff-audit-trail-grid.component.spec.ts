@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService,  TranslocoTestingModule,  TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
@@ -16,7 +16,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     contentViewType$: of(ContentViewType.NAMechanical),
     get featureWBS$() {
       return  of(true);
-    }
+    },
+    userId$: EMPTY
   };
 
   const gridConfig = <any>{
@@ -42,6 +43,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           dataField: 'catalogNumber',
         },
       ],
+      stateStoring: { storageKey: '' }
     },
   };
 
@@ -353,6 +355,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         instance: <any>{
           getRowIndexByKey: (key: string) => 1,
           deleteRow: jasmine.createSpy('deleteRow'),
+          deselectAll: jasmine.createSpy('deselectAll'),
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{id: "123456"}])
         }
       }
@@ -533,5 +536,33 @@ describe('TakeoffAuditTrailGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('wbsTags', 'visible', false);
+  });
+
+  it('should provide a storage key for saving grid state that is unique for the user and the audit trail grid', () => {
+    const stateservice = TestBed.inject(StateService);
+    stateservice.contentViewType$ = of(ContentViewType.UK);
+    stateservice.userId$ = of('user-id-1');
+
+    const takeoffAuditTrailGridConfigFactory: TakeoffAuditTrailGridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
+
+    const gridOptions = <any>{
+      editing: {},
+      scrolling: {},
+      dataSource: <any>{},
+      paging: {},
+      stateStoring: {}
+    };
+
+    spyOn(takeoffAuditTrailGridConfigFactory, 'getGridOptions').and.returnValue(gridOptions);
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = <any>{};
+
+    fixture.detectChanges();
+
+    const expectedStorageKey = 'audit-trail-grid-user-state-user-id-1';
+
+    expect(component.gridOptions.stateStoring.storageKey).toEqual(expectedStorageKey);
   });
 });

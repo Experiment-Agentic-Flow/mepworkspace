@@ -241,6 +241,7 @@ describe('TakeoffComponent', () => {
   };
 
   MEPCanvasStub = {
+    clearSelection: () => null,
     init: () => true,
     setViewport: () => null,
     setActiveRevisionId: () => null,
@@ -253,6 +254,10 @@ describe('TakeoffComponent', () => {
     drawTestShape: () => null,
     setBackgroundImage: () => null,
     loadAnnotations: () => null,
+    loadAnnotationsWithoutRefresh: (
+      annotations: any, 
+      defaultSelectedId: string
+    ) => null,
     toggleShadows: () => null,
     setPolarMode: () => null,
     hideAnnotations: () => null,

@@ -17,7 +17,9 @@ export class AnnotationsFacade {
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
   flattenedAnnotations$ = this.store.select(annotationsQuery.getFlattenedAnnotations);
   isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
+  isAnnotationGroupDeleted$ = this.store.select(annotationsQuery.getIsAnnotationGroupDeleted);
   isAnnotationGroupError$ = this.store.select(annotationsQuery.getIsAnnotationGroupError);
+  isCanvasRefreshEnabled$ = this.store.select(annotationsQuery.getIsCanvasRefreshEnabled);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -57,7 +59,16 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId));
   }
 
+  deleteAnnotationGroupById(id: string) {
+    this.store.dispatch(AnnotationActions.deleteAnnotationGroupById(id));
+  }
+
+
   saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {
     this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup))
+  }
+
+  toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {
+    this.store.dispatch(AnnotationActions.toggleCanvasRefresh(isCanvasRefreshEnabled));
   }
 }
