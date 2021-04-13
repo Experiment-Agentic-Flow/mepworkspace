@@ -1,8 +1,8 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { NotificationBoxComponent } from '@hcworkspace/hcui/shared/ui';
+import { NotificationCardComponent } from '@hcworkspace/hcui/shared/ui';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
@@ -32,10 +32,11 @@ describe('SummaryNotificationsComponent', () => {
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
-        declarations: [SummaryNotificationsComponent, MockComponent(NotificationBoxComponent)],
+        declarations: [SummaryNotificationsComponent, MockComponent(NotificationCardComponent)],
         providers: [
           { provide: NotificationService, useFactory: () => notificationServiceStub },
           { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         ],
       }).compileComponents();
     })
@@ -121,8 +122,8 @@ describe('SummaryNotificationsComponent', () => {
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
-        .componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationCardComponent))
+        .componentInstance as NotificationCardComponent;
       expect(notification).toBeTruthy();
     });
 
@@ -133,7 +134,7 @@ describe('SummaryNotificationsComponent', () => {
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notifications = fixture.debugElement.queryAll(By.directive(NotificationBoxComponent));
+      const notifications = fixture.debugElement.queryAll(By.directive(NotificationCardComponent));
       expect(notifications.length).toEqual(0);
     });
 
@@ -152,8 +153,8 @@ describe('SummaryNotificationsComponent', () => {
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
-        .componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationCardComponent))
+        .componentInstance as NotificationCardComponent;
       expect(notification.heading).toEqual('Price Update Heading');
     });
 
@@ -172,8 +173,8 @@ describe('SummaryNotificationsComponent', () => {
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
-        .componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationCardComponent))
+        .componentInstance as NotificationCardComponent;
       expect(notification.message).toEqual('Price Update Message');
     });
 
@@ -191,9 +192,9 @@ describe('SummaryNotificationsComponent', () => {
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
-        .componentInstance as NotificationBoxComponent;
-      expect(notification.boxType).toEqual('info');
+      const notification = fixture.debugElement.query(By.directive(NotificationCardComponent))
+        .componentInstance as NotificationCardComponent;
+      expect(notification.cardType).toEqual('info');
     });
 
     it('should display the price update notification as the top most notification', () => {
@@ -211,9 +212,9 @@ describe('SummaryNotificationsComponent', () => {
       fixture.detectChanges();
 
       const notifications = fixture.debugElement
-        .queryAll(By.directive(NotificationBoxComponent))
-        .map((e) => e.componentInstance as NotificationBoxComponent);
-      expect(notifications[0].boxType).toEqual('info'); // price update = 'info', price missing = 'warning'
+        .queryAll(By.directive(NotificationCardComponent))
+        .map((e) => e.componentInstance as NotificationCardComponent);
+      expect(notifications[0].cardType).toEqual('info'); // price update = 'info', price missing = 'warning'
     });
   });
 
@@ -233,8 +234,8 @@ describe('SummaryNotificationsComponent', () => {
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
-        .componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationCardComponent))
+        .componentInstance as NotificationCardComponent;
       expect(notification).toBeTruthy();
     });
 
@@ -266,8 +267,8 @@ describe('SummaryNotificationsComponent', () => {
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
-        .componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationCardComponent))
+        .componentInstance as NotificationCardComponent;
       expect(notification.heading).toEqual('Price Missing Heading');
     });
 
@@ -286,8 +287,8 @@ describe('SummaryNotificationsComponent', () => {
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
-        .componentInstance as NotificationBoxComponent;
+      const notification = fixture.debugElement.query(By.directive(NotificationCardComponent))
+        .componentInstance as NotificationCardComponent;
       expect(notification.message).toEqual('Price Missing Message');
     });
 
@@ -306,9 +307,9 @@ describe('SummaryNotificationsComponent', () => {
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent))
-        .componentInstance as NotificationBoxComponent;
-      expect(notification.boxType).toEqual('warning');
+      const notification = fixture.debugElement.query(By.directive(NotificationCardComponent))
+        .componentInstance as NotificationCardComponent;
+      expect(notification.cardType).toEqual('warning');
     });
 
     it('should NOT display the notification when there are no prices missing', () => {
@@ -318,7 +319,7 @@ describe('SummaryNotificationsComponent', () => {
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
 
-      const notifications = fixture.debugElement.queryAll(By.directive(NotificationBoxComponent));
+      const notifications = fixture.debugElement.queryAll(By.directive(NotificationCardComponent));
       expect(notifications.length).toEqual(0);
     });
   });
