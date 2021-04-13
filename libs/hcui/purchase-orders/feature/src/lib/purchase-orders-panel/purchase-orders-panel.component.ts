@@ -50,7 +50,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       poNumber: this.getFormValue('purchaseOrderNumber'),
       status: this.currentStatus.type.trim(),
       description: this.getFormValue('description'),
-      supplier: this.getSuplierFormatedName(this.getFormObject('contact')),
+      supplier: this.getSupplierFormattedName(this.getFormObject('contact')),
       dateRequired: this.purchaseOrderForm.get('dateRequired').value,
       creationDate: this.currentSelectedPurchaseOrder.id ? this.currentSelectedPurchaseOrder.creationDate : new Date(),
       internalNotes: this.getFormValue('internalNotes'),
