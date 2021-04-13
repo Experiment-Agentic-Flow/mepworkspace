@@ -13,7 +13,8 @@ export class AuditTrailPage {
   CatalogNumber = element.all(by.css('[class="text-truncate dx-template-wrapper"]'));
   DiscountMultiplier = element.all(by.css('[data-test-field="discountMultiplier"]'));
   ItemDescription = element.all(by.css('[data-test-field="itemDescription"]'));
-  LaborHrs = element.all(by.css('[class="dx-template-wrapper"]'));
+  // LaborHrs = element.all(by.css('[class="dx-template-wrapper"]'));
+  LaborHrs = element.all(by.css('[data-test-field="labor"]'));
   NetPrice = element.all(by.css('[data-test-field="netPrice"]'));
   Price = element.all(by.css('[data-test-field="unitPrice"]'));
   PriceLaborUnit = element.all(by.css('[data-test-field="priceLaborUnit"]'));
