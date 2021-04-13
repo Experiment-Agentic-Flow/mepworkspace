@@ -88,7 +88,7 @@ describe('ContactsPanelComponent', () => {
 
       component.onClosePanel();
 
-      expect(component.reset).toHaveBeenCalledTimes(1);      
+      expect(component.reset).toHaveBeenCalledTimes(1);
     });
 
     it('should emit close event when are no changes in the form', () => {
@@ -159,12 +159,11 @@ describe('ContactsPanelComponent', () => {
       })
     );
 
-
     using.cases([true], [false]).it(
       'should not close panel when the form is changed and the dialog result is false',
       fakeAsync((isEdit) => {
         component.isEdit = isEdit;
-        spyOnProperty(component.contactForm, 'dirty').and.returnValue(true);
+        component.contactForm.markAsDirty();
         component.contactForm.markAsTouched();
 
         spyOn(component.closeContactsPanel, 'emit');
@@ -310,7 +309,7 @@ describe('ContactsPanelComponent', () => {
       });
 
       it('should not switch contact on panel when the form is changed and not have answwer from confirmation dialog', () => {
-        spyOnProperty(component.contactForm, 'dirty').and.returnValue(true);
+        component.contactForm.markAsDirty();
         component.contactForm.markAsTouched();
         component.selectedContact = test.contact;
 
@@ -321,27 +320,9 @@ describe('ContactsPanelComponent', () => {
         expect(component.reset).not.toHaveBeenCalled();
       });
 
-      it('should return false when the form is changed and press second button on discard changes', () => {
+      it('should switch contact on panel when the form is changed and the dialog result is true', fakeAsync(() => {
         component.isEdit = test.isEdit;
-        spyOnProperty(component.contactForm, 'dirty').and.returnValue(true);
-        component.contactForm.markAsTouched();
-        component.selectedContact = test.contact;
-
-        spyOn(component, 'reset');
-
-        const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
-
-        component.onOpenPanel();
-
-        const okButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[1].onClick({});
-
-        expect(okButtonResult).toBeFalsy();
-        expect(component.reset).not.toHaveBeenCalled();
-      });
-
-      it('should switch contact on panel when the form is changed and press first button on discard changes', fakeAsync(() => {
-        component.isEdit = test.isEdit;
-        spyOnProperty(component.contactForm, 'dirty').and.returnValue(true);
+        component.contactForm.markAsDirty();
         component.contactForm.markAsTouched();
         component.selectedContact = test.contact;
         spyOn(component, 'reset');
@@ -362,7 +343,7 @@ describe('ContactsPanelComponent', () => {
 
       it('should not switch contact on panel when the dialog result is false', fakeAsync(() => {
         component.isEdit = test.isEdit;
-        spyOnProperty(component.contactForm, 'dirty').and.returnValue(true);
+        component.contactForm.markAsDirty();
         component.contactForm.markAsTouched();
         component.selectedContact = test.contact;
         spyOn(component, 'reset');
@@ -541,15 +522,13 @@ describe('ContactsPanelComponent', () => {
     });
   });
 
-  
-    it('should emit contactChanged on change form', () => {     
-      spyOn(component.contactChanged, 'emit');
-      component.onChange(<any>{});
-      fixture.detectChanges();
+  it('should emit contactChanged on change form', () => {
+    spyOn(component.contactChanged, 'emit');
+    component.onChange(<any>{});
+    fixture.detectChanges();
 
-      expect(component.contactChanged.emit).toHaveBeenCalled();
-    });
-  
+    expect(component.contactChanged.emit).toHaveBeenCalled();
+  });
 
   it('get() selectedContact should get the selected Contact', () => {
     component.isPanelOpen = true;
