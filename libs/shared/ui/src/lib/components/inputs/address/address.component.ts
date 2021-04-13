@@ -39,5 +39,8 @@ export class AddressComponent {
 
   onSelectedCountryChanged(event) {
     this.form.get('country').setValue(event);
+    //should mark the control dirty and touched otherwise the form is not marked as dirty and touched
+    this.form.get('country').markAsDirty();
+    this.form.get('country').markAsTouched();
   }
 }
