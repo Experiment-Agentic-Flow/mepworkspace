@@ -231,6 +231,13 @@ describe('SummaryGridColumnDefinition', () => {
           allowFiltering: true,
         },
       },
+      {
+        propertyName: 'workBreakdown',
+        expected: {
+          dataField: 'workBreakdown',
+          visible: false,
+        },
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {

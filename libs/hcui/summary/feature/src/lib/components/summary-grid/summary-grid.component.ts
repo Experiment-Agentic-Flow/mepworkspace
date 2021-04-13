@@ -58,6 +58,11 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.setupGridOptions();
 
+      //allow workBreakdown only when isFeatureWbs$ fflag is enabled
+      this.stateService.isFeatureWbs$.pipe(takeWhile(() => this.isAlive)).subscribe((isWbsEnabled) => {
+        this.gridOptions.columns.find((col) => col.dataField === 'workBreakdown').allowGrouping = isWbsEnabled;
+      });
+
       this.groupingService.addGroups(
         this.gridOptions.columns
           .filter((column) => column.allowGrouping)

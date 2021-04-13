@@ -210,6 +210,15 @@ export class SummaryGridColumnDefinition {
     });
   }
 
+  get workBreakdown(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'workBreakdown',
+      caption: this.translocoService.translate('summary.grouping.workBreakdown'),
+      visible: false,
+      allowFiltering: true,
+    });
+  }
+
   localizeNumber = (value:number, minimumFractionDigits: number, maximumFractionDigits:number) =>
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {minimumFractionDigits, maximumFractionDigits})
 }
