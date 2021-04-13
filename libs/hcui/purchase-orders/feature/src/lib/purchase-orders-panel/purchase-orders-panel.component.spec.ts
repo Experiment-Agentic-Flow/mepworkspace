@@ -492,15 +492,15 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(result).toEqual('test');
   });
 
-  it('getSuplierFormatedName should return empty string when the contact is null', () => {
-    const result = component.getSuplierFormatedName(null);
+  it('getSupplierFormattedName should return empty string when the contact is null', () => {
+    const result = component.getSupplierFormattedName(null);
 
     expect(result).toEqual('');
   });
 
   using
     .cases([''], [' '])
-    .it('getSuplierFormatedName should return the email when the contact firstName, lastName and company are empty', (incorectValue) => {
+    .it('getSupplierFormattedName should return the email when the contact firstName, lastName and company are empty', (incorectValue) => {
       const emptyContact = {
         id: '',
         firstName: incorectValue,
@@ -516,12 +516,12 @@ describe('PurchaseOrdersPanelComponent', () => {
         country: '',
       };
 
-      const result = component.getSuplierFormatedName(emptyContact);
+      const result = component.getSupplierFormattedName(emptyContact);
 
       expect(result).toEqual('test');
     });
 
-  it('getSuplierFormatedName should return the formated name when the contact has no company', () => {
+  it('getSupplierFormattedName should return the formated name when the contact has no company', () => {
     const emptyContact = {
       id: '',
       firstName: 'test',
@@ -537,12 +537,12 @@ describe('PurchaseOrdersPanelComponent', () => {
       country: '',
     };
 
-    const result = component.getSuplierFormatedName(emptyContact);
+    const result = component.getSupplierFormattedName(emptyContact);
 
     expect(result).toEqual('test test');
   });
 
-  it('getSuplierFormatedName should return the formated name and company name when the contact has a company', () => {
+  it('getSupplierFormattedName should return the formated name and company name when the contact has a company', () => {
     const emptyContact = {
       id: '',
       firstName: 'test',
@@ -558,12 +558,12 @@ describe('PurchaseOrdersPanelComponent', () => {
       country: '',
     };
 
-    const result = component.getSuplierFormatedName(emptyContact);
+    const result = component.getSupplierFormattedName(emptyContact);
 
     expect(result).toEqual('test test (test)');
   });
 
-  it('getSuplierFormatedName should trim the formated name', () => {
+  it('getSupplierFormattedName should trim the formated name', () => {
     const emptyContact = {
       id: '',
       firstName: '   test',
@@ -579,7 +579,7 @@ describe('PurchaseOrdersPanelComponent', () => {
       country: '',
     };
 
-    const result = component.getSuplierFormatedName(emptyContact);
+    const result = component.getSupplierFormattedName(emptyContact);
 
     expect(result).toEqual('test test (test)');
   });
