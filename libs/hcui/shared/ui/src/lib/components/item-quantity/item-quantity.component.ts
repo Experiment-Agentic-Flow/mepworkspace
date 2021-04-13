@@ -1,12 +1,5 @@
-import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import { TOUCH_BUFFER_MS } from '@angular/cdk/a11y';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
@@ -63,25 +56,21 @@ export class ItemQuantityComponent implements OnInit {
   }
 
   emitValue() {
-    if (this.quantityForm.valid && this.quantity.value) {
-      this.quantityEdited.emit(this.quantityNumericRepresentation);
-    } else {
-      this.quantityEdited.emit(0);
+    if (this.quantityForm.valid) {
+      if (this.quantity.value) {
+        this.quantityEdited.emit(this.quantityNumericRepresentation);
+      } else {
+        this.quantityEdited.emit(0);
+      }
     }
   }
 
   onValueChanged(event) {
+    if (!event.value) {
+      this.quantity.setValue(undefined);
+    }
     this.quantityNumericRepresentation = event.value;
     this.emitValue();
-  }
-
-  onFocusOut() {
-    if (this.quantity.value === 0) {
-      this.quantityForm.reset();
-      this.quantityEdited.emit(0);
-      this.quantityCleared.emit();
-      this.quantityNumericRepresentation = undefined;
-    }
   }
 
   cancelForm() {

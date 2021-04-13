@@ -42,22 +42,22 @@
   border-radius: 0;
   outline: none;
   border: 1px solid $col_gray_1;
-  height: 32px;
+  height: $spacing-05;
 
   & div.dx-texteditor-container {
-    height: 32px;
+    height: $spacing-05;
   }
 
   & div.dx-texteditor-input-container {
-    height: 32px;
+    height: $spacing-05;
     width: 100%;
     & input {
-      height: 32px;
-      min-height: 32px;
+      height:$spacing-05;
+      min-height: $spacing-05;
       width: 100%;
       border-radius: 0px;
-      font-weight: 400;
-      font-size: 14px;
+      font-weight: $font-weight-regular;
+      font-size: $font-size-14;
       color: $col_trimble_gray;
     }
   }
