@@ -11,14 +11,14 @@ import { StateService } from '../application-services/state.service';
   styleUrls: ['./procurement-list.component.scss'],
 })
 export class ProcurementListComponent implements OnInit, OnDestroy {
-  alive = true;
-  auditTrail: DataSource;
+  isAlive = true;
+  procurementListItems: DataSource;
 
   constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
-      .pipe(takeWhile(() => this.alive))
+      .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, accessToken]) => {
         const filter = {
           estimateId: selectedEstimateId,
@@ -26,11 +26,11 @@ export class ProcurementListComponent implements OnInit, OnDestroy {
         const requestOptions: RequestOptions = {
           filterOptions: filter,
         };
-        this.auditTrail = this.estimateLineItemService.loadItems(this.auditTrail, accessToken, requestOptions);
+        this.procurementListItems = this.estimateLineItemService.loadItems(this.procurementListItems, accessToken, requestOptions);
       });
   }
 
   ngOnDestroy() {
-    this.alive = false;
+    this.isAlive = false;
   }
 }
