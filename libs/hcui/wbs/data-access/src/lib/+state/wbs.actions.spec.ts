@@ -112,4 +112,10 @@ describe('Wbs Actions', () => {
   it('should return resetLastUserWbsNode action', () => {
     expect(fromWbs.resetLastUserWbsNode().type).toBe('[Wbs] Reset Last User Wbs Node');
   });
+
+  it('should return toggleManageWbsSlider action', () => {
+    expect(fromWbs.toggleManageWbsSlider({ isOpened: false }).type).toBe(
+      '[Wbs] Toggle Manage WBS Slider'
+    );
+  });
 });

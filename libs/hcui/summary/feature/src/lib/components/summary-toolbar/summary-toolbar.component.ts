@@ -3,7 +3,7 @@ import { SelectionGroupingModel } from '@hcworkspace/shared/ui';
 import { NotificationService } from '../../services/notification.service';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
 import { Observable } from 'rxjs';
-import { GroupPickerService } from '../../services/grouping.service';
+import { GroupingService } from '../../services/grouping.service';
 import { tap } from 'rxjs/operators';
 @Component({
   selector: 'mep-summary-toolbar',
@@ -20,7 +20,7 @@ export class SummaryToolbarComponent implements OnInit {
   activeToolbarButton;
   notifications$: Observable<SummaryNotificationModel[]>;
 
-  constructor(private notificationService: NotificationService, private groupingService: GroupPickerService) {}
+  constructor(private notificationService: NotificationService, private groupingService: GroupingService) {}
 
   ngOnInit() {
     this.allGroups$ = this.groupingService.allGroups$;

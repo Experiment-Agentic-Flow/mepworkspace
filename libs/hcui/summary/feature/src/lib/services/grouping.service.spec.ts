@@ -1,7 +1,7 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { EMPTY, Subject } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { GroupPickerService } from './grouping.service';
+import { GroupingService } from './grouping.service';
 
 describe('Grouping Service', () => {
   const stateServiceStub = {
@@ -21,12 +21,12 @@ describe('Grouping Service', () => {
   );
 
   it('should create', () => {
-    const fixture = TestBed.inject(GroupPickerService);
+    const fixture = TestBed.inject(GroupingService);
     expect(fixture).toBeTruthy();
   });
 
   it('should emit the added the groups as a new array of groups', () => {
-    const subject = TestBed.inject(GroupPickerService);
+    const subject = TestBed.inject(GroupingService);
     const addedGroups = [{ id: 'group-id', name: 'group-name' }];
     subject.addGroups(addedGroups);
 
@@ -38,7 +38,7 @@ describe('Grouping Service', () => {
   });
 
   it('should emit added groups ordered by name', () => {
-    const subject = TestBed.inject(GroupPickerService);
+    const subject = TestBed.inject(GroupingService);
     const addedGroups = [
       { id: 'group-id-26', name: 'group-name-z' },
       { id: 'group-id-1', name: 'group-name-a' },
@@ -57,7 +57,7 @@ describe('Grouping Service', () => {
   });
 
   it('should emit the selected groups ids as a new array of ids', () => {
-    const subject = TestBed.inject(GroupPickerService);
+    const subject = TestBed.inject(GroupingService);
     const selectedGroups = ['group-id'];
 
     subject.setSelectedGroups(selectedGroups);
@@ -74,7 +74,7 @@ describe('Grouping Service', () => {
     const selectedEstimateId = new Subject<string>();
     stateService.selectedEstimateId$ = selectedEstimateId.asObservable();
 
-    const subject = TestBed.inject(GroupPickerService);
+    const subject = TestBed.inject(GroupingService);
     const selectedGroups = ['group-id'];
 
     //act
