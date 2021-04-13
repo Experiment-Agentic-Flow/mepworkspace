@@ -1,5 +1,7 @@
-import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { Component, Input } from '@angular/core';
+import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { AddressComponent } from './address.component';
 
 describe('AddressComponent', () => {
@@ -8,12 +10,24 @@ describe('AddressComponent', () => {
 
   const formBuilder: FormBuilder = new FormBuilder();
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [AddressComponent],
-      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }],
-    }).compileComponents();
-  }));
+  @Component({ selector: 'mep-country-select', template: '' })
+  class CountrySelectStubComponent {
+    @Input() currentCountry;
+  }
+
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [AddressComponent, CountrySelectStubComponent],
+        imports: [TranslocoTestingModule],
+        providers: [
+          FormBuilder,
+          { provide: FormBuilder, useFactory: () => formBuilder },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AddressComponent);
@@ -184,6 +198,23 @@ describe('AddressComponent', () => {
       fixture.detectChanges();
 
       expect(component.form.get('country').value).toEqual(expectedValue);
+    }));
+
+    it('should mark country control as dirty and touched when country selection changed', fakeAsync(() => {
+      const country = 'DE';
+
+      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+      const component: AddressComponent = fixture.componentInstance;
+      component.form = new FormBuilder().group({
+        country: 'country',
+      });
+      component.onSelectedCountryChanged(country);
+
+      tick();
+      fixture.detectChanges();
+
+      expect(component.form.get('country').dirty).toBeTruthy();
+      expect(component.form.get('country').touched).toBeTruthy();
     }));
   });
 });

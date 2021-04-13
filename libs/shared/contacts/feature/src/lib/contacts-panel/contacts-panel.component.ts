@@ -58,10 +58,8 @@ export class ContactsPanelComponent implements OnInit {
       : this.confirmationDialog.quitCreateConfirmation();
   }
 
-  private isContactFormChanged() {
-    const isChangedForm = this.contactForm && !this.isOnSubmit && this.contactForm.dirty && this.contactForm.touched;
-    this.emitChangedObject(isChangedForm);
-    return isChangedForm;
+  private get isContactFormChanged() {
+    return this.contactForm && !this.isOnSubmit && this.contactForm.dirty && this.contactForm.touched;  
   }
 
   private emitChangedObject(isChangedForm: boolean) {
@@ -70,7 +68,7 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   private dialogResult(callback: () => any, isEdit: boolean): void {
-    if (this.isContactFormChanged()) {
+    if (this.isContactFormChanged) {      
       this.quitDialog().then((dialogResult: any) => {
         if (dialogResult) {
           this.isEdit = isEdit;
