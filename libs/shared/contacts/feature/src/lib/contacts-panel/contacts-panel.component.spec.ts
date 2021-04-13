@@ -261,6 +261,76 @@ describe('ContactsPanelComponent', () => {
       expect(component.isEdit).toEqual(false);
     });
 
+    it('should switch contact on panel when the form is changed and the dialog result is true', fakeAsync(() => {
+      component.isEdit = true;
+      component.contactForm.markAsDirty();
+      component.contactForm.markAsTouched();
+      component.selectedContact = {
+        id: '1',
+        firstName: 'John',
+        lastName: 'Smith',
+        email: 'email@email.com',
+        phoneNumber: '',
+        company: 'Trimble',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+
+      spyOn<any>(component, 'resetAndPatch');
+
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(true);
+        },
+      });
+
+      component.onOpenPanel();
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+
+      expect(component['resetAndPatch']).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should switch to create contact on panel when the form is changed and the dialog result is true', fakeAsync(() => {
+      component.isEdit = false;
+      component.contactForm.markAsDirty();
+      component.contactForm.markAsTouched();
+      component.selectedContact = {
+        id: '',
+        firstName: null,
+        lastName: null,
+        email: null,
+        phoneNumber: '',
+        company: null,
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+
+      spyOn(component, 'reset');
+
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(true);
+        },
+      });
+
+      component.onOpenPanel();
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+
+      expect(component.reset).toHaveBeenCalledTimes(1);
+    }));
+
     const testCases = [
       {
         contact: {
