@@ -10,7 +10,7 @@ describe('ProcurementListComponent', () => {
   let component: ProcurementListComponent;
   let fixture: ComponentFixture<ProcurementListComponent>;
 
-  const estimateTakeoffStateServiceStub: StateService = <any>{
+  const procurementListStateServiceStub: StateService = <any>{
     get currency$() {
       return of();
     },
@@ -30,7 +30,7 @@ describe('ProcurementListComponent', () => {
     TestBed.configureTestingModule({
       declarations: [ProcurementListComponent, MockComponent(ProcurementListGridComponent)],
       providers: [
-        { provide: StateService, useValue: estimateTakeoffStateServiceStub },
+        { provide: StateService, useValue: procurementListStateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
       ],
     }).compileComponents();
@@ -46,14 +46,14 @@ describe('ProcurementListComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set alive to false when ngOnDestroy() is called', () => {
-    component.alive = true;
+  it('should set isAlive to false when ngOnDestroy() is called', () => {
+    component.isAlive = true;
     fixture.detectChanges();
 
     component.ngOnDestroy();
     fixture.detectChanges();
 
-    expect(component.alive).toBeFalsy();
+    expect(component.isAlive).toBeFalsy();
   });
 
   it('should call loadItems on ngOnInit() with specified filterOptions', () => {
@@ -77,6 +77,6 @@ describe('ProcurementListComponent', () => {
         estimateId: estimateId,
       },
     };
-    expect(loadItemsSpy).toHaveBeenCalledWith(component.auditTrail, accessToken, expectedRequestOptions);
+    expect(loadItemsSpy).toHaveBeenCalledWith(component.procurementListItems, accessToken, expectedRequestOptions);
   });
 });
