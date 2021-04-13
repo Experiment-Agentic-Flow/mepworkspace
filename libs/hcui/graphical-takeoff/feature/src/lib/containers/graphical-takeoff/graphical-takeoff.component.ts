@@ -73,6 +73,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   contextInfo = null;
   currentRotation = 0;
   currentScale = null;
+  customItemQuantity = 0;
   defaultTakeoffToolbarActiveItem = '';
   displayContext = false;
   displaySelectedObjectBar = false;
@@ -332,6 +333,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         if (this.takeoffMode === TakeoffMode.NewCustomItem && this.newCustomItem ) {
           this.newCustomItem.quantity = quantity;
         }
+        this.customItemQuantity = quantity;
     });
 
     this.isActiveTakeoff$.subscribe(isActive => this.isActiveTakeoff = isActive);
