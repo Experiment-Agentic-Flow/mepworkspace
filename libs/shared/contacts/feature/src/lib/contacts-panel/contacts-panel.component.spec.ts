@@ -57,9 +57,6 @@ describe('ContactsPanelComponent', () => {
     @Input() mepBusySize = 'medium';
   }
 
-  @Component({ selector: 'mep-contacts', template: '' })
-  class ContactsComponent {}
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ContactsPanelComponent, SliderPanelStub],
