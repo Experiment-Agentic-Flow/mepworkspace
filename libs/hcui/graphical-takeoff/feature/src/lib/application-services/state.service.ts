@@ -24,12 +24,14 @@ export abstract class StateService {
   abstract drawingsConvertURI: string;
   abstract estimateIndustry$: Observable<any>;
   abstract isAddTakeoffItemSliderOpened$: Observable<boolean>;
+  abstract isCanvasRefreshEnabled$: Observable<boolean>;
   abstract isCustomItemSpinnerVisible$: Observable<any>;
   abstract isCustomItemSubmitted$: Observable<any>;
   abstract isEstimateItemCreated$: Observable<any>;
   abstract isEstimateItemError$: Observable<any>;
   abstract isEUContent$: Observable<boolean>;
   abstract isFeatureBaseManageWBS$: Observable<boolean>;
+  abstract isManageWbsSliderOpened$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
@@ -37,6 +39,7 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
+  abstract lastUsedNode$: Observable<WbsNode>;
 
   abstract addCanvasCommand(command: CanvasCommand);
   abstract addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode);
@@ -45,10 +48,11 @@ export abstract class StateService {
   abstract clearCanvasCommand(id: string);
   abstract clearSession();
   abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
-  abstract commitTakeoff(): Observable<any>;
+  abstract saveAnnotations(): Observable<any>;
   abstract createAnnotationGroup(payload: any);
   abstract createEstimateLineItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig);
   abstract deleteTakeoff(estimateLineItemId: string, itemDescription: string): Observable<any>;
+  abstract deleteAnnotationGroupById(id: string);
   abstract deleteDrawing(drawingId: string);
   abstract editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string);
   abstract estimateItemServiceLoadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions);
@@ -65,6 +69,7 @@ export abstract class StateService {
   abstract setSelectedEstimateLineItem(lineItem: EstimateLineItem);
   abstract setScale(scale, activeDrawing): void;
   abstract toggleAddTakeoffItemSlider(value: boolean);
+  abstract toggleCanvasRefresh(isCanvasRefreshEnabled: boolean);
   abstract updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number);
   abstract updateAnnotationsAndEstimateItemsForScaleChange(drawingId: string, scaleMultiplierRatio: number);
   abstract updateCurrentAnnotationGroup(shapes: Annotation[]);
@@ -72,4 +77,5 @@ export abstract class StateService {
   abstract updateCustomItemSubmittedSource(shouldClearForm: boolean);
   abstract updateSelectedEstimateLineItemMeasureType(measureType: string);
   abstract takeoffQuantityChanged(quantity: number);
+  abstract toggleManageWbsSlider(isOpened: boolean);
 }

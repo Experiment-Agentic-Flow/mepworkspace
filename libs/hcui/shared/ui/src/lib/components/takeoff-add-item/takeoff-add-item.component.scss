@@ -7,7 +7,7 @@
     padding: 12px 8px;
 
     .title {
-      margin-bottom: 0px;
+      margin-bottom: 0;
       padding: initial;
     }
   }
@@ -47,10 +47,5 @@
 
   .quantity-form-container {
     margin-bottom: 22px;
-  }
-
-  .assembly-details{
-    height: 260px;
-    max-height: 260px;
   }
 }

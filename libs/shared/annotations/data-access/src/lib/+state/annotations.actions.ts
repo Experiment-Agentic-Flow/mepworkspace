@@ -89,6 +89,20 @@ export const deleteAnnotationGroupByEstimateLineItemIdError = createAction(
   '[Annotations] Delete Annotation Group By Estimate Line Item Error'
 )
 
+export const deleteAnnotationGroupById = createAction(
+  '[Annotations] Delete Annotation Group By id',
+  (payload: string) => ({payload})
+)
+
+export const deleteAnnotationGroupByIdSuccess = createAction(
+  '[Annotations] Delete Annotation Group By id Success',
+  (payload: string) => ({payload})
+)
+
+export const deleteAnnotationGroupByIdError = createAction(
+  '[Annotations] Delete Annotation Group By id Error'
+)
+
 export const updateAnnotationGroup = createAction(
   '[Annotations] Update AnnotationGroup',
   (payload: AnnotationGroup) => ({payload})
@@ -98,6 +112,11 @@ export const updateAnnotationGroupSuccess = createAction(
   '[Annotations] Update Annotation Group Success',
   (payload: AnnotationGroup) => ({payload})
 );
+
+export const toggleCanvasRefresh = createAction(
+  '[Annotations] Toggle Canvas Refresh',
+  (payload: boolean) => ({payload})
+)
 
 const allAnnotationActions = union({
   createAnnotationGroup,
@@ -116,11 +135,15 @@ const allAnnotationActions = union({
   deleteAnnotationGroupByEstimateLineItemId,
   deleteAnnotationGroupByEstimateLineItemIdSuccess,
   deleteAnnotationGroupByEstimateLineItemIdError,
+  deleteAnnotationGroupById,
+  deleteAnnotationGroupByIdSuccess,
+  deleteAnnotationGroupByIdError,
   updateAnnotationGroup,
   updateAnnotationGroupSuccess,
   saveNonTakeoffAnnotations,
   saveNonTakeoffAnnotationsSuccess,
-  saveNonTakeoffAnnotationsError
+  saveNonTakeoffAnnotationsError,
+  toggleCanvasRefresh,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

@@ -3,8 +3,8 @@
     <h3>{{ 'newSummary.notifications.notificationsHeading' | transloco }}</h3>
   </div>
   <div *ngFor="let notification of (notifications$ | async)">
-    <mep-notification-box [width]="'100%'" [height]="'100px'" [heading]="notification.heading"
-      [message]="notification.message" [boxType]="notification.type">
+    <mep-notification-card [width]="'100%'" [height]="'100px'" [heading]="notification.heading"
+      [message]="notification.message" [cardType]="notification.type">
       <ng-template #notificationActions>
         <ng-container [ngSwitch]="notification.key">
           <ng-container *ngSwitchCase="'pricingUpdate'" [ngTemplateOutlet]="pricingUpdateActions"></ng-container>
@@ -12,7 +12,7 @@
           <ng-container *ngSwitchCase="'missingLabor'" [ngTemplateOutlet]="missingLaborActions"></ng-container>
         </ng-container>
       </ng-template>
-    </mep-notification-box>
+    </mep-notification-card>
     <div class="notifications-divider"></div>
   </div>
 </div>

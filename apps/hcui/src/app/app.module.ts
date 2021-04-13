@@ -127,6 +127,7 @@ import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcwork
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
+import { directCostsConfig } from './module-configs/direct-costs.config';
 import { ItemManagerApiService } from './module-services/item-manager-state.service';
 import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
@@ -153,6 +154,8 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { HcuiDirectCostsDataAccessModule } from '@hcworkspace/hcui/direct-costs/data-access';
+import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/feature';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -284,6 +287,8 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
     HcuiEstimateExportDataAccessModule,
     HcuiContractsFeatureModule,
     HcuiContractsDataAccessModule,
+    HcuiDirectCostsDataAccessModule.forRoot(directCostsConfig),
+    HcuiDirectCostsFeatureModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer)

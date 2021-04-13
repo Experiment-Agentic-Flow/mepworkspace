@@ -5,10 +5,12 @@ import { annotationsQuery, getFlattenedAnnotations } from './annotations.selecto
 describe('Annotations Selectors', () => {
   let storeState;
   beforeEach(() => {
-    storeState = { annotations: { 
+    storeState = { annotations: {
       annotationsTemplate: {test:"12345"},
       isAnnotationGroupError: true,
-      isAnnotationGroupUpdated: true
+      isAnnotationGroupUpdated: true,
+      isAnnotationGroupDeleted: true,
+      isCanvasRefreshEnabled: true
      } };
   });
 
@@ -20,6 +22,11 @@ describe('Annotations Selectors', () => {
 
     it("getIsAnnotationGroupUpdatedSuccess() should return isAnnotationGroupUpdated value", () => {
       const result = annotationsQuery.getIsAnnotationGroupUpdated(storeState);
+      expect(result).toBe(true);
+    });
+
+    it("getIsAnnotationGroupDeletedSuccess() should return isAnnotationGroupDeleted value", () => {
+      const result = annotationsQuery.getIsAnnotationGroupDeleted(storeState);
       expect(result).toBe(true);
     });
 
@@ -133,11 +140,17 @@ describe('Annotations Selectors', () => {
          }]
        }
      }
-     
+
      const result = annotationsQuery.getAnnotationGroups(storeState);
-     
+
      expect(result).toBe(storeState.annotations.annotationGroups)
      expect(result.length).toEqual(1);
     });
   });
+
+  it("getIsCanvasRefreshEnabled() should return isCanvasRefreshEnabled value", () => {
+    const result = annotationsQuery.getIsCanvasRefreshEnabled(storeState);
+    expect(result).toBe(true);
+  });
+
 });

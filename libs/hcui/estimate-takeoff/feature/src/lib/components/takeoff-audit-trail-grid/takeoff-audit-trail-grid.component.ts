@@ -1,6 +1,6 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -48,6 +48,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         component: this.mepGrid.dxGrid.instance,
       });
     };
+
+    this.stateService.userId$
+      .pipe(
+        take(1),
+        map(userId => `audit-trail-grid-user-state-${userId}`)
+      )
+      .subscribe(gridStorageKey => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
   }
 
   private createGridOptions() {
@@ -143,10 +150,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
 
-    //Let Graphical takeoff handle deleteing the row
+    //Let Graphical takeoff handle deleting the row
     if (this.hasGraphicalTakeoff){
       const selectedRowsData = dxGridInstance.getSelectedRowsData();
       this.removeRow.emit(selectedRowsData[0]);
+      // added deselect to resolve a possible broken state if the audit fails to delete with only one item
+      dxGridInstance.deselectAll();
       this.showDeleteButtonSource.next(false);
     }
     else{
