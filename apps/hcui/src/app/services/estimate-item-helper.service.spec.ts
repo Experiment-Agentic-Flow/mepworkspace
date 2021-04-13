@@ -156,6 +156,31 @@ describe('EstimateLineItemHelper', () => {
     expect(buildItemWbsMetadataSpy).toHaveBeenCalledWith(estimateItem, selectedNode);
   });
 
+  it('addEstimateItem() should call createEstimateLineItem() and buildWbsMetadataForAssemblyItems when featureWbs is true, node exists and is an assembly item ', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    const prepareNodeCreationSpy = spyOn(wbsFacade, 'prepareNodeCreation');
+
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const createEstimateLineItemSpy = spyOn(estimateTakeoffFacade, 'createEstimateLineItem');
+    licenseFacade.featureWBS$ = of(true);
+
+    const selectedNode = <WbsNode>{ id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' };
+    wbsFacade.lastCreatedNode$ = of(null);
+
+    const estimateItemHelper: EstimateItemHelper = TestBed.inject(EstimateItemHelper);
+    const buildItemWbsMetadataSpy = spyOn(estimateItemHelper, 'buildItemWbsMetadata');
+
+    const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {}, isAssembly: true, children: [<any>{ itemDescription: 'child item', drawingName: 'drawing' }] };
+
+    estimateItemHelper.addEstimateItem(estimateItem, selectedNode);
+
+    expect(prepareNodeCreationSpy).not.toHaveBeenCalled();
+    expect(createEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
+    expect(buildItemWbsMetadataSpy).toHaveBeenCalledWith(estimateItem, selectedNode);
+  });
+
+
   it('addEstimateItem() should call setLastUserWbsNode when featureWbs is true and node exists', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);

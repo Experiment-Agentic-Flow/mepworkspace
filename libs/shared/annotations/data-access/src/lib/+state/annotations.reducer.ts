@@ -8,11 +8,15 @@ import {
   saveAnnotationGroupSuccess,
   updateCurrentAnnotationGroup,
   loadDrawingAnnotationsSuccess,
+  deleteAnnotationGroupByEstimateLineItemId,
+  deleteAnnotationGroupByEstimateLineItemIdError,
   deleteAnnotationGroupByEstimateLineItemIdSuccess,
   updateAnnotationGroupSuccess,
   saveNonTakeoffAnnotationsSuccess,
   annotationsError,
   updateAnnotationGroup,
+  deleteAnnotationGroupById,
+  deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
   toggleCanvasRefresh
 } from './annotations.actions';
@@ -25,6 +29,7 @@ export interface AnnotationsState {
   annotationsTemplate: any;
   currentAnnotation: AnnotationGroup;
   isAnnotationGroupUpdated: boolean;
+  isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
   isCanvasRefreshEnabled: boolean;
 }
@@ -35,6 +40,7 @@ export const initialState: AnnotationsState = {
   annotationsTemplateLoaded: false,
   currentAnnotation: null,
   isAnnotationGroupUpdated: false,
+  isAnnotationGroupDeleted: false,
   isAnnotationGroupError: false,
   isCanvasRefreshEnabled: true
 };
@@ -97,13 +103,45 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {...newState, annotationGroups:[ ...newState.annotationGroups, action.payload], isCanvasRefreshEnabled: false };
       break;
     }
-
+    case deleteAnnotationGroupByEstimateLineItemId.type: {
+      state = {
+        ...state,
+        isAnnotationGroupError: false,
+        isAnnotationGroupDeleted: false,
+      };
+      break;
+    }
+    case deleteAnnotationGroupByEstimateLineItemIdError.type: {
+      state = {
+        ...state,
+        isAnnotationGroupError: true,
+        isAnnotationGroupDeleted: false,
+      };
+      break;
+    }
     case deleteAnnotationGroupByEstimateLineItemIdSuccess.type: {
       const listWithDeletedGroupRemoved = state.annotationGroups.filter(item => item.estimateLineItemId !== action.payload);
       state = {
         ...state,
         annotationGroups: [...listWithDeletedGroupRemoved],
-        isCanvasRefreshEnabled: false
+        isCanvasRefreshEnabled: false,
+        isAnnotationGroupDeleted: true
+      };
+      break;
+    }
+    case deleteAnnotationGroupByIdError.type: {
+      state = {
+        ...state,
+        isAnnotationGroupError: true,
+        isAnnotationGroupDeleted: false,
+      };
+      break;
+    }
+    case deleteAnnotationGroupById.type: {
+      state = {
+        ...state,
+        isAnnotationGroupError: false,
+        isAnnotationGroupDeleted: false,
       };
       break;
     }
@@ -112,6 +150,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {
         ...state,
         annotationGroups: [...listWithDeletedGroupRemoved],
+        isAnnotationGroupDeleted: true,
         isCanvasRefreshEnabled: false
       };
       break;
