@@ -120,8 +120,8 @@ describe('ItemQuantityComponent', () => {
     expect(quantityEditedSpy).toHaveBeenCalledWith(0);
   });
 
-  it('should change quantityNumericRepresentation and quantityInput when event value is null', () => {
-    const event = { value: null };
+  it('should change quantityNumericRepresentation and quantityInput when event value is null and previous value is not null', () => {
+    const event = { value: null, previousValue: 123 };
     const emitValueSpy = spyOn(component, 'emitValue');
 
     component.onValueChanged(event);

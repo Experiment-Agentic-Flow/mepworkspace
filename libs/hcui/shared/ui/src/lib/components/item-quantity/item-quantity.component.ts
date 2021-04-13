@@ -66,7 +66,7 @@ export class ItemQuantityComponent implements OnInit {
   }
 
   onValueChanged(event) {
-    if (!event.value) {
+    if (event.value == null && event.previousValue) {
       this.quantity.setValue(undefined);
     }
     this.quantityNumericRepresentation = event.value;
