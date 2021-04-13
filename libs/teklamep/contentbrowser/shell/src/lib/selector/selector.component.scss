@@ -20,23 +20,25 @@
   }
 
   .categories-area {
-    background-color: lightpink;
     grid-area: categories;
     display: flex;
     flex-direction: column;
 
     .treeview-area {
-      background-color: rgba(24, 80, 24, 0.418);
+      background-color: $col_gray_light;
       flex: auto;
     }
     .favorites-area {
       height: 150px;
-      background-color: lightgreen;
+      background-color: $col_gray_1;
+      display: flex;
+      justify-content: space-evenly;
+      align-items: center;
     }
   }
 
   .grid-selection-area {
     grid-area: grid-selection;
-    background-color: lightseagreen;
+    background-color: $col_gray_1;
   }
 }

@@ -3,6 +3,7 @@ import * as WbsActions from './wbs.actions';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { using } from 'jasmine-test-cases';
 
 describe('Wbs Reducer', () => {
   it('should set customerForest with forestId and the additionalTreesToCreate on createCustomerForestWbsSuccess', () => {
@@ -197,4 +198,17 @@ describe('Wbs Reducer', () => {
 
     expect(newState.lastUsedNode).toEqual(null);
   });
+
+  using
+  .cases([true, false])
+  .it(
+    "should open or hide the manage wbs slider based on toggleManageWbsSlider action's payload",
+    (payload: boolean) => {
+      const action = WbsActions.toggleManageWbsSlider({ isOpened: payload });
+      const newState = wbsReducer(initialState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.isManageWbsSliderOpened).toBe(payload);
+    }
+  );
 });

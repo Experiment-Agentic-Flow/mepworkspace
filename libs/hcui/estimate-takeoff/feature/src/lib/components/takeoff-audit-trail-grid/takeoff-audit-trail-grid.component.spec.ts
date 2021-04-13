@@ -355,6 +355,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         instance: <any>{
           getRowIndexByKey: (key: string) => 1,
           deleteRow: jasmine.createSpy('deleteRow'),
+          deselectAll: jasmine.createSpy('deselectAll'),
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{id: "123456"}])
         }
       }
