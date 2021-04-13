@@ -11,6 +11,11 @@ import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button'
 import { DetailsComponent } from './details/details.component';
 import { SelectorComponent } from './selector/selector.component';
 import { GridSelectionListComponent } from './grid-selection-list/grid-selection-list.component';
+import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
+import { EffectsModule } from '@ngrx/effects';
+import { ContentBrowserEffects } from './+state/content-browser.effects';
+import { StoreModule } from '@ngrx/store';
+import { reducerTreeView } from './+state/content-browser.reducer';
 import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 
 import { TeklamepProductselectorShellModule } from 'libs/teklamep/productselector/shell/src';
@@ -32,6 +37,9 @@ const routes: Routes = [
     RouterModule.forRoot(routes),
     TranslocoModule,
     TeklamepSharedButtonModule,
+    SharedContentSearchUiModule,
+    StoreModule.forFeature('TreeView', reducerTreeView),
+    EffectsModule.forFeature([ContentBrowserEffects]),
     TeklamepProductselectorShellModule,
   ],
   declarations: [

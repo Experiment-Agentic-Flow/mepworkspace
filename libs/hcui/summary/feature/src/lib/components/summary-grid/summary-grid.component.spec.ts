@@ -7,117 +7,116 @@ import {
   SummaryDataAccessConfig,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
-import { TranslocoService } from '@ngneat/transloco';
-import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { MockComponent } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { NumberTypes, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { MockComponent, MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { FilteringService } from '../../services/filtering.service';
 import { GroupingService } from '../../services/grouping.service';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 
 describe('SummaryGridComponent', () => {
-  const stateServiceStub = {
-    contentViewType$: of(ContentViewType.NAMechanical),
-    selectedEstimateId$: of('estimate-1'),
-    sessionToken$: of({ accessToken: 'accessToken' }),
-  };
-
-  const summaryFacadeStub = {
-    priceUpdateEstimateLineItemsLoaded$: EMPTY,
-    priceUpdateEstimateLineItems$: EMPTY,
-  };
-
-  const estimateLineItemSummaryServiceStub = {
-    getDataSourceConfiguration: () => EMPTY,
-    setGroupKeys() {},
-  };
-
-  const translocoServiceStub = {
-    translate() {},
-  };
-
-  const translocoLocaleServiceStub = {
-    localizeNumber() {},
-  };
-
-  const routerStub = {
-    navigate() {},
-  };
-
-  const summaryGridColumnDefinitionStub = {
-    laborTotal: {
-      dataField: 'laborTotal',
-    },
-    priceTotal: {
-      dataField: 'priceTotal',
-    },
-    unitPrice: {
-      dataField: 'unitPrice',
-    },
-    labor: {
-      dataField: 'labor',
-    },
-    netPrice: {
-      dataField: 'netPrice',
-    },
-  };
-
-  const gridConfig = {
-    options: {
-      editing: {
-        mode: undefined,
-      },
-      scrolling: {
-        showScrollbar: undefined,
-      },
-      selection: {
-        mode: 'none',
-      },
-      sorting: {
-        mode: 'none',
-      },
-      onContentReady: undefined,
-      onEditorPreparing: undefined,
-      onSelectionChanged: undefined,
-      columns: [
-        {
-          dataField: 'vendor',
-          lookup: undefined,
-        },
-      ],
-      summary: {},
-      dataSource: {},
-    },
-  };
-
-  const gridConfigFactoryStub = {
-    getGridOptions() {
-      return gridConfig.options;
-    },
-  };
-
-  const groupingServiceStub = {
-    addGroups() {},
-    selectedGroupIds$: of([]),
-  };
-
-  beforeEach(
+ beforeEach(
     waitForAsync(() => {
+      const stateServiceStub = {
+        contentViewType$: of(ContentViewType.NAMechanical),
+        selectedEstimateId$: of('estimate-1'),
+        sessionToken$: of({ accessToken: 'accessToken' }),
+      };
+    
+      const summaryFacadeStub = {
+        priceUpdateEstimateLineItemsLoaded$: EMPTY,
+        priceUpdateEstimateLineItems$: EMPTY,
+        summaryGridLoaded$: of()
+      };
+    
+      const estimateLineItemSummaryServiceStub = {
+        getDataSourceConfiguration: () => EMPTY,
+        setGroupKeys() {},
+      };
+    
+      const routerStub = {
+        navigate() {},
+      };
+    
+      const summaryGridColumnDefinitionStub = {
+        laborTotal: {
+          dataField: 'laborTotal',
+        },
+        priceTotal: {
+          dataField: 'priceTotal',
+        },
+        unitPrice: {
+          dataField: 'unitPrice',
+        },
+        labor: {
+          dataField: 'labor',
+        },
+        netPrice: {
+          dataField: 'netPrice',
+        },
+      };
+    
+      const gridConfig = {
+        options: {
+          editing: {
+            mode: undefined,
+          },
+          scrolling: {
+            showScrollbar: undefined,
+          },
+          selection: {
+            mode: 'none',
+          },
+          sorting: {
+            mode: 'none',
+          },
+          onContentReady: undefined,
+          onEditorPreparing: undefined,
+          onSelectionChanged: undefined,
+          columns: [
+            {
+              dataField: 'vendor',
+              lookup: undefined,
+            },
+          ],
+          summary: {},
+          dataSource: {},
+        },
+      };
+    
+      const gridConfigFactoryStub = {
+        getGridOptions() {
+          return gridConfig.options;
+        },
+      };
+    
+      const groupingServiceStub = {
+        addGroups() {},
+        selectedGroupIds$: of([]),
+      };
+
+      const filteringService = MockService(FilteringService, {
+        filter$: of()
+      })
+
       TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [SummaryGridComponent, MockComponent(MEPGridComponent)],
         providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
           { provide: SummaryGridColumnDefinition, useFactory: () => summaryGridColumnDefinitionStub },
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: SummaryGridConfigFactory, useFactory: () => gridConfigFactoryStub },
           { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: Router, useFactory: () => routerStub },
           { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
           { provide: SummaryDataAccessConfig, useValue: {} },
           { provide: GroupingService, useFactory: () => groupingServiceStub },
-          { provide: TranslocoLocaleService, useFactory: () => translocoLocaleServiceStub },
+          { provide: FilteringService, useFactory: () => filteringService },
         ],
       }).compileComponents();
 
@@ -182,7 +181,7 @@ describe('SummaryGridComponent', () => {
     it('should use selectedEstimateId to create the custom store for the summary datagrid', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
       spyOn(estimateLineItemSummaryService, 'getDataSourceConfiguration')
-        .withArgs({ estimateId: 'estimate-1', authorizationToken: 'accessToken'})
+        .withArgs({ estimateId: 'estimate-1', authorizationToken: 'accessToken' })
         .and.returnValue({ dataSource: <any>['item 1', 'item 2'], store: <any>{} });
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -582,7 +581,7 @@ describe('SummaryGridComponent', () => {
           element() {
             return grid;
           },
-          refresh() {},
+          refresh() { },
         },
       };
 
@@ -602,7 +601,7 @@ describe('SummaryGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 0 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -619,7 +618,7 @@ describe('SummaryGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 1 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -635,7 +634,7 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -645,7 +644,7 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  describe('group picker', () => {
+  describe('grouping', () => {
     it('should register only those columns that are configured to be allowed for grouping with the group picker', () => {
       const groupingService = TestBed.inject(GroupingService);
       const addGroupsSpy = spyOn(groupingService, 'addGroups');
@@ -766,7 +765,7 @@ describe('SummaryGridComponent', () => {
               },
             ],
           }),
-        }
+        };
       };
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -804,7 +803,7 @@ describe('SummaryGridComponent', () => {
               },
             ],
           }),
-        }
+        };
       };
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -838,7 +837,7 @@ describe('SummaryGridComponent', () => {
               {
                 dataField: 'labor',
                 allowEditing: true,
-                cssClass: 'read-only-cell'
+                cssClass: 'read-only-cell',
               },
               {
                 dataField: 'netPrice',
@@ -847,7 +846,7 @@ describe('SummaryGridComponent', () => {
               },
             ],
           }),
-        }
+        };
       };
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -970,6 +969,116 @@ describe('SummaryGridComponent', () => {
       });
 
       expect(result.visible).toBeFalsy();
+    });
+  });
+
+  describe('reloadGridData', () => {
+    it('should reload the gird data', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent)
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh')
+        }
+      }
+      component.reloadGridData();
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+  });
+
+  describe('Grid Data Loading / Filtering', () => {
+    it('should load the grid data when grid is not loaded by applying the current default filters', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.summaryGridLoaded$ = of(false);
+
+      const filteringService = TestBed.inject(FilteringService);
+      filteringService.filter$ = of(['estimateId', '=', 'selected-estimate-id']);
+      
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          filter: jasmine.createSpy('filter')
+        }
+      }
+      fixture.componentInstance.ngOnInit();
+
+      expect(component.mepGrid.dxGrid.instance.filter).toHaveBeenCalledWith(['estimateId', '=', 'selected-estimate-id']);
+    });
+
+    it('should NOT attempt to reload the grid data when grid state is set as loaded', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const loadedSubject = new BehaviorSubject(false);
+      summaryFacade.summaryGridLoaded$ = loadedSubject.asObservable();
+
+      const filteringService = TestBed.inject(FilteringService);
+      filteringService.filter$ = of(['estimateId', '=', 'selected-estimate-id']);
+      
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          filter: jasmine.createSpy('filter')
+        }
+      }
+      fixture.componentInstance.ngOnInit();
+
+      loadedSubject.next(true);
+
+      expect(component.mepGrid.dxGrid.instance.filter).toHaveBeenCalledTimes(1);
+    });
+
+    it('should re-load the grid data as the filters are updated', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.summaryGridLoaded$ = of(false);
+
+      const filterSubject = new BehaviorSubject(['estimateId', '=', 'selected-estimate-id'])
+      const filteringService = TestBed.inject(FilteringService);
+      filteringService.filter$ = filterSubject.asObservable();
+      
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          filter: jasmine.createSpy('filter')
+        }
+      }
+      fixture.componentInstance.ngOnInit();
+
+      filterSubject.next(['netPrice', '=', '0']);
+
+      expect(component.mepGrid.dxGrid.instance.filter).toHaveBeenCalledWith(['netPrice', '=', '0']);
+    });
+
+    it('should stop trying to filter the grid data when the component has been destroyed', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.summaryGridLoaded$ = of(false);
+
+      const filterSubject = new BehaviorSubject(['estimateId', '=', 'selected-estimate-id'])
+      const filteringService = TestBed.inject(FilteringService);
+      filteringService.filter$ = filterSubject.asObservable();
+      
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          filter: jasmine.createSpy('filter')
+        }
+      }
+      fixture.componentInstance.ngOnInit();
+
+      fixture.componentInstance.isAlive = false;
+      filterSubject.next(['netPrice', '=', '0']);
+
+      expect(component.mepGrid.dxGrid.instance.filter).toHaveBeenCalledTimes(1);
     });
   });
 });

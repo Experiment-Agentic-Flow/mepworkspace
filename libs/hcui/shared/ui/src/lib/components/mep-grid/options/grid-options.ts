@@ -28,7 +28,6 @@ export const defaultMEPGridOptions: MEPGridOptions  = {
   editing: createEditingOptions(),
   height: '100%',
   hoverStateEnabled: true,
-  keyExpr: 'id',
   noDataText: undefined,
   paging: createPagingOptions(),
   remoteOperations: false,
