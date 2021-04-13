@@ -216,5 +216,23 @@ describe('AddressComponent', () => {
       expect(component.form.get('country').dirty).toBeTruthy();
       expect(component.form.get('country').touched).toBeTruthy();
     }));
+
+    it('should emit selectedCountryChange when country selection changed', fakeAsync(() => {
+      const country = 'DE';
+
+      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
+      const component: AddressComponent = fixture.componentInstance;
+      component.form = new FormBuilder().group({
+        country: 'country',
+      });
+      const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
+      component.onSelectedCountryChanged(country);
+
+      tick();
+      fixture.detectChanges();
+
+      expect(spyCountryChanged).toHaveBeenCalledWith(country);
+    }));
+
   });
 });
