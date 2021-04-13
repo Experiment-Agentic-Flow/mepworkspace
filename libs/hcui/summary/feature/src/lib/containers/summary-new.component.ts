@@ -25,6 +25,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
   private isAlive = true;
+  
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
@@ -84,14 +85,6 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   }
 
   onQuotePanelSendQuoteClicked(sendQuoteModel) {
-    this.createAndSendQuoteRequest(sendQuoteModel);
-  }
-
-  onQuotePanelCloseClicked() {
-    this.isQuotePanelVisible = false;
-  }
-
-  private createAndSendQuoteRequest(sendQuoteModel) {
     // Flatten the selected item Ids into a single array
     const itemIds: string[] = [];
     this.selectedItemIds.forEach((ids) => ids.forEach((id) => itemIds.push(id)));
@@ -121,13 +114,16 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
       .subscribe(
         (result) => {
           this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
-          this.lineItemSummaryService.reloadGridData();
-
+          this.summaryGrid.reloadGridData();
         }, 
         (error) => {
           this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
         });
 
+    this.isQuotePanelVisible = false;
+  }
+
+  onQuotePanelCloseClicked() {
     this.isQuotePanelVisible = false;
   }
 

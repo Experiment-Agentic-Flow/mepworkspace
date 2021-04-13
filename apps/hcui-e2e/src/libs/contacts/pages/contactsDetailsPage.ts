@@ -1,30 +1,46 @@
 import { element, by } from 'protractor';
+import { browserWaitUntilElementIsClickable } from '../../../libs/common/utils/browser-wait-helper.util';
 
 export class ContactsDetailsPage {
   //Locators for elements in 'Contacts' and 'Create New Contact' Screens
-  createButton = element(by.id('okContactButton'));
-  cancelButton = element(by.id('cancelContactButton'));
+  createButton = element(by.id('createNewContact'));
+  cancelButton = element(by.id('cancelCreateNewContact'));
+  closeButton = element(by.id('closePanel'));
   backToContactsButton = element(by.id('backToContacts'));
-  saveButton = element(by.id('okContactButton'));
-  deleteButton = element(by.id('deleteAnchor'));
+  saveButton = element(by.id('createNewContact'));
+  deleteButton = element(by.className('theme-button-delete-icon'));
+
+  sliderPanel = element(by.id('contactsPanel'));
 
   contactsPageTitle = element(by.id('contactsPageTitle'));
-  editContactPageTitle = element(by.id('contactsPageTitle'));
+  editContactPageTitle = element(by.className('title'));
 
   tableContacts = element.all(by.className('dx-datagrid-table dx-datagrid-table-fixed'));
   tableContactsItems = element.all(by.className('dx-row dx-data-row dx-row-lines'));
 
   titleDetails = element(by.id('contactDetailsGroupTitle'));
 
-  labelFirstName = element.all(by.css("#contactForm label")).get(0);
-  labelLastName = element.all(by.css("#contactForm label")).get(1);
-  labelEmail = element.all(by.css("#contactForm label")).get(2);
-  labelCompany = element.all(by.css("#contactForm label")).get(3);
+  labelFirstName = element.all(by.css('#contactForm label')).get(0);
+  labelLastName = element.all(by.css('#contactForm label')).get(1);
+  labelEmail = element.all(by.css('#contactForm label')).get(2);
+  labelCompany = element.all(by.css('#contactForm label')).get(3);
 
   formFirstName = element(by.css("[name='firstName']"));
   formLastName = element(by.css("[name='lastName']"));
   formEmail = element(by.css("[name='email']"));
+  formTelephone = element(by.css("[name='phoneNumber']"));
   formCompany = element(by.css("[name='company']"));
+  formAddrLine1 = element(by.name('addressLine1'));
+  formAddrLine2 = element(by.name('addressLine2'));
+  formCity = element(by.xpath("//input[@name='city']"));
+  formState = element(by.xpath("//input[@name='stateProvince']"));
+  formPostalCode = element(by.xpath("//input[@name='postalCode']"));
+  formCountries = element(by.className('country-select-container'));
+  dropdownCountries = element(by.className('ng-arrow-wrapper'));
+
+  adressAll = element.all(by.id('address'));
+
+  listCountries = element.all(by.className('ng-dropdown-panel-items scroll-host'));
 
   alertDialog = element(by.className('dx-dialog dx-overlay dx-popup dx-widget dx-visibility-change-handler'));
   alertButtons = element.all(by.className('dx-item dx-toolbar-item dx-toolbar-button'));
@@ -33,6 +49,16 @@ export class ContactsDetailsPage {
 
   async isCreateNewContactTitleDisplayed(): Promise<boolean> {
     return await this.contactsPageTitle.isDisplayed().then(
+      () => {
+        return true;
+      },
+      () => {
+        return false;
+      }
+    );
+  }
+  async isSliderPanelDisplayed(): Promise<boolean> {
+    return await this.sliderPanel.isDisplayed().then(
       () => {
         return true;
       },
@@ -121,16 +147,6 @@ export class ContactsDetailsPage {
       }
     );
   }
-  async isBackToContactsButtonDisplayed(): Promise<boolean> {
-    return await this.backToContactsButton.isDisplayed().then(
-      () => {
-        return true;
-      },
-      () => {
-        return false;
-      }
-    );
-  }
   async isSaveButtonDisplayed(): Promise<boolean> {
     return await this.saveButton.isDisplayed().then(
       () => {
@@ -200,6 +216,12 @@ export class ContactsDetailsPage {
     return await this.alertDialog.getText();
   }
 
+  // Check values for Address
+
+  async verifyContact(): Promise<string> {
+    return await this.sliderPanel.getText();
+  }
+
   //Method to check button is enabled or disabled
   async isCreateButtonDisabled(): Promise<string> {
     return await this.createButton.getAttribute('disabled');
@@ -218,9 +240,13 @@ export class ContactsDetailsPage {
 
   //Method to click buttons
   async clickSaveButton(): Promise<void> {
+    await browserWaitUntilElementIsClickable(this.createButton, 120000);
     return await this.createButton.click();
   }
   async clickCancelButton(): Promise<void> {
+    return await this.cancelButton.click();
+  }
+  async clickCloseButton(): Promise<void> {
     return await this.cancelButton.click();
   }
   async clickDeleteButton(): Promise<void> {
@@ -228,6 +254,9 @@ export class ContactsDetailsPage {
   }
   async clickBackToContactsButton(): Promise<void> {
     return await this.backToContactsButton.click();
+  }
+  async clickOnLastNameField(): Promise<void> {
+    return await this.formLastName.click();
   }
 
   //Method to add values in respective fields
@@ -240,9 +269,41 @@ export class ContactsDetailsPage {
   async enterValueInEmailField(value: string): Promise<void> {
     await this.formEmail.sendKeys(value);
   }
+  async enterValueInTelephoneField(value: string): Promise<void> {
+    await this.formTelephone.sendKeys(value);
+  }
   async enterValueInCompanyField(value: string): Promise<void> {
     await this.formCompany.sendKeys(value);
   }
+  async enterValueInAddrLine1Field(value: string): Promise<void> {
+    await this.formAddrLine1.sendKeys(value);
+  }
+  async enterValueInAddrLine2Field(value: string): Promise<void> {
+    await this.formAddrLine2.sendKeys(value);
+  }
+  async enterValueInCityField(value: string): Promise<void> {
+    await this.formCity.sendKeys(value);
+  }
+  async enterValueInStateField(value: string): Promise<void> {
+    await this.formState.sendKeys(value);
+  }
+  async enterValueInPostalCodeField(value: string): Promise<void> {
+    await this.formPostalCode.sendKeys(value);
+  }
+  async enterValueInCountryField(value: string): Promise<void> {
+    return await this.dropdownCountries.sendKeys(value);
+  }
+
+  //Method to select a country from the drop-down
+  async clickDropdownCountry(): Promise<void> {
+    return await this.dropdownCountries.click();
+  }
+  async selectOneCountry(): Promise<void> {
+    return await this.listCountries.get(0).click();
+  }
+   async selectOtherCountry(): Promise<void> {
+     return await this.listCountries.get(1).click();
+     }
 
   //Method to get the all the items in Contacts Overview Table
   async getContactsTableItems(): Promise<string> {
@@ -259,6 +320,7 @@ export class ContactsDetailsPage {
 
   //Method to delete created contact
   async deleteContact(): Promise<void> {
+    await browserWaitUntilElementIsClickable(this.deleteButton, 120000);
     return await this.clickDeleteButton();
   }
 
@@ -267,12 +329,17 @@ export class ContactsDetailsPage {
     await this.formFirstName.clear();
     await this.formLastName.clear();
     await this.formEmail.clear();
+    await this.formTelephone.clear();
     await this.formCompany.clear();
-  }  
+    await this.formAddrLine1.clear();
+    await this.formAddrLine2.clear();
+    await this.formCity.clear();
+    await this.formState.clear();
+    await this.formPostalCode.clear();
+  }
   async emptyLastNameForm(): Promise<void> {
     await this.formLastName.clear();
   }
-
 
   //Method to accept alert
   async acceptAlert(): Promise<void> {
@@ -282,5 +349,4 @@ export class ContactsDetailsPage {
   async cancelAlert(): Promise<void> {
     return await this.alertButtons.get(0).click();
   }
-  
 }

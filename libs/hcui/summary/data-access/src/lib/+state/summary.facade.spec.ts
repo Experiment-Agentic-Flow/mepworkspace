@@ -1,4 +1,4 @@
-import { Store } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 import { SummaryFacade } from './summary.facade';
 import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
@@ -348,5 +348,14 @@ describe('SummaryFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(new FilterSummaryMissingLaborItems(true));
+  });
+
+  it('summaryGridLoaded$ should provide the loaded state of the summary grid from state', () => {
+    spyOn(storeStub, 'select').and.callFake((selector)=> of(true));
+    const subject = new SummaryFacade(<any>storeStub);
+    let gridLoaded;
+    subject.summaryGridLoaded$.subscribe(result => gridLoaded = result);
+
+    expect(gridLoaded).toBeTruthy();
   });
 });

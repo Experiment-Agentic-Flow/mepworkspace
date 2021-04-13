@@ -15,6 +15,7 @@ export interface WbsState {
   lastCreatedNode: WbsNode;
   additionalTreesToCreate: string[];
   lastUsedNode: WbsNode;
+  isManageWbsSliderOpened: boolean;
 }
 
 export interface WbsPartialState {
@@ -29,7 +30,8 @@ export const initialState: WbsState = {
   nodesLoaded: false,
   lastCreatedNode: null,
   additionalTreesToCreate: [],
-  lastUsedNode: null
+  lastUsedNode: null,
+  isManageWbsSliderOpened: false
 };
 
 export const reducer = createReducer(
@@ -100,6 +102,10 @@ export const reducer = createReducer(
   on(WbsActions.resetLastUserWbsNode, (state) => ({
     ...state,
     lastUsedNode: null
+  })),
+  on(WbsActions.toggleManageWbsSlider, (state, action) => ({
+    ...state,
+    isManageWbsSliderOpened: action.isOpened
   }))
 );
 

@@ -7,20 +7,28 @@
   box-sizing: border-box;
   background: $col_gray_light;
   grid-template-columns: 250px 1fr 250px;
-  grid-template-rows: 1fr;
+  grid-template-rows: 50px 1fr;
   grid-column-gap: 8px;
-  grid-template-areas: 'filters products details';
+  grid-row-gap: 8px;
+  grid-template-areas:
+    'navbar navbar navbar'
+    'filters products details';
   font-family: 'Segoe UI', 'Open Sans', sans-serif !important;
+
+  .navbar-area {
+    background: $col_gray_light;
+    grid-area: navbar;
+  }
 
   .filters-area {
     background: $col_gray_light;
     grid-area: filters;
   }
-  
+
   .products-area {
     grid-area: products;
-    .product-list{
-      ::ng-deep .list-container{
+    .product-list {
+      ::ng-deep .list-container {
         height: calc(100vh - 122px);
       }
     }
@@ -28,6 +36,6 @@
 
   .details-area {
     grid-area: details;
-    background: $col_gray_light;
+    background-color: $col_gray_1;
   }
 }
