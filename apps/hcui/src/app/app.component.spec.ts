@@ -54,7 +54,6 @@ describe('AppComponent', () => {
   let routes: Routes;
 
   const appSettingsConfig: ApplicationSettingsConfig = {
-    companySettingsURI: 'https://companyserviceTest',
     applicationSettingsURI: 'https://applicationsettingsTest',
     regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
   };

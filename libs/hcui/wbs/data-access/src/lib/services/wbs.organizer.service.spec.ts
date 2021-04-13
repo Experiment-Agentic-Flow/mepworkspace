@@ -16,6 +16,8 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { using } from 'jasmine-test-cases';
 import { from } from 'rxjs';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('WbsOrganizerService', () => {
   const wbsConfig: WbsConfig = <any>{
@@ -37,12 +39,13 @@ describe('WbsOrganizerService', () => {
 
   beforeEach(() =>
     TestBed.configureTestingModule({
-      imports: [],
+      imports: [TranslocoTestingModule],
       providers: [
         WbsOrganizerService,
         { provide: WbsConfig, useFactory: () => wbsConfig },
         { provide: OrganizerClient, useFactory: () => orgClientStub },
-        { provide: LogsFacade, useFactory: () => logsFacade }
+        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     })
   );
@@ -87,8 +90,12 @@ describe('WbsOrganizerService', () => {
 
     const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
+    const translocoService = TestBed.inject(TranslocoService);
+    const fakeError = 'Failed to authenticate with Work Breakdown repository'
+    spyOn(translocoService, 'translate').and.returnValue(fakeError);
+
     expect(() => service.createCustomerForest('forestId1001', '3')).toThrowError(
-      'WbsOrganizerService setup failed: Organizer Client credentials are not initialized!'
+      fakeError
     );
 
     expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
@@ -103,10 +110,14 @@ describe('WbsOrganizerService', () => {
       const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
       orgClient.config.credentials = credentials;
 
+      const translocoService = TestBed.inject(TranslocoService);
+      const fakeError = 'Failed to authenticate with Work Breakdown repository'
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+
       const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
       expect(() => service.createCustomerForest('forestId1000', '3')).toThrowError(
-        'WbsOrganizerService setup failed: Organizer Client credentials are not initialized!'
+        fakeError
       );
 
       expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
@@ -118,8 +129,12 @@ describe('WbsOrganizerService', () => {
     const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
     orgClient.config.credentials = { token: '12345' };
 
+    const translocoService = TestBed.inject(TranslocoService);
+    const fakeError = 'Work Breakdown data reference category not defined'
+    spyOn(translocoService, 'translate').and.returnValue(fakeError);
+
     expect(() => service.createCustomerForest('testForestId', treeId)).toThrowError(
-      'Workbreakdown Reference Tree Id is not defined'
+      fakeError
     );
   });
 

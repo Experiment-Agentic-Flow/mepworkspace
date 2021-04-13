@@ -21,6 +21,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Alin',
       lastName: 'Mihai',
       email: 'alin.mihai@yahoo.com',
+      phoneNumber: '',
       company: 'dev-rot',
       addressLine1: '',
       addressLine2: '',
@@ -34,6 +35,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Vlad',
       lastName: 'Alex',
       email: 'vlad.alex@yahoo.com',
+      phoneNumber: '',
       company: 'dev-x2s',
       addressLine1: '',
       addressLine2: '',
@@ -47,6 +49,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Ana',
       lastName: 'Roman',
       email: 'ana.roman@yahoo.com',
+      phoneNumber: '',
       company: 'dev-alt',
       addressLine1: '',
       addressLine2: '',
@@ -159,7 +162,42 @@ describe('ContactSelectComponent', () => {
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
         0,
-      ]
+      ],
+      [
+        { firstName: 'Mike', lastName: 'Ralph', company: null },
+        { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
+        -1,
+      ],
+      [
+        { firstName: 'Mike', lastName: 'Ralph', company: null },
+        { firstName: 'Mike', lastName: 'Ralph', company: null },
+        0,
+      ],
+      [
+        { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
+        { firstName: 'Mike', lastName: 'Ralph', company: null },
+        1,
+      ],
+      [
+        { firstName: null, lastName: 'Anton', company: 'Trimble' },
+        { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
+        -1,
+      ],
+      [
+        { firstName: null, lastName: 'Ralph', company: 'Trimble' },
+        { firstName: null, lastName: 'Ralph', company: 'Trimble' },
+        0,
+      ],
+      [
+        { firstName: null, lastName: 'Ralph', company: 'Trimble' },
+        { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
+        1,
+      ],
+      [
+        { firstName: null, lastName: null, company: null },
+        { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
+        -1,
+      ],
     )
     .it(
       'compareContacts should compare two contacts by first name,last name and company',
@@ -183,12 +221,42 @@ describe('ContactSelectComponent', () => {
       [
         'ike',
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        true,
+        true
       ],
       [
         'aln',
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        false,
+        false
+      ],
+      [
+        'Trim',
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' },
+        true
+      ],
+      [
+        'Abcd',
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' },
+        false
+      ],
+      [
+        'mike.ral',
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: null },
+        true
+      ],
+      [
+        'abc.def@gmail.com',
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: null },
+        false
+      ],
+      [
+        'mik',
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: null },
+        true
+      ],
+      [
+        'xyz',
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: null },
+        false
       ]
     )
     .it('searchContactFn should match searched name within the existing contacts', (searchTerm, contact, isMatched) => {
@@ -252,10 +320,11 @@ describe('ContactSelectComponent', () => {
   describe('hasValidEmail', () => {
     using
       .cases(
+        [{ id: ' ', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' }],
         [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: '', company: 'Trimble' }],
-        [{ id: ' ', firstName: '', lastName: '', email: ' ', company: '' }]
+        [{ id: ' ', firstName: '', lastName: '', email: ' ', company: '' }],
       )
-      .it('should return false on  or whitespace email assigned to the input contact', (contact) => {
+      .it('should return false on null or whitespace email assigned to the input contact', (contact) => {
         const result = component.hasValidEmail(contact);
         expect(result).toBe(false);
       });
@@ -487,6 +556,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -513,6 +583,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -581,6 +652,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -602,6 +674,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -623,6 +696,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -633,7 +707,7 @@ describe('ContactSelectComponent', () => {
     };
     component.contactSelectForm.get('selectedContactsFormControl').setValue(mockedContacts);
     component.allowMultipleSelection = false;
-        
+
     component.onAdd(expectedContact);
     const result: Contact[] = component.contactSelectForm.get('selectedContactsFormControl').value;
 
@@ -647,6 +721,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -657,7 +732,7 @@ describe('ContactSelectComponent', () => {
     };
     component.contactSelectForm.get('selectedContactsFormControl').setValue(mockedContacts);
     component.allowMultipleSelection = true;
-    
+
     component.onAdd(expectedContact);
     const result: Contact[] = component.contactSelectForm.get('selectedContactsFormControl').value;
 
@@ -670,6 +745,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -680,7 +756,7 @@ describe('ContactSelectComponent', () => {
     };
 
     const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
-    component.allowMultipleSelection = false;    
+    component.allowMultipleSelection = false;
 
     component.onAdd(addedContact);
 
@@ -694,6 +770,7 @@ describe('ContactSelectComponent', () => {
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
+      phoneNumber: '',
       company: 'Trimble',
       addressLine1: '',
       addressLine2: '',
@@ -704,7 +781,7 @@ describe('ContactSelectComponent', () => {
     };
 
     const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
-    component.allowMultipleSelection = true;    
+    component.allowMultipleSelection = true;
 
     component.onAdd(addedContact);
 

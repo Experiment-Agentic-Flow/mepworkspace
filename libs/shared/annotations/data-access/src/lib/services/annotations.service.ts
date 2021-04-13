@@ -112,7 +112,16 @@ export class AnnotationsService {
   }
 
   deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
-    return this.httpClient.delete(this.annotationsConfig.annotationsURI + '/annotations/line-item/' + estimateLineItemId);
+    const formData = new FormData();
+    const httpOptions = {
+      headers: new HttpHeaders({ 'No-Toast-On-Error': 'true' }),
+      body: formData,
+    };
+    return this.httpClient.delete(this.annotationsConfig.annotationsURI + '/annotations/line-item/' + estimateLineItemId, httpOptions);
+  }
+
+  deleteAnnotationGroupById(id: string) {
+    return this.httpClient.delete(this.annotationsConfig.annotationsURI + '/annotations/' + id);
   }
 
   updateAnnotationsOnScaleChange(drawingId: string, scaleMultiplierRatio: number) {
