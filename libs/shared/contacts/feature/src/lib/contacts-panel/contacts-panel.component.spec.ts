@@ -325,7 +325,11 @@ describe('ContactsPanelComponent', () => {
         component.contactForm.markAsDirty();
         component.contactForm.markAsTouched();
         component.selectedContact = test.contact;
-        spyOn(component, 'reset');
+        if (test.contact.id === '1') {
+          spyOn<any>(component, 'resetAndPatch');
+        } else {
+          spyOn(component, 'reset');
+        }
 
         const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
           show() {
@@ -333,12 +337,16 @@ describe('ContactsPanelComponent', () => {
           },
         });
 
-        component.onClosePanel();
+        component.onOpenPanel();
         tick(1000);
 
         expect(confirmSpy).toHaveBeenCalled();
 
-        expect(component.reset).toHaveBeenCalledTimes(1);
+        if (test.contact.id === '1') {
+          expect(component['resetAndPatch']).toHaveBeenCalledTimes(1);
+        } else {
+          expect(component.reset).toHaveBeenCalledTimes(1);
+        }
       }));
 
       it('should not switch contact on panel when the dialog result is false', fakeAsync(() => {
@@ -354,7 +362,7 @@ describe('ContactsPanelComponent', () => {
           },
         });
 
-        component.onClosePanel();
+        component.onOpenPanel();
         tick(1000);
 
         expect(confirmSpy).toHaveBeenCalled();
