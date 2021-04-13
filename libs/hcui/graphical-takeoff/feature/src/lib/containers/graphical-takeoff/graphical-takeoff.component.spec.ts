@@ -1628,12 +1628,13 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('test defaults overwritten', () => {
-    it('should set isNoDrawing to true, if selectedDrawing name is No drawing', () => {
+    it('should set isNoDrawing to true, if selectedDrawing is not a digital drawing', () => {
       const stateService = TestBed.inject(StateService);
 
       const newDrawing = <any>{
         id: 'mockDrawingId2',
         name: 'No drawing',
+        isDigitalDrawing: false
       };
 
       stateService.selectedDrawing$ = of(newDrawing);
@@ -1647,12 +1648,13 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isNoDrawing).toBe(true);
     });
 
-    it('should set isNoDrawing to false, if selectedDrawing name is not No drawing', () => {
+    it('should set isNoDrawing to false, if selectedDrawing is a digital drawing', () => {
       const stateService = TestBed.inject(StateService);
 
       const newDrawing = <any>{
         id: 'mockDrawingId2',
         name: 'other Drawing',
+        isDigitalDrawing: true
       };
 
       stateService.selectedDrawing$ = of(newDrawing);
