@@ -68,6 +68,7 @@ describe('Create custom item in full screen takeoff', () => {
   });
 
   describe('Create custom item in full screen takeoff for United States companies', () => {
+    // This is intentionally excluded so I have a placeholder for when NA Mechanical is in the new graphical space
     xit('should create custom item in full screen takeoff for US Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _itemManagerHelper.CreateDuplicateFolder(ItemManagerResources.Folder);
@@ -110,6 +111,7 @@ describe('Create custom item in full screen takeoff', () => {
   });
 
   describe('Create custom item in full screen takeoff for Canada companies', () => {
+    // This is intentionally excluded so I have a placeholder for when NA Mechanical is in the new graphical space
     xit('should create custom item in full screen takeoff for Canada Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
       await _itemManagerHelper.CreateDuplicateFolder(ItemManagerResources.Folder);
