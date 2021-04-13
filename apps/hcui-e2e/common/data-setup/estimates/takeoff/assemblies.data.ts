@@ -70,6 +70,13 @@ export const AssembliesTest1Data = {
     SummaryItem6: ['Washers', '046009', 'Fender Washer - Plated Steel', '3/8" x 1-1/4"',
         'Powers Fasteners - Powers Fasteners', '', '', '80.00', '5.27', '1.000', '5.27', '1.600', '100', '4.22', '1.280'],
 
+    GroupedBySupplierSummaryItem1: ['Beam Clamps', 'BH-502', 'Beam Clamp w/ Threaded Hole - Malleable', '3/8-16',
+        'Emerson Electric - Appleton', '', '18.00', '1,061.62', '1.000', '1,061.62', '8.000', '100', '191.09', '1.440'],
+    GroupedBySupplierSummaryItem2: ['Bolts', '001057', 'Hex Head Bolt - Plated Steel Grade 2', '3/8-16 x 1" L',
+        'Powers Fasteners - Powers Fasteners', '', '8.00', '9.89', '1.000', '9.89', '4.200', '100', '0.79', '0.336'],
+    GroupedBySupplierSummaryItem3: ['Washers', '046009', 'Fender Washer - Plated Steel', '3/8" x 1-1/4"',
+        'Powers Fasteners - Powers Fasteners', '', '8.00', '5.27', '1.000', '5.27', '1.600', '100', '0.42', '0.128'],
+
     RolledUpSummaryItem1: ['Beam Clamps', 'BH-502', 'Beam Clamp w/ Threaded Hole - Malleable', '3/8-16',
         'Emerson Electric - Appleton', '', '', '60.00', '1,061.62', '1.000', '1,061.62', '8.000', '100', '636.97', '4.800'],
     //RolledUpSummaryItem2.TotalPrice = 5.93 ?? HON-8559
@@ -77,7 +84,7 @@ export const AssembliesTest1Data = {
         'Powers Fasteners - Powers Fasteners', '', '', '60.00', '9.89', '1.000', '9.89', '4.200', '100', '5.94', '2.520'],
     //RolledUpSummaryItem3.TotalPrice = 9.05 ?? HON-8559
     RolledUpSummaryItem3: ['Bolts', '001059', 'Hex Head Bolt - Plated Steel Grade 2', '3/8-16 x 1-1/2" L',
-       'Powers Fasteners - Powers Fasteners', '', '', '60.00', '15.09', '1.000', '15.09', '4.600', '100', '9.06', '2.760'],
+        'Powers Fasteners - Powers Fasteners', '', '', '60.00', '15.09', '1.000', '15.09', '4.600', '100', '9.06', '2.760'],
     RolledUpSummaryItem4: ['Metal Framing Channel', 'B24-120-GLV', '1-5/8" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10' + "'" + ' Lengths', '1-5/8' + '" D',
         'Eaton Corporation - B-Line', '', '', '60.00', '488.00', '1.000', '488.00', '10.000', '100', '292.80', '6.000'],
     RolledUpSummaryItem5: ['Metal Framing Channel Hardware', 'N728ZN', 'Channel Nut w/ Spring for 1-5/8" Wide Strut - Steel Zinc Plated', '3/8-16 x Up to 3-1/4" D',

@@ -41,7 +41,8 @@ describe('Full screen takeoff and send quote tests', () => {
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItem1);
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await browser.sleep(2500);
             await new QuotesHelper().sendQuoteRequestToForRows('TEST', 'trimbleQA@gmail.com', 1);
             emailInfo = await new EmailHelper().getEmailInfo(notifierClient);
         })
@@ -83,7 +84,8 @@ describe('Full screen takeoff and send quote tests', () => {
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem1);
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await browser.sleep(2500);
             await new QuotesHelper().sendQuoteRequestToForRows('TEST','trimbleQA@gmail.com', 1);
             emailInfo = await new EmailHelper().getEmailInfo(notifierClient);
         })
@@ -126,7 +128,8 @@ describe('Full screen takeoff and send quote tests', () => {
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItem1);
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
+            await browser.sleep(2500);
             await new QuotesHelper().sendQuoteRequestToForRows('TEST','trimbleQA@gmail.com', 1);
             emailInfo = await new EmailHelper().getEmailInfo(notifierClient);
         })

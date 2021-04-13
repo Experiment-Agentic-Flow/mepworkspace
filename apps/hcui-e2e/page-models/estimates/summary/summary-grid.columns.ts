@@ -105,3 +105,10 @@ export const SummaryGridUSMechanicalColumns = {
     Drawing: 'drawingName',
     Quote: 'quote',
 }
+
+export enum SummaryGroupByColumns {
+    Drawing = 'drawing',
+    ItemType = 'itemType',
+    Manufacturer = 'manufacturer',
+    Supplier = 'supplier',
+}
