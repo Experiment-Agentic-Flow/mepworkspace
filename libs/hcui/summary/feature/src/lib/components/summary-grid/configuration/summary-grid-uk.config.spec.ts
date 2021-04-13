@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
@@ -23,7 +23,8 @@ describe('SummaryGridUkConfig', () => {
       providers: [
         SummaryGridUkConfig,
         SummaryGridColumnDefinition,
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     });
 

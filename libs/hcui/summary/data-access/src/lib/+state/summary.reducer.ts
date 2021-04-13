@@ -34,6 +34,7 @@ export interface SummaryState {
   summaryLoaded: boolean;
   error?: any;
   priceUpdateStatus: PriceUpdateStatus;
+  summaryGridLoaded: boolean;
   summaryNotificationLoaded: boolean;
   summaryNotification: SummaryNotification;
   priceUpdateEstimateLineItems: EstimateLineItemPriceUpdate[];
@@ -54,6 +55,7 @@ export const initialState: SummaryState = {
   summaryLoaded: false,
   selectedPricedItemIds: [],
   priceUpdateStatus: PriceUpdateStatus.Undefined,
+  summaryGridLoaded: undefined,
   summaryNotificationLoaded: false,
   summaryNotification: null,
   priceUpdateEstimateLineItems: [],
@@ -75,6 +77,10 @@ export function summaryReducer(
       state = {
         ...state,
         summaryLoaded: false,
+        summaryGridLoaded: false,
+        filterMissingLaborItems: false,
+        filterMissingPriceItems: false,
+        filterPricingUpdateItems: false
       };
       break;
     }
@@ -256,6 +262,14 @@ export function summaryReducer(
       break;
     }
 
+    case SummaryActionTypes.SummaryGridLoadSuccess: {
+      state = {
+        ...state,
+        summaryGridLoaded: true,
+      };
+      break;
+    }
+
     case SummaryActionTypes.LoadSummaryNotification: {
       state = {
         ...state,
@@ -320,6 +334,7 @@ export function summaryReducer(
         priceUpdateEstimateLineItemsCompleted: true,
         priceUpdateEstimateLineItems: [],
         filterPricingUpdateItems: false,
+        summaryGridLoaded: false
       };
       break;
     }

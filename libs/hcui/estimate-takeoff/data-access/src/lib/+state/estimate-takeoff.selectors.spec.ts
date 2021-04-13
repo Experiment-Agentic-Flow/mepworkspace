@@ -41,6 +41,13 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
+  it("getIsEstimateItemDeleted() should return the value of 'isEstimateItemDeleted'", () => {
+    const storeState = { estimateTakeoff: { isEstimateItemDeleted: true } };
+    const result = estimateTakeoffQuery.getIsEstimateItemDeleted(storeState);
+
+    expect(result).toBe(true);
+  });
+
   it("getIsEstimateItemError() should return the value of 'isEstimateItemError'", () => {
     const storeState = { estimateTakeoff: { isEstimateItemError: true } };
     const result = estimateTakeoffQuery.getIsEstimateItemError(storeState);
