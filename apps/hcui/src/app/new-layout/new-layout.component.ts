@@ -1,4 +1,4 @@
-import { Component, Renderer2, OnInit, HostListener, OnDestroy, Inject } from '@angular/core';
+import { Component, Renderer2, OnInit, OnDestroy, Inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 
 import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom, map } from 'rxjs/operators';
@@ -15,10 +15,7 @@ import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { AppState, Storage } from '../+state/app.reducer';
-import { ProductSetupService } from '../services/product-setup.service';
-import { NavigationService } from '../services/navigation.service';
 import { DxLoadMessages } from '../dx-load-message.model';
 @Component({
   selector: 'mep-new-layout',
@@ -26,7 +23,6 @@ import { DxLoadMessages } from '../dx-load-message.model';
   styleUrls: ['./new-layout.component.scss']
 })
 export class NewLayoutComponent implements OnInit, OnDestroy {
-  isMenuHidden = false;
   isGainsightIconHidden = true;
   isSettingsCogHidden = true;
   sidebarWidth = "229px";
