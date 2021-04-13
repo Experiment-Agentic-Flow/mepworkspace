@@ -83,7 +83,15 @@ describe('ContactsPanelComponent', () => {
   });
 
   describe('onClosePanel', () => {
-    it('should emit an event which indicates closing of the contacts side panel', () => {
+    it('should call reset when are no changes in the form', () => {
+      spyOn(component, 'reset');
+
+      component.onClosePanel();
+
+      expect(component.reset).toHaveBeenCalledTimes(1);      
+    });
+
+    it('should emit close event when are no changes in the form', () => {
       spyOn(component.closeContactsPanel, 'emit');
 
       component.onClosePanel();
@@ -91,23 +99,11 @@ describe('ContactsPanelComponent', () => {
       expect(component.closeContactsPanel.emit).toHaveBeenCalledWith('close');
     });
 
-    using.cases([true], [false]).it('should not close panel when the form is changed', (isEdit) => {
-      component.isEdit = isEdit;
-      spyOnProperty(component.contactForm, 'dirty').and.returnValue(true);
-      component.contactForm.markAsTouched();
-
-      spyOn(component.closeContactsPanel, 'emit');
-
-      component.onClosePanel();
-
-      expect(component.closeContactsPanel.emit).not.toHaveBeenCalled();
-    });
-
     using
       .cases([true], [false])
       .it('should not close panel when the form is changed and not have answer from confirmation dialog', (isEdit) => {
         component.isEdit = isEdit;
-        spyOnProperty(component.contactForm, 'dirty').and.returnValue(true);
+        component.contactForm.markAsDirty();
         component.contactForm.markAsTouched();
         spyOn(component.closeContactsPanel, 'emit');
 
@@ -116,33 +112,11 @@ describe('ContactsPanelComponent', () => {
         expect(component.closeContactsPanel.emit).not.toHaveBeenCalled();
       });
 
-    using
-      .cases([true], [false])
-      .it(
-        'should not close panel when the form is changed and press second button on discard changes dialog',
-        (isEdit) => {
-          component.isEdit = isEdit;
-          spyOnProperty(component.contactForm, 'dirty').and.returnValue(true);
-          component.contactForm.markAsTouched();
-
-          spyOn(component.closeContactsPanel, 'emit');
-
-          const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
-
-          component.onClosePanel();
-
-          const okButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[1].onClick({});
-
-          expect(okButtonResult).toBeFalsy();
-          expect(component.closeContactsPanel.emit).not.toHaveBeenCalled();
-        }
-      );
-
     using.cases([true], [false]).it(
-      'should close panel when the form is changed and press first button on discard changes dialog',
+      'should close panel when the form is changed and the dialog result is true',
       fakeAsync((isEdit) => {
         component.isEdit = isEdit;
-        spyOnProperty(component.contactForm, 'dirty').and.returnValue(true);
+        component.contactForm.markAsDirty();
         component.contactForm.markAsTouched();
 
         spyOn(component.closeContactsPanel, 'emit');
@@ -163,7 +137,31 @@ describe('ContactsPanelComponent', () => {
     );
 
     using.cases([true], [false]).it(
-      'should not close panel when the dialog result is false',
+      'should reset when the form is changed and the dialog result is true',
+      fakeAsync((isEdit) => {
+        component.isEdit = isEdit;
+        component.contactForm.markAsDirty();
+        component.contactForm.markAsTouched();
+
+        spyOn(component, 'reset');
+
+        const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+          show() {
+            return Promise.resolve(true);
+          },
+        });
+
+        component.onClosePanel();
+        tick(1000);
+
+        expect(confirmSpy).toHaveBeenCalled();
+        expect(component.reset).toHaveBeenCalledTimes(1);
+      })
+    );
+
+
+    using.cases([true], [false]).it(
+      'should not close panel when the form is changed and the dialog result is false',
       fakeAsync((isEdit) => {
         component.isEdit = isEdit;
         spyOnProperty(component.contactForm, 'dirty').and.returnValue(true);
@@ -543,16 +541,15 @@ describe('ContactsPanelComponent', () => {
     });
   });
 
-  describe('onChange', () => {
-    using.cases([true], [false]).it('should emit onChange if not in edit mode', (isEdit) => {
-      component.isEdit = isEdit;
+  
+    it('should emit contactChanged on change form', () => {     
       spyOn(component.contactChanged, 'emit');
       component.onChange(<any>{});
       fixture.detectChanges();
 
       expect(component.contactChanged.emit).toHaveBeenCalled();
     });
-  });
+  
 
   it('get() selectedContact should get the selected Contact', () => {
     component.isPanelOpen = true;
