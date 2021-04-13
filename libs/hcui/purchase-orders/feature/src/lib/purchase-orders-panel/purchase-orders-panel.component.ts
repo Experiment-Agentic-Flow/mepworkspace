@@ -71,7 +71,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
     return this.purchaseOrderForm.get(formControl).value ? this.purchaseOrderForm.get(formControl).value.trim() : '';
   }
 
-  getSuplierFormatedName(contact: Contact): string {
+  getSupplierFormattedName(contact: Contact): string {
     if (contact === null) {
       return '';
     }
