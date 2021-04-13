@@ -1,6 +1,6 @@
 <div fxFlexFill fxLayout="column" [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100" *transloco="let t; read:'menu'">
   <div fxFlex="42px" fxLayoutAlign="start center">
-    <mep-top-navigation></mep-top-navigation>
+    <mep-top-navigation (hamburgerButtonIsClicked)="hamburgerClickEventHandler($event)"></mep-top-navigation>
   </div>
 
   <div fxFlex fxFlexFill fxLayout="row">
