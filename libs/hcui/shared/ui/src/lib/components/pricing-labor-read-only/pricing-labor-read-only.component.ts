@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { PriceLaborQuantity } from './../../models/price-labor-quantity';
 
 @Component({
@@ -17,14 +17,17 @@ export class PricingLaborReadOnlyComponent implements OnInit {
 
   constructor() {}
 
-  ngOnInit() {}
-
-  ngOnChanges() {
-    this.calculateTotalPrice();
-    this.calculateTotalLabor();
+  ngOnInit() {
+    this.updatePriceLaborQuantity();
   }
 
-  calculateTotalPrice() {
+  ngOnChanges() {
+    this.updatePriceLaborQuantity();
+    this.setTotalPrice();
+    this.setTotalLabor();
+  }
+
+  setTotalPrice() {
     if (!this.totalsCalculationsEnabled) {
       this.totalPrice = this.priceLaborQuantity.price.totalPrice;
     } else {
@@ -35,11 +38,10 @@ export class PricingLaborReadOnlyComponent implements OnInit {
         2
       );
     }
-
     this.priceLaborQuantity.price.totalPrice = this.totalPrice;
   }
 
-  calculateTotalLabor() {
+  setTotalLabor() {
     if (!this.totalsCalculationsEnabled) {
       this.totalLabor = this.priceLaborQuantity.labor.totalLabor;
     } else {
@@ -50,7 +52,6 @@ export class PricingLaborReadOnlyComponent implements OnInit {
         3
       );
     }
-
     this.priceLaborQuantity.labor.totalLabor = this.totalLabor;
   }
 
@@ -61,5 +62,11 @@ export class PricingLaborReadOnlyComponent implements OnInit {
   private roundToDecimals(value: number, decimals: number): number {
     const p = Math.pow(10, decimals);
     return Math.round(value * p) / p;
+  }
+
+  private updatePriceLaborQuantity() {
+    this.priceLaborQuantity.price.price = this.priceLaborQuantity.price.price || 0;
+    this.priceLaborQuantity.labor.labor = this.priceLaborQuantity.labor.labor || 0;
+    this.priceLaborQuantity.priceLaborUnit = this.priceLaborQuantity.priceLaborUnit || 0;
   }
 }
