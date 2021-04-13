@@ -1,30 +1,35 @@
-<header>
+<header *transloco="let t; read:'menu'">
   <div class="row nav fixed-top p-2" *ngIf="!itemManager">
     <div class="col-5">
-      <a *ngIf="isMenuHidden && !isLogoHidden" routerLink="/"><img id="logo" class="header-logo" [src]="headerIcon$ | async"></a>
+      <img id="top-navigation-hamburger" src="./assets/images/hamburger.svg" (click)="toggleSidebar()">
+      <a *ngIf="isMenuHidden && !isLogoHidden" routerLink="/"><img id="logo" class="header-logo"
+          [src]="headerIcon$ | async"></a>
       <a *ngIf="!isMenuHidden" routerLink="/"><img id="logo" class="header-logo" [src]="headerIcon$ | async"></a>
 
       <div class="vertical-menu" *ngIf="!isMenuHidden" (click)="clickedInside = true">
-        <div id="verticalMenuOpen" class="vertical-menu-open" [ngClass]="{ 'menu-active' : showVerticalMenu }" (click)="showVerticalMenu = !showVerticalMenu" >
+        <div id="verticalMenuOpen" class="vertical-menu-open" [ngClass]="{ 'menu-active' : showVerticalMenu }"
+          (click)="showVerticalMenu = !showVerticalMenu">
           {{ t('menu') }}
         </div>
 
         <div class="vertical-menu-popover" *ngIf="showVerticalMenu">
           <div class="vertical-menu-title">
-              <router-outlet name="estimate-name"></router-outlet>
+            <router-outlet name="estimate-name"></router-outlet>
           </div>
 
-          <a routerLink="/{{item.link}}" *ngFor="let item of (menuItems$ | async)" routerLinkActive="active" [attr.data-test]="item.dataTest" id="{{item.dataTest}}">
-            <span [ngClass]="{ 'currently-selected' : (router.url == item.link || (router.url == '/ticksheet' && item.link == '/takeoff')) }">
+          <a routerLink="/{{item.link}}" *ngFor="let item of (menuItems$ | async)" routerLinkActive="active"
+            [attr.data-test]="item.dataTest" id="{{item.dataTest}}">
+            <span
+              [ngClass]="{ 'currently-selected' : (router.url == item.link || (router.url == '/ticksheet' && item.link == '/takeoff')) }">
               {{item.text}}
             </span>
           </a>
 
           <div class="vertical-menu-estimates">
-              <a routerLink="/">
-                <i  class="ticons ticons-home"></i>
-                  {{ t('backToEstimates') }}
-              </a>
+            <a routerLink="/">
+              <i class="ticons ticons-home"></i>
+              {{ t('backToEstimates') }}
+            </a>
           </div>
         </div>
       </div>
@@ -42,9 +47,7 @@
           <mep-logs></mep-logs>
         </div> -->
     <div class="col-3 text-right">
-      <mep-settings-menu
-        [isGainsightIconHidden]="isGainsightIconHidden"
-        [isSettingsCogHidden]="isSettingsCogHidden">
+      <mep-settings-menu [isGainsightIconHidden]="isGainsightIconHidden" [isSettingsCogHidden]="isSettingsCogHidden">
       </mep-settings-menu>
       <!-- <mep-eula></mep-eula> -->
     </div>
@@ -63,14 +66,13 @@
         {{ t('myContent') }}
       </div>
     </div>
-    <mep-settings-menu
-      class="account-menu"
-      [isGainsightIconHidden]="isGainsightIconHidden"
+    <mep-settings-menu class="account-menu" [isGainsightIconHidden]="isGainsightIconHidden"
       [isSettingsCogHidden]="isSettingsCogHidden">
     </mep-settings-menu>
   </div>
 
-  <mep-parentnav [menuData$]="menuItems$" [showTopNav]="showTopNav" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
+  <mep-parentnav [menuData$]="menuItems$" [showTopNav]="showTopNav"
+    (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
 
   <div id="estimate-name-header" class="primary-font">
     <router-outlet name="nav-center"></router-outlet>
