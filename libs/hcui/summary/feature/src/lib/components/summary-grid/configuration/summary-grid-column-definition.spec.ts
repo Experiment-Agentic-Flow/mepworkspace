@@ -11,7 +11,7 @@ describe('SummaryGridColumnDefinition', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
-        SummaryGridColumnDefinition, 
+        SummaryGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     });
@@ -237,7 +237,7 @@ describe('SummaryGridColumnDefinition', () => {
       {
         propertyName: 'workBreakdown',
         expected: {
-          dataField: 'workBreakdown',
+          dataField: 'workBreakdown1',
           visible: false,
         },
       },
