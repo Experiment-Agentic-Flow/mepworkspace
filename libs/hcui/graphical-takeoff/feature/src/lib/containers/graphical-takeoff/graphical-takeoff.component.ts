@@ -6,7 +6,6 @@ import {
   COMMAND,
   EstimateLineItem,
   EstimateLineItemCreationConfig,
-  ItemMeasureType,
   WbsNode,
 } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/hcui/drawings/data-access';
