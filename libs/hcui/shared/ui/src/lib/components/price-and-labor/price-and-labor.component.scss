@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-.takeoff-pricing-labor-container {
+.takeoff-price-and-labor-container {
   .panel-body {
     font-weight: 600;
     margin-bottom: 5px;
@@ -27,7 +27,7 @@
   }
 }
 
-:host ::ng-deep .takeoff-pricing-labor-grid {
+:host ::ng-deep .takeoff-price-and-labor-grid {
   table {
     table-layout: fixed;
     width: 100%;
@@ -60,5 +60,14 @@
 
   tr:hover td {
     background-color: $col_blue_palest;
+  }
+
+  .read-only-cell {
+    background: transparent;
+    border: none;
+    outline: none;
+    text-align: right;
+    cursor: default;
+    width: 100%;
   }
 }
