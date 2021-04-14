@@ -11,8 +11,10 @@ import { ProductSetupService } from '../services/product-setup.service';
   templateUrl: './top-navigation.component.html',
   styleUrls: ['./top-navigation.component.scss']
 })
-export class TopNavigationComponent implements  OnInit, OnDestroy {
+export class TopNavigationComponent implements OnInit, OnDestroy {
   isMenuHidden = false;
+  isGainsightIconHidden = true;
+  isSettingsCogHidden = true;
   showTopNav = false;
   itemManager = false;
   showVerticalMenu = false;
@@ -57,8 +59,12 @@ export class TopNavigationComponent implements  OnInit, OnDestroy {
         this.showVerticalMenu = false;
         if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
           this.isLogoHidden = true;
+          this.isGainsightIconHidden = true;
+          this.isSettingsCogHidden = true;
         } else {
           this.isLogoHidden = false;
+          this.isGainsightIconHidden = false;
+          this.isSettingsCogHidden = false;
         }
       });
 

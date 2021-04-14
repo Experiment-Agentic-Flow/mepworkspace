@@ -23,8 +23,6 @@ import { DxLoadMessages } from '../dx-load-message.model';
   styleUrls: ['./new-layout.component.scss']
 })
 export class NewLayoutComponent implements OnInit, OnDestroy {
-  isGainsightIconHidden = true;
-  isSettingsCogHidden = true;
   sidebarWidth = "229px";
   isSidebarExpanded = true;
 
@@ -46,22 +44,6 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
     @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig,
     private aptrinsicService: AptrinsicService,
   ) {
-
-    this.router.events
-      .pipe(
-        takeWhile(() => this.alive),
-        filter(event => event instanceof NavigationEnd)
-      )
-      .subscribe((navEvent: NavigationEnd) => {
-        if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
-          this.isGainsightIconHidden = true;
-          this.isSettingsCogHidden = true;
-        } else {
-          this.isGainsightIconHidden = false;
-          this.isSettingsCogHidden = false;
-        }
-      });
-
     this.ipAddressFacade.loadIpAddress();
 
     this.appSettingsFacade.companySettings$.pipe(
