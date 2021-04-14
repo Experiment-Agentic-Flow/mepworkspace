@@ -36,7 +36,8 @@ export class SummaryFeatureStateService extends StateService {
   isLuckinsPriceUpdateUndefined$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  hideSystems$: Observable<boolean>;  
+  hideSystems$: Observable<boolean>;
+  isFeatureWbs$: Observable<boolean>;
 
   contacts$: Observable<Contact[]>;
   selectedEstimate$: Observable<Estimate>;
@@ -65,11 +66,11 @@ export class SummaryFeatureStateService extends StateService {
     );
     this.isUKLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isEUContent$ = licenseFacade.isEUContent$;
-    this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;    
+    this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = estimatesFacade.selectedEstimate$;
-
+    this.isFeatureWbs$ = licenseFacade.featureWBS$;
     this.luckinsDatePriceUpdateAvailable$ = luckinsFacade.datePriceUpdateAvailable$;
     this.isLuckinsPriceUpdateAvailable$ = luckinsFacade.isPriceUpdatesAvailable$;
     this.isLuckinsPriceUpdateSuccess$ = luckinsFacade.isPriceUpdateSuccess$;
