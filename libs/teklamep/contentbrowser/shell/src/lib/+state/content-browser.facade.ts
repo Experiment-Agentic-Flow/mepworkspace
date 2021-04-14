@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as ContentBrowserActions from '../+state/content-browser.actions';
