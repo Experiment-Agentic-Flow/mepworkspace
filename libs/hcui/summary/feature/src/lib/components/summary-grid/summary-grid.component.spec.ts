@@ -10,7 +10,7 @@ import {
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FilteringService } from '../../services/filtering.service';
 import { GroupingService } from '../../services/grouping.service';
@@ -24,24 +24,24 @@ describe('SummaryGridComponent', () => {
       const stateServiceStub = {
         contentViewType$: of(ContentViewType.NAMechanical),
         selectedEstimateId$: of('estimate-1'),
-        sessionToken$: of({ accessToken: 'accessToken' }),
+        sessionToken$: of({ accessToken: 'accessToken' })
       };
-    
+
       const summaryFacadeStub = {
         priceUpdateEstimateLineItemsLoaded$: EMPTY,
         priceUpdateEstimateLineItems$: EMPTY,
         summaryGridLoaded$: of()
       };
-    
+
       const estimateLineItemSummaryServiceStub = {
         getDataSourceConfiguration: () => EMPTY,
         setGroupKeys() {},
       };
-    
+
       const routerStub = {
         navigate() {},
       };
-    
+
       const summaryGridColumnDefinitionStub = {
         laborTotal: {
           dataField: 'laborTotal',
@@ -59,7 +59,7 @@ describe('SummaryGridComponent', () => {
           dataField: 'netPrice',
         },
       };
-    
+
       const gridConfig = {
         options: {
           editing: {
@@ -87,13 +87,13 @@ describe('SummaryGridComponent', () => {
           dataSource: {},
         },
       };
-    
+
       const gridConfigFactoryStub = {
         getGridOptions() {
           return gridConfig.options;
         },
       };
-    
+
       const groupingServiceStub = {
         addGroups() {},
         selectedGroupIds$: of([]),
@@ -997,7 +997,7 @@ describe('SummaryGridComponent', () => {
 
       const filteringService = TestBed.inject(FilteringService);
       filteringService.filter$ = of(['estimateId', '=', 'selected-estimate-id']);
-      
+
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;
@@ -1018,7 +1018,7 @@ describe('SummaryGridComponent', () => {
 
       const filteringService = TestBed.inject(FilteringService);
       filteringService.filter$ = of(['estimateId', '=', 'selected-estimate-id']);
-      
+
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;
@@ -1041,7 +1041,7 @@ describe('SummaryGridComponent', () => {
       const filterSubject = new BehaviorSubject(['estimateId', '=', 'selected-estimate-id'])
       const filteringService = TestBed.inject(FilteringService);
       filteringService.filter$ = filterSubject.asObservable();
-      
+
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;
@@ -1064,7 +1064,7 @@ describe('SummaryGridComponent', () => {
       const filterSubject = new BehaviorSubject(['estimateId', '=', 'selected-estimate-id'])
       const filteringService = TestBed.inject(FilteringService);
       filteringService.filter$ = filterSubject.asObservable();
-      
+
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;
