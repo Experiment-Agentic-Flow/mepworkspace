@@ -6,7 +6,7 @@ import {
   DxPopupTestDoubleComponent,
 } from '@hcworkspace/devextreme-test-doubles';
 import { SelectionGroupingComponent } from '@hcworkspace/shared/ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxToolbarComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -38,6 +38,7 @@ describe('SummaryToolbarComponent', () => {
           MockComponent(DxToolbarComponent),
         ],
         providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: NotificationService, useFactory: () => notificationServiceStub },
           { provide: GroupingService, useFactory: () => groupPickerServiceStub },
         ],
@@ -138,10 +139,11 @@ describe('SummaryToolbarComponent', () => {
 
       const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
         .componentInstance as DxPopupTestDoubleComponent;
-      const args = { component: { content: jasmine.createSpy('repaint') } };
+      const contentElement = { style: { padding: undefined } }
+      const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
       popup.onContentReady.emit(args);
 
-      expect(args.component.content).toHaveBeenCalled();
+      expect(contentElement.style.padding).toEqual('0');
     });
 
     it('should disable shading on popup for the notifications', () => {
@@ -257,10 +259,11 @@ describe('SummaryToolbarComponent', () => {
 
       const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
         .componentInstance as DxPopupTestDoubleComponent;
-      const args = { component: { content: jasmine.createSpy('repaint') } };
-      popup.onContentReady.emit(args);
-
-      expect(args.component.content).toHaveBeenCalled();
+        const contentElement = { style: { padding: undefined } }
+        const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
+        popup.onContentReady.emit(args);
+  
+        expect(contentElement.style.padding).toEqual('0');
     });
 
     it('show the summary notification component within the popup when the notifications button is clicked', () => {

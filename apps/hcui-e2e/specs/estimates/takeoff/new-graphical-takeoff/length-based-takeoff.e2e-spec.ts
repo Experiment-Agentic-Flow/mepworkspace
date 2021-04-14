@@ -80,7 +80,7 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('0.00');
-      expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('15.800');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('15.800');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('8.560');
@@ -117,7 +117,7 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('0.00');
-      expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('15.800');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('15.800');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('8.560');
@@ -150,7 +150,7 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('16.33');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
-      expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('1.260');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
@@ -181,7 +181,7 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('16.33');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
-      expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('1.260');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
@@ -213,7 +213,7 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('16.33');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
-      expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('1.260');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
@@ -243,7 +243,7 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('16.33');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('16.33');
-      expect(await _auditTrailPage.ReturnLaborHrsText(4)).toBe('1.260');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('4.68');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.361');
