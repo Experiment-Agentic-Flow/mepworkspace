@@ -2,8 +2,8 @@ import { Component, Input, EventEmitter, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-colorselector',
-  templateUrl: './colorselector.component.html',
-  styleUrls: ['./colorselector.component.scss']
+  templateUrl: './color-selector.component.html',
+  styleUrls: ['./color-selector.component.scss']
 })
 export class ColorSelectorComponent {
   @Input() systemColor: string;

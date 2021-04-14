@@ -513,7 +513,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       if (selectedDrawing) {
         this.stateService.loadAnnotationsForDrawing(selectedDrawing.id);
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
-        this.isNoDrawing = this.activeDrawing.name === 'No drawing';
+        this.isNoDrawing = this.activeDrawing.isDigitalDrawing === false;
         this.stateService.loadAllScales();
       }
     });

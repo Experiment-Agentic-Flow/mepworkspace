@@ -132,6 +132,19 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
+  it('deleteEstimateLineItem() should dispatch a deleteEstimateLineItem() action to update the EstimateLineItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const estimateItem: EstimateLineItem = <any>{};
+    subject.deleteEstimateLineItem("123456");
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.deleteEstimateLineItem({ itemId: "123456" })
+    );
+  });
+
   it('isEstimateItemCreated$ should return true if estimateLineItem has been created', () => {
     const storeMock = TestBed.inject(Store);
     spyOn(storeMock, 'select').and.callFake((selector) => {

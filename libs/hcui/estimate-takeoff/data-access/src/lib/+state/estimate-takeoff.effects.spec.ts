@@ -19,6 +19,7 @@ describe('EstimateTakeoffEffects', () => {
       addItem() { },
       createLuckinsItemWithPrice() { },
       createEstimateLineItem() { },
+      deleteEstimateLineItem() { },
       calculateAssemblyPriceLabor() {return of()},
       updateEstimateLineItemQuantity(){return of()}
     };
@@ -182,6 +183,44 @@ describe('EstimateTakeoffEffects', () => {
     });
   });
 
+  describe('deleteEstimateLineItem$', () => {
+    it('should call deleteEstimateLineItem() method and dispatch deleteEstimateLineItemSuccess() action when service result is valid', () => {
+      const estimateItem: EstimateLineItem = <any>{ id: '1' };
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'success');
+
+      actions$.next(EstimateTakeoffActions.deleteEstimateLineItem({ itemId: "12345" }));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.deleteEstimateLineItem$.subscribe(action => emits.push(action));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteEstimateLineItemSuccess());
+      expect(serviceSpy).toHaveBeenCalledWith("12345")
+    });
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.deleteEstimateLineItem()', () => {
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      const errorMessage = { message: 'Server error' };
+      estimateItemService.deleteEstimateLineItem = jasmine.createSpy('deleteEstimateLineItem').and.returnValue(throwError(errorMessage));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      actions$.next(EstimateTakeoffActions.deleteEstimateLineItem({ itemId: "12345" }));
+
+      const emits = [];
+      effect.deleteEstimateLineItem$.subscribe(action => emits.push(action));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      expect(createToastSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('updateEstimateLineItemQuantity$', () => {
     it('should call updateEstimateLineItemQuantity() method and dispatch updateEstimateLineItemQuantitySuccess() action when service result is valid', () => {
       const estimateItem: EstimateLineItem = <any>{ id: '1' };
@@ -201,7 +240,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(serviceSpy).toHaveBeenCalledWith("12345",789)
     });
 
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem()', () => {
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.updateEstimateLineItemQuantity()', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');

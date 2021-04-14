@@ -133,6 +133,8 @@ describe('WorkBreakdownSelectionComponent', () => {
   });
 
   it('should emit onManageWbsOptionClicked on onManageWbsClicked()', () => {
+    fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
+    component = fixture.componentInstance;
     spyOn(component.onManageWbsOptionClicked, 'emit');
 
     component.onManageWbsClicked();
