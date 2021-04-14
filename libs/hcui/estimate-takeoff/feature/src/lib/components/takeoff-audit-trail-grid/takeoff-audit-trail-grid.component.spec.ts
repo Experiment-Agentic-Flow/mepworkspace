@@ -523,7 +523,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  it('should hide `wbsTags` column when featureWBS$ is false', () => {
+  it('should hide `workBreakdown1` column when featureWBS$ is false', () => {
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
 
@@ -535,7 +535,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     fixture.detectChanges();
 
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('wbsTags', 'visible', false);
+    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('workBreakdown1', 'visible', false);
   });
 
   it('should provide a storage key for saving grid state that is unique for the user and the audit trail grid', () => {
