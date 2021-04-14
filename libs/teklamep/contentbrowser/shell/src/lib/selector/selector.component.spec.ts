@@ -42,6 +42,7 @@ describe('SelectorComponent', () => {
     store = TestBed.inject<Store<{ TreeView: TreeViewState }>>(Store) as MockStore<{
       TreeView: TreeViewState;
     }>;
+    contentBrowserFacade = TestBed.inject(ContentBrowserFacade) as ContentBrowserFacade;
   });
 
   beforeEach(() => {
@@ -52,5 +53,46 @@ describe('SelectorComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should expand', () => {
+    const testEvent = 'testEvent';
+    const expectedResult = [testEvent];
+
+    spyOn(contentBrowserFacade, 'updateSelectedFilters');
+    component.itemExpanded(testEvent);
+
+    expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
+  });
+
+  it('should collapse', () => {
+    component.selectedFilterIds = ['testEvent1', 'testEvent2', 'testEvent3'];
+    const expectedResult = ['testEvent1'];
+
+    spyOn(contentBrowserFacade, 'updateSelectedFilters');
+    component.itemCollapsed('testEvent2');
+
+    expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
+  });
+
+  it('change selection', () => {
+    const testEvent = 'testEvent';
+
+    spyOn(contentBrowserFacade, 'updateSelectedFilters');
+    spyOn(contentBrowserFacade, 'updateFiltersCategories');
+    component.selectionChanged(testEvent);
+
+    expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(testEvent);
+    expect(contentBrowserFacade.updateFiltersCategories).toHaveBeenCalled();
+  });
+
+  it('change senection index', () => {
+    component.selectedFilterIds = ['testEvent1', 'testEvent2', 'testEvent3'];
+    const expectedResult = ['testEvent1'];
+
+    spyOn(contentBrowserFacade, 'updateSelectedFilters');
+    component.selectionIndexChanged(1);
+
+    expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
   });
 });
