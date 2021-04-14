@@ -501,48 +501,5 @@ describe('ContactsComponent', () => {
         });
       })
     );
-
-    // using
-    //   .cases([true, true], [true, false])
-    //   .it('should return true when press OK to discard changes', (isChangedForm, isEdit) => {
-    //     spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
-    //     spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
-    //     fixture = TestBed.createComponent(ContactsComponent);
-    //     component = fixture.componentInstance;
-    //     const formChanged = {
-    //       isChangedForm: isChangedForm,
-    //       isEdit: isEdit,
-    //     };
-    //     component.onFormContactChanged(formChanged);
-    //     fixture.detectChanges();
-    //     const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
-
-    //     component.canDeactivate();
-
-    //     const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
-    //     expect(cancelButtonResult).toBeTruthy();
-    //   });
-
-    // using
-    //   .cases([true, true], [true, false])
-    //   .it('should return false when press second button on discard changes', (isChangedForm, isEdit) => {
-    //     spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
-    //     spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
-    //     fixture = TestBed.createComponent(ContactsComponent);
-    //     component = fixture.componentInstance;
-    //     const formChanged = {
-    //       isChangedForm: isChangedForm,
-    //       isEdit: isEdit,
-    //     };
-    //     component.onFormContactChanged(formChanged);
-    //     fixture.detectChanges();
-    //     const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
-
-    //     component.canDeactivate();
-
-    //     const okButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[1].onClick({});
-
-    //     expect(okButtonResult).toBeFalsy();
-    //   });
   });
 });
