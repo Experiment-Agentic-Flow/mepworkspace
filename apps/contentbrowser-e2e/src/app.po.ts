@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { browser, by, element } from 'protractor';
 
 export class AppPage {
