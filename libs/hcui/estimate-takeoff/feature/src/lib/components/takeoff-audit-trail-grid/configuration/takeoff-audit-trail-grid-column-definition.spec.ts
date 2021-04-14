@@ -6,7 +6,6 @@ import {
   WorkBreakdownCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { assert } from 'console';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
@@ -43,9 +42,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'workBreakdown',
+        propertyName: 'workBreakdown1',
         expected: {
-          dataField: 'wbsTags',
+          dataField: 'workBreakdown1',
           alignment: 'left',
           customCellTemplate: {
             templateName: 'workBreakdownTemplate',
