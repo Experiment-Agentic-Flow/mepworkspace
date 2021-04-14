@@ -19,12 +19,12 @@ export const SearchItemCH = {
   ItemDescription: 'Polypipe PB1010 90Deg 10mm Elbow&Sleeve',
   Size: '4.5x25.5mm',
   Quantity: '5.00',
-  Price: '5.55',
+  Price: '5.88',
   DiscountMultiplier: '1.000',
-  NetPrice: '5.55',
+  NetPrice: '5.88',
   Labor: '0.170',
   PriceLaborUnit: '1',
-  TotalPrice: '27.75', //price * quantity
+  TotalPrice: '29.40', //price * quantity
   TotalLabor: '0.850',
   PriceTabPricePerLaborUnit: '1',
   LaborTabPricePerLaborUnit: '1'
@@ -32,8 +32,8 @@ export const SearchItemCH = {
 
 export const SearchItemUSElectrical = {
   Keyword: 'elbow',
-  CatalogNumber: '2-1/2_45DEG_EMT',
-  ItemDescription: 'Elbow 45 Degree - EMT',
+  CatalogNumber: '2-1/2_30DEG_EMT',
+  ItemDescription: 'Elbow 30 Degree - EMT',
   Size: '2-1/2',
   Quantity: '5.00',
   Price: '5,054.00',
