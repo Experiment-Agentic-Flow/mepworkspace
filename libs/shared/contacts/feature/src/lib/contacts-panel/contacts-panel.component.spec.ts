@@ -8,6 +8,8 @@ import { ContactsPanelComponent } from './contacts-panel.component';
 import { Contact } from '@hcworkspace/shared/contacts/data-access';
 import { using } from 'jasmine-test-cases';
 import * as dialog from 'devextreme/ui/dialog';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { debug } from 'console';
 
 describe('ContactsPanelComponent', () => {
   let component: ContactsPanelComponent;
@@ -27,6 +29,9 @@ describe('ContactsPanelComponent', () => {
     postalCode: '',
     country: '',
   };
+
+  const testContactWithId = testContact;
+  testContactWithId.id = '1';
 
   const emptyContact: Contact = {
     id: '',
@@ -179,6 +184,44 @@ describe('ContactsPanelComponent', () => {
         expect(component.closeContactsPanel.emit).not.toHaveBeenCalled();
       })
     );
+
+    it('should call quitEditConfirmation for edit and when form changed ', () => {
+      component.isEdit = true;
+      component.contactForm.markAsDirty();
+      component.contactForm.markAsTouched();
+
+      const dialogService = TestBed.inject(ConfirmationDialog);
+      const spyQuitEditConfirmation = spyOn(dialogService, 'quitEditConfirmation').and.returnValue(
+        <any>Promise.resolve()
+      );
+      const spyQuitCreateConfirmation = spyOn(dialogService, 'quitCreateConfirmation').and.returnValue(
+        <any>Promise.resolve()
+      );
+
+      component.onClosePanel();
+
+      expect(spyQuitEditConfirmation).toHaveBeenCalledTimes(1);
+      expect(spyQuitCreateConfirmation).not.toHaveBeenCalled();
+    });
+
+    it('should call quitCreateConfirmation for create and when form changed ', () => {
+      component.isEdit = false;
+      component.contactForm.markAsDirty();
+      component.contactForm.markAsTouched();
+
+      const dialogService = TestBed.inject(ConfirmationDialog);
+      const spyQuitCreateConfirmation = spyOn(dialogService, 'quitCreateConfirmation').and.returnValue(
+        <any>Promise.resolve()
+      );
+      const spyQuitEditConfirmation = spyOn(dialogService, 'quitEditConfirmation').and.returnValue(
+        <any>Promise.resolve()
+      );
+
+      component.onClosePanel();
+
+      expect(spyQuitCreateConfirmation).toHaveBeenCalledTimes(1);
+      expect(spyQuitEditConfirmation).not.toHaveBeenCalled();
+    });
   });
 
   it('should have email validator on email form control', fakeAsync(() => {
@@ -240,15 +283,19 @@ describe('ContactsPanelComponent', () => {
   });
 
   describe('onOpenPanel', () => {
-    it('onOpenPanel should reset panel', () => {
-      spyOn(component, 'reset');
+    using
+      .cases([emptyContact], [null], [undefined])
+      .it('should reset panel on create and no changes on form', (contact) => {
+        component.selectedContact = contact;
 
-      component.onOpenPanel();
+        spyOn(component, 'reset');
 
-      expect(component.reset).toHaveBeenCalledTimes(1);
-    });
+        component.onOpenPanel();
 
-    it('onOpenPanel should not reset panel if the form are undefined', () => {
+        expect(component.reset).toHaveBeenCalledTimes(1);
+      });
+
+    it('should not reset panel if the form are undefined', () => {
       component.selectedContact = emptyContact;
       fixture.detectChanges();
       component.contactForm = undefined;
@@ -259,23 +306,9 @@ describe('ContactsPanelComponent', () => {
     });
 
     it('should switch contact on panel when the form is changed and the dialog result is true', fakeAsync(() => {
-      component.isEdit = true;
       component.contactForm.markAsDirty();
       component.contactForm.markAsTouched();
-      component.selectedContact = {
-        id: '1',
-        firstName: 'John',
-        lastName: 'Smith',
-        email: 'email@email.com',
-        phoneNumber: '',
-        company: 'Trimble',
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-        country: '',
-      };
+      component.selectedContact = testContactWithId;
 
       spyOn<any>(component, 'resetAndPatch');
 
@@ -289,114 +322,16 @@ describe('ContactsPanelComponent', () => {
       tick(1000);
 
       expect(confirmSpy).toHaveBeenCalled();
-
       expect(component['resetAndPatch']).toHaveBeenCalledTimes(1);
     }));
 
-    it('should switch to create contact on panel when the form is changed and the dialog result is true', fakeAsync(() => {
-      component.isEdit = false;
-      component.contactForm.markAsDirty();
-      component.contactForm.markAsTouched();
-      component.selectedContact = {
-        id: '',
-        firstName: null,
-        lastName: null,
-        email: null,
-        phoneNumber: '',
-        company: null,
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-        country: '',
-      };
-
-      spyOn(component, 'reset');
-
-      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-        show() {
-          return Promise.resolve(true);
-        },
-      });
-
-      component.onOpenPanel();
-      tick(1000);
-
-      expect(confirmSpy).toHaveBeenCalled();
-
-      expect(component.reset).toHaveBeenCalledTimes(1);
-    }));
-
-    const testCases = [
-      {
-        contact: {
-          id: '1',
-          firstName: 'John',
-          lastName: 'Smith',
-          email: 'email@email.com',
-          phoneNumber: '',
-          company: 'Trimble',
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        isEdit: true,
-      },
-      {
-        contact: {
-          id: '',
-          firstName: null,
-          lastName: null,
-          email: null,
-          phoneNumber: '',
-          company: null,
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        },
-        isEdit: false,
-      },
-    ];
-
-    testCases.forEach((test) => {
-      it('should set isEdit value based on the selectedContact object input', () => {
-        component.selectedContact = test.contact;
-        fixture.detectChanges();
-
-        component.onOpenPanel();
-
-        expect(component.isEdit).toEqual(test.isEdit);
-      });
-
-      it('should not switch contact on panel when the form is changed and not have answwer from confirmation dialog', () => {
+    using.cases([emptyContact], [null], [undefined]).it(
+      'should switch to create contact on panel when the form is changed and the dialog result is true',
+      fakeAsync((contact) => {
         component.contactForm.markAsDirty();
         component.contactForm.markAsTouched();
-        component.selectedContact = test.contact;
-
+        component.selectedContact = contact;
         spyOn(component, 'reset');
-
-        component.onOpenPanel();
-
-        expect(component.reset).not.toHaveBeenCalled();
-      });
-
-      it('should switch contact on panel when the form is changed and the dialog result is true', fakeAsync(() => {
-        component.isEdit = test.isEdit;
-        component.contactForm.markAsDirty();
-        component.contactForm.markAsTouched();
-        component.selectedContact = test.contact;
-        if (test.contact.id === '1') {
-          spyOn<any>(component, 'resetAndPatch');
-        } else {
-          spyOn(component, 'reset');
-        }
 
         const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
           show() {
@@ -408,20 +343,100 @@ describe('ContactsPanelComponent', () => {
         tick(1000);
 
         expect(confirmSpy).toHaveBeenCalled();
+        expect(component.reset).toHaveBeenCalledTimes(1);
+      })
+    );
 
-        if (test.contact.id === '1') {
-          expect(component['resetAndPatch']).toHaveBeenCalledTimes(1);
-        } else {
-          expect(component.reset).toHaveBeenCalledTimes(1);
-        }
-      }));
+    const testCases = [
+      {
+        contact: testContactWithId,
+        isEdit: true,
+      },
+      {
+        contact: emptyContact,
+        isEdit: false,
+      },
+      {
+        contact: null,
+        isEdit: false,
+      },
+      {
+        contact: undefined,
+        isEdit: false,
+      },
+    ];
+
+    testCases.forEach((test) => {
+      it('should set isEdit value based on the selectedContact object input when form not changed', () => {
+        component.selectedContact = test.contact;
+        fixture.detectChanges();
+
+        component.onOpenPanel();
+
+        expect(component.isEdit).toEqual(test.isEdit);
+      });
+
+      it('should set isEdit value based on the selectedContact object input when form changed and dialog result confirm the action', () => {
+        component.selectedContact = test.contact;
+        component.contactForm.markAsDirty;
+        component.contactForm.markAsTouched;
+        fixture.detectChanges();
+
+        spyOn(dialog, 'custom').and.returnValue({
+          show() {
+            return Promise.resolve(true);
+          },
+        });
+
+        component.onOpenPanel();
+
+        expect(component.isEdit).toEqual(test.isEdit);
+      });
+
+      using.cases([true], [false]).fit(
+        'should keep isEdit value when form changed and dialog result cancel the action',
+        fakeAsync((isEdit) => {
+          debugger;
+          component.isEdit = isEdit;
+          component.selectedContact = test.contact;
+          component.contactForm.patchValue(testContact);
+          component.contactForm.markAsDirty;
+          component.contactForm.markAsTouched;
+          fixture.detectChanges();
+
+          spyOn(dialog, 'custom').and.returnValue({
+            show() {
+              return Promise.resolve(false);
+            },
+          });
+
+          component.onOpenPanel();
+          tick(1000);
+
+          expect(component.isEdit).toEqual(isEdit);
+        })
+      );
+
+      it('should not switch contact on panel when the form is changed and not have answer from confirmation dialog', () => {
+        component.contactForm.markAsDirty();
+        component.contactForm.markAsTouched();
+        component.selectedContact = test.contact;
+
+        spyOn(component, 'reset');
+        spyOn<any>(component, 'resetAndPatch');
+
+        component.onOpenPanel();
+
+        expect(component.reset).not.toHaveBeenCalled();
+        expect(component['resetAndPatch']).not.toHaveBeenCalled();
+      });
 
       it('should not switch contact on panel when the dialog result is false', fakeAsync(() => {
-        component.isEdit = test.isEdit;
         component.contactForm.markAsDirty();
         component.contactForm.markAsTouched();
         component.selectedContact = test.contact;
         spyOn(component, 'reset');
+        spyOn<any>(component, 'resetAndPatch');
 
         const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
           show() {
@@ -435,6 +450,7 @@ describe('ContactsPanelComponent', () => {
         expect(confirmSpy).toHaveBeenCalled();
 
         expect(component.reset).not.toHaveBeenCalled();
+        expect(component['resetAndPatch']).not.toHaveBeenCalled();
       }));
     });
   });
@@ -607,8 +623,7 @@ describe('ContactsPanelComponent', () => {
 
   it('get() selectedContact should get the selected Contact', () => {
     component.isPanelOpen = true;
-    const selectedContact = testContact;
-    selectedContact.id = '1';
+    const selectedContact = testContactWithId;    
     component.selectedContact = selectedContact;
     fixture.detectChanges();
 
