@@ -671,7 +671,7 @@ export class CanvasManager implements IMEPCanvas {
       this.toggleShadows(Config.renderShadows);
 
       if (defaultSelectedId) {
-        var groupId = Selector.getObjectGroupIdById(defaultSelectedId);
+        const groupId = Selector.getObjectGroupIdById(defaultSelectedId);
         this.selectObjectsByGroupId(groupId, false);
       }
 
