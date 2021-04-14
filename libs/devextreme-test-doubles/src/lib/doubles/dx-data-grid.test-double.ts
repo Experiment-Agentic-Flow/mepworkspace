@@ -159,6 +159,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() showEditorAlways;
   @Input() calculateCellValue;
   @Input() allowHeaderFiltering;
+  @Input() customizeText;
 }
 
 @Component({ selector: 'dxo-selection', template: '' })
