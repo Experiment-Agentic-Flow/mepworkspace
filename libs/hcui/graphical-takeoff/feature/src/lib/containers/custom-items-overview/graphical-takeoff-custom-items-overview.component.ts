@@ -24,6 +24,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
 
   viewType$ = this.stateService.contentViewType$;
   isTakeoffItemSliderOpened = false;
+  selectedWbsNode$: Observable<WbsNode>;
   @Input() shouldDeselectRow: BehaviorSubject<boolean>;
   isCustomFormSubmitted = false;
   isCustomFormCleared = false;
@@ -72,8 +73,10 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
       this.featureWbs = featureWBS;
       if (featureWBS) {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
+        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
       } else {
         this.wbsNodes$ = EMPTY;
+        this.selectedWbsNode$ = EMPTY;
       }
     });
 
