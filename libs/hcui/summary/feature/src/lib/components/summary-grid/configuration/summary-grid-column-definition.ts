@@ -212,7 +212,7 @@ export class SummaryGridColumnDefinition {
 
   get workBreakdown(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'workBreakdown',
+      dataField: 'workBreakdown1',
       caption: this.translocoService.translate('summary.grouping.workBreakdown'),
       visible: false,
       allowFiltering: true,

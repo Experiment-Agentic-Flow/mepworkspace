@@ -11,7 +11,7 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
 })
 export class TakeoffAuditTrailGridNaElectricalConfig {
   options: MEPGridOptions;
-  
+
   constructor(private columnDefinitions: TakeoffAuditTrailGridColumnDefinition, private stateService: StateService) {
     this.options = createGridOptions({
       columns: this.getGridColumns()
@@ -26,7 +26,7 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
-      this.columnDefinitions.workBreakdown,
+      this.columnDefinitions.workBreakdown1,
       this.columnDefinitions.quantity,
       this.columnDefinitions.price,
       this.columnDefinitions.discountMultiplier,
