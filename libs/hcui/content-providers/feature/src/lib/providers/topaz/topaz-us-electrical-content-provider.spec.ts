@@ -173,7 +173,7 @@ describe('Topaz US Electrical Content Provider', () => {
           longDescription: 'item-description',
           measureType: 'Other',
           trimbleLabor: 1.5,
-          laborUnit: 'EACH',
+          laborUnit: 'C',
           usPrice: 10,
           size: 'size',
           itemId: 'item-id',
@@ -199,7 +199,7 @@ describe('Topaz US Electrical Content Provider', () => {
         manufacturerName: 'manufacturer',
         measureType: ItemMeasureType.Count,
         priceLaborUnit: 100,
-        priceLaborUnitMeasure: 'EACH',
+        priceLaborUnitMeasure: '',
         size: 'size',
         unitPrice: 10
       });
@@ -211,7 +211,7 @@ describe('Topaz US Electrical Content Provider', () => {
       searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of(({
           longDescription: 'item-description',
           measureType: 'Length',
-          laborUnit: 'EACH',
+          laborUnit: 'C',
           usPrice: 10,
           size: 'size',
           itemId: 'item-id',
@@ -237,7 +237,7 @@ describe('Topaz US Electrical Content Provider', () => {
         manufacturerName: 'manufacturer',
         measureType: ItemMeasureType.Length,
         priceLaborUnit: 1,
-        priceLaborUnitMeasure: 'EACH',
+        priceLaborUnitMeasure: '',
         size: 'size',
         unitPrice: 10
       });
