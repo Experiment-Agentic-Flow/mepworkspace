@@ -15,7 +15,7 @@ import {
   SummaryRequestOptions,
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, switchMap, take, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, switchMap, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
@@ -62,11 +62,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.setupGridOptions();
-
-      //allow workBreakdown only when isFeatureWbs$ fflag is enabled
-      this.stateService.isFeatureWbs$.pipe(take(1)).subscribe((isWbsEnabled) => {
-        this.gridOptions.columns.find((col) => col.dataField === 'workBreakdown1').allowGrouping = isWbsEnabled;
-      });
 
       this.groupingService.addGroups(
         this.gridOptions.columns
