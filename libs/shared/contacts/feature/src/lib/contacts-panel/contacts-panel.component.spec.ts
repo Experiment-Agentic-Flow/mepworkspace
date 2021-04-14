@@ -376,10 +376,10 @@ describe('ContactsPanelComponent', () => {
         expect(component.isEdit).toEqual(test.isEdit);
       });
 
-      it('should set isEdit value based on the selectedContact object input when form changed and dialog result confirm the action', () => {
+      it('should set isEdit value based on the selectedContact object input when form changed and dialog result confirm the action', fakeAsync(() => {
         component.selectedContact = test.contact;
-        component.contactForm.markAsDirty;
-        component.contactForm.markAsTouched;
+        component.contactForm.markAsDirty();
+        component.contactForm.markAsTouched();
         fixture.detectChanges();
 
         spyOn(dialog, 'custom').and.returnValue({
@@ -389,19 +389,40 @@ describe('ContactsPanelComponent', () => {
         });
 
         component.onOpenPanel();
+        tick(1000);
 
         expect(component.isEdit).toEqual(test.isEdit);
-      });
+      }));
 
-      using.cases([true], [false]).fit(
+      it('should keep form value when form changed and try to change contact and dialog result cancel the action', fakeAsync(() => {
+        component.selectedContact = test.contact;
+        const formContact = testContact;
+        formContact.id = '2';
+        component.contactForm.patchValue(formContact);
+        component.contactForm.markAsDirty();
+        component.contactForm.markAsTouched();
+
+        fixture.detectChanges();
+
+        spyOn(dialog, 'custom').and.returnValue({
+          show() {
+            return Promise.resolve(false);
+          },
+        });
+
+        component.onOpenPanel();
+        tick(1000);
+
+        expect(component.selectedContact).toEqual(formContact);
+      }));
+
+      using.cases([true], [false]).it(
         'should keep isEdit value when form changed and dialog result cancel the action',
         fakeAsync((isEdit) => {
-          debugger;
-          component.isEdit = isEdit;
           component.selectedContact = test.contact;
-          component.contactForm.patchValue(testContact);
-          component.contactForm.markAsDirty;
-          component.contactForm.markAsTouched;
+          component.contactForm.markAsDirty();
+          component.contactForm.markAsTouched();
+          component.isEdit = isEdit;
           fixture.detectChanges();
 
           spyOn(dialog, 'custom').and.returnValue({
@@ -623,7 +644,7 @@ describe('ContactsPanelComponent', () => {
 
   it('get() selectedContact should get the selected Contact', () => {
     component.isPanelOpen = true;
-    const selectedContact = testContactWithId;    
+    const selectedContact = testContactWithId;
     component.selectedContact = selectedContact;
     fixture.detectChanges();
 
