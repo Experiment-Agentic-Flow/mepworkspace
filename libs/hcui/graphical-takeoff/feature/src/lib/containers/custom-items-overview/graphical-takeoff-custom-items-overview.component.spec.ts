@@ -30,6 +30,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     },
     estimateItemServiceLoadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {},
     featureWBS$: EMPTY,
+    lastUsedNode$: EMPTY,
     isEstimateItemCreated$: EMPTY,
     isEstimateItemError$: EMPTY,
     get isEUContent$() {
@@ -92,6 +93,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isSwissRegion$ = of();
     component.isEUContent$ = of();
     component.estimateIndustry$ = of();
+    component.selectedWbsNode$ = of();
     fixture.detectChanges();
   }));
 
@@ -299,7 +301,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
       }
   );
-  
+
   it('should set the top position and height of add takeoff item slider panel', () => {
     const takeoffAddCustomItemComponent = fixture.debugElement
       .query(By.directive(TakeoffAddCustomItemComponent))
@@ -307,5 +309,40 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
 
     expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 48px)');
     expect(takeoffAddCustomItemComponent.panelTopPosition).toEqual('48px');
+  });
+
+  it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
+    stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
+    stateService.featureWBS$ = of(true);
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.featureWBS$ = of(true);
+    component.isEstimateItemCreated$ = of();
+    component.isEstimateItemError$ = of();
+    component.isCustomItemSubmitted$ = of();
+    fixture.detectChanges();
+
+    const emit = [];
+    component.selectedWbsNode$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(wbsNode);
+  });
+
+  it('should set selectedWbsNode$ to EMPTY when featureWBS$ is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureWBS$ = of(false);
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.featureWBS$ = of(false);
+    component.isEstimateItemCreated$ = of();
+    component.isEstimateItemError$ = of();
+    component.isCustomItemSubmitted$ = of();
+    fixture.detectChanges();
+
+    expect(component.selectedWbsNode$).toBe(EMPTY);
   });
 });

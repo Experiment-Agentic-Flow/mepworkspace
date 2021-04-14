@@ -240,6 +240,7 @@
   [panelTopPosition]="'48px'"
   [panelHeight]="'calc(100% - 48px)'"
   [wbsNodes]="wbsNodes$ | async"
+  [selectedWbsNode]="selectedWbsNode$ | async"
   [featureWbs]="featureWbs"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
