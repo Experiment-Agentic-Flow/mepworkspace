@@ -122,5 +122,10 @@
   "CustomItemManufacturerUpdated": "Custom Manufacturer Updated",
   "CustomItemQuantityIsInitial": "Length Based",
   "CustomItemQuantityIsUpdated": "Count Based",
-  "DiscountMultiplier": "1.000"
+  "ReturnedQuantity": "54.18",
+  "ReturnedQuantityMetric": "17.21",
+  "ReturnedTotalPrice": "30.07",
+  "ReturnedTotalPriceMetric": "9.55", 
+  "ReturnedTotalLaborHrs": "45.145",
+  "ReturnedTotalLaborHrsMetric": "14.340"
 }
