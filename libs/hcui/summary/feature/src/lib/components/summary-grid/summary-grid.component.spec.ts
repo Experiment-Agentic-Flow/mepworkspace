@@ -646,6 +646,59 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('grouping', () => {
+    it('should allowGrouping for workBreakdown only when isFeatureWbs flag is true', () => {
+      const groupingService = TestBed.inject(GroupingService);
+      const addGroupsSpy = spyOn(groupingService, 'addGroups');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isFeatureWbs$ = of(true);
+
+      const configFactory = TestBed.inject(SummaryGridConfigFactory);
+      configFactory.getGridOptions = () => {
+        return {
+          ...createGridOptions({
+            columns: [
+              <any>{ dataField: 'workBreakdown1', caption: 'workBreakdown', allowGrouping: false },
+              <any>{ dataField: 'columnB', caption: 'columnB', allowGrouping: true },
+            ],
+          }),
+        };
+      };
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      expect(addGroupsSpy).toHaveBeenCalledWith([
+        { id: 'workBreakdown1', name: 'workBreakdown' },
+        { id: 'columnB', name: 'columnB' },
+      ]);
+    });
+
+    it('should NOT allowGrouping for workBreakdown when isFeatureWbs flag is false', () => {
+      const groupingService = TestBed.inject(GroupingService);
+      const addGroupsSpy = spyOn(groupingService, 'addGroups');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isFeatureWbs$ = of(false);
+
+      const configFactory = TestBed.inject(SummaryGridConfigFactory);
+      configFactory.getGridOptions = () => {
+        return {
+          ...createGridOptions({
+            columns: [
+              <any>{ dataField: 'workBreakdown1', caption: 'workBreakdown', allowGrouping: false },
+              <any>{ dataField: 'columnB', caption: 'columnB', allowGrouping: true },
+            ],
+          }),
+        };
+      };
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      expect(addGroupsSpy).toHaveBeenCalledWith([{ id: 'columnB', name: 'columnB' }]);
+    });
+
     it('should register only those columns that are configured to be allowed for grouping with the group picker', () => {
       const groupingService = TestBed.inject(GroupingService);
       const addGroupsSpy = spyOn(groupingService, 'addGroups');

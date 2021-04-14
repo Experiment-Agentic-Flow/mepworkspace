@@ -25,7 +25,7 @@ export class TakeoffAuditTrailGridSwissConfig {
     return [
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
-      this.columnDefinitions.workBreakdown1,
+      this.columnDefinitions.workBreakdown,
       this.columnDefinitions.quantity,
       this.columnDefinitions.price,
       this.columnDefinitions.discountMultiplier,

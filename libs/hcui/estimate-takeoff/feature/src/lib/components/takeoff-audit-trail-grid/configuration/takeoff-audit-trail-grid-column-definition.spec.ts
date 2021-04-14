@@ -42,7 +42,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'workBreakdown1',
+        propertyName: 'workBreakdown',
         expected: {
           dataField: 'workBreakdown1',
           alignment: 'left',
