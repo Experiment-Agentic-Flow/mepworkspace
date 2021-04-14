@@ -35,7 +35,7 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-in
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { ManageWorkBreakdownsComponent } from './components/manage-work-breakdowns/manage-work-breakdowns.component';
 import { AccordionComponent } from './components/accordion/accordion.component';
-import { PricingLaborReadOnlyComponent } from './components/pricing-labor-read-only/pricing-labor-read-only.component';
+import { PriceAndLaborComponent } from './components/price-and-labor/price-and-labor.component';
 
 @NgModule({
   imports: [
@@ -81,7 +81,7 @@ import { PricingLaborReadOnlyComponent } from './components/pricing-labor-read-o
     AutoFocusDirective,
     ManageWorkBreakdownsComponent,
     AccordionComponent,
-    PricingLaborReadOnlyComponent,
+    PriceAndLaborComponent,
   ],
 
   exports: [

@@ -2,11 +2,11 @@ import { Component, Input, OnInit } from '@angular/core';
 import { PriceLaborQuantity } from './../../models/price-labor-quantity';
 
 @Component({
-  selector: 'mep-pricing-labor-read-only',
-  templateUrl: './pricing-labor-read-only.component.html',
-  styleUrls: ['./pricing-labor-read-only.component.scss'],
+  selector: 'mep-price-and-labor',
+  templateUrl: './price-and-labor.component.html',
+  styleUrls: ['./price-and-labor.component.scss'],
 })
-export class PricingLaborReadOnlyComponent implements OnInit {
+export class PriceAndLaborComponent implements OnInit {
   @Input() priceLaborQuantity: PriceLaborQuantity;
   @Input() showPriceLaborUnitColumn = true;
   @Input() currencySymbol: string;

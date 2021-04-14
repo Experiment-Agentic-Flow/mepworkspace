@@ -2,23 +2,23 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { PricingLaborReadOnlyComponent } from './pricing-labor-read-only.component';
+import { PriceAndLaborComponent } from './price-and-labor.component';
 
-describe('PricingLaborReadOnlyComponent', () => {
-  let component: PricingLaborReadOnlyComponent;
-  let fixture: ComponentFixture<PricingLaborReadOnlyComponent>;
+describe('PriceAndLaborComponent', () => {
+  let component: PriceAndLaborComponent;
+  let fixture: ComponentFixture<PriceAndLaborComponent>;
 
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        declarations: [PricingLaborReadOnlyComponent],
+        declarations: [PriceAndLaborComponent],
         imports: [TranslocoTestingModule, DevextremeTestDoublesModule, TranslocoLocaleModule.init()],
       }).compileComponents();
     })
   );
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(PricingLaborReadOnlyComponent);
+    fixture = TestBed.createComponent(PriceAndLaborComponent);
     component = fixture.componentInstance;
     component.priceLaborQuantity = {
       price: { price: 12, totalPrice: 11111 },
@@ -34,7 +34,7 @@ describe('PricingLaborReadOnlyComponent', () => {
   });
 
   it('ngOnChanges() should initialize the priceLaborQuantity and set totals for price and labor', () => {
-    const fixture = TestBed.createComponent(PricingLaborReadOnlyComponent);
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
     const component = fixture.componentInstance;
 
     const priceLaborQuantity = {
@@ -63,7 +63,7 @@ describe('PricingLaborReadOnlyComponent', () => {
 
   describe('Total Price Value', () => {
     it('should calculate total price and set the new price for priceLaborQuantity if totals calculation is enabled', async () => {
-      const fixture = TestBed.createComponent(PricingLaborReadOnlyComponent);
+      const fixture = TestBed.createComponent(PriceAndLaborComponent);
       const component = fixture.componentInstance;
 
       component.priceLaborQuantity = {
@@ -80,7 +80,7 @@ describe('PricingLaborReadOnlyComponent', () => {
     });
 
     it('should calculate total price of 0 when the price is 0', async () => {
-      const fixture = TestBed.createComponent(PricingLaborReadOnlyComponent);
+      const fixture = TestBed.createComponent(PriceAndLaborComponent);
       const component = fixture.componentInstance;
 
       component.priceLaborQuantity = {
@@ -97,7 +97,7 @@ describe('PricingLaborReadOnlyComponent', () => {
     });
 
     it('should calculate total price of 0 when the priceLaborUnit is not set', async () => {
-      const fixture = TestBed.createComponent(PricingLaborReadOnlyComponent);
+      const fixture = TestBed.createComponent(PriceAndLaborComponent);
       const component = fixture.componentInstance;
 
       component.priceLaborQuantity = {
@@ -114,7 +114,7 @@ describe('PricingLaborReadOnlyComponent', () => {
     });
 
     it('should format the total price to 2dp', () => {
-      const fixture = TestBed.createComponent(PricingLaborReadOnlyComponent);
+      const fixture = TestBed.createComponent(PriceAndLaborComponent);
       const component = fixture.componentInstance;
 
       component.priceLaborQuantity = <any>{
@@ -131,7 +131,7 @@ describe('PricingLaborReadOnlyComponent', () => {
     });
 
     it('should NOT calculate total price when totals calculations have been disabled', () => {
-      const fixture = TestBed.createComponent(PricingLaborReadOnlyComponent);
+      const fixture = TestBed.createComponent(PriceAndLaborComponent);
       const component = fixture.componentInstance;
       component.totalsCalculationsEnabled = false;
 
@@ -151,7 +151,7 @@ describe('PricingLaborReadOnlyComponent', () => {
 
   describe('Total Labor Value', () => {
     it('should calculate total labor and set the new labor for priceLaborQuantity if totals calculation is enabled', async () => {
-      const fixture = TestBed.createComponent(PricingLaborReadOnlyComponent);
+      const fixture = TestBed.createComponent(PriceAndLaborComponent);
       const component = fixture.componentInstance;
 
       component.priceLaborQuantity = <any>{
@@ -167,7 +167,7 @@ describe('PricingLaborReadOnlyComponent', () => {
     });
 
     it('should calculate total labor of 0 when the labor is 0', async () => {
-      const fixture = TestBed.createComponent(PricingLaborReadOnlyComponent);
+      const fixture = TestBed.createComponent(PriceAndLaborComponent);
       const component = fixture.componentInstance;
 
       component.priceLaborQuantity = <any>{
@@ -182,7 +182,7 @@ describe('PricingLaborReadOnlyComponent', () => {
     });
 
     it('should calculate total labor of 0 when the priceLaborUnit is not set', async () => {
-      const fixture = TestBed.createComponent(PricingLaborReadOnlyComponent);
+      const fixture = TestBed.createComponent(PriceAndLaborComponent);
       const component = fixture.componentInstance;
 
       component.priceLaborQuantity = <any>{
@@ -198,7 +198,7 @@ describe('PricingLaborReadOnlyComponent', () => {
     });
 
     it('should NOT calculate total labor when totals calculations have been disabled', () => {
-      const fixture = TestBed.createComponent(PricingLaborReadOnlyComponent);
+      const fixture = TestBed.createComponent(PriceAndLaborComponent);
       const component = fixture.componentInstance;
       component.totalsCalculationsEnabled = false;
 
@@ -215,7 +215,7 @@ describe('PricingLaborReadOnlyComponent', () => {
     });
 
     it('should format the total labor to 3dp', () => {
-      const fixture = TestBed.createComponent(PricingLaborReadOnlyComponent);
+      const fixture = TestBed.createComponent(PriceAndLaborComponent);
       const component = fixture.componentInstance;
 
       component.priceLaborQuantity = <any>{
@@ -233,7 +233,7 @@ describe('PricingLaborReadOnlyComponent', () => {
   });
 
   it('should set priceLaborQuantity.price to 0 if the priceLaborQuantity.price is undefined', async () => {
-    const fixture = TestBed.createComponent(PricingLaborReadOnlyComponent);
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
     const component = fixture.componentInstance;
     component.priceLaborQuantity = {
       price: { price: undefined },
@@ -248,7 +248,7 @@ describe('PricingLaborReadOnlyComponent', () => {
   });
 
   it('should set priceLaborQuantity.labor to 0 if the priceLaborQuantity.labor is undefined', async () => {
-    const fixture = TestBed.createComponent(PricingLaborReadOnlyComponent);
+    const fixture = TestBed.createComponent(PriceAndLaborComponent);
     const component = fixture.componentInstance;
     component.priceLaborQuantity = {
       price: { price: undefined },

@@ -67,12 +67,12 @@
         ></mep-assembly-details>
       </div>
 
-      <mep-pricing-labor-read-only
+      <mep-price-and-labor
         [priceLaborQuantity]="priceLaborQuantity"
         [showPriceLaborUnitColumn]="!(estimateLineItem?.isAssembly)"
         [currencySymbol]="currencySymbol"
         [totalsCalculationsEnabled]="!(estimateLineItem?.isAssembly)"
-      ></mep-pricing-labor-read-only>
+      ></mep-price-and-labor>
     </form>
   </ng-template>
 </mep-slider-panel>
