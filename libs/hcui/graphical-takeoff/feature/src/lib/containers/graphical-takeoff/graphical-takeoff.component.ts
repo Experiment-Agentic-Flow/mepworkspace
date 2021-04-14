@@ -330,7 +330,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.currentLineItemQuantity$.pipe(
       takeWhile(() => this.alive),
-      filter(quantity => quantity !== undefined)
+      filter(quantity => quantity !== undefined),
+      distinctUntilChanged()
       ).subscribe(quantity => {
         this.stateService.takeoffQuantityChanged(quantity);
         if (this.takeoffMode === TakeoffMode.NewCustomItem && this.newCustomItem ) {
@@ -340,6 +341,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.isActiveTakeoff$.subscribe(isActive => this.isActiveTakeoff = isActive);
+
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
       if (featureWBS) {
@@ -753,6 +755,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.NewCustomItem;
     this.newCustomItem = this.emptyNewCustomItemObject();
+    this.customItemQuantity = 0;
+    this.isActiveTakeoff = false;
   }
 
   onTakeOffToolbarAuditTrail() {
