@@ -32,7 +32,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowFiltering: true
   });
 
-  workBreakdown1 = createColumnOptions({
+  workBreakdown = createColumnOptions({
     dataField: 'workBreakdown1',
     caption: this.translocoService.translate('estimateTakeoff.grid.workBreakdown'),
     customCellTemplate: {
