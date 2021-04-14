@@ -9,7 +9,6 @@ import { Contact } from '@hcworkspace/shared/contacts/data-access';
 import { using } from 'jasmine-test-cases';
 import * as dialog from 'devextreme/ui/dialog';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { debug } from 'console';
 
 describe('ContactsPanelComponent', () => {
   let component: ContactsPanelComponent;
