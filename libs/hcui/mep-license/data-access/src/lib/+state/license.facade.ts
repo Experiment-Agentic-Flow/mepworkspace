@@ -38,7 +38,6 @@ export class LicenseFacade {
   hideSystems$ = this.featureFlagData$.pipe(map(data => data.TruEst_Hide_Systems));
   featureNewSummary$ = this.featureFlagData$.pipe(map(data => data.TruEst_Summary));
   featureWBS$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_BaseWBS));
-  featureContracts$ = this.featureFlagData$.pipe(map(data => data.TruEst_Contracts));
   featurePurchaseOrders$ = this.featureFlagData$.pipe(map(data => data.TruEst_PurchaseOrders));
   featureAssemblies$ = this.featureFlagData$.pipe(map(data => data.TruEst_Assemblies));
   featureBaseManageWBS$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_BaseManageWBS));
