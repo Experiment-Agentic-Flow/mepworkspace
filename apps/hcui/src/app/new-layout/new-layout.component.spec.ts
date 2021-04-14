@@ -1,13 +1,12 @@
 import { HttpClientModule } from '@angular/common/http';
 import { Component, Input, Directive } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Routes, Router } from '@angular/router';
+import { Routes} from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { ApplicationSettingsConfig, ApplicationSettingsFacade, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
@@ -16,16 +15,9 @@ import { Store } from '@ngrx/store';
 import { DataPersistence } from '@nrwl/angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { of, EMPTY } from 'rxjs';
-import { NavigationService } from '../services/navigation.service';
 import * as specLocalization from 'devextreme/localization';
 
 import { NewLayoutComponent } from './new-layout.component';
-
-@Component({ selector: 'mep-parentnav', template: '' })
-class MepParentNavStubComponent {
-  @Input() menuData$;
-  @Input() showTopNav;
-}
 
 @Component({ selector: 'mep-settings-menu', template: '' })
 class SettingsMenuStubComponent {
@@ -76,11 +68,7 @@ describe('NewLayoutComponent', () => {
       dispatch: () => {},
       pipe: () => of()
     };
-    const navigationServiceStub: NavigationService = <any>{
-      get menuItems$() {
-        return;
-      }
-    };
+
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
       get sessionToken$() {
         return of('token123');
@@ -89,11 +77,7 @@ describe('NewLayoutComponent', () => {
         return EMPTY;
       }
     };
-    const customerFacadeStub: CustomerFacade = <any>{
-      get sku$() {
-        return of(null);
-      }
-    };
+
     const appSettingsFacadeStub = {
       region$: EMPTY,
       get companySettings$() {
@@ -118,7 +102,6 @@ describe('NewLayoutComponent', () => {
         NewLayoutComponent,
         TopNavigationStubComponent,
         LeftNavigationStubComponent,
-        MepParentNavStubComponent,
         BusyStubDirective,
         SettingsMenuStubComponent,
         CheatSheetStubComponent,
@@ -128,10 +111,8 @@ describe('NewLayoutComponent', () => {
         DataPersistence,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => storeStub },
-        { provide: NavigationService, useFactory: () => navigationServiceStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: LoggerConfigService, useValue: {} },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub }
@@ -183,51 +164,6 @@ describe('NewLayoutComponent', () => {
       fixture.detectChanges();
 
       expect(localeSpy).toHaveBeenCalledWith('en-US');
-    });
-  });
-
-  it('should hide gainsight, and settings cog and call setGenericPage when route url is /region', async done => {
-    const router: Router = TestBed.inject(Router);
-
-    router.navigate(['/region']).then(() => {
-      expect(subject.isSettingsCogHidden).toBe(true);
-      expect(subject.isGainsightIconHidden).toBe(true);
-      done();
-    });
-  });
-
-  it('should hide gainsight, and settings cog and call setGenericPage when route url is /eula', async done => {
-    const router: Router = TestBed.inject(Router);
-
-    router.navigate(['/eula']).then(() => {
-      expect(subject.isSettingsCogHidden).toBe(true);
-      expect(subject.isGainsightIconHidden).toBe(true);
-      done();
-    });
-  });
-
-  it('should hide gainsight, and settings cog and call setGenericPage when route url is /customers', async done => {
-    const router: Router = TestBed.inject(Router);
-
-    router.navigate(['/customers']).then(() => {
-      expect(subject.isSettingsCogHidden).toBe(true);
-      expect(subject.isGainsightIconHidden).toBe(true);
-      done();
-    });
-  });
-
-  it('should show gainsight, and settings cog and call setFavicon when route url is not /region, /eula or /customers', async done => {
-    const router: Router = TestBed.inject(Router);
-    const product = 'TRUEST';
-
-    fixture = TestBed.createComponent(NewLayoutComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    router.navigate(['/takeoff']).then(() => {
-      expect(subject.isSettingsCogHidden).toBe(false);
-      expect(subject.isGainsightIconHidden).toBe(false);
-      done();
     });
   });
 
