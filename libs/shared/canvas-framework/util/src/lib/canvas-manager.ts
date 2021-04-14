@@ -35,7 +35,7 @@ import RectangleTool from "./tools/rectangle";
 import RectangleWorkspaceTool from "./tools/rectangle-workspace";
 import SearchResultsTool from "./tools/search-result";
 import StickyNoteTool from "./tools/sticky-note";
-import SVGPointGroupTool from "./tools/SVG-point-group";
+import PointGroupTool from "./tools/point-group";
 
 /** Core Annotation Manager functions including "public" API
 *  DOES WAY TOO MUCH!!!
@@ -291,7 +291,7 @@ export class CanvasManager {
     CalibrateScaleTool.bindToolCalibrateScale();
     RectangleWorkspaceTool.bindToolRectangleWorkspace();
     ArrowLineTool.bindToolArrowLine();
-    SVGPointGroupTool.bindToolPointSVGGroup();
+    PointGroupTool.bindToolPointGroup();
     RectangleTool.bindToolRectangle();
     CircleTool.bindToolCircle();
     StickyNoteTool.bindToolStickyNote();

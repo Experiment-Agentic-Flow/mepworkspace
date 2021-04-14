@@ -65,6 +65,7 @@ import { DxToastTestDoubleComponent } from './doubles/dx-toast.test-double';
 import { DxTreeViewTestDoubleComponent } from './doubles/dx-tree-view.test-double';
 import { DxiButtonTestDoubleComponent } from './doubles/dxi-button.test-double';
 import { DxoAnimationTestDoubleComponent } from './doubles/dxo-animation.test-double';
+import { DxAccordionTestDoubleComponent } from './doubles/dx-accordion.test-double';
 
 const exported = [
   DxDataGridTestDoubleComponent,
@@ -126,7 +127,8 @@ const exported = [
   DxToastTestDoubleComponent,
   DxTreeViewTestDoubleComponent,
   DxiButtonTestDoubleComponent,
-  DxoAnimationTestDoubleComponent
+  DxoAnimationTestDoubleComponent,
+  DxAccordionTestDoubleComponent,
 ];
 
 @NgModule({
