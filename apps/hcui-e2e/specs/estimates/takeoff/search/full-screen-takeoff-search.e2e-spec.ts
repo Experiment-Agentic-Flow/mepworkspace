@@ -18,7 +18,6 @@ import { EstimateTakeoffPage } from "../../../../page-models/estimates/takeoff/e
 import { AuditTrailPage } from "../../../../page-models/estimates/takeoff/audit-trail/audit-trail.page";
 import { ItemManagerHelper } from "../../../../common/helpers/item-manager/item-manager.helper";
 import * as CustomItemListsResources from '../../../../common/resources/estimates/estimate-setup/item-lists/custom-item-lists.resources.json';
-import { navigateToFullscreenTakeoffPage } from "../../../../src/libs/common/utils/navigation-helper.util";
 
 describe('Full screen takeoff, Search', () => {
     beforeAll(async () => {
@@ -30,11 +29,11 @@ describe('Full screen takeoff, Search', () => {
     });
 
     describe('UK Company - Full screen takeoff, Search', () => {
-        const estimateName = new NameHandler().generateUniqueName(estimateUK, 'Search-NewFullscreenTakeoff', 'Search-NewFullscreenTakeoffId');
+        const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'Search-NewFullscreenTakeoff', 'Search-NewFullscreenTakeoffId');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UK_Company);
-            await new EstimatesHelper().createNewEstimate(estimateName);
+            await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickNextBeginTakeoffButton();
         });
 
@@ -140,8 +139,10 @@ describe('Full screen takeoff, Search', () => {
                 CustomItemListsResources.LengthBased
             );
             await browser.sleep(1000);
-            await navigateToFullscreenTakeoffPage();
-            await new EstimateTakeoffPage().clickSearchButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Estimates)
+            await browser.sleep(3000);
+            await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
+            await browser.sleep(1000);
 
             await new SearchPage().ClickContentSourcesDropdownArrow();
             await browser.sleep(1000);
@@ -168,16 +169,16 @@ describe('Full screen takeoff, Search', () => {
         });
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate(estimateName.estimateName);
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
 
     describe('Swiss Company - Full screen takeoff, Search', () => {
-        const estimateName = new NameHandler().generateUniqueName(estimateSwissFrench, 'Search-NewFullscreenTakeoff', 'Search-NewFullscreenTakeoffId');
+        const testEstimate = new NameHandler().generateUniqueName(estimateSwissFrench, 'Search-NewFullscreenTakeoff', 'Search-NewFullscreenTakeoffId');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.Swiss_Company);
-            await new EstimatesHelper().createNewEstimate(estimateName);
+            await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickNextBeginTakeoffButton();
         });
 
@@ -283,8 +284,10 @@ describe('Full screen takeoff, Search', () => {
                 CustomItemListsResources.LengthBased
             );
             await browser.sleep(1000);
-            await navigateToFullscreenTakeoffPage();
-            await new EstimateTakeoffPage().clickSearchButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Estimates)
+            await browser.sleep(3000);
+            await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
+            await browser.sleep(1000);
 
             await new SearchPage().ClickContentSourcesDropdownArrow();
             await browser.sleep(1000);
@@ -310,17 +313,17 @@ describe('Full screen takeoff, Search', () => {
         });
 
         afterAll(async () => {
-            await new EstimatesHelper().DeleteEstimate(estimateName.estimateName);
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
 
     describe('US Company - Full screen takeoff, Search', () => {
-        const estimateName = new NameHandler().generateUniqueName(estimateUS, 'Search-NewFullscreenTakeoff', 'Search-NewFullscreenTakeoffId');
+        const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'Search-NewFullscreenTakeoff', 'Search-NewFullscreenTakeoffId');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.US_Company);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
-            await new EstimatesHelper().createNewEstimate(estimateName);
+            await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickNextBeginTakeoffButton();
         });
 
@@ -427,8 +430,10 @@ describe('Full screen takeoff, Search', () => {
                 CustomItemListsResources.LengthBased
             );
             await browser.sleep(1000);
-            await navigateToFullscreenTakeoffPage();
-            await new EstimateTakeoffPage().clickSearchButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Estimates)
+            await browser.sleep(3000);
+            await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
+            await browser.sleep(1000);
 
             await new SearchPage().ClickContentSourcesDropdownArrow();
             await browser.sleep(1000);
@@ -456,7 +461,7 @@ describe('Full screen takeoff, Search', () => {
 
         afterAll(async () => {
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Mechanical);
-            await new EstimatesHelper().DeleteEstimate(estimateName.estimateName);
+            await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
 });
