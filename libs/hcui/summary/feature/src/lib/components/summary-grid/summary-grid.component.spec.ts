@@ -19,29 +19,29 @@ import { SummaryGridConfigFactory } from './configuration/summary-grid-config-fa
 import { SummaryGridComponent } from './summary-grid.component';
 
 describe('SummaryGridComponent', () => {
- beforeEach(
+  beforeEach(
     waitForAsync(() => {
       const stateServiceStub = {
         contentViewType$: of(ContentViewType.NAMechanical),
         selectedEstimateId$: of('estimate-1'),
         sessionToken$: of({ accessToken: 'accessToken' }),
       };
-    
+
       const summaryFacadeStub = {
         priceUpdateEstimateLineItemsLoaded$: EMPTY,
         priceUpdateEstimateLineItems$: EMPTY,
         summaryGridLoaded$: of()
       };
-    
+
       const estimateLineItemSummaryServiceStub = {
         getDataSourceConfiguration: () => EMPTY,
-        setGroupKeys() {},
+        setGroupKeys() { },
       };
-    
+
       const routerStub = {
-        navigate() {},
+        navigate() { },
       };
-    
+
       const summaryGridColumnDefinitionStub = {
         laborTotal: {
           dataField: 'laborTotal',
@@ -59,7 +59,7 @@ describe('SummaryGridComponent', () => {
           dataField: 'netPrice',
         },
       };
-    
+
       const gridConfig = {
         options: {
           editing: {
@@ -87,15 +87,15 @@ describe('SummaryGridComponent', () => {
           dataSource: {},
         },
       };
-    
+
       const gridConfigFactoryStub = {
         getGridOptions() {
           return gridConfig.options;
         },
       };
-    
+
       const groupingServiceStub = {
-        addGroups() {},
+        addGroups() { },
         selectedGroupIds$: of([]),
       };
 
@@ -107,7 +107,7 @@ describe('SummaryGridComponent', () => {
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [SummaryGridComponent, MockComponent(MEPGridComponent)],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: SummaryGridColumnDefinition, useFactory: () => summaryGridColumnDefinitionStub },
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: SummaryGridConfigFactory, useFactory: () => gridConfigFactoryStub },
@@ -973,10 +973,9 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('reloadGridData', () => {
-    it('should reload the gird data', () => {
+    it('should reload the grid data', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent)
       const component = fixture.componentInstance;
-
       fixture.detectChanges();
 
       component.mepGrid.dxGrid = <any>{
@@ -997,7 +996,7 @@ describe('SummaryGridComponent', () => {
 
       const filteringService = TestBed.inject(FilteringService);
       filteringService.filter$ = of(['estimateId', '=', 'selected-estimate-id']);
-      
+
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;
@@ -1018,7 +1017,7 @@ describe('SummaryGridComponent', () => {
 
       const filteringService = TestBed.inject(FilteringService);
       filteringService.filter$ = of(['estimateId', '=', 'selected-estimate-id']);
-      
+
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;
@@ -1041,7 +1040,7 @@ describe('SummaryGridComponent', () => {
       const filterSubject = new BehaviorSubject(['estimateId', '=', 'selected-estimate-id'])
       const filteringService = TestBed.inject(FilteringService);
       filteringService.filter$ = filterSubject.asObservable();
-      
+
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;
@@ -1064,7 +1063,7 @@ describe('SummaryGridComponent', () => {
       const filterSubject = new BehaviorSubject(['estimateId', '=', 'selected-estimate-id'])
       const filteringService = TestBed.inject(FilteringService);
       filteringService.filter$ = filterSubject.asObservable();
-      
+
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;
