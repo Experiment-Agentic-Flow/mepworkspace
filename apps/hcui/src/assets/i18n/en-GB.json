@@ -352,7 +352,8 @@
     "myContent": "My Content",
     "companySettings": "Company Settings",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "directCosts": "Direct Costs"
   },
   "systems": {
     "title": "Define your systems",
@@ -616,7 +617,7 @@
     },
     "auditTrail": "Audit Trail"
   },
-  "graphicalTakeoff":{
+  "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
     "contextMenu": {
       "commit": "Commit",
@@ -640,9 +641,9 @@
     },
     "upload": "Upload",
     "uploadYourDrawingsModalTitle": "Upload your drawings",
-    "deleteTakeoff":{
-      "title":"Delete Takeoff",
-      "deleteButton":"Delete",
+    "deleteTakeoff": {
+      "title": "Delete Takeoff",
+      "deleteButton": "Delete",
       "cancelButton": "Cancel",
       "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
     }
@@ -710,7 +711,8 @@
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
-      "successDeleteGeneric": "Successfully deleted"
+      "successDeleteGeneric": "Successfully deleted",
+      "failureDelete": "Failed to delete from Estimate"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
@@ -920,7 +922,8 @@
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item list deletion"
     },
-    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
+    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.",
+    "noFavoritesMessage": "There are no lists here! Click \"Create List\" to add your first favourite list."
   },
   "itemList": {
     "description": "Item Description",
@@ -978,18 +981,18 @@
     "company": "Company",
     "name": "Name",
     "email": "Email",
-    "phoneNumber":"Telephone Number",
+    "phoneNumber": "Telephone Number",
     "category": "Category",
     "details": "Details",
     "createNewContact": "Create New Contact",
     "editContact": "Edit Contact",
     "firstName": "First Name",
     "lastName": "Last Name",
-    "firstNamePlaceholder":"Enter first name",
-    "lastNamePlaceholder":"Enter last name",
-    "emailPlaceholder":"Enter email",
-    "phoneNumberPlaceholder":"Enter telephone number",
-    "companyPlaceholder":"Enter company",
+    "firstNamePlaceholder": "Enter first name",
+    "lastNamePlaceholder": "Enter last name",
+    "emailPlaceholder": "Enter email",
+    "phoneNumberPlaceholder": "Enter telephone number",
+    "companyPlaceholder": "Enter company",
     "create": "Create",
     "save": "Save",
     "cancel": "Cancel",
@@ -1072,13 +1075,13 @@
     "stateProvince": "State / Province / Region",
     "postalCode": "ZIP / Postal Code",
     "country": "Country",
-    "addressLine1Placeholder":"Enter address line 1",
-    "addressLine2Placeholder":"Enter address line 2",
-    "cityPlaceholder":"Enter city",
-    "stateProvincePlaceholder":"Enter state / province / region",
-    "postalCodePlaceholder":"Enter ZIP / postal code",
-    "countryPlaceholder":"Enter country",
-    "noCountriesFound":"No country found"
+    "addressLine1Placeholder": "Enter address line 1",
+    "addressLine2Placeholder": "Enter address line 2",
+    "cityPlaceholder": "Enter city",
+    "stateProvincePlaceholder": "Enter state / province / region",
+    "postalCodePlaceholder": "Enter ZIP / postal code",
+    "countryPlaceholder": "Enter country",
+    "noCountriesFound": "No country found"
   },
   "sites": {
     "title": "Sites",
@@ -1105,12 +1108,12 @@
     "stateProvince": "State / Province / Region",
     "postalCode": "ZIP / Postal Code",
     "country": "Country",
-    "siteNamePlaceholder":"Enter site name",
-    "addressLine1Placeholder":"Enter address line 1",
-    "addressLine2Placeholder":"Enter address line 2",
-    "cityPlaceholder":"Enter city",
-    "stateProvincePlaceholder":"Enter state / province / region",
-    "postalCodePlaceholder":"Enter ZIP / postal code",
+    "siteNamePlaceholder": "Enter site name",
+    "addressLine1Placeholder": "Enter address line 1",
+    "addressLine2Placeholder": "Enter address line 2",
+    "cityPlaceholder": "Enter city",
+    "stateProvincePlaceholder": "Enter state / province / region",
+    "postalCodePlaceholder": "Enter ZIP / postal code",
     "failedLoadSites": "Failed to load sites",
     "failedSaveSite": "Failed to save the site",
     "failedDeleteSite": "Failed to delete the site",
@@ -1124,9 +1127,9 @@
       "createButton": "Create"
     }
   },
-  "country-select":{
-    "countryPlaceholder":"Enter country",
-    "noCountriesFound":"No country found"
+  "country-select": {
+    "countryPlaceholder": "Enter country",
+    "noCountriesFound": "No country found"
   },
   "itemCatalogDescription": {
     "itemDescription": "Item Description",
@@ -1487,7 +1490,7 @@
       "drawing": "Drawing",
       "uploaded": "Uploaded"
     },
-    "bom":{
+    "bom": {
       "bomSheet": "BOM",
       "itemType": "Item Type",
       "catalogNumber": "Catalogue Number",
@@ -1504,7 +1507,7 @@
       "labor": "Labour",
       "totalPrice": "Total Price",
       "totalLabor": "Total Labour",
-      "hrs" : "Hrs"
+      "hrs": "Hrs"
     }
   },
   "purchaseOrders": {
@@ -1514,9 +1517,9 @@
     "poNumber": "PO Number",
     "status": "Status",
     "supplier": "Supplier",
-    "description":"Description",
+    "description": "Description",
     "dateRequired": "Date Required",
-    "creationDate":"Creation Date",
+    "creationDate": "Creation Date",
     "purchaseOrdersPanel": {
       "panelTitleCreate": "Create Purchase Order",
       "panelTitleEdit": "Edit Purchase Order",
@@ -1535,9 +1538,9 @@
         "draft": "Draft",
         "confirmed": "Confirmed"
       },
-      "creationDate":"Creation Date",
+      "creationDate": "Creation Date",
       "informationForSupplier": {
-        "title" : "Information For Supplier",
+        "title": "Information For Supplier",
         "supplier": "Supplier",
         "supplierPlaceholder": "Type to filter",
         "dateRequired": "Date Required",
@@ -1557,6 +1560,14 @@
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Cancel"
+    }
+  },
+  "directCosts": {
+    "createCost": "Create Cost",
+    "directCostsPanel": {
+      "panelTitleCreate": "Create Cost",
+      "cancelButton": "Cancel",
+      "createButton": "Create"
     }
   }
 }

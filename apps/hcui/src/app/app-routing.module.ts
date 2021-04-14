@@ -55,6 +55,7 @@ import { procurementListsRoutes } from '@hcworkspace/hcui/procurement-lists/feat
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AccessGuard } from './services/guards/access.guard';
 import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { directCostsRoutes } from '@hcworkspace/hcui/direct-costs/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -90,7 +91,7 @@ const estimateSetupRoutes: Route[] = [
         children: [...scheduleItemsRoutes, estimateNameRoute],
       },
     ],
-    canActivate: [AccessGuard, EstimatesGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
   },
 ];
 
@@ -128,7 +129,7 @@ const appRoutes: Routes = [
   {
     path: 'mycontent',
     children: [...itemManagerRoutes],
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       myContentGuard: { redirectTo: 'estimates' },
     },
@@ -137,13 +138,13 @@ const appRoutes: Routes = [
     path: 'takeofflists',
     redirectTo: 'mycontent/takeofflists',
     pathMatch: 'full',
-    canActivate: [FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } },
   },
   {
     path: 'estimate-setup',
     children: [...estimateSetupRoutes, estimateNameRoute],
-    canActivate: [AccessGuard, EstimatesGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: { estimatesGuard: { redirectTo: 'estimates' } },
   },
   {
@@ -207,7 +208,7 @@ const appRoutes: Routes = [
   {
     path: 'summary',
     children: [...summaryRoutes, estimateNameRoute],
-    canActivate: [AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
     data: { estimatesGuard: { redirectTo: 'estimates' } },
   },
   newContactPopupRoute,
@@ -279,7 +280,7 @@ const appRoutes: Routes = [
     path: 'contracts',
     children: [...contractsRoutes],
     data: { featureFlagGuard: { name: 'TruEst_Contracts', redirectTo: 'estimates' } },
-    canActivate: [FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
   },
   {
     path: 'purchaseorders',
@@ -290,6 +291,11 @@ const appRoutes: Routes = [
     path: 'procurementlists',
     children: [...procurementListsRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard]
+  },
+  {
+    path: 'directcosts',
+    children: [...directCostsRoutes],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
   }
 ];
 

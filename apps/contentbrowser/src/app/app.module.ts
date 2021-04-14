@@ -31,23 +31,23 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
           strictStateImmutability: false,
           strictActionImmutability: false,
           strictStateSerializability: false,
-          strictActionSerializability: false
-        }
+          strictActionSerializability: false,
+        },
       }
     ),
-    StoreDevtoolsModule.instrument({ name: 'Content Browser', maxAge: 50 })
+    StoreDevtoolsModule.instrument({ name: 'Content Browser', maxAge: 50 }),
   ],
   providers: [
     ErrorHandlerService,
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthorizationInterceptor,
-      multi: true
+      multi: true,
     },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpErrorInterceptor,
-      multi: true
+      multi: true,
     },
     { provide: 'msdsApiUrl', useValue: environment.apiUrl },
     { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
