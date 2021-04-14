@@ -11,6 +11,7 @@ export class PriceAndLaborComponent implements OnInit {
   @Input() showPriceLaborUnitColumn = true;
   @Input() currencySymbol: string;
   @Input() totalsCalculationsEnabled = true;
+  @Input() isEditable = false;
 
   totalPrice: number;
   totalLabor: number;
