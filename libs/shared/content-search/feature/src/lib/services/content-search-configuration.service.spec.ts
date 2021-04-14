@@ -59,7 +59,7 @@ describe('ContentSearchConfigurationService', () => {
 
     it('should error when no provider configuration has been specified', () => {
       const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
-      expect(() => subject.validateProviderConfig(undefined)).toThrowError('Invalid provider configuration');
+      expect(() => subject.validateProviderConfig(undefined)).toThrowError('Invalid provider configuration. Configuration is not defined');
     });
 
     it('should error when provider configuration does not specify a name for the provider', () => {
