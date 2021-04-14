@@ -1,20 +1,20 @@
 import { Component } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { NotificationBoxComponent } from './notification-box.component';
+import { NotificationCardComponent } from './notification-card.component';
 
 @Component({
-  template: `<mep-notification-box>
+  template: `<mep-notification-card>
     <ng-template #notificationActions> <div class="notification-actions"></div> </ng-template>
-  </mep-notification-box>`,
+  </mep-notification-card>`,
 })
 class WrapperComponent {}
 
-describe('NotificationBoxComponent', () => {
+describe('NotificationCardComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        declarations: [WrapperComponent, NotificationBoxComponent],
+        declarations: [WrapperComponent, NotificationCardComponent],
       }).compileComponents();
     })
   );
@@ -28,9 +28,9 @@ describe('NotificationBoxComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
 
-    const notificationBox = fixture.debugElement.query(By.directive(NotificationBoxComponent))
-      .componentInstance as NotificationBoxComponent;
-    notificationBox.heading = 'Header Text';
+    const notificationCard = fixture.debugElement.query(By.directive(NotificationCardComponent))
+      .componentInstance as NotificationCardComponent;
+    notificationCard.heading = 'Header Text';
     fixture.detectChanges();
 
     const headingElement = fixture.debugElement.query(By.css('.notification-heading')).nativeElement;
@@ -41,9 +41,9 @@ describe('NotificationBoxComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
 
-    const notificationBox = fixture.debugElement.query(By.directive(NotificationBoxComponent))
-      .componentInstance as NotificationBoxComponent;
-    notificationBox.message = 'Message Text';
+    const notificationCard = fixture.debugElement.query(By.directive(NotificationCardComponent))
+      .componentInstance as NotificationCardComponent;
+    notificationCard.message = 'Message Text';
     fixture.detectChanges();
 
     const messageElement = fixture.debugElement.query(By.css('.notification-message')).nativeElement;
@@ -54,9 +54,9 @@ describe('NotificationBoxComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
 
-    const notificationBox = fixture.debugElement.query(By.directive(NotificationBoxComponent))
-      .componentInstance as NotificationBoxComponent;
-    notificationBox.visible = false;
+    const notificationCard = fixture.debugElement.query(By.directive(NotificationCardComponent))
+      .componentInstance as NotificationCardComponent;
+    notificationCard.visible = false;
     fixture.detectChanges();
 
     const messageElement = fixture.debugElement.query(By.css('.notification-box'));
@@ -67,9 +67,9 @@ describe('NotificationBoxComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
 
-    const notificationBox = fixture.debugElement.query(By.directive(NotificationBoxComponent))
-      .componentInstance as NotificationBoxComponent;
-    notificationBox.visible = true;
+    const notificationCard = fixture.debugElement.query(By.directive(NotificationCardComponent))
+      .componentInstance as NotificationCardComponent;
+    notificationCard.visible = true;
     fixture.detectChanges();
 
     const messageElement = fixture.debugElement.query(By.css('.notification-box')).nativeElement;
@@ -80,10 +80,10 @@ describe('NotificationBoxComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
     
-    const notificationBoxFooter = fixture.debugElement.query(By.directive(NotificationBoxComponent)).query(By.css('.notification-footer')).nativeElement as HTMLDivElement;
-    const notificationActions = notificationBoxFooter.querySelectorAll('.notification-actions');
+    const notificationCardFooter = fixture.debugElement.query(By.directive(NotificationCardComponent)).query(By.css('.notification-footer')).nativeElement as HTMLDivElement;
+    const notificationActions = notificationCardFooter.querySelectorAll('.notification-actions');
 
-    expect(notificationBoxFooter.children.length).toEqual(1);
+    expect(notificationCardFooter.children.length).toEqual(1);
     expect(notificationActions.length).toEqual(1);
   });
 
@@ -91,13 +91,13 @@ describe('NotificationBoxComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
     
-    const notificationBox = fixture.debugElement.query(By.directive(NotificationBoxComponent));
-    (notificationBox.componentInstance as NotificationBoxComponent).notificationActions = undefined;
+    const notificationCard = fixture.debugElement.query(By.directive(NotificationCardComponent));
+    (notificationCard.componentInstance as NotificationCardComponent).notificationActions = undefined;
     fixture.detectChanges();
 
-    const notificationBoxFooter = notificationBox.query(By.css('.notification-footer')).nativeElement as HTMLDivElement;
+    const notificationCardFooter = notificationCard.query(By.css('.notification-footer')).nativeElement as HTMLDivElement;
 
-    expect(notificationBoxFooter.children.length).toEqual(0);
+    expect(notificationCardFooter.children.length).toEqual(0);
   });
 
   describe('Notification Type', () => {
@@ -110,9 +110,9 @@ describe('NotificationBoxComponent', () => {
         const fixture = TestBed.createComponent(WrapperComponent);
         fixture.detectChanges();
 
-        const notificationBox = fixture.debugElement.query(By.directive(NotificationBoxComponent))
-          .componentInstance as NotificationBoxComponent;
-        notificationBox.boxType = <any>testCase.type;
+        const notificationCard = fixture.debugElement.query(By.directive(NotificationCardComponent))
+          .componentInstance as NotificationCardComponent;
+        notificationCard.cardType = <any>testCase.type;
         fixture.detectChanges();
 
         const boxStripe = fixture.debugElement.query(By.css(testCase.expectedClass));
@@ -129,9 +129,9 @@ describe('NotificationBoxComponent', () => {
         const fixture = TestBed.createComponent(WrapperComponent);
         fixture.detectChanges();
 
-        const notificationBox = fixture.debugElement.query(By.directive(NotificationBoxComponent))
-          .componentInstance as NotificationBoxComponent;
-        notificationBox.boxType = <any>testCase.type;
+        const notificationCard = fixture.debugElement.query(By.directive(NotificationCardComponent))
+          .componentInstance as NotificationCardComponent;
+        notificationCard.cardType = <any>testCase.type;
         fixture.detectChanges();
 
         const heading = fixture.debugElement.query(By.css(testCase.expectedClass)).nativeElement;

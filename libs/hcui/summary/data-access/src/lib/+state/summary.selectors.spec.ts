@@ -31,6 +31,7 @@ describe('Summary Selectors', () => {
         filterPricingUpdateItems: false,
         filterMissingPriceItems: false,
         filterMissingLaborItems: false,
+        summaryGridLoaded: false
       },
     };
   });
@@ -115,6 +116,12 @@ describe('Summary Selectors', () => {
       const result = summaryQuery.getSummary(storeState);
 
       expect(result).toBe(storeState[SUMMARY_FEATURE_KEY].summary);
+    });
+
+    it('getSummaryGridLoaded should return the summary grid loaded state', () => {
+      const result = summaryQuery.getSummaryGridLoaded(storeState);
+
+      expect(result).toBe(storeState[SUMMARY_FEATURE_KEY].summaryGridLoaded);
     });
   });
 

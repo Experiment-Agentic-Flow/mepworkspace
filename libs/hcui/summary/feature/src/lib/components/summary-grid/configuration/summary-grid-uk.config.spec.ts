@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ReplaySubject } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridUkConfig } from './summary-grid-uk.config';
@@ -15,7 +15,8 @@ describe('SummaryGridUkConfig', () => {
 
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
-      userId$: userIdSubject.asObservable()
+      userId$: userIdSubject.asObservable(),
+      isFeatureWbs$: of(false)
     };
 
     TestBed.configureTestingModule({
@@ -23,7 +24,8 @@ describe('SummaryGridUkConfig', () => {
       providers: [
         SummaryGridUkConfig,
         SummaryGridColumnDefinition,
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     });
 
@@ -56,6 +58,7 @@ describe('SummaryGridUkConfig', () => {
       'priceLaborUnitDisplayValue',
       'priceTotal',
       'laborTotal',
+      'workBreakdown1'
     ];
     const config = TestBed.inject(SummaryGridUkConfig);
 
