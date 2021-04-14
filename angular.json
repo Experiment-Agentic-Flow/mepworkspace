@@ -5654,7 +5654,8 @@
             "main": "libs/teklamep/contentbrowser/util/src/test.ts",
             "tsConfig": "libs/teklamep/contentbrowser/util/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/contentbrowser/util/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-contentbrowser-util"]
         }
       },
       "schematics": {
@@ -5812,7 +5813,8 @@
             "main": "libs/teklamep/shared/entity-details/src/test.ts",
             "tsConfig": "libs/teklamep/shared/entity-details/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/entity-details/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-shared-entity-details"]
         }
       },
       "schematics": {
