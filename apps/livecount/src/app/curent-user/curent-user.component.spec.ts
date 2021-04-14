@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { mepAuthenticateFacadeStub } from 'apps/livecount/stubs/servicesStubs';
 
@@ -12,8 +13,10 @@ describe('CurentUserComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             declarations: [CurentUserComponent],
+            imports: [TranslocoTestingModule],
             providers: [
                 { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+                { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
             ],
         }).compileComponents();
     });
