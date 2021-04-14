@@ -4,13 +4,12 @@
       <router-outlet></router-outlet>
     </div>
     <div class="app-buttons-area">
-      <hcworkspace-button
-        class="primary-button"
-        [label]="t('place')"
-        [isPrimary]="true"
-        (click)="placeItem()"
-      ></hcworkspace-button>
-      <hcworkspace-button [label]="t('close')" [isPrimary]="false" (click)="closeWindow()"></hcworkspace-button>
+      <hcworkspace-ok-cancel-buttons
+        [primaryButtonTextName]="t('place')"
+        [secondaryButtonTextName]="t('close')"
+        (primaryMethod)="placeItem()"
+        (secondaryMethod)="closeWindow()"
+      ></hcworkspace-ok-cancel-buttons>
     </div>
   </div>
 </ng-container>
