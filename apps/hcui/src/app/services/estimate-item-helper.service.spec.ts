@@ -208,7 +208,7 @@ describe('EstimateLineItemHelper', () => {
     estimateItemHelper.buildItemWbsMetadata(estimateItem, node);
 
     expect(estimateItem.wbsMetadata).not.toBeNull();
-    expect(estimateItem.wbsMetadata[`workBreakdown1`]).toEqual({
+    expect(estimateItem.wbsMetadata['workBreakdown1']).toEqual({
       nodeId: node.id,
       forestId: node.forestId,
       treeId: node.treeId

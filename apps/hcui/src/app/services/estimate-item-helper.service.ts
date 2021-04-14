@@ -53,7 +53,7 @@ export class EstimateItemHelper {
   public buildItemWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
     estimateLineItem.workBreakdown1 = node.nodeName;
     estimateLineItem.wbsMetadata = {};
-    estimateLineItem.wbsMetadata[`workBreakdown1`] = {
+    estimateLineItem.wbsMetadata['workBreakdown1'] = {
       nodeId: node.id,
       forestId: node.forestId,
       treeId: node.treeId

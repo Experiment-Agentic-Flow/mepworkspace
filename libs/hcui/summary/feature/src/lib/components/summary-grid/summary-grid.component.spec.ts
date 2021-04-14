@@ -10,7 +10,7 @@ import {
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FilteringService } from '../../services/filtering.service';
 import { GroupingService } from '../../services/grouping.service';
@@ -24,8 +24,7 @@ describe('SummaryGridComponent', () => {
       const stateServiceStub = {
         contentViewType$: of(ContentViewType.NAMechanical),
         selectedEstimateId$: of('estimate-1'),
-        sessionToken$: of({ accessToken: 'accessToken' }),
-        isFeatureWbs$: of()
+        sessionToken$: of({ accessToken: 'accessToken' })
       };
 
       const summaryFacadeStub = {
@@ -646,59 +645,6 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('grouping', () => {
-    it('should allowGrouping for workBreakdown only when isFeatureWbs flag is true', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const addGroupsSpy = spyOn(groupingService, 'addGroups');
-
-      const stateService = TestBed.inject(StateService);
-      stateService.isFeatureWbs$ = of(true);
-
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            columns: [
-              <any>{ dataField: 'workBreakdown1', caption: 'workBreakdown', allowGrouping: false },
-              <any>{ dataField: 'columnB', caption: 'columnB', allowGrouping: true },
-            ],
-          }),
-        };
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      expect(addGroupsSpy).toHaveBeenCalledWith([
-        { id: 'workBreakdown1', name: 'workBreakdown' },
-        { id: 'columnB', name: 'columnB' },
-      ]);
-    });
-
-    it('should NOT allowGrouping for workBreakdown when isFeatureWbs flag is false', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const addGroupsSpy = spyOn(groupingService, 'addGroups');
-
-      const stateService = TestBed.inject(StateService);
-      stateService.isFeatureWbs$ = of(false);
-
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            columns: [
-              <any>{ dataField: 'workBreakdown1', caption: 'workBreakdown', allowGrouping: false },
-              <any>{ dataField: 'columnB', caption: 'columnB', allowGrouping: true },
-            ],
-          }),
-        };
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      expect(addGroupsSpy).toHaveBeenCalledWith([{ id: 'columnB', name: 'columnB' }]);
-    });
-
     it('should register only those columns that are configured to be allowed for grouping with the group picker', () => {
       const groupingService = TestBed.inject(GroupingService);
       const addGroupsSpy = spyOn(groupingService, 'addGroups');

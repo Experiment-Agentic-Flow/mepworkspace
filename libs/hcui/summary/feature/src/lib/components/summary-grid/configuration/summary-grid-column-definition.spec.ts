@@ -5,14 +5,21 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
+import { of } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
+    const stateServiceStub = {
+      isFeatureWbs$: of(false)
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         SummaryGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -239,6 +246,8 @@ describe('SummaryGridColumnDefinition', () => {
         expected: {
           dataField: 'workBreakdown1',
           visible: false,
+          allowFiltering: true,
+          allowGrouping: false
         },
       },
     ];
@@ -255,6 +264,20 @@ describe('SummaryGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+
+    it('should allowGrouping for workBreakdown only when isFeatureWbs flag is true', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'caption';
+      };
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isFeatureWbs$ = of(true);
+
+      const definitions = TestBed.inject(SummaryGridColumnDefinition);
+
+      expect(definitions['workBreakdown'].allowGrouping).toBeTruthy();
     });
   });
 
