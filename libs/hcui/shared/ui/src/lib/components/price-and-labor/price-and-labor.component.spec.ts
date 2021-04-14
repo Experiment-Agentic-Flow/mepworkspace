@@ -133,7 +133,7 @@ describe('PriceAndLaborComponent', () => {
     it('should NOT calculate total price when totals calculations have been disabled', () => {
       const fixture = TestBed.createComponent(PriceAndLaborComponent);
       const component = fixture.componentInstance;
-      component.totalsCalculationsEnabled = false;
+      component.isTotalsCalculationsEnabled = false;
 
       component.priceLaborQuantity = <any>{
         quantity: 10,
@@ -200,7 +200,7 @@ describe('PriceAndLaborComponent', () => {
     it('should NOT calculate total labor when totals calculations have been disabled', () => {
       const fixture = TestBed.createComponent(PriceAndLaborComponent);
       const component = fixture.componentInstance;
-      component.totalsCalculationsEnabled = false;
+      component.isTotalsCalculationsEnabled = false;
 
       component.priceLaborQuantity = <any>{
         quantity: 10,

@@ -8,9 +8,9 @@ import { PriceLaborQuantity } from './../../models/price-labor-quantity';
 })
 export class PriceAndLaborComponent implements OnInit {
   @Input() priceLaborQuantity: PriceLaborQuantity;
-  @Input() showPriceLaborUnitColumn = true;
+  @Input() isPriceLaborUnitColumnVisible = true;
   @Input() currencySymbol: string;
-  @Input() totalsCalculationsEnabled = true;
+  @Input() isTotalsCalculationsEnabled = true;
   @Input() isEditable = false;
 
   totalPrice: number;
@@ -29,7 +29,7 @@ export class PriceAndLaborComponent implements OnInit {
   }
 
   setTotalPrice() {
-    if (!this.totalsCalculationsEnabled) {
+    if (!this.isTotalsCalculationsEnabled) {
       this.totalPrice = this.priceLaborQuantity.price.totalPrice;
     } else {
       this.totalPrice = this.calculateTotal(
@@ -43,7 +43,7 @@ export class PriceAndLaborComponent implements OnInit {
   }
 
   setTotalLabor() {
-    if (!this.totalsCalculationsEnabled) {
+    if (!this.isTotalsCalculationsEnabled) {
       this.totalLabor = this.priceLaborQuantity.labor.totalLabor;
     } else {
       this.totalLabor = this.calculateTotal(

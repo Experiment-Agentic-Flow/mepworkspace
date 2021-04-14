@@ -69,9 +69,9 @@
 
       <mep-price-and-labor
         [priceLaborQuantity]="priceLaborQuantity"
-        [showPriceLaborUnitColumn]="!(estimateLineItem?.isAssembly)"
+        [isPriceLaborUnitColumnVisible]="!(estimateLineItem?.isAssembly)"
         [currencySymbol]="currencySymbol"
-        [totalsCalculationsEnabled]="!(estimateLineItem?.isAssembly)"
+        [isTotalsCalculationsEnabled]="!(estimateLineItem?.isAssembly)"
         [isEditable]="false"
       ></mep-price-and-labor>
     </form>

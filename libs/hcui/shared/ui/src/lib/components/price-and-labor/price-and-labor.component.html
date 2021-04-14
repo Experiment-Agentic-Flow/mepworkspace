@@ -6,8 +6,8 @@
       <div class="takeoff-price-and-labor-grid">
         <table>
           <tr>
-            <th>{{ t(showPriceLaborUnitColumn ? 'price' : 'pricePerUnit') }} ({{ currencySymbol }})</th>
-            <th *ngIf="showPriceLaborUnitColumn">{{ t('priceLaborUnit') }}</th>
+            <th>{{ t(isPriceLaborUnitColumnVisible ? 'price' : 'pricePerUnit') }} ({{ currencySymbol }})</th>
+            <th *ngIf="isPriceLaborUnitColumnVisible">{{ t('priceLaborUnit') }}</th>
             <th>{{ t('totalPrice') }} ({{ currencySymbol }})</th>
           </tr>
           <tr>
@@ -21,7 +21,7 @@
                 [ngClass]="{ 'read-only-cell': !isEditable }"
               />
             </td>
-            <td *ngIf="showPriceLaborUnitColumn">
+            <td *ngIf="isPriceLaborUnitColumnVisible">
               <input
                 value="{{ priceLaborQuantity.priceLaborUnit }}"
                 [readonly]="!isEditable"
@@ -44,8 +44,8 @@
       <div class="takeoff-price-and-labor-grid">
         <table>
           <tr>
-            <th>{{ t(showPriceLaborUnitColumn ? 'labor' : 'pricePerUnit') }} ({{ currencySymbol }})</th>
-            <th *ngIf="showPriceLaborUnitColumn">{{ t('priceLaborUnit') }}</th>
+            <th>{{ t(isPriceLaborUnitColumnVisible ? 'labor' : 'pricePerUnit') }} ({{ currencySymbol }})</th>
+            <th *ngIf="isPriceLaborUnitColumnVisible">{{ t('priceLaborUnit') }}</th>
             <th>{{ t('totalLabor') }} ({{ currencySymbol }})</th>
           </tr>
           <tr>
@@ -59,7 +59,7 @@
                 [ngClass]="{ 'read-only-cell': !isEditable }"
               />
             </td>
-            <td *ngIf="showPriceLaborUnitColumn">
+            <td *ngIf="isPriceLaborUnitColumnVisible">
               <input
                 value="{{ priceLaborQuantity.priceLaborUnit }}"
                 [readonly]="!isEditable"
