@@ -6,6 +6,7 @@ import { Component, OnInit } from '@angular/core';
 import { FilterCategory } from '../../../../../../shared/content-search/ui/src/lib/interfaces/filter-category';
 import { combineLatest } from 'rxjs';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
+import { Breadcrumb } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-selector',
@@ -15,6 +16,7 @@ import { ContentBrowserFacade } from '../+state/content-browser.facade';
 export class SelectorComponent implements OnInit {
   filterCategories: FilterCategory[] = [];
   selectedFilterIds: string[] = [];
+  breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
   mockedFilterCategories: FilterCategory[] = [
     {
       filterKey: 'manufacturers',
@@ -71,6 +73,7 @@ export class SelectorComponent implements OnInit {
     ]).subscribe(([filterCategories, selectedFilterCategories]) => {
       this.selectedFilterIds = selectedFilterCategories.map((filter) => filter?.id);
       this.filterCategories = filterCategories;
+      this.breadCrumbs = selectedFilterCategories.map((filter) => ({ name: filter?.filterHeading }));
     });
     this.contentBrowserFacade.updateFiltersCategories(this.mockedFilterCategories);
   }
@@ -88,5 +91,10 @@ export class SelectorComponent implements OnInit {
   selectionChanged(event: any) {
     this.contentBrowserFacade.updateSelectedFilters(event);
     this.contentBrowserFacade.updateFiltersCategories(this.mockedChildrenCategories);
+  }
+
+  selectionIndexChanged(index: number) {
+    const selectedIds = this.selectedFilterIds.slice(0, index);
+    this.contentBrowserFacade.updateSelectedFilters(selectedIds);
   }
 }

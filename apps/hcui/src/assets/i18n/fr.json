@@ -130,7 +130,8 @@
       "vendor": "Fournisseur",
       "supplier": "Fournisseur",
       "quote": "Offre",
-      "material": "Matériel"
+      "material": "Matériel",
+      "workBreakdown": "Subdivision"
     },
     "grid": {
       "search": "Rechercher...",
