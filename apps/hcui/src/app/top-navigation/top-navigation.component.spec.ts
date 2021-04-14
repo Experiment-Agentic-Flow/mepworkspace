@@ -252,7 +252,7 @@ describe('TopNavigationComponent', () => {
     });
   });
 
-  it('should hide logo, hide gainsight, and settings cog and call setGenericPage when route url is /region', async done => {
+  it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /region', async done => {
     const router: Router = TestBed.inject(Router);
     const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
@@ -266,7 +266,7 @@ describe('TopNavigationComponent', () => {
     });
   });
 
-  it('should hide logo, hide gainsight, and settings cog and call setGenericPage when route url is /eula', async done => {
+  it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /eula', async done => {
     const router: Router = TestBed.inject(Router);
     const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');

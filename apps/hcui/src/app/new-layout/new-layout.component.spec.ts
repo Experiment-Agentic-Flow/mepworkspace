@@ -219,4 +219,25 @@ describe('NewLayoutComponent', () => {
 
     expect(aptrinsicService.initializeGainsight).not.toHaveBeenCalled();
   });
+
+  it('should toggle the isSidebarExpanded values and the sidebarWidth when hamburgerClickEventHandler occurs', () => {
+    fixture = TestBed.createComponent(NewLayoutComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // default values
+    expect(subject.sidebarWidth).toEqual("229px");
+    expect(subject.isSidebarExpanded).toEqual(true);
+
+    // clicked on the button to collapse
+    subject.hamburgerClickEventHandler();
+
+    expect(subject.sidebarWidth).toEqual("52px");
+    expect(subject.isSidebarExpanded).toEqual(false);
+
+    // clicked on the button to expand
+    subject.hamburgerClickEventHandler();
+    expect(subject.sidebarWidth).toEqual("229px");
+    expect(subject.isSidebarExpanded).toEqual(true);
+  });
 });
