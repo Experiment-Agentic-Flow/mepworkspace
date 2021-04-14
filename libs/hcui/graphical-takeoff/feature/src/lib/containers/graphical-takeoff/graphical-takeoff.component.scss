@@ -1,12 +1,12 @@
 @import '../../../../styles.scss';
 
-#drawing-tabs-container{
+#drawing-tabs-container {
   border: 1px solid $col_gray_2;
   background-color: $col_gray_light;
   width: 100%;
   height: 30px;
 }
-#canvas-toolbar{
+#canvas-toolbar {
   width: 100%;
   height: 33px;
   background-color: white;
@@ -25,7 +25,6 @@
 }
 
 ::ng-deep .graphical-takeoff-dialog {
-
   & .dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-inherit-height {
     box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);
   }
@@ -39,7 +38,7 @@
     font-size: 14px;
     max-width: 385px;
   }
-  
+
   & .dx-toolbar {
     padding-top: 0;
   }
@@ -47,7 +46,7 @@
   & .dialog-buttons {
     display: flex;
     justify-content: flex-end;
-    
+
     & .t-button {
       padding: 0 16px;
       margin: 16px 0 0 8px;
@@ -57,11 +56,6 @@
 
 ::ng-deep .canvas-calibrate {
   cursor: crosshair !important;
-}
-
-#takeoff-toolbar {
-  z-index: 1000;
-  position: relative;
 }
 
 :host ::ng-deep #takeoff-toolbar.disabled .takeoff-toolbar-container .trimble-icon-anchor {

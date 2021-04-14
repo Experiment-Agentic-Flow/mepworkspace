@@ -15,7 +15,7 @@ export class ContentSearchConfigurationService {
   }
 
   validateProviderConfig(providerConfig: ContentSearchProviderConfig) {
-    if (!providerConfig) { throw new Error('Invalid provider configuration'); }
+    if (!providerConfig) { throw new Error('Invalid provider configuration. Configuration is not defined'); };
     if (!providerConfig.providerName) { throw new Error('Invalid provider configuration. A name for the provider must be specified'); }
     if (!providerConfig.providerKey) { throw new Error('Invalid provider configuration. A key for the provider must be specified'); }
     if (!providerConfig.searchAdapter) { throw new Error('Invalid provider configuration. No search adapter provided'); }

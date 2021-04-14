@@ -6,13 +6,13 @@ import {
   DxPopupTestDoubleComponent,
 } from '@hcworkspace/devextreme-test-doubles';
 import { SelectionGroupingComponent } from '@hcworkspace/shared/ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxToolbarComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { of } from 'rxjs';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
-import { GroupPickerService } from '../../services/grouping.service';
+import { GroupingService } from '../../services/grouping.service';
 import { NotificationService } from '../../services/notification.service';
 import { SummaryNotificationsComponent } from '../summary-notifications/summary-notifications.component';
 import { SummaryToolbarComponent } from './summary-toolbar.component';
@@ -38,8 +38,9 @@ describe('SummaryToolbarComponent', () => {
           MockComponent(DxToolbarComponent),
         ],
         providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: NotificationService, useFactory: () => notificationServiceStub },
-          { provide: GroupPickerService, useFactory: () => groupPickerServiceStub },
+          { provide: GroupingService, useFactory: () => groupPickerServiceStub },
         ],
       }).compileComponents();
     })
@@ -55,8 +56,8 @@ describe('SummaryToolbarComponent', () => {
 
   describe('grouping', () => {
     it('should update the group picker service with the currently selected grouping when the item groupings changed event is emitted', () => {
-      const groupPickerService = TestBed.inject(GroupPickerService);
-      const selectedGroupsSpy = spyOn(groupPickerService, 'setSelectedGroups');
+      const groupingService = TestBed.inject(GroupingService);
+      const selectedGroupsSpy = spyOn(groupingService, 'setSelectedGroups');
 
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
       const component = fixture.componentInstance;
@@ -69,8 +70,8 @@ describe('SummaryToolbarComponent', () => {
     });
 
     it('should load the available groups from the group picker service', () => {
-      const groupPickerService = TestBed.inject(GroupPickerService);
-      groupPickerService.allGroups$ = of([{ id: 'group-id', name: 'group-name' }]);
+      const groupingService = TestBed.inject(GroupingService);
+      groupingService.allGroups$ = of([{ id: 'group-id', name: 'group-name' }]);
 
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
       const component = fixture.componentInstance;
@@ -82,15 +83,15 @@ describe('SummaryToolbarComponent', () => {
     });
 
     it('should load the existing selected groupIds from the group picker service', () => {
-      const groupPickerService = TestBed.inject(GroupPickerService);
-      groupPickerService.selectedGroupIds$ = of(["group-id1","group-id2"])
-      
+      const groupingService = TestBed.inject(GroupingService);
+      groupingService.selectedGroupIds$ = of(['group-id1', 'group-id2']);
+
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
 
-      expect(component.groupingIds.length).toEqual(2);      
+      expect(component.groupingIds.length).toEqual(2);
     });
 
     it('show the popup when the grouping button is clicked', () => {
@@ -138,10 +139,11 @@ describe('SummaryToolbarComponent', () => {
 
       const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
         .componentInstance as DxPopupTestDoubleComponent;
-      const args = { component: { content: jasmine.createSpy('repaint') } };
+      const contentElement = { style: { padding: undefined } }
+      const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
       popup.onContentReady.emit(args);
 
-      expect(args.component.content).toHaveBeenCalled();
+      expect(contentElement.style.padding).toEqual('0');
     });
 
     it('should disable shading on popup for the notifications', () => {
@@ -257,10 +259,11 @@ describe('SummaryToolbarComponent', () => {
 
       const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
         .componentInstance as DxPopupTestDoubleComponent;
-      const args = { component: { content: jasmine.createSpy('repaint') } };
-      popup.onContentReady.emit(args);
-
-      expect(args.component.content).toHaveBeenCalled();
+        const contentElement = { style: { padding: undefined } }
+        const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
+        popup.onContentReady.emit(args);
+  
+        expect(contentElement.style.padding).toEqual('0');
     });
 
     it('show the summary notification component within the popup when the notifications button is clicked', () => {
@@ -296,6 +299,31 @@ describe('SummaryToolbarComponent', () => {
       expect(notificationsIcon).toBeNull();
     });
 
+    it('should hide the notification popup when there is no notifications', () => {
+      const notificationService = TestBed.inject(NotificationService);
+      const notificationsSubject = new BehaviorSubject([
+        {
+          heading: 'Price Update Heading',
+          message: 'Price Update Message',
+          type: 'info',
+          priority: 1,
+        } as SummaryNotificationModel,
+      ]);
+      notificationService.notifications$ = notificationsSubject.asObservable();
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      fixture.componentInstance.toolbarPopupVisible = true;
+      fixture.detectChanges();
+
+      notificationsSubject.next([]);
+      fixture.detectChanges();
+
+      const notificationsPopup = fixture.debugElement
+        .query(By.directive(DxPopupTestDoubleComponent))
+        .injector.get(DxPopupTestDoubleComponent);
+      expect(notificationsPopup.visible).toEqual(false);
+    });
+
     it('should disable shading on popup for the notifications', () => {
       const notificationService = TestBed.inject(NotificationService);
       notificationService.notifications$ = of([
@@ -317,9 +345,5 @@ describe('SummaryToolbarComponent', () => {
 
       expect(popup.shading).toBeFalsy();
     });
-  });
-
-  describe('Shading', () => {
-  
   });
 });
