@@ -11,29 +11,38 @@ describe('Edit Contacts Test', () => {
   const firstName = contactsData.editContactDetails.firstName;
   const contactName = contactsData.editContactDetails.contactName;
   const Email = contactsData.editContactDetails.Email;
+  const telephoneNumber = contactsData.editContactDetails.telephoneNumber;
   const companyName = contactsData.editContactDetails.companyName;
+  const addrLine1 = contactsData.editContactDetails.addrLine1;
+  const addrLine2 = contactsData.editContactDetails.addrLine2;
+  const city = contactsData.editContactDetails.cityName;
+  const state = contactsData.editContactDetails.stateName;
+  const postalCode = contactsData.editContactDetails.postalCode;
+  const country = contactsData.editContactDetails.country;
 
   beforeAll(async done => {
     await login();
     await navigateToContactsPage();
-    await createNewContact(contactsData.addContactDetails.firstName,contactsData.addContactDetails.contactName,contactsData.addContactDetails.Email,contactsData.addContactDetails.companyName);
+    await createNewContact(contactsData.addContactDetails.firstName,contactsData.addContactDetails.contactName,contactsData.addContactDetails.Email,contactsData.addContactDetails.telephoneNumber,contactsData.addContactDetails.companyName, contactsData.addContactDetails.addrLine1, contactsData.addContactDetails.addrLine2, contactsData.addContactDetails.cityName, contactsData.addContactDetails.stateName, contactsData.addContactDetails.postalCode, contactsData.addContactDetails.country);
     done();
   });
 
-  it('Test01 verify the first contact from the list', async () => {
+  fit('Test01 verify the first contact from the list', async () => {
     expect(await contactsPage.isTableContactsDisplayed());
     expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 LastName test@test.com Company');
   });
 
-  it('Test02 ensure that clicking on one contact leads to Edit contact page', async () => {
+  fit('Test02 ensure that clicking on one contact leads to Edit contact page', async () => {
     await contactsDetailsPage.clickFirstContact();
-    expect(await contactsDetailsPage.isEditContactTitleDisplayed()).toBe(true);
+    expect(await contactsDetailsPage.isSliderPanelDisplayed()).toBe(true);
+    expect(await contactsDetailsPage.isCancelButtonDisplayed()).toBe(true);
+    expect(await contactsDetailsPage.isEditContactTitleDisplayed()).toBe(true);  
     expect(await contactsDetailsPage.getEditContactTitleText()).toEqual('Edit Contact');
-    await contactsDetailsPage.clickBackToContactsButton();     
+    await contactsDetailsPage.clickCancelButton();     
   });
 
   it('Test03 ensure the Alert is opened when press Cancel button when edit a contact', async () => {
-    await cancelEditContact(firstName, contactName, Email, companyName);
+    await cancelEditContact(firstName, contactName, Email, telephoneNumber, companyName);
     expect(await contactsDetailsPage.isAlertDialogDisplayed()).toBe(true);
     expect(await contactsDetailsPage.getAlertText()).toContain('Are you sure you want to discard the changes?');
   });
@@ -50,14 +59,14 @@ describe('Edit Contacts Test', () => {
     expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 LastName test@test.com Company');
   });
 
-  it('Test06 verify Edit of Mandatory field of the contact', async () => {
-    await editContact('', contactName, '', '');
+  fit('Test06 verify Edit of Mandatory field of the contact', async () => {
+    await editContact('', contactName, '', '', '', '', '', '', '', '', '');
     expect(await contactsPage.isTableContactsDisplayed());
     expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 EditedLastName test@test.com Company');
   });
 
-  it('Test07 verify Edit for all fields of the contact', async () => {
-    await editContact(firstName, contactName, Email, companyName);
+  fit('Test07 verify Edit for all fields of the contact', async () => {
+    await editContact(firstName, contactName, Email, telephoneNumber, companyName, addrLine1, addrLine2, city, state, postalCode, country);
     expect(await contactsPage.isTableContactsDisplayed());
     expect(await contactsDetailsPage.getContactsFromTable(0)).toContain(
       '  01 EditedFirstName 01 EditedLastName EditedTest@test.com EditedCompany'
