@@ -19,6 +19,10 @@ describe('ContentDataService', () => {
     expect(service).toBeTruthy();
   });
 
+  it('to be deleted duplicated to not use caching', () => {
+    expect(service).toBeTruthy();
+  });
+
   it('getData', () => {
     const testDataList = (service.dataList = 'Test Data List');
     const testServiceCall = service.getData();
