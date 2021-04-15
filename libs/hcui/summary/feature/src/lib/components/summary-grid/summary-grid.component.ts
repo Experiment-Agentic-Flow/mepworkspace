@@ -141,7 +141,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.mepGrid.dxGrid.instance.refresh();
   }
 
-  private rowUpdating = (event) => {
+  private onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
     const newValue = event.newData[updatePropertyName];
     const previousValue = event.oldData[updatePropertyName];
@@ -315,7 +315,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.gridOptions.onEditorPreparing = this.onEditorPreparing;
     this.gridOptions.onExporting = this.onGridExporting;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
-    this.gridOptions.onRowUpdating = this.rowUpdating;
+    this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onSelectionChanged = this.onSelectionChanged;
   }
 }
