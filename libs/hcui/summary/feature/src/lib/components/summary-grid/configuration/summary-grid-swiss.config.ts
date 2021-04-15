@@ -43,7 +43,8 @@ export class SummaryGridSwissConfig {
       this.columnDefinitions.labor,
       this.columnDefinitions.priceLaborUnit,
       this.columnDefinitions.priceTotal,
-      this.columnDefinitions.laborTotal
+      this.columnDefinitions.laborTotal,
+      this.columnDefinitions.workBreakdown
     ];
   }
 }
