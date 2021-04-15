@@ -92,7 +92,7 @@ describe('ContactsPanelComponent', () => {
       expect(component.reset).toHaveBeenCalledTimes(1);
     });
 
-    it('should emit close event when are no changes in the form', () => {
+    it('should emit close event when there are no changes in the form', () => {
       spyOn(component.closeContactsPanel, 'emit');
 
       component.onClosePanel();
@@ -184,7 +184,7 @@ describe('ContactsPanelComponent', () => {
       })
     );
 
-    it('should call quitEditConfirmation for edit and when form changed ', () => {
+    it('should call quitEditConfirmation when editing and the form is changed', () => {
       component.isEdit = true;
       component.contactForm.markAsDirty();
       component.contactForm.markAsTouched();
@@ -203,7 +203,7 @@ describe('ContactsPanelComponent', () => {
       expect(spyQuitCreateConfirmation).not.toHaveBeenCalled();
     });
 
-    it('should call quitCreateConfirmation for create and when form changed ', () => {
+    it('should call quitCreateConfirmation when creating and the form is changed', () => {
       component.isEdit = false;
       component.contactForm.markAsDirty();
       component.contactForm.markAsTouched();
@@ -294,7 +294,7 @@ describe('ContactsPanelComponent', () => {
         expect(component.reset).toHaveBeenCalledTimes(1);
       });
 
-    it('should not reset panel if the form are undefined', () => {
+    it('should not reset panel if the form is undefined', () => {
       component.selectedContact = emptyContact;
       fixture.detectChanges();
       component.contactForm = undefined;
@@ -569,7 +569,7 @@ describe('ContactsPanelComponent', () => {
       expect(component.saveContact.emit).toHaveBeenCalledWith(expectedContact);
     });
 
-    it('should trim values form', fakeAsync(() => {
+    it('should trim values from the form', fakeAsync(() => {
       const contact: Contact = {
         id: '  ',
         firstName: 'John   ',
