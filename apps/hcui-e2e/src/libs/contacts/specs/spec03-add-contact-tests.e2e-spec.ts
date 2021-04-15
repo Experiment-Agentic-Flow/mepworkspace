@@ -11,7 +11,15 @@ describe('Add Contacts Tests', () => {
   const firstName = contactsData.addContactDetails.firstName;
   const contactName = contactsData.addContactDetails.contactName;
   const Email = contactsData.addContactDetails.Email;
+  const telephoneNumber = contactsData.addContactDetails.telephoneNumber;
   const companyName = contactsData.addContactDetails.companyName;
+  const addrLine1 = contactsData.addContactDetails.addrLine1;
+  const addrLine2 = contactsData.addContactDetails.addrLine2;
+  const city = contactsData.addContactDetails.cityName;
+  const state = contactsData.addContactDetails.stateName;
+  const postalCode = contactsData.addContactDetails.postalCode;
+  const country = contactsData.addContactDetails.country;
+
 
   beforeAll(async (done) => {
     await login();
@@ -53,17 +61,19 @@ describe('Add Contacts Tests', () => {
     expect(await contactsPage.isButtonCreateNewDisplayed()).toBe(true);
   });
 
-  it('Test07 verify creating new contact only with mandatory field (Last Name)', async () => {
-    await createNewContact('', contactName, '', '');
+  fit('Test07 verify creating new contact only with mandatory field (Last Name)', async () => {
+    await createNewContact('', contactName, '', '', '', '', '', '', '', '', '');
     expect(await contactsPage.isTableContactsDisplayed());
-    expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 LastName');
+    expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 LastName');  
   });
 
-  it('Test08 verify creating new contact with all fields filled in', async () => {
-    await createNewContact(firstName, contactName, Email, companyName);
+
+  fit('Test08 verify creating new contact with all fields filled in', async () => {
+    await createNewContact(firstName, contactName, Email, telephoneNumber, companyName, addrLine1, addrLine2, city, state, postalCode, country);
     expect(await contactsPage.isTableContactsDisplayed());
     expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 LastName test@test.com Company');
   });
+
 
   afterAll(async (done) => {
     await deleteContact(firstName +' ' + contactName);  

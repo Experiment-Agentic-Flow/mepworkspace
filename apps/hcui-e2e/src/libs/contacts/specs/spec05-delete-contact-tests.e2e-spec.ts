@@ -11,7 +11,7 @@ describe('Delete Contacts Tests', () => {
   beforeAll(async done => {
     await login();
     await navigateToContactsPage();    
-    await createNewContact(contactsData.addContactDetails.firstName,contactsData.addContactDetails.contactName,contactsData.addContactDetails.Email,contactsData.addContactDetails.companyName);
+    await createNewContact(contactsData.addContactDetails.firstName,contactsData.addContactDetails.contactName,contactsData.addContactDetails.Email,contactsData.addContactDetails.telephoneNumber,contactsData.addContactDetails.companyName, contactsData.addContactDetails.addrLine1, contactsData.addContactDetails.addrLine2, contactsData.addContactDetails.cityName, contactsData.addContactDetails.stateName, contactsData.addContactDetails.postalCode, contactsData.addContactDetails.country);
     done();
   });
 
@@ -23,13 +23,12 @@ describe('Delete Contacts Tests', () => {
   it('Test02 Verify the Delete button is present', async () => {
     await contactsDetailsPage.clickFirstContact();
     expect(await contactsDetailsPage.isDeleteButtonDisplayed()).toBe(true);
-    expect(await contactsDetailsPage.getDeleteButtonText()).toEqual('Delete');
   });
 
   it('Test03 verify alert clicking on delete', async () => {
     await contactsDetailsPage.clickDeleteButton();
     expect(await contactsDetailsPage.isAlertDialogDisplayed()).toBe(true);
-    expect(await contactsDetailsPage.getAlertText()).toContain('Are you sure you want to delete this contact?');
+    expect(await contactsDetailsPage.getAlertText()).toContain('This will permanently delete the item');
   });
 
   it('Test04 verify clicking cancel on confirmation opoup', async () => {
