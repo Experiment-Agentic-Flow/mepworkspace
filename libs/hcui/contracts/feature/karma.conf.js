@@ -9,7 +9,7 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../../../testreports',
+      outputDir: '../../../../testreports/hcui-contracts-feature',
       outputFile: 'hcui-contracts-feature.xml',
       suite: '',
       useBrowserName: false,

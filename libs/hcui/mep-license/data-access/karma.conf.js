@@ -9,8 +9,8 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../../../testreports',
-      outputFile: 'hcui-mep-license-data-acces.xml',
+      outputDir: '../../../../testreports/hcui-mep-license-data-access',
+      outputFile: 'hcui-mep-license-data-access.xml',
       suite: '',
       useBrowserName: false,
       nameFormatter: undefined,

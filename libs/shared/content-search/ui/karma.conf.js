@@ -9,7 +9,7 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../../../testreports',
+      outputDir: '../../../../testreports/shared-content-search-ui',
       outputFile: 'shared-content-search-ui.xml',
       suite: '',
       useBrowserName: false,

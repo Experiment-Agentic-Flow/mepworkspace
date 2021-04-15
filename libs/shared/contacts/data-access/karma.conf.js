@@ -9,7 +9,7 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../../../testreports',
+      outputDir: '../../../../testreports/shared-contacts-data-access',
       outputFile: 'shared-contacts-data-access.xml',
       suite: '',
       useBrowserName: false,

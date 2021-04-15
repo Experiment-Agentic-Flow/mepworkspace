@@ -9,7 +9,7 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../../../testreports',
+      outputDir: '../../../../testreports/hcui-picklist-feature',
       outputFile: 'hcui-picklist-feature.xml',
       suite: '',
       useBrowserName: false,

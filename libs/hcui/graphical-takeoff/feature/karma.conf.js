@@ -9,7 +9,7 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../../../testreports',
+      outputDir: '../../../../testreports/hcui-graphical-takeoff-feature',
       outputFile: 'hcui-graphical-takeoff-feature.xml',
       suite: '',
       useBrowserName: false,
