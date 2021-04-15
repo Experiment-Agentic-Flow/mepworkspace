@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { PriceAndLaborComponent } from './price-and-labor.component';
+import { using } from 'jasmine-test-cases';
 
 describe('PriceAndLaborComponent', () => {
   let component: PriceAndLaborComponent;
@@ -62,73 +63,28 @@ describe('PriceAndLaborComponent', () => {
   });
 
   describe('Total Price Value', () => {
-    it('should calculate total price and set the new price for priceLaborQuantity if totals calculation is enabled', async () => {
-      const fixture = TestBed.createComponent(PriceAndLaborComponent);
-      const component = fixture.componentInstance;
+    using
+      .cases(
+        [{ price: 30, priceLaborUnit: 1, expectedTotalPrice: 120 }],
+        [{ price: 0, priceLaborUnit: 1, expectedTotalPrice: 0 }],
+        [{ price: 30, priceLaborUnit: undefined, expectedTotalPrice: 0 }],
+        [{ price: 5.234, priceLaborUnit: 2, expectedTotalPrice: 10.47 }]
+      )
+      .it('should calculate total price and set the new price for priceLaborQuantity', (payload) => {
+        const fixture = TestBed.createComponent(PriceAndLaborComponent);
+        const component = fixture.componentInstance;
 
-      component.priceLaborQuantity = {
-        price: { price: 30, totalPrice: 20 },
-        labor: { labor: 40, totalLabor: 200 },
-        quantity: 4,
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-      };
+        component.priceLaborQuantity = {
+          price: { price: payload.price, totalPrice: 20 },
+          labor: { labor: 40, totalLabor: 200 },
+          quantity: 4,
+          priceLaborUnit: payload.priceLaborUnit,
+        };
 
-      component.setTotalPrice();
+        component.setTotalPrice();
 
-      expect(component.priceLaborQuantity.price.totalPrice).toEqual(120);
-    });
-
-    it('should calculate total price of 0 when the price is 0', async () => {
-      const fixture = TestBed.createComponent(PriceAndLaborComponent);
-      const component = fixture.componentInstance;
-
-      component.priceLaborQuantity = {
-        price: { price: 0, totalPrice: 20 },
-        labor: { labor: 40, totalLabor: 200 },
-        quantity: 4,
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-      };
-
-      component.setTotalPrice();
-
-      expect(component.priceLaborQuantity.price.totalPrice).toEqual(0);
-    });
-
-    it('should calculate total price of 0 when the priceLaborUnit is not set', async () => {
-      const fixture = TestBed.createComponent(PriceAndLaborComponent);
-      const component = fixture.componentInstance;
-
-      component.priceLaborQuantity = {
-        price: { price: 10, totalPrice: 20 },
-        labor: { labor: 40, totalLabor: 200 },
-        quantity: 4,
-        priceLaborUnit: undefined,
-        priceLaborUnitDisplayValue: '1',
-      };
-
-      component.setTotalPrice();
-
-      expect(component.priceLaborQuantity.price.totalPrice).toEqual(0);
-    });
-
-    it('should format the total price to 2dp', () => {
-      const fixture = TestBed.createComponent(PriceAndLaborComponent);
-      const component = fixture.componentInstance;
-
-      component.priceLaborQuantity = <any>{
-        quantity: 5,
-        labor: {},
-        price: { price: 5.234 },
-        priceLaborUnit: 2,
-      };
-      fixture.detectChanges();
-
-      component.setTotalPrice();
-
-      expect(component.priceLaborQuantity.price.totalPrice).toEqual(13.09);
-    });
+        expect(component.priceLaborQuantity.price.totalPrice).toEqual(payload.expectedTotalPrice);
+      });
 
     it('should NOT calculate total price when totals calculations have been disabled', () => {
       const fixture = TestBed.createComponent(PriceAndLaborComponent);
@@ -150,52 +106,28 @@ describe('PriceAndLaborComponent', () => {
   });
 
   describe('Total Labor Value', () => {
-    it('should calculate total labor and set the new labor for priceLaborQuantity if totals calculation is enabled', async () => {
-      const fixture = TestBed.createComponent(PriceAndLaborComponent);
-      const component = fixture.componentInstance;
+    using
+      .cases(
+        [{ labor: 40, priceLaborUnit: 5, expectedTotalLabor: 80 }],
+        [{ labor: 0, priceLaborUnit: 1, expectedTotalLabor: 0 }],
+        [{ labor: 30, priceLaborUnit: undefined, expectedTotalLabor: 0 }],
+        [{ labor: 4.43, priceLaborUnit: 7, expectedTotalLabor: 6.329 }]
+      )
+      .it('should calculate total labor and set the new labor for priceLaborQuantity', (payload) => {
+        const fixture = TestBed.createComponent(PriceAndLaborComponent);
+        const component = fixture.componentInstance;
 
-      component.priceLaborQuantity = <any>{
-        price: {},
-        labor: { labor: 40, totalLabor: undefined },
-        quantity: 10,
-        priceLaborUnit: 5,
-      };
+        component.priceLaborQuantity = {
+          price: { price: 50, totalPrice: 20 },
+          labor: { labor: payload.labor, totalLabor: 200 },
+          quantity: 10,
+          priceLaborUnit: payload.priceLaborUnit,
+        };
 
-      component.setTotalLabor();
+        component.setTotalLabor();
 
-      expect(component.priceLaborQuantity.labor.totalLabor).toEqual(80);
-    });
-
-    it('should calculate total labor of 0 when the labor is 0', async () => {
-      const fixture = TestBed.createComponent(PriceAndLaborComponent);
-      const component = fixture.componentInstance;
-
-      component.priceLaborQuantity = <any>{
-        price: {},
-        labor: { labor: 0, totalLabor: undefined },
-        quantity: 10,
-      };
-
-      component.setTotalLabor();
-
-      expect(component.priceLaborQuantity.labor.totalLabor).toEqual(0);
-    });
-
-    it('should calculate total labor of 0 when the priceLaborUnit is not set', async () => {
-      const fixture = TestBed.createComponent(PriceAndLaborComponent);
-      const component = fixture.componentInstance;
-
-      component.priceLaborQuantity = <any>{
-        price: {},
-        labor: { labor: 0, totalLabor: undefined },
-        quantity: 10,
-        priceLaborUnit: undefined,
-      };
-
-      component.setTotalLabor();
-
-      expect(component.priceLaborQuantity.labor.totalLabor).toEqual(0);
-    });
+        expect(component.priceLaborQuantity.labor.totalLabor).toEqual(payload.expectedTotalLabor);
+      });
 
     it('should NOT calculate total labor when totals calculations have been disabled', () => {
       const fixture = TestBed.createComponent(PriceAndLaborComponent);
@@ -212,23 +144,6 @@ describe('PriceAndLaborComponent', () => {
       component.setTotalLabor();
 
       expect(component.priceLaborQuantity.labor.totalLabor).toEqual(100);
-    });
-
-    it('should format the total labor to 3dp', () => {
-      const fixture = TestBed.createComponent(PriceAndLaborComponent);
-      const component = fixture.componentInstance;
-
-      component.priceLaborQuantity = <any>{
-        quantity: 10,
-        labor: { labor: 4.43 },
-        price: {},
-        priceLaborUnit: 7,
-      };
-      fixture.detectChanges();
-
-      component.setTotalLabor();
-
-      expect(component.priceLaborQuantity.labor.totalLabor).toEqual(6.329);
     });
   });
 
