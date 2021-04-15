@@ -73,15 +73,15 @@ export class PurchaseOrdersPanelComponent implements OnInit {
 
   getSupplierFormattedName(contact: Contact): string {
     if (contact) {
-      const fisrtName = contact.firstName ? contact.firstName.trim() : '';
+      const firstName = contact.firstName ? contact.firstName.trim() : '';
       const lastName = contact.lastName ? contact.lastName.trim() : '';
       const company = contact.company ? contact.company.trim() : '';
 
-      if (fisrtName === '' && lastName === '' && company === '') {
+      if (firstName === '' && lastName === '' && company === '') {
         return contact.email ? contact.email.trim() : '';
       }
 
-      const fullName = [fisrtName, lastName].join(' ');
+      const fullName = [firstName, lastName].join(' ');
       const formattedName = company ? `${fullName} (${company})` : fullName;
 
       return formattedName;
