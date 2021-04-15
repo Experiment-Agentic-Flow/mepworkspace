@@ -27,7 +27,6 @@ module.exports = function(config) {
         }
       },
       dir: join(__dirname, '../../../../testreports/shared-terms-of-service-feature/coverage')
-    },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
+    }
   });
 };

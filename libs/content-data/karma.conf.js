@@ -33,7 +33,6 @@ module.exports = function(config) {
           branches: 83,
         }
       }
-    },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
+    }
   });
 };

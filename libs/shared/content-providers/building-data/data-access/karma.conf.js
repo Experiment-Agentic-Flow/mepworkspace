@@ -36,7 +36,6 @@ module.exports = function(config) {
           lines: 100,
         }
       }
-    },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
+    }
   });
 };

@@ -27,7 +27,6 @@ module.exports = function(config) {
         }
       },
       dir: join(__dirname, '../../../../testreports/hcui-graphical-takeoff-data-access/coverage')
-    },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
+    }
   });
 };
