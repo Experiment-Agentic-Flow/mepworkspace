@@ -9,7 +9,7 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../../../testreports',
+      outputDir: '../../../../testreports/shared-canvas-framework-util',
       outputFile: 'shared-canvas-framework-util.xml',
       suite: '',
       useBrowserName: false,

@@ -9,7 +9,7 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../testreports',
+      outputDir: '../../testreports/gainsight',
       outputFile: 'gainsight.xml',
       suite: '',
       useBrowserName: false,

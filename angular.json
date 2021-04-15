@@ -5758,7 +5758,8 @@
             "main": "libs/shared/canvas-framework/util/src/test.ts",
             "tsConfig": "libs/shared/canvas-framework/util/tsconfig.spec.json",
             "karmaConfig": "libs/shared/canvas-framework/util/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-canvas-framework-util"]
         }
       },
       "schematics": {
