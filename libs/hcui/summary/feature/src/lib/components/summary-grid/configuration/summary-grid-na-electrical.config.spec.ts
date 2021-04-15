@@ -40,6 +40,7 @@ describe('SummaryGridNaElectricalConfig', () => {
 
   it('should provide the right columns to summary grid for NA Electrical', () => {
     const dataFields = [
+      'itemId',
       'itemType',
       'catalogNumber',
       'itemDescription',

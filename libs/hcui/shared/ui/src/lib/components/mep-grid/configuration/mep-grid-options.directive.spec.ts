@@ -76,14 +76,14 @@ describe('MEPGridOptionsDirective', () => {
       it('should NOT load the existing grid state for the specfied key when columns have changed', () => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const gridOptions = {
-          columns: [{ dataField: 'id' }],
+          columns: [{ dataField: 'field-1' }, { dataField: 'field-2' }],
           stateStoring: {
             storageKey: 'storage-key',
             customLoad: () => { return undefined }
           }
         };
         fixture.componentInstance.gridOptions = gridOptions;
-        const storedGridState = { showBorders: true, columns: [] };
+        const storedGridState = { showBorders: true, columns: [{ dataField: 'field-1' }] };
         window.localStorage.getItem = jasmine.createSpy('getItem').withArgs('storage-key').and.returnValue(JSON.stringify(storedGridState))
         fixture.detectChanges();
 

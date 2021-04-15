@@ -14,6 +14,16 @@ export class SummaryGridColumnDefinition {
 
   constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
+  get itemId(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'itemId',
+      sortIndex: 99, // make the itemId column the last to be sorted by to maintain row position in grid.
+      sortOrder: 'asc',
+      visible: false,
+      allowSorting: true
+    });
+  }
+
   get itemType(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'itemType',

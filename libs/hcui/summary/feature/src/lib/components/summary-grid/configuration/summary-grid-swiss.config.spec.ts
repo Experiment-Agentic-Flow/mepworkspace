@@ -40,6 +40,7 @@ describe('SummaryGridSwissConfig', () => {
 
   it('should provide the right columns to summary grid for Swiss Electrical', () => {
     const dataFields = [
+      'itemId',
       'catalogNumber',
       'itemDescription',
       'manufacturer',

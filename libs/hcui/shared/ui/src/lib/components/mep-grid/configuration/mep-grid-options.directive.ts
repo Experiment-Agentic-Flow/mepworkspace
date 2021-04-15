@@ -22,7 +22,7 @@ export class MEPGridOptionsDirective implements AfterViewInit {
   customLoad = () => {
     const gridState = JSON.parse(localStorage.getItem(this.options.stateStoring.storageKey));
     const storedColumns = gridState?.columns?.map(column => column.dataField) as string[];
-    if (!gridState || (storedColumns && this.options.columns.some(column => !storedColumns.includes(column.dataField)))) {
+    if (!gridState || (storedColumns.length !== this.options.columns.length)) {
       return undefined;
     }
     else {
