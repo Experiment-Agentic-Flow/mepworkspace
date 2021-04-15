@@ -2,6 +2,7 @@
   <dx-toolbar class="summary-toolbar" [height]="32">
     <dxi-item [template]="'itemsGroupingTemplate'" location="before"> </dxi-item>
     <dxi-item [template]="'notificationsTemplate'" location="before" [visible]="showNotifications$ | async"></dxi-item>
+    <dxi-item [template]="'notificationsFilterAppliedTemplate'" location="before" [visible]="isNotificationFilterApplied"></dxi-item>
 
     <div *dxTemplate="let data of 'itemsGroupingTemplate'" id="itemGroupingBtn">
       <button
@@ -24,9 +25,15 @@
         <i class="ticons ticons-solid_alert small-icon"></i>
       </button>
     </div>
+
+    <div *dxTemplate="let data of 'notificationsFilterAppliedTemplate'" id="notificationsFilterAppliedLabel">
+      <span class="notifications-filter-applied">
+        {{ 'newSummary.notifications.itemsFilteredOn' | transloco }} '{{notificationFilteredTypeLabel}}' <a id="clearFilteredNotification" href="javascript:;" (click)="clearNotificationsFilter()">{{ 'newSummary.notifications.clear' | transloco }}</a>
+      </span>
+    </div>
   </dx-toolbar>
 
-  <dx-popup
+  <dx-popup 
     #toolbarPopup
     [width]="'auto'"
     [height]="'auto'"
@@ -49,7 +56,7 @@
   <ng-template #notificationsTemplate>
     <mep-summary-notifications></mep-summary-notifications>
   </ng-template>
-  
+
   <ng-template #itemGroupingTemplate>
     <ng-container *transloco="let t; read: 'newSummary.grouping'">
       <mep-selection-grouping
