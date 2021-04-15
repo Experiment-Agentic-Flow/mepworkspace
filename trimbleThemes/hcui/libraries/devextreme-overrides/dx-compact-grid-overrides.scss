@@ -13,7 +13,7 @@
         div.dx-datagrid-text-content {
           height: auto;
           min-height: $tb_compact_header_height;
-          padding: $tb_compact_header_padding_top_bottom $tb_compact_header_padding_left_right;
+          padding: $tb_common_header_padding_top_bottom $tb_compact_header_padding_left_right;
         }
       }
 
@@ -86,7 +86,7 @@
               .amber-notification {
                 background-color: $tb_compact_cell_read_only_amber_notification_backgroud_color;
               }
-  
+
               .green-notification {
                 background-color: $tb_compact_cell_read_only_green_notification_backgroud_color;
               }
@@ -108,11 +108,11 @@
               &.read-only-cell {
                 background-color: $tb_compact_hover_row_background_color;
               }
-              
+
               .amber-notification {
                 background-color: $tb_compact_hover_row_background_color;
               }
-  
+
               .green-notification {
                 background-color: $tb_compact_hover_row_background_color;
               }
@@ -127,7 +127,7 @@
                 .amber-notification {
                   background-color: $tb_compact_hover_row_background_color;
                 }
-    
+
                 .green-notification {
                   background-color: $tb_compact_hover_row_background_color;
                 }
@@ -156,7 +156,7 @@
               .amber-notification {
                 background-color: $tb_compact_selected_row_background_color;
               }
-  
+
               .green-notification {
                 background-color: $tb_compact_selected_row_background_color;
               }

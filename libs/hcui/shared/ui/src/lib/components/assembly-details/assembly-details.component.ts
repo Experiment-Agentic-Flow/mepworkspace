@@ -1,5 +1,6 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@ngneat/transloco';
 import { createGridOptions, MEPGridOptions } from '../mep-grid/options/grid-options';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 
@@ -10,11 +11,18 @@ import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssemblyDetailsComponent implements OnInit, OnChanges {
+  @Input() userId: string = undefined;
   @Input() assemblyItems: EstimateLineItem[];
   @Input() assemblyQuantity: number;
-  gridOptions: MEPGridOptions;
 
-  constructor(private columnDefinitions: AssemblyItemsGridDefinition) {
+  gridOptions: MEPGridOptions;
+  assemblyDetailsHeading = '';
+  assemblyDetailsStorageKey: string = undefined;
+
+  constructor(
+    private columnDefinitions: AssemblyItemsGridDefinition,
+    private translocoService: TranslocoService
+  ) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
       keyExpr: 'itemId',
@@ -31,7 +39,13 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     };
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+    if (this.userId) {
+      this.assemblyDetailsStorageKey = 'assembly-details-accordion-' + this.userId;
+    }
+
+    this.assemblyDetailsHeading = this.translocoService.translate('estimateTakeoff.addItem.assemblyDetails');
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes) return;

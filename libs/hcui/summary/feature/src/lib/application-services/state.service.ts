@@ -23,12 +23,13 @@ export abstract class StateService {
   abstract isLuckinsPriceUpdateUndefined$: Observable<boolean>;
   abstract isEUContent$: Observable<boolean>;
   abstract isCHLicense$: Observable<boolean>;
-  abstract hideSystems$: Observable<boolean>;  
+  abstract hideSystems$: Observable<boolean>;
   abstract contacts$: Observable<Contact[]>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedCustomer$: Observable<Customer>;
+  abstract isFeatureWbs$: Observable<boolean>;
 
   abstract luckinsCheckForPriceUpdate();
   abstract luckinsCancelCheckForPriceUpdate();

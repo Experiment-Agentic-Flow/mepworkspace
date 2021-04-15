@@ -1,0 +1,35 @@
+<mep-slider-panel
+  id="manageWbsSlider"
+  direction="right"
+  [canTrapFocus]="true"
+  [panelWidth]="382"
+  [panelTopPosition]="panelTopPosition"
+  [panelHeight]="panelHeight"
+  [isOpen]="isSliderOpened"
+  [showCloseBtn]="true"
+  [isFooterHidden]="false"
+  [isHeaderHidden]="false"
+  [showMepBusy]="showBusy"
+  (close)="onCancel()"
+>
+  <ng-template #headerTitleTemplate *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">
+    <h2 class="title">
+      {{ t('manageWorkBreakdownOption') }}
+    </h2>
+  </ng-template>
+
+  <ng-template #panelContent>
+    <div class="manage-wbs-grid-container mep-grid mep-grid-compact">
+      <mep-grid id="manageWbsGrid" [gridOptions]="gridOptions"></mep-grid>
+    </div>
+  </ng-template>
+
+  <ng-template #panelFooter *transloco="let t">
+    <button id="btnCancelManageWbs" type="button" class="btn btn-secondary --small" (click)="onCancel()">
+      {{ t('cancel') }}
+    </button>
+    <button id="btnSaveManageWbs" type="button" class="btn btn-primary --small">
+      {{ t('save') }}
+    </button>
+  </ng-template>
+</mep-slider-panel>

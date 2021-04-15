@@ -92,6 +92,6 @@ describe('EstimateExportStateService', () => {
 
     subject.getSummary(estimateId);
 
-    expect(getSummarySpy).toHaveBeenCalled();
+    expect(getSummarySpy).toHaveBeenCalledWith('estimateId');
   });
 });
