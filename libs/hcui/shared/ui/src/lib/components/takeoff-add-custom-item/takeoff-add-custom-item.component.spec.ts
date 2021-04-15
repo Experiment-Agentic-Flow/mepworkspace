@@ -540,10 +540,12 @@ describe('TakeoffAddCustomItemComponent', () => {
   });
 
   describe('handleCustomItemDescriptionChanged()', () => {
-    it('should emit item descirption changed', () => {
+    it('should emit item description changed and form updated events', () => {
       spyOn(component.itemDescriptionChanged, 'emit');
+      spyOn(component.formUpdated, 'emit');
       component.handleCustomItemDescriptionChanged('asdf');
       expect(component.itemDescriptionChanged.emit).toHaveBeenCalledWith('asdf');
+      expect(component.formUpdated.emit).toHaveBeenCalled();
     });
   });
 
@@ -671,5 +673,21 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     expect(controls.description.errors.required).toBeTruthy();
     expect(controls.description.status).toEqual('INVALID');
+  });
+
+  it('should emit onManageWbsOptionClicked on onManageWbsClicked()', () => {
+    spyOn(component.manageWbsOptionClicked, 'emit');
+
+    component.onManageWbsClicked();
+
+    expect(component.manageWbsOptionClicked.emit).toHaveBeenCalled();
+  });
+
+  it('should emit onCancelManageWbs on cancelManageWbs()', () => {
+    spyOn(component.cancelManageWbs, 'emit');
+
+    component.onCancelManageWbs();
+
+    expect(component.cancelManageWbs.emit).toHaveBeenCalled();
   });
 });

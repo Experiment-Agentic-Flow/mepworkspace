@@ -13,6 +13,7 @@ import { WbsStateService } from '../application-services/wbs-state.service';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { ServiceResponse } from 'trimble-connect-sdk';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class WbsEffects {
@@ -26,7 +27,8 @@ export class WbsEffects {
     private logsFacade: LogsFacade,
     private router: Router,
     private wbsFacade: WbsFacade,
-    private wbsStateService: WbsStateService
+    private wbsStateService: WbsStateService,
+    private translocoService: TranslocoService
   ) {}
 
   checkForCustomerWbsForest$ = createEffect(() =>
@@ -61,7 +63,6 @@ export class WbsEffects {
         if (action.referenceTreeIdList.length > 1) {
           additionalTreesForForest = action.referenceTreeIdList.slice(1, action.referenceTreeIdList.length);
         }
-
         return this.organizerService
           .createCustomerForest(`${this.WBS_CUSTOMER_KEY}_${action.customerId}`, firstTreeInForest)
           .pipe(
@@ -72,17 +73,28 @@ export class WbsEffects {
                   additionalTreesToCreate: additionalTreesForForest,
                 });
               } else {
+                const resultStatus = result.response.status;
                 return WbsActions.wbsSetupError({
-                  message: `Create Customer Wbs Forest request failed. Status: ${result.response.status}`,
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailedStatus',
+                    { resultStatus: resultStatus }
+                  ),
                   error: result.response.statusText,
                 });
               }
-            })
+            }),
+            catchError((error) =>
+              of(
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailed'
+                  ),
+                  error,
+                })
+              )
+            )
           );
-      }),
-      catchError(async (error) =>
-        WbsActions.wbsSetupError({ message: 'Create Customer Wbs Forest request failed!', error })
-      )
+      })
     )
   );
 
@@ -95,7 +107,14 @@ export class WbsEffects {
             return WbsActions.loadWbsReferenceDataSuccess(data);
           }),
           catchError((error) =>
-            of(WbsActions.wbsSetupError({ message: 'Load Wbs Reference Data request failed!', error }))
+            of(
+              WbsActions.wbsSetupError({
+                message: this.translocoService.translate(
+                  'workBreakdownStructure.workBreakdownData.requestWorkBreakdownDataFailed'
+                ),
+                error,
+              })
+            )
           )
         );
       })
@@ -114,7 +133,11 @@ export class WbsEffects {
               const treeIdList = data.map((item) => item.treeId);
               return WbsActions.checkForCustomerWbsForest({ referenceTreeIdList: treeIdList });
             } else {
-              return WbsActions.wbsSetupError({ message: 'Setup work breakdown for customer failed!' });
+              return WbsActions.wbsSetupError({
+                message: this.translocoService.translate(
+                  'workBreakdownStructure.workBreakdownData.customerWorkBreakdownDataFailed'
+                ),
+              });
             }
           })
         );
@@ -155,7 +178,12 @@ export class WbsEffects {
           take(1),
           map((wbsRefData: WbsReferenceData) => {
             if (wbsRefData == null) {
-              throw new Error(`Reference data not found for region=${region} and industry=${industry}!`);
+              throw new Error(
+                this.translocoService.translate('workBreakdownStructure.workBreakdownData.referenceData', {
+                  region: region,
+                  industry: industry,
+                })
+              );
             } else {
               const newNode: WbsNode = {
                 nodeName: action.nodeName,
@@ -190,7 +218,14 @@ export class WbsEffects {
               };
               return WbsActions.createNodeSuccess({ node: resultNode });
             } else {
-              throw new Error(`Create Node request failed! ${result.response.status} ${result.response.statusText}`);
+              const status = result.response.status;
+              const statusText = result.response.statusText;
+              throw new Error(
+                this.translocoService.translate(
+                  'workBreakdownStructure.workBreakdownData.requestWorkBreakdownValueFailed',
+                  { statusNumber: status, statusText: statusText }
+                )
+              );
             }
           }),
           catchError((error) => {
@@ -238,7 +273,14 @@ export class WbsEffects {
             });
           }),
           catchError((error) =>
-            of(WbsActions.wbsSetupError({ message: 'List Customer Wbs Trees request failed!', error }))
+            of(
+              WbsActions.wbsSetupError({
+                message: this.translocoService.translate(
+                  'workBreakdownStructure.workBreakdownData.requestListWorkBreakdownCategoriesFailed'
+                ),
+                error,
+              })
+            )
           )
         );
       })
@@ -258,7 +300,14 @@ export class WbsEffects {
             WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: result.map((item) => item.data) })
           ),
           catchError((error) =>
-            of(WbsActions.wbsSetupError({ message: 'Create Additional Trees For Forest request failed!', error }))
+            of(
+              WbsActions.wbsSetupError({
+                message: this.translocoService.translate(
+                  'workBreakdownStructure.workBreakdownData.requestAdditionalWorkBreakdownCategoriesFailed'
+                ),
+                error,
+              })
+            )
           )
         );
       })

@@ -9,19 +9,24 @@ import {
   MEPGridComponent,
   MEPGridOptions,
 } from '@hcworkspace/hcui/shared/ui';
-import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import {
+  EstimateLineItemSummaryService,
+  SummaryFacade,
+  SummaryRequestOptions,
+} from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, switchMap, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
 import { combineLatest } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { GroupPickerService } from '../../services/grouping.service';
 import { formatDate } from '@angular/common';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import { GroupingService } from '../../services/grouping.service';
+import { FilteringService } from '../../services/filtering.service';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -33,6 +38,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   gridOptions: MEPGridOptions;
   groupByColumns$;
   private priceUpdateItems: { [key: string]: boolean } = {};
+  requestOptions: SummaryRequestOptions = {
+    estimateId: undefined,
+    authorizationToken: undefined,
+  };
   @Output() emptyValueChange = new EventEmitter<keyof EstimateLineItem>();
   @Output() recordsCountChanged: EventEmitter<any> = new EventEmitter();
   @Output() selectedItems: EventEmitter<any> = new EventEmitter();
@@ -45,7 +54,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private router: Router,
     private summaryGridColumnDefinition: SummaryGridColumnDefinition,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
-    private groupingService: GroupPickerService,
+    private filteringService: FilteringService,
+    private groupingService: GroupingService,
     private translocoLocaleService: TranslocoLocaleService,
     private summaryFacade: SummaryFacade
   ) {
@@ -76,19 +86,21 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
             });
         }
 
-        this.estimateLineItemSummaryService.setGroupKeys(selectedGroupIds);
+        this.requestOptions.groupKeys = [...selectedGroupIds];
       })
     );
+  }
+  reloadGridData() {
+    this.mepGrid.dxGrid.instance.refresh();
   }
 
   ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, sessionToken]) => {
-        const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(
-          selectedEstimateId,
-          sessionToken.accessToken
-        );
+        this.requestOptions.estimateId = selectedEstimateId;
+        this.requestOptions.authorizationToken = sessionToken.accessToken;
+        const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions);
         this.gridOptions.dataSource = dataSourceConfig.dataSource;
       });
 
@@ -106,6 +118,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         this.mepGrid.dxGrid?.instance.repaint();
       });
 
+      this.summaryFacade.summaryGridLoaded$
+      .pipe(
+        filter((loaded) => !loaded),
+        switchMap(() => this.filteringService.filter$),
+        takeWhile(() => this.isAlive),
+      )
+      .subscribe((filter) => {
+        this.mepGrid.dxGrid?.instance.filter(filter);
+      });
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 
@@ -185,22 +206,18 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     });
 
   private setupGridOptions() {
-    this.gridOptions.remoteOperations = true;
-    this.gridOptions.onRowUpdating = this.rowUpdating;
-    this.gridOptions.onExporting = (event) => this.onGridExporting(event);
     this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.sorting.mode = 'multiple';
-    this.gridOptions.selection = createSelectionOptions({
-      mode: 'multiple',
-      showCheckBoxesMode: 'always',
-      allowSelectAll: true,
+    this.gridOptions.extensionMethods = createExtensionMethods({
+      showCellNotification: (cell: { data?: any; column?: dxDataGridColumn }) => {
+        switch (cell.column.dataField) {
+          case this.summaryGridColumnDefinition.unitPrice.dataField:
+            return this.showPricingUpdateCellNotification(cell);
+          case this.summaryGridColumnDefinition.labor.dataField:
+          case this.summaryGridColumnDefinition.netPrice.dataField:
+            return this.showMissingValueCellNotification(cell);
+        }
+      },
     });
-    this.gridOptions.onContentReady = (event) => {
-      this.addNoDataText(event);
-      this.recordsCountChanged.emit(event.component.totalCount());
-    };
-
     this.gridOptions.filterRow = {
       visible: true,
       resetOperationText: this.translocoService.translate('newSummary.grid.options.reset'),
@@ -218,10 +235,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         startsWith: this.translocoService.translate('newSummary.grid.options.startsWith'),
       },
     };
-    this.gridOptions.onEditorPreparing = this.onEditorPreparing;
-    this.gridOptions.onSelectionChanged = (event) => {
-      this.selectedItems.emit(event.selectedRowsData);
-    };
+    this.gridOptions.remoteOperations = true;
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.selection = createSelectionOptions({
+      mode: 'multiple',
+      showCheckBoxesMode: 'always',
+      allowSelectAll: true,
+    });
     this.gridOptions.summary = {
       totalsLabelText: this.translocoService.translate('newSummary.grid.totals'),
       groupItems: [
@@ -255,16 +275,18 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         },
       ],
     };
-    this.gridOptions.extensionMethods = createExtensionMethods({
-      showCellNotification: (cell: { data?: any; column?: dxDataGridColumn }) => {
-        switch (cell.column.dataField) {
-          case this.summaryGridColumnDefinition.unitPrice.dataField:
-            return this.showPricingUpdateCellNotification(cell);
-          case this.summaryGridColumnDefinition.labor.dataField:
-          case this.summaryGridColumnDefinition.netPrice.dataField:
-            return this.showMissingValueCellNotification(cell);
-        }
-      },
-    });
+
+    this.gridOptions.sorting.mode = 'multiple';
+
+    this.gridOptions.onContentReady = (event) => {
+      this.addNoDataText(event);
+      this.recordsCountChanged.emit(event.component.totalCount());
+    };
+    this.gridOptions.onEditorPreparing = this.onEditorPreparing;
+    this.gridOptions.onExporting = (event) => this.onGridExporting(event);
+    this.gridOptions.onRowUpdating = this.rowUpdating;
+    this.gridOptions.onSelectionChanged = (event) => {
+      this.selectedItems.emit(event.selectedRowsData);
+    };
   }
 }

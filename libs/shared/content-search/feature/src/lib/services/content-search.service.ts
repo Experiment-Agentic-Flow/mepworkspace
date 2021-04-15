@@ -5,15 +5,15 @@ import {
   SearchBarComponent,
   SearchFilterComponent,
   SearchBreadcrumbComponent,
-  ResultsGridComponent
+  ResultsGridComponent,
 } from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { ContentSearchProviderConfig } from '../models/content-search-provider-config';
 import { EventPublisherService } from './event-publisher.service';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
 import { ContentSearchConfigurationService } from './content-search-configuration.service';
-import { map, take } from 'rxjs/operators';
+import { first, map, take } from 'rxjs/operators';
 import { ItemAddedEvent } from '../models/events/item-added-event';
 
 /**
@@ -21,10 +21,10 @@ import { ItemAddedEvent } from '../models/events/item-added-event';
  * */
 @Injectable({ providedIn: 'root' })
 export class ContentSearchService {
-  private defaultSelected = false;
-
   /**
-   * Options to customize the look and functionality of content search.
+   * Options to customize the look and functionality of content search. 
+   * 
+   * These options will be used during initialization only.
    *
    * All options will be defaulted when the component is destroyed.
    **/
@@ -45,7 +45,7 @@ export class ContentSearchService {
       },
       get createNewItem$(): Observable<any> {
         return eventService.getEventObservable(ContentSearchEventKeys.actions.createNewItem);
-      }
+      },
     };
   }
 
@@ -54,69 +54,61 @@ export class ContentSearchService {
     private searchProviderFacade: SearchProviderFacade,
     private componentRegistrationService: ComponentRegistrationService,
     private configurationService: ContentSearchConfigurationService
-  ) { }
-
-  addSearchProviders(searchProviderConfigs: ContentSearchProviderConfig[]) {
-    this.defaultSelected = false;
-    this.searchProviderFacade.removeSearchProviders();
-    searchProviderConfigs.forEach(provider => this.addSearchProvider(provider));
-  }
+  ) {}
 
   /**
-   * Register search providers that should be available to content search to perform searches against.
-   **/
-  addSearchProvider(searchProviderConfig: ContentSearchProviderConfig): void {
+ * Register search providers that can will be content sources for search queries
+ **/
+  addSearchProviders(searchProviderConfigs: ContentSearchProviderConfig[]) {
+    if(!searchProviderConfigs || searchProviderConfigs.length === 0 ) { throw new Error('Missing provider configuration: At least one provider must be specified') }
+    this.searchProviderFacade.removeSearchProviders();
+    
+    let defaultSelectedProviderId;
+    searchProviderConfigs.forEach((provider, index) => {
+      let providerId: string = this.addSearchProvider(provider);
+      if (index === 0 || provider.providerKey === this.options.selectedProviderKey) {
+        defaultSelectedProviderId = providerId;
+      }
+    });
+
+    this.searchProviderFacade.selectSearchProvider(defaultSelectedProviderId);
+  }
+
+ 
+  private addSearchProvider(searchProviderConfig: ContentSearchProviderConfig): string {
     this.configurationService.validateProviderConfig(searchProviderConfig);
 
-    combineLatest([this.searchProviderFacade.searchProviders$, this.searchProviderFacade.selectedSearchProviderId$])
-      .pipe(
-        take(1),
-        map(([searchProviders, selectedSearchProviderId]) => {
-          const existingProvider = searchProviders.find(provider => provider.name === searchProviderConfig.providerName);
-          if (existingProvider) {
-            if (selectedSearchProviderId === '') {
-              this.searchProviderFacade.selectSearchProvider(existingProvider.id);
-            }
-          } else {
-            const providerId = this.searchProviderFacade.addSearchProvider(
-              searchProviderConfig.providerName,
-              searchProviderConfig.providerKey,
-              searchProviderConfig.searchAdapter
-            );
+    const providerId = this.searchProviderFacade.addSearchProvider(
+      searchProviderConfig.providerName,
+      searchProviderConfig.providerKey,
+      searchProviderConfig.searchAdapter
+    );
 
-            this.componentRegistrationService.registerComponent(
-              providerId,
-              ContentPanelComponentKey.searchBar,
-              searchProviderConfig.components.searchComponent?.componentOverride || SearchBarComponent
-            );
+    this.componentRegistrationService.registerComponent(
+      providerId,
+      ContentPanelComponentKey.searchBar,
+      searchProviderConfig.components.searchComponent?.componentOverride || SearchBarComponent
+    );
 
-            this.componentRegistrationService.registerComponent(
-              providerId,
-              ContentPanelComponentKey.searchFilter,
-              searchProviderConfig.components.filterComponent?.componentOverride || SearchFilterComponent
-            );
+    this.componentRegistrationService.registerComponent(
+      providerId,
+      ContentPanelComponentKey.searchFilter,
+      searchProviderConfig.components.filterComponent?.componentOverride || SearchFilterComponent
+    );
 
-            this.componentRegistrationService.registerComponent(
-              providerId,
-              ContentPanelComponentKey.searchBreadcrumb,
-              searchProviderConfig.components.breadcrumbComponent?.componentOverride || SearchBreadcrumbComponent
-            );
+    this.componentRegistrationService.registerComponent(
+      providerId,
+      ContentPanelComponentKey.searchBreadcrumb,
+      searchProviderConfig.components.breadcrumbComponent?.componentOverride || SearchBreadcrumbComponent
+    );
 
-            this.componentRegistrationService.registerComponent(
-              providerId,
-              ContentPanelComponentKey.searchResults,
-              searchProviderConfig.components.resultsComponent.componentOverride || ResultsGridComponent,
-              searchProviderConfig.components.resultsComponent.componentConfig
-            );
+    this.componentRegistrationService.registerComponent(
+      providerId,
+      ContentPanelComponentKey.searchResults,
+      searchProviderConfig.components.resultsComponent.componentOverride || ResultsGridComponent,
+      searchProviderConfig.components.resultsComponent.componentConfig
+    );
 
-            // First content added is selected by default.
-            if (!this.defaultSelected) {
-              this.searchProviderFacade.selectSearchProvider(providerId);
-              this.defaultSelected = true;
-            }
-          }
-        })
-      )
-      .subscribe();
+    return providerId;
   }
 }
