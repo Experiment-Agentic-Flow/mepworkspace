@@ -9,23 +9,12 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
+      ...base.junitReporter,
       outputDir: '../../testreports/devextreme-test-doubles',
-      outputFile: 'devextreme-test-doubles.xml',
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null
+      outputFile: 'devextreme-test-doubles.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html'
-        }
-      },
       dir: join(__dirname, '../../testreports/devextreme-test-doubles/coverage'),
       thresholds: {
         emitWarning: false,

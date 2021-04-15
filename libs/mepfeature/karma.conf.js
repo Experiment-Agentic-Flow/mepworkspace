@@ -9,23 +9,12 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
+      ...base.junitReporter,
       outputDir: '../../testreports/mepfeature',
-      outputFile: 'mepfeature.xml',
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null
+      outputFile: 'mepfeature.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html'
-        }
-      },
       dir: join(__dirname, '../../testreports/mepfeature/coverage'),
       thresholds: {
         emitWarning: false,

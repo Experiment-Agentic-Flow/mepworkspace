@@ -9,23 +9,12 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
+      ...base.junitReporter,
       outputDir: '../../../../testreports/hcui-purchase-orders-data-access',
-      outputFile: 'hcui-purchase-orders-data-access.xml',
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null
+      outputFile: 'hcui-purchase-orders-data-access.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html'
-        }
-      },
       dir: join(__dirname, '../../../../testreports/hcui-purchase-orders-data-access/coverage'),
       thresholds: {
         emitWarning: true,
