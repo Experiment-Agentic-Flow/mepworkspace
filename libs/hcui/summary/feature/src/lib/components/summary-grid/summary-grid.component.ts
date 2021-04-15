@@ -27,8 +27,6 @@ import { SummaryGridColumnDefinition } from './configuration/summary-grid-column
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { GroupingService } from '../../services/grouping.service';
 import { FilteringService } from '../../services/filtering.service';
-import { data } from 'jquery';
-
 @Component({
   selector: 'mep-summary-grid',
   templateUrl: './summary-grid.component.html',
