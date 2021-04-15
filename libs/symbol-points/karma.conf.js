@@ -9,8 +9,7 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/symbol-points')
+      ...baseConfig.coverageIstanbulReporter,dir: join(__dirname, '../../coverage/libs/symbol-points')
     }
   });
 };

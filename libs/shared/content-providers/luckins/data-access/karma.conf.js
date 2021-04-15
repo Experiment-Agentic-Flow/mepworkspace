@@ -9,23 +9,12 @@ module.exports = function (config) {
   config.set({
     ...baseConfig,
     junitReporter: {
+      ...base.junitReporter,
       outputDir: '../../../../../testreports/shared-content-providers-luckins-data-access',
-      outputFile: 'shared-content-providers-luckins-data-access.xml',
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null
+      outputFile: 'shared-content-providers-luckins-data-access.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html'
-        }
-      },
       dir: join(__dirname, '../../../../../testreports/shared-content-providers-luckins-data-access/coverage'),
       thresholds: {
         emitWarning: false,

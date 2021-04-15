@@ -9,18 +9,12 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
+      ...base.junitReporter,
       outputDir: '../../testreports/adminpicklist',
-      outputFile: 'adminpicklist.xml',
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null
+      outputFile: 'adminpicklist.xml'
     },
     coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      ...baseConfig.coverageIstanbulReporter,reports: ['html', 'lcovonly', 'clover', 'text-summary'],
       dir: join(__dirname, '../../testreports/adminpicklist/coverage'),
       'report-config': {
         html: {

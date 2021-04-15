@@ -10,20 +10,13 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null,
 
       outputDir: join(__dirname, '../../../testreports'),
       outputFile: 'hangers-data-access.xml'
     },
     reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
     coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      ...baseConfig.coverageIstanbulReporter,reports: ['html', 'lcovonly', 'clover', 'text-summary'],
       'report-config': {
         html: {
           subdir: 'html'
