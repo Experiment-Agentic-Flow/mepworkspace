@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { PriceLaborUnitCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { createColumnOptions } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -66,6 +67,7 @@ export class CustomItemGridColumnDefinition {
     alignment: 'right',
     dataField: 'priceLaborUnit',
     caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
+    customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
     cssClass: 'read-only-cell',
   });
 }

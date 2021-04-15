@@ -20,7 +20,7 @@ export class ItemManagerComponent implements OnInit {
   itemLists: ItemManagerObject[];
   createdItemIdentifier: string;
   editedItemIdentifier: string;
-  showAddNewButtonNoDropDown$: Observable<boolean>;
+  showCreateListButton$: Observable<boolean>;
   showAddNewButtonWithDropDown$: Observable<boolean>;
   showNavSidebar$: Observable<boolean>;
   breadcrumbArray = [];
@@ -51,7 +51,7 @@ export class ItemManagerComponent implements OnInit {
       filter(activeArea => !!activeArea),
       delay(5)
     );
-    this.showAddNewButtonNoDropDown$ = this.activeArea$.pipe(
+    this.showCreateListButton$ = this.activeArea$.pipe(
       map((activeArea) => activeArea.type === AreaType.TakeoffLists),
     );
     this.showAddNewButtonWithDropDown$ = this.activeArea$.pipe(

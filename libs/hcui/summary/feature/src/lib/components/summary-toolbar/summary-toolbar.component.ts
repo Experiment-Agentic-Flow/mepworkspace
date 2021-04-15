@@ -1,9 +1,9 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { SelectionGroupingModel } from '@hcworkspace/shared/ui';
 import { NotificationService } from '../../services/notification.service';
-import { SummaryNotificationModel } from '../../models/summary-notification.model';
 import { Observable } from 'rxjs';
-import { GroupPickerService } from '../../services/grouping.service';
+import { GroupingService } from '../../services/grouping.service';
+import { map, tap } from 'rxjs/operators';
 @Component({
   selector: 'mep-summary-toolbar',
   templateUrl: './summary-toolbar.component.html',
@@ -17,13 +17,22 @@ export class SummaryToolbarComponent implements OnInit {
   toolbarPopupVisible = false;
   activeToolbarPopupTarget;
   activeToolbarButton;
-  notifications$: Observable<SummaryNotificationModel[]>;
+  showNotifications$: Observable<boolean>;
 
-  constructor(private notificationService: NotificationService, private groupingService: GroupPickerService) {}
+  constructor(private notificationService: NotificationService, private groupingService: GroupingService) {}
 
   ngOnInit() {
     this.allGroups$ = this.groupingService.allGroups$;
-    this.notifications$ = this.notificationService.notifications$;
+    this.showNotifications$ = this.notificationService.notifications$.pipe(
+      tap(notifications => {
+          this.toolbarPopupVisible = this.toolbarPopupVisible && notifications.length > 0;
+      }),
+      map(notifications => (notifications.length >= 1))
+    );
+    
+    this.groupingService.selectedGroupIds$.subscribe((data) => {
+      this.groupingIds = data;
+    });
   }
 
   onItemGroupingsChanged() {

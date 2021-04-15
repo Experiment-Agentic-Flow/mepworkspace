@@ -1,5 +1,5 @@
 import { of, BehaviorSubject } from "rxjs";
-import { TestBed, async } from "@angular/core/testing";
+import { TestBed, waitForAsync } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule, DxoExportTestDoubleComponent } from "@hcworkspace/devextreme-test-doubles";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
@@ -11,12 +11,13 @@ import { StateService } from "../../application-services/state.service";
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Currency } from "@hcworkspace/utils-common";
-import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl, NgForm } from '@angular/forms';
+import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
-import { MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { PricedItem, PriceUpdateStatus, SummaryFacade } from "@hcworkspace/hcui/summary/data-access";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { FeatureToggleDirective } from "ngx-feature-toggle";
+import { SendQuoteComponent } from "../send-quote/send-quote.component";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -56,15 +57,6 @@ class MepGroupingTestDoubleComponent {
   @Input() selectedColumns;
 }
 
-const testForm = <NgForm>{
-  resetForm() {}
-}
-@Component({ selector: 'mep-send-quote', template: '' })
-class MepSendQuoteTestDoubleComponent {
-  submitQuoteForm = testForm;
-  startEditSubject() { };
-}
-
 @Pipe({ name: 'localeAwareFormatter' })
 class LocaleFormatterPipeStub implements PipeTransform {
   transform(value: string, ...args: any[]) { }
@@ -78,7 +70,7 @@ class PriceUpdateTestDoubleComponent {
 }
 
 describe('Priced items component', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const summaryFacade = <any>{
       summary$: of(),
       vendors$: of(),
@@ -136,7 +128,7 @@ describe('Priced items component', () => {
         MepGroupingTestDoubleComponent,
         PriceUpdateTestDoubleComponent,
         BusyStubDirective,
-        MepSendQuoteTestDoubleComponent,
+        MockComponent(SendQuoteComponent),
         UniqueQuoteNameValidatorStubDirective,
         MockDirective(FeatureToggleDirective)
       ],
@@ -1601,6 +1593,7 @@ describe('Priced items component', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject = fixture.componentInstance;
       fixture.detectChanges();
+      subject.sendQuoteComponent.submitQuoteForm = <any>{ resetForm() {} }
       const summaryFacade = TestBed.inject(SummaryFacade);
       const sendQuoteRequestSpy = spyOn(summaryFacade, 'sendQuoteRequest').and.callThrough();
 

@@ -13,7 +13,7 @@
   border: 1px solid $col_gray_2;
   transition: 0.3s;
   background-color: $col_white;
-  z-index: 1;
+  z-index: 1501;
 
   &-top {
     height: 300px;
@@ -49,33 +49,25 @@
 
 
 .side-panel {
+  height: 100%;
+  position: fixed;
+  top: 0;
+  z-index: 1501;
+  background-color: $col_white;
+  overflow-x: hidden;
+  transition: 0.3s;
+  margin-top: 103px;
+  border: 1px solid $col_gray_2;
+
   &-right {
-    height: calc(100% - 163px);
-    position: fixed;
-    z-index: 1;
-    top: 0;
     right: -400px;
-    background-color: $col_white;
-    overflow-x: hidden;
-    transition: 0.3s;
-    margin-top: 103px;
-    border: 1px solid $col_gray_2;
 
     &.open {
       right: 0;
     }
   }
   &-left {
-    height: 100%;
-    position: fixed;
-    z-index: 1;
-    top: 0;
     left: -310px;
-    background-color: $col_white;
-    overflow-x: hidden;
-    transition: 0.3s;
-    margin-top: 103px;
-    border: 1px solid $col_gray_2;
 
     &.open {
       left: 0;

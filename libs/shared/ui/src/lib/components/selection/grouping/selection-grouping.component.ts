@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { SelectionGroupingModel } from './selection-grouping.model';
 import { GroupItemChange } from './group-item-selector/group-item-selector.component';
+import { DxSelectBoxComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-selection-grouping',
@@ -16,6 +17,8 @@ export class SelectionGroupingComponent implements OnInit {
 
   @Output() selectedIdsChange = new EventEmitter<string[]>();
   @Output() onSelectionChange = new EventEmitter<void>();
+
+  @ViewChild('addGrouping') addGrouping: DxSelectBoxComponent;
 
   dropdownLists: { [key: string]: SelectionGroupingModel[] };
   addGroupingList: SelectionGroupingModel[] = [];
@@ -60,6 +63,7 @@ export class SelectionGroupingComponent implements OnInit {
       this.selectedIds.push(e.value);
       this.addGroupingList = [];
       this.emitSelectedIds();
+      this.addGrouping.value = null;
     }
   }
 

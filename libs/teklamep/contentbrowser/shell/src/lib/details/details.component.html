@@ -1,11 +1,20 @@
 <div class="details-container">
+  <div class="navbar-area">
+    <mep-navbar-details [label]="'Valve'"></mep-navbar-details>
+  </div>
   <div class="filters-area">
     <span>Filters</span>
   </div>
   <div class="products-area">
-      <hcworkspace-product-list class="product-list"></hcworkspace-product-list>
+    <hcworkspace-product-list class="product-list"></hcworkspace-product-list>
   </div>
   <div class="details-area">
-    <span>Details</span>
+    <mep-entity-details
+      class="details-area"
+      [label]="entityDetailsLabel"
+      [noSelectionText]="entityDetailsNoSelectionText"
+      [entity]="product"
+      [propertiesToShow]="showProperties"
+    ></mep-entity-details>
   </div>
 </div>
