@@ -143,6 +143,7 @@ export class AnnotationsEffects {
           return AnnotationActions.deleteAnnotationGroupByIdSuccess(action.payload);
         }),
         catchError(_ => {
+          this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'), 'error');
           return of(
             AnnotationActions.deleteAnnotationGroupByIdError()
           );

@@ -8,17 +8,12 @@
   background: $col_gray_light;
   padding: 16px;
   grid-template-columns: 1fr;
-  grid-template-rows: 50px 1fr 24px;
+  grid-template-rows: minmax(0, 1fr) 24px;
   grid-row-gap: 8px;
   grid-template-areas:
-    'navbar'
     'router'
     'app-buttons';
 
-  .navbar-area {
-    background: $col_gray_light;
-    grid-area: navbar;
-  }
   .router-area {
     grid-area: router;
   }
