@@ -9,7 +9,7 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../testreports',
+      outputDir: '../../testreports/application-settings',
       outputFile: 'application-settings.xml',
       suite: '',
       useBrowserName: false,
