@@ -492,34 +492,64 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(result).toEqual('test');
   });
 
-  it('getSupplierFormattedName should return empty string when the contact is null', () => {
-    const result = component.getSupplierFormattedName(null);
+  using(undefined, null)
+  .it('getSupplierFormattedName should return empty string when the contact is invalid', (contact) => {
+    const result = component.getSupplierFormattedName(contact);
 
     expect(result).toEqual('');
   });
 
   using
-    .cases([''], [' '])
-    .it('getSupplierFormattedName should return the email when the contact firstName, lastName and company are empty', (incorectValue) => {
-      const emptyContact = {
-        id: '',
-        firstName: incorectValue,
-        lastName: incorectValue,
-        email: 'test',
-        phoneNumber: '',
-        company: incorectValue,
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-        country: '',
-      };
+    .cases([''], [' '], null, undefined)
+    .it(
+      'getSupplierFormattedName should return the email when the contact firstName, lastName and company are empty',
+      (incorectValue) => {
+        const emptyContact = {
+          id: '',
+          firstName: incorectValue,
+          lastName: incorectValue,
+          email: 'test',
+          phoneNumber: '',
+          company: incorectValue,
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        };
 
-      const result = component.getSupplierFormattedName(emptyContact);
+        const result = component.getSupplierFormattedName(emptyContact);
 
-      expect(result).toEqual('test');
-    });
+        expect(result).toEqual('test');
+      }
+  );
+
+  using
+    .cases([''], [' '], null, undefined)
+    .it(
+      'getSupplierFormattedName should return empty string when contact data is invalid',
+      (incorectValue) => {
+        const emptyContact = {
+          id: '',
+          firstName: incorectValue,
+          lastName: incorectValue,
+          email: incorectValue,
+          phoneNumber: '',
+          company: incorectValue,
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          stateProvince: '',
+          postalCode: '',
+          country: '',
+        };
+
+        const result = component.getSupplierFormattedName(emptyContact);
+
+        expect(result).toEqual('');
+      }
+    );
 
   it('getSupplierFormattedName should return the formated name when the contact has no company', () => {
     const emptyContact = {
@@ -570,7 +600,7 @@ describe('PurchaseOrdersPanelComponent', () => {
       lastName: 'test   ',
       email: 'test',
       phoneNumber: '',
-      company: 'test   ',
+      company: '  test   ',
       addressLine1: '',
       addressLine2: '',
       city: '',
