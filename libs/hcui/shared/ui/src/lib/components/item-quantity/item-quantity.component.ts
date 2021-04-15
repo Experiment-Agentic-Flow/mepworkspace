@@ -10,7 +10,6 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 export class ItemQuantityComponent implements OnInit {
   quantityForm: FormGroup;
   quantityNumericRepresentation: number;
-  isQuantityInputFocused = false;
   @ViewChild('quantityInput') quantityInput: ElementRef;
 
   @Input() set value(value: number) {
