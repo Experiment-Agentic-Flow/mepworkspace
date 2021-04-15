@@ -27,7 +27,6 @@ module.exports = function(config) {
         }
       },
       dir: join(__dirname, '../../testreports/utils-common/coverage')
-    },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
+    }
   });
 };
