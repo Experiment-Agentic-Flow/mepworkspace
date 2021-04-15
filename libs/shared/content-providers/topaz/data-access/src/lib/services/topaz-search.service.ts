@@ -95,7 +95,7 @@ export class TopazSearchService {
       if ( "accubid" in topazItem ) {
         // Note: occasionally accubid data is missing labor, eg, LT350 Connector - Liquidtight Malleable
         mappedData.trimbleLabor = topazItem.accubid.accubidLabor;
-        mappedData.laborUnit = topazItem.accubid.uom; 
+        mappedData.laborUnit = topazItem.accubid.uom?.trim(); 
       }
 
       if ( "traser" in topazItem ) {
@@ -104,7 +104,7 @@ export class TopazSearchService {
         mappedData.usPrice = topazItem.traser.column3Price; 
         mappedData.canPrice = topazItem.traser.column3Price;
         mappedData.netPrice = topazItem.traser.column3Price; // FYI in Topaz V2 netPrice was mappepd from usaColumn3Price 
-        mappedData.pricePerUnit = topazItem.traser.uom;
+        mappedData.pricePerUnit = topazItem.traser.uom?.trim();
       }
 
       // HON-5341 if we did not get a unitOfMeasurequantity try to fall-back on accubid uomQuantity
