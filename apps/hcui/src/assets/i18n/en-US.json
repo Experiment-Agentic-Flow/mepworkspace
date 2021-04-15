@@ -135,7 +135,8 @@
       "vendor": "Supplier",
       "supplier": "Supplier",
       "quote": "Quote",
-      "material": "Material"
+      "material": "Material",
+      "workBreakdown": "Work Breakdown"
     },
     "grid": {
       "search": "Search...",
