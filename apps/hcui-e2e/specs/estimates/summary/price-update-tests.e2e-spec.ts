@@ -42,6 +42,7 @@ describe('Full screen takeoff , Price Update Tests', () => {
 
         it('should display correct missing price and labor notifications', async () => {
             await new SummaryPage().clickNotificationsToolbarIcon();
+            await browser.sleep(3000);
             await new SummaryPage().clickUpdatePricesButton();
             await new SummaryPage().gridUK.clickFreespaceRow();
             expect(await new SummaryPage().gridUK.getAllCellValuesForRow(1)).toEqual(Object.values(UKPriceUpdateItem1WithUpdatedPrice).slice(0,15));
