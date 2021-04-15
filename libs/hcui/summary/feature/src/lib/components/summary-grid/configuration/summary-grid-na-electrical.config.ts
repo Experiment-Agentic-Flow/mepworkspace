@@ -25,11 +25,11 @@ export class SummaryGridNaElectricalConfig {
       take(1),
       map(userId => `summary-grid-user-state-${userId}`)
     ).subscribe(gridStorageKey => this.options.stateStoring.storageKey = gridStorageKey);
-
   }
 
   private getGridColumns() {
     return [
+      this.columnDefinitions.itemId,
       this.columnDefinitions.itemType,
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
