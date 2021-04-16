@@ -33,7 +33,7 @@ describe('SharedConfirmationDialog', () => {
     expect(confirmSpy).toHaveBeenCalled();
   }));
 
-  it('should have a dialog with a cancel and a delete button', () => {
+  it('should have a dialog with a cancel and a delete button on delete confirmation dialog', () => {
     const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
 
     confirmationDialog.deleteConfirmation();
@@ -82,4 +82,84 @@ describe('SharedConfirmationDialog', () => {
       done();
     });
   });
+
+  describe('quitEditConfirmation', () => {
+    it('quitEditConfirmation should call custom form with two buttons', () => {
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      confirmationDialog.quitEditConfirmation();
+
+      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(dialogButtons.length).toEqual(2);
+    });
+
+    it('quitEditConfirmation should return true on first button click', () => {
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      confirmationDialog.quitEditConfirmation();
+
+      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+      expect(dialogButtons[0].onClick(null)).toBeTruthy();
+    });
+
+    it('quitEditConfirmation should return false on second button click', () => {
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      confirmationDialog.quitEditConfirmation();
+
+      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+      expect(dialogButtons[1].onClick(null)).toBeFalsy();
+    });
+
+    it('quitEditConfirmation should have modal blue button style on second button', () => {
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      confirmationDialog.quitEditConfirmation();
+
+      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+      expect(dialogButtons[1].elementAttr).toEqual({ class: 'modal-blue-button' });
+    });
+  });
+
+  describe('quitCreateConfirmation', () => {
+    it('quitCreateConfirmation should call custom form with two buttons', () => {
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      confirmationDialog.quitCreateConfirmation();
+
+      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(dialogButtons.length).toEqual(2);
+    });
+
+    it('quitCreateConfirmation should return true on first button click', () => {
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      confirmationDialog.quitCreateConfirmation();
+
+      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+      expect(dialogButtons[0].onClick(null)).toBeTruthy();
+    });
+
+    it('quitCreateConfirmation should return false on second button click', () => {
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      confirmationDialog.quitCreateConfirmation();
+
+      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+      expect(dialogButtons[1].onClick(null)).toBeFalsy();
+    });
+
+    it('quitCreateConfirmation should have modal blue button style on second button', () => {
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+
+      confirmationDialog.quitCreateConfirmation();
+
+      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+      expect(dialogButtons[1].elementAttr).toEqual({ class: 'modal-blue-button' });
+    });
+  });
+
+
 });

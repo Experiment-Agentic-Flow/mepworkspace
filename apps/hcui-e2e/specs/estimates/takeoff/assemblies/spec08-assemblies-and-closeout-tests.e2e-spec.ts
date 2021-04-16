@@ -16,6 +16,7 @@ import { DirectLaborPage } from "../../../../page-models/estimates/closeout/labo
 import { CloseoutPage } from "../../../../page-models/estimates/closeout/closeout.page";
 import { CloseoutFinalPricingPage } from "../../../../page-models/estimates/closeout/final-pricing/closeout-final-pricing.page";
 import { DrawingBreakdownUSElectricalGridColumns } from "../../../../page-models/estimates/closeout/labor/drawing-breakdown-grid-columns";
+import { DrawingPage } from "../../../../page-models/estimates/drawings/drawings.page";
 
 describe('Full screen takeoff, Assemblies and closeout tests', () => {
     beforeAll(async () => {
@@ -39,7 +40,8 @@ describe('Full screen takeoff, Assemblies and closeout tests', () => {
 
             await new EstimatesHelper().createNewEstimate(testEstimate);
 
-            await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
+            //await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
+            await new DrawingPage().clickContinueWithoutDrawingButton();
 
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '5.00');
@@ -50,13 +52,13 @@ describe('Full screen takeoff, Assemblies and closeout tests', () => {
         })
 
         it('should display correct total hours on Direct Labor card', async () => {
-            await browser.sleep(2500);
+            await browser.sleep(3500);
             expect(await new LaborPage().getHours(Cards.DirectLabor)).toEqual(expectedHours);
         })
 
         it('should display correct values on direct labor page', async () => {
             await new LaborPage().ClickDirectLaborStartButton();
-            await browser.sleep(2000);
+            await browser.sleep(2500);
             expect(await new DirectLaborPage().getTotalHours()).toEqual(expectedHours);
             expect(await new CloseoutPage().getTotalLaborHours()).toEqual(expectedHours);
             expect(await new CloseoutPage().getEstimateTotal()).toEqual(expectedTotal);
@@ -65,13 +67,14 @@ describe('Full screen takeoff, Assemblies and closeout tests', () => {
 
         it('should display correct values on breakdown factoring page', async () => {
             await new LaborPage().ClickBreakdownFactoringStartButton();
+            await browser.sleep(1000);
             expect(await new BreakdownFactoringPage().globalFactorGrid.getAllCellValuesForRow(0)).toEqual([expectedHours,'1.000','0.000',expectedHours]);
             expect(await new CloseoutPage().getTotalLaborHours()).toEqual(expectedHours);
             expect(await new CloseoutPage().getEstimateTotal()).toEqual(expectedTotal);
 
             await new BreakdownFactoringPage().ClickAddABreakdownButton();
             await new BreakdownFactoringPage().SelectDrawingFromBreakdownDropdown();
-            await browser.sleep(1000);
+            await browser.sleep(2000);
             expect(await new BreakdownFactoringPage().drawingBreakdownGrid.getValueInGridCell(0, DrawingBreakdownUSElectricalGridColumns.InitialHours)).toEqual(expectedHours);
             expect(await new BreakdownFactoringPage().drawingBreakdownGrid.getValueInGridCell(0, DrawingBreakdownUSElectricalGridColumns.TotalDrawingHours)).toEqual(expectedHours);
             await new CloseoutPage().clickLaborTab();
