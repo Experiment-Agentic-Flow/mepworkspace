@@ -75,6 +75,9 @@ export class PurchaseOrdersComponent implements OnInit {
       dateRequired: null,
       creationDate: null,
       internalNotes: '',
+      externalNotes: '',
+      contact: null,
+      site: null
     };
     this.purchaseOrdersFacade.openSliderPanel();
   }
