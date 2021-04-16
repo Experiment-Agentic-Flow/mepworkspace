@@ -365,12 +365,15 @@ describe('SummaryToolbarComponent', () => {
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
       fixture.detectChanges();
 
+      let emit: string;
+      fixture.componentInstance.notificationFilteredLabel$.subscribe((filteredLabel) => (emit = filteredLabel));
+
       const toolbarItems = fixture.debugElement
         .query(By.directive(DxToolbarComponent))
         .queryAll(By.directive(DxiItemComponent))
         .map((i) => i.injector.get(DxiItemComponent));
       expect(toolbarItems[2].visible).toBeTruthy();
-      expect(fixture.componentInstance.notificationFilteredTypeLabel).toEqual('pricingUpdateHeading');
+      expect(emit).toEqual('pricingUpdateHeading');
     });
 
     it('should show the notification filter applied label when missing price notifications filter applied', () => {
@@ -396,12 +399,15 @@ describe('SummaryToolbarComponent', () => {
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
       fixture.detectChanges();
 
+      let emit: string;
+      fixture.componentInstance.notificationFilteredLabel$.subscribe((filteredLabel) => (emit = filteredLabel));
+
       const toolbarItems = fixture.debugElement
         .query(By.directive(DxToolbarComponent))
         .queryAll(By.directive(DxiItemComponent))
         .map((i) => i.injector.get(DxiItemComponent));
       expect(toolbarItems[2].visible).toBeTruthy();
-      expect(fixture.componentInstance.notificationFilteredTypeLabel).toEqual('missingPriceHeading');
+      expect(emit).toEqual('missingPriceHeading');
     });
 
     it('should show the notification filter applied label when missing labor notifications filter applied', () => {
@@ -427,12 +433,15 @@ describe('SummaryToolbarComponent', () => {
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
       fixture.detectChanges();
 
+      let emit: string;
+      fixture.componentInstance.notificationFilteredLabel$.subscribe((filteredLabel) => (emit = filteredLabel));
+
       const toolbarItems = fixture.debugElement
         .query(By.directive(DxToolbarComponent))
         .queryAll(By.directive(DxiItemComponent))
         .map((i) => i.injector.get(DxiItemComponent));
       expect(toolbarItems[2].visible).toBeTruthy();
-      expect(fixture.componentInstance.notificationFilteredTypeLabel).toEqual('missingLaborHeading');
+      expect(emit).toEqual('missingLaborHeading');
     });
 
     it('should not show the notification filter applied label when there is no notifications filter applied', () => {
@@ -454,12 +463,15 @@ describe('SummaryToolbarComponent', () => {
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
       fixture.detectChanges();
 
+      let emit: string;
+      fixture.componentInstance.notificationFilteredLabel$.subscribe((filteredLabel) => (emit = filteredLabel));
+
       const toolbarItems = fixture.debugElement
         .query(By.directive(DxToolbarComponent))
         .queryAll(By.directive(DxiItemComponent))
         .map((i) => i.injector.get(DxiItemComponent));
       expect(toolbarItems[2].visible).toBeFalsy();
-      expect(fixture.componentInstance.notificationFilteredTypeLabel).toEqual('');
+      expect(emit).toEqual('');
     });
 
     it('should clear filtered items which is filtered with notifications', () => {
@@ -472,28 +484,6 @@ describe('SummaryToolbarComponent', () => {
       fixture.componentInstance.clearNotificationsFilter();
 
       expect(summaryFacade.clearNotificationsFilter).toHaveBeenCalled();
-    });
-
-    it('should stop filter notifications once component destroyed', () => {
-      const arePricingUpdateItemsFiltered = new BehaviorSubject(false);
-      const areMissingLaborItemsFiltered = new BehaviorSubject(false);
-      const areMissingPriceItemsFiltered = new BehaviorSubject(true);
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.arePricingUpdateItemsFiltered$ = arePricingUpdateItemsFiltered.asObservable();
-      summaryFacade.areMissingLaborItemsFiltered$ = areMissingLaborItemsFiltered.asObservable();
-      summaryFacade.areMissingPriceItemsFiltered$ = areMissingPriceItemsFiltered.asObservable();
-
-      const fixture = TestBed.createComponent(SummaryToolbarComponent);
-      fixture.detectChanges();
-
-      areMissingPriceItemsFiltered.next(false);
-      arePricingUpdateItemsFiltered.next(true);
-
-      fixture.destroy();
-
-      arePricingUpdateItemsFiltered.next(false);
-
-      expect(fixture.componentInstance.isNotificationFilterApplied).toBeTruthy();
     });
   });
 });
