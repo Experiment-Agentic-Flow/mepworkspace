@@ -1,1 +1,8 @@
-<p>Navbar-selector works!</p>
+<div>
+  <mep-navigation-breadcrumbs
+    *ngIf="breadcrumbs.length != 0"
+    [breadcrumbList]="breadcrumbs"
+    (itemSelected)="selectedIndex($event)"
+  ></mep-navigation-breadcrumbs>
+  <div *ngIf="breadcrumbs.length == 0">Choose a category or manufacturer to start</div>
+</div>

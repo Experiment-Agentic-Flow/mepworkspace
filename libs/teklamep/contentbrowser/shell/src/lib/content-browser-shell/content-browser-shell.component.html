@@ -9,6 +9,10 @@
         [secondaryButtonTextName]="t('close')"
         (primaryMethod)="placeItem()"
         (secondaryMethod)="closeWindow()"
+        [boundObjectName]="boundObjectName"
+        [parsedValue]="parsedValue"
+        [boundMethodNamePrimaryButton]="boundMethodNamePrimaryButton"
+        [boundMethodNameSecondaryButton]="boundMethodNameSecondaryButton"
       ></hcworkspace-ok-cancel-buttons>
     </div>
   </div>
