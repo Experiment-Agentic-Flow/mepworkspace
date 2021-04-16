@@ -1,6 +1,15 @@
-<div class="procurement-list-container">
-  <mep-procurement-list-grid
-    [dataSource]="procurementListItems"
+<div class="container-fluid p-0" *transloco="let t; read: 'procurementLists'">
+  <div class="row procurement-list-header-space">
+    <button class="theme-button-primary" id="createNewProcurementList" (click)="openProcurementListsPanel()">
+      {{ t('createProcurementListButton') }}
+    </button>
+  </div>
+  <div class="procurement-list-container">
+    <mep-procurement-list-grid [dataSource]="procurementListItems"> </mep-procurement-list-grid>
+  </div>
+  <mep-procurement-lists-panel
+    [isPanelOpen]="isPanelOpen$ | async"
+    (closeProcurementListsPanel)="closeProcurementListsPanel()"
   >
-</mep-procurement-list-grid>
+  </mep-procurement-lists-panel>
 </div>
