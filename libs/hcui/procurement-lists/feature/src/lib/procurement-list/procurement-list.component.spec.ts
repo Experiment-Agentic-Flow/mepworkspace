@@ -1,14 +1,31 @@
 import { ProcurementListGridComponent } from './../procurement-list-grid/procurement-list-grid.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { ProcurementListComponent } from './procurement-list.component';
 import { MockComponent } from 'ng-mocks';
+import { Component, Input } from '@angular/core';
+import { ProcurementListsFacade } from '@hcworkspace/hcui/procurement-lists/data-access';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('ProcurementListComponent', () => {
   let component: ProcurementListComponent;
   let fixture: ComponentFixture<ProcurementListComponent>;
+  let procurementListsFacadeStub: ProcurementListsFacade;
+
+  @Component({ selector: 'mep-procurement-lists-panel', template: '' })
+  class ProcurementListsPanelStub {
+    @Input() isPanelOpen;
+  }
+
+  procurementListsFacadeStub = <any>{
+    openSliderPanel() {},
+    closeSliderPanel() {},
+    get isPanelOpen$() {
+      return EMPTY;
+    },
+  };
 
   const procurementListStateServiceStub: StateService = <any>{
     get currency$() {
@@ -28,8 +45,11 @@ describe('ProcurementListComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ProcurementListComponent, MockComponent(ProcurementListGridComponent)],
+      declarations: [ProcurementListComponent, ProcurementListsPanelStub, MockComponent(ProcurementListGridComponent)],
+      imports: [TranslocoTestingModule],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ProcurementListsFacade, useValue: procurementListsFacadeStub },
         { provide: StateService, useValue: procurementListStateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
       ],
@@ -78,5 +98,30 @@ describe('ProcurementListComponent', () => {
       },
     };
     expect(loadItemsSpy).toHaveBeenCalledWith(component.procurementListItems, accessToken, expectedRequestOptions);
+  });
+
+  it('openProcurementListsPanel() should open the purchase order side panel', () => {
+    spyOn(procurementListsFacadeStub, 'openSliderPanel');
+    component.openProcurementListsPanel();
+    expect(procurementListsFacadeStub.openSliderPanel).toHaveBeenCalledTimes(1);
+  });
+
+  it('closeProcurementListsPanel() should close the purchase order side panel', () => {
+    spyOn(procurementListsFacadeStub, 'closeSliderPanel');
+    component.closeProcurementListsPanel();
+    expect(procurementListsFacadeStub.closeSliderPanel).toHaveBeenCalledTimes(1);
+  });
+
+  it('should set the isPanelOpen$ with the object from procurementListsFacade', () => {
+    const expectedIsPanelOpen = true;
+    spyOnProperty(procurementListsFacadeStub, 'isPanelOpen$').and.returnValue(of(expectedIsPanelOpen));
+    fixture = TestBed.createComponent(ProcurementListComponent);
+    component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    const result = [];
+    component.isPanelOpen$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expectedIsPanelOpen);
   });
 });
