@@ -160,7 +160,7 @@ const appRoutes: Routes = [
       ScheduleItemsSavingGuard,
       TakeoffGuard,
     ],
-    resolve: { TakeoffResolverService },
+    resolve: { TakeoffResolverService, canvasFramework: CanvasFrameworkResolver },
     data: {
       estimateV1Guard: { routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' },
       estimatesGuard: { redirectTo: 'estimates' },
