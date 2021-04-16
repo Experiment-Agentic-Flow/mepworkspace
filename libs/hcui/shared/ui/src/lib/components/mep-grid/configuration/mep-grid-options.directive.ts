@@ -6,12 +6,12 @@ import { MEPGridOptions } from '../options/grid-options';
  * MEPGridOptionsDirective provides the underlying dx-data-grid with the specified configuration options.
  **/
 @Directive({
-  selector: '[mepGridOptions]'
+  selector: '[mepGridOptions]',
 })
 export class MEPGridOptionsDirective implements AfterViewInit {
-  @Input('mepGridOptions') options: MEPGridOptions
+  @Input('mepGridOptions') options: MEPGridOptions;
 
-  constructor(private host: DxDataGridComponent) { }
+  constructor(private host: DxDataGridComponent) {}
 
   ngAfterViewInit() {
     this.options.stateStoring.customLoad = this.customLoad;
@@ -21,18 +21,23 @@ export class MEPGridOptionsDirective implements AfterViewInit {
 
   customLoad = () => {
     const gridState = JSON.parse(localStorage.getItem(this.options.stateStoring.storageKey));
-    const storedColumns = gridState?.columns?.map(column => column.dataField) as string[];
-    if (!gridState || (storedColumns && storedColumns.length !== this.options.columns.length)) {
+    const storedColumns = (gridState?.columns?.map((column) => column.dataField) as string[]) || [];
+    if (
+      gridState &&
+      (this.options.columns.length === storedColumns.length &&
+        this.options.columns
+          .map((c) => c.dataField)
+          .every((column) => storedColumns.find((storedColumn) => storedColumn === column)))
+    ) {
+      return gridState;
+    } else {
       return undefined;
     }
-    else {
-      return gridState;
-    }
-  }
+  };
 
-  customSave = (state: { selectedRowKeys: string[], searchText: string }) => {
+  customSave = (state: { selectedRowKeys: string[]; searchText: string }) => {
     delete state.selectedRowKeys;
     delete state.searchText;
     localStorage.setItem(this.options.stateStoring.storageKey, JSON.stringify(state));
-  }
+  };
 }

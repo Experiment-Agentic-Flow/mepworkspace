@@ -37,28 +37,12 @@ describe('MEPGridOptionsDirective', () => {
   });
 
   describe('grid state storing', () => {
-    describe('loading', () => {
-      it('should load the existing grid state for the specfied key when columns have not changed', () => {
+    describe('loading existing state', () => {
+
+      it('should load the existing grid state for the specified key', () => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const gridOptions = {
           columns: [],
-          stateStoring: {
-            storageKey: 'storage-key',
-            customLoad: () => { return undefined }
-          }
-        };
-        fixture.componentInstance.gridOptions = gridOptions;
-        const storedGridState = { showBorders: true, columns: [] }
-        window.localStorage.getItem = jasmine.createSpy('getItem').withArgs('storage-key').and.returnValue(JSON.stringify(storedGridState))
-        fixture.detectChanges();
-
-        const gridState = gridOptions.stateStoring.customLoad()
-        expect(gridState).toEqual({ showBorders: true, columns: [] })
-      });
-
-      it('should load the existing grid state for the specfied key when there is no column state', () => {
-        const fixture = TestBed.createComponent(WrapperComponent);
-        const gridOptions = {
           stateStoring: {
             storageKey: 'storage-key',
             customLoad: () => { return undefined }
@@ -71,9 +55,45 @@ describe('MEPGridOptionsDirective', () => {
 
         const gridState = gridOptions.stateStoring.customLoad()
         expect(gridState).toEqual({ showBorders: true })
+      })
+      
+      it('should load the existing grid state when there is no column state', () => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const gridOptions = {
+          columns: [],
+          stateStoring: {
+            storageKey: 'storage-key',
+            customLoad: () => { return undefined }
+          }
+        };
+        fixture.componentInstance.gridOptions = gridOptions;
+        const storedGridState = { showBorders: true }
+        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState))
+        fixture.detectChanges();
+
+        const gridState = gridOptions.stateStoring.customLoad()
+        expect(gridState).toEqual({ showBorders: true })
       });
 
-      it('should NOT load the existing grid state for the specfied key when columns have changed', () => {
+      it('should load the existing grid state when there have been no changes to the columns', () => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const gridOptions = {
+          columns: [],
+          stateStoring: {
+            storageKey: 'storage-key',
+            customLoad: () => { return undefined }
+          }
+        };
+        fixture.componentInstance.gridOptions = gridOptions;
+        const storedGridState = { showBorders: true, columns: [] }
+        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState))
+        fixture.detectChanges();
+
+        const gridState = gridOptions.stateStoring.customLoad()
+        expect(gridState).toEqual({ showBorders: true, columns: [] })
+      });
+
+      it('should NOT load the existing grid state when columns have been added', () => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const gridOptions = {
           columns: [{ dataField: 'field-1' }, { dataField: 'field-2' }],
@@ -84,7 +104,43 @@ describe('MEPGridOptionsDirective', () => {
         };
         fixture.componentInstance.gridOptions = gridOptions;
         const storedGridState = { showBorders: true, columns: [{ dataField: 'field-1' }] };
-        window.localStorage.getItem = jasmine.createSpy('getItem').withArgs('storage-key').and.returnValue(JSON.stringify(storedGridState))
+        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState))
+        fixture.detectChanges();
+
+        const gridState = gridOptions.stateStoring.customLoad();
+        expect(gridState).toBeUndefined();
+      });
+
+      it('should NOT load the existing grid state when columns have been removed', () => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const gridOptions = {
+          columns: [{ dataField: 'field-1' }],
+          stateStoring: {
+            storageKey: 'storage-key',
+            customLoad: () => { return undefined }
+          }
+        };
+        fixture.componentInstance.gridOptions = gridOptions;
+        const storedGridState = { showBorders: true, columns: [{ dataField: 'field-1' }, { dataField: 'field-2' }] };
+        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState))
+        fixture.detectChanges();
+
+        const gridState = gridOptions.stateStoring.customLoad();
+        expect(gridState).toBeUndefined();
+      });
+
+      it('should NOT load the existing grid state when columns have been removed as well as added', () => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const gridOptions = {
+          columns: [{ dataField: 'field-2'}, { dataField: 'field-3' }],
+          stateStoring: {
+            storageKey: 'storage-key',
+            customLoad: () => { return undefined }
+          }
+        };
+        fixture.componentInstance.gridOptions = gridOptions;
+        const storedGridState = { showBorders: true, columns: [{ dataField: 'field-1' }, { dataField: 'field-2' }] };
+        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState))
         fixture.detectChanges();
 
         const gridState = gridOptions.stateStoring.customLoad();
@@ -92,7 +148,7 @@ describe('MEPGridOptionsDirective', () => {
       });
     });
 
-    describe('saving', () => {
+    describe('saving current state', () => {
       it('should save the grid state using the specfied key', () => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const gridOptions = {
