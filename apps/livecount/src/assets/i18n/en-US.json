@@ -14,6 +14,14 @@
   "currentUser": {
     "signOut": "Sign Out"
   },
+  "customer": {
+    "customerSelected": "Customer Selected",
+    "changeSelectedCustomer": "Change Selected Customer",
+    "customerRequired": "Customer is required",
+    "chooseYourCompany": "Choose Your Company",
+    "company": "Company",
+    "continue": "Continue"
+  },
   "countries": {
     "AF": "Afghanistan",
     "AX": "Åland Islands",

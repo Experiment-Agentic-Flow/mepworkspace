@@ -5468,8 +5468,18 @@
             "tsConfig": "apps/livecount/tsconfig.app.json",
             "aot": true,
             "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"],
-            "styles": ["node_modules/bootstrap/dist/css/bootstrap.min.css", "apps/livecount/src/styles.scss"],
-            "scripts": []
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/devextreme/dist/css/dx.common.css",
+              "node_modules/devextreme/dist/css/dx.light.css",
+              "node_modules/@ng-select/ng-select/themes/default.theme.css",
+              "apps/livecount/src/styles.scss"
+            ],
+            "scripts": [],
+            "allowedCommonJsDependencies": [
+              "devextreme",
+              "flat"
+            ]
           },
           "configurations": {
             "dev": {
