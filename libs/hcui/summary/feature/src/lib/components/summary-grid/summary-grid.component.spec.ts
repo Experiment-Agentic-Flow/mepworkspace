@@ -19,7 +19,7 @@ import { SummaryGridConfigFactory } from './configuration/summary-grid-config-fa
 import { SummaryGridComponent } from './summary-grid.component';
 
 describe('SummaryGridComponent', () => {
- beforeEach(
+  beforeEach(
     waitForAsync(() => {
       const stateServiceStub = {
         contentViewType$: of(ContentViewType.NAMechanical),
@@ -35,11 +35,11 @@ describe('SummaryGridComponent', () => {
 
       const estimateLineItemSummaryServiceStub = {
         getDataSourceConfiguration: () => EMPTY,
-        setGroupKeys() {},
+        setGroupKeys() { },
       };
 
       const routerStub = {
-        navigate() {},
+        navigate() { },
       };
 
       const summaryGridColumnDefinitionStub = {
@@ -95,7 +95,7 @@ describe('SummaryGridComponent', () => {
       };
 
       const groupingServiceStub = {
-        addGroups() {},
+        addGroups() { },
         selectedGroupIds$: of([]),
       };
 
@@ -107,7 +107,7 @@ describe('SummaryGridComponent', () => {
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [SummaryGridComponent, MockComponent(MEPGridComponent)],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: SummaryGridColumnDefinition, useFactory: () => summaryGridColumnDefinitionStub },
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: SummaryGridConfigFactory, useFactory: () => gridConfigFactoryStub },
@@ -973,10 +973,9 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('reloadGridData', () => {
-    it('should reload the gird data', () => {
+    it('should reload the grid data', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent)
       const component = fixture.componentInstance;
-
       fixture.detectChanges();
 
       component.mepGrid.dxGrid = <any>{
