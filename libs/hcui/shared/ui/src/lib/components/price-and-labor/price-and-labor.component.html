@@ -54,9 +54,9 @@
       </caption>
       <thead>
         <tr>
-          <th>{{ t(isPriceLaborUnitColumnVisible ? 'labor' : 'pricePerUnit') }} ({{ currencySymbol }})</th>
+          <th>{{ t(isPriceLaborUnitColumnVisible ? 'labor' : 'laborPerUnit') }} ({{ t('hrs') }})</th>
           <th *ngIf="isPriceLaborUnitColumnVisible">{{ t('priceLaborUnit') }}</th>
-          <th>{{ t('totalLabor') }} ({{ currencySymbol }})</th>
+          <th>{{ t('totalLabor') }} ({{ t('hrs') }})</th>
         </tr>
       </thead>
       <tbody>
