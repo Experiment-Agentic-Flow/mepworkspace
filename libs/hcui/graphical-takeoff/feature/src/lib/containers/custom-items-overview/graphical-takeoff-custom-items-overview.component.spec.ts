@@ -327,7 +327,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
   it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
-    stateService.lastUsedNode$ = of(<WbsNode>wbsNode);
+    stateService.lastUsedNode$ = of(wbsNode);
     stateService.featureWBS$ = of(true);
 
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
