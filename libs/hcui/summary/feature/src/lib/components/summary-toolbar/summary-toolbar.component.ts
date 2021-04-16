@@ -11,7 +11,7 @@ import { TranslocoService } from '@ngneat/transloco';
   templateUrl: './summary-toolbar.component.html',
   styleUrls: ['./summary-toolbar.component.scss'],
 })
-export class SummaryToolbarComponent implements OnInit, OnDestroy {
+export class SummaryToolbarComponent implements OnInit {
   @Output() groupingIdsChanged = new EventEmitter<string[]>();
 
   groupingIds: string[] = [];
@@ -21,11 +21,32 @@ export class SummaryToolbarComponent implements OnInit, OnDestroy {
   activeToolbarButton;
   showNotifications$: Observable<boolean>;
 
-  private areMissingLaborItemsFiltered = false;
-  private areMissingPriceItemsFiltered = false;
-  private arePricingUpdateItemsFiltered = false;
+  private missingLaborItemsFiltered$ = this.summaryFacade.areMissingLaborItemsFiltered$.pipe(
+    map((filtered) => (filtered ? this.translocoService.translate('newSummary.notifications.missingLaborHeading') : ''))
+  );
 
-  private isAlive = true;
+  private missingPriceItemsFiltered$ = this.summaryFacade.areMissingPriceItemsFiltered$.pipe(
+    map((filtered) => (filtered ? this.translocoService.translate('newSummary.notifications.missingPriceHeading') : ''))
+  );
+
+  private pricingUpdateItemsFiltered$ = this.summaryFacade.arePricingUpdateItemsFiltered$.pipe(
+    map((filtered) =>
+      filtered ? this.translocoService.translate('newSummary.notifications.pricingUpdateHeading') : ''
+    )
+  );
+
+  notificationFilteredLabel$ = combineLatest([
+    this.missingLaborItemsFiltered$,
+    this.missingPriceItemsFiltered$,
+    this.pricingUpdateItemsFiltered$,
+  ]).pipe(
+    map((filtered: string[]) => {
+      const filteredLabel = filtered.filter((filteredLabel) => !!filteredLabel);
+      return filteredLabel.length > 0 ? filteredLabel[0] : '';
+    })
+  );
+
+  showNotificationsFilteredLabel$ = this.notificationFilteredLabel$.pipe(map((filteredLabel) => !!filteredLabel));
 
   constructor(
     private notificationService: NotificationService,
@@ -46,18 +67,6 @@ export class SummaryToolbarComponent implements OnInit, OnDestroy {
     this.groupingService.selectedGroupIds$.subscribe((data) => {
       this.groupingIds = data;
     });
-
-    combineLatest([
-      this.summaryFacade.areMissingLaborItemsFiltered$,
-      this.summaryFacade.areMissingPriceItemsFiltered$,
-      this.summaryFacade.arePricingUpdateItemsFiltered$,
-    ])
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(([areMissingLaborItemsFiltered, areMissingPriceItemsFiltered, arePricingUpdateItemsFiltered]) => {
-        this.areMissingLaborItemsFiltered = areMissingLaborItemsFiltered;
-        this.areMissingPriceItemsFiltered = areMissingPriceItemsFiltered;
-        this.arePricingUpdateItemsFiltered = arePricingUpdateItemsFiltered;
-      });
   }
 
   onItemGroupingsChanged() {
@@ -80,27 +89,7 @@ export class SummaryToolbarComponent implements OnInit, OnDestroy {
     e.component['_$content'][0].style.padding = contentElement.style.padding = '0';
   }
 
-  get isNotificationFilterApplied() {
-    return this.areMissingLaborItemsFiltered || this.areMissingPriceItemsFiltered || this.arePricingUpdateItemsFiltered;
-  }
-
-  get notificationFilteredTypeLabel() {
-    if (this.areMissingLaborItemsFiltered) {
-      return this.translocoService.translate('newSummary.notifications.missingLaborHeading');
-    } else if (this.areMissingPriceItemsFiltered) {
-      return this.translocoService.translate('newSummary.notifications.missingPriceHeading');
-    } else if (this.arePricingUpdateItemsFiltered) {
-      return this.translocoService.translate('newSummary.notifications.pricingUpdateHeading');
-    }
-
-    return '';
-  }
-
   clearNotificationsFilter() {
     this.summaryFacade.clearNotificationsFilter();
-  }
-
-  ngOnDestroy() {
-    this.isAlive = false;
   }
 }
