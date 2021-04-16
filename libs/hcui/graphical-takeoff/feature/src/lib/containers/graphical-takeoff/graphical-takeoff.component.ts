@@ -6,7 +6,6 @@ import {
   COMMAND,
   EstimateLineItem,
   EstimateLineItemCreationConfig,
-  ItemMeasureType,
   WbsNode,
 } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/hcui/drawings/data-access';
@@ -73,6 +72,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   contextInfo = null;
   currentRotation = 0;
   currentScale = null;
+  customItemQuantity = 0;
   defaultTakeoffToolbarActiveItem = '';
   displayContext = false;
   displaySelectedObjectBar = false;
@@ -329,15 +329,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.currentLineItemQuantity$.pipe(
       takeWhile(() => this.alive),
-      filter(quantity => quantity !== undefined)
+      filter(quantity => quantity !== undefined),
+      distinctUntilChanged()
       ).subscribe(quantity => {
         this.stateService.takeoffQuantityChanged(quantity);
         if (this.takeoffMode === TakeoffMode.NewCustomItem && this.newCustomItem ) {
           this.newCustomItem.quantity = quantity;
         }
+        this.customItemQuantity = quantity;
     });
 
     this.isActiveTakeoff$.subscribe(isActive => this.isActiveTakeoff = isActive);
+
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
       if (featureWBS) {
@@ -751,6 +754,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.NewCustomItem;
     this.newCustomItem = this.emptyNewCustomItemObject();
+    this.customItemQuantity = 0;
+    this.isActiveTakeoff = false;
   }
 
   onTakeOffToolbarAuditTrail() {

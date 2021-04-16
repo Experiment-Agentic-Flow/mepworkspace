@@ -12,9 +12,8 @@ describe('NavbarSelectorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ NavbarSelectorComponent ]
-    })
-    .compileComponents();
+      declarations: [NavbarSelectorComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -25,5 +24,14 @@ describe('NavbarSelectorComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit on selection', () => {
+    const index = 1;
+
+    spyOn(component.selectedItem, 'emit');
+    component.selectedIndex(index);
+
+    expect(component.selectedItem.emit).toHaveBeenCalledWith(index);
   });
 });

@@ -16,6 +16,11 @@
   "deleteButton": "Delete",
   "deleteItem": "Delete Item?",
   "warningDelete": "This will permanently delete the item",
+  "quitEdit": "Quit Editing?",
+  "quitCreate": "Quit Creating?",
+  "warningQuit": "Changes you made will not be saved",
+  "quit": "Quit",
+  "stay": "Stay",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -130,7 +135,8 @@
       "vendor": "Supplier",
       "supplier": "Supplier",
       "quote": "Quote",
-      "material": "Material"
+      "material": "Material",
+      "workBreakdown": "Work Breakdown"
     },
     "grid": {
       "search": "Search...",
@@ -697,7 +703,7 @@
       "takeoffItem": "Takeoff Item",
       "takeoffAssembly": "Takeoff Assembly",
       "assemblyDescription": "Assembly Description",
-      "assemblyDetails": "Assembly details",
+      "assemblyDetails": "Assembly Details",
       "assemblyItemDescription": "Item Description",
       "commit": "Commit",
       "cancel": "Cancel",
