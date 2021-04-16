@@ -280,7 +280,7 @@ const appRoutes: Routes = [
   {
     path: 'contracts',
     children: [...contractsRoutes],
-    data: { featureFlagGuard: { name: 'TruEst_Contracts', redirectTo: 'estimates' } },
+    data: { featureFlagGuard: { name: 'TruEst_ContractManagement', redirectTo: 'estimates' } },
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
   },
   {

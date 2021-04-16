@@ -15,7 +15,7 @@ import {
   SummaryRequestOptions,
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { distinct, filter, switchMap, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, switchMap, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
@@ -90,6 +90,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       })
     );
   }
+
   reloadGridData() {
     this.mepGrid.dxGrid.instance.refresh();
   }
@@ -118,7 +119,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         this.mepGrid.dxGrid?.instance.repaint();
       });
 
-      this.summaryFacade.summaryGridLoaded$
+    this.summaryFacade.summaryGridLoaded$
       .pipe(
         filter((loaded) => !loaded),
         switchMap(() => this.filteringService.filter$),
