@@ -5,6 +5,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable } from 'rxjs';
 import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-takeoff-lists',
@@ -13,10 +14,12 @@ import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
 })
 export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
   @ViewChild('ItemManagerModal') modal: DxPopupComponent;
+
   takeoffLists$: Observable<TakeoffList[]>;
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
+  industries = [];
 
   constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
@@ -26,7 +29,13 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.populateNavItems();
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+    for (const industry in DiscriminatorIndustry) {
+      const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+      this.industries.push(<any>{ industry: industry, localisedIndustry: localised });
+    }
+
+  }
 
   submitButtonIsEnabled(input: string) {
     if (!input) {
@@ -41,11 +50,20 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.modalParameters = {
       action: 'create',
       type: itemType,
-      title: this.translocoService.translate('itemManager.addNewTakeoffList'),
-      label: this.translocoService.translate('itemManager.takeoffListName'),
-      placeholder: this.translocoService.translate('itemManager.takeoffListName'),
+      title: this.translocoService.translate('itemManager.createList'),
+      name:{
+        label: this.translocoService.translate('itemManager.name'),
+        placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
+        value: 'test',
+      },
+      industry:{
+        label: this.translocoService.translate('itemManager.industry'),
+        placeholder: this.translocoService.translate('itemManager.industryPlaceholder'),
+        value: { industry: "Electrical", localisedIndustry: this.translocoService.translate('region.electrical') },
+        industries: this.industries
+      },     
       cancel: this.translocoService.translate('cancel'),
-      submit: this.translocoService.translate('itemManager.addTakeoffList'),
+      submit: this.translocoService.translate('itemManager.create'),
       submitButtonIsEnabled: this.submitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),

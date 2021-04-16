@@ -1,0 +1,63 @@
+<div id="modalContainer" *transloco="let t;">
+    <form id="modalForm">
+        <div id="modalHeader">
+            <h2 id="modalTitle">
+                {{ data.title }}
+            </h2>
+        </div>
+        <div id="modalBody">
+            <div>
+                <label id="favouriteNameLabel" class="modalLabel" for="favouriteNameInput">
+                    {{ data.name.label }}
+                </label>
+                <input #itemName="ngModel" id="favouriteNameInput" maxlength="100" type="text" class="t-input"
+                    name="favouriteNameInput" placeholder="{{ data.name.placeholder }}" value="{{ data.name.value }}"
+                    [(ngModel)]="data.name.value" [uniqueItemName]="data.name.input"
+                    [sourceListToCompare]="data?.list$" />
+                <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">
+                    {{data.duplicateNameErrorMessage}}</div>
+            </div>
+
+            <div id="industry-container">
+                <label id="favouriteIndustryLabel" class="modalLabel" for="favouriteIndustry">
+                    {{ data.industry.label }}
+                </label>
+                <!-- <ng-select (change)="onIndustryChanged($event)" (click)="onSelectClicked($event)" [clearable]="false" bindLabel="localisedIndustry"
+                    bindValue="data.industry.value" placeholder="{{ data.industry.placeholder }}"
+                    name="industry-select-input" id="industry-select-input" [(ngModel)]="data.industry.value">
+                    <ng-option [value]="ind.industry" *ngFor="let ind of data.industry.industries">
+                        <span id="{{ind.industry.toLowerCase()}}">
+                            {{ind.localisedIndustry}}
+                        </span>
+                    </ng-option>
+                </ng-select> -->
+                <!-- value: { industry: "Electrical", localisedIndustry: this.translocoService.translate('region.electrical') }, -->
+                <ng-select 
+                    [items]="data.industry.industries"
+                    bindLabel="localisedIndustry"
+                    bindValue="industry" 
+                    [(ngModel)]="data.industry.value.industry"
+                    name="industry-select-input" 
+                    [clearable]="false"
+                    id="industry-select-input">
+                </ng-select>
+ 
+
+
+            </div>
+
+            <div id="modalFooter">
+                <button id="modalCancel" type="button" class="btn btn-secondary modalButton"
+                    (click)="data.secondaryCallback(data)">
+                    {{ data.cancel }}
+                </button>
+                <button id="modalSubmit" type="submit" class="btn btn-primary modalButton"
+                    (click)="data.primaryCallback(data)"
+                    [disabled]="!data.submitButtonIsEnabled(data.input) || itemName.errors">
+                    {{ data.submit }}
+                </button>
+            </div>
+        </div>
+       
+    </form>
+</div>
