@@ -1,0 +1,117 @@
+@import '../../../styles.scss';
+
+
+#industry-container {
+  margin-top: 8px;
+  height: 52px;
+}
+
+#favouriteNameInput {
+    font-family: $sans-serif;  
+}
+
+
+// #modalContainer {
+//   width: 346px;
+// }
+
+.modalLabel {
+  color: $col_gray_6;
+  font-size: 10px;
+  margin-bottom: 3px;
+  height: 16px;
+}
+
+h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: $space;
+    line-height: 28px;
+    font-style: normal;
+    font-family: 'Open Sans';
+  }
+// #modalBody {
+//   & .form-group {
+//     margin: 0;
+//     width: 100%;
+//   }
+// }
+
+#modalFooter {
+   float: right;
+   margin-top: 8px;
+}
+
+.modalButton {
+  width: 77px;
+  height: 32px;
+  font-size: 12px;
+  padding: 0;
+}
+
+#modalCancel {
+    margin-right: 8px;
+}
+
+button.btn.btn-primary.modalButton:disabled {
+  background-color: $col_blue_light;
+  opacity: 0.5;
+}
+
+// Not using :host here because it will "box" the style into this child modal component
+::ng-deep .favouriteDxPopup .dx-popup-normal {
+    padding: 0;
+    & .dx-popup-content {
+      padding: 16px;
+      // Want 48px total padding for top + bottom and parent dx-popup-normal gets 192px height but this dx-popup-content gets 142px height
+     // height: 144px !important;
+    }
+  }
+
+ #industry-select-input {
+    font-weight: 400;
+    color: $col_gray_6;
+    font-size: 14px;
+    line-height: 15px;
+    margin-bottom: 3px;
+    height: 16px;
+    width:100%;
+    text-align: left;
+    
+    & input{
+        font-family: $sans-serif;  
+    }
+  }
+  
+  :host ::ng-deep #modalForm .ng-select {
+
+    & .ng-dropdown-panel {
+      margin-top: 4px;
+      font-family: $sans-serif;
+      font-size: 12px;
+    }
+  
+    & .ng-option {
+  
+      text-align: left;
+  
+      &.ng-option-marked {
+        background-color: #F3F3F7;
+      }
+    }
+  
+    & .ng-select-container {
+  
+      border: 1px solid $col_gray_1;
+      border-radius: 0px;
+      font-family: $sans-serif;
+  
+        & .ng-value-container{
+        font-size: 14px;
+        font-family: $sans-serif;  
+       
+        
+ 
+      }
+    }
+  }
