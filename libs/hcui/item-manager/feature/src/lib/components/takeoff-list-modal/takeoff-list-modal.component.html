@@ -1,9 +1,15 @@
 <div id="modalContainer" *transloco="let t;">
     <form id="modalForm">
         <div id="modalHeader">
-            <h2 id="modalTitle">
-                {{ data.title }}
-            </h2>
+            <div id="title-div">
+                <h2 id="modalTitle">{{ data.title }}</h2>
+            </div>
+            <div id="close-panel-div">
+                <button id="closePanel" class="btn close-icon-holder" (click)="data.secondaryCallback(data)">
+                    <i class="ticons ticons-content_close"></i>
+                </button>
+            </div>
+        
         </div>
         <div id="modalBody">
             <div>
