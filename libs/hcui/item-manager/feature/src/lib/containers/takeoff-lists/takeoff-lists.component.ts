@@ -54,7 +54,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       name:{
         label: this.translocoService.translate('itemManager.name'),
         placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
-        value: 'test',
+        value: '',
       },
       industry:{
         label: this.translocoService.translate('itemManager.industry'),
