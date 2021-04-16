@@ -170,7 +170,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   private onOptionChanged = (event) => {
     if (event.fullName.match(/columns\[\d].sortOrder/)) {
-      event.component.instance.columnOption(this.summaryGridColumnDefinition.itemId.dataField, {
+      event.component.instance().columnOption(this.summaryGridColumnDefinition.itemId.dataField, {
         sortOrder: 'asc',
         sortIndex: this.summaryGridColumnDefinition.itemId.sortIndex,
       });

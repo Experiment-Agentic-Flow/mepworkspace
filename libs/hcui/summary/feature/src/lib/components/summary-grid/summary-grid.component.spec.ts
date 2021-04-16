@@ -1100,9 +1100,9 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
 
       component.mepGrid.dxGrid = <any>{
-        instance: {
-          columnOption: jasmine.createSpy('columnOption'),
-        },
+        instance: () => ({
+          columnOption: jasmine.createSpy('columnOption')
+        })
       };
 
       // Act
