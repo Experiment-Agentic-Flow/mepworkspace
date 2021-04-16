@@ -474,18 +474,27 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.addCustomItemSliderOpen).toBe(false);
     });
 
-    it('should set activeBottomPanel to addCustomItem on onTakeOffToolbarAddCustomItem call and set addCustomItemSliderOpen to true and call toggleAddTakeoffItemSlider setting the value to false', () => {
+    it(`onTakeOffToolbarAddCustomItem should do the following:
+          set activeBottomPanel to addCustomItem 
+          call and set addCustomItemSliderOpen to true 
+          call toggleAddTakeoffItemSlider setting the value to false
+          set customItemQuantity to 0
+          set isActiveTakeoff to false`, () => {
       component.activeBottomPanel = null;
       component.addCustomItemSliderOpen = false;
+      component.isActiveTakeoff = true;
+      component.customItemQuantity = 56;
       const stateService = TestBed.inject(StateService);
 
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
-
+      
       component.onTakeOffToolbarAddCustomItem();
 
       expect(component.activeBottomPanel).toBe('addCustomItem');
       expect(component.addCustomItemSliderOpen).toBe(true);
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
+      expect(component.isActiveTakeoff).toBe(false);
+      expect(component.customItemQuantity).toBe(0);
     });
 
     it('should set activeBottomPanel to auditTrail on onTakeOffToolbarAuditTrail call and set addCustomItemSliderOpen to false', () => {
@@ -656,17 +665,19 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.activeCommandId).toEqual(null);
     }));
 
-    it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item', () => {
+    it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item and the customItemQuantity', () => {
       const stateService = TestBed.inject(StateService);
       stateService.takeoffQuantityChanged = jasmine.createSpy('takeoffQuantityChanged');
 
       component.estimateLineItem = <EstimateLineItem>{ quantity: 0 };
       component.currentLineItemQuantity$ = of(3);
+      component.customItemQuantity = 0;
 
       component.ngOnInit();
       fixture.detectChanges();
 
       expect(stateService.takeoffQuantityChanged).toHaveBeenCalledWith(3);
+      expect(component.customItemQuantity).toBe(3);
     });
 
     it('currentLineItemQuantity$ from state service should set the quantity field on the new custom item object when the takeoff mode is new custom item', () => {
@@ -1085,6 +1096,24 @@ describe('GraphicalTakeoffComponent', () => {
           { id: 'test-scale-1' },
           { id: 'test-scale-2' },
           mockDrawingId
+        );
+      });
+
+      it('onScaleChanged() when no drawing set calls updateAnnotationsAndEstimateItemsForScaleChange() with drawing id undefined', () => {
+        const updateAnnotationsAndEstimateItemsForScaleChangeSpy = spyOn(
+          component,
+          'updateAnnotationsAndEstimateItemsForScaleChange'
+        );
+
+        const mockDrawingId = '1234';
+        const mockScale = <any>{ previousScale: { id: 'test-scale-1' }, newScale: { id: 'test-scale-2' } };
+
+        component.activeDrawing = null;
+        component.onScaleChanged(mockScale);
+        expect(updateAnnotationsAndEstimateItemsForScaleChangeSpy).toHaveBeenCalledWith(
+          { id: 'test-scale-1' },
+          { id: 'test-scale-2' },
+         undefined
         );
       });
 
@@ -1867,6 +1896,36 @@ describe('GraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.currentAnnotation$ = of(<any>{
         annotations: [],
+      });
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isActiveTakeoff = true;
+
+      fixture.detectChanges();
+      flush();
+
+      expect(component.isActiveTakeoff).toBe(false);
+    }));
+
+    it('should set isActiveTakeoff to false if currentAnnotation group is null', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.currentAnnotation$ = of(null);
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isActiveTakeoff = true;
+
+      fixture.detectChanges();
+      flush();
+
+      expect(component.isActiveTakeoff).toBe(false);
+    }));
+
+    it('should set isActiveTakeoff to false if currentAnnotation group annotations is null', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.currentAnnotation$ = of(<any>{
+        annotations: null
       });
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);

@@ -47,23 +47,47 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   onSubmit() {
     const purchaseOrder: PurchaseOrder = {
       id: this.currentSelectedPurchaseOrder.id,
-      poNumber: this.purchaseOrderForm.get('purchaseOrderNumber').value.trim(),
+      poNumber: this.getFormValue('purchaseOrderNumber'),
       status: this.currentStatus.type.trim(),
-      description: this.purchaseOrderForm.get('description').value.trim(),
-      supplier: this.currentSelectedPurchaseOrder.supplier,
-      dateRequired: this.currentSelectedPurchaseOrder.dateRequired,
+      description: this.getFormValue('description'),
+      supplier: this.getSupplierFormattedName(this.getFormObject('contact')),
+      dateRequired: this.purchaseOrderForm.get('dateRequired').value,
       creationDate: this.currentSelectedPurchaseOrder.id ? this.currentSelectedPurchaseOrder.creationDate : new Date(),
-      internalNotes: this.purchaseOrderForm.get('internalNotes').value.trim(),
+      internalNotes: this.getFormValue('internalNotes'),
+      externalNotes: this.getFormValue('externalNotes'),
+      contact: this.getFormObject('contact'),
+      site: this.getFormObject('site'),
     };
-
-    //TODO: remove log after complete the model and save
-    console.log(this.purchaseOrderForm.get('dateRequired').value);
-    console.log(this.purchaseOrderForm.get('contact').value);
-    console.log(this.purchaseOrderForm.get('externalNotes').value);
-    console.log(this.purchaseOrderForm.get('site').value);
 
     this.savePurchaseOrder.emit(purchaseOrder);
     this.onClosePanel();
+  }
+
+  getFormObject(value: string) {
+    return this.purchaseOrderForm.get(value).value ? this.purchaseOrderForm.get(value).value[0] : null;
+  }
+
+  getFormValue(formControl: string): string {
+    return this.purchaseOrderForm.get(formControl).value ? this.purchaseOrderForm.get(formControl).value.trim() : '';
+  }
+
+  getSupplierFormattedName(contact: Contact): string {
+    if (contact) {
+      const firstName = contact.firstName ? contact.firstName.trim() : '';
+      const lastName = contact.lastName ? contact.lastName.trim() : '';
+      const company = contact.company ? contact.company.trim() : '';
+
+      if (firstName === '' && lastName === '' && company === '') {
+        return contact.email ? contact.email.trim() : '';
+      }
+
+      const fullName = [firstName, lastName].join(' ');
+      const formattedName = company ? `${fullName} (${company})` : fullName;
+
+      return formattedName;
+    } else {
+      return '';
+    }
   }
 
   onDelete() {
@@ -80,7 +104,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       contact: null,
       dateRequired: null,
       site: null,
-      externalNotes: ''
+      externalNotes: '',
     });
 
     this.statuses = Object.entries(
@@ -108,10 +132,10 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       description: this.currentSelectedPurchaseOrder.description,
       internalNotes: this.currentSelectedPurchaseOrder.internalNotes,
       creationDate: this.currentSelectedPurchaseOrder.creationDate,
-      contact: null, //TODO: change it when update the model
-      dateRequired: null,
-      site: null,
-      externalNotes: ''
+      contact: this.currentSelectedPurchaseOrder.contact,
+      dateRequired: this.currentSelectedPurchaseOrder.dateRequired,
+      site: this.currentSelectedPurchaseOrder.site,
+      externalNotes: this.currentSelectedPurchaseOrder.externalNotes,
     };
     this.purchaseOrderForm.patchValue(newFormValues);
     if (this.currentSelectedPurchaseOrder.id) {

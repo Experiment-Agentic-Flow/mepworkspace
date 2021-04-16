@@ -16,6 +16,11 @@
   "deleteButton": "Löschen",
   "deleteItem": "Artikel löschen?",
   "warningDelete": "Dadurch wird das Artikel endgültig gelöscht",
+  "quitEdit": "Bearbeitung beenden?",
+  "quitCreate": "Erstellung beenden?",
+  "warningQuit": "Vorgenommene Änderungen werden nicht gespeichert",
+  "quit": "Beenden",
+  "stay": "Bleiben",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -130,7 +135,8 @@
       "vendor": "Lieferant",
       "supplier": "Lieferant",
       "quote": "Angebot",
-      "material": "Material"
+      "material": "Material",
+      "workBreakdown": "Gliederung"
     },
     "grid": {
       "search": "Suche...",

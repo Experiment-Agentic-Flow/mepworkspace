@@ -13,8 +13,36 @@ export class ConfirmationDialog {
       'deleteItem',
       'warningDelete',
       'cancelButton',
+      false,
       'deleteButton',
-      'modal-delete-button'
+      'modal-delete-button',
+      true
+    );
+    return result;
+  }
+
+  quitEditConfirmation() {
+    const result = this.customDialog(
+      'quitEdit',
+      'warningQuit',
+      'quit',
+      true,
+      'stay',
+      'modal-blue-button',
+      false
+    );
+    return result;
+  }
+
+  quitCreateConfirmation() {
+    const result = this.customDialog(
+      'quitCreate',
+      'warningQuit',
+      'quit',
+      true,
+      'stay',
+      'modal-blue-button',
+      false
     );
     return result;
   }
@@ -23,8 +51,10 @@ export class ConfirmationDialog {
     title: string,
     message: string,
     firstButtonText: string,
+    firstButtonResponse:any,
     secondButtonText: string,
-    secondButtonCssClass: string
+    secondButtonCssClass: string,
+    secondButtonResponse:any,
   ): any {
     const result = custom({
       title: this.translocoService.translate(title),
@@ -33,14 +63,14 @@ export class ConfirmationDialog {
         {
           text: this.translocoService.translate(firstButtonText),
           onClick: (e) => {
-            return false;
+            return firstButtonResponse;
           },
         },
         {
           text: this.translocoService.translate(secondButtonText),
           elementAttr: { class: secondButtonCssClass },
           onClick: (e) => {
-            return true;
+            return secondButtonResponse;
           },
         },
       ],
