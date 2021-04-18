@@ -1097,19 +1097,26 @@ describe('SummaryGridComponent', () => {
      
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
-      const component = fixture.componentInstance;
-
-      component.mepGrid.dxGrid = <any>{
-        instance: () => ({
-          columnOption: jasmine.createSpy('columnOption')
-        })
+      const subject = fixture.componentInstance;
+      subject.mepGrid.dxGrid = <any>{
+        instance: { element() {
+          return {};
+        },},
       };
 
       // Act
-      component.gridOptions.onOptionChanged(<any>{ component: component.mepGrid.dxGrid, fullName: 'columns[0].sortOrder' });
+      const instance = { columnOption: jasmine.createSpy('columnOption') };
+      const args = <any>{
+        fullName: 'columns[0].sortOrder',
+        component: {
+          instance: () => instance
+        }
+      };
+
+      subject.gridOptions.onOptionChanged(args);
 
       // Assert
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemId', {
+      expect(instance.columnOption).toHaveBeenCalledWith('itemId', {
         sortOrder: 'asc',
         sortIndex: 99,
       });
