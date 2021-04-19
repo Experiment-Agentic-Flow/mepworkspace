@@ -199,14 +199,14 @@ describe('Full screen takeoff, Search', () => {
         });
 
         it('should make an valid search and clear search', async () => {
-            await new SearchItemHelper().SearchText(SearchItemCH.ItemDescription, true);
+            await new SearchItemHelper().SearchText(SearchItemCH.CatalogNumber, true);
             await new SearchPage().ClickClearButton();
 
             expect(await new SearchPage().ReturnNoResultsText()).toBe(searchData.defaultTextMessages.noResultsText);
         });
 
         it('should takeoff and item and click cancel', async () => {
-            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemCH.ItemDescription, 1, SearchItemCH.Quantity);
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemCH.CatalogNumber, 1, SearchItemCH.Quantity);
 
             await browser.sleep(2000);
             expect(await new TakeoffItemSliderPage().CheckThatCancelButtonIsNotDisplayed()).toBeFalsy();
@@ -214,7 +214,7 @@ describe('Full screen takeoff, Search', () => {
 
         it('should check cells values from Price table', async () => {
             await new SearchPage().ClickClearButton();
-            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemCH.ItemDescription, 1, SearchItemCH.Quantity);
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemCH.CatalogNumber, 1, SearchItemCH.Quantity);
             await browser.sleep(5000);
             const cellValuesForPriceTable = await new TakeoffItemSliderPage().gridSwissPrice.getAllCellValuesForRow(1);
             expect(cellValuesForPriceTable).toEqual([
@@ -227,7 +227,7 @@ describe('Full screen takeoff, Search', () => {
         it('should check cells values from Labor table', async () => {
             await new TakeoffItemSliderPage().ClickCancelButton();
             await new SearchPage().ClickClearButton();
-            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemCH.ItemDescription, 1, SearchItemCH.Quantity);
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemCH.CatalogNumber, 1, SearchItemCH.Quantity);
             await browser.sleep(5000);
             const cellValuesForLaborTable = await new TakeoffItemSliderPage().gridSwissLabor.getAllCellValuesForRow(1);
             expect(cellValuesForLaborTable).toEqual([
@@ -240,7 +240,7 @@ describe('Full screen takeoff, Search', () => {
         it('should commit an item', async () => {
             await new TakeoffItemSliderPage().ClickCancelButton();
             await new SearchPage().ClickClearButton();
-            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemCH.ItemDescription, 1, SearchItemCH.Quantity);
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemCH.CatalogNumber, 1, SearchItemCH.Quantity);
 
             await browser.sleep(2000);
             expect(await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed()).toBeFalsy();
@@ -359,7 +359,7 @@ describe('Full screen takeoff, Search', () => {
 
         it('should check cells values from Price table', async () => {
             await new SearchPage().ClickClearButton();
-            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUSElectrical.Keyword, 1, SearchItemUSElectrical.Quantity);
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUSElectrical.CatalogNumber, 1, SearchItemUSElectrical.Quantity);
             await browser.sleep(5000);
             const cellValuesForPriceTable = await new TakeoffItemSliderPage().gridUSElectricalPrice.getAllCellValuesForRow(1);
             expect(cellValuesForPriceTable).toEqual([
@@ -372,7 +372,7 @@ describe('Full screen takeoff, Search', () => {
         it('should check cells values from Labor table', async () => {
             await new TakeoffItemSliderPage().ClickCancelButton();
             await new SearchPage().ClickClearButton();
-            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUSElectrical.Keyword, 1, SearchItemUSElectrical.Quantity);
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUSElectrical.CatalogNumber, 1, SearchItemUSElectrical.Quantity);
             await browser.sleep(5000);
             const cellValuesForLaborTable = await new TakeoffItemSliderPage().gridUSElectricalLabor.getAllCellValuesForRow(1);
             expect(cellValuesForLaborTable).toEqual([
@@ -385,7 +385,7 @@ describe('Full screen takeoff, Search', () => {
         it('should commit an item', async () => {
             await new TakeoffItemSliderPage().ClickCancelButton();
             await new SearchPage().ClickClearButton();
-            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUSElectrical.Keyword, 1, SearchItemUSElectrical.Quantity);
+            await new SearchItemHelper().SearchAndAddTakeoffItem(SearchItemUSElectrical.CatalogNumber, 1, SearchItemUSElectrical.Quantity);
 
             await browser.sleep(2000);
             expect(await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed()).toBeFalsy();
@@ -460,7 +460,7 @@ describe('Full screen takeoff, Search', () => {
         });
 
         afterAll(async () => {
-            await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Mechanical);
+            //await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Mechanical);
             await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
