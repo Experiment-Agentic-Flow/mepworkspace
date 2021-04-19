@@ -174,11 +174,15 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     expect(loadItemsSpy).toHaveBeenCalledWith(dataSource, accessToken, expectedRequestOptions);
   });
 
-  it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
+  it('should set wbsNodes$ and selectedWbsNode$ when featureWBS$ is true', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.customerWbsNodes$ = of(<WbsNode[]>[])
+
+    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
+    stateService.customerWbsNodes$ = of(<WbsNode[]>[wbsNode]);
+    stateService.lastUsedNode$ = of(wbsNode);
+
     //These are the inputs to the component
     component.selectedEstimateId$ = of('123');
     component.accessToken$ = of('1234567890');
@@ -188,14 +192,17 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isCustomItemSubmitted$ = of();
     fixture.detectChanges();
 
-    const emit = [];
-    component.wbsNodes$.subscribe((result) => emit.push(result));
+    let wbsNodesResult = [];
+    let selectedNodeResult = [];
 
-    expect(emit[0]).toEqual(<WbsNode[]>[]);
+    component.wbsNodes$.subscribe((nodes) => wbsNodesResult.push(nodes));
+    component.selectedWbsNode$.subscribe((node) => selectedNodeResult.push(node));
+
+    expect(wbsNodesResult[0]).toEqual(<WbsNode[]>[wbsNode]);
+    expect(selectedNodeResult[0]).toEqual(wbsNode);
   });
 
-  it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
-
+  it('should set wbsNodes$ and selectedWbsNode$ to EMPTY when featureWBS$ is false', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
 
@@ -209,6 +216,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     fixture.detectChanges();
 
     expect(component.wbsNodes$).toBe(EMPTY);
+    expect(component.selectedWbsNode$).toBe(EMPTY);
   });
 
   it('should reload the grid, clear the form and stop the spinner only when a custom item is created', () => {
@@ -322,40 +330,5 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
 
     expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 48px)');
     expect(takeoffAddCustomItemComponent.panelTopPosition).toEqual('48px');
-  });
-
-  it('should set selectedWbsNode$ with lastUsedNode$ when featureWBS is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
-    stateService.lastUsedNode$ = of(wbsNode);
-    stateService.featureWBS$ = of(true);
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    component.featureWBS$ = of(true);
-    component.isEstimateItemCreated$ = of();
-    component.isEstimateItemError$ = of();
-    component.isCustomItemSubmitted$ = of();
-    fixture.detectChanges();
-
-    const emit = [];
-    component.selectedWbsNode$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(wbsNode);
-  });
-
-  it('should set selectedWbsNode$ to EMPTY when featureWBS$ is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureWBS$ = of(false);
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    component.featureWBS$ = of(false);
-    component.isEstimateItemCreated$ = of();
-    component.isEstimateItemError$ = of();
-    component.isCustomItemSubmitted$ = of();
-    fixture.detectChanges();
-
-    expect(component.selectedWbsNode$).toBe(EMPTY);
   });
 });

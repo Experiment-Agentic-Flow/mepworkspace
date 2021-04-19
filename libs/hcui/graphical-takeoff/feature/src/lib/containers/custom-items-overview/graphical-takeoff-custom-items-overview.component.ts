@@ -16,7 +16,6 @@ import * as _ from 'lodash';
 export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   itemsDataSource: DataSource;
   isAlive = true;
-  featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   isFeatureBaseManageWBS$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
@@ -70,7 +69,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
       });
 
     this.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      this.featureWbs = featureWBS;
       if (featureWBS) {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
         this.selectedWbsNode$ = this.stateService.lastUsedNode$;
