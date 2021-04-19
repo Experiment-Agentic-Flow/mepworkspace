@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync} from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateTakeoffConfig,
@@ -29,8 +29,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       return of();
     },
     estimateItemServiceLoadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {},
-    featureWBS$: EMPTY,
-    lastUsedNode$: EMPTY,
     isEstimateItemCreated$: EMPTY,
     isEstimateItemError$: EMPTY,
     get isEUContent$() {
@@ -43,11 +41,11 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     selectedEstimateId$: EMPTY,
     updateCustomItemSpinnerSource() {},
     updateCustomItemSubmittedSource() {},
-    wbsLastCreatedNode$: EMPTY,
-    toggleManageWbsSlider() {},
     customerWbsNodes$: EMPTY,
+    lastUsedNode$: EMPTY,
     isFeatureBaseManageWBS$: EMPTY,
-    isManageWbsSliderOpened$: EMPTY
+    isManageWbsSliderOpened$: EMPTY,
+    toggleManageWbsSlider() {},
   };
 
   const config: EstimateTakeoffConfig = <any>{
@@ -323,12 +321,13 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       }
   );
 
-  it('should set the top position and height of add takeoff item slider panel', () => {
+  it('should set the top position and height of add takeoff item slider panel', (done) => {
     const takeoffAddCustomItemComponent = fixture.debugElement
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
 
     expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 48px)');
     expect(takeoffAddCustomItemComponent.panelTopPosition).toEqual('48px');
+    done();
   });
 });
