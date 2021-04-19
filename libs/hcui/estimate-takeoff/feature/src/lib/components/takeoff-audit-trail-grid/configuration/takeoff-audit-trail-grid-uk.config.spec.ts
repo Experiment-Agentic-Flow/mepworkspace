@@ -42,7 +42,7 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       'catalogNumber',
       'itemDescription',
       'sizeString',
-      'wbsTags',
+      'workBreakdown1',
       'quantity',
       'unitPrice',
       'discountMultiplier',

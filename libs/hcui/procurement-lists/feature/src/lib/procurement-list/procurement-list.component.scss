@@ -1,0 +1,43 @@
+@import 'theme.scss';
+
+.procurement-list-container {
+  margin-top: 16px;
+  height: 83vh;
+  ::ng-deep.dx-toolbar-before {
+    right: 0 !important;
+    left: auto;
+    padding-right: 0px;
+  }
+  ::ng-deep.dx-toolbar-after {
+    left: 0 !important;
+    padding-left: 0px;
+  }
+  ::ng-deep.dx-datagrid {
+    .dx-datagrid-rowsview {
+      border-bottom: 0;
+    }
+    .dx-column-indicators {
+      margin-top: 10px;
+      padding: 5px;
+    }
+  }
+  ::ng-deep.dx-datagrid-header-panel {
+    .dx-toolbar {
+      margin-bottom: 0px;
+    }
+  }
+}
+
+.procurement-list-header-space {
+  padding-left: 16px;
+}
+
+.row {
+  margin-left: -24px;
+  margin-right: -24px;
+}
+
+:host ::ng-deep #createNewProcurementList {
+  font-size: 14px;
+  margin-left: 16px;
+}

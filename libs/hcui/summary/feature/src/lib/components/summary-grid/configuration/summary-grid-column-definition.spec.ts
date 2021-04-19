@@ -5,20 +5,37 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
+import { of } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
+    const stateServiceStub = {
+      isFeatureWbs$: of(false)
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
-        SummaryGridColumnDefinition, 
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        SummaryGridColumnDefinition,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
 
   describe('configure summary columns', () => {
     const cases = [
+      {
+        propertyName: 'itemId',
+        expected: {
+          dataField: 'itemId',
+          allowSorting: true,
+          sortIndex: 99,
+          sortOrder: 'asc',
+          visible: false,
+        },
+      },
       {
         propertyName: 'itemType',
         expected: {
@@ -234,6 +251,15 @@ describe('SummaryGridColumnDefinition', () => {
           allowFiltering: true,
         },
       },
+      {
+        propertyName: 'workBreakdown',
+        expected: {
+          dataField: 'workBreakdown1',
+          visible: false,
+          allowFiltering: true,
+          allowGrouping: false
+        },
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
@@ -248,6 +274,20 @@ describe('SummaryGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+
+    it('should allowGrouping for workBreakdown only when isFeatureWbs flag is true', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'caption';
+      };
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isFeatureWbs$ = of(true);
+
+      const definitions = TestBed.inject(SummaryGridColumnDefinition);
+
+      expect(definitions['workBreakdown'].allowGrouping).toBeTruthy();
     });
   });
 

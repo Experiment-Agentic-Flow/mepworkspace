@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { SearchFilterCategory } from '../models/search-filter-category';
 import { TreeViewState } from './content-browser.reducer';

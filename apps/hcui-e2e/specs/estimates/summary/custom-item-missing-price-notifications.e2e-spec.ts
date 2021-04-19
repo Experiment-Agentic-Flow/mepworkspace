@@ -34,7 +34,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Labor);
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
         })
 
         it('should display correct missing price and labor notifications', async () => {
@@ -70,7 +70,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
     })
 
     describe('UK Company - Full screen takeoff, Custom Item, missing price and summary tests', () => {
-        const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'MissingLaborNotificationTests', 'MissingLaborNotificationId');
+        const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'MissingPriceNotificationTests', 'MissingPriceNotificationId');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers)
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
@@ -79,7 +79,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
             await browser.sleep(1500);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Labor);
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
         })
 
         it('should display correct missing price and labor notifications', async () => {
@@ -124,7 +124,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Labor);
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
         })
 
         it('should display correct missing price and labor notifications', async () => {
