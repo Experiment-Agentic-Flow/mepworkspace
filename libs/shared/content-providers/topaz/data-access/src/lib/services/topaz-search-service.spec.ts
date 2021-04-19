@@ -403,6 +403,13 @@ describe('TopazSearchService', () => {
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
         expect(result.laborUnit).toEqual(mockTopazItemResponse.accubid.uom);
       });
+
+      it('should remove whitespace when mapping "uom" to "laborUnit"', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        mockTopazItemResponse.accubid.uom = 'C ';
+        expect(result.laborUnit).toEqual('C');
+      });
     });
 
     describe('trade service mappings', () => {
@@ -429,6 +436,13 @@ describe('TopazSearchService', () => {
         const subject = TestBed.inject(TopazSearchService);
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
         mockTopazItemResponse.traser.uom = "C";
+        expect(result.pricePerUnit).toEqual("100");
+      });
+
+      it('should map "uom" to "pricePerUnit" when the uom contains white space', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        mockTopazItemResponse.traser.uom = " C ";
         expect(result.pricePerUnit).toEqual("100");
       });
     });

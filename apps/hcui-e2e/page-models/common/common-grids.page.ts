@@ -3,6 +3,8 @@ import * as webdriver from 'selenium-webdriver';
 import { EventHandler } from "../../common/handlers/event-handler";
 import { BrowserWaitHelper } from "../../common/helpers/common/browser-wait.helper";
 import { BrowserWait } from "../../common/resources/errors/errors.resources.json";
+import { AddGroupingContainerPage } from "../estimates/summary/add-grouping-container.page";
+import { SummaryGroupByColumns } from "../estimates/summary/summary-grid.columns";
 
 export class CommonGridsPage {
     private grid;
@@ -30,8 +32,8 @@ export class CommonGridsPage {
         return this.grid.all(by.css('tr[class^="dx-row dx-data-row"]'));
     }
 
-    public getFreespaceRow(): ElementFinder{
-        return this.grid.element(by.css('tr[class^="dx-row dx-freespace-row"]')); 
+    public getFreespaceRow(): ElementFinder {
+        return this.grid.element(by.css('tr[class^="dx-row dx-freespace-row"]'));
     }
 
     private getRequiredRow(rowNumber: number): ElementFinder {
@@ -50,7 +52,20 @@ export class CommonGridsPage {
         return this.getRequiredRow(rowNumber).element(by.id('' + this.deleteButtonId));
     }
 
-    private getAllSelectRowCheckboxes(): ElementArrayFinder { return this.grid.all(by.css('div[class^="dx-select-checkbox"]')) }
+    private getGroupHeaderRow(groupRowValue): ElementFinder {
+        return this.grid.all(by.css('[data-test-group-value="' + groupRowValue + '"]')).first().element(by.xpath('ancestor::tr'));
+    }
+
+    private getGroupToggleArrow(requiredHeaderRowText): ElementFinder {
+        return this.getGroupHeaderRow(requiredHeaderRowText)
+            .element(by.css('td[class="dx-command-expand dx-datagrid-group-space dx-datagrid-expand dx-selection-disabled"]'));
+    }
+
+    private getAllSelectRowCheckboxes(): ElementArrayFinder { return this.grid.all(by.css('div[class^="dx-select-checkbox"]')) };
+
+    private getAllColumnsInGroupHeaderRow(requiredHeaderRowText): ElementArrayFinder {
+        return this.getGroupHeaderRow(requiredHeaderRowText).all(by.tagName("td"));
+    }
 
     //grid cell functions
     private async isGridCellInputBoxDisplayed(rowNumber: number, column): Promise<boolean> {
@@ -66,13 +81,13 @@ export class CommonGridsPage {
         await this.getGridCell(rowNumber, column).click();
     }
 
-    async enterNewValueInGridCell(rowNumber: number, column, value: string , keyToAccept?: string): Promise<void> {
+    async enterNewValueInGridCell(rowNumber: number, column, value: string, keyToAccept?: string): Promise<void> {
         const gridInputBoxDisplayed = await this.isGridCellInputBoxDisplayed(rowNumber, column);
 
         if (gridInputBoxDisplayed === false) {
             await this.clickGridCell(rowNumber, column);
         }
-        await this.getGridCellInputBox(rowNumber, column).sendKeys(value.replace(',','')+keyToAccept);
+        await this.getGridCellInputBox(rowNumber, column).sendKeys(value.replace(',', '') + keyToAccept);
     }
 
     async clickFreespaceRow(): Promise<void> {
@@ -131,6 +146,22 @@ export class CommonGridsPage {
         }
     }
 
+    async expandGroups(...requiredHeaderRowText): Promise<void> {
+        await this.clickFreespaceRow();
+
+        for (let headerRowTextIndex = 0; headerRowTextIndex <= requiredHeaderRowText.length - 1; headerRowTextIndex++) {
+            await new EventHandler().Click(this.getGroupToggleArrow(requiredHeaderRowText[headerRowTextIndex]));
+        }
+
+        await browser.sleep(2500);
+    }
+
+    async collapseGroups(...requiredHeaderRowText): Promise<void> {
+        for (let headerRowTextIndex = 0; headerRowTextIndex <= requiredHeaderRowText.length - 1; headerRowTextIndex++) {
+            await new EventHandler().Click(this.getGroupToggleArrow(requiredHeaderRowText[headerRowTextIndex]));
+        }
+    }
+
     //validation functions
     async getNumberOfAllDataRows(): Promise<number> {
         return this.getAllDataRowsInGrid().count();
@@ -146,13 +177,29 @@ export class CommonGridsPage {
 
     async getAllCellValuesForRow(rowNumber: number): Promise<string[]> {
         await browser.sleep(1000);
-        
+
         const allCellValues = [];
         const keys = Object.keys(this.columns);
         for (let i = 0; i <= keys.length - 1; i++) {
             await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowNumber, this.columns[keys[i]]));
             const cellValue = await this.getGridCell(rowNumber, this.columns[keys[i]]).getText();
             allCellValues.push(cellValue);
+        }
+        return allCellValues;
+    }
+
+    async getAllCellValuesForGroupedRow(rowNumber: number, groupedByColumn: SummaryGroupByColumns): Promise<string[]> {
+        await browser.sleep(1000);
+
+        const allCellValues = [];
+        const keys = Object.keys(this.columns);
+        for (let i = 0; i <= keys.length - 1; i++) {
+            if(this.columns[keys[i]] === groupedByColumn){}
+            else{
+                await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowNumber, this.columns[keys[i]]));
+                const cellValue = await this.getGridCell(rowNumber, this.columns[keys[i]]).getText();
+                allCellValues.push(cellValue);
+            }
         }
         return allCellValues;
     }
@@ -168,6 +215,18 @@ export class CommonGridsPage {
         }
 
         return requiredColumnValueForAllRows;
+    }
+
+    async getCellValuesForGroupHeaderRow(requiredHeaderRowText): Promise<string[]> {
+        await browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRow(requiredHeaderRowText));
+
+        const allColumns = await this.getAllColumnsInGroupHeaderRow(requiredHeaderRowText);
+        const columnValues: string[] = [];
+        for (let i = 0; i <= allColumns.length - 1; i++) {
+            const columnValue = await allColumns[i].getText();
+            columnValues.push(columnValue.trim());
+        }
+        return columnValues;
     }
 }
 

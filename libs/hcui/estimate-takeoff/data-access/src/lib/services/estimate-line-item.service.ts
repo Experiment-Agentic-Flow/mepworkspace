@@ -66,9 +66,9 @@ export class EstimateLineItemService {
 
   updateEstimateLineItemQuantity(estimateLineItemId: string, quantityNum: number) {
     const formData = new FormData();
-    
+
     formData.append('key', estimateLineItemId);
-    formData.append('values', JSON.stringify({quantity: quantityNum}));   
+    formData.append('values', JSON.stringify({quantity: quantityNum}));
 
     return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData, this.headers);
   }
@@ -107,8 +107,7 @@ export class EstimateLineItemService {
     datasource = new DataSource({
       store: store,
       filter: this.buildFilter(requestOptions.filterOptions),
-      reshapeOnPush: true,
-      postProcess: (data) => this.mapWbsTags(data),
+      reshapeOnPush: true
     });
 
     this.auditTrailDataSource = datasource;
@@ -200,21 +199,6 @@ export class EstimateLineItemService {
     };
 
     return estimateLineItem;
-  }
-
-  //  Method added in order to get the value of datasource dynamic property and store it in another property, `mepWbsTags`.
-  // `mepWbsTags` is used to diplay the data in the template as a keyvalue pair.
-  private mapWbsTags(data: any) {
-    data.map((item: any) => {
-      const mepWbsTags: any = {};
-      Object.keys(item).map((key) => {
-        if (key.startsWith('mepwbsbase')) {
-          mepWbsTags[key] = item[key];
-        }
-      });
-      item.mepWbsTags = mepWbsTags;
-    });
-    return data;
   }
 
   private onBeforeSend(method: any, options: any, accessToken: string): any {
