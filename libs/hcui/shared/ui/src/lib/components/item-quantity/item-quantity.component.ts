@@ -65,13 +65,20 @@ export class ItemQuantityComponent implements OnInit {
   }
 
   onValueChanged(event) {
-    if (event.value == null && event.previousValue) {
+    if (event.value === null && event.previousValue) {
       this.quantity.setValue(undefined);
     }
     this.quantityNumericRepresentation = event.value;
     this.emitValue();
   }
 
+  onKeyPress(event) {
+    const key = this.quantity.value ? String(this.quantity.value) : '';
+    if (event.event.key === 'Backspace' && (key.length <= 1 || key.length === 2 && key[0] === '-')) {
+      this.quantity.setValue(undefined);
+    }
+  }
+  
   cancelForm() {
     this.quantityForm.reset();
     this.quantityNumericRepresentation = undefined;

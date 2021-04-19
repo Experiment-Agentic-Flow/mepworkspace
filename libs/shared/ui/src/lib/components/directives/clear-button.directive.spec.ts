@@ -50,11 +50,24 @@ describe('ClearButtonDirective', () => {
     expect(clearButton.classList).toContain('hide-button');
   });
 
-  it('should display clear button when input has value', () => {
+  it('should display clear button when input has a valid string value', () => {
     const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
     const hostField = fixture.debugElement.nativeElement.querySelector('#inputId');
 
     hostField.value = 'testValue';
+    const event = new Event('input', { bubbles: true });
+    hostField.dispatchEvent(event);
+
+    fixture.detectChanges();
+
+    expect(clearButton.classList).not.toContain('hide-button');
+  });
+
+  it('should display clear button when input has a valid number value', () => {
+    const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+    const hostField = fixture.debugElement.nativeElement.querySelector('#inputId');
+
+    hostField.value = 2;
     const event = new Event('input', { bubbles: true });
     hostField.dispatchEvent(event);
 
