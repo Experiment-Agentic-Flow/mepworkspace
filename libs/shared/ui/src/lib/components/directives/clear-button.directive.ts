@@ -71,6 +71,8 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
     if (this.ngControl) {
       this.ngControl.reset();
       this.$hostField.dispatchEvent(new CustomEvent('change', { bubbles: true }));
+      //after clear the control we need to detect changes and show confirmation dialog
+      this.ngControl.control.markAsDirty();
     }
     this.renderer.setProperty(this.$hostField, 'value', '');
     this.hideElement();
