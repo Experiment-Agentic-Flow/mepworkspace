@@ -27,6 +27,16 @@ describe('SummaryGridColumnDefinition', () => {
   describe('configure summary columns', () => {
     const cases = [
       {
+        propertyName: 'itemId',
+        expected: {
+          dataField: 'itemId',
+          allowSorting: true,
+          sortIndex: 99,
+          sortOrder: 'asc',
+          visible: false,
+        },
+      },
+      {
         propertyName: 'itemType',
         expected: {
           dataField: 'itemType',

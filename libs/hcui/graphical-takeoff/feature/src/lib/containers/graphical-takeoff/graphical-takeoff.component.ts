@@ -24,6 +24,8 @@ import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawin
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { TakeoffMode } from '../../models/TakeoffMode';
 import * as _ from 'lodash';
+import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -36,6 +38,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
   @ViewChild('deleteTakeoffDialog') deleteTakeoffPopup: DxPopupComponent;
+  @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
+  @ViewChild(TakeoffAddItemComponent) takeoffAddItemComponent: TakeoffAddItemComponent;
 
   //All needed to for the custom item panel.
   //Still need to initialise in later story
@@ -437,13 +441,32 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.processCommandRequest(event.itemData.command);
   }
 
+  // Handles commands from the canvas right-click menu
+  // Not ideal but we need a way to trigger methods in the form components in order to save the estimate item, etc
   processCommandRequest(command: string) {
     switch (command) {
       case COMMAND.endRun:
-        this.commitTakeoff();
+        if (this.takeoffMode === TakeoffMode.NewCustomItem) {
+          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.onFormSubmit();
+        }
+        else {
+          this.takeoffAddItemComponent.itemQuantity.onFormSubmit();
+        }
         break;
       case COMMAND.cancelRun:
-        this.onCancelForm();
+        if (this.takeoffMode === TakeoffMode.NewCustomItem) {
+          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.clearQuantityInput();
+          this.onCancelForm();
+        }
+        if (this.takeoffMode === TakeoffMode.ExistingCustomItem) {
+          // During add item takeoff quantity values have been populating/lingering in the add custom item form
+          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.clearQuantityInput();
+          this.takeoffAddItemComponent.itemQuantity.cancelForm();
+        }
+        if (this.takeoffMode === TakeoffMode.ContentSearch) {
+          // Resets values in add takeoff form then emits + calls onCancelForm()
+          this.takeoffAddItemComponent.itemQuantity.cancelForm();
+        }
         break;
     }
   }
