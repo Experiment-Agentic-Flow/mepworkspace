@@ -1565,6 +1565,24 @@
     "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
   },
   "procurementLists": {
+    "grid":{
+      "itemType": "Type d'élément",
+    "catalogNumber": "Référence catalogue",
+    "itemDescription": "Description de l'élément",
+    "size": "Taille",
+    "remainingQuantity": "Quantité disponible",
+    "priceUnit": "Prix à l'unité",
+    "estimatedPrice": "Quantité estimée",
+    "estimatedQuantity": "Quantité estimée",
+    "price": "Prix",
+    "discount%": "% de réduction",
+    "netPrice": "Prix net",
+    "procureQuantity": "Indiquer une quantité",
+    "orderedQuantity": "Quantité commandée",
+    "supplier": "Fournisseur",
+    "manufacturer": "Fabricant",
+    "notes": "Notes"
+    },
     "createProcurementListButton": "[Create Procurement List]",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
