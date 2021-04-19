@@ -1569,7 +1569,29 @@
     "directCostsPanel": {
       "panelTitleCreate": "Kosten erstellen",
       "cancelButton": "Abbrechen",
-      "createButton": "Erstellen"
+      "createButton": "Erstellen",
+      "category": "Kategorie",
+      "categories": {
+        "generalExpenses": "Allgemeine Kosten",
+        "labor": "Arbeit",
+        "material": "Material",
+        "rentalEquipment": "Mietausrüstung",
+        "subContractors": "Subunternehmer"
+      },
+      "categoryPlaceholder": "Select category",
+      "description": "Bezeichnung",
+      "descriptionPlaceholder": "Bezeichnung eingeben",
+      "status": "Status",
+      "statuses": {
+        "approved": "Angenommen",
+        "nonApproved": "Nicht angenommen"
+      },
+      "pricing": "Pricing",
+      "quantity": "Menge",
+      "quantityPlaceholder": "Menge eingeben",
+      "cost": "Kosten",
+      "costPlaceholder": "Kosten eingeben",
+      "total": "Total"
     }
   }
 }

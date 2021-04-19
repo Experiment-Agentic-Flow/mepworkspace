@@ -1569,7 +1569,29 @@
     "directCostsPanel": {
       "panelTitleCreate": "Créer un coût",
       "cancelButton": "Annuler",
-      "createButton": "Créer"
+      "createButton": "Créer",
+      "category": "Catégorie",
+      "categories": {
+        "generalExpenses": "Frais généraux",
+        "labor": "Main d'œuvre",
+        "material": "Matériel",
+        "rentalEquipment": "Matériel de location",
+        "subContractors": "Sous-traitants"
+      },
+      "categoryPlaceholder": "Sélectionner une catégorie",
+      "description": "Description",
+      "descriptionPlaceholder": "Entrer une description",
+      "status": "Statut",
+      "statuses": {
+        "approved": "Approuvé",
+        "nonApproved": "Non approuvé"
+      },
+      "pricing": "Pricing",
+      "quantity": "Quantité",
+      "quantityPlaceholder": "Entrer une quantité",
+      "cost": "Coût",
+      "costPlaceholder": "Entrer un coût",
+      "total": "Total"
     }
   }
 }
