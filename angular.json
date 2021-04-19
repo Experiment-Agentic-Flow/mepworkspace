@@ -953,7 +953,8 @@
             "styles": [],
             "scripts": [],
             "assets": []
-          }
+          },
+          "outputs":["testreports/livecountcustomelements"]
         }
       }
     },
@@ -5668,7 +5669,8 @@
             "styles": [],
             "scripts": [],
             "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"]
-          }
+          },
+          "outputs":["testreports/livecount"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
