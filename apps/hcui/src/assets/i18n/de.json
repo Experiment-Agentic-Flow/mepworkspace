@@ -273,7 +273,9 @@
       "updatePricingTitle": "Preise aktualisieren",
       "view": "Ansicht",
       "showAllRows": "Alle Zeilen anzeigen",
-      "showOnlyRowsWithThisNotification": "Nur Zeilen mit dieser Benachrichtigung anzeigen"
+      "showOnlyRowsWithThisNotification": "Nur Zeilen mit dieser Benachrichtigung anzeigen",
+      "itemsFilteredOn": "Artikel gefiltert nach",
+      "clear": "Löschen"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -1563,6 +1565,24 @@
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
   },
   "procurementLists": {
+    "grid":{
+      "itemType": "Artikeltyp",
+      "catalogNumber": "Katalognummer",
+      "itemDescription": "Artikelbeschreibung",
+      "size": "Abmessung",
+      "remainingQuantity": "Restliche Menge",
+      "priceUnit": "Preiseinheit",
+      "estimatedPrice": "Voraussichtliche Menge",
+      "estimatedQuantity": "Voraussichtliche Menge",
+      "price": "Preis",
+      "discount%": "Rabatt %",
+      "netPrice": "Nettopreis",
+      "procureQuantity": "Beschaffungsmenge",
+      "orderedQuantity": "Bestellte Menge",
+      "supplier": "Lieferant",
+      "manufacturer": "Hersteller",
+      "notes": "Anmerkungen"
+    },
     "createProcurementListButton": "[Create Procurement List]",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
