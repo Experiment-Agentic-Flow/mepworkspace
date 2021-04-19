@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/hcui/procurement-lists/ui';
+import { DiscountMultiplierCellTemplateComponent, PriceLaborUnitCellTemplateComponent } from '@hcworkspace/hcui/procurement-lists/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { ProcurementListGridColumnDefinition } from './procurement-list-grid-column-definition';
 describe('ProcurementListGridColumnDefinition', () => {
@@ -81,8 +81,11 @@ describe('ProcurementListGridColumnDefinition', () => {
           dataField: 'priceLaborUnit',
           alignment: 'left',
           cssClass: 'read-only-cell',
-          cellTemplate: 'precisionTwoCell',
-          headerCellTemplate: 'currencyHeaderCell',
+          customCellTemplate: {
+            templateName: 'priceLaborUnitTemplate',
+            component: PriceLaborUnitCellTemplateComponent,
+          },
+          headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowFiltering: true,
         },
