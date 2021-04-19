@@ -1,14 +1,16 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile } from 'rxjs/operators';
+import { combineLatest } from 'rxjs';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { Breakdown, BreakdownPayloadModel, BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-breakmaster',
   templateUrl: './breakmaster.component.html',
-  styleUrls: ['./breakmaster.component.scss']
+  styleUrls: ['./breakmaster.component.scss'],
 })
 export class BreakmasterComponent implements OnInit, OnDestroy {
   @Output() systemBreakdownsChanged: EventEmitter<Breakdown> = new EventEmitter();
@@ -20,34 +22,44 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   showBreakdownDdl: boolean;
   breakdownPayloadModelCopy: BreakdownPayloadModel;
   alive = true;
-
-
   switchBreakdownType: string;
-  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) { }
+  showWbsBreakdown: boolean;
+  featureBaseManageWBS: boolean;
+
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private translocoService: TranslocoService,
+    private stateService: CloseoutStateService
+  ) {}
 
   ngOnInit() {
     let breakdownType: BreakdownType = null;
-    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data => {
-      if (data) {
-        this.breakdownPayloadModelCopy = data;
-        if (data.selectedBreakdown !== null) {
-          breakdownType = data.selectedBreakdown;
-          if (breakdownType.toString() === '0') {
-            this.showSystemBreakdown = true;
-            this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeSystemBreakdown');
 
-          }
-          else if (breakdownType.toString() === '1') {
-            this.showDrawingBreakdown = true;
-            this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
+    combineLatest([this.closeoutFacade.breakdown$, this.stateService.featureBaseManageWBS$])
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([data, featureBaseManageWBS]) => {
+        this.featureBaseManageWBS = featureBaseManageWBS;
+        if (data) {
+          this.breakdownPayloadModelCopy = data;
+          if (data.selectedBreakdown !== null) {
+            breakdownType = data.selectedBreakdown;
+            if (breakdownType.toString() === '0') {
+              this.showSystemBreakdown = true;
+              this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeSystemBreakdown');
+            } else if (breakdownType.toString() === '1') {
+              this.showDrawingBreakdown = true;
+              this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
+            } else if (breakdownType.toString() === '2' && featureBaseManageWBS) {
+              this.showWbsBreakdown = true;
+              this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
+            }
+          } else {
+            this.showSystemBreakdown = false;
+            this.showDrawingBreakdown = false;
+            this.showWbsBreakdown = false;
           }
         }
-        else{
-          this.showSystemBreakdown = false;
-          this.showDrawingBreakdown = false;
-        }
-      }
-    });
+      });
   }
 
   onGlobalFactorsChanged(e) {
@@ -59,20 +71,29 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   }
 
   onDrawingBreakdownsChanged(e) {
-    this.closeoutFacade.updateDrawingBreakdowns(e)
+    this.closeoutFacade.updateDrawingBreakdowns(e);
+  }
+
+  onWbsBreakdownsChanged(e) {
+    //this.closeoutFacade.updateWbsBreakdowns(e);
   }
 
   onShowBreakdownType(e) {
     this.switchBreakdownType = e;
     const existingselectedBreakdown = this.breakdownPayloadModelCopy.selectedBreakdown;
 
-    if(existingselectedBreakdown === BreakdownType.Drawing){
+    if (existingselectedBreakdown === BreakdownType.Drawing) {
       this.showSystemBreakdown = false;
       this.showDrawingBreakdown = true;
-    }
-    else if(existingselectedBreakdown === BreakdownType.System){
+      this.showWbsBreakdown = false;
+    } else if (existingselectedBreakdown === BreakdownType.System) {
       this.showSystemBreakdown = true;
       this.showDrawingBreakdown = false;
+      this.showWbsBreakdown = false;
+    } else if (existingselectedBreakdown === BreakdownType.WorkBreakdown && this.featureBaseManageWBS) {
+      this.showWbsBreakdown = true;
+      this.showDrawingBreakdown = false;
+      this.showSystemBreakdown = false;
     }
     this.changeBreakDown();
   }
@@ -85,15 +106,21 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
 
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.System;
       this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
-    }
-    else if (this.switchBreakdownType === "Drawing") //e must = 'Drawing'
-    {
+    } else if (this.switchBreakdownType === 'Drawing') {
       this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
       this.showSystemBreakdown = false;
       this.showDrawingBreakdown = true;
 
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
       this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
+    } else if (this.switchBreakdownType === 'Work Breakdown' && this.featureBaseManageWBS) {
+      this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
+      this.showSystemBreakdown = false;
+      this.showDrawingBreakdown = false;
+      this.showWbsBreakdown = true;
+
+      this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.WorkBreakdown;
+      //this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
     }
   }
 
@@ -105,7 +132,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
     this.removeBreakdDownPopupVisible = false;
   }
 
-  onRemoveBreakdownType(e: boolean) {
+  onRemoveBreakdownType() {
     //TODO: we may need to ..but does that kill data we may want to see on select of breakdown type again
     this.breakdownPayloadModelCopy.selectedBreakdown = null;
     this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
@@ -116,9 +143,14 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
     this.changeBreakDown();
   }
 
+  //called when the dx-popup is shown
+  onContentReady(e) {
+    //set padding to 0 for content element - this is a devextreme property
+    const contentElement = e.component.content();
+    contentElement.style.padding = '0px';
+  }
+
   ngOnDestroy() {
     this.alive = false;
   }
-
-
 }

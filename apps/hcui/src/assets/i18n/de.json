@@ -813,12 +813,15 @@
     "breakdown": "Gruppe",
     "system": "System",
     "drawing": "Zeichnung",
+    "workBreakdown": "Work Breakdown",
     "select": "Wählen",
     "removeSystemBreakdown": "Systemgruppe löschen?",
     "removeDrawingBreakdown": "Zeichnungsgruppe löschen?",
+    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
     "removeBreakdown": "Gruppe löschen",
     "removingYourSystem": "Durch das löschen Ihres Systemgruppe werden alle Faktor-Änderungen gelöscht die Sie in dieser Gruppe vorgenommen haben.",
     "removingYourDrawing": "Wenn Sie Ihre Zeichnungsgruppe löschen, werden alle Faktor-Änderungen gelöscht die Sie in dieser Gruppe vorgenommen haben.",
+    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
     "factorGrids": {
       "initialHours": "Geplante Std",
       "globalFactor": "Gesamtheitlicher Faktor",
@@ -833,7 +836,11 @@
       "systemBreakdown": "Systemgruppe",
       "systemFactor": "Gruppenfaktor",
       "systemHours": "Angepasste Std",
-      "totalSystemHours": "Gesamtstunden"
+      "totalSystemHours": "Gesamtstunden",
+      "wbsBreakdown": "Work Breakdown",
+      "wbsFactor": "Work Breakdown Factor",
+      "wbsHours": "Work Breakdown Adj. Hours",
+      "totalWbsHours": "Total Work Breakdown Hours"
     },
     "footer": {
       "unfactoredLaborHours": "Nicht verrechnete Arbeitsstunden",
