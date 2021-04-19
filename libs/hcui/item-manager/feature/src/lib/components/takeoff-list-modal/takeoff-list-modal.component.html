@@ -29,10 +29,11 @@
                     [uniqueItemName]="data.name.value"
                     [sourceListToCompare]="data?.list$" />
                 <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">
-                    {{data.duplicateNameErrorMessage}}</div>
+                    {{data.duplicateNameErrorMessage}}
+                </div>
             </div>
 
-            <div id="industry-container">
+            <div id="industry-container" [class.duplicate-error]="itemName.errors?.duplicateName">
                 <label id="favouriteIndustryLabel" class="modalLabel" for="favouriteIndustry">
                     {{ data.industry.label }}
                 </label>

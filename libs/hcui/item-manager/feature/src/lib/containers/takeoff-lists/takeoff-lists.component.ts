@@ -68,7 +68,6 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       },
       industry:{
         label: this.translocoService.translate('itemManager.industry'),
-        placeholder: this.translocoService.translate('itemManager.industryPlaceholder'),
         value: { industry: this.companyIndustry, localisedIndustry: this.translocoService.translate('region.' + this.companyIndustry.toLowerCase()) },
         industries: this.industries
       },     
