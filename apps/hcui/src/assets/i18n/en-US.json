@@ -273,7 +273,9 @@
       "updatePricingTitle": "Update Prices",
       "view": "View",
       "showAllRows": "Show All Rows",
-      "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification"
+      "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification",
+      "itemsFilteredOn": "Items filtered on",
+      "clear": "Clear"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
