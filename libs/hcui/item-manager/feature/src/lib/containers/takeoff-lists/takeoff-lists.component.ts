@@ -73,7 +73,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
         industries: this.industries
       },     
       cancel: this.translocoService.translate('cancel'),
-      submit: this.translocoService.translate('itemManager.create'),
+      submit: this.translocoService.translate('create'),
       submitButtonIsEnabled: this.submitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
