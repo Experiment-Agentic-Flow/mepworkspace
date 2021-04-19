@@ -9,6 +9,7 @@
         [clearable]="false"
         [searchable]="false"
         [(ngModel)]="selectedMeasureType"
+        (change)="onMeasureTypeChange($event)"
     >
       <ng-option *ngFor="let type of types" [value]="type.value">
         {{type.label}}

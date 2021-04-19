@@ -68,7 +68,7 @@
       "tags": []
     },
     "estimate-models": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": ["scope:shared", "type:model"]
     },
     "symbol-points": {
       "tags": []
