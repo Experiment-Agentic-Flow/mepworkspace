@@ -146,7 +146,7 @@ describe('ItemManagerService', () => {
 
   describe('Save Takeoff Lists', () => {
     it('should emit the added takeoff list', () =>{
-      let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list' };
+      let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list', industry: "Electrical" };
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.itemManagerFolderURI = 'http://itemmanager.service/itemmanager';
 
@@ -162,7 +162,7 @@ describe('ItemManagerService', () => {
 
   describe('Edit Takeoff Lists', () => {
     it('should emit the edited takeoff list', () =>{
-      let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list' };
+      let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list', industry: "Electrical" };
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.itemManagerFolderURI = 'http://itemmanager.service';
 
