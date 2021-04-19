@@ -1,4 +1,5 @@
-import { AfterContentInit, AfterViewInit, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -7,34 +8,25 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./measure-type.component.scss']
 })
 export class MeasureTypeComponent implements OnInit {
-  _selectedMeasureType: string;
-
-  @Input() set selectedMeasureType(value: string) {
-    this._selectedMeasureType = !value ? 'count' : value.toLocaleLowerCase();
-    this.measureTypeChanged.emit(this._selectedMeasureType);
-  }
-
-  get selectedMeasureType(): string {
-    return this._selectedMeasureType;
-  }
-
+  @Input() selectedMeasureType: ItemMeasureType
   @Input() title: string;
   @Input() isDisabled: boolean;
 
   @Output() measureTypeChanged = new EventEmitter();
-
-  countTranslation: string;
-  lengthTranslation: string;
   types = [];
 
   constructor(private translation: TranslocoService) { }
 
   ngOnInit(): void {
-    this.countTranslation = this.translation.translate<string>('takeoff.countBased');
-    this.lengthTranslation = this.translation.translate<string>('takeoff.lengthBased');
     this.types = [
-      { value: 'count', label: this.countTranslation },
-      { value: 'length', label: this.lengthTranslation }
+      { value: ItemMeasureType.Count, label: this.translation.translate<string>('takeoff.countBased') },
+      { value: ItemMeasureType.Length, label:  this.translation.translate<string>('takeoff.lengthBased') }
     ];
+
+    this.selectedMeasureType = this.selectedMeasureType || ItemMeasureType.Count
+  }
+
+  onMeasureTypeChange(measureType) {
+    this.measureTypeChanged.emit(measureType);
   }
 }

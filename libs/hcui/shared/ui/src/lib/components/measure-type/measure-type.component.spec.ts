@@ -1,5 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
 
 import { MeasureTypeComponent } from './measure-type.component';
 
@@ -9,7 +13,7 @@ describe('MeasureTypeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MeasureTypeComponent],
+      declarations: [MeasureTypeComponent, MockComponent(NgSelectComponent)],
       imports: [TranslocoTestingModule]
     })
       .compileComponents();
@@ -25,35 +29,25 @@ describe('MeasureTypeComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should default selectedMeasureType to count if none is provided', () => {
+  it('should provide count and length types for selection', () => {
+    expect(component.types.map(type => type.value)).toEqual([ItemMeasureType.Count, ItemMeasureType.Length]);
+  });
+
+  it('should default the selected measure type to count when none is provided', () => {
     component.selectedMeasureType = null;
 
     component.ngOnInit();
 
-    expect(component.selectedMeasureType).toBe('count');
+    expect(component.selectedMeasureType).toBe(ItemMeasureType.Count);
   });
 
-  it('should set selectedMeasureType to count if count provided', () => {
-    component.selectedMeasureType = 'count';
-
-    component.ngOnInit();
-
-    expect(component.selectedMeasureType).toBe('count');
-  });
-
-  it('should set selectedMeasureType to length if length is provided', () => {
-    component.selectedMeasureType = 'length';
-
-    component.ngOnInit();
-
-    expect(component.selectedMeasureType).toBe('length');
-  });
-
-  it('should emit measureTypeChanged when selectedMeasureType is set', () => {
+  it('should emit measureTypeChanged when a measure type is selected', () => {
     const measureSpy = spyOn(component.measureTypeChanged, 'emit');
 
-    component.selectedMeasureType = 'count';
+    const select = fixture.debugElement.query(By.css('#measureTypeSelect')).componentInstance as NgSelectComponent;
+    select.changeEvent.emit(ItemMeasureType.Count);
+    fixture.detectChanges();
 
-    expect(measureSpy).toHaveBeenCalledWith('count');
+    expect(measureSpy).toHaveBeenCalledWith(ItemMeasureType.Count);
   });
 });
