@@ -16,9 +16,17 @@
                 <label id="favouriteNameLabel" class="modalLabel" for="favouriteNameInput">
                     {{ data.name.label }}
                 </label>
-                <input #itemName="ngModel" id="favouriteNameInput" maxlength="100" type="text" class="t-input"
-                    name="favouriteNameInput" placeholder="{{ data.name.placeholder }}" value="{{ data.name.value }}"
-                    [(ngModel)]="data.name.value" [uniqueItemName]="data.name.input"
+                <input 
+                    #itemName="ngModel" 
+                    id="favouriteNameInput" 
+                    maxlength="100" 
+                    type="text" 
+                    class="t-input"
+                    name="favouriteNameInput" 
+                    placeholder="{{ data.name.placeholder }}" 
+                    value="{{ data.name.value }}"
+                    [(ngModel)]="data.name.value" 
+                    [uniqueItemName]="data.name.value"
                     [sourceListToCompare]="data?.list$" />
                 <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">
                     {{data.duplicateNameErrorMessage}}</div>
@@ -28,16 +36,7 @@
                 <label id="favouriteIndustryLabel" class="modalLabel" for="favouriteIndustry">
                     {{ data.industry.label }}
                 </label>
-                <!-- <ng-select (change)="onIndustryChanged($event)" (click)="onSelectClicked($event)" [clearable]="false" bindLabel="localisedIndustry"
-                    bindValue="data.industry.value" placeholder="{{ data.industry.placeholder }}"
-                    name="industry-select-input" id="industry-select-input" [(ngModel)]="data.industry.value">
-                    <ng-option [value]="ind.industry" *ngFor="let ind of data.industry.industries">
-                        <span id="{{ind.industry.toLowerCase()}}">
-                            {{ind.localisedIndustry}}
-                        </span>
-                    </ng-option>
-                </ng-select> -->
-                <!-- value: { industry: "Electrical", localisedIndustry: this.translocoService.translate('region.electrical') }, -->
+
                 <ng-select 
                     [items]="data.industry.industries"
                     bindLabel="localisedIndustry"
@@ -47,9 +46,6 @@
                     [clearable]="false"
                     id="industry-select-input">
                 </ng-select>
- 
-
-
             </div>
 
             <div id="modalFooter">

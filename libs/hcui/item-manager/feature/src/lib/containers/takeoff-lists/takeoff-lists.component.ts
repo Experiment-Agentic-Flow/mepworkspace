@@ -6,6 +6,8 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable } from 'rxjs';
 import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-takeoff-lists',
@@ -15,17 +17,25 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
   @ViewChild('ItemManagerModal') modal: DxPopupComponent;
 
+  alive = true;
+  companyIndustry: string = "";
   takeoffLists$: Observable<TakeoffList[]>;
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
   industries = [];
 
-  constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {
+  constructor(
+    private translocoService: TranslocoService, 
+    private itemManagerFacade: ItemManagerFacade,
+    private stateService: ItemManagerStateService
+    ) {
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
     this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
-
+    this.stateService.companyIndustry$.pipe(
+      takeWhile(()=>this.alive))
+      .subscribe((industry) => this.companyIndustry = industry);
     this.populateNavItems();
   }
 
@@ -59,7 +69,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       industry:{
         label: this.translocoService.translate('itemManager.industry'),
         placeholder: this.translocoService.translate('itemManager.industryPlaceholder'),
-        value: { industry: "Electrical", localisedIndustry: this.translocoService.translate('region.electrical') },
+        value: { industry: this.companyIndustry, localisedIndustry: this.translocoService.translate('region.' + this.companyIndustry.toLowerCase()) },
         industries: this.industries
       },     
       cancel: this.translocoService.translate('cancel'),
@@ -118,5 +128,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.itemManagerFacade.setSelectedItem(undefined);
   }
 
-  ngOnDestroy(): void {}
+  ngOnDestroy() {
+    this.alive = false;
+  }
 }
