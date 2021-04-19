@@ -1,15 +1,12 @@
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import {
-  DevextremeTestDoublesModule,
-  DxoPositionTestDoubleComponent,
-  DxPopupTestDoubleComponent,
-} from '@hcworkspace/devextreme-test-doubles';
+import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { SelectionGroupingComponent } from '@hcworkspace/shared/ui';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxToolbarComponent } from 'devextreme-angular';
-import { MockComponent } from 'ng-mocks';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxPopupComponent, DxPopupModule, DxToolbarComponent, DxToolbarModule } from 'devextreme-angular';
+import { DxiItemComponent, DxoPositionComponent } from 'devextreme-angular/ui/nested';
+import { MockComponent, MockModule } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, Subject } from 'rxjs';
 import { of } from 'rxjs';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
 import { GroupingService } from '../../services/grouping.service';
@@ -29,18 +26,25 @@ describe('SummaryToolbarComponent', () => {
         selectedGroupIds$: of([]),
       };
 
+      const summaryFacadeStub = {
+        areMissingLaborItemsFiltered$: EMPTY,
+        areMissingPriceItemsFiltered$: EMPTY,
+        arePricingUpdateItemsFiltered$: EMPTY,
+        clearNotificationsFilter() {},
+      };
+
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+        imports: [TranslocoTestingModule, MockModule(DxToolbarModule), MockModule(DxPopupModule)],
         declarations: [
           SummaryToolbarComponent,
           MockComponent(SummaryNotificationsComponent),
           MockComponent(SelectionGroupingComponent),
-          MockComponent(DxToolbarComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: NotificationService, useFactory: () => notificationServiceStub },
           { provide: GroupingService, useFactory: () => groupPickerServiceStub },
+          { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         ],
       }).compileComponents();
     })
@@ -100,8 +104,7 @@ describe('SummaryToolbarComponent', () => {
       component.onToolbarButtonClicked({}, 'itemGroupingBtn');
       fixture.detectChanges();
 
-      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
-        .componentInstance as DxPopupTestDoubleComponent;
+      const popup = fixture.debugElement.query(By.directive(DxPopupComponent)).componentInstance as DxPopupComponent;
       expect(popup.visible).toBeTruthy();
     });
 
@@ -111,8 +114,8 @@ describe('SummaryToolbarComponent', () => {
       component.onToolbarButtonClicked({}, 'itemGroupingBtn');
       fixture.detectChanges();
 
-      const poisition = fixture.debugElement.query(By.directive(DxoPositionTestDoubleComponent))
-        .componentInstance as DxoPositionTestDoubleComponent;
+      const poisition = fixture.debugElement.query(By.directive(DxoPositionComponent))
+        .componentInstance as DxoPositionComponent;
       expect(poisition.of).toEqual('#itemGroupingBtn');
     });
 
@@ -122,8 +125,7 @@ describe('SummaryToolbarComponent', () => {
       component.onToolbarButtonClicked({}, 'itemGroupingBtn');
       fixture.detectChanges();
 
-      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
-        .componentInstance as DxPopupTestDoubleComponent;
+      const popup = fixture.debugElement.query(By.directive(DxPopupComponent)).componentInstance as DxPopupComponent;
       const args = { component: { repaint: jasmine.createSpy('repaint') } };
       popup.onShown.emit(args);
 
@@ -137,9 +139,8 @@ describe('SummaryToolbarComponent', () => {
       component.onToolbarButtonClicked({}, 'itemGroupingBtn');
       fixture.detectChanges();
 
-      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
-        .componentInstance as DxPopupTestDoubleComponent;
-      const contentElement = { style: { padding: undefined } }
+      const popup = fixture.debugElement.query(By.directive(DxPopupComponent)).componentInstance as DxPopupComponent;
+      const contentElement = { style: { padding: undefined } };
       const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
       popup.onContentReady.emit(args);
 
@@ -152,8 +153,7 @@ describe('SummaryToolbarComponent', () => {
       component.onToolbarButtonClicked({}, 'itemGroupingBtn');
       fixture.detectChanges();
 
-      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
-        .componentInstance as DxPopupTestDoubleComponent;
+      const popup = fixture.debugElement.query(By.directive(DxPopupComponent)).componentInstance as DxPopupComponent;
 
       expect(popup.shading).toBeFalsy();
     });
@@ -176,8 +176,7 @@ describe('SummaryToolbarComponent', () => {
       component.onToolbarButtonClicked({}, 'notificationBtn');
       fixture.detectChanges();
 
-      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
-        .componentInstance as DxPopupTestDoubleComponent;
+      const popup = fixture.debugElement.query(By.directive(DxPopupComponent)).componentInstance as DxPopupComponent;
       expect(popup.visible).toBeTruthy();
     });
 
@@ -200,8 +199,7 @@ describe('SummaryToolbarComponent', () => {
       component.onToolbarButtonClicked({}, 'notificationBtn');
       fixture.detectChanges();
 
-      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
-        .componentInstance as DxPopupTestDoubleComponent;
+      const popup = fixture.debugElement.query(By.directive(DxPopupComponent)).componentInstance as DxPopupComponent;
       expect(popup.visible).toBeFalsy();
     });
 
@@ -221,8 +219,8 @@ describe('SummaryToolbarComponent', () => {
       component.onToolbarButtonClicked({}, 'notificationBtn');
       fixture.detectChanges();
 
-      const poisition = fixture.debugElement.query(By.directive(DxoPositionTestDoubleComponent))
-        .componentInstance as DxoPositionTestDoubleComponent;
+      const poisition = fixture.debugElement.query(By.directive(DxoPositionComponent))
+        .componentInstance as DxoPositionComponent;
       expect(poisition.of).toEqual('#notificationBtn');
     });
 
@@ -232,8 +230,7 @@ describe('SummaryToolbarComponent', () => {
       component.onToolbarButtonClicked({}, 'notificationBtn');
       fixture.detectChanges();
 
-      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
-        .componentInstance as DxPopupTestDoubleComponent;
+      const popup = fixture.debugElement.query(By.directive(DxPopupComponent)).componentInstance as DxPopupComponent;
       const args = { component: { repaint: jasmine.createSpy('repaint') } };
       popup.onShown.emit(args);
 
@@ -257,13 +254,12 @@ describe('SummaryToolbarComponent', () => {
       component.onToolbarButtonClicked({}, 'notificationBtn');
       fixture.detectChanges();
 
-      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
-        .componentInstance as DxPopupTestDoubleComponent;
-        const contentElement = { style: { padding: undefined } }
-        const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
-        popup.onContentReady.emit(args);
-  
-        expect(contentElement.style.padding).toEqual('0');
+      const popup = fixture.debugElement.query(By.directive(DxPopupComponent)).componentInstance as DxPopupComponent;
+      const contentElement = { style: { padding: undefined } };
+      const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
+      popup.onContentReady.emit(args);
+
+      expect(contentElement.style.padding).toEqual('0');
     });
 
     it('show the summary notification component within the popup when the notifications button is clicked', () => {
@@ -279,8 +275,9 @@ describe('SummaryToolbarComponent', () => {
 
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
       const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-      component.onToolbarButtonClicked({}, 'notificationBtn');
+      component.onToolbarButtonClicked({}, 'notificationsBtn');
       fixture.detectChanges();
 
       const notificationsComponent = fixture.debugElement.query(By.directive(SummaryNotificationsComponent))
@@ -319,8 +316,8 @@ describe('SummaryToolbarComponent', () => {
       fixture.detectChanges();
 
       const notificationsPopup = fixture.debugElement
-        .query(By.directive(DxPopupTestDoubleComponent))
-        .injector.get(DxPopupTestDoubleComponent);
+        .query(By.directive(DxPopupComponent))
+        .injector.get(DxPopupComponent);
       expect(notificationsPopup.visible).toEqual(false);
     });
 
@@ -340,10 +337,153 @@ describe('SummaryToolbarComponent', () => {
       component.onToolbarButtonClicked({}, 'notificationBtn');
       fixture.detectChanges();
 
-      const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
-        .componentInstance as DxPopupTestDoubleComponent;
+      const popup = fixture.debugElement.query(By.directive(DxPopupComponent)).componentInstance as DxPopupComponent;
 
       expect(popup.shading).toBeFalsy();
+    });
+
+    it('should show the notification filter applied label when price update notifications filter applied', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('newSummary.notifications.pricingUpdateHeading')
+        .and.returnValue('pricingUpdateHeading');
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = of([
+        {
+          heading: 'Price Update Heading',
+          message: 'Price Update Message',
+          type: 'info',
+          priority: 1,
+        } as SummaryNotificationModel,
+      ]);
+
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(true);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      fixture.detectChanges();
+
+      let emit: string;
+      fixture.componentInstance.notificationFilteredLabel$.subscribe((filteredLabel) => (emit = filteredLabel));
+
+      const toolbarItems = fixture.debugElement
+        .query(By.directive(DxToolbarComponent))
+        .queryAll(By.directive(DxiItemComponent))
+        .map((i) => i.injector.get(DxiItemComponent));
+      expect(toolbarItems[2].visible).toBeTruthy();
+      expect(emit).toEqual('pricingUpdateHeading');
+    });
+
+    it('should show the notification filter applied label when missing price notifications filter applied', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('newSummary.notifications.missingPriceHeading')
+        .and.returnValue('missingPriceHeading');
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = of([
+        {
+          heading: 'Missing Price Heading',
+          message: 'Missing Price Message',
+          type: 'warning',
+          priority: 1,
+        } as SummaryNotificationModel,
+      ]);
+
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(true);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      fixture.detectChanges();
+
+      let emit: string;
+      fixture.componentInstance.notificationFilteredLabel$.subscribe((filteredLabel) => (emit = filteredLabel));
+
+      const toolbarItems = fixture.debugElement
+        .query(By.directive(DxToolbarComponent))
+        .queryAll(By.directive(DxiItemComponent))
+        .map((i) => i.injector.get(DxiItemComponent));
+      expect(toolbarItems[2].visible).toBeTruthy();
+      expect(emit).toEqual('missingPriceHeading');
+    });
+
+    it('should show the notification filter applied label when missing labor notifications filter applied', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('newSummary.notifications.missingLaborHeading')
+        .and.returnValue('missingLaborHeading');
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = of([
+        {
+          heading: 'Missing Labor Heading',
+          message: 'Missing Labor Message',
+          type: 'warning',
+          priority: 1,
+        } as SummaryNotificationModel,
+      ]);
+
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(true);
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      fixture.detectChanges();
+
+      let emit: string;
+      fixture.componentInstance.notificationFilteredLabel$.subscribe((filteredLabel) => (emit = filteredLabel));
+
+      const toolbarItems = fixture.debugElement
+        .query(By.directive(DxToolbarComponent))
+        .queryAll(By.directive(DxiItemComponent))
+        .map((i) => i.injector.get(DxiItemComponent));
+      expect(toolbarItems[2].visible).toBeTruthy();
+      expect(emit).toEqual('missingLaborHeading');
+    });
+
+    it('should not show the notification filter applied label when there is no notifications filter applied', () => {
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = of([
+        {
+          heading: 'Missing Labor Heading',
+          message: 'Missing Labor Message',
+          type: 'warning',
+          priority: 1,
+        } as SummaryNotificationModel,
+      ]);
+
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      fixture.detectChanges();
+
+      let emit: string;
+      fixture.componentInstance.notificationFilteredLabel$.subscribe((filteredLabel) => (emit = filteredLabel));
+
+      const toolbarItems = fixture.debugElement
+        .query(By.directive(DxToolbarComponent))
+        .queryAll(By.directive(DxiItemComponent))
+        .map((i) => i.injector.get(DxiItemComponent));
+      expect(toolbarItems[2].visible).toBeFalsy();
+      expect(emit).toEqual('');
+    });
+
+    it('should clear filtered items which is filtered with notifications', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      spyOn(summaryFacade, 'clearNotificationsFilter');
+
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      fixture.detectChanges();
+
+      fixture.componentInstance.clearNotificationsFilter();
+
+      expect(summaryFacade.clearNotificationsFilter).toHaveBeenCalled();
     });
   });
 });

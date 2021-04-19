@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, ViewChild } from '@angular/core';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
@@ -7,6 +7,7 @@ import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
+import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-graphical-takeoff-custom-items-overview',
@@ -14,6 +15,8 @@ import * as _ from 'lodash';
   styleUrls: ['./graphical-takeoff-custom-items-overview.component.scss']
 })
 export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
+  @ViewChild(TakeoffAddCustomItemComponent) takeoffAddCustomItem: TakeoffAddCustomItemComponent;
+
   itemsDataSource: DataSource;
   isAlive = true;
   wbsNodes$: Observable<WbsNode[]>;
