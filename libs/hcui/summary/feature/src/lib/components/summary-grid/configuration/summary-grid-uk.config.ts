@@ -30,6 +30,7 @@ export class SummaryGridUkConfig {
 
   private getGridColumns() {
     return [
+      this.columnDefinitions.itemId,
       this.columnDefinitions.itemType,
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,

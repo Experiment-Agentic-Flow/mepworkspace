@@ -8,6 +8,7 @@ interface Pages {
   NewGraphicalTakeoff: string;
   Region: string;
   Systems: string;
+  Summary: string;
   Takeoff: string;
   EstimateTakeoff: string;
 }

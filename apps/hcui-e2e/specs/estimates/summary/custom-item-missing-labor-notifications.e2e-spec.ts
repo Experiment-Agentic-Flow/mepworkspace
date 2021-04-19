@@ -34,7 +34,7 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(SwissCustomItemWith0Labor);
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
         })
 
         it('should display correct missing price and labor notifications', async () => {
@@ -78,7 +78,7 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Labor);
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
         })
 
         it('should display correct missing price and labor notifications', async () => {
@@ -124,7 +124,7 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
             await new NavigationHelper().DirectlyTo('/estimate-takeoff');
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Price);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(USCustomItemWith0Labor);
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
         })
 
         it('should display correct missing price and labor notifications', async () => {
@@ -145,6 +145,7 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
 
         it('should display correct number of rows when filter is removed', async () => {
             await new NotificationsHelper().showAllRows(NotificationsFor.MissingLabor);
+            await browser.sleep(1000);
             expect(await new SummaryPage().gridUSElectrical.getNumberOfAllDataRows()).toEqual(2);
         })
 
