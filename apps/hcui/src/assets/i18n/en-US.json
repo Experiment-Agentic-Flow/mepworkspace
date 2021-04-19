@@ -813,12 +813,15 @@
     "breakdown": "Breakdown",
     "system": "System",
     "drawing": "Drawing",
+    "workBreakdown": "Work Breakdown",
     "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
+    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
     "removeBreakdown": "Remove Breakdown",
     "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
     "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
     "factorGrids": {
       "initialHours": "Initial Hours",
       "globalFactor": "Global Factor",
@@ -833,7 +836,11 @@
       "systemBreakdown": "System Breakdown",
       "systemFactor": "System Factor",
       "systemHours": "System Adj. Hours",
-      "totalSystemHours": "Total System Hours"
+      "totalSystemHours": "Total System Hours",
+      "wbsBreakdown": "Work Breakdown",
+      "wbsFactor": "Work Breakdown Factor",
+      "wbsHours": "Work Breakdown Adj. Hours",
+      "totalWbsHours": "Total Work Breakdown Hours"
     },
     "footer": {
       "unfactoredLaborHours": "Unfactored Labor Hours",
