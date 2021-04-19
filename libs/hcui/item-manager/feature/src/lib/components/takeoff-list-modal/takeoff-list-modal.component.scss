@@ -2,16 +2,17 @@
 
 
 #industry-container {
-  margin-top: 8px;
+  margin-top: 15px;
   height: 52px;
+}
+
+.duplicate-error{
+  margin-top: 2px !important;
 }
 
 #modalHeader{
     display: flex;
 }
-// #modalContainer {
-//   width: 346px;
-// }
 
 #title-div{
     width:100%;
@@ -34,23 +35,15 @@ h2 {
     font-family: 'Open Sans';
   }
 
-  .close-icon-holder {
-    height: 28px;
-    font-size: 20px;
-    display: flex;
-    align-items: center;
-    padding: 0 5px;
-    color: $col_gray_7;
-    background-color: $col_white;
-    //margin: 5px 5px 0 0;
-  }
-  
-// #modalBody {
-//   & .form-group {
-//     margin: 0;
-//     width: 100%;
-//   }
-// }
+.close-icon-holder {
+  height: 28px;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  padding: 0 5px;
+  color: $col_gray_7;
+  background-color: $col_white;
+}
 
 #modalFooter {
    float: right;
@@ -78,8 +71,6 @@ button.btn.btn-primary.modalButton:disabled {
     padding: 0;
     & .dx-popup-content {
       padding: 16px;
-      // Want 48px total padding for top + bottom and parent dx-popup-normal gets 192px height but this dx-popup-content gets 142px height
-     // height: 144px !important;
     }
   }
 
@@ -124,9 +115,6 @@ button.btn.btn-primary.modalButton:disabled {
         & .ng-value-container{
         font-size: 14px;
         font-family: $sans-serif;  
-       
-        
- 
       }
     }
   }
