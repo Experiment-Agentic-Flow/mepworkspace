@@ -127,7 +127,7 @@ export class ItemManagerEffects {
       withLatestFrom(this.regionService.region$),
       concatMap(([action, region]) => this.itemManagerService.saveTakeoffList(action.payload, region)),
       switchMap(res => [
-          ItemManagerActions.addTakeoffListSuccess(res),
+          ItemManagerActions.addTakeoffListSuccess(null), //change from null when reimplemented
           ItemManagerActions.setSelectedItem(res.id)
       ]),
       catchError(_ => {

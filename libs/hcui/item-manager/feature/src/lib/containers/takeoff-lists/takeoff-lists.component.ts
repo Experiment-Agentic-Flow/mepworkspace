@@ -3,7 +3,7 @@ import { AreaType, ItemManagerChildComponent } from '@hcworkspace/hcui/item-mana
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
@@ -19,7 +19,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
 
   alive = true;
   companyIndustry: string = "";
-  takeoffLists$: Observable<TakeoffList[]>;
+  takeoffLists$: Observable<TakeoffList[]> = of([{id:"12345", name: "test", industry: "electrical"}]);  //test data until this.itemManagerFacade.takeoffLists$ is reimplemnented
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
@@ -28,10 +28,10 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   constructor(
     private translocoService: TranslocoService, 
     private itemManagerFacade: ItemManagerFacade,
-    private stateService: ItemManagerStateService
+    private stateService: ItemManagerStateService 
     ) {
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
-    this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
+    //this.takeoffLists$ = this.itemManagerFacade.takeoffLists$; needs to be reimplemented
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
     this.stateService.companyIndustry$.pipe(
       takeWhile(()=>this.alive))
@@ -62,7 +62,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       type: itemType,
       title: this.translocoService.translate('itemManager.createList'),
       name:{
-        label: this.translocoService.translate('itemManager.name'),
+        label: this.translocoService.translate('name'),
         placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
         value: '',
       },
