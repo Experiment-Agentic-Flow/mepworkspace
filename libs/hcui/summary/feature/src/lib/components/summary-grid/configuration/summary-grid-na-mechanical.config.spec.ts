@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ReplaySubject } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridNaMechanicalConfig } from './summary-grid-na-mechanical.config';
@@ -15,7 +15,8 @@ describe('SummaryGridNaMechanicalConfig', () => {
 
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
-      userId$: userIdSubject.asObservable()
+      userId$: userIdSubject.asObservable(),
+      isFeatureWbs$: of(false)
     };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -40,6 +41,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
 
   it('should provide the right columns to summary grid for NA Electrical', () => {
     const dataFields = [
+      'itemId',
       'itemType',
       'catalogNumber',
       'itemDescription',

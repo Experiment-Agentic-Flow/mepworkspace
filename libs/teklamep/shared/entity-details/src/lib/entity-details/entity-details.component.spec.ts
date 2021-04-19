@@ -124,10 +124,6 @@ describe('EntityDetailsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('to be deleted duplicated to not use caching', () => {
-    expect(component).toBeTruthy();
-  });
-
   it('view 3D', () => {
     component.showImage = true;
     component.view3D();

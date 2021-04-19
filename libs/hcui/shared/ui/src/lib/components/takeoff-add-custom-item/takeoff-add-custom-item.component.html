@@ -30,6 +30,7 @@
           (measureTypeChanged)="onMeasureTypeChanged($event)"
         ></mep-item-quantity>
         <mep-item-quantity *ngIf="forGraphicalTakeoff"
+          #itemQuantity
           [submitButtonText]="t('commit')"
           [forceReadonly]="forceQuantityReadonly"
           [showCancelButton]="false"
