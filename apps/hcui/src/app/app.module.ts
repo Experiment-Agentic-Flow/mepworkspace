@@ -30,6 +30,8 @@ import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { StateService as PurchaseOrdersStateServiceInterface } from '@hcworkspace/hcui/purchase-orders/feature';
 import { PurchaseOrdersFeatureStateService } from './module-services/purchase-orders-feature-state.service';
+import { StateService as ProcurementListsStateServiceInterface } from '@hcworkspace/hcui/procurement-lists/feature';
+import { ProcurementListsFeatureStateService } from './module-services/procurement-lists-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
@@ -160,6 +162,7 @@ import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/fea
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: PurchaseOrdersStateServiceInterface, useExisting: PurchaseOrdersFeatureStateService },
+    { provide: ProcurementListsStateServiceInterface, useExisting: ProcurementListsFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
