@@ -273,7 +273,9 @@
       "updatePricingTitle": "Mettre à jour les prix",
       "view": "Voir",
       "showAllRows": "Afficher toutes les lignes",
-      "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification"
+      "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification",
+      "itemsFilteredOn": "Articles filtrés par",
+      "clear": "Supprimer"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
