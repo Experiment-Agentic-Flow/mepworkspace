@@ -8,6 +8,7 @@ import { Site } from '@hcworkspace/shared/sites/data-access';
 import { StateService } from '../application-services/state.service';
 import { take } from 'rxjs/operators';
 import { Contact } from '@hcworkspace/shared/contacts/data-access';
+import { Router } from '@angular/router';
 
 type dateFnsType = { isValid: Function; parse: Function; toDate: Function };
 @Component({
@@ -41,7 +42,8 @@ export class PurchaseOrdersComponent implements OnInit {
     private purchaseOrdersFacade: PurchaseOrdersFacade,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private confirmationDialog: ConfirmationDialog
+    private confirmationDialog: ConfirmationDialog,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -77,7 +79,7 @@ export class PurchaseOrdersComponent implements OnInit {
       internalNotes: '',
       externalNotes: '',
       contact: null,
-      site: null
+      site: null,
     };
     this.purchaseOrdersFacade.openSliderPanel();
   }
@@ -101,6 +103,22 @@ export class PurchaseOrdersComponent implements OnInit {
     deleteDialog.then((dialogResult: any) => {
       if (dialogResult) {
         this.purchaseOrdersFacade.deletePurchaseOrder(purchaseOrderId);
+      }
+    });
+  }
+
+  openPurchaseOrder(event) {
+    this.isPanelOpen$.pipe(take(1)).subscribe((isPanelOpen) => {
+      if (!isPanelOpen) {
+        this.router.navigate(['purchaseorders/details'], { queryParams: { id: event.data.id } });
+      }
+    });
+  }
+
+  editPurchaseOrder(event) {
+    this.isPanelOpen$.pipe(take(1)).subscribe((isPanelOpen) => {
+      if (isPanelOpen) {
+        this.selectedPurchaseOrder = event.data;
       }
     });
   }
