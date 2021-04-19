@@ -1,4 +1,4 @@
-<div id="modalContainer" *transloco="let t;">
+<div id="modalContainer">
     <form id="modalForm">
         <div id="modalHeader">
             <div id="title-div">
@@ -56,7 +56,7 @@
                 </button>
                 <button id="modalSubmit" type="submit" class="btn btn-primary modalButton"
                     (click)="data.primaryCallback(data)"
-                    [disabled]="!data.submitButtonIsEnabled(data.input) || itemName.errors">
+                    [disabled]="!data.submitButtonIsEnabled(data.name.value) || itemName.errors">
                     {{ data.submit }}
                 </button>
             </div>
