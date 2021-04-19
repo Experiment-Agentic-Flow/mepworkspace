@@ -43,6 +43,7 @@ describe('SummaryGridUkConfig', () => {
 
   it('should provide the right columns to summary grid for UK', () => {
     const dataFields = [
+      'itemId',
       'itemType',
       'catalogNumber',
       'itemDescription',
