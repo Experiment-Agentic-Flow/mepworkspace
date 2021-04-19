@@ -5349,7 +5349,11 @@
           "options": {
             "main": "libs/hcui/procurement-lists/feature/src/test.ts",
             "tsConfig": "libs/hcui/procurement-lists/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/procurement-lists/feature/karma.conf.js"
+            "karmaConfig": "libs/hcui/procurement-lists/feature/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           }
         }
       },
@@ -5380,7 +5384,11 @@
           "options": {
             "main": "libs/hcui/procurement-lists/ui/src/test.ts",
             "tsConfig": "libs/hcui/procurement-lists/ui/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/procurement-lists/ui/karma.conf.js"
+            "karmaConfig": "libs/hcui/procurement-lists/ui/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           }
         }
       },
