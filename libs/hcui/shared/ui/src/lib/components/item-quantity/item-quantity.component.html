@@ -30,6 +30,7 @@
         [placeholder]="t('itemQuantity.quantityPlaceholder')"
         [alwaysShowClearButton]="alwaysShowClearButton"
         (onValueChanged)="onValueChanged($event)"
+        (onKeyDown) ="onKeyPress($event)"
         valueChangeEvent="keyup"
         formControlName="quantity"
         format="#,##0.##"
@@ -53,7 +54,7 @@
         type="button"
         class="btn btn-primary"
         (click)="onFormSubmit()"
-        [disabled]="!quantity.value || quantity.invalid || quantity.errors"
+        [disabled]="(!quantity.value && quantity.value !== 0) || quantity.invalid || quantity.errors"
       >
         {{ submitButtonText }}
       </button>

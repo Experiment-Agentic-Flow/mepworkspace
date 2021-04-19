@@ -3,7 +3,6 @@ import {
   Directive,
   ElementRef,
   HostListener,
-  OnInit,
   Renderer2,
   Self,
   OnDestroy,
@@ -58,9 +57,14 @@ export class ClearButtonDirective implements OnDestroy, AfterViewInit {
     if (this.ngControl) {
       //after form is submitted: hides the X button
       this.ngControl.control.valueChanges.pipe(takeWhile(() => this.isAlive)).subscribe(() => {
-        if (!this.ngControl.value || this.ngControl.value.length == 0) {
+        const inputType = typeof(this.ngControl.value);
+        if (inputType != 'number' && inputType != 'string') {
           this.hideElement();
-        } else if (this.alwaysShowClearButton) {
+        }
+        else if (inputType === 'string' && this.ngControl.value.length == 0) {
+          this.hideElement();
+        }
+        else if (this.alwaysShowClearButton) {
           this.showElement();
         }
       });
