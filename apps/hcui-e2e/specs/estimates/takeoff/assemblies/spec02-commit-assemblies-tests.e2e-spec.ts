@@ -1,6 +1,6 @@
 import { browser } from "protractor";
 import { EstimatesHelper } from "../../../../common/helpers/estimates/estimates.helper";
-import { estimateUK, estimateUS } from "../../../../common/data-setup/estimates/create-estimate.data";
+import { estimateUS } from "../../../../common/data-setup/estimates/create-estimate.data";
 import { CustomerHelper } from "../../../../common/helpers/common/customer.helper";
 import { NavigationHelper } from "../../../../common/helpers/common/navigation.helper";
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
@@ -14,8 +14,8 @@ import { SummaryPage } from "../../../../page-models/estimates/summary/summary.p
 import { AssembliesTest1Data } from "../../../../common/data-setup/estimates/takeoff/assemblies.data";
 import { AuditTrailPage } from "../../../../page-models/estimates/takeoff/audit-trail/audit-trail.page";
 import { AuditTrailTest1Data } from "../../../../common/data-setup/estimates/takeoff/audit-trail.data";
-import { deleteEstimate } from "../../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { TakeoffHelper } from "../../../../common/helpers/estimates/takeoff/takeoff-helper";
+import { DrawingPage } from "../../../../page-models/estimates/drawings/drawings.page";
 
 describe('Full screen takeoff, Commit assemblies tests', () => {
     beforeAll(async () => {
@@ -31,12 +31,15 @@ describe('Full screen takeoff, Commit assemblies tests', () => {
 
     describe('US Electrical Company - Commit Assemblies tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'CommitAssembliesTests', 'CommitAssembliesTestsId');
-        beforeAll(async () => {
+        beforeAll(async (done) => {
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USCompany);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
             await new EstimatesHelper().createNewEstimate(testEstimate);
-            await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
+            await browser.sleep(1500);
+            //await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
+            await new DrawingPage().clickContinueWithoutDrawingButton();
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
+            done();
         })
 
         it('should display correct number of rows in audit trail grid', async () => {
