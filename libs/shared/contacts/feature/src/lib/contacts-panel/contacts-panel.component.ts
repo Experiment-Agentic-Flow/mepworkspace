@@ -93,7 +93,7 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   private resetAndPatch() {
-    this.contactForm.reset();
+    this.reset();
     this.contactForm.patchValue(this.currentSelectedContact);
   }
 
@@ -111,7 +111,7 @@ export class ContactsPanelComponent implements OnInit {
     }
     const contact: Contact = this.getContactFromForm();
     this.saveContact.emit(contact);
-    this.onClosePanel();
+    this.closePanel();
   }
 
   private getContactFromForm(): Contact {
