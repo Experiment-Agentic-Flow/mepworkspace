@@ -3904,7 +3904,8 @@
             "styles": [],
             "scripts": [],
             "assets": []
-          }
+          },
+          "outputs": ["testreports/hangers"]
         }
       }
     },
@@ -3961,7 +3962,8 @@
             "main": "libs/hangers/data-access/src/test.ts",
             "tsConfig": "libs/hangers/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hangers/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hangers-data-access"]
         }
       },
       "schematics": {
