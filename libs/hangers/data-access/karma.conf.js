@@ -17,7 +17,7 @@ module.exports = function(config) {
       properties: {},
       xmlVersion: null,
 
-      outputDir: join(__dirname, '../../../testreports'),
+      outputDir: join(__dirname, '../../../testreports/hangers-data-access'),
       outputFile: 'hangers-data-access.xml'
     },
     reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
