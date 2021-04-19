@@ -1568,7 +1568,29 @@
     "directCostsPanel": {
       "panelTitleCreate": "Create Cost",
       "cancelButton": "Cancel",
-      "createButton": "Create"
+      "createButton": "Create",
+      "category": "Category",
+      "categories": {
+        "generalExpenses": "Overheads",
+        "labor": "Labour",
+        "material": "Material",
+        "rentalEquipment": "Prelims",
+        "subContractors": "Sub-contractors"
+      },
+      "categoryPlaceholder": "Select category",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter description",
+      "status": "Status",
+      "statuses": {
+        "approved": "Approved",
+        "nonApproved": "Non approved"
+      },
+      "pricing": "Pricing",
+      "quantity": "Quantity",
+      "quantityPlaceholder": "Enter quantity",
+      "cost": "Cost",
+      "costPlaceholder": "Enter cost",
+      "total": "Total"
     }
   }
 }
