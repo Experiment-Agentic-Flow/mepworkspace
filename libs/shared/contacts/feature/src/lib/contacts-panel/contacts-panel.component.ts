@@ -44,6 +44,7 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   onClosePanel() {
+    this.isOnSubmit = false;
     this.dialogResult(this.closePanel.bind(this), this.isEdit);
   }
 
