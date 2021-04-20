@@ -10,7 +10,7 @@ module.exports = function(config) {
     ...baseConfig,
 
     junitReporter: {
-      ...base.junitReporter,
+      ...baseConfig.junitReporter,
       outputDir: '../../testreports/hcui',
       outputFile: 'hcui.xml'
     },

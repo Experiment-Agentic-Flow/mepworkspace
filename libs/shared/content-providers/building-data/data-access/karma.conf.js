@@ -9,7 +9,7 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      ...base.junitReporter,
+      ...baseConfig.junitReporter,
       outputDir: '../../../../../testreports/shared-content-providers-building-data-data-access',
       outputFile: 'shared-content-providers-building-data-data-access.xml'
     },
