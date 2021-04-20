@@ -1,7 +1,10 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { createColumnOptions } from '@hcworkspace/hcui/shared/ui';
-import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/hcui/procurement-lists/ui';
+import {
+  PriceLaborUnitCellTemplateComponent,
+  DiscountMultiplierCellTemplateComponent,
+} from '@hcworkspace/hcui/procurement-lists/ui';
 
 @Injectable({
   providedIn: 'root',
@@ -42,8 +45,18 @@ export class ProcurementListGridColumnDefinition {
   });
 
   remainingQuantity = createColumnOptions({
+    alignment: 'right',
     dataField: 'remainingQuantity',
     caption: this.translocoService.translate('procurementLists.grid.remainingQuantity'),
+    cssClass: 'read-only-cell',
+    allowSorting: false,
+    allowFiltering: true,
+  });
+
+  pricePerUnit = createColumnOptions({
+    dataField: 'priceLaborUnit',
+    caption: this.translocoService.translate('procurementLists.grid.priceUnit'),
+    customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
     cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: true,
@@ -60,7 +73,7 @@ export class ProcurementListGridColumnDefinition {
     allowFiltering: true,
   });
 
-  priceUnit = createColumnOptions({
+  price = createColumnOptions({
     alignment: 'right',
     dataField: 'unitPrice',
     caption: this.translocoService.translate('procurementLists.grid.price'),
@@ -123,7 +136,6 @@ export class ProcurementListGridColumnDefinition {
   });
 
   supplier = createColumnOptions({
-    alignment: 'right',
     dataField: 'supplier',
     caption: this.translocoService.translate('procurementLists.grid.supplier'),
     cssClass: 'read-only-cell',
@@ -132,7 +144,6 @@ export class ProcurementListGridColumnDefinition {
   });
 
   manufacturer = createColumnOptions({
-    alignment: 'right',
     dataField: 'manufacturer',
     caption: this.translocoService.translate('procurementLists.grid.manufacturer'),
     cssClass: 'read-only-cell',
@@ -141,7 +152,6 @@ export class ProcurementListGridColumnDefinition {
   });
 
   notes = createColumnOptions({
-    alignment: 'right',
     dataField: 'notes',
     caption: this.translocoService.translate('procurementLists.grid.notes'),
     cssClass: 'read-only-cell',
