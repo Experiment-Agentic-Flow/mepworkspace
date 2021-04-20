@@ -1578,7 +1578,7 @@
         "rentalEquipment": "Mietausrüstung",
         "subContractors": "Subunternehmer"
       },
-      "categoryPlaceholder": "Select category",
+      "categoryPlaceholder": "Kategorie auswählen",
       "description": "Bezeichnung",
       "descriptionPlaceholder": "Bezeichnung eingeben",
       "status": "Status",
