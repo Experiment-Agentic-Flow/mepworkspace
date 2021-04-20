@@ -7,6 +7,7 @@ import { DirectCostsConfig, DirectCostsFacade } from '@hcworkspace/hcui/direct-c
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { DirectCostsPanelComponent } from './direct-costs-panel/direct-costs-panel.component';
 import { DirectCostsComponent } from './direct-costs/direct-costs.component';
+import { DirectCostsGridComponent } from './direct-costs-grid/direct-costs-grid.component';
 
 export const directCostsRoutes: Route[] = [
   {
@@ -19,7 +20,7 @@ export const directCostsRoutes: Route[] = [
 ];
 @NgModule({
   imports: [CommonModule, TranslocoModule, HcuiSharedUiModule],
-  declarations: [DirectCostsComponent, DirectCostsPanelComponent],
+  declarations: [DirectCostsComponent, DirectCostsPanelComponent, DirectCostsGridComponent],
   providers: [DirectCostsFacade],
 })
 export class HcuiDirectCostsFeatureModule {
