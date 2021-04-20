@@ -58,10 +58,10 @@ export class ClearButtonDirective implements OnDestroy, AfterViewInit {
       //after form is submitted: hides the X button
       this.ngControl.control.valueChanges.pipe(takeWhile(() => this.isAlive)).subscribe(() => {
         const inputType = typeof(this.ngControl.value);
-        if (inputType != 'number' && inputType != 'string') {
+        if (inputType !== 'number' && inputType !== 'string') {
           this.hideElement();
         }
-        else if (inputType === 'string' && this.ngControl.value.length == 0) {
+        else if (inputType === 'string' && this.ngControl.value.length === 0) {
           this.hideElement();
         }
         else if (this.alwaysShowClearButton) {
