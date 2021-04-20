@@ -139,34 +139,7 @@ describe('ItemQuantityComponent', () => {
     expect(component.quantityNumericRepresentation).toEqual(event.value);
     expect(emitValueSpy).toHaveBeenCalled();
   });
-
-  it('should change input to undefined when backspace in pressed and input has a value with length <= 1 ', () => {
-    component.quantity.setValue(0);
-    const event = { event: { key: 'Backspace' }};
-
-    component.onKeyPress(event);
-
-    expect(component.quantity.value).toEqual(undefined);
-  });
-
-  it('should change the input to undefined when backspace in pressed and input is negative and has a value with length 2', () => {
-    component.quantity.setValue(-1);
-    const event = { event: { key: 'Backspace' }};
-
-    component.onKeyPress(event);
-
-    expect(component.quantity.value).toEqual(undefined);
-  });
-
-  it('should not change input to undefined when backspace in pressed and input is positive and has a value with length > 1', () => {
-    component.quantity.setValue(123);
-    const event = { event: { key: 'Backspace' }};
-
-    component.onKeyPress(event);
-
-    expect(component.quantity.value).not.toEqual(undefined);
-  });
-
+  
   it('should emit a form canceled event', () => {
     const cancelFormSpy = spyOn(component.cancelFormEvent, 'emit');
 
@@ -214,5 +187,43 @@ describe('ItemQuantityComponent', () => {
 
     expect(component.quantity.value).toEqual(null);
     expect(component.quantityNumericRepresentation).toEqual(undefined);
+  });
+
+  it('should clear the form input when clearQuantityInput is called', () => {
+    component.clearQuantityInput();
+  
+    expect(component.quantity.value).toEqual(null);
+  });
+
+  it('should emit quantity edited event with value 0 when clearQuantityInput is called', () => {
+    const quantityEditedSpy = spyOn(component.quantityEdited, 'emit');
+
+    component.clearQuantityInput();
+  
+    expect(quantityEditedSpy).toHaveBeenCalledWith(0);
+  });
+
+  it('should set quantityNumericRepresentation to undefined when clearQuantityInput is called', () => {
+    component.clearQuantityInput();
+  
+    expect(component.quantityNumericRepresentation).toEqual(undefined);
+  });
+
+  it('should emit a quantity cleared event when clearQuantityInput is called', () => {
+    component.quantity.setValue(15);
+    const quantityClearedSpy = spyOn(component.quantityCleared, 'emit');
+
+    component.clearQuantityInput();
+
+    expect(quantityClearedSpy).toHaveBeenCalled();
+  });
+
+  it('should not emit a quantity cleared event when clearQuantityInput is called with emitClearEvent = false', () => {
+    component.quantity.setValue(undefined);
+    const quantityClearedSpy = spyOn(component.quantityCleared, 'emit');
+
+    component.clearQuantityInput(false);
+
+    expect(quantityClearedSpy).not.toHaveBeenCalled();
   });
 });
