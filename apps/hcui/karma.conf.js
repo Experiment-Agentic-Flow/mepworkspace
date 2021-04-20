@@ -8,7 +8,6 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
-
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: '../../testreports/hcui',
