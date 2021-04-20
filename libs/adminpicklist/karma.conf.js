@@ -16,11 +16,6 @@ module.exports = function(config) {
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../testreports/adminpicklist/coverage'),
-      'report-config': {
-        html: {
-          subdir: 'html'
-        }
-      },
       thresholds: {
         emitWarning: false,
         global: {

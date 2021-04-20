@@ -10,18 +10,11 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-
       outputDir: join(__dirname, '../../../testreports/hangers-data-access'),
       outputFile: 'hangers-data-access.xml'
     },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
     coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html'
-        } 
-      },
+      ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../testreports/hangers-data-access/coverage'),
       thresholds: {
         emitWarning: false,

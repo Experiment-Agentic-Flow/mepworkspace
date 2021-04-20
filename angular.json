@@ -4898,7 +4898,8 @@
             "styles": [],
             "scripts": [],
             "assets": []
-          }
+          },
+          "outputs": ["testreports/constructionxchange"]
         }
       }
     },
