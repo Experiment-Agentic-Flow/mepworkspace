@@ -1,19 +1,26 @@
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ManageWorkBreakdownsComponent } from './manage-work-breakdowns.component';
-import ArrayStore from 'devextreme/data/array_store';
-import DataSource from 'devextreme/data/data_source';
+import { WbsFacade } from 'libs/hcui/wbs/data-access/src/lib/+state/wbs.facade';
+import { of } from 'rxjs';
 
 describe('ManageWorkBreakdownsComponent', () => {
   let component: ManageWorkBreakdownsComponent;
   let fixture: ComponentFixture<ManageWorkBreakdownsComponent>;
+
+  const wbsFacadeStub = <any>{
+    customerWbsNodes$: of(),
+    toggleManageWbsSlider() {}
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [ ManageWorkBreakdownsComponent ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
       ],
     })
     .compileComponents();
@@ -29,10 +36,12 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('onCancel() should emit onCancelManageWbs', () => {
-    spyOn(component.cancelManageWbs, 'emit');
+  it('onCancel() should call toggleManageWbsSlider with false', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const toggleManageWbsSliderSpy = spyOn(wbsFacade, 'toggleManageWbsSlider');
+
     component.onCancel()
-    expect(component.cancelManageWbs.emit).toHaveBeenCalledTimes(1);
+    expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
   });
 
   it('should set the grid options', () => {
