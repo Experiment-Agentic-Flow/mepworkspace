@@ -20,6 +20,7 @@ import { HangersPrepareResolver } from './prepare/hangers-prepare.resolver';
 import { HangersProgressConfigurator } from './progress/hangers-progress-configurator';
 import { HangersProgressResolver } from './progress/hangers-progress.resolver';
 import { TeklamepSharedButtonsModule } from '../../../../teklamep/shared/buttons/src/lib/teklamep-shared-buttons.module';
+import { TeklamepSharedButtonModule } from '../../../../teklamep/shared/button/src/lib/teklamep-shared-button.module';
 import { HangersPrepareEffects } from './+state/hangers-prepare.effects';
 import { DistributionServiceClientModule } from './distribution-service-client.module';
 import { HangersTokenProvider } from './services/hangers-token-provider';
@@ -38,6 +39,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     CommonModule,
     HttpClientModule,
     TeklamepSharedButtonsModule,
+    TeklamepSharedButtonModule,
     EffectsModule.forFeature([HangersInitializeEffects]),
     EffectsModule.forFeature([HangersPrepareEffects]),
     StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer),
