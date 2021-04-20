@@ -1015,7 +1015,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     const { id, measureType } = this.newCustomItem;
     const customItem = { ...eventObject.estimateItem, id, measureType, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name} as EstimateLineItem;
     this.stateService.setSelectedEstimateLineItem(customItem);
-    this.stateService.addEstimateItem(eventObject.estimateItem, eventObject.node);
+    this.stateService.addEstimateItem(customItem, eventObject.node);
     this.newCustomItem.quantity = eventObject.estimateItem.quantity;
     this.commitTakeoff();
   }
