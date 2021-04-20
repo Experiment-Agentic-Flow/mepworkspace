@@ -11,7 +11,7 @@ module.exports = function(config) {
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: '../../testreports/livecountcustomelements',
-      outputFile: 'livecount.xml'
+      outputFile: 'livecountcustomelements.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
