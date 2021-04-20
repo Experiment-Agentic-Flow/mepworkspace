@@ -1,59 +1,58 @@
-
-import _ from "lodash";
-import ActiveCanvas from "./+state/active-canvas";
-import { ActiveKeys } from "./+state/active-keys";
-import ActiveMode from "./+state/active-mode";
-import ActiveRun from "./+state/active-run";
-import ActiveTool from "./+state/active-tool";
-import ActiveUser from "./+state/active-user";
-import Config from "./config/config";
-import Constants from "./config/constants";
-import Calculate from "./core/calculate";
-import CallbackHandler from "./core/callback-handler";
-import Connection from "./core/connection";
-import DataSerializer from "./core/data-serializer";
-import Decoration from "./core/decoration";
-import Filter from "./core/filter";
-import ObjectFactory from "./core/object-factory";
-import Selector from "./core/selector";
-import Utilities from "./core/utilities";
-import CursorEvents from "./events/cursor";
-import KeyboardEvents from "./events/keyboard";
-import ObjectEvents from "./events/object";
-import CrosshairMode from "./modes/crosshair";
-import PanMode from "./modes/pan";
-import PatternSearchMode from "./modes/pattern-search";
-import ArrowLineTool from "./tools/arrow-line";
-import CalibrateScaleTool from "./tools/calibrate-scale";
-import CircleTool from "./tools/circle";
-import ConnectedLineTool from "./tools/connected-line";
-import DimensionLineTool from "./tools/dimension-line";
-import HighlighterTool from "./tools/highlighter";
-import LinkedViewTool from "./tools/linked-view";
-import PaintBrushTool from "./tools/paint-brush";
-import RectangleTool from "./tools/rectangle";
-import RectangleWorkspaceTool from "./tools/rectangle-workspace";
-import SearchResultsTool from "./tools/search-result";
-import StickyNoteTool from "./tools/sticky-note";
-import PointGroupTool from "./tools/point-group";
+import _ from 'lodash';
+import ActiveCanvas from './+state/active-canvas';
+import { ActiveKeys } from './+state/active-keys';
+import ActiveMode from './+state/active-mode';
+import ActiveRun from './+state/active-run';
+import ActiveTool from './+state/active-tool';
+import ActiveUser from './+state/active-user';
+import Config from './config/config';
+import Constants from './config/constants';
+import Calculate from './core/calculate';
+import CallbackHandler from './core/callback-handler';
+import Connection from './core/connection';
+import DataSerializer from './core/data-serializer';
+import Decoration from './core/decoration';
+import Filter from './core/filter';
+import ObjectFactory from './core/object-factory';
+import Selector from './core/selector';
+import Utilities from './core/utilities';
+import CursorEvents from './events/cursor';
+import KeyboardEvents from './events/keyboard';
+import ObjectEvents from './events/object';
+import CrosshairMode from './modes/crosshair';
+import PanMode from './modes/pan';
+import PatternSearchMode from './modes/pattern-search';
+import ArrowLineTool from './tools/arrow-line';
+import CalibrateScaleTool from './tools/calibrate-scale';
+import CircleTool from './tools/circle';
+import ConnectedLineTool from './tools/connected-line';
+import DimensionLineTool from './tools/dimension-line';
+import HighlighterTool from './tools/highlighter';
+import LinkedViewTool from './tools/linked-view';
+import PaintBrushTool from './tools/paint-brush';
+import RectangleTool from './tools/rectangle';
+import RectangleWorkspaceTool from './tools/rectangle-workspace';
+import SearchResultsTool from './tools/search-result';
+import StickyNoteTool from './tools/sticky-note';
+import PointGroupTool from './tools/point-group';
 
 import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 
 /** Core Annotation Manager functions including "public" API
-*  DOES WAY TOO MUCH!!!
-*  CORE API IS HERE and all the tool and mode bindings
-* Angular interacts with this file directly to control the canvas
-*  Over the years we've just dumped everything in here and it's in need of a major refactor
-* 
-* Call Init with a canvas html element reference to instantiate
-* loads annotations 
-* Sets background images
-* cooks dinner
-* walks the dog
-* you could probably fly to the moon with the functions in here
-* this file is scary
-* 
-*/
+ *  DOES WAY TOO MUCH!!!
+ *  CORE API IS HERE and all the tool and mode bindings
+ * Angular interacts with this file directly to control the canvas
+ *  Over the years we've just dumped everything in here and it's in need of a major refactor
+ *
+ * Call Init with a canvas html element reference to instantiate
+ * loads annotations
+ * Sets background images
+ * cooks dinner
+ * walks the dog
+ * you could probably fly to the moon with the functions in here
+ * this file is scary
+ *
+ */
 export class CanvasManager implements IMEPCanvas {
   constructor() {}
 
@@ -69,11 +68,13 @@ export class CanvasManager implements IMEPCanvas {
           for (const key in objects[obj].connectionIds) {
             if (objects[obj].connectionIds.hasOwnProperty(key)) {
               const foundObj = objects[obj].connectionIds[key];
-              const objToConnect = objects.filter((objs: { id: any; }) => objs.id === foundObj.lineId);
+              const objToConnect = objects.filter((objs: { id: any }) => objs.id === foundObj.lineId);
               if (objToConnect && objToConnect.length === 1) {
-                var connection = [{ attach: foundObj.attach, line: objToConnect[0], mirror: foundObj.mirror, mirrorObj: null }];
+                var connection = [
+                  { attach: foundObj.attach, line: objToConnect[0], mirror: foundObj.mirror, mirrorObj: null },
+                ];
                 if (foundObj.mirror && foundObj.mirrorObjId) {
-                  const mirrorObj = objects.filter((objs: { id: any; }) => objs.id === foundObj.mirrorObjId);
+                  const mirrorObj = objects.filter((objs: { id: any }) => objs.id === foundObj.mirrorObjId);
                   connection[0].mirrorObj = mirrorObj[0];
                 }
                 Connection.connect(objects[obj], connection);
@@ -84,38 +85,43 @@ export class CanvasManager implements IMEPCanvas {
         }
       }
     }
-  };
+  }
 
   bindObjectDecorations() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
-    objects = _.sortBy(objects, ["groupId", "ordinal"]);
+    objects = _.sortBy(objects, ['groupId', 'ordinal']);
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].type !== "line" && objects[obj].decorations && objects[obj].decorations.length > 0) objects[obj].removeDecorations();
+        if (objects[obj].type !== 'line' && objects[obj].decorations && objects[obj].decorations.length > 0)
+          objects[obj].removeDecorations();
       }
     }
 
     objects = ActiveCanvas.canvas.getObjects();
 
-    objects = _.sortBy(objects, ["groupId", "ordinal"]);
+    objects = _.sortBy(objects, ['groupId', 'ordinal']);
     var currentElevation = 0;
-    var currentGroupId = "";
+    var currentGroupId = '';
     var elevationChanged = false;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-
         if (currentGroupId !== objects[obj].groupId) {
           currentGroupId = objects[obj].groupId;
           currentElevation = 0;
         }
 
-        if (objects[obj].elevation !== null && objects[obj].elevation !== undefined && objects[obj].type === "circle" && !objects[obj].hidden) {
+        if (
+          objects[obj].elevation !== null &&
+          objects[obj].elevation !== undefined &&
+          objects[obj].type === 'circle' &&
+          !objects[obj].hidden
+        ) {
           bindElevationIndicator(objects, obj); //bind elevation indicator, x goes on point prior to change, number label goes on change point
         }
 
         bindDecoration(objects[obj]);
 
-        if (objects[obj].type === "line") {
+        if (objects[obj].type === 'line') {
           objects[obj].sendToBack();
         }
       }
@@ -135,7 +141,7 @@ export class CanvasManager implements IMEPCanvas {
           top: 0,
           radius: 0,
           solidStroke: true,
-          bindObj: {} as any
+          bindObj: {} as any,
         };
         elevationChanged = false;
 
@@ -145,11 +151,16 @@ export class CanvasManager implements IMEPCanvas {
         bindInfo.bindObj = objects[obj];
 
         if (objects[obj].elevation !== 0) {
-          var indicatorStyle = objects[obj].elevation > 0 ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
+          var indicatorStyle =
+            objects[obj].elevation > 0 ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
           crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
           Decoration.attach(bindInfo.bindObj, crossPoint.line1, true);
           Decoration.attach(bindInfo.bindObj, crossPoint.line2, true);
-          var elevationText = Decoration.drawElevationText(objects[obj].elevation, Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
+          var elevationText = Decoration.drawElevationText(
+            objects[obj].elevation,
+            Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            null
+          );
           Decoration.attach(bindInfo.bindObj, elevationText, true);
         }
 
@@ -161,32 +172,32 @@ export class CanvasManager implements IMEPCanvas {
     }
 
     function bindDecoration(object: any) {
-      if (object.type === "circle" && object.adder && object.adder > 0) {
+      if (object.type === 'circle' && object.adder && object.adder > 0) {
         var adderText = Decoration.drawAdderText(object.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
         Decoration.attach(object, adderText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
       }
 
-      if (object.type === "line" && object.groupType === "dimensionLine") {
+      if (object.type === 'line' && object.groupType === 'dimensionLine') {
         var lengthText = Decoration.drawLengthText(object.length + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
         Decoration.attach(object, lengthText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
       }
 
-      if (object.type === "circle" && object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== "PENDING") {
-        var character = object.ordinal === 1 ? "3" : "4";
-        var position = object.ordinal === 1 ? "left" : "right";
+      if (object.type === 'circle' && object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING') {
+        var character = object.ordinal === 1 ? '3' : '4';
+        var position = object.ordinal === 1 ? 'left' : 'right';
         var linkText = Decoration.drawLink(character, {
-          position: position
+          position: position,
         });
         Decoration.attach(object, linkText, true);
         object.updateDecorations(false);
         object.showDecorations(false);
       }
     }
-  };
+  }
 
   updateAnnotationVersion() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
@@ -203,7 +214,8 @@ export class CanvasManager implements IMEPCanvas {
       }
     }
 
-    if (objectsToUpdate.length > 0) DataSerializer.saveObjects(objectsToUpdate, { isNew: false, unCount: false, notify: false });
+    if (objectsToUpdate.length > 0)
+      DataSerializer.saveObjects(objectsToUpdate, { isNew: false, unCount: false, notify: false });
 
     function updateToCurrentVersion(object: any) {
       //Null to V1 change: counted property on any takeoffable object is counted by default (ignoring items that have been linked to estimating client)
@@ -217,13 +229,13 @@ export class CanvasManager implements IMEPCanvas {
       object.version = ActiveCanvas.annotationVersion;
       return object;
     }
-  };
+  }
 
   init(options: any) {
     for (var i = 0; i < 256; i++) ActiveKeys.keys.pressedKeys[i] = 0;
 
     if (options.canvasId === null) {
-      console.log("error no canvas id provided");
+      console.log('error no canvas id provided');
       return;
     }
 
@@ -232,9 +244,9 @@ export class CanvasManager implements IMEPCanvas {
       enableRetinaScaling: false,
       skipOffscreen: true,
       // objectCaching: true, moved to object level
-      defaultCursor: "default",
+      defaultCursor: 'default',
       centeredRotation: true,
-      fireRightClick: true
+      fireRightClick: true,
     });
 
     this.addPrototypes();
@@ -323,14 +335,47 @@ export class CanvasManager implements IMEPCanvas {
 
     fabric.Object.prototype.toObject = (function (toObject) {
       return function (propertiesToInclude) {
-        propertiesToInclude = (propertiesToInclude || []).concat(
-          ['drawingId', 'searchId', 'id', 'userId', 'userName', 'groupId', 'groupType', 'takeoffId', 'workspaceId', 'ordinal',
-            'line1Id', 'line2Id', 'counted', 'elevation', 'rawLength', 'length', 'locked',
-            'area', 'isoLength', 'detailScale', 'detailScaleMultiplier', 'isIsometric', 'linePattern',
-            'hidden', 'baseStroke', 'baseVertexStroke', 'baseFill', 'baseStrokeDashArray', 'systemId', 'picklistId',
-            'lineEnding', 'relatedVertexId', 'version', 'multiDrawingLink', 'adder', 'linkedView', 'svgPath', 'supportHover', 'connectionIds'
-          ]
-        );
+        propertiesToInclude = (propertiesToInclude || []).concat([
+          'drawingId',
+          'searchId',
+          'id',
+          'userId',
+          'userName',
+          'groupId',
+          'groupType',
+          'takeoffId',
+          'workspaceId',
+          'ordinal',
+          'line1Id',
+          'line2Id',
+          'counted',
+          'elevation',
+          'rawLength',
+          'length',
+          'locked',
+          'area',
+          'isoLength',
+          'detailScale',
+          'detailScaleMultiplier',
+          'isIsometric',
+          'linePattern',
+          'hidden',
+          'baseStroke',
+          'baseVertexStroke',
+          'baseFill',
+          'baseStrokeDashArray',
+          'systemId',
+          'picklistId',
+          'lineEnding',
+          'relatedVertexId',
+          'version',
+          'multiDrawingLink',
+          'adder',
+          'linkedView',
+          'svgPath',
+          'supportHover',
+          'connectionIds',
+        ]);
         return toObject.apply(this, [propertiesToInclude]);
       };
     })(fabric.Object.prototype.toObject);
@@ -339,12 +384,12 @@ export class CanvasManager implements IMEPCanvas {
     fabric.Object.prototype.resizeToScale = function () {
       // resizes an object that has been scaled (e.g. by manipulating the handles), setting scale to 1 and recalculating bounding box where necessary
       switch (this.type) {
-        case "circle":
+        case 'circle':
           this.radius *= this.scaleX;
           this.scaleX = 1;
           this.scaleY = 1;
           break;
-        case "ellipse":
+        case 'ellipse':
           this.rx *= this.scaleX;
           this.ry *= this.scaleY;
           this.width = this.rx * 2;
@@ -352,8 +397,8 @@ export class CanvasManager implements IMEPCanvas {
           this.scaleX = 1;
           this.scaleY = 1;
           break;
-        case "polygon":
-        case "polyline":
+        case 'polygon':
+        case 'polyline':
           var points = this.get('points');
           for (var i = 0; i < points.length; i++) {
             var p = points[i];
@@ -365,9 +410,9 @@ export class CanvasManager implements IMEPCanvas {
           this.width = this.getBoundingBox().width;
           this.height = this.getBoundingBox().height;
           break;
-        case "triangle":
-        case "line":
-        case "rect":
+        case 'triangle':
+        case 'line':
+        case 'rect':
           this.width *= this.scaleX;
           this.height *= this.scaleY;
           this.scaleX = 1;
@@ -375,7 +420,7 @@ export class CanvasManager implements IMEPCanvas {
         default:
           break;
       }
-    }
+    };
 
     fabric.Object.prototype.getBoundingBox = function () {
       var minX = null;
@@ -383,27 +428,27 @@ export class CanvasManager implements IMEPCanvas {
       var maxX = null;
       var maxY = null;
       switch (this.type) {
-        case "polygon":
-        case "polyline":
+        case 'polygon':
+        case 'polyline':
           var points = this.get('points');
 
           for (var i = 0; i < points.length; i++) {
-            if (typeof (minX) == undefined) {
+            if (typeof minX == undefined) {
               minX = points[i].x;
             } else if (points[i].x < minX) {
               minX = points[i].x;
             }
-            if (typeof (minY) == undefined) {
+            if (typeof minY == undefined) {
               minY = points[i].y;
             } else if (points[i].y < minY) {
               minY = points[i].y;
             }
-            if (typeof (maxX) == undefined) {
+            if (typeof maxX == undefined) {
               maxX = points[i].x;
             } else if (points[i].x > maxX) {
               maxX = points[i].x;
             }
-            if (typeof (maxY) == undefined) {
+            if (typeof maxY == undefined) {
               maxY = points[i].y;
             } else if (points[i].y > maxY) {
               maxY = points[i].y;
@@ -420,9 +465,9 @@ export class CanvasManager implements IMEPCanvas {
         topLeft: new fabric.Point(minX, minY),
         bottomRight: new fabric.Point(maxX, maxY),
         width: maxX - minX,
-        height: maxY - minY
-      }
-    }
+        height: maxY - minY,
+      };
+    };
   }
 
   setActiveRevisionId(revisionId: string) {
@@ -474,32 +519,34 @@ export class CanvasManager implements IMEPCanvas {
   setInitialDimensions() {
     let backgroundAsAny = ActiveCanvas.canvas.backgroundImage as any;
     if (backgroundAsAny) {
-      ActiveCanvas.canvas.setDimensions({ width: backgroundAsAny.width as number, height: backgroundAsAny.height as number });
+      ActiveCanvas.canvas.setDimensions({
+        width: backgroundAsAny.width as number,
+        height: backgroundAsAny.height as number,
+      });
       ActiveCanvas.canvas.calcOffset();
       ActiveCanvas.canvas.requestRenderAll();
       CallbackHandler.invoke({
         name: Constants.CALLBACK.drawingLoadedCallback,
-        type: "notify",
-        data: { notifyConnectedClient: true }
+        type: 'notify',
+        data: { notifyConnectedClient: true },
       });
     }
   }
 
   extractBackground() {
-
     let canvasData = ActiveCanvas.canvas.toSVG({
       viewBox: {
         x: 0,
         y: 0,
         width: ActiveCanvas.canvas.width as number,
-        height: ActiveCanvas.canvas.height as number
-      }
+        height: ActiveCanvas.canvas.height as number,
+      },
     });
 
     CallbackHandler.invoke({
       name: Constants.CALLBACK.annotationsExtracted,
-      type: "notify",
-      data: { canvasData: canvasData }
+      type: 'notify',
+      data: { canvasData: canvasData },
     });
 
     ActiveCanvas.canvas.clear();
@@ -519,11 +566,7 @@ export class CanvasManager implements IMEPCanvas {
 
     let backgroundImgAsAny = ActiveCanvas.canvas.backgroundImage as any;
 
-    if (backgroundImgAsAny
-      && backgroundImgAsAny.angle
-      && backgroundImgAsAny.width
-      && backgroundImgAsAny.height) {
-
+    if (backgroundImgAsAny && backgroundImgAsAny.angle && backgroundImgAsAny.width && backgroundImgAsAny.height) {
       imgRotation = backgroundImgAsAny.angle;
       imgAbsRotation = Math.abs(imgRotation);
 
@@ -562,7 +605,7 @@ export class CanvasManager implements IMEPCanvas {
       // for X value, might need to calculate an offset to account for the takeoff list (approx 448px wide)
       const zoomedViewPortWidth = viewport.width / zoom;
       const zoomedTakeoffListWidth = isListExpanded ? 448 / zoom : 0;
-      const offsetX = ((zoomedViewPortWidth - zoomedTakeoffListWidth - derivedImgWidth) / 2) + zoomedTakeoffListWidth;
+      const offsetX = (zoomedViewPortWidth - zoomedTakeoffListWidth - derivedImgWidth) / 2 + zoomedTakeoffListWidth;
       let panToLocationX = imgTopLeftPosition.x - offsetX;
       let panToLocationY = imgTopLeftPosition.y;
 
@@ -576,12 +619,17 @@ export class CanvasManager implements IMEPCanvas {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  determineZoom(isPortraitOrientation: boolean, derivedImgHeight: number, derivedImgWidth: number, viewport: any, zoom: number) {
+  determineZoom(
+    isPortraitOrientation: boolean,
+    derivedImgHeight: number,
+    derivedImgWidth: number,
+    viewport: any,
+    zoom: number
+  ) {
     if (isPortraitOrientation) {
       // portrait image, using height comparison should result in safe reduction/enlargement to display on monitor
       zoom = viewport.height / derivedImgHeight;
-    }
-    else {
+    } else {
       // landscape image, compare width first
       zoom = viewport.width / derivedImgWidth;
       let newHeight = derivedImgHeight * zoom;
@@ -607,7 +655,7 @@ export class CanvasManager implements IMEPCanvas {
       return { x: imgCoordinates.bl.x, y: imgCoordinates.bl.y };
     }
     // if rotated -90 or 270, top left value found in top right
-    let negatedValues = rotatedValues.map(val => -val);
+    let negatedValues = rotatedValues.map((val) => -val);
     if (negatedValues.includes(imgRotation)) {
       return { x: imgCoordinates.tr.x, y: imgCoordinates.tr.y };
     }
@@ -628,7 +676,7 @@ export class CanvasManager implements IMEPCanvas {
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
-      ActiveCanvas.canvas.loadFromJSON(annotations, () => { }, undefined);
+      ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
       this.updateAnnotationVersion();
       ActiveCanvas.processEvent.select = true;
       ActiveCanvas.activeSelectionGroupId = '';
@@ -644,7 +692,7 @@ export class CanvasManager implements IMEPCanvas {
       if (ActiveCanvas.detached) {
         //lock all takeoff if user is running in detached mode (no signaLR)
         this.disableAllTakeoff(false);
-        this.disableByGroupType("linkedView", false);
+        this.disableByGroupType('linkedView', false);
       }
 
       //   drawTestShape();
@@ -652,8 +700,8 @@ export class CanvasManager implements IMEPCanvas {
 
     CallbackHandler.invoke({
       name: Constants.CALLBACK.annotationsLoadedCallback,
-      type: "notify",
-      data: { notifyConnectedClient: true }
+      type: 'notify',
+      data: { notifyConnectedClient: true },
     });
   }
 
@@ -678,7 +726,7 @@ export class CanvasManager implements IMEPCanvas {
       if (ActiveCanvas.detached) {
         //lock all takeoff if user is running in detached mode (no signaLR)
         this.disableAllTakeoff(false);
-        this.disableByGroupType("linkedView", false);
+        this.disableByGroupType('linkedView', false);
       }
     }
   }
@@ -710,8 +758,8 @@ export class CanvasManager implements IMEPCanvas {
     ActiveCanvas.processEvent.select = true;
     CallbackHandler.invoke({
       name: Constants.CALLBACK.unloadAnnotationsCallback,
-      type: "notify",
-      data: { notifyConnectedClient: false }
+      type: 'notify',
+      data: { notifyConnectedClient: false },
     });
   }
 
@@ -726,10 +774,10 @@ export class CanvasManager implements IMEPCanvas {
     }
 
     ActiveTool.tool = tool;
-    if (tool.name === "connectedLine" || tool.name === "pointGroup" || tool.name === "linkedView") {
+    if (tool.name === 'connectedLine' || tool.name === 'pointGroup' || tool.name === 'linkedView') {
       ActiveRun.inProgress = true;
     }
-    if (tool !== "") {
+    if (tool !== '') {
       ActiveCanvas.canvas.isDrawingMode = false;
       Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
       ActiveRun.inProgress = true;
@@ -756,13 +804,17 @@ export class CanvasManager implements IMEPCanvas {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (ActiveMode.mode.name === "Auto Count" || ActiveMode.mode.name.toLowerCase() === "reviewondrawing") {
+    if (ActiveMode.mode.name === 'Auto Count' || ActiveMode.mode.name.toLowerCase() === 'reviewondrawing') {
       this.filterSearchResults();
     } else {
       this.showAnnotations();
     }
 
-    if (ActiveMode.mode.name === Constants.MODES.pan || ActiveMode.mode.name === "Align" || ActiveMode.mode.name === "Auto Count") {
+    if (
+      ActiveMode.mode.name === Constants.MODES.pan ||
+      ActiveMode.mode.name === 'Align' ||
+      ActiveMode.mode.name === 'Auto Count'
+    ) {
       this.disableAll();
       Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.default);
     } else if (ActiveMode.mode.name === Constants.MODES.select && ActiveRun.inProgress) {
@@ -770,8 +822,6 @@ export class CanvasManager implements IMEPCanvas {
     } else {
       this.enableAll();
     }
-
-
   }
 
   changeToolProperties(properties: any) {
@@ -804,7 +854,7 @@ export class CanvasManager implements IMEPCanvas {
         detailScale: properties.detailScale,
         lineEnding: properties.lineEnding,
         version: ActiveCanvas.annotationVersion,
-        type: "circleReview"
+        type: 'circleReview',
       });
 
       Utilities.setObjectSpecialStyle(object);
@@ -814,14 +864,14 @@ export class CanvasManager implements IMEPCanvas {
 
   updateAnnotationTakeoffId(object: any, takeoffId: string) {
     var objectsToSave = [];
-    if ((object.groupId !== "" || object.groupId !== undefined) && ActiveCanvas.groupMode === true) {
+    if ((object.groupId !== '' || object.groupId !== undefined) && ActiveCanvas.groupMode === true) {
       var objects = ActiveCanvas.canvas.getObjects() as any;
 
       for (var obj in objects) {
         if (objects.hasOwnProperty(obj)) {
           if (objects[obj].groupId === object.groupId) {
             objects[obj].set({
-              takeoffId: takeoffId
+              takeoffId: takeoffId,
             });
 
             Utilities.setObjectSpecialStyle(objects[obj]);
@@ -832,7 +882,7 @@ export class CanvasManager implements IMEPCanvas {
       }
     } else {
       object.set({
-        takeoffId: takeoffId
+        takeoffId: takeoffId,
       });
 
       Utilities.setObjectSpecialStyle(object);
@@ -852,10 +902,10 @@ export class CanvasManager implements IMEPCanvas {
 
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (groupId === undefined || groupId.toLowerCase() === objects[obj].groupId.toLowerCase() || groupId === "") {
+        if (groupId === undefined || groupId.toLowerCase() === objects[obj].groupId.toLowerCase() || groupId === '') {
           objects[obj].set({
-            takeoffId: "",
-            locked: false
+            takeoffId: '',
+            locked: false,
           });
 
           Utilities.setObjectSpecialStyle(objects[obj]);
@@ -880,7 +930,7 @@ export class CanvasManager implements IMEPCanvas {
       if (objects.hasOwnProperty(obj)) {
         if (objects[obj].groupId.toLowerCase() === groupId.toLowerCase()) {
           objects[obj].set({
-            counted: isCounted
+            counted: isCounted,
           });
 
           Utilities.setObjectSpecialStyle(objects[obj]);
@@ -912,7 +962,7 @@ export class CanvasManager implements IMEPCanvas {
           baseStrokeDashArray: properties.baseStrokeDashArray,
           strokeWidth: properties.strokeWidth,
           styleId: properties.styleId,
-          layerId: properties.layerId
+          layerId: properties.layerId,
         });
 
         Utilities.setObjectSpecialStyle(objectGroup[obj as any]);
@@ -940,7 +990,7 @@ export class CanvasManager implements IMEPCanvas {
         objectGroup[obj as any].set({
           fontSize: properties.fontSize,
           fontFamily: properties.fontFamily,
-          text: properties.text
+          text: properties.text,
         });
 
         Utilities.setObjectSpecialStyle(objectGroup[obj as any]);
@@ -971,7 +1021,7 @@ export class CanvasManager implements IMEPCanvas {
         adder: properties.adder,
         elevation: properties.elevation,
         length: properties.length,
-        isIsometric: properties.isIsometric
+        isIsometric: properties.isIsometric,
       });
       Utilities.setObjectSpecialStyle(object);
 
@@ -1008,23 +1058,23 @@ export class CanvasManager implements IMEPCanvas {
     // if object belongs to a group, get each object in the group and update it with the same z-order.
     // resave the object(s) to the database TODO: save doesn't appear to persist, I think fabric gives them new zorders when theyre rendered from the json
     var objectsToSave = [];
-    if (object.groupId !== "" && object.groupId !== undefined && object.groupId !== "") {
+    if (object.groupId !== '' && object.groupId !== undefined && object.groupId !== '') {
       var objects = ActiveCanvas.canvas.getObjects() as any;
 
       for (var obj in objects) {
         if (objects.hasOwnProperty(obj)) {
           if (objects[obj].groupId === object.groupId) {
             switch (direction) {
-              case "forward":
+              case 'forward':
                 ActiveCanvas.canvas.bringForward(objects[obj]);
                 break;
-              case "backward":
+              case 'backward':
                 ActiveCanvas.canvas.sendBackwards(objects[obj]);
                 break;
-              case "front":
+              case 'front':
                 ActiveCanvas.canvas.bringToFront(objects[obj]);
                 break;
-              case "back":
+              case 'back':
                 ActiveCanvas.canvas.sendToBack(objects[obj]);
                 break;
               default:
@@ -1037,16 +1087,16 @@ export class CanvasManager implements IMEPCanvas {
     } else {
       // move zorder
       switch (direction) {
-        case "forward":
+        case 'forward':
           ActiveCanvas.canvas.bringForward(object);
           break;
-        case "backward":
+        case 'backward':
           ActiveCanvas.canvas.sendBackwards(object);
           break;
-        case "front":
+        case 'front':
           ActiveCanvas.canvas.bringToFront(object);
           break;
-        case "back":
+        case 'back':
           ActiveCanvas.canvas.sendToBack(object);
           break;
         default:
@@ -1112,19 +1162,16 @@ export class CanvasManager implements IMEPCanvas {
   filterCanvas(filter: any) {
     if (filter) {
       Filter.filterByProperty(filter.property, [filter.key], true);
-    }
-    else {
+    } else {
       Filter.showAll();
     }
-
-
   }
 
   filterSearchResults() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].groupType !== "searchResults" && objects[obj].type !== "rectangleWorkspace") {
+        if (objects[obj].groupType !== 'searchResults' && objects[obj].type !== 'rectangleWorkspace') {
           objects[obj].set({ visible: false });
         }
       }
@@ -1136,7 +1183,7 @@ export class CanvasManager implements IMEPCanvas {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].type !== "rectangleWorkspace") {
+        if (objects[obj].type !== 'rectangleWorkspace') {
           objects[obj].set({ visible: false });
           if (objects[obj].decorations) objects[obj].showDecorations(false);
         }
@@ -1154,7 +1201,7 @@ export class CanvasManager implements IMEPCanvas {
             objects[obj].set({ visible: true });
             if (objects[obj].decorations) objects[obj].showDecorations(true);
           }
-          if (objects[obj].groupType === "searchBox") {
+          if (objects[obj].groupType === 'searchBox') {
             ActiveCanvas.canvas.remove(objects[obj]);
           }
         }
@@ -1173,7 +1220,7 @@ export class CanvasManager implements IMEPCanvas {
         objects[obj].set({
           selectable: false,
           hasControls: false,
-          hasBorders: false
+          hasBorders: false,
         });
       }
     }
@@ -1189,7 +1236,7 @@ export class CanvasManager implements IMEPCanvas {
             selectable: false,
             hasControls: false,
             hasBorders: false,
-            locked: true
+            locked: true,
           });
         }
       }
@@ -1201,12 +1248,12 @@ export class CanvasManager implements IMEPCanvas {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].takeoffId !== "" && objects[obj].takeoffId !== null) {
+        if (objects[obj].takeoffId !== '' && objects[obj].takeoffId !== null) {
           objects[obj].set({
             selectable: false,
             hasControls: false,
             hasBorders: false,
-            locked: true
+            locked: true,
           });
         }
       }
@@ -1218,9 +1265,9 @@ export class CanvasManager implements IMEPCanvas {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].takeoffId !== "" && objects[obj].takeoffId !== null) {
+        if (objects[obj].takeoffId !== '' && objects[obj].takeoffId !== null) {
           objects[obj].set({
-            locked: false
+            locked: false,
           });
           Utilities.setObjectSelectionBehavior(objects[obj]);
         }
@@ -1239,7 +1286,7 @@ export class CanvasManager implements IMEPCanvas {
             selectable: false,
             hasControls: false,
             hasBorders: false,
-            locked: true
+            locked: true,
           });
         }
       }
@@ -1276,7 +1323,6 @@ export class CanvasManager implements IMEPCanvas {
       zoom = 1;
     }
 
-
     zoom = Math.abs(zoom);
 
     if (zoom > 5) zoom = 5;
@@ -1294,7 +1340,8 @@ export class CanvasManager implements IMEPCanvas {
   }
 
   setPosition(settings: any) {
-    if (settings.scale !== ActiveCanvas.canvasSettings.scale || !settings.loaded) ActiveCanvas.canvas.setZoom(settings.scale);
+    if (settings.scale !== ActiveCanvas.canvasSettings.scale || !settings.loaded)
+      ActiveCanvas.canvas.setZoom(settings.scale);
 
     var delta = new fabric.Point(-settings.x, -settings.y);
     ActiveCanvas.canvas.absolutePan(delta);
@@ -1306,7 +1353,7 @@ export class CanvasManager implements IMEPCanvas {
       x: settings.x,
       y: settings.y,
       xr: settings.xr,
-      xy: settings.yr
+      xy: settings.yr,
     };
 
     ActiveCanvas.canvas.requestRenderAll();
@@ -1358,7 +1405,7 @@ export class CanvasManager implements IMEPCanvas {
   }
 
   cancelRun(isExternal: boolean) {
-    CallbackHandler.invoke({ name: Constants.CALLBACK.closeContextMenuCallBack, type: "notify", data: {} });
+    CallbackHandler.invoke({ name: Constants.CALLBACK.closeContextMenuCallBack, type: 'notify', data: {} });
     ActiveCanvas.canvas.fire(Constants.EVENTS.cancelRun, isExternal);
   }
 
@@ -1405,8 +1452,8 @@ export class CanvasManager implements IMEPCanvas {
     ActiveCanvas.canvas.requestRenderAll();
     CallbackHandler.invoke({
       name: Constants.CALLBACK.objectsSelectedCallBack,
-      type: "notify",
-      data: { group: group, isExternal: isExternal }
+      type: 'notify',
+      data: { group: group, isExternal: isExternal },
     });
   }
 
@@ -1417,8 +1464,8 @@ export class CanvasManager implements IMEPCanvas {
     ActiveCanvas.canvas.requestRenderAll();
     CallbackHandler.invoke({
       name: Constants.CALLBACK.objectsSelectedCallBack,
-      type: "notify",
-      data: { group: group, isExternal: isExternal }
+      type: 'notify',
+      data: { group: group, isExternal: isExternal },
     });
   }
 
@@ -1433,8 +1480,8 @@ export class CanvasManager implements IMEPCanvas {
     ActiveCanvas.canvas.requestRenderAll();
     CallbackHandler.invoke({
       name: Constants.CALLBACK.objectsSelectedCallBack,
-      type: "notify",
-      data: { group: allTakeoff, isExternal: isExternal }
+      type: 'notify',
+      data: { group: allTakeoff, isExternal: isExternal },
     });
   }
 
@@ -1452,10 +1499,10 @@ export class CanvasManager implements IMEPCanvas {
     ActiveCanvas.canvas.setBackgroundImage(imageUrl, this.setInitialDimensions.bind(ActiveCanvas.viewport), {
       top: center.top,
       left: center.left,
-      stroke: "red",
-      originX: "center",
-      originY: "center",
-      angle: rotation
+      stroke: 'red',
+      originX: 'center',
+      originY: 'center',
+      angle: rotation,
     });
     ActiveCanvas.canvas.calcOffset();
   }
@@ -1463,9 +1510,9 @@ export class CanvasManager implements IMEPCanvas {
   drawTestShape(testShapes: any) {
     ActiveCanvas.canvas.loadFromJSON(testShapes, ActiveCanvas.canvas.renderAll.bind(ActiveCanvas.canvas));
     CallbackHandler.invoke({
-      name: "annotationsLoadedCallback",
-      type: "notify",
-      data: { notifyConnectedClient: false }
+      name: 'annotationsLoadedCallback',
+      type: 'notify',
+      data: { notifyConnectedClient: false },
     });
   }
 
@@ -1473,9 +1520,9 @@ export class CanvasManager implements IMEPCanvas {
     for (var obj in paths) {
       if (paths.hasOwnProperty(obj)) {
         var newPath = new fabric.Path(paths[obj].Data, {
-          fill: "red",
-          stroke: "red",
-          strokeWidth: 5
+          fill: 'red',
+          stroke: 'red',
+          strokeWidth: 5,
           //  transformMatrix: paths[obj].Transform no longer exists on type options
         });
 
@@ -1488,7 +1535,7 @@ export class CanvasManager implements IMEPCanvas {
   drawSearchResults(results: any, shape: any, options: any, searchId: string) {
     options.searchId = searchId;
     options.groupId = Utilities.generateGuid();
-    options.groupType = "searchResults";
+    options.groupType = 'searchResults';
     options.baseFill = options.fill;
     options.baseStroke = options.stroke;
     options.baseVertexStroke = options.stroke;
@@ -1533,17 +1580,18 @@ export class CanvasManager implements IMEPCanvas {
 
     ActiveCanvas.canvas.requestRenderAll();
 
-    if (resultsToSave.length > 0) DataSerializer.saveObjects(resultsToSave, { isNew: true, unCount: false, notify: true, context: null });
+    if (resultsToSave.length > 0)
+      DataSerializer.saveObjects(resultsToSave, { isNew: true, unCount: false, notify: true, context: null });
 
     resultsToSave.length = 0;
 
     function getShape(shape: any, options: any) {
       switch (shape.name) {
-        case "circle":
-        case "Circle":
+        case 'circle':
+        case 'Circle':
           return ObjectFactory.buildCircle(options, options.left, options.top);
-        case "rectangle":
-        case "Rectangle":
+        case 'rectangle':
+        case 'Rectangle':
           return ObjectFactory.buildRectangle(options, options.top, options.left, options.width, options.height);
         default:
           return ObjectFactory.buildCircle(options, options.left, options.top);
@@ -1555,11 +1603,11 @@ export class CanvasManager implements IMEPCanvas {
     ActiveRun.reviewOnDrawingInProgress = true;
     options.searchId = searchId;
     options.groupId = searchId; //for use downstream
-    options.groupType = "searchResults";
+    options.groupType = 'searchResults';
     options.baseStroke = null;
     options.baseVertexStroke = null;
-    options.stroke = "rgba(0,0,0,0.4)";
-    options.vertexStroke = "rgba(0,0,0,0.4)";
+    options.stroke = 'rgba(0,0,0,0.4)';
+    options.vertexStroke = 'rgba(0,0,0,0.4)';
     options.ordinal = 0;
     options.version = ActiveCanvas.annotationVersion;
 
@@ -1567,14 +1615,14 @@ export class CanvasManager implements IMEPCanvas {
     for (var obj in results) {
       if (results.hasOwnProperty(obj)) {
         if (options.ignoreCounted && results[obj].hasExisting) {
-          options.baseFill = "rgba(255,255,0,0.4)"; //yellow
+          options.baseFill = 'rgba(255,255,0,0.4)'; //yellow
           options.selected = false;
         } else if (results[obj].selected === true) {
-          options.baseFill = "rgba(0,255,0,0.4)"; //green
+          options.baseFill = 'rgba(0,255,0,0.4)'; //green
           options.selected = true;
         } else {
           // color red
-          options.baseFill = "rgba(255,0,0,0.4)"; //red
+          options.baseFill = 'rgba(255,0,0,0.4)'; //red
           options.selected = false;
         }
         var x, y;
@@ -1608,7 +1656,11 @@ export class CanvasManager implements IMEPCanvas {
     this.changeReviewAnnotationZOrder(reviewAnnotations);
     ActiveCanvas.canvas.requestRenderAll();
 
-    CallbackHandler.invoke({ name: Constants.CALLBACK.reviewAnnotationsDrawnCallback, type: "notify", data: { reviewAnnotations: reviewAnnotations } });
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.reviewAnnotationsDrawnCallback,
+      type: 'notify',
+      data: { reviewAnnotations: reviewAnnotations },
+    });
   }
 
   getObjectsByGroupId(groupId: any) {
@@ -1617,7 +1669,7 @@ export class CanvasManager implements IMEPCanvas {
 
   svgExport() {
     const objects = ActiveCanvas.canvas.getObjects();
-    Utilities.cloneObjects(objects).then(clones => {
+    Utilities.cloneObjects(objects).then((clones) => {
       if (!Array.isArray(clones) || clones.length < 1) {
         return;
       }
