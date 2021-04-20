@@ -20,10 +20,9 @@ describe('ProcurementListsPanelComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ProcurementListsPanelComponent, SliderPanelStub ],
-      imports: [TranslocoTestingModule]
-    })
-    .compileComponents();
+      declarations: [ProcurementListsPanelComponent, SliderPanelStub],
+      imports: [TranslocoTestingModule],
+    }).compileComponents();
   });
 
   beforeEach(() => {

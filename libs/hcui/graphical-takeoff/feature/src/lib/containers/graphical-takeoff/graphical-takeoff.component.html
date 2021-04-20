@@ -199,7 +199,7 @@
   [isPanelOpen]="isBottomPanelOpen && (isScaleSet || activeBottomPanel === 'auditTrail')  || isNoDrawing"
   [activePanel]="activeBottomPanel"
   [customItemsDataSource]="customItemsDataSource"
-  [customItemQuantity] = "this.currentLineItemQuantity$ | async"
+  [customItemQuantity] = "customItemQuantity"
   [deselectCustomItemRow]="shouldDeselectCustomItemRow"
   [forceQuantityReadonly]="isActiveTakeoff"
   [selectedEstimateId$]="this.stateService.selectedEstimateId$"
@@ -249,4 +249,5 @@
   [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   (cancelManageWbs)="toggleManageWbsSlider(false)"
-></mep-takeoff-add-item>
+  [userId]="userId"
+  ></mep-takeoff-add-item>

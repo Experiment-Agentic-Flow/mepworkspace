@@ -8,6 +8,13 @@ export class BrowserWaitHelper {
   readonly timeout = 5000;
   readonly EC = protractor.ExpectedConditions;
 
+  async selectTableOptions(selectSelect: any, sleepTime_500ms: number, countSelectDropDownMenu_Options: any, optionSelected: number) {
+    await selectSelect.click();
+    await browser.driver.sleep(sleepTime_500ms);
+    await countSelectDropDownMenu_Options.get(optionSelected).click();
+    await browser.driver.sleep(sleepTime_500ms);
+  }
+
   async verifyElementPresence(element: ElementFinder) {
     const id = await element.getId();
     const tagName = await element.getTagName();
@@ -59,5 +66,4 @@ export class BrowserWaitHelper {
   async verifyElementToNotBePresent(element: ElementFinder) {
     await browser.wait(this.EC.stalenessOf(element), this.timeout, `Element is present`);
   }
-
 }
