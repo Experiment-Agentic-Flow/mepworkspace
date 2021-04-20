@@ -1,0 +1,92 @@
+<div id="priceAndLaborPanel" *transloco="let t; read: 'pricingLabor'">
+  <div class="price-and-labor-panel-heading">{{ t('pricingAndLabor') }}</div>
+  <div class="takeoff-price-and-labor-grid">
+    <table>
+      <caption>
+        {{
+          t('price')
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th>{{ t(isPriceLaborUnitColumnVisible ? 'price' : 'pricePerUnit') }} ({{ currencySymbol }})</th>
+          <th *ngIf="isPriceLaborUnitColumnVisible">{{ t('priceLaborUnit') }}</th>
+          <th>{{ t('totalPrice') }} ({{ currencySymbol }})</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <input
+              value="{{
+                priceLaborQuantity.price.price
+                  | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+              }}"
+              [readonly]="!isEditable"
+              [ngClass]="{ 'read-only-cell': !isEditable }"
+            />
+          </td>
+          <td *ngIf="isPriceLaborUnitColumnVisible">
+            <input
+              value="{{ priceLaborQuantity.priceLaborUnit }}"
+              [readonly]="!isEditable"
+              [ngClass]="{ 'read-only-cell': !isEditable }"
+            />
+          </td>
+          <td>
+            <input
+              value="{{ totalPrice | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}"
+              readonly
+              class="read-only-cell"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="takeoff-price-and-labor-grid">
+    <table>
+      <caption>
+        {{
+          t('labor')
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th>{{ t(isPriceLaborUnitColumnVisible ? 'labor' : 'laborPerUnit') }} ({{ t('hrs') }})</th>
+          <th *ngIf="isPriceLaborUnitColumnVisible">{{ t('priceLaborUnit') }}</th>
+          <th>{{ t('totalLabor') }} ({{ t('hrs') }})</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <input
+              value="{{
+                priceLaborQuantity.labor.labor
+                  | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
+              }}"
+              [readonly]="!isEditable"
+              [ngClass]="{ 'read-only-cell': !isEditable }"
+            />
+          </td>
+          <td *ngIf="isPriceLaborUnitColumnVisible">
+            <input
+              value="{{ priceLaborQuantity.priceLaborUnit }}"
+              [readonly]="!isEditable"
+              [ngClass]="{ 'read-only-cell': !isEditable }"
+            />
+          </td>
+          <td>
+            <input
+              value="{{ totalLabor | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}"
+              readonly
+              class="read-only-cell"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
