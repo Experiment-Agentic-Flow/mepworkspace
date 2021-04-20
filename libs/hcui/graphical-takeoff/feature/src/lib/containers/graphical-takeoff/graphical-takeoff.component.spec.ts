@@ -2978,25 +2978,55 @@ describe('GraphicalTakeoffComponent', () => {
 
     });
 
-    it('should submit the custom item form', () => {
-      const mockEstimateLineItem = <any> {
-        id:'estimate-item-id',
-        itemDescription: 'Item',
-        quantity: 1,
-        measureType: 'count'
-      };
+    describe('handleCustomItemFormSubmitted', () => {
+      it('should submit the custom item form', () => {
+        const mockEstimateLineItem = <any> {
+          id:'estimate-item-id',
+          itemDescription: 'Item',
+          quantity: 1,
+          measureType: 'count'
+        };
+  
+        component.newCustomItem = <any> {id: 'estimate-item-id', measureType: 'count'};
+  
+        const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
+        component.newCustomItem  = <any> {};
+        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
+        fixture.detectChanges();
+  
+        expect(commitTakeoffSpy).toHaveBeenCalled();
+  
+      });
 
-      component.newCustomItem = <any> {id: 'estimate-item-id', measureType: 'count'};
+      it('should save the line item using the custom items properties', () => {
+        const addEstimateItemSpy = spyOn(component.stateService, 'addEstimateItem');
+        const mockEstimateLineItem = <any> {
+          id:'',
+          itemDescription: 'Item',
+          quantity: 1,
+          measureType: ''
+        };
 
-      const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
-      component.newCustomItem  = <any> {};
-      component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
-      fixture.detectChanges();
-
-      expect(commitTakeoffSpy).toHaveBeenCalled();
-
+        const updatedLineItem = <any>{
+          id:'estimate-item-id-custom',
+          itemDescription: 'Item',
+          quantity: 1,
+          measureType: 'count',
+          drawingId: "draw-1",
+          drawingName: "test drawing"
+        };
+        
+        component.activeDrawing = <any>{id: "draw-1", name: "test drawing"}
+        component.newCustomItem = <any> {id: 'estimate-item-id-custom', measureType: 'count'};
+        
+        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
+        fixture.detectChanges();
+  
+        expect(addEstimateItemSpy).toHaveBeenCalledWith(updatedLineItem,{});
+      });
     });
 
+   
     it('handleCustomItemSelected should set takeoffMode to ExistingCustomItem if input is truthy and call state service', () => {
       const stateService = TestBed.inject(StateService);
 
