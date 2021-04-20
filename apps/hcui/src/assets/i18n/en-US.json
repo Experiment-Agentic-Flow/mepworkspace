@@ -1570,6 +1570,16 @@
       "panelTitleCreate": "Create Cost",
       "cancelButton": "Cancel",
       "createButton": "Create"
+    },
+    "grid": {
+      "category": "Category",
+      "description": "Description",
+      "status": "Status",
+      "creationDate": "Creation Date",
+      "approvedDate": "Approved Date",
+      "total": "Total",
+      "noData": "No data",
+      "noDataText": "There are no costs here! Click \"Create Cost\" to add your first cost to this list."
     }
   }
 }

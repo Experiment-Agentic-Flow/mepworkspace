@@ -182,5 +182,9 @@ export const environment: IEnvironment = {
   get wbsReferenceDataURI() {
     return "https://dev-services.trimbleplatform.ninja/wbsreferencedata"
     //return "http://localhost:50291/wbsreferencedata";
-  }
+  },
+  get directCostURI() {
+    return "https://dev-services.trimbleplatform.ninja/directcost";
+    //return "http://localhost:50648/directcost";
+  },
 };

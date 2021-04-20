@@ -1570,6 +1570,16 @@
       "panelTitleCreate": "Créer un coût",
       "cancelButton": "Annuler",
       "createButton": "Créer"
+    },
+    "grid": {
+      "category": "Catégorie",
+      "description": "Description",
+      "status": "Statut",
+      "creationDate": "Date de création",
+      "approvedDate": "Date approuvée",
+      "total": "Total",
+      "noData": "No data",
+      "noDataText": "Il n'y a aucun coût ici. Cliquez sur «Créer un coût» pour ajouter votre premier coût dans cette liste."
     }
   }
 }

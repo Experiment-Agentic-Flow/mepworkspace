@@ -1570,6 +1570,16 @@
       "panelTitleCreate": "Kosten erstellen",
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen"
+    },
+    "grid": {
+      "category": "Kategorie",
+      "description": "Bezeichnung",
+      "status": "Status",
+      "creationDate": "Erstellungsdatum",
+      "approvedDate": "Annahmedatum",
+      "total": "Total",
+      "noData": "Keine Daten",
+      "noDataText": "Hier gibt es keine Kosten! Tippen Sie auf „Kosten erstellen“, um Ihre ersten Kosten in diese Liste einzutragen."
     }
   }
 }
