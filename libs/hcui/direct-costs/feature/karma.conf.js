@@ -9,7 +9,7 @@ module.exports = function (config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      ...base.junitReporter,
+      ...baseConfig.junitReporter,
       outputDir: '../../../../testreports/hcui-direct-costs-feature',
       outputFile: 'hcui-direct-costs-feature.xml',
     },

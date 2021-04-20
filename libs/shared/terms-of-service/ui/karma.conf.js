@@ -9,7 +9,7 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      ...base.junitReporter,
+      ...baseConfig.junitReporter,
       outputDir: '../../../../testreports/shared-terms-of-service-ui',
       outputFile: 'shared-terms-of-service-ui.xml'
     },

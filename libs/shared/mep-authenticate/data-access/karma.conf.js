@@ -9,7 +9,7 @@ module.exports = function (config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      ...base.junitReporter,
+      ...baseConfig.junitReporter,
       outputDir: '../../../../testreports/shared-mep-authenticate-data-access',
       outputFile: 'shared-mep-authenticate-data-access.xml'
     },
