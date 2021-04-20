@@ -1,0 +1,66 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { EMPTY, of } from 'rxjs';
+
+import { WrapperAppComponent } from './wrapper-app.component';
+import { Component } from '@angular/core';
+
+@Component({ selector: 'mep-root', template: '' })
+class AppStubComponent {}
+@Component({ selector: 'mep-new-layout', template: '' })
+class NewLayoutStubComponent {}
+
+describe('WrapperAppComponent', () => {
+  let component: WrapperAppComponent;
+  let fixture: ComponentFixture<WrapperAppComponent>;
+
+  beforeEach(async () => {
+    const licenseFacadeStub: LicenseFacade = <any>{
+      get featureNewApplicationNavigation$() {
+        return EMPTY;
+      }
+    };
+
+    await TestBed.configureTestingModule({
+      declarations: [WrapperAppComponent, AppStubComponent, NewLayoutStubComponent],
+      providers: [
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+      ]
+    })
+      .compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(WrapperAppComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should set the newLayout parameter to true if the NewApplicationNavigation flag is present', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
+
+    fixture = TestBed.createComponent(WrapperAppComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component).toBeTruthy();
+    expect(component.isNewLayout).toEqual(true);
+  });
+
+  it('should set the newLayout parameter to false if the NewApplicationNavigation flag is not present', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(false));
+
+    fixture = TestBed.createComponent(WrapperAppComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component).toBeTruthy();
+    expect(component.isNewLayout).toEqual(false);
+  });
+});

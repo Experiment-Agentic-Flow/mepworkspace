@@ -22,6 +22,7 @@
     <form
       [formGroup]="contactForm"
       id="contactForm"
+      (change)="onChange($event)"
       (ngSubmit)="onSubmit()"
       #submitContactForm="ngForm"
       *transloco="let t; read: 'contacts'"
@@ -93,7 +94,7 @@
       </div>
 
       <!--Address-->
-      <mep-address-inputs [form]="contactForm"> </mep-address-inputs>
+      <mep-address-inputs [form]="contactForm" (selectedCountryChange)="onChange($event)"> </mep-address-inputs>
     </form>
     <div class="panel-footer" *transloco="let t; read: 'contacts.contactsPanel'">
       <div class="panel-footer-left">
