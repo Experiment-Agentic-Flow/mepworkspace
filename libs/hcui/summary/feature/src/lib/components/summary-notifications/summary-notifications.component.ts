@@ -28,10 +28,6 @@ export class SummaryNotificationsComponent implements OnDestroy {
   missingPriceViewMenuItems = [];
   missingLaborViewMenuItems = [];
 
-  get viewButtonText() {
-    return this.transloco.translate('newSummary.notifications.view');
-  }
-
   constructor(
     private notificationService: NotificationService,
     private summaryFacade: SummaryFacade,

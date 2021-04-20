@@ -34,6 +34,7 @@ import { MEPCellNotificationDirective } from './components/mep-grid/templates/me
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { AccordionComponent } from './components/accordion/accordion.component';
+import { PriceAndLaborComponent } from './components/price-and-labor/price-and-labor.component';
 
 @NgModule({
   imports: [
@@ -78,6 +79,7 @@ import { AccordionComponent } from './components/accordion/accordion.component';
     ScrollIntoViewDirective,
     AutoFocusDirective,
     AccordionComponent,
+    PriceAndLaborComponent,
   ],
 
   exports: [
