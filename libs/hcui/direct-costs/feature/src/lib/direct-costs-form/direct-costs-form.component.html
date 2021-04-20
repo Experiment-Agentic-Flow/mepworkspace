@@ -1,0 +1,81 @@
+<div *transloco="let t; read: 'directCosts.directCostsPanel'">
+  <form [formGroup]="directCostsForm" id="directCostsForm" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label class="theme-input-label">{{ t('category') }}</label>
+      <ng-select
+        id="categorySelect"
+        formControlName="category"
+        [items]="categories"
+        bindLabel="name"
+        [multiple]="false"
+        [clearable]="false"
+        (change)="onCategoryChanged($event)"
+        [placeholder]="t('categoryPlaceholder')"
+      >
+      </ng-select>
+
+      <div class="description-group">
+        <label class="theme-input-label">{{ t('description') }}</label>
+        <textarea
+          id="description"
+          class="description theme-input"
+          formControlName="description"
+          name="description"
+          bindLabel="description"
+          [placeholder]="t('descriptionPlaceholder')"
+        ></textarea>
+      </div>
+
+      <div class="form-item">
+        <label class="theme-input-label">{{ t('status') }}</label>
+        <ng-select
+          id="status"
+          formControlName="status"
+          [items]="statuses"
+          bindLabel="name"
+          [multiple]="false"
+          [clearable]="false"
+          (change)="onStatusChanged($event)"
+        >
+        </ng-select>
+      </div>
+
+      <div class="pricing-section">
+        <h4 class="pricing-title">{{ t('pricing') }}</h4>
+
+        <label class="theme-input-label">{{ t('quantity') }}</label>
+        <dx-number-box
+          id="quantityInput"
+          class="number-box"
+          formControlName="quantity"
+          clearButton
+          [placeholder]="t('quantityPlaceholder')"
+          format="#,###.##"
+          [value]="null"
+          (onValueChanged)="onQuantityChanged($event)"
+        >
+        </dx-number-box>
+
+        <div class="form-item">
+          <label class="theme-input-label">{{ t('cost') }}</label>
+          <dx-number-box
+            id="costInput"
+            class="number-box"
+            formControlName="cost"
+            clearButton
+            [placeholder]="t('costPlaceholder')"
+            format="#,###.##"
+            [value]="null"
+            (onValueChanged)="onCostChanged($event)"
+          >
+          </dx-number-box>
+        </div>
+
+        <div class="form-item">
+          <label class="theme-input-label">{{ t('total') }}</label>
+          <input class="total-value" formControlName="total" format="#,###.##" value="{{ total }}" readonly />
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
