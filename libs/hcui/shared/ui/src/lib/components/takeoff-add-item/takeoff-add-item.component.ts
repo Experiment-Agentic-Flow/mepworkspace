@@ -4,6 +4,7 @@ import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { ContentViewType } from '../../models/content-view-type';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
+import { ItemQuantityComponent } from '../item-quantity/item-quantity.component';
 
 @Component({
   selector: 'mep-takeoff-add-item',
@@ -11,7 +12,7 @@ import { Observable } from 'rxjs';
   styleUrls: ['./takeoff-add-item.component.scss'],
 })
 export class TakeoffAddItemComponent implements OnChanges {
-  @ViewChild('itemQuantity', { static: false }) itemQuantity;
+  @ViewChild('itemQuantity', { static: false }) itemQuantity: ItemQuantityComponent;
 
   @Input() estimateLineItem: EstimateLineItem;
   @Input() viewType: ContentViewType;

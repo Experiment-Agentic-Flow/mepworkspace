@@ -8,12 +8,10 @@ export interface IFeatureToggle {
   TruEst_Schedule_Items: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_TakeoffListMgmt: boolean;
-  TruEst_Sites: boolean;
   TruEst_NewTakeoff: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Summary: boolean;
   TruEst_Dev_BaseWBS: boolean;
-  TruEst_Contracts: boolean;
   TruEst_PurchaseOrders: boolean;
   TruEst_Assemblies: boolean;
   TruEst_EditItem: boolean;
@@ -35,14 +33,12 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Schedule_Items: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_TakeoffListMgmt: boolean;
-  TruEst_Sites: boolean;
   TruEst_NewTakeoff: boolean;
   TruEst_NewGraphicalTakeoff: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Hide_Systems: boolean;
   TruEst_Summary: boolean;
   TruEst_Dev_BaseWBS: boolean;
-  TruEst_Contracts: boolean;
   TruEst_PurchaseOrders: boolean;
   TruEst_Assemblies: boolean;
   TruEst_EditItem: boolean;
@@ -64,14 +60,12 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Schedule_Items: false,
   TruEst_Takeoff_FullPricing: false,
   TruEst_TakeoffListMgmt: false,
-  TruEst_Sites: false,
   TruEst_NewTakeoff: false,
   TruEst_NewGraphicalTakeoff: false,
   TruEst_Dev_SetCountLength: false,
   TruEst_Hide_Systems: false,
   TruEst_Summary: false,
   TruEst_Dev_BaseWBS: false,
-  TruEst_Contracts: false,
   TruEst_PurchaseOrders: false,
   TruEst_Assemblies: false,
   TruEst_EditItem: false,
