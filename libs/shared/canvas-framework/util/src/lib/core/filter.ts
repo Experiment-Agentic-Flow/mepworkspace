@@ -1,21 +1,21 @@
-import ActiveCanvas from "../+state/active-canvas";
+import ActiveCanvas from '../+state/active-canvas';
 
 /** annotation object filters
  * select different objects on the canvas and display them to the user hides all others
- * 
+ *
  * Example use case:
- * 
+ *
  * Only show takeoff runs self.filters.showGroupTypes(['connectedLine'])
  * Only show takeoff counts self.filters.showGroupTypes(['pointGroup'])
  * Display takeoff from system1 and system2 self.filters.showSystems(['system1id','system2id'])
- * 
+ *
  * self.filters.
  *              hideAll
  *              showAll
  *              showGroupTypes
  *              showSystems
  *              filterByProperty
-*/
+ */
 export default class Filter {
   /**
    * hides all objects
@@ -49,7 +49,7 @@ export default class Filter {
    * @param {types} string[] array of types to display.
    */
   showGroupTypes(types: string[]) {
-    var objects = Filter.filterByProperty("groupType", types, true);
+    var objects = Filter.filterByProperty('groupType', types, true);
     ActiveCanvas.canvas.requestRenderAll();
   }
 
@@ -59,7 +59,7 @@ export default class Filter {
    * @param {systems} string[] array of system ids to display.
    */
   static showSystems(systems: string[]) {
-    var objects = Filter.filterByProperty("systemId", systems, true);
+    var objects = Filter.filterByProperty('systemId', systems, true);
     ActiveCanvas.canvas.requestRenderAll();
   }
 
@@ -74,7 +74,8 @@ export default class Filter {
 
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (vals.includes((objects as any)[obj][attr])) {  //ooof that felt dirty to write todo: see if there's a more type safe way to do this attribute comparison
+        if (vals.includes((objects as any)[obj][attr])) {
+          //ooof that felt dirty to write todo: see if there's a more type safe way to do this attribute comparison
           objects[obj].set({ visible: visible });
         } else {
           objects[obj].set({ visible: !visible });
