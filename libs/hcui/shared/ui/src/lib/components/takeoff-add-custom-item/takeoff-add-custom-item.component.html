@@ -64,12 +64,3 @@
     </form>
   </ng-template>
 </mep-slider-panel>
-<mep-manage-work-breakdowns
-  class="manage-work-breakdowns"
-  *ngIf="isFeatureBaseManageWBS$ | async"
-  [isSliderOpened]="isManageWbsSliderOpened$ | async"
-  [panelTopPosition]="panelTopPosition"
-  [panelHeight]="panelHeight"
-  [wbsNodes]="wbsNodes$ | async"
-  (cancelManageWbs)="onCancelManageWbs()"
-></mep-manage-work-breakdowns>

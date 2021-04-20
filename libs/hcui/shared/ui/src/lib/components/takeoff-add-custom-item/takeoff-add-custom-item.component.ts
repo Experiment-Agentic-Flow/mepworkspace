@@ -22,7 +22,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Output() itemDescriptionChanged = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
   @Output() manageWbsOptionClicked = new EventEmitter();
-  @Output() cancelManageWbs = new EventEmitter();
 
   @Input() isFormSubmitted$: Observable<boolean>;
   @Input() isSpinnerVisible$: Observable<boolean>;
@@ -40,7 +39,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() panelTopPosition: string = null;
   @Input() selectedWbsNode: WbsNode;
   @Input() isFeatureBaseManageWBS$: Observable<boolean>;
-  @Input() isManageWbsSliderOpened$: Observable<boolean>;
 
   @Input() forGraphicalTakeoff: boolean = false;
   @Input() set quantity(value: number) {
@@ -245,7 +243,4 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.manageWbsOptionClicked.emit();
   }
 
-  onCancelManageWbs() {
-    this.cancelManageWbs.emit();
-  }
 }
