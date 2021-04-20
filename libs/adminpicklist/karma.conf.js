@@ -7,9 +7,9 @@ const getBaseKarmaConfig = require('../../karma.conf');
 module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
-    ...baseConfigConfig,
+    ...baseConfig,
     junitReporter: {
-      ...base.junitReporter,
+      ...baseConfig.junitReporter,
       outputDir: '../../testreports/adminpicklist',
       outputFile: 'adminpicklist.xml'
     },
