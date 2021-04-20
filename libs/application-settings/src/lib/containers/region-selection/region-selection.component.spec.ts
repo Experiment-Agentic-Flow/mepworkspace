@@ -389,5 +389,8 @@ describe('RegionSelectionComponent', () => {
     expect(component.skuRegionMappings["SUB-ABEST-D"]).toEqual([ 'US', 'CA' ]);
     expect(component.skuRegionMappings["SUB-ESTDEST-D"]).toEqual([ 'US', 'CA' ]);
     expect(component.skuRegionMappings["SUB-EST-ALL-D-NFR"]).toEqual([ 'US', 'CA' ]);
+    expect(component.skuRegionMappings["SUB-ESTMEP-PRO-EDU"]).toEqual(['US', 'CA']);
+    expect(component.skuRegionMappings["SUB-ABEST-EDU"]).toEqual(['US', 'CA']);
+    expect(component.skuRegionMappings["SUB-ACEST-EDU"]).toEqual(['US', 'CA']);
   });
 });
