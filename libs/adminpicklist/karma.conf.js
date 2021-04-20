@@ -7,14 +7,14 @@ const getBaseKarmaConfig = require('../../karma.conf');
 module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
-    ...baseConfig,
+    ...baseConfigConfig,
     junitReporter: {
       ...base.junitReporter,
       outputDir: '../../testreports/adminpicklist',
       outputFile: 'adminpicklist.xml'
     },
     coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../testreports/adminpicklist/coverage'),
       'report-config': {
         html: {
