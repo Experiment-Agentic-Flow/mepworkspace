@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { BreakmasterComponent } from './breakmaster.component';
 import { BreakpanelComponent } from '../breakpanel/breakpanel.component';
@@ -8,32 +8,36 @@ import { BreakglobalComponent } from '../breakglobal/breakglobal.component';
 import { BreakremoveComponent } from '../breakremove/breakremove.component';
 import { BreaksystemComponent } from '../breaksystem/breaksystem.component';
 import { BreakdrawingComponent } from '../breakdrawing/breakdrawing.component';
-import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
-import { of, BehaviorSubject } from 'rxjs';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { of } from 'rxjs';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
+
 describe('BreakmasterComponent', () => {
   let component: BreakmasterComponent;
   let fixture: ComponentFixture<BreakmasterComponent>;
   let closeoutFacadeStub: CloseoutFacade;
 
   let dummyPayload: BreakdownPayloadModel = {
-    id: "-1",
-    estimateId: "-1",
+    id: '-1',
+    estimateId: '-1',
     selectedBreakdown: BreakdownType.Drawing,
     globalFactors: [],
     systemBreakdowns: [],
     drawingBreakdowns: [],
+    wbsBreakdowns: [],
     unfactoredLaborHours: 0,
     totalLaborFactor: 0,
-    totalLaborHours: 0
-  }
+    totalLaborHours: 0,
+  };
 
-  closeoutFacadeStub = <any> {
+  closeoutFacadeStub = <any>{
     breakdown$: of(dummyPayload),
-    updateGlobalFactors: function() {},
-    updateSystemBreakdowns: function() {},
-    updateDrawingBreakdowns: function() {},
-    saveBreakdown: function() {}
+    updateGlobalFactors: function () {},
+    updateSystemBreakdowns: function () {},
+    updateDrawingBreakdowns: function () {},
+    saveBreakdown: function () {},
+    updateWbsBreakdowns() {},
   };
 
   const translocoServiceStub: TranslocoService = <any>{
@@ -41,27 +45,34 @@ describe('BreakmasterComponent', () => {
     config: {
       availableLangs: ['en-GB', 'en-US'],
       defaultLang: 'en-US',
-      reRenderOnLangChange: false
-    }
+      reRenderOnLangChange: false,
+    },
+  };
+  const closeoutStateService: CloseoutStateService = <any>{
+    get featureBaseManageWBS$() {
+      return of(false);
+    },
   };
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule ],
-      declarations: [ BreakmasterComponent,
-                    MockComponent(BreakpanelComponent),
-                    MockComponent(BreaksystemComponent),
-                    MockComponent(BreakdrawingComponent),
-                    MockComponent(BreakglobalComponent),
-                    MockComponent(BreakremoveComponent)],
-                    providers: [
-                      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-                      { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-                      { provide: TranslocoService, useFactory: () => translocoServiceStub }
-                    ],
-    })
-    .compileComponents();
-  }));
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+      declarations: [
+        BreakmasterComponent,
+        MockComponent(BreakpanelComponent),
+        MockComponent(BreaksystemComponent),
+        MockComponent(BreakdrawingComponent),
+        MockComponent(BreakglobalComponent),
+        MockComponent(BreakremoveComponent),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: CloseoutStateService, useFactory: () => closeoutStateService },
+      ],
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BreakmasterComponent);
@@ -69,24 +80,33 @@ describe('BreakmasterComponent', () => {
     fixture.detectChanges();
   });
 
-
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit()', ()=>{
-    it('closeoutFacade.breakdown$.subscribe should set a value on breakdownPayloadModelCopy', ()=>{
-      // Values already set during component onInit
-      let expected = "-1";
-      expect(component.breakdownPayloadModelCopy.id).toEqual(expected);
-      expect(component.breakdownPayloadModelCopy.estimateId).toEqual(expected);
+  describe('ngOnInit()', () => {
+    it('should not set breakdownPayloadModelCopy and show breakdowns booleans when breakdown is null on closeoutFacade.breakdown$ subscribe', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      closeoutFacade.breakdown$ =
+        of(null);
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.showDrawingBreakdown).toEqual(undefined);
+      expect(component.showSystemBreakdown).toEqual(undefined);
+      expect(component.showWbsBreakdown).toEqual(undefined);
+      expect(component.breakdownPayloadModelCopy).toEqual(undefined);
     });
 
-    it('closeoutFacade.breakdown$.subscribe should set booleans false if selectedBreakdown null ', ()=>{
+    it('closeoutFacade.breakdown$.subscribe should set booleans false if selectedBreakdown null ', () => {
       // Arrange
       component.showSystemBreakdown = true;
       component.showDrawingBreakdown = true;
-      let mockNewBreakdown = {...dummyPayload, selectedBreakdown: null};
+      component.showWbsBreakdown = true;
+      let mockNewBreakdown = { ...dummyPayload, selectedBreakdown: null };
       const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
 
       // Act
@@ -97,6 +117,25 @@ describe('BreakmasterComponent', () => {
       // Assert
       expect(component.showSystemBreakdown).toEqual(false);
       expect(component.showDrawingBreakdown).toEqual(false);
+      expect(component.showWbsBreakdown).toEqual(false);
+    });
+
+    it('should set showWbsBreakdown to true when selectedBreakdown is Work Breakdown and featureBaseManageWBS is true on closeoutFacade.breakdown$ subscribe', () => {
+      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
+      spyOnProperty(closeoutStateService, 'featureBaseManageWBS$').and.returnValue(of(true));
+
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      closeoutFacade.breakdown$ =
+        of(<any>{
+          selectedBreakdown: 2,
+        });
+
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.showWbsBreakdown).toEqual(true);
     });
   });
 
@@ -114,9 +153,14 @@ describe('BreakmasterComponent', () => {
     expect(closeoutFacadeStub.updateDrawingBreakdowns).toHaveBeenCalled();
   });
 
-  describe('onShowBreakdownType()', ()=>{
-    it('should set correct booleans if existingSelectedBreakdown is Drawing ', ()=>{
+  describe('onShowBreakdownType()', () => {
+    it('should set correct booleans if existingSelectedBreakdown is Drawing', () => {
       // Arrange
+      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
+      spyOnProperty(closeoutStateService, 'featureBaseManageWBS$').and.returnValue(of(false));
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
       component.showSystemBreakdown = true;
       component.showDrawingBreakdown = false;
       component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
@@ -128,10 +172,16 @@ describe('BreakmasterComponent', () => {
       // Assert
       expect(component.showSystemBreakdown).toEqual(false);
       expect(component.showDrawingBreakdown).toEqual(true);
+      expect(component.showWbsBreakdown).toEqual(false);
     });
 
-    it('should set correct booleans if existingSelectedBreakdown is System ', ()=>{
+    it('should set correct booleans if existingSelectedBreakdown is System', () => {
       // Arrange
+      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
+      spyOnProperty(closeoutStateService, 'featureBaseManageWBS$').and.returnValue(of(false));
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
       component.showSystemBreakdown = false;
       component.showDrawingBreakdown = true;
       component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.System;
@@ -143,24 +193,43 @@ describe('BreakmasterComponent', () => {
       // Assert
       expect(component.showSystemBreakdown).toEqual(true);
       expect(component.showDrawingBreakdown).toEqual(false);
+      expect(component.showWbsBreakdown).toEqual(false);
     });
 
-  })
+    it('should set correct booleans if existingSelectedBreakdown is Work Breakdown', () => {
+      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
+      spyOnProperty(closeoutStateService, 'featureBaseManageWBS$').and.returnValue(of(true));
+      const fixture = TestBed.createComponent(BreakmasterComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.showSystemBreakdown = true;
+      component.showDrawingBreakdown = true;
+      component.showWbsBreakdown = false;
+      component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.WorkBreakdown;
+
+      component.onShowBreakdownType('Work Breakdown');
+
+      expect(component.showSystemBreakdown).toEqual(false);
+      expect(component.showDrawingBreakdown).toEqual(false);
+      expect(component.showWbsBreakdown).toEqual(true);
+    });
+  });
 
   it('should show/hide correct breakdown types (System)', () => {
     spyOn(closeoutFacadeStub, 'saveBreakdown');
 
     //component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
     component.breakdownPayloadModelCopy = {
-      id: "-1",
-      estimateId: "-1",
+      id: '-1',
+      estimateId: '-1',
       selectedBreakdown: null,
       globalFactors: [],
       systemBreakdowns: [],
       drawingBreakdowns: [],
+      wbsBreakdowns: [],
       unfactoredLaborHours: 0,
       totalLaborFactor: 0,
-      totalLaborHours: 0
+      totalLaborHours: 0,
     };
 
     component.onShowBreakdownType(BreakdownType.Drawing);
@@ -168,7 +237,6 @@ describe('BreakmasterComponent', () => {
     expect(component.showDrawingBreakdown).toBeTruthy();
 
     expect(closeoutFacadeStub.saveBreakdown).toHaveBeenCalled();
-
 
     component.onShowBreakdownType(BreakdownType.System);
 
@@ -192,20 +260,21 @@ describe('BreakmasterComponent', () => {
     spyOn(closeoutFacadeStub, 'saveBreakdown');
 
     component.breakdownPayloadModelCopy = {
-      id: "-1",
-      estimateId: "-1",
+      id: '-1',
+      estimateId: '-1',
       selectedBreakdown: BreakdownType.Drawing,
       globalFactors: [],
       systemBreakdowns: [],
       drawingBreakdowns: [],
+      wbsBreakdowns: [],
       unfactoredLaborHours: 0,
       totalLaborFactor: 0,
-      totalLaborHours: 0
+      totalLaborHours: 0,
     };
 
     component.removeBreakdDownPopupVisible = true;
 
-    component.onRemoveBreakdownType(true);
+    component.onRemoveBreakdownType();
 
     expect(closeoutFacadeStub.saveBreakdown).toHaveBeenCalled();
     expect(component.breakdownPayloadModelCopy.selectedBreakdown).toBeFalsy();
@@ -236,4 +305,16 @@ describe('BreakmasterComponent', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
+  it('should call updateWbsBreakdowns from closeoutFacade on onWbsBreakdownsChanged', () => {
+    const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+    const spyOnUpdateWbsBreakdowns = spyOn(closeoutFacade, 'updateWbsBreakdowns');
+
+    const fixture = TestBed.createComponent(BreakmasterComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onWbsBreakdownsChanged(<any>{});
+
+    expect(spyOnUpdateWbsBreakdowns).toHaveBeenCalled();
+  });
 });
