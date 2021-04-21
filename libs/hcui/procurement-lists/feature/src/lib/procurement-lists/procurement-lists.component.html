@@ -1,12 +1,89 @@
-<div *transloco="let t; read: 'procurementLists'">
-  <div class="row procurement-lists-create-button">
-    <button class="t-button --small" type="button" id="createNewProcurementList" (click)="openProcurementListsPanel()">
-      {{ t('createProcurementListButton') }}
-    </button>
+<div id="procurement-lists" *transloco="let t; read: 'procurementLists'">
+  <div class="row procurement-lists-toolbar">
+    <div class="left">
+      <h3 class="">
+        {{ t('createProcurementListButton') }}
+      </h3>
+    </div>
+    <div class="right">
+      <button
+        class="theme-button-outline"
+        type="button"
+        id="createNewProcurementList"
+        (click)="openProcurementListsPanel()"
+      >
+        {{ t('createProcurementListButton') }}
+      </button>
+      <button class="theme-button-secondary" type="button" id="importItems">Import items</button>
+      <button class="theme-button-primary" type="button" id="openAddItemsDialog" (click)="openAddItemsDialog()">
+        {{ t('raiseOrderButton') }}
+      </button>
+    </div>
   </div>
   <mep-procurement-lists-panel
     [isPanelOpen]="isPanelOpen$ | async"
     (closeProcurementListsPanel)="closeProcurementListsPanel()"
   >
   </mep-procurement-lists-panel>
+
+  <dx-popup
+    class="raise-order-popup"
+    [width]="500"
+    [height]="'auto'"
+    [showTitle]="true"
+    title="{{ t('procurementDialog.title') }}"
+    [dragEnabled]="false"
+    [closeOnOutsideClick]="true"
+    [(visible)]="raiseOrderVisible"
+  >
+    <div *dxTemplate="let data of 'content'" class="fill-modal-space">
+      <!-- <dx-scroll-view [useNative]="true"> -->
+      <div class="row">
+        {{ t('procurementDialog.description', { totalItems: totalItems }) }}
+      </div>
+      <div class="row">
+        <div id="purchase-orders-select-container">
+          <ng-select
+            class="purchase-orders-select"
+            [items]="purchaseOrders"
+            [multiple]="false"
+            [clearable]="false"
+            [searchFn]="searchPurchaseOrdersFn"
+            [placeholder]="t('procurementDialog.placeholder')"
+            [notFoundText]="t('procurementDialog.noItemFound')"
+            bindLabel="name"
+            (change)="onSelectionChanged($event)"
+            (search)="onSearch($event)"
+            [ngModel]="currentPurchaseOrder"
+            [editableSearchTerm]="true"
+          >
+            <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+              <div class="purchase-orders-dropdown" [ngOptionHighlight]="search">
+                {{ item.name }}
+              </div>
+            </ng-template>
+          </ng-select>
+        </div>
+      </div>
+      <div class="row procurement-lists-dialog-footer">
+        <div class="left">
+          <dx-check-box
+            text="{{ t('procurementDialog.openPurchaseOrder') }}"
+            [(value)]="openPurchaseOrder"
+            [width]="280"
+          >
+          </dx-check-box>
+        </div>
+        <div class="right">
+          <button class="theme-button-secondary" type="button" (click)="onCancelAddItems($event)">
+            {{ t('procurementDialog.cancelButton') }}
+          </button>
+          <button class="theme-button-primary" type="button" id="addItems" (click)="onAddItems($event)">
+            {{ t('procurementDialog.addButton') }}
+          </button>
+        </div>
+      </div>
+      <!-- </dx-scroll-view> -->
+    </div>
+  </dx-popup>
 </div>

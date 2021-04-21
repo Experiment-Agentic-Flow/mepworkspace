@@ -1563,10 +1563,22 @@
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
   },
   "procurementLists": {
+    "title": "[Procurement List]",
     "createProcurementListButton": "[Create Procurement List]",
+    "raiseOrderButton": "Bestellung auslösen",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Abbrechen"
+    },
+    "procurementDialog": {
+      "title": "Zu vorhandener Bestellung hinzufügen",
+      "description": "{{totalItems}} Artikel zu einer unten ausgewählten Bestellung hinzufügen",
+      "placeholder": "Filterbegriff eingeben",
+      "openPurchaseOrder": "Bestellung öffnen",
+      "addButton": "Hinzufügen",
+      "cancelButton": "Abbrechen",
+      "noItemError": "Bitte wählen Sie eine Bestellung aus",
+      "noItemFound": "[No purchase order found]"
     }
   },
   "directCosts": {

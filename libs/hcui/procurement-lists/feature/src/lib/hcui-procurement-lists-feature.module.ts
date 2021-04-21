@@ -7,6 +7,8 @@ import { CommonModule } from '@angular/common';
 import { ProcurementListsComponent } from './procurement-lists/procurement-lists.component';
 import { ProcurementListsPanelComponent } from './procurement-lists-panel/procurement-lists-panel.component';
 import { TranslocoModule } from '@ngneat/transloco';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { DxTemplateModule, DxPopupModule, DxCheckBoxModule } from 'devextreme-angular';
 
 export const procurementListsRoutes: Route[] = [
   {
@@ -19,7 +21,15 @@ export const procurementListsRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, HcuiSharedUiModule],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    HcuiSharedUiModule,
+    DxTemplateModule,
+    DxPopupModule,
+    DxCheckBoxModule,
+    NgSelectModule,
+  ],
   declarations: [ProcurementListsComponent, ProcurementListsPanelComponent],
   providers: [ProcurementListsFacade],
 })
