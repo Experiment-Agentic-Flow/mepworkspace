@@ -43,7 +43,7 @@ export class ContactsPanelComponent implements OnInit {
     this.updateChangedObject(true);
   }
 
-  onClosePanel() {    
+  onClosePanel() {
     this.dialogResult(this.closePanel.bind(this), this.isEdit);
   }
 
@@ -59,7 +59,8 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   private get isContactFormChanged() {
-    return this.contactForm &&  this.contactForm.dirty && this.contactForm.touched;
+    const { dirty, touched } = this.contactForm;
+    return dirty && touched;
   }
 
   private updateChangedObject(isChangedForm: boolean) {
@@ -68,7 +69,7 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   private dialogResult(callback: () => any, isEdit: boolean): void {
-    if (this.isContactFormChanged) {      
+    if (this.isContactFormChanged) {
       this.quitDialog().then((dialogResult: any) => {
         if (dialogResult) {
           this.isEdit = isEdit;
@@ -99,9 +100,8 @@ export class ContactsPanelComponent implements OnInit {
 
   reset() {
     this.isOnSubmit = false;
-    if (this.contactForm) {
-      this.contactForm.reset();
-    }
+    this.contactForm.reset();
+    this.updateChangedObject(false);
   }
 
   onSubmit(): void {
@@ -152,8 +152,14 @@ export class ContactsPanelComponent implements OnInit {
     });
   }
 
-  onDelete() {    
-    this.deleteContact.emit(this.currentSelectedContact.id);
+  onDelete() {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    deleteDialog.then((dialogResult: any) => {
+      if (dialogResult) {
+        this.deleteContact.emit(this.currentSelectedContact.id);
+        this.closePanel();
+      }
+    });
   }
 
   whitespaceValidator(control: AbstractControl) {
