@@ -1,11 +1,11 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { DirectCostsService, FilterOptions, RequestOptions } from '@hcworkspace/hcui/direct-costs/data-access';
+import { DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 import { DirectCostsGridConfig } from './configuration/direct-costs-grid-config';
 import * as $ from 'jquery';
+import ArrayStore from 'devextreme/data/array_store';
 
 @Component({
   selector: 'mep-direct-costs-grid',
@@ -15,31 +15,32 @@ import * as $ from 'jquery';
 export class DirectCostsGridComponent implements OnInit, OnDestroy {
   isAlive = true;
   gridOptions: MEPGridOptions;
-  directCost: DataSource;
+  directCosts: DataSource;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  constructor(
-    private gridConfig: DirectCostsGridConfig,
-    private directCostService: DirectCostsService,
-    private stateService: StateService
-  ) {
+  constructor(private gridConfig: DirectCostsGridConfig, private directCostsFacade: DirectCostsFacade) {
     this.gridOptions = this.gridConfig.options;
     this.createGridOptions();
   }
 
   ngOnInit(): void {
-    this.stateService.accessToken$.pipe(takeWhile(() => this.isAlive)).subscribe((accessToken) => {
-      this.directCost = this.directCostService.loadItems(this.directCost, accessToken);
-      this.gridOptions.dataSource = this.directCost;
+    this.directCostsFacade.directCostsLoaded$.pipe(takeWhile(() => this.isAlive)).subscribe((directCostList) => {
+      debugger;
+      this.directCosts = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: directCostList,
+        }),
+      });
+      this.gridOptions.dataSource = this.directCosts;
     });
   }
 
   private createGridOptions() {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.remoteOperations = true;
+    this.gridOptions.remoteOperations = false;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
-    this.gridOptions.paging.pageSize = 100;
 
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
