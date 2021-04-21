@@ -4,8 +4,17 @@ import { RouterModule, Routes } from '@angular/router';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AppComponent } from './app.component';
 
+// TODO: these libraries shared with hcui are not in a shared scope
+import { MepCustomerComponent, CustomerResolverService } from '@hcworkspace/hcui/mep-license/feature';
+
 const routes: Routes = [
-    { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
+  {
+    path: 'customers',
+    component: MepCustomerComponent,
+    canActivate: [MepAuthenticateGuard],
+    resolve: { CustomerResolverService },
+  },
+  { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
     { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
     { path: '', component: AppComponent, canActivate: [MepAuthenticateGuard] }
 ]
