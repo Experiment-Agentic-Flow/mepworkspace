@@ -9,6 +9,7 @@ import { map, tap } from 'rxjs/operators';
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import { CustomerSelected, LicenseActionTypes, NewCustomerSelection } from '@hcworkspace/hcui/mep-license/data-access';
+import { CUSTOMERS_PATH, ESTIMATES_PATH } from '../../app-routing.module';
 
 @Injectable()
 export class LoginEffects {
@@ -24,7 +25,7 @@ export class LoginEffects {
   redirectToHomePage$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LoginIsValid, MepAuthenticateActionTypes.SetToken),
     tap(() => {
-      this.router.navigate(['customers']);
+      this.router.navigate([CUSTOMERS_PATH]);
     })
   );
 
@@ -45,16 +46,16 @@ export class LoginEffects {
   @Effect({ dispatch: false })
   sameCustomerSelection$ = this.actions$.pipe(
     ofType(LicenseActionTypes.SameCustomerSelection),
-    tap(() => this.navigateToDefault())
+    tap(() => this.navigateToEstimates())
   );
 
   @Effect({ dispatch: false })
   customerClaimAdded$ = this.actions$.pipe(
     ofType(LicenseActionTypes.CustomerClaimAdded),
-    tap(() => this.navigateToDefault())
+    tap(() => this.navigateToEstimates())
   );
 
-  private navigateToDefault() {
-    this.router.navigate(['']);
+  private navigateToEstimates() {
+    this.router.navigate([ESTIMATES_PATH]);
   }
 }

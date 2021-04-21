@@ -10,6 +10,7 @@ import { mepCredentialServiceStub } from 'apps/livecount/stubs/servicesStubs';
 
 import { LoginEffects } from './login.effects';
 import { CustomerSelected, LicenseActionTypes, NewCustomerSelection } from '@hcworkspace/hcui/mep-license/data-access';
+import { CUSTOMERS_PATH, ESTIMATES_PATH } from '../../app-routing.module';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
@@ -37,11 +38,11 @@ describe('LoginEffects', () => {
     { type: MepAuthenticateActionTypes.LoginIsValid },
     { type: MepAuthenticateActionTypes.SetToken },
   ].forEach(testCase => {
-    it(`should navigate to customers on the "${testCase.type}" action`, (done) => {
+    it(`should navigate to ${CUSTOMERS_PATH} on the "${testCase.type}" action`, (done) => {
       actions$ = of(testCase);
 
       effects.redirectToHomePage$.subscribe(() => {
-        expect(routerStub.navigate).toHaveBeenCalledWith(['customers']);
+        expectNavigatedTo(CUSTOMERS_PATH);
         done();
       });
     });
@@ -70,7 +71,7 @@ describe('LoginEffects', () => {
     actions$ = of({ type: LicenseActionTypes.SameCustomerSelection });
 
     effects.sameCustomerSelection$.subscribe(() => {
-      expectNavigatedToDefault();
+      expectNavigatedTo(ESTIMATES_PATH);
       done();
     })
   });
@@ -79,12 +80,12 @@ describe('LoginEffects', () => {
     actions$ = of({ type: LicenseActionTypes.CustomerClaimAdded });
 
     effects.customerClaimAdded$.subscribe(() => {
-      expectNavigatedToDefault();
+      expectNavigatedTo(ESTIMATES_PATH);
       done();
     })
   });
 
-  function expectNavigatedToDefault() {
-    expect(routerStub.navigate).toHaveBeenCalledWith(['']);
+  function expectNavigatedTo(path: string) {
+    expect(routerStub.navigate).toHaveBeenCalledWith([path]);
   }
 });
