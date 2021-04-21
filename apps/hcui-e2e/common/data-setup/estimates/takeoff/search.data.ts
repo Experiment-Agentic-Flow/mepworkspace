@@ -62,7 +62,7 @@ export const SearchItemUSElectrical = {
   Keyword: 'elbow',
   CatalogNumber: '54C3',
   ItemDescription: '4" Octagon Plaster Ring w/ Round Opening - Steel',
-  Size: '5/8 D',
+  Size: '5/8" D',
   Quantity: '5.00',
   Price: '1,905.35',
   DiscountMultiplier: '1.000',
