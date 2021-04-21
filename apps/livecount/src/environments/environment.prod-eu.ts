@@ -17,4 +17,8 @@ export const environment: IEnvironment = {
     //TODO:
   ],
   licenseURIv2: 'TODO',
+
+  estimateURI: '', // TODO
+  drawingsURI: '', //TODO
+  scheduleItemsURI: '',
 };
