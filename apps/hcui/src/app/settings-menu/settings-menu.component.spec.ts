@@ -217,7 +217,6 @@ describe('SettingsMenuComponent', () => {
 
     component.featureToggleData$ = <Observable<FeatureToggleData>>of(<any>{
       TruEst_MCAA_Labor: true,
-      TruEst_Sites: true,
       TruEst_LMP: false,
       TruEst_ContractManagement: true
     });

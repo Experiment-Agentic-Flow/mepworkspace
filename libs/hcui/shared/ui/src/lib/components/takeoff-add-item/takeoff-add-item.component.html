@@ -39,7 +39,8 @@
       </div>
 
       <div class="quantity-form-container">
-        <mep-item-quantity #itemQuantity
+        <mep-item-quantity
+          #itemQuantity
           [forceReadonly]="forceQuantityReadonly"
           [value]="estimateLineItem?.quantity"
           [measureType]="estimateLineItem?.measureType"
@@ -66,12 +67,13 @@
         ></mep-assembly-details>
       </div>
 
-      <mep-pricing-labor #pricingLabor
-        [(priceLaborQuantity)]="priceLaborQuantity"
+      <mep-price-and-labor
+        [priceLaborQuantity]="priceLaborQuantity"
+        [isPriceLaborUnitColumnVisible]="!(estimateLineItem?.isAssembly)"
         [currencySymbol]="currencySymbol"
-        [showPriceLaborUnitColumn]="!(estimateLineItem?.isAssembly)"
-        [totalsCalculationsEnabled]="!(estimateLineItem?.isAssembly)"
-      ></mep-pricing-labor>
+        [isTotalsCalculationsEnabled]="!(estimateLineItem?.isAssembly)"
+        [isEditable]="false"
+      ></mep-price-and-labor>
     </form>
   </ng-template>
 </mep-slider-panel>

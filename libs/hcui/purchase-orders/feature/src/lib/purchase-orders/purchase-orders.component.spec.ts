@@ -155,7 +155,7 @@ describe('PurchaseOrdersComponent', () => {
     get sites$() {
       return of(sites);
     },
-    isFeatureSites$: of(false),
+    isfeatureContractManagement$: of(false),
     get contacts$() {
       return of(contacts);
     },
@@ -528,7 +528,7 @@ describe('PurchaseOrdersComponent', () => {
     const purchaseOrdersStateService = TestBed.inject(StateService);
     const purchaseOrdersFacade = TestBed.inject(PurchaseOrdersFacade);
     const purchaseOrdersLoadSitesSpy = spyOn(purchaseOrdersFacade, 'loadSites');
-    purchaseOrdersStateService.isFeatureSites$ = of(true);
+    purchaseOrdersStateService.isfeatureContractManagement$ = of(true);
 
     fixture = TestBed.createComponent(PurchaseOrdersComponent);
     component = fixture.componentInstance;
@@ -541,7 +541,7 @@ describe('PurchaseOrdersComponent', () => {
     const purchaseOrdersStateService = TestBed.inject(StateService);
     const purchaseOrdersFacade = TestBed.inject(PurchaseOrdersFacade);
     const purchaseOrdersLoadSitesSpy = spyOn(purchaseOrdersFacade, 'loadSites');
-    purchaseOrdersStateService.isFeatureSites$ = of(false);
+    purchaseOrdersStateService.isfeatureContractManagement$ = of(false);
 
     fixture = TestBed.createComponent(PurchaseOrdersComponent);
     component = fixture.componentInstance;
@@ -552,7 +552,7 @@ describe('PurchaseOrdersComponent', () => {
 
   it('should not set sites$ if sites feature flag is not present', () => {
     const purchaseOrdersStateService = TestBed.inject(StateService);
-    purchaseOrdersStateService.isFeatureSites$ = of(false);
+    purchaseOrdersStateService.isfeatureContractManagement$ = of(false);
 
     fixture = TestBed.createComponent(PurchaseOrdersComponent);
     component = fixture.componentInstance;
@@ -563,7 +563,7 @@ describe('PurchaseOrdersComponent', () => {
 
   it('should set sites$ if sites feature flag is present', () => {
     const purchaseOrdersStateService = TestBed.inject(StateService);
-    purchaseOrdersStateService.isFeatureSites$ = of(true);
+    purchaseOrdersStateService.isfeatureContractManagement$ = of(true);
 
     fixture = TestBed.createComponent(PurchaseOrdersComponent);
     component = fixture.componentInstance;
