@@ -1,6 +1,6 @@
 import { provideMockStore } from '@ngrx/store/testing';
 import { HideSystemsService } from '../services/hide-systems.service';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { CloseoutStateApiService } from './closeout-state.service';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
@@ -11,17 +11,23 @@ describe('TakeoffStateService', () => {
     const hideSystemsServiceStub = <any>{
       checkHideSystems() {
         return of(false);
-      }
+      },
+    };
+    const licenseFacadeStub: LicenseFacade = <any>{
+      get featureBaseManageWBS$() {
+        return EMPTY;
+      },
+      featureFlagData$: EMPTY,
     };
 
     TestBed.configureTestingModule({
       providers: [
         CloseoutStateApiService,
         { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
-        { provide: LicenseFacade, useValue: {} },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         EstimateExportFacade,
-        provideMockStore()
-      ]
+        provideMockStore(),
+      ],
     });
   });
 
@@ -32,24 +38,35 @@ describe('TakeoffStateService', () => {
 
   it('should set "hideSystems$" to value of "checkHideSystems" method from the HideSystemsService', () => {
     const hideSystemsService = TestBed.inject(HideSystemsService);
-    spyOn(hideSystemsService, "checkHideSystems").and.returnValue(of(true));
+    spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(true));
 
     const emits = [];
     const subject = TestBed.inject(CloseoutStateApiService);
-    subject.hideSystems$.subscribe(e => emits.push(e));
+    subject.hideSystems$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });
+
   it('should export estimate on click', () => {
-    const exportEstimateFacade: EstimateExportFacade = TestBed.inject(EstimateExportFacade)
-    const exportSpy = spyOn(exportEstimateFacade,'exportEstimate')
+    const exportEstimateFacade: EstimateExportFacade = TestBed.inject(EstimateExportFacade);
+    const exportSpy = spyOn(exportEstimateFacade, 'exportEstimate');
 
     const subject: CloseoutStateApiService = TestBed.inject(CloseoutStateApiService);
-    const estimate: any = {}
+    const estimate: any = {};
 
     subject.exportEstimate(estimate);
 
     expect(exportSpy).toHaveBeenCalled();
   });
 
+  it('should set featureBaseManageWBS$ to value of featureBaseManageWBS$ from the LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureBaseManageWBS$').and.returnValue(of(true));
+
+    const emits = [];
+    const subject = TestBed.inject(CloseoutStateApiService);
+    subject.featureBaseManageWBS$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
 });

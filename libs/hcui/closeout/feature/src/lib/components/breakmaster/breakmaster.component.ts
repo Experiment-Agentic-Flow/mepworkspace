@@ -75,7 +75,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   }
 
   onWbsBreakdownsChanged(e) {
-    //this.closeoutFacade.updateWbsBreakdowns(e);
+    this.closeoutFacade.updateWbsBreakdowns(e);
   }
 
   onShowBreakdownType(e) {
@@ -103,6 +103,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
       this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeSystemBreakdown');
       this.showSystemBreakdown = true;
       this.showDrawingBreakdown = false;
+      this.showWbsBreakdown = false;
 
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.System;
       this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
@@ -110,6 +111,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
       this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
       this.showSystemBreakdown = false;
       this.showDrawingBreakdown = true;
+      this.showWbsBreakdown = false;
 
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
       this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
@@ -120,7 +122,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
       this.showWbsBreakdown = true;
 
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.WorkBreakdown;
-      //this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
+      this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
     }
   }
 

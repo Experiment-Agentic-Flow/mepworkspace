@@ -105,7 +105,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
     if (isV2Estimate && featureBaseManageWBS) {
       breakdownList.push({
         value: BreakdownType.WorkBreakdown.toString(),
-        text: BreakdownType.WorkBreakdown.toString(),
+        text: this.translator['workBreakdown'],
       });
     }
 
@@ -118,6 +118,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
       this.showDefine = data;
     });
   }
+
   onValueChanged(e) {
     this.enableDropdown = false;
     this.enableTrashIcon = true;
