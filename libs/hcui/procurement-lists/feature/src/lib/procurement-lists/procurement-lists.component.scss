@@ -6,12 +6,99 @@
   color: $col_trimble_gray;
 }
 
-.row {
-  margin-left: -24px;
-  margin-right: -24px;
+.flex-space-between {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 6px;
+  background-color: $col_white;
+
+  .left {
+    display: flex;
+    justify-content: flex-start;
+    margin-left: 5px;
+  }
+  .right {
+    display: flex;
+    justify-content: flex-end;
+  }
+  button {
+    font-size: 14px;
+  }
 }
 
-:host ::ng-deep #createNewProcurementList {
-  font-size: 14px;
-  margin-left: 16px;
+:host ::ng-deep #procurement-lists {
+  #createNewProcurementList {
+    font-size: 14px;
+    margin-left: 16px;
+  }
+
+  .procurement-lists-toolbar {
+    @extend .flex-space-between;
+    background-color: $col_white;
+    border-left: 1px solid $col_gray_2;
+    border-bottom: 1px solid $col_gray_2;
+    margin-left: -24px;
+    margin-right: -24px;
+    height: 48px;
+    min-height: 48px;
+    box-shadow: 0 -1px 2px rgba($col_trimble_gray, 0.2);
+    button {
+      margin-right: 8px;
+    }
+  }
+}
+
+::ng-deep .raise-order-popup .dx-overlay-content {
+  .dx-popup-title {
+    &.dx-toolbar {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .dx-toolbar-label {
+      font-size: 18px;
+    }
+  }
+  .dx-popup-content {
+    padding: 0 16px;
+    font-size: 14px;
+    .row {
+      margin-left: 0;
+      margin-right: 0;
+      .purchase-orders-select {
+        width: 468px;
+        margin-top: 16px;
+        margin-bottom: 16px;
+      }
+    }
+    .procurement-lists-dialog-footer {
+      @extend .flex-space-between;
+      min-height: 33px;
+      .left {
+        margin-left: 0;
+        display: block;
+        flex-grow: 4;
+        .dx-checkbox {
+          padding-top: 8px;
+          &.dx-checkbox-checked .dx-checkbox-icon {
+            &::before {
+              width: 6px;
+              margin-top: -3px;
+              margin-left: -3px;
+            }
+            font: 6px/6px DXIcons;
+          }
+          .dx-checkbox-icon {
+            width: 10px;
+            height: 10px;
+          }
+        }
+      }
+      .right {
+        margin-right: 0;
+      }
+      button {
+        margin-left: 8px;
+      }
+    }
+  }
 }
