@@ -1,22 +1,15 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DirectCostsService } from '@hcworkspace/hcui/direct-costs/data-access';
+import { DirectCostsFacade, DirectCostsService } from '@hcworkspace/hcui/direct-costs/data-access';
 import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DirectCost } from 'libs/hcui/direct-costs/data-access/src/lib/models/direct-cost';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { DirectCostsGridConfig } from './configuration/direct-costs-grid-config';
-
 import { DirectCostsGridComponent } from './direct-costs-grid.component';
 
 describe('DirectCostsGridComponent', () => {
-  const stateServiceStub = {
-    get accessToken$() {
-      return of('testToken');
-    },
-  };
-
   const gridConfigFactoryStub = {
     options: <any>{
       scrolling: {
@@ -34,8 +27,39 @@ describe('DirectCostsGridComponent', () => {
       stateStoring: { storageKey: '' },
     },
   };
-  const directCostsServiceStub: DirectCostsService = <any>{
-    loadItems() {},
+
+
+  const directCosts: DirectCost[] = [
+    {
+      id: '111',
+      status: 'draft',
+      category: 'test',
+      description: 'Description of the Direct Cost  1',
+      creationDate: new Date('2021-01-25T06:28:18.000Z'),
+      approvedDate: new Date('2021-01-25T08:28:18.000Z'),
+      quantity: 1,
+      cost: 2,
+      total: 2,
+      contractId: 'contractId1',
+    },
+    {
+      id: '222',
+      status: 'draft',
+      category: 'test',
+      description: 'Description of the Direct Cost 2',
+      creationDate: new Date('2021-01-25T06:28:18.000Z'),
+      approvedDate: new Date('2021-01-25T08:28:18.000Z'),
+      quantity: 1,
+      cost: 2,
+      total: 2,
+      contractId: 'contractId2',
+    },
+  ];
+  let directCostsFacadeStub: DirectCostsFacade;
+  directCostsFacadeStub = <any>{
+    get directCostsLoaded$() {
+      return of(directCosts);
+    },
   };
 
   beforeEach(() => {
@@ -43,9 +67,8 @@ describe('DirectCostsGridComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [DirectCostsGridComponent, MockComponent(MEPGridComponent)],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: DirectCostsGridConfig, useFactory: () => gridConfigFactoryStub },
-        { provide: DirectCostsService, useFactory: () => directCostsServiceStub },
+        { provide: DirectCostsFacade, useFactory: () => directCostsFacadeStub },
       ],
     }).compileComponents();
   });
@@ -54,24 +77,6 @@ describe('DirectCostsGridComponent', () => {
     const fixture = TestBed.createComponent(DirectCostsGridComponent);
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
-  });
-
-  it('should call loadItems on ngOnInit()', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-
-    const accessToken = '0000545452';
-    spyOnProperty(stateService, 'accessToken$').and.returnValue(of(accessToken));
-
-    const estimateLineItemService: DirectCostsService = TestBed.inject(DirectCostsService);
-    const loadItemsSpy = spyOn(estimateLineItemService, 'loadItems');
-
-    const fixture = TestBed.createComponent(DirectCostsGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(loadItemsSpy).toHaveBeenCalledTimes(1);
-
-    expect(loadItemsSpy).toHaveBeenCalledWith(component.directCost, accessToken);
   });
 
   describe('OnContentReady', () => {

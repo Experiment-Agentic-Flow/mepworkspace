@@ -1,3 +1,4 @@
+import { DirectCost } from './../models/direct-cost';
 import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -36,6 +37,57 @@ describe('DirectCostsFacade', () => {
     });
   });
 
+  describe('directCostsLoaded$', () => {
+    it('should return the direct cost list', () => {
+      const mockStore = TestBed.inject(Store);
+      const directCosts: DirectCost[] = [
+        {
+          id: '111',
+          status: 'draft',
+          category: 'test',
+          description: 'Description of the Direct Cost  1',
+          creationDate: new Date('2021-01-25T06:28:18.000Z'),
+          approvedDate: new Date('2021-01-25T08:28:18.000Z'),
+          quantity: 1,
+          cost: 2,
+          total: 2,
+          contractId: 'contractId1',
+        },
+      ];
+
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === directCostsQuery.getDirectCostsLoaded) {
+          return of(directCosts);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(DirectCostsFacade);
+
+      const emits = [];
+      subject.directCostsLoaded$.subscribe((result) => emits.push(result));
+      expect(emits.length).toEqual(directCosts.length);
+    });
+  });
+
+  describe('directCostsLoadedStatus$', () => {
+    it('should return the direct costs status if the Direct Costs list is loaded', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === directCostsQuery.getDirectCostsLoadedStatus) {
+          return of(true);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(DirectCostsFacade);
+
+      const emits = [];
+      subject.directCostsLoadedStatus$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(true);
+    });
+  });
+
   describe('togglePanel', () => {
     it('should dispatch an action to toggle the Direct Costs side panel', () => {
       const mockStore = TestBed.inject(Store);
@@ -45,6 +97,18 @@ describe('DirectCostsFacade', () => {
       subject.togglePanel(true);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(DirectCostsActions.togglePanel({ opened: true }));
+    });
+  });
+
+  describe('loadDirectCosts', () => {
+    it('should dispatch an action to load Direct Costs', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DirectCostsFacade);
+
+      subject.loadDirectCosts('contractId');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(DirectCostsActions.loadDirectCosts({ contractId: 'contractId' }));
     });
   });
 });

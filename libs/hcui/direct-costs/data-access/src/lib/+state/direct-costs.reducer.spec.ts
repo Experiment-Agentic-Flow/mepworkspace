@@ -1,4 +1,5 @@
 import { using } from 'jasmine-test-cases';
+import { DirectCost } from '../models/direct-cost';
 import * as DirectCostsActions from './direct-costs.actions';
 import { DirectCostsState, initialState, reducer } from './direct-costs.reducer';
 
@@ -12,6 +13,50 @@ describe('DirectCosts Reducer', () => {
       expect(result).toBeDefined();
       expect(result.isPanelOpened).toBe(payload);
     });
+
+  it('should set the hasLoadedDirectCosts to true when loadDirectCostsSuccess action is called', () => {
+    const directCosts: DirectCost[] = [
+      {
+        id: '111',
+        status: 'draft',
+        category: 'test',
+        description: 'Description of the Direct Cost  1',
+        creationDate: new Date('2021-01-25T06:28:18.000Z'),
+        approvedDate: new Date('2021-01-25T08:28:18.000Z'),
+        quantity: 1,
+        cost: 2,
+        total: 2,
+        contractId: 'contractId1',
+      },
+      {
+        id: '222',
+        status: 'draft',
+        category: 'test',
+        description: 'Description of the Direct Cost  2',
+        creationDate: new Date('2021-01-25T06:28:18.000Z'),
+        approvedDate: new Date('2021-01-25T08:28:18.000Z'),
+        quantity: 1,
+        cost: 2,
+        total: 2,
+        contractId: 'contractId2',
+      },
+    ];
+    const action = DirectCostsActions.loadDirectCostsSuccess({ payload: directCosts });
+    const result: DirectCostsState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.directCostsList).toEqual(directCosts);
+    expect(result.hasLoadedDirectCosts).toBe(true);
+  });
+
+  it('should set the hasLoadedDirectCosts to false when loadDirectCostsFailure action is called', () => {
+    const action = DirectCostsActions.loadDirectCostsFailure();
+    const result: DirectCostsState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.directCostsList).toEqual([]);
+    expect(result.hasLoadedDirectCosts).toBe(false);
+  });
 
   it('should return the previous state', () => {
     const action = {} as any;
