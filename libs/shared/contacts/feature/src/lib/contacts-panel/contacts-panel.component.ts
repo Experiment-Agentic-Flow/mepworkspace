@@ -43,8 +43,7 @@ export class ContactsPanelComponent implements OnInit {
     this.updateChangedObject(true);
   }
 
-  onClosePanel() {
-    this.isOnSubmit = false;
+  onClosePanel() {    
     this.dialogResult(this.closePanel.bind(this), this.isEdit);
   }
 
@@ -60,7 +59,7 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   private get isContactFormChanged() {
-    return this.contactForm && !this.isOnSubmit && this.contactForm.dirty && this.contactForm.touched;  
+    return this.contactForm &&  this.contactForm.dirty && this.contactForm.touched;  //!this.isOnSubmit &&
   }
 
   private updateChangedObject(isChangedForm: boolean) {
@@ -153,8 +152,7 @@ export class ContactsPanelComponent implements OnInit {
     });
   }
 
-  onDelete() {
-    this.isOnSubmit = true;
+  onDelete() {    
     this.deleteContact.emit(this.currentSelectedContact.id);
   }
 

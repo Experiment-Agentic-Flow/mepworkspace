@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 
 import { ContactsComponent } from './contacts.component';
 import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
@@ -21,7 +21,7 @@ describe('ContactsComponent', () => {
   let contactsFacadeStub: ContactsFacade;
 
   @Component({ selector: 'mep-contacts-panel', template: '' })
-  class ContactsPanelComponent {
+  class ContactsPanelComponentStub {
     @Input() isPanelOpen = false;
   }
 
@@ -89,7 +89,7 @@ describe('ContactsComponent', () => {
     },
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
         DxDataGridModule,
@@ -98,7 +98,7 @@ describe('ContactsComponent', () => {
         RouterTestingModule,
         FeatureToggleModule,
       ],
-      declarations: [ContactsComponent, ContactsPanelComponent],
+      declarations: [ContactsComponent, ContactsPanelComponentStub],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ContactsFacade, useValue: contactsFacadeStub },
@@ -123,7 +123,7 @@ describe('ContactsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load all contacts', async(() => {
+  it('should load all contacts', () => {
     fixture.whenStable().then(() => {
       let emits: Contact[];
       component.contacts$.subscribe((data) => {
@@ -131,7 +131,7 @@ describe('ContactsComponent', () => {
       });
       expect(emits).toEqual(contacts);
     });
-  }));
+  });
 
   using
     .cases(['Tom', 'Ford'], ['', 'Ford'], [null, 'Ford'])
@@ -343,6 +343,28 @@ describe('ContactsComponent', () => {
       expect(contactsFacadeStub.deleteContact).toHaveBeenCalledTimes(1);
 
       expect(contactsFacadeStub.deleteContact).toHaveBeenCalledWith(contacts[0].id);
+    }));
+
+    it('should reset isFormChanged from contact panel when delete successed and contact panel had changes', fakeAsync(() => {
+
+      spyOn(contactsFacadeStub, 'deleteContact');
+      spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(true);
+        },
+      });
+
+      const childComponent = jasmine.createSpyObj('ContactsPanelComponent', ['reset']);
+      component.contactsPanel = childComponent;
+
+      component.isFormChanged = true;
+      component.isPanelOpen$ = of(false);
+      fixture.detectChanges();
+      component.onDeleteContact('__test__');
+      tick(1000);
+
+      expect(component.isFormChanged).toBeFalsy();
+      expect(childComponent.reset).toHaveBeenCalled();
     }));
 
     it('should dismiss the confirmation modal when cancel button is clicked', fakeAsync(() => {
