@@ -9,34 +9,22 @@ module.exports = function (config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../../../testreports',
-      outputFile: 'hcui-procurement-lists-data-access.xml',
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null
+      ...baseConfig.junitReporter,
+      outputDir: '../../../../testreports/hcui-procurement-lists-data-access',
+      outputFile: 'hcui-procurement-lists-data-access.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html'
-        }
-      },
       dir: join(__dirname, '../../../../testreports/hcui-procurement-lists-data-access/coverage'),
       thresholds: {
         emitWarning: true,
         global: {
-          functions: 100,
-          statements: 100,
+          functions: 88,
+          statements: 96,
           branches: 100,
-          lines: 100
+          lines: 96
         }
       }
-    },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
+    }
   });
 };

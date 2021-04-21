@@ -356,12 +356,6 @@ describe('TopazSearchService', () => {
       expect(result.longDescription).toEqual(mockTopazItemResponse.description);
     });
 
-    it('should map "componentName" to "size" with quotes removed', () => {
-      const subject = TestBed.inject(TopazSearchService);
-      const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
-      expect(result.size).toEqual(mockTopazItemResponse.componentName);
-    });
-
     it('should map "measureType" to "measureType"', () => {
       const subject = TestBed.inject(TopazSearchService);
       const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
@@ -563,12 +557,6 @@ describe('TopazSearchService', () => {
   });
 
   describe('determineSize()', () => {
-    it('should return the input value with quotes removed', () => {
-      const subject = TestBed.inject(TopazSearchService);
-      const result = subject.determineSize('"Gimme that 4" box"');
-      expect(result).toEqual("Gimme that 4 box");
-    });
-
     it('should return "No Size" if the input value is null', () => {
       const subject = TestBed.inject(TopazSearchService);
       const result = subject.determineSize(null);
