@@ -3,8 +3,6 @@ import { Observable, Subject } from 'rxjs';
 import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Router } from '@angular/router';
 import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { ViewChild } from '@angular/core';
-import { ContactsPanelComponent } from '../contacts-panel/contacts-panel.component';
 
 @Component({
   selector: 'mep-contacts',
@@ -17,10 +15,9 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   isPanelOpen$: Observable<boolean>;
   navigateAway$: Subject<boolean> = new Subject<boolean>();
   selectedContact: Contact;  
-  @ViewChild('contactsPanel') contactsPanel: ContactsPanelComponent ;
-
   isFormChanged = false;
   isEdit = false;
+
 
   constructor(
     private contactsFacade: ContactsFacade,
@@ -47,7 +44,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   }
 
   openContactPanelForEdit(event) {
-    this.selectedContact = {...event.data}; //need for detect changes when select again same row 
+    this.selectedContact = { ...event.data }; //need for detect changes when select again same row
     this.contactsFacade.openPanel();
   }
 
@@ -57,7 +54,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
       return true;
     }
     const navigateAway$: Subject<boolean> = new Subject<boolean>();
-    this.quitDialog().then((dialogResult: any) => {      
+    this.quitDialog().then((dialogResult: any) => {
       if (dialogResult) {
         this.contactsFacade.closePanel();
       }
@@ -99,21 +96,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   }
 
   onDeleteContact(contactId: string) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();  
-    deleteDialog.then((dialogResult: any) => {
-      if (dialogResult) {
-        this.contactsFacade.deleteContact(contactId);        
-        this.isPanelOpen$.subscribe(isPanelOpen => {
-          //have to reset the form after delete successed and panel closed 
-          //because it is possible to have changes in the form made before delete 
-          //and these changes will pop up the confirmation dialog 
-          if (this.isFormChanged && !isPanelOpen) {   
-            this.isFormChanged = false;         
-            this.contactsPanel.reset();
-          }
-        });
-      }
-    });
+    this.contactsFacade.deleteContact(contactId);
   }
 
   onFormContactChanged(formChanged: any) {

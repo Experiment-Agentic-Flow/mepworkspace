@@ -294,15 +294,6 @@ describe('ContactsPanelComponent', () => {
         expect(component.reset).toHaveBeenCalledTimes(1);
       });
 
-    it('should not reset panel if the form is undefined', () => {
-      component.selectedContact = emptyContact;
-      fixture.detectChanges();
-      component.contactForm = undefined;
-
-      component.onOpenPanel();
-
-      expect(component.isEdit).toEqual(false);
-    });
 
     it('should switch contact on panel when the form is changed and the dialog result is true', fakeAsync(() => {
       component.contactForm.markAsDirty();
@@ -652,13 +643,87 @@ describe('ContactsPanelComponent', () => {
     expect(result).toEqual(selectedContact);
   });
 
-  it('onDelete should emit delete event', () => {
-    spyOn(component.deleteContact, 'emit');
-    component.selectedContact = testContact;
-    fixture.detectChanges();
+  describe('onDeleteContact', () => {
+    it('should not close the panel when the cancel buttom is pressed', fakeAsync(() => {
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(false);
+        },
+      });
+    
+      spyOn<any>(component, 'closePanel');
 
-    component.onDelete();
+      component.selectedContact = testContactWithId;
+      fixture.detectChanges();
 
-    expect(component.deleteContact.emit).toHaveBeenCalled();
+      component.onDelete();
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(component['closePanel']).not.toHaveBeenCalled();
+      
+    }));
+
+    it('should close the panel when the confirmation buttom is pressed', fakeAsync(() => {
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(true);
+        },
+      });
+    
+      spyOn<any>(component, 'closePanel');
+
+      component.selectedContact = testContactWithId;
+      fixture.detectChanges();
+
+      component.onDelete();
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(component['closePanel']).toHaveBeenCalled();
+      
+    }));
+
+
+    it('should not emit delete action when the cancel buttom is pressed', fakeAsync(() => {
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(false);
+        },
+      });
+    
+      spyOn(component.deleteContact, 'emit');
+
+      component.selectedContact = testContactWithId;
+      fixture.detectChanges();
+
+      component.onDelete();
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(component.deleteContact.emit).not.toHaveBeenCalled();
+      
+    }));
+
+    it('should emit delete action when the confirmation buttom is pressed', fakeAsync(() => {
+      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+        show() {
+          return Promise.resolve(true);
+        },
+      });
+    
+      spyOn(component.deleteContact, 'emit');
+
+      component.selectedContact = testContactWithId;
+      fixture.detectChanges();
+
+      component.onDelete();
+      tick(1000);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(component.deleteContact.emit).toHaveBeenCalledWith(testContactWithId.id);
+      
+    }));
+
   });
 });
