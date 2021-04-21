@@ -9,7 +9,7 @@ import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-acces
 
 @Injectable({ providedIn: 'root' })
 export class PurchaseOrdersFeatureStateService extends StateService {
-  isFeatureSites$: Observable<boolean>;
+  isfeatureContractManagement$: Observable<boolean>;
   sites$: Observable<Site[]>;
   contacts$: Observable<Contact[]>;
 
@@ -22,6 +22,6 @@ export class PurchaseOrdersFeatureStateService extends StateService {
     this.contacts$ = contactsFacade.contacts$;
 
     this.sites$ = sitesFacade.sites$;
-    this.isFeatureSites$ = licenseFacade.featureSites$;
+    this.isfeatureContractManagement$ = licenseFacade.featureContractManagement$;
   }
 }

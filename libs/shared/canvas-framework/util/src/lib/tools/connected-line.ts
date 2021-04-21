@@ -1,41 +1,45 @@
-import _ from "lodash";
+import _ from 'lodash';
 import * as $ from 'jquery';
-import ActiveCanvas from "../+state/active-canvas";
-import { ActiveKeys } from "../+state/active-keys";
-import ActiveMode from "../+state/active-mode";
-import ActiveRun from "../+state/active-run";
-import ActiveTool from "../+state/active-tool";
-import Config from "../config/config";
-import Constants from "../config/constants";
-import Calculate from "../core/calculate";
-import CallbackHandler from "../core/callback-handler";
-import Connection, { ObjectConnection } from "../core/connection";
-import DataSerializer from "../core/data-serializer";
-import Decoration from "../core/decoration";
-import ObjectFactory from "../core/object-factory";
-import Selector from "../core/selector";
-import Utilities from "../core/utilities";
+import ActiveCanvas from '../+state/active-canvas';
+import { ActiveKeys } from '../+state/active-keys';
+import ActiveMode from '../+state/active-mode';
+import ActiveRun from '../+state/active-run';
+import ActiveTool from '../+state/active-tool';
+import Config from '../config/config';
+import Constants from '../config/constants';
+import Calculate from '../core/calculate';
+import CallbackHandler from '../core/callback-handler';
+import Connection, { ObjectConnection } from '../core/connection';
+import DataSerializer from '../core/data-serializer';
+import Decoration from '../core/decoration';
+import ObjectFactory from '../core/object-factory';
+import Selector from '../core/selector';
+import Utilities from '../core/utilities';
 
- /** ConnectedLine Tool
+/** ConnectedLine Tool
  *  Tool to draw a 'run' a set of circles with lines connecting them
  *  TODO refactor, this tool has become a Frankensteinian monster of epic proportions
- * 
+ *
  *  canvas.manager.js init calls bindToolConnectedLine
  *  set ActiveTool.tool.name = 'connectedLine' to activate
- * 
- * 
- * Callbacks: 
+ *
+ *
+ * Callbacks:
  *          CallbackHandler.invoke.getCurrentRunCallBack
- *          CallbackHandler.invoke.continueRunCallBack  
+ *          CallbackHandler.invoke.continueRunCallBack
  *          CallbackHandler.invoke.endRunCallBack
  *          CallbackHandler.invoke.cancelRunCallBack
  *          CallbackHandler.invoke.displayVerticalInputCallback
  */
 export default class ConnectedLineTool {
-
   static bindToolConnectedLine() {
-    var isConnectedLine = function() {
-      return ActiveTool.tool && "connectedLine" === ActiveTool.tool.name && ActiveKeys.keys.activeCode !== 32 && ActiveMode.mode.name !== Constants.MODES.pan;
+    var isConnectedLine = function () {
+      return (
+        ActiveTool.tool &&
+        'connectedLine' === ActiveTool.tool.name &&
+        ActiveKeys.keys.activeCode !== 32 &&
+        ActiveMode.mode.name !== Constants.MODES.pan
+      );
     };
 
     let options = resetOptions();
@@ -56,10 +60,10 @@ export default class ConnectedLineTool {
     var additionStarts = 0;
     var startDraw = false;
     var groupCount = null;
-    var keyboardCapturedData = "";
+    var keyboardCapturedData = '';
     var polarActive = false;
 
-    ActiveCanvas.canvas.on("mouse:up", function(event: any) {
+    ActiveCanvas.canvas.on('mouse:up', function (event: any) {
       if (isConnectedLine() && event.e.button === 0) {
         if (ActiveTool.tool.continuedRun && !runStarted) {
           options = setContinuedRunValues(ActiveTool.tool.runInfo) as any;
@@ -71,7 +75,7 @@ export default class ConnectedLineTool {
           options.groupId = Utilities.generateGuid();
         }
 
-        if (ActiveTool.tool.takeoffId !== null && ActiveTool.tool.takeoffId !== "") {
+        if (ActiveTool.tool.takeoffId !== null && ActiveTool.tool.takeoffId !== '') {
           options.takeoffId = ActiveTool.tool.takeoffId;
         }
         if (ActiveTool.properties.elevation && ActiveTool.properties.elevation !== currentElevation) {
@@ -79,7 +83,7 @@ export default class ConnectedLineTool {
           elevationChanged = true;
         }
 
-        if (ActiveTool.tool.takeoffId !== null && ActiveTool.tool.takeoffId !== "") {
+        if (ActiveTool.tool.takeoffId !== null && ActiveTool.tool.takeoffId !== '') {
           options.takeoffId = ActiveTool.tool.takeoffId;
           options.takeoffItem = ActiveTool.tool.takeoffItem;
         }
@@ -100,7 +104,7 @@ export default class ConnectedLineTool {
             objectsToSave.push(line);
           }
 
-          var lengthText = Decoration.drawLengthText("", { groupType: options.groupType });
+          var lengthText = Decoration.drawLengthText('', { groupType: options.groupType });
 
           if (polarActive && lines.length > 0) {
             points = [lines[lines.length - 1].x2, lines[lines.length - 1].y2, pointer.x, pointer.y];
@@ -114,12 +118,15 @@ export default class ConnectedLineTool {
           options.ordinal = options.ordinal - 1;
 
           //if ctrl is held down uncount the circle
-          if (ActiveKeys.keys.active === Config.keybindings["uncount"] || ActiveKeys.keys.active === Config.keybindings["uncount"].toUpperCase()) {
+          if (
+            ActiveKeys.keys.active === Config.keybindings['uncount'] ||
+            ActiveKeys.keys.active === Config.keybindings['uncount'].toUpperCase()
+          ) {
             options.counted = false;
           }
 
           if (lines.length === 0) {
-            var connection: ObjectConnection[] = [{ attach: "start", line: line }];
+            var connection: ObjectConnection[] = [{ attach: 'start', line: line }];
             //  var connectionId = [{ attach: "start", lineId: line.id }];
             circle = ObjectFactory.buildCircle(options, line.x1, line.y1) as any;
 
@@ -137,25 +144,34 @@ export default class ConnectedLineTool {
                 thisCount: 0,
                 thisRevisionId: ActiveCanvas.drawingId,
                 thisDrawingName: ActiveCanvas.drawingName,
-                allCounts: ActiveTool.tool.drawingCounts
+                allCounts: ActiveTool.tool.drawingCounts,
               };
 
-              var linkText = Decoration.drawLink("3", { position: "left" });
+              var linkText = Decoration.drawLink('3', { position: 'left' });
               Decoration.attach(circle, linkText, true);
             }
           } else if (polarActive) {
-            var connections: ObjectConnection[] = [{ attach: "end", line: lines[lines.length - 1] }, { attach: "start", line: line }];
+            var connections: ObjectConnection[] = [
+              { attach: 'end', line: lines[lines.length - 1] },
+              { attach: 'start', line: line },
+            ];
             circle = ObjectFactory.buildCircle(options, lines[lines.length - 1].x2, lines[lines.length - 1].y2);
             Connection.connect(circle, connections);
           } else {
             redrawLine(event);
-            var connections2: ObjectConnection[] = [{ attach: "end", line: lines[lines.length - 1] }, { attach: "start", line: line }];
+            var connections2: ObjectConnection[] = [
+              { attach: 'end', line: lines[lines.length - 1] },
+              { attach: 'start', line: line },
+            ];
             //  var connection2Ids = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
             circle = ObjectFactory.buildCircle(options, line.x1, line.y1);
             Connection.connect(circle, connections2);
           }
 
-          if (ActiveKeys.keys.active === Config.keybindings["disconnect"] || ActiveKeys.keys.active === Config.keybindings["disconnect"].toUpperCase()) {
+          if (
+            ActiveKeys.keys.active === Config.keybindings['disconnect'] ||
+            ActiveKeys.keys.active === Config.keybindings['disconnect'].toUpperCase()
+          ) {
             line.counted = false;
           } else {
             line.counted = true;
@@ -165,7 +181,11 @@ export default class ConnectedLineTool {
           ActiveCanvas.canvas.add(circle);
 
           //set style of uncounted circle
-          if (ActiveKeys.keys.active === Config.keybindings["uncount"] || ActiveKeys.keys.active === Config.keybindings["uncount"].toUpperCase()) circle.counted = false;
+          if (
+            ActiveKeys.keys.active === Config.keybindings['uncount'] ||
+            ActiveKeys.keys.active === Config.keybindings['uncount'].toUpperCase()
+          )
+            circle.counted = false;
           else circle.counted = true;
 
           if (ActiveCanvas.adderMode) {
@@ -209,7 +229,11 @@ export default class ConnectedLineTool {
           elevationChange = 0;
           ActiveRun.run = objectsToSave;
 
-          CallbackHandler.invoke({ name: Constants.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) } });
+          CallbackHandler.invoke({
+            name: Constants.CALLBACK.getCurrentRunCallBack,
+            type: 'notify',
+            data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) },
+          });
           ActiveCanvas.canvas.requestRenderAll();
         }
       }
@@ -218,7 +242,7 @@ export default class ConnectedLineTool {
     function setContinuedRunValues(runInfo: any) {
       var continuedRunOptions = {
         groupId: runInfo.groupId,
-        groupType: "connectedLine",
+        groupType: 'connectedLine',
         layer: runInfo.layer,
         layerId: runInfo.layerId,
         styleId: runInfo.styleId,
@@ -229,13 +253,13 @@ export default class ConnectedLineTool {
         ordinal: 0,
         counted: true,
         detailScaleMultiplier: null,
-        workspaceId: "",
-        elevation: 0
+        workspaceId: '',
+        elevation: 0,
       };
       return continuedRunOptions;
     }
 
-    ActiveCanvas.canvas.on("mouse:move", function(event: any) {
+    ActiveCanvas.canvas.on('mouse:move', function (event: any) {
       if (isConnectedLine()) {
         if (ActiveTool.tool.isAddition) {
           // might not be the best place for this
@@ -246,7 +270,7 @@ export default class ConnectedLineTool {
             runStarted = true;
             options.groupId = ActiveTool.tool.groupId;
             var group = Selector.getObjectGroup(options.groupId);
-            group = _.sortBy(group, "ordinal");
+            group = _.sortBy(group, 'ordinal');
             var lastCircle = _.last(group);
             var lastLine = group[1];
             var x = lastCircle.left;
@@ -277,12 +301,12 @@ export default class ConnectedLineTool {
             options.counted = true;
 
             line = ObjectFactory.buildLine(options, startPoints);
-            var lengthText = Decoration.drawLengthText("", { groupType: options.groupType });
+            var lengthText = Decoration.drawLengthText('', { groupType: options.groupType });
             Decoration.attach(line, lengthText, false);
             lines.push(line);
             ActiveCanvas.canvas.add(line);
 
-            var connection: ObjectConnection[] = [{ attach: "start", line: line }];
+            var connection: ObjectConnection[] = [{ attach: 'start', line: line }];
 
             Connection.connect(lastCircle, connection);
 
@@ -297,9 +321,14 @@ export default class ConnectedLineTool {
         }
 
         if (ActiveKeys.keys.active) {
-          if (ActiveKeys.keys.active.toUpperCase() === Config.keybindings["disconnect"].toUpperCase()) {
+          if (ActiveKeys.keys.active.toUpperCase() === Config.keybindings['disconnect'].toUpperCase()) {
             polarActive = false;
-          } else if ((ActiveCanvas.polarMode && ActiveKeys.keys.active.toUpperCase() !== Config.keybindings["polar"].toUpperCase()) || (!ActiveCanvas.polarMode && ActiveKeys.keys.active.toUpperCase() === Config.keybindings["polar"].toUpperCase())) {
+          } else if (
+            (ActiveCanvas.polarMode &&
+              ActiveKeys.keys.active.toUpperCase() !== Config.keybindings['polar'].toUpperCase()) ||
+            (!ActiveCanvas.polarMode &&
+              ActiveKeys.keys.active.toUpperCase() === Config.keybindings['polar'].toUpperCase())
+          ) {
             polarActive = true;
           } else {
             polarActive = false;
@@ -316,11 +345,13 @@ export default class ConnectedLineTool {
 
         if (line.decorations) line.showDecorations(false);
 
-
-        
         redrawLine(event);
 
-        if (ActiveKeys.keys && ActiveKeys.keys.active && ActiveKeys.keys.active.toUpperCase() === Config.keybindings["disconnect"].toUpperCase()) {
+        if (
+          ActiveKeys.keys &&
+          ActiveKeys.keys.active &&
+          ActiveKeys.keys.active.toUpperCase() === Config.keybindings['disconnect'].toUpperCase()
+        ) {
           line.counted = false;
           line.length = 0;
         } else {
@@ -339,8 +370,7 @@ export default class ConnectedLineTool {
         line.setCoords();
         line.visible = true;
         ActiveCanvas.canvas.requestRenderAll();
-      }
-      else if(line){
+      } else if (line) {
         line.visible = false;
       }
     });
@@ -357,18 +387,14 @@ export default class ConnectedLineTool {
         y2 = pointer.y;
       }
 
-      line
-        .set({ x2: x2, y2: y2 })
-        .set("scaleX", 1)
-        .set("scaleY", 1);
+      line.set({ x2: x2, y2: y2 }).set('scaleX', 1).set('scaleY', 1);
     }
 
-    ActiveCanvas.canvas.on("key:down", function(e: any) {
+    ActiveCanvas.canvas.on('key:down', function (e: any) {
       if (isConnectedLine()) {
-
         if (e.which === Constants.KEY_CODES.Enter) {
           /* end run */
-          if(ActiveRun.valid) endRun(false, true);
+          if (ActiveRun.valid) endRun(false, true);
         } else if (e.which === Constants.KEY_CODES.Escape) {
           if (objectsToSave.length > 1) {
             e.preventDefault(); //keep esc from reaching the ticksheet
@@ -377,7 +403,7 @@ export default class ConnectedLineTool {
           } else {
             cancelRun(false);
           }
-        } else if (e.key === Config.keybindings["disconnect"]) {
+        } else if (e.key === Config.keybindings['disconnect']) {
           //disconnected Run
           line.counted = false;
           line.length = 0;
@@ -392,13 +418,13 @@ export default class ConnectedLineTool {
       }
     });
 
-    ActiveCanvas.canvas.on(Constants.EVENTS.endRun, function(e: any) {
+    ActiveCanvas.canvas.on(Constants.EVENTS.endRun, function (e: any) {
       if (isConnectedLine()) {
         endRun(e.continueRun, false);
       }
     });
 
-    ActiveCanvas.canvas.on(Constants.EVENTS.setElevation, function(e: any) {
+    ActiveCanvas.canvas.on(Constants.EVENTS.setElevation, function (e: any) {
       if (isConnectedLine()) {
         setElevation(e.elevation);
       }
@@ -418,7 +444,7 @@ export default class ConnectedLineTool {
           top: 0,
           radius: 0,
           solidStroke: true,
-          bindObj: {}
+          bindObj: {},
         };
         elevationChanged = false;
         var elevationPoint = objectsToSave[objectsToSave.length - 1];
@@ -428,12 +454,17 @@ export default class ConnectedLineTool {
         bindInfo.radius = elevationPoint.radius;
         elevationPoint.elevation = elevation;
 
-        var indicatorStyle = elevationPoint.elevation > 0 ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
+        var indicatorStyle =
+          elevationPoint.elevation > 0 ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
         crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
         Decoration.attach(elevationPoint, crossPoint.line1, true);
         Decoration.attach(elevationPoint, crossPoint.line2, true);
 
-        var elevationText = Decoration.drawElevationText(elevationPoint.elevation, Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
+        var elevationText = Decoration.drawElevationText(
+          elevationPoint.elevation,
+          Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          null
+        );
         Decoration.attach(elevationPoint, elevationText, true);
 
         if (elevationPoint.decorations) {
@@ -466,8 +497,8 @@ export default class ConnectedLineTool {
           var x = 0;
 
           for (var i = 0; i < objectsToSave.length; i++) {
-            if (objectsToSave[i].type === "line") {
-              var result = $.grep(isoLengthEntries, function(e) {
+            if (objectsToSave[i].type === 'line') {
+              var result = $.grep(isoLengthEntries, function (e) {
                 return e.ordinal === objectsToSave[i].ordinal;
               });
               if (result.length > 0) {
@@ -520,7 +551,7 @@ export default class ConnectedLineTool {
             groupId: options.groupId,
             length: groupCount.countedLength,
             count: groupCount.countedCount,
-            segment: groupCount.countedSegments
+            segment: groupCount.countedSegments,
           };
           drawingCounts.push(drawingCount);
         }
@@ -535,7 +566,7 @@ export default class ConnectedLineTool {
             groupId: options.groupId,
             length: groupCount.countedLength,
             count: groupCount.countedCount,
-            segment: groupCount.countedSegments
+            segment: groupCount.countedSegments,
           };
           drawingCounts.push(drawingCount2);
         }
@@ -550,23 +581,24 @@ export default class ConnectedLineTool {
           //if more than one drawing in the continued run group we need the counts
 
           //if not continuing the run further consume the continued run localstorage info.
-          if (!continueRun) CallbackHandler.invoke({ name: "runContinuedSuccessfullyCallBack", type: "notify", data: {} });
+          if (!continueRun)
+            CallbackHandler.invoke({ name: 'runContinuedSuccessfullyCallBack', type: 'notify', data: {} });
         }
 
         if (continueRun) {
           //add multiDrawingLink to last circle in the run
 
           objectsToSave[objectsToSave.length - 1].multiDrawingLink = {
-            linkRevisionId: "PENDING",
-            linkDrawingName: "PENDING",
-            linkPointId: "PENDING",
+            linkRevisionId: 'PENDING',
+            linkDrawingName: 'PENDING',
+            linkPointId: 'PENDING',
             linkLength: 0,
             linkCount: 0,
             thisRevisionId: ActiveCanvas.drawingId,
             thisDrawingName: ActiveCanvas.drawingName,
             thisLength: groupCount.countedLength,
             thisCount: groupCount.countedCount,
-            allCounts: drawingCounts
+            allCounts: drawingCounts,
           };
 
           objectsToSave[objectsToSave.length - 1].supportHover = true;
@@ -589,22 +621,32 @@ export default class ConnectedLineTool {
             vertexStroke: objectsToSave[objectsToSave.length - 1].vertexStroke,
             baseVertexStroke: objectsToSave[objectsToSave.length - 1].baseVertexStroke,
             strokeWidth: objectsToSave[objectsToSave.length - 2].strokeWidth, //get stroke width from line to account for max line width, circle gets reduced automatically.
-            groupType: "connectedLine",
+            groupType: 'connectedLine',
             takeoffId: objectsToSave[objectsToSave.length - 1].takeoffId,
-            takeoffItem: objectsToSave[objectsToSave.length - 1].takeoffItem
+            takeoffItem: objectsToSave[objectsToSave.length - 1].takeoffItem,
           };
 
-          CallbackHandler.invoke({ name: Constants.CALLBACK.continueRunCallBack, type: "notify", data: { runInfo: runInfo } });
+          CallbackHandler.invoke({
+            name: Constants.CALLBACK.continueRunCallBack,
+            type: 'notify',
+            data: { runInfo: runInfo },
+          });
         }
 
         objectsToSave[objectsToSave.length - 1].line2 = null;
         objectsToSave[objectsToSave.length - 1].line2Id = -1;
         Utilities.setObjectsSelectionBehavior(objectsToSave);
-        if(runEndedFromCanvas) {
-                 DataSerializer.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true, context: null, runEnded: runEndedFromCanvas}); 
+        if (runEndedFromCanvas) {
+          DataSerializer.saveObjects(objectsToSave, {
+            isNew: false,
+            unCount: false,
+            notify: true,
+            context: null,
+            runEnded: runEndedFromCanvas,
+          });
         }
 
-        CallbackHandler.invoke({ name: Constants.CALLBACK.endRunCallBack, type: "notify", data: {} });
+        CallbackHandler.invoke({ name: Constants.CALLBACK.endRunCallBack, type: 'notify', data: {} });
         resetToolState();
         ActiveCanvas.canvas.requestRenderAll();
       } else {
@@ -613,7 +655,7 @@ export default class ConnectedLineTool {
       }
     }
 
-    ActiveCanvas.canvas.on(Constants.EVENTS.cancelRun, function(external: any) {
+    ActiveCanvas.canvas.on(Constants.EVENTS.cancelRun, function (external: any) {
       if (isConnectedLine()) {
         cancelRun(external);
       }
@@ -627,23 +669,29 @@ export default class ConnectedLineTool {
 
       //remove last circle and last saved line
       ActiveCanvas.canvas.remove(objectsToSave[objectsToSave.length - 1]);
-      if (objectsToSave[objectsToSave.length - 1].decorations) objectsToSave[objectsToSave.length - 1].removeDecorations();
+      if (objectsToSave[objectsToSave.length - 1].decorations)
+        objectsToSave[objectsToSave.length - 1].removeDecorations();
       objectsToSave.pop();
       ActiveCanvas.canvas.remove(objectsToSave[objectsToSave.length - 1]);
-      if (objectsToSave[objectsToSave.length - 1].decorations) objectsToSave[objectsToSave.length - 1].removeDecorations();
+      if (objectsToSave[objectsToSave.length - 1].decorations)
+        objectsToSave[objectsToSave.length - 1].removeDecorations();
       objectsToSave.pop();
       if (objectsToSave.length > 1) {
         line = objectsToSave[objectsToSave.length - 1].connections[1].line;
       } else if (objectsToSave.length === 1) {
         line = objectsToSave[objectsToSave.length - 1].connections[0].line;
       }
-      options.ordinal = options.ordinal - 2; 
+      options.ordinal = options.ordinal - 2;
       ActiveCanvas.canvas.add(line);
       line.showDecorations(false);
       ActiveCanvas.canvas.requestRenderAll();
       ActiveRun.run = objectsToSave;
 
-      CallbackHandler.invoke({ name: Constants.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) } });
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.getCurrentRunCallBack,
+        type: 'notify',
+        data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) },
+      });
     }
 
     function cancelRun(external: boolean) {
@@ -654,7 +702,8 @@ export default class ConnectedLineTool {
 
       for (var obj in objectsToSave) {
         if (objectsToSave.hasOwnProperty(obj)) {
-          if (ActiveTool.tool.isAddition && obj > (additionStarts - 1).toString()) { //TODO verify this didnt break things
+          if (ActiveTool.tool.isAddition && obj > (additionStarts - 1).toString()) {
+            //TODO verify this didnt break things
             if (objectsToSave[obj].decorations) {
               objectsToSave[obj].removeDecorations();
             }
@@ -674,9 +723,12 @@ export default class ConnectedLineTool {
       if (ActiveCanvas.adderMode) {
         ActiveCanvas.adderMode = false;
       }
-      CallbackHandler.invoke({ name: Constants.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external, groupId: options.groupId } });
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.cancelRunCallBack,
+        type: 'notify',
+        data: { external: external, groupId: options.groupId },
+      });
       resetToolState();
-
     }
 
     function resetToolState() {
@@ -690,25 +742,29 @@ export default class ConnectedLineTool {
       isoLengthEntries = [];
       lineWithoutLength = false;
       additionStarts = 0;
-      keyboardCapturedData = "";
+      keyboardCapturedData = '';
       groupCount = null;
       currentElevation = 0;
       elevationChange = 0;
       ActiveTool.properties.elevation = 0;
       elevationChanged = false;
-     // self.sendKeyboardInfo("clear", { category: "", isCapturing: false, capture: "" }); todo refactored out
+      // self.sendKeyboardInfo("clear", { category: "", isCapturing: false, capture: "" }); todo refactored out
       Utilities.resetActiveTool();
-      CallbackHandler.invoke({ name: Constants.CALLBACK.displayVerticalInputCallback, type: "notify", data: { displayState: false } });
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.displayVerticalInputCallback,
+        type: 'notify',
+        data: { displayState: false },
+      });
     }
 
     function resetOptions(options = {}) {
       return Object.assign(options, {
-        groupId: "",
-        groupType: "connectedLine",
+        groupId: '',
+        groupType: 'connectedLine',
         ordinal: 0,
         counted: true,
         detailScaleMultiplier: null,
-        workspaceId: "",
+        workspaceId: '',
         elevation: 0,
         radius: 1,
         takeoffId: null,
@@ -733,6 +789,5 @@ export default class ConnectedLineTool {
         layerId: undefined,
       });
     }
-  };
-
+  }
 }

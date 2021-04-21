@@ -1,19 +1,17 @@
-import ActiveCanvas from "../+state/active-canvas";
-import ActiveTool from "../+state/active-tool";
-import Config from "../config/config";
-import Constants from "../config/constants";
-import CallbackHandler from "./callback-handler";
-import Selector from "./selector";
-import Utilities from "./utilities";
+import ActiveCanvas from '../+state/active-canvas';
+import ActiveTool from '../+state/active-tool';
+import Config from '../config/config';
+import Constants from '../config/constants';
+import CallbackHandler from './callback-handler';
+import Selector from './selector';
+import Utilities from './utilities';
 
-  /**
-   * data persistence functions
-   * packages annotation data and passes it out of MEP.Canvas via call backs to angular for contacting the api.
-   * TODO: delete needs revisting, it's fugly
-   */
+/**
+ * data persistence functions
+ * packages annotation data and passes it out of MEP.Canvas via call backs to angular for contacting the api.
+ * TODO: delete needs revisting, it's fugly
+ */
 export default class DataSerializer {
-
-
   static serializeObject(objectToSerialize: any) {
     if (objectToSerialize.id === undefined) {
       objectToSerialize.id = Utilities.generateGuid();
@@ -56,7 +54,7 @@ export default class DataSerializer {
       industry: objectToSerialize.industry,
       multiDrawingLink: objectToSerialize.multiDrawingLink,
       linkedView: objectToSerialize.linkedView,
-      searchId: objectToSerialize.searchId
+      searchId: objectToSerialize.searchId,
       // connectionIds: objectToSerialize.connectionIds
     };
   }
@@ -139,11 +137,18 @@ export default class DataSerializer {
         objects.push(object);
         //  objects.push(objectsToSave[obj]);
         //TODO remove side effects
-        if (Config.renderShadows && hasShadow) objectsToSave[obj].set('shadow', new fabric.Shadow(Utilities.drawShadow(Config.UNLINKED_SHADOW)));
+        if (Config.renderShadows && hasShadow)
+          objectsToSave[obj].set('shadow', new fabric.Shadow(Utilities.drawShadow(Config.UNLINKED_SHADOW)));
       }
     }
     // prevent null saves
-    if (objects.length > 0) CallbackHandler.invoke({ name: Constants.CALLBACK.saveAnnotationsCallBack, type: "data", action: "save", data: { objects: objects, options: options, groupCount: groupCount } });
+    if (objects.length > 0)
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.saveAnnotationsCallBack,
+        type: 'data',
+        action: 'save',
+        data: { objects: objects, options: options, groupCount: groupCount },
+      });
   }
 
   /**
@@ -193,9 +198,9 @@ export default class DataSerializer {
       if (object.connectionIds.length === 2) {
         //delete and reconnect
         //remove line connection from object to next vertex (ordinal +1)
-        const exitLineIdx = object.connectionIds.findIndex((x: { attach: string; }) => x.attach === "start");
+        const exitLineIdx = object.connectionIds.findIndex((x: { attach: string }) => x.attach === 'start');
         const exitLineId = object.connectionIds[exitLineIdx].lineId;
-        const exitLineConnectIdx = object.connections.findIndex((x: { line: { id: any; }; }) => x.line.id === exitLineId);
+        const exitLineConnectIdx = object.connections.findIndex((x: { line: { id: any } }) => x.line.id === exitLineId);
         Utilities.destroyObject(object.connections[exitLineConnectIdx].line);
         Utilities.deleteLineConnections(object.connectionIds[exitLineIdx].lineId, objectGroup);
         Utilities.connectLineByOrdinal([object.connections[0]], object.ordinal + 2, objectGroup);
@@ -203,7 +208,7 @@ export default class DataSerializer {
     }
 
     //if tools are active get out
-    if (ActiveTool.tool.name === "connectedPolygon" || ActiveTool.tool.name === "connectedLine") {
+    if (ActiveTool.tool.name === 'connectedPolygon' || ActiveTool.tool.name === 'connectedLine') {
       return false;
     }
 
@@ -216,12 +221,13 @@ export default class DataSerializer {
 
     Utilities.clearCanvasTextObjects();
     var removeGroup;
-    if (object.groupType === "dimensionLine" || object.groupType === "arrow" || object.groupType === "connectedPolygon") removeGroup = true;
+    if (object.groupType === 'dimensionLine' || object.groupType === 'arrow' || object.groupType === 'connectedPolygon')
+      removeGroup = true;
 
     var objectsToDelete = [];
     var objectsToSave = [];
 
-    if (options.removeGroup === false && object.type === "line") {
+    if (options.removeGroup === false && object.type === 'line') {
       return false;
     }
 
@@ -250,7 +256,13 @@ export default class DataSerializer {
         // handle connections
         if (object.line1Id || object.line2Id || (object.connectionIds && object.connectionIds.length > 0)) {
           if (!Utilities.isDisconnectedGroupValid(object)) {
-            CallbackHandler.invoke({ name: Constants.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete a disconnected segment, press Shift+DEL to delete the whole object." } });
+            CallbackHandler.invoke({
+              name: Constants.CALLBACK.notifyActionPreventedCallBack,
+              type: 'notify',
+              data: {
+                message: 'You cannot delete a disconnected segment, press Shift+DEL to delete the whole object.',
+              },
+            });
             return false;
           }
           deleteObjectLines(object);
@@ -266,7 +278,7 @@ export default class DataSerializer {
     Utilities.destroyObject(object);
 
     ActiveCanvas.canvas.requestRenderAll();
-    CallbackHandler.invoke({ name: Constants.CALLBACK.startLoadScreenCallBack, type: "notify", data: {} });
+    CallbackHandler.invoke({ name: Constants.CALLBACK.startLoadScreenCallBack, type: 'notify', data: {} });
 
     if (!options.removeGroup) {
       objectsToSave = Selector.getObjectGroup(objectGroupId);
@@ -275,14 +287,33 @@ export default class DataSerializer {
     if (objectsToSave.length > 0) {
       Utilities.selectObjectsByGroup(object.groupId);
       var updatedGroup = Selector.getObjectGroup(object.groupId);
-      CallbackHandler.invoke({ name: Constants.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: updatedGroup, isExternal: false } });
-      DataSerializer.saveObjects(updatedGroup, { isNew: false, unCount: false, notify: true, context: null, recalcOrdinal: true });
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.objectsSelectedCallBack,
+        type: 'notify',
+        data: { group: updatedGroup, isExternal: false },
+      });
+      DataSerializer.saveObjects(updatedGroup, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        recalcOrdinal: true,
+      });
     } else {
-      CallbackHandler.invoke({ name: Constants.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: Utilities.isCanvasEmpty(), deletedAll: true, hardDelete: options.hardDelete } });
-      CallbackHandler.invoke({ name: Constants.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.deleteAnnotationCallBack,
+        type: 'data',
+        action: 'delete',
+        data: {
+          objects: objectsToDelete,
+          isCanvasEmpty: Utilities.isCanvasEmpty(),
+          deletedAll: true,
+          hardDelete: options.hardDelete,
+        },
+      });
+      CallbackHandler.invoke({ name: Constants.CALLBACK.completeLoadScreenCallBack, type: 'notify', data: {} });
     }
 
     return true;
   }
-
 }
