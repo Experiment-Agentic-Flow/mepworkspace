@@ -12,28 +12,13 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
-
     junitReporter: {
+      ...baseConfig.junitReporter,
       outputDir: '../../testreports/contentbrowser',
       outputFile: 'contentbrowser.xml',
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null
     },
-
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
-
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html'
-        }
-      },
       dir: join(__dirname, '../../testreports/contentbrowser/coverage'),
       thresholds: {
         emitWarning: false,

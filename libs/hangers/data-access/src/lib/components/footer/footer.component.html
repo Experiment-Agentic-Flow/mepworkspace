@@ -1,22 +1,22 @@
 <div class="container-selector-buttons">
-  <dx-button
-    class="ok_button"
-    [disabled]="!placeButtonEnableState"
-    type="default"
-    [text]="placeButtonTextName | transloco"
-    [focusStateEnabled]="placeButtonEnableState"
-    (onClick)="sendPlaceRequest()"
-  >
-  </dx-button>
 
-  <dx-button
-    class="cancel_button"
-    [disabled]="!cancelButtonEnableState"
-    type="default"
-    [text]="cancelButtonTextName | transloco"
-    [focusStateEnabled]="cancelButtonEnableState"
-    (onClick)="sendCancelRequest()"
+  <hcworkspace-button
+      [label]="placeButtonTextName | transloco"
+      [isPrimary]="true"
+      class="ok_button"
+      (click)="sendPlaceRequest()"
+      [isDisabled]="!placeButtonEnableState"
   >
-  </dx-button>
+  </hcworkspace-button>
+
+  <hcworkspace-button
+      [label]="cancelButtonTextName | transloco"
+      [isPrimary]="false"
+      class="cancel_button"
+      (click)="sendPlaceRequest()"
+      [isDisabled]="!cancelButtonEnableState"
+  >
+  </hcworkspace-button>
+  
   <mep-hangers-spinner></mep-hangers-spinner>
 </div>
