@@ -1,3 +1,3 @@
 export interface TakeoffBase {
-    detailScaleMultiplier: number;
+  detailScaleMultiplier: number;
 }
