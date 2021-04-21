@@ -58,7 +58,7 @@ describe('LoginEffects', () => {
     });
   });
   
-  it('should dispatch CustomerSelected on NewCustomerSelection', (done) => {
+  it('should dispatch CustomerSelected on NewCustomerSelection', () => {
     const customer = <any>{ accountId: '1234' };
     
     actions$ = hot('a', { a: new NewCustomerSelection(customer) });
