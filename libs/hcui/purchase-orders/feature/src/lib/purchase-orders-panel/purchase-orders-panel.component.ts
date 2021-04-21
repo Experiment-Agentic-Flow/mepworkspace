@@ -90,7 +90,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
         return contact.email ? contact.email.trim() : '';
       }
 
-      const fullName = [firstName, lastName].join(' ');
+      const fullName = [firstName, lastName].join(' ').trim();
       const formattedName = company ? `${fullName} (${company})` : fullName;
 
       return formattedName;
