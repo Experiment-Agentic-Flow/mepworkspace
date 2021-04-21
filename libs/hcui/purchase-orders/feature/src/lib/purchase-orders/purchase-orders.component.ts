@@ -52,8 +52,8 @@ export class PurchaseOrdersComponent implements OnInit {
     this.isBusy$ = this.purchaseOrdersFacade.busySpinnerStatus$;
     this.translateStatus = this.translateStatus.bind(this);
     this.isPanelOpen$ = this.purchaseOrdersFacade.isPanelOpen$;
-    this.stateService.isFeatureSites$.pipe(take(1)).subscribe((isFeatureSites) => {
-      if (isFeatureSites) {
+    this.stateService.isfeatureContractManagement$.pipe(take(1)).subscribe((isfeatureContractManagement) => {
+      if (isfeatureContractManagement) {
         this.purchaseOrdersFacade.loadSites();
         this.sites$ = this.stateService.sites$;
       }
