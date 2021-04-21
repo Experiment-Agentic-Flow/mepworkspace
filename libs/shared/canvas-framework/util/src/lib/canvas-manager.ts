@@ -1050,64 +1050,29 @@ export class CanvasManager implements IMEPCanvas {
     }
   }
 
-  //TODO: update with utils and better get by group
-  changeAnnotationZOrder(object: any, direction: any) {
-    // direction = 'forward, backward, front, back'
-    // move the annotation up or down depending on the supplied direction
-
-    // if object belongs to a group, get each object in the group and update it with the same z-order.
-    // resave the object(s) to the database TODO: save doesn't appear to persist, I think fabric gives them new zorders when theyre rendered from the json
-    var objectsToSave = [];
-    if (object.groupId !== '' && object.groupId !== undefined && object.groupId !== '') {
-      var objects = ActiveCanvas.canvas.getObjects() as any;
-
-      for (var obj in objects) {
-        if (objects.hasOwnProperty(obj)) {
-          if (objects[obj].groupId === object.groupId) {
-            switch (direction) {
-              case 'forward':
-                ActiveCanvas.canvas.bringForward(objects[obj]);
-                break;
-              case 'backward':
-                ActiveCanvas.canvas.sendBackwards(objects[obj]);
-                break;
-              case 'front':
-                ActiveCanvas.canvas.bringToFront(objects[obj]);
-                break;
-              case 'back':
-                ActiveCanvas.canvas.sendToBack(objects[obj]);
-                break;
-              default:
-                return; // do nothing if no direction supplied
-            }
-            objectsToSave.push(objects[obj]);
-          }
-        }
-      }
-    } else {
-      // move zorder
-      switch (direction) {
-        case 'forward':
-          ActiveCanvas.canvas.bringForward(object);
-          break;
-        case 'backward':
-          ActiveCanvas.canvas.sendBackwards(object);
-          break;
-        case 'front':
-          ActiveCanvas.canvas.bringToFront(object);
-          break;
-        case 'back':
-          ActiveCanvas.canvas.sendToBack(object);
-          break;
-        default:
-          return; // do nothing if no direction supplied
-      }
-      objectsToSave.push(object);
+  changeAnnotationZOrder(object, direction: 'forward' | 'backward' | 'front' | 'back') {
+    let changeOrderFuncName;
+    switch (direction) {
+      case 'forward':
+        changeOrderFuncName = 'bringForward';
+        break;
+      case 'backward':
+        changeOrderFuncName = 'sendBackwards';
+        break;
+      case 'front':
+        changeOrderFuncName = 'bringToFront';
+        break;
+      case 'back':
+        changeOrderFuncName = 'sendToBack';
+        break;
+      default:
+        return;
     }
 
-    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: false, context: null });
+    const objects = Selector.getGroupByObject(object);
+    objects.forEach((obj) => ActiveCanvas.canvas[changeOrderFuncName](obj));
 
-    objectsToSave.length = 0;
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   hideAnnotations() {
