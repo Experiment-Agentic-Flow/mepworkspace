@@ -9,6 +9,9 @@
       <div class="current-user-container">
         <i class="ticons ticons-account_circle user-photo"></i>
         <div class="current-user-info">
+          <div id="current-user-company" class="company-name">
+            {{(selectedCustomer$ | async)?.accountName}}
+          </div>
           <div id="current-user-name" class="user-name">
             {{(userName$ | async)}}
           </div>

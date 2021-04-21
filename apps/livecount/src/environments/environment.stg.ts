@@ -9,4 +9,12 @@ export const environment: IEnvironment = {
   consumerKey: '4kvij4F7wF2QcVnwxZ3QvShL8t4a',
   logoutUrl: 'https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications',
+
+  productSKUs: [
+    //TODO:
+  ],
+  trialproductSKUs: [
+    //TODO:
+  ],
+  licenseURIv2: '', // TODO:
 };
