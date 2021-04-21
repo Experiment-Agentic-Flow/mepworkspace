@@ -9,25 +9,13 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../../testreports',
-      outputFile: 'estimate-models.xml',
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null
+      ...baseConfig.junitReporter,
+      outputDir: '../../../testreports/estimate-models',
+      outputFile: 'estimate-models.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html'
-        }
-      },
       dir: join(__dirname, '../../../testreports/estimate-models/coverage')
-    },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
+    }
   });
 };

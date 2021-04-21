@@ -1,0 +1,17 @@
+<div fxFlexFill fxLayout="column" [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100" *transloco="let t; read:'menu'">
+  <div fxFlex="42px" fxLayoutAlign="start center">
+    <mep-top-navigation (hamburgerButtonIsClicked)="hamburgerClickEventHandler($event)"></mep-top-navigation>
+  </div>
+
+  <div fxFlex fxFlexFill fxLayout="row">
+    <div [fxFlex]="sidebarWidth">
+      <mep-left-navigation></mep-left-navigation>
+    </div>
+    <div fxFlex>
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>
+
+<!--<mep-version></mep-version> -->
+<hotkeys-cheatsheet></hotkeys-cheatsheet>
