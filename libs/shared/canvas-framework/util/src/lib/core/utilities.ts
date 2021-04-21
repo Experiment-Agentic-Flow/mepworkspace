@@ -305,6 +305,11 @@ export default class Utilities {
     }
   }
 
+  static remove(obj: fabric.Object, canvas = obj.canvas) {
+    canvas?.remove(obj);
+    return canvas;
+  }
+
   static resetActiveTool() {
     ActiveTool.setDefaultTool();
     ActiveCanvas.canvas.defaultCursor = 'grab';
