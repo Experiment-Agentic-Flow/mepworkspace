@@ -8,28 +8,13 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
-
     junitReporter: {
       ...baseConfig.junitReporter,
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null,
       outputDir: join(__dirname, '../../../../testreports/teklamep-productselector-gainsight'),
       outputFile: 'teklamep-productselector-gainsight.xml'
     },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
-
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html'
-        }
-      },
       dir: join(__dirname, '../../../../testreports/teklamep-productselector-gainsight/coverage'),
       thresholds: {
         emitWarning: false,
