@@ -396,7 +396,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         break;
       case CANVAS_CALLBACK.endRunCallBack:
-        this.commitTakeoff();
+        this.endRun();
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
@@ -446,12 +446,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   processCommandRequest(command: string) {
     switch (command) {
       case COMMAND.endRun:
-        if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.onFormSubmit();
-        }
-        else {
-          this.takeoffAddItemComponent.itemQuantity.onFormSubmit();
-        }
+        this.endRun();
         break;
       case COMMAND.cancelRun:
         if (this.takeoffMode === TakeoffMode.NewCustomItem) {
@@ -908,6 +903,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
+  endRun(){
+    if (this.takeoffMode === TakeoffMode.NewCustomItem) {
+      this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.onFormSubmit();
+    }
+    else {
+      this.takeoffAddItemComponent.itemQuantity.onFormSubmit();
+    }
+  }
+
   //Save the estimate item and the annotations
   commitTakeoff() {
     if (!this.isItemValid()) {
@@ -1015,7 +1019,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     const { id, measureType } = this.newCustomItem;
     const customItem = { ...eventObject.estimateItem, id, measureType, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name} as EstimateLineItem;
     this.stateService.setSelectedEstimateLineItem(customItem);
-    this.stateService.addEstimateItem(eventObject.estimateItem, eventObject.node);
+    this.stateService.addEstimateItem(customItem, eventObject.node);
     this.newCustomItem.quantity = eventObject.estimateItem.quantity;
     this.commitTakeoff();
   }
