@@ -3,6 +3,7 @@ import * as $ from 'jquery';
 import Config from '../config/config';
 import Calculate from './calculate';
 import ActiveCanvas from '../+state/active-canvas';
+import Utilities from './utilities';
 
 /** object decorations
  * build object with Decorations.draw<OBJECT>
@@ -130,7 +131,7 @@ export default class Decoration {
     return crossPoint;
   }
 
-  static attach(object: any, decoration: any, persist: boolean) {
+  static attach(object: any, decoration: any, persist = false) {
     object.decorations = object.decorations || [];
     object.persistDecorations = persist;
 
@@ -140,95 +141,89 @@ export default class Decoration {
       object.decorations.push(decoration);
     }
 
-    object.updateDecorations =
-      object.updateDecorations ||
-      function (updateText: boolean) {
-        object.decorations.forEach(function (decoration: any) {
-          if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
-            var point = Decoration.getDecorationBindingPoint(object, decoration);
-            var text = updateText ? Decoration.updateDecorationText(object, decoration) : decoration.text;
+    object.updateDecorations ||= (updateText: boolean) => {
+      object.decorations.forEach((decoration: any) => {
+        if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+          const point = Decoration.getDecorationBindingPoint(object, decoration);
+          const text = updateText ? Decoration.updateDecorationText(object, decoration) : decoration.text;
 
-            decoration.set({ left: point.x, top: point.y, text: text });
+          decoration.set({ left: point.x, top: point.y, text });
+        }
+      });
+    };
+
+    object.showDecorations ||= (show: boolean, flattenCrossPoints: boolean) => {
+      object.decorations.forEach((decoration) => {
+        let showDecoration = show;
+        if (!object.visible) {
+          //if object is not visible we really shouldnt be showing the decoration
+          showDecoration = false;
+        } else if (decoration.persist && Config.showAdderAndElevation) {
+          showDecoration = true;
+        }
+
+        if (showDecoration) {
+          _showDecoration(decoration);
+        } else {
+          _hideDecoration(decoration);
+        }
+      });
+
+      delete object.visibleDecorations; // reset the value for visibleDecorations
+
+      function _showDecoration(decoration) {
+        if (decoration.isVisible) {
+          //do nothing
+          return;
+        }
+
+        if (
+          object.counted ||
+          (object.adder && object.adder > 0) ||
+          (object.elevation && object.elevation > 0) ||
+          decoration.persist
+        ) {
+          let visible = true;
+          if (decoration.specialType === 'adderDecoration' || decoration.specialType === 'elevationDecoration') {
+            visible = Boolean(Config.showAdderAndElevation || object.visibleDecorations);
           }
-        });
-      };
 
-    object.showDecorations =
-      object.showDecorations ||
-      function (show: boolean, flatten: boolean) {
-        object.decorations.forEach(function (decoration: any) {
-          if (!object.visible) {
-            //if object is not visible we really shouldnt be showing the decoration
-            ActiveCanvas.canvas.remove(decoration);
-            decoration.isVisible = decoration.visible = false;
-          } else if (show && decoration.isVisible) {
-            //do nothing
-          } else if (
-            show &&
-            (object.counted ||
-              (object.adder && object.adder > 0) ||
-              (object.elevation && object.elevation > 0) ||
-              decoration.persist)
-          ) {
-            var visible = true;
+          decoration.visible = decoration.isVisible = visible;
+          decoration.hidden = !visible;
 
-            if (decoration.specialType === 'adderDecoration' || decoration.specialType === 'elevationDecoration') {
-              visible = Config.showAdderAndElevation || object.visibleDecorations === true; // object.visibleDecorations can be undefined and (false || undefined = undefined)
-            }
-
-            if (decoration.specialType === 'crossPoint') {
-              // display always the crossPoint
-              visible = true;
-            }
-
-            decoration.visible = decoration.isVisible = visible;
-            decoration.hidden = !visible;
-            ActiveCanvas.canvas.add(decoration);
-
-            if (flatten && decoration.specialType === 'crossPoint') {
-              decoration.sendToBack();
-            }
-          } else if (!show) {
-            if (decoration.specialType === 'crossPoint') {
-              // display always the crossPoint
-              return;
-            }
-
-            if (decoration.persist) {
-              if (Config.showAdderAndElevation) {
-                if (!decoration.isVisible) {
-                  decoration.visible = decoration.isVisible = true;
-                  ActiveCanvas.canvas.add(decoration);
-
-                  if (flatten && decoration.specialType === 'crossPoint') decoration.sendToBack();
-                }
-              } else {
-                decoration.isVisible = decoration.visible = false;
-                ActiveCanvas.canvas.remove(decoration);
-              }
-            } else {
-              decoration.isVisible = decoration.visible = false;
-              ActiveCanvas.canvas.remove(decoration);
-            }
+          if (decoration.visible) {
+            const canvas = object.canvas || ActiveCanvas.canvas;
+            canvas.add(decoration);
           }
-        });
 
-        object.visibleDecorations = false; // reset the value for visibleDecorations
-      };
+          if (flattenCrossPoints && decoration.specialType === 'crossPoint') {
+            decoration.sendToBack();
+          }
+        }
+      }
 
-    object.removeDecorations =
-      object.removeDecorations ||
-      function () {
-        object.decorations.forEach(function (decoration: any) {
-          ActiveCanvas.canvas.remove(decoration);
-        });
-        object.decorations.length = 0;
-      };
+      function _hideDecoration(decoration) {
+        if (decoration.specialType === 'crossPoint') {
+          // cannot hide cross point
+          return;
+        }
+
+        decoration.isVisible = decoration.visible = false;
+        Utilities.remove(decoration);
+      }
+    };
+
+    object.removeDecorations ||= () => {
+      object.decorations.forEach((decoration) => {
+        Utilities.remove(decoration);
+      });
+      object.decorations.length = 0;
+    };
   }
 
   //update object decoration according to type,
   static updateDecorationText(object: any, decoration: any) {
-    var text;
+    var text: string;
     switch (decoration.specialType) {
       case 'lengthDecoration':
         text = object.length + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object length
@@ -258,7 +253,7 @@ export default class Decoration {
   //gets the location to bind the decoration based on object type and decoration.position
   //TODO: handle decoration.offset; distance from object in pixels
   static getDecorationBindingPoint(object: any, decoration: any) {
-    var point;
+    var point: { x: number; y: number };
     switch (object.type) {
       case 'line':
         point = Calculate.lineCenterPoint(object.x1, object.y1, object.x2, object.y2);
