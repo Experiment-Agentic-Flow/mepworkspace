@@ -20,30 +20,37 @@ describe('ContractsListColumnDefinition', () => {
         propertyName: 'id',
         expected: {
           dataField: 'id',
+          width: '15%',
         },
       },
       {
         propertyName: 'name',
         expected: {
           dataField: 'name',
+          width: '15%',
         },
       },
       {
         propertyName: 'description',
         expected: {
           dataField: 'description',
+          width: '40%',
         },
       },
       {
         propertyName: 'creationDate',
         expected: {
           dataField: 'creationDate',
+          width: '15%',
+          sortIndex: 0,
+          sortOrder: 'desc',
         },
       },
       {
         propertyName: 'status',
         expected: {
           dataField: 'status',
+          width: '15%',
         },
       },
     ];

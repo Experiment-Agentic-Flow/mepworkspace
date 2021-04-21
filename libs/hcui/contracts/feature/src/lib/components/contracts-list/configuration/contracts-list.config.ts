@@ -13,10 +13,13 @@ export class ContractsListConfig {
       columns: this.getGridColumns(),
       sorting: {
         mode: 'none',
-        showSortIndexes: false
+        showSortIndexes: false,
       },
       allowColumnResizing: false,
       allowColumnReordering: false,
+      editing: {
+        allowUpdating: false,
+      }
     });
   }
 
