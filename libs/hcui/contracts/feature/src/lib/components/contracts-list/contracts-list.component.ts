@@ -16,10 +16,8 @@ import { ContractsListConfig } from "./configuration/contracts-list.config";
 
 export class ContractsListComponent implements OnInit {
     gridOptions: MEPGridOptions;
-    dataSource$: Observable<DataSource>;
 
     constructor(
-        private translocoService: TranslocoService,
         private gridConfig: ContractsListConfig,
         private contractsService: ContractsService
     ) {
