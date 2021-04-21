@@ -22,6 +22,7 @@ import {
   FilterSummaryPricingUpdateItems,
   FilterSummaryMissingPriceItems,
   FilterSummaryMissingLaborItems,
+  ClearNotificationsFilter,
 } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 
@@ -357,5 +358,15 @@ describe('SummaryFacade', () => {
     subject.summaryGridLoaded$.subscribe(result => gridLoaded = result);
 
     expect(gridLoaded).toBeTruthy();
+  });
+
+  it('clearNotificationsFilter should dispatch a summary ClearNotificationsFilter action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.clearNotificationsFilter();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new ClearNotificationsFilter());
   });
 });
