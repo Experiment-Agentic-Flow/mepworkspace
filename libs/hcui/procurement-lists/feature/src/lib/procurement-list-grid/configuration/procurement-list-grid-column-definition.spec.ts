@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/hcui/procurement-lists/ui';
+import { DiscountMultiplierCellTemplateComponent, PriceLaborUnitCellTemplateComponent } from '@hcworkspace/hcui/procurement-lists/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { ProcurementListGridColumnDefinition } from './procurement-list-grid-column-definition';
 describe('ProcurementListGridColumnDefinition', () => {
@@ -67,9 +67,24 @@ describe('ProcurementListGridColumnDefinition', () => {
         propertyName: 'remainingQuantity',
         expected: {
           dataField: 'remainingQuantity',
-          alignment: 'left',
+          alignment: 'right',
           cssClass: 'read-only-cell',
           cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'pricePerUnit',
+        expected: {
+          dataField: 'priceLaborUnit',
+          alignment: 'left',
+          cssClass: 'read-only-cell',
+          customCellTemplate: {
+            templateName: 'priceLaborUnitTemplate',
+            component: PriceLaborUnitCellTemplateComponent,
+          },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowFiltering: true,
@@ -88,7 +103,7 @@ describe('ProcurementListGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'priceUnit',
+        propertyName: 'price',
         expected: {
           dataField: 'unitPrice',
           alignment: 'right',
@@ -166,7 +181,7 @@ describe('ProcurementListGridColumnDefinition', () => {
         propertyName: 'supplier',
         expected: {
           dataField: 'supplier',
-          alignment: 'right',
+          alignment: 'left',
           cssClass: 'read-only-cell',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -178,7 +193,7 @@ describe('ProcurementListGridColumnDefinition', () => {
         propertyName: 'manufacturer',
         expected: {
           dataField: 'manufacturer',
-          alignment: 'right',
+          alignment: 'left',
           cssClass: 'read-only-cell',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -190,7 +205,7 @@ describe('ProcurementListGridColumnDefinition', () => {
         propertyName: 'notes',
         expected: {
           dataField: 'notes',
-          alignment: 'right',
+          alignment: 'left',
           cssClass: 'read-only-cell',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
