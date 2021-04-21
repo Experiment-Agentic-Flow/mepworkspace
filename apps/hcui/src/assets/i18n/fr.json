@@ -664,7 +664,7 @@
     "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
     "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
     "laborGreater": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
-    "quantityMessage": "La quantité doit être un nombre compris entre 0,00 et 99999,00",
+    "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
     "assemblyQuantityMessage": "Quantité ne peut pas être égale à 0",
     "grid": {
       "catalogueNumber": "Référence catalogue",
