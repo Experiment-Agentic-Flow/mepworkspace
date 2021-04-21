@@ -8,9 +8,8 @@ describe('PurchaseOrderDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ PurchaseOrderDetailsComponent ]
-    })
-    .compileComponents();
+      declarations: [PurchaseOrderDetailsComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
