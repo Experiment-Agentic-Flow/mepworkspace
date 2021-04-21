@@ -1,9 +1,12 @@
+import { Category } from "./category";
+import { Status } from "./status";
+
 export interface DirectCost {
   id: string;
-  category: string;
+  category: Category;
   description: string;
-  status: string;
-  creationDate: Date;
+  status: Status;
+  creationDate?: Date;
   approvedDate?: Date;
   total: number;
   quantity?: number;

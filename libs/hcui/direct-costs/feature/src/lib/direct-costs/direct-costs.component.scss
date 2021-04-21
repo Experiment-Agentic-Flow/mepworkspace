@@ -1,6 +1,6 @@
 @import 'theme.scss';
 
-.direct-costs-container {
+#direct-costs-container {
   margin-left: -23px;
   margin-right: -23px;
 
@@ -10,7 +10,7 @@
     margin-right: 10px;
   }
 
-  .direct-costs-container-grid {
+  #direct-costs-container-grid {
     height: 94vh;
     padding-top: 55px;
   }

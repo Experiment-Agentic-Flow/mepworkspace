@@ -1,5 +1,7 @@
 import { using } from 'jasmine-test-cases';
+import { Category } from '../models/category';
 import { DirectCost } from '../models/direct-cost';
+import { Status } from '../models/status';
 import * as DirectCostsActions from './direct-costs.actions';
 import { DirectCostsState, initialState, reducer } from './direct-costs.reducer';
 
@@ -18,8 +20,8 @@ describe('DirectCosts Reducer', () => {
     const directCosts: DirectCost[] = [
       {
         id: '111',
-        status: 'draft',
-        category: 'test',
+        status: Status.Approved,
+        category: Category.GeneralExpenses,
         description: 'Description of the Direct Cost  1',
         creationDate: new Date('2021-01-25T06:28:18.000Z'),
         approvedDate: new Date('2021-01-25T08:28:18.000Z'),
@@ -30,8 +32,8 @@ describe('DirectCosts Reducer', () => {
       },
       {
         id: '222',
-        status: 'draft',
-        category: 'test',
+        status: Status.Approved,
+        category: Category.GeneralExpenses,
         description: 'Description of the Direct Cost  2',
         creationDate: new Date('2021-01-25T06:28:18.000Z'),
         approvedDate: new Date('2021-01-25T08:28:18.000Z'),

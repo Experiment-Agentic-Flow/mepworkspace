@@ -1,9 +1,10 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DirectCostsFacade, DirectCostsService } from '@hcworkspace/hcui/direct-costs/data-access';
+import { Category, DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
 import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DirectCost } from 'libs/hcui/direct-costs/data-access/src/lib/models/direct-cost';
+import { Status } from 'libs/hcui/direct-costs/data-access/src/lib/models/status';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { DirectCostsGridConfig } from './configuration/direct-costs-grid-config';
@@ -32,8 +33,8 @@ describe('DirectCostsGridComponent', () => {
   const directCosts: DirectCost[] = [
     {
       id: '111',
-      status: 'draft',
-      category: 'test',
+      status: Status.Approved,
+      category: Category.GeneralExpenses,
       description: 'Description of the Direct Cost  1',
       creationDate: new Date('2021-01-25T06:28:18.000Z'),
       approvedDate: new Date('2021-01-25T08:28:18.000Z'),
@@ -44,8 +45,8 @@ describe('DirectCostsGridComponent', () => {
     },
     {
       id: '222',
-      status: 'draft',
-      category: 'test',
+      status: Status.Approved,
+      category: Category.GeneralExpenses,
       description: 'Description of the Direct Cost 2',
       creationDate: new Date('2021-01-25T06:28:18.000Z'),
       approvedDate: new Date('2021-01-25T08:28:18.000Z'),
