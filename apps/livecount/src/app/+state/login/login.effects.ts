@@ -5,7 +5,10 @@ import {
   MepCredentialService
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, Effect, ofType } from '@ngrx/effects';
-import { tap } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
+
+// TODO: these libraries shared with hcui are not in a shared scope
+import { CustomerSelected, LicenseActionTypes, NewCustomerSelection } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Injectable()
 export class LoginEffects {
@@ -21,8 +24,7 @@ export class LoginEffects {
   redirectToHomePage$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LoginIsValid, MepAuthenticateActionTypes.SetToken),
     tap(() => {
-      // redirect to the home page
-      this.router.navigate(['']);
+      this.router.navigate(['customers']);
     })
   );
 
@@ -33,6 +35,26 @@ export class LoginEffects {
       this.window$.location.href = this.mepCredentialService.logoutUrl;
     })
   );
+
+  @Effect()
+  customerSelection$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.NewCustomerSelection),
+    map((action: NewCustomerSelection) => new CustomerSelected(action.payload))
+  );
+
+  @Effect({ dispatch: false })
+  sameCustomerSelection$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.SameCustomerSelection),
+    tap(() => this.navigateToDefault())
+  );
+
+  @Effect({ dispatch: false })
+  customerClaimAdded$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.CustomerClaimAdded),
+    tap(() => this.navigateToDefault())
+  );
+
+  private navigateToDefault() {
+    this.router.navigate(['']);
+  }
 }
-
-
