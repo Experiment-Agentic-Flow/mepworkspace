@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { Observable, Subject, Subscription } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Router } from '@angular/router';
 import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ViewChild } from '@angular/core';
+import { ContactsPanelComponent } from '../contacts-panel/contacts-panel.component';
 
 @Component({
   selector: 'mep-contacts',
@@ -14,7 +16,8 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   isSpinnerVisible$: Observable<boolean>;
   isPanelOpen$: Observable<boolean>;
   navigateAway$: Subject<boolean> = new Subject<boolean>();
-  selectedContact: Contact;
+  selectedContact: Contact;  
+  @ViewChild('contactsPanel') contactsPanel: ContactsPanelComponent ;
 
   isFormChanged = false;
   isEdit = false;
@@ -96,11 +99,19 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   }
 
   onDeleteContact(contactId: string) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
-
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();  
     deleteDialog.then((dialogResult: any) => {
       if (dialogResult) {
-        this.contactsFacade.deleteContact(contactId);
+        this.contactsFacade.deleteContact(contactId);        
+        this.isPanelOpen$.subscribe(isPanelOpen => {
+          //have to reset the form after delete successed and panel closed 
+          //because it is possible to have changes in the form made before delete 
+          //and these changes will pop up the confirmation dialog 
+          if (this.isFormChanged && !isPanelOpen) {   
+            this.isFormChanged = false;         
+            this.contactsPanel.reset();
+          }
+        });
       }
     });
   }
