@@ -59,7 +59,7 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   private get isContactFormChanged() {
-    return this.contactForm &&  this.contactForm.dirty && this.contactForm.touched;  //!this.isOnSubmit &&
+    return this.contactForm &&  this.contactForm.dirty && this.contactForm.touched;
   }
 
   private updateChangedObject(isChangedForm: boolean) {
