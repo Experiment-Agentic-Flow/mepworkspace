@@ -6,6 +6,8 @@ import { Store } from '@ngrx/store';
 import * as DirectCostsActions from './direct-costs.actions';
 import { directCostsQuery } from './direct-costs.selectors';
 import { DirectCostsFacade } from './direct-costs.facade';
+import { Status } from '../models/status';
+import { Category } from '../models/category';
 
 describe('DirectCostsFacade', () => {
   beforeEach(() => {
@@ -43,8 +45,8 @@ describe('DirectCostsFacade', () => {
       const directCosts: DirectCost[] = [
         {
           id: '111',
-          status: 'draft',
-          category: 'test',
+          status: Status.Approved,
+          category: Category.GeneralExpenses,
           description: 'Description of the Direct Cost  1',
           creationDate: new Date('2021-01-25T06:28:18.000Z'),
           approvedDate: new Date('2021-01-25T08:28:18.000Z'),

@@ -63,6 +63,10 @@ export const environment: IEnvironment = {
   get contractManagementURI() {
     return "https://dev-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api";
   },
+  get directCostURI() {
+    return "https://dev-services.trimbleplatform.ninja/directcost";
+    //return "http://localhost:50648/directcost";
+  },
   get drawingConvertURI() {
     return "https://dev-services.trimbleplatform.ninja/conversions";
   },
@@ -183,8 +187,5 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/wbsreferencedata"
     //return "http://localhost:50291/wbsreferencedata";
   },
-  get directCostURI() {
-    return "https://dev-services.trimbleplatform.ninja/directcost";
-    //return "http://localhost:50648/directcost";
-  },
+
 };

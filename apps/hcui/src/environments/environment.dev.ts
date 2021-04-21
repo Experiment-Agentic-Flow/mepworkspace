@@ -37,6 +37,7 @@ export const environment: IEnvironment = {
   contactsURI: "https://dev-services.trimbleplatform.ninja/contacts/contact",
   contractManagementAppURI: "https://dev.mep-jasper.com",
   contractManagementURI: 'https://dev-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
+  directCostURI: "https://dev-services.trimbleplatform.ninja/directcost",
   drawingConvertURI: "https://dev-services.trimbleplatform.ninja/conversions",
   drawingScalesURI: "https://dev-services.trimbleplatform.ninja/canvasutilities",
   drawingsURI: "https://dev-services.trimbleplatform.ninja/drawings",
@@ -70,5 +71,4 @@ export const environment: IEnvironment = {
   topazURI: "https://dev-topaz.mepdevelopment.net/consumer/v3",
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
-  directCostURI: "https://dev-services.trimbleplatform.ninja/directcost",
 };
