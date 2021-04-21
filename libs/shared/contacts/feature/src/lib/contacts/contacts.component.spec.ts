@@ -123,13 +123,14 @@ describe('ContactsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load all contacts', () => {
+  it('should load all contacts', (done) => {
     fixture.whenStable().then(() => {
       let emits: Contact[];
       component.contacts$.subscribe((data) => {
         emits = data;
       });
       expect(emits).toEqual(contacts);
+      done();
     });
   });
 
