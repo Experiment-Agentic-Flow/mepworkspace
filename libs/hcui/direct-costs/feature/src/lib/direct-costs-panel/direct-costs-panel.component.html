@@ -13,14 +13,112 @@
     <h2 class="title">{{ t('panelTitleCreate') }}</h2>
   </ng-template>
   <ng-template #panelContent>
-    <mep-direct-costs-form [isFormSubmitted]="isFormSubmitted"></mep-direct-costs-form>
+    <!-- <mep-direct-costs-form [isFormSubmitted]="isFormSubmitted" (isFormChanged)="resetSubmittedFormState()" [isPanelOpened]="isPanelOpened"></mep-direct-costs-form> -->
+    <div *transloco="let t; read: 'directCosts.directCostsPanel'">
+      <form [formGroup]="directCostsForm" id="directCostsForm" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <div>
+            <label class="theme-input-label theme-input-required-asterisk">{{ t('category') }}</label>
+            <ng-select
+              id="categorySelect"
+              formControlName="category"
+              [items]="categories"
+              bindLabel="name"
+              [multiple]="false"
+              [clearable]="false"
+              (change)="onCategoryChanged($event)"
+              [placeholder]="t('categoryPlaceholder')"
+              [class.ng-invalid]="showWarningForRequiredCategory"
+            >
+            </ng-select>
+            <label class="theme-input-error-message" *ngIf="showWarningForRequiredCategory">
+              {{ t('categoryRequired') }}
+            </label>
+          </div>
+
+          <div class="description-group">
+            <label class="theme-input-label theme-input-required-asterisk">{{ t('description') }}</label>
+            <textarea
+              id="description"
+              class="description theme-input"
+              formControlName="description"
+              name="description"
+              bindLabel="description"
+              [placeholder]="t('descriptionPlaceholder')"
+              [class.invalid]="showWarningForRequiredDescription"
+            ></textarea>
+            <label class="theme-input-error-message" *ngIf="showWarningForRequiredDescription">
+              {{ t('descriptionRequired') }}
+            </label>
+          </div>
+
+          <div class="form-item">
+            <label class="theme-input-label">{{ t('status') }}</label>
+            <ng-select
+              id="status"
+              formControlName="status"
+              [items]="statuses"
+              bindLabel="name"
+              [multiple]="false"
+              [clearable]="false"
+              (change)="onStatusChanged($event)"
+            >
+            </ng-select>
+          </div>
+
+          <div class="pricing-section">
+            <h4 class="pricing-title">{{ t('pricing') }}</h4>
+
+            <div>
+              <label class="theme-input-label">{{ t('quantity') }}</label>
+              <dx-number-box
+                id="quantityInput"
+                class="number-box"
+                formControlName="quantity"
+                [placeholder]="t('quantityPlaceholder')"
+                format="#,##0.00"
+                [value]="null"
+                (onValueChanged)="onQuantityChanged($event)"
+              >
+              </dx-number-box>
+            </div>
+
+            <div class="form-item">
+              <label class="theme-input-label">{{ t('cost') }} ({{ currencySymbol }})</label>
+              <dx-number-box
+                id="costInput"
+                class="number-box"
+                formControlName="cost"
+                [placeholder]="t('costPlaceholder')"
+                format="#,##0.000"
+                [value]="null"
+                (onValueChanged)="onCostChanged($event)"
+              >
+              </dx-number-box>
+            </div>
+
+            <div class="form-item">
+              <label class="theme-input-label">{{ t('total') }} ({{ currencySymbol }})</label>
+              <div *ngIf="total; else totalPlaceholder"></div>
+              <input
+                class="total-value"
+                formControlName="total"
+                value="{{ total | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}"
+                readonly
+              />
+              <ng-template #totalPlaceholder><p class="total-placeholder">-</p></ng-template>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
   </ng-template>
   <ng-template #panelFooter *transloco="let t; read: 'directCosts.directCostsPanel'">
     <div>
       <button class="theme-button-secondary" id="cancelCreateDirectCost" (click)="onClosePanel()">
         {{ t('cancelButton') }}
       </button>
-      <button class="theme-button-primary" id="createDirectCost" (click)="onSubmit()">
+      <button class="theme-button-primary" id="createDirectCost" form="directCostsForm" type="submit">
         {{ t('createButton') }}
       </button>
     </div>
