@@ -18,6 +18,8 @@
       [showRowLines]="true"
       [showBorders]="true"
       [hoverStateEnabled]="true"
+      (onRowDblClick)="openPurchaseOrder($event)"
+      (onRowClick)="editPurchaseOrder($event)"
     >
       <dxi-column id="sorter" [visible]="false" dataField="creationDate" sortOrder="desc" name="sorter"> </dxi-column>
       <dxi-column
@@ -82,7 +84,7 @@
     <div>
       <mep-purchase-orders-panel
         [sites]="sites$ | async"
-        [contacts$]="contacts$"        
+        [contacts$]="contacts$"
         [isPanelOpen]="isPanelOpen$ | async"
         [isSpinnerVisible]="isBusy$ | async"
         [selectedPurchaseOrder]="selectedPurchaseOrder"
