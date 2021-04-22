@@ -1,18 +1,17 @@
-import ActiveCanvas from "../+state/active-canvas";
-import { ActiveKeys } from "../+state/active-keys";
-import ActiveRun from "../+state/active-run";
-import Constants from "../config/constants";
-import Utilities from "../core/utilities";
+import ActiveCanvas from '../+state/active-canvas';
+import { ActiveKeys } from '../+state/active-keys';
+import ActiveRun from '../+state/active-run';
+import Constants from '../config/constants';
+import Utilities from '../core/utilities';
 
 export default class KeyboardEvents {
-  
   static bindKeyboardEvents() {
     var lastDownTarget: any;
-    var element = document.getElementsByClassName("upper-canvas")[0] as HTMLElement
+    var element = document.getElementsByClassName('upper-canvas')[0] as HTMLElement;
 
-    $(document).mousedown(function(e: any) {
+    $(document).mousedown(function (e: any) {
       if (lastDownTarget) {
-        if (e.target.id !== "addToRunClick") {
+        if (e.target.id !== 'addToRunClick') {
           lastDownTarget = e.target;
         }
       } else {
@@ -20,8 +19,8 @@ export default class KeyboardEvents {
       }
     });
 
-    $(document).keydown(function(e: any) {
-      if (lastDownTarget === element && $(":focus").length === 0) {
+    $(document).keydown(function (e: any) {
+      if (lastDownTarget === element && $(':focus').length === 0) {
         // monitor hot keys
         ActiveKeys.keys.pressedKeys[e.keyCode] = 1;
         ActiveKeys.keys.active = e.key;
@@ -32,14 +31,14 @@ export default class KeyboardEvents {
         if (ActiveKeys.keys.activeCode === Constants.KEY_CODES.spacebar) {
           Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.hover);
         }
-        ActiveCanvas.canvas.fire("key:down", e);
+        ActiveCanvas.canvas.fire('key:down', e);
 
         return true;
       }
     });
 
-    $(document).keyup(function(e) {
-      if (lastDownTarget === element && $(":focus").length === 0) {
+    $(document).keyup(function (e) {
+      if (lastDownTarget === element && $(':focus').length === 0) {
         // turn off hotkeys.
         ActiveKeys.keys.pressedKeys[e.keyCode] = 0;
         ActiveKeys.keys.active = '';
@@ -47,7 +46,7 @@ export default class KeyboardEvents {
         ActiveKeys.keys.shift = false;
         ActiveKeys.keys.ctrl = false;
         ActiveKeys.keys.alt = false;
-        ActiveCanvas.canvas.fire("key:up", e);
+        ActiveCanvas.canvas.fire('key:up', e);
         if (ActiveRun.inProgress) {
           Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
         }
@@ -60,5 +59,5 @@ export default class KeyboardEvents {
         return true;
       }
     });
-  };
+  }
 }

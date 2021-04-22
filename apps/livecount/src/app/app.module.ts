@@ -5,10 +5,15 @@ import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EffectsModule } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { translocoLoader, defaultsTranslocoConfig } from './module-configs/transloco.config';
+import { mepLicenseConfig } from './module-configs/mep-license.config';
+import { MepfeatureModule } from '@hcworkspace/mepfeature';
+import { LoggerModule } from '@hcworkspace/logger';
+import { HttpinterceptService } from './services/httpintercept.service';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-authenticate-data-access.config';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -18,12 +23,17 @@ import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { LoginEffects } from './+state/login/login.effects';
 import { NavHeaderComponent } from './nav-header/nav-header.component';
-import { CurentUserComponent } from './curent-user/curent-user.component'
+import { CurentUserComponent } from './curent-user/curent-user.component';
+
+// TODO: these libraries shared with hcui are not in a shared scope
+import { CustomerEffects, HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
+import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
   imports: [
     CommonModule,
+    NgSelectModule,
     HttpClientModule,
     StoreModule.forRoot(reducers, {
       metaReducers,
@@ -34,8 +44,12 @@ import { CurentUserComponent } from './curent-user/curent-user.component'
         strictActionSerializability: false
       }
     }),
-    EffectsModule.forRoot([DataPersistence, LoginEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginEffects, CustomerEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
+    HcuiMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+    HcuiEstimatesDataAccessModule.forRoot({} as any), //TODO: add config
+    MepfeatureModule.forRoot({} as any), //TODO: add config
+    LoggerModule.forRoot({} as any), //TODO: add config
     TranslocoModule,
     AppRoutingModule,
     // intercept routes in store
@@ -50,6 +64,11 @@ import { CurentUserComponent } from './curent-user/curent-user.component'
       useValue: defaultsTranslocoConfig as TranslocoConfig
     },
     translocoLoader,
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpinterceptService,
+      multi: true,
+    },
   ],
   bootstrap: [AppComponent],
 })
