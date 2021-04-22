@@ -4,7 +4,6 @@ import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ReactiveFormsModule } from '@angular/forms';
-import { of } from 'rxjs';
 
 import { PurchaseOrdersPanelComponent } from './purchase-orders-panel.component';
 import { Contact } from '@hcworkspace/shared/contacts/data-access';
@@ -13,8 +12,7 @@ import { Site } from '@hcworkspace/shared/sites/data-access';
 describe('PurchaseOrdersPanelComponent', () => {
   let component: PurchaseOrdersPanelComponent;
   let fixture: ComponentFixture<PurchaseOrdersPanelComponent>;
-  let purchaseOrdersFacadeStub: PurchaseOrdersFacade;
-
+  
   const contactMock: Contact = {
     id: '1',
     firstName: 'Alin',
@@ -612,5 +610,18 @@ describe('PurchaseOrdersPanelComponent', () => {
     const result = component.getSupplierFormattedName(emptyContact);
 
     expect(result).toEqual('test test (test)');
+  });
+
+  it('showInformationForSupplierOnEdit should show the contact and the site of the  the selected purchase order', () => {
+    expect(component.selectedContact).toBeUndefined();
+    expect(component.selectedSite).toBeUndefined();
+
+    component.selectedPurchaseOrder = testPurchaseOrder;
+    fixture.detectChanges();
+
+    component.showInformationForSupplierOnEdit();
+
+    expect(component.selectedContact).toEqual(testPurchaseOrder.contact);
+    expect(component.selectedSite).toEqual(testPurchaseOrder.site);
   });
 });

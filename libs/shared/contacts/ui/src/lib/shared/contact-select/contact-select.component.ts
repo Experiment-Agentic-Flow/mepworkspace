@@ -18,6 +18,12 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   @Input() allowMultipleSelection = false;
   @Input() addTag = false;
   @Input() placeholder = '';
+  @Input() set contact(contact: Contact) {
+    this.contactSelectForm?.reset();
+    if(contact){
+      this.contactSelectForm?.get('selectedContactsFormControl')?.setValue([contact]);
+    }
+  }
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
   contactSelectForm: FormGroup;
@@ -102,7 +108,7 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
     if(firstContactKey.toLocaleLowerCase() < secondContactKey.toLocaleLowerCase()) {
       return -1;
     }
-    
+
     if(firstContactKey.toLocaleLowerCase() > secondContactKey.toLocaleLowerCase()) {
       return 1;
     }

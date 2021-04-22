@@ -15,6 +15,20 @@ describe('ContactSelectComponent', () => {
   let component: ContactSelectComponent;
   let fixture: ComponentFixture<ContactSelectComponent>;
 
+  const contact: Contact={
+    id: '3',
+    firstName: 'Ana',
+    lastName: 'Roman',
+    email: 'ana.roman@yahoo.com',
+    phoneNumber: '',
+    company: 'dev-alt',
+    addressLine1: '',
+    addressLine2: '',
+    city: '',
+    stateProvince: '',
+    postalCode: '',
+    country: '',
+  }
   const mockedContacts: Contact[] = [
     {
       id: '1',
@@ -787,4 +801,55 @@ describe('ContactSelectComponent', () => {
 
     expect(spyContactsChanged).toHaveBeenCalledTimes(0);
   });
-});
+
+  it('should set a contact in the form if the contact is received as input', () => {
+    const control=new FormControl(null);
+    control.setValue([contact]);
+    const spyFormReset = spyOn(component.contactSelectForm, 'reset');
+    const spyFormGet = spyOn(component.contactSelectForm, 'get').and.returnValue(control);
+    const spyFormControl = spyOn(component.contactSelectForm.get('selectedSitesFormControl'), 'setValue');
+
+    component.contact = contact;
+
+    expect(spyFormReset).toHaveBeenCalledTimes(1);
+    expect(spyFormGet).toHaveBeenCalledTimes(2);
+    expect(spyFormControl).toHaveBeenCalledWith([contact]);
+  });
+
+  it('should have no contact selected in the form if no contact is received as input', () => {
+    const spyFormReset = spyOn(component.contactSelectForm, 'reset');
+    const spyFormGet = spyOn(component.contactSelectForm, 'get');
+
+    component.contact = null;
+
+    expect(spyFormReset).toHaveBeenCalledTimes(1);
+    expect(spyFormGet).not.toHaveBeenCalled();
+  });
+
+  using
+    .cases(null, undefined)
+    .it('should have no contact selected in the form if invalid value for contactSelectForm', (contactSelectForm) => {
+      const spyFormReset = spyOn(component.contactSelectForm, 'reset');
+      component.contactSelectForm = contactSelectForm;
+
+      component.contact = contact;
+
+      expect(spyFormReset).not.toHaveBeenCalled();
+    });
+
+  using
+    .cases(null, undefined)
+    .it(
+      'should have no contact selected in the form if invalid value for selectedContactsFormControl',
+      (selectedContactsFormControl) => {
+        selectedContactsFormControl = spyOn(component.contactSelectForm, 'get');
+        const spyFormReset = spyOn(component.contactSelectForm, 'reset');
+
+        component.contact = contact;
+
+        expect(spyFormReset).toHaveBeenCalledTimes(1);
+        expect(selectedContactsFormControl).toHaveBeenCalledTimes(1);
+        expect(component.contact).toBeUndefined();
+      }
+    );
+ });
