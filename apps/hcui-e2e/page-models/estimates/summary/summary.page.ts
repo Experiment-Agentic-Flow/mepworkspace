@@ -2,6 +2,7 @@ import { browser, by, element, ElementFinder, protractor } from 'protractor';
 import { EventHandler } from '../../../common/handlers/event-handler';
 import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
 import { CommonGridsPage } from '../../common/common-grids.page';
+import { AddGroupingContainerPage } from './add-grouping-container.page';
 
 import {
   SummaryGridCommonColumns,
@@ -40,19 +41,24 @@ export class SummaryPage {
   summaryGrid = browser.element(by.id('summaryGrid'));
   sendForQuoteButton = browser.element(by.id("send-quote-button-action"));
   notificationsToolbarIcon = browser.element(by.id('summaryNoticationsToolbarItem'));
-  allNotificationBoxes = browser.element(by.tagName('mep-summary-notifications')).all(by.tagName('mep-notification-box'));
+  allNotificationBoxes = browser.element(by.tagName('mep-summary-notifications')).all(by.tagName('mep-notification-card'));
   sizeColumnHeader = element(by.id('summaryGrid')).element(by.css("div[class='dx-datagrid-headers']")).all(by.css("tr[class^='dx-row dx-column-lines']")).first().element(by.css('[data-test-header="sizeString"]'));
   sizeColumn = this.sizeColumnHeader.element(by.xpath('ancestor::td'));
   viewMissingLaborButton = browser.element(by.id('missingLaborViewBtn'));
   viewMissingPriceButton = browser.element(by.id('missingPriceViewBtn'));
   viewPriceUpdateButton = browser.element(by.id('pricingUpdateViewBtn'));
-  viewMenuPopUP = browser.element(by.cssContainingText('a','Show Only Rows With This Notification '));
+  viewMenuPopUP = browser.element(by.cssContainingText('a', 'Show Only Rows With This Notification '));
   takeoffLink = element(by.id('takeoff-link'));
   footerRow = this.summaryGrid.element(by.css('div[class="dx-datagrid-total-footer"]')).element(by.tagName('tbody')).all(by.css('tr[class="dx-row"]')).first();
   footerPriceTotal = this.footerRow.all(by.css('div[class$="overall-total"]')).first();
   footerLaborTotal = this.footerRow.all(by.css('div[class$="overall-total"]')).last();
-  updatePricesButton = element(by.cssContainingText('.theme-button-primary','Update Prices'))
-  getNotificationFilterPopUp(popUp: NotificationsFilterPopup): ElementFinder { return browser.element(by.cssContainingText('a',''+popUp))}
+  updatePricesButton = element(by.cssContainingText('.theme-button-primary', 'Update Prices'));
+  itemsGroupingButton = browser.element(by.id('itemGroupingBtn'));
+  getNotificationFilterPopUp(popUp: NotificationsFilterPopup): ElementFinder { return browser.element(by.cssContainingText('a', '' + popUp)) }
+
+  async clickItemsGroupingButton(): Promise<void> {
+    await new EventHandler().Click(this.itemsGroupingButton);
+  }
 
   async clickUpdatePricesButton(): Promise<void> {
     await this.updatePricesButton.click();
@@ -74,18 +80,18 @@ export class SummaryPage {
     const allNotifications = [];
     const noOfAllNotifications = await this.allNotificationBoxes.count();
 
-    for(let i=0; i< noOfAllNotifications; i++){
+    for (let i = 0; i < noOfAllNotifications; i++) {
       const notification = await this.allNotificationBoxes.get(i).getText();
       allNotifications.push(notification);
     }
-     return allNotifications;
+    return allNotifications;
   }
 
-  
+
   async clickTakeoffLink(): Promise<void> {
     await new EventHandler().Click(this.takeoffLink)
   }
-  
+
   async clickSendForQuoteButton(): Promise<void> {
     await new EventHandler().Click(this.sendForQuoteButton);
   }
@@ -116,12 +122,12 @@ export class SummaryPage {
 
   async sortSizeColumn(): Promise<void> {
     const sorting = await this.sizeColumn.getAttribute('aria-sort');
-    if(sorting !== 'ascending'){
+    if (sorting !== 'ascending') {
       await browser.actions().keyDown(protractor.Key.SHIFT).perform();
       await browser.actions().mouseMove(this.sizeColumnHeader).perform();
       await new EventHandler().Click(this.sizeColumnHeader);
       await browser.actions().keyUp(protractor.Key.SHIFT).perform();
-    }else{}
+    } else { }
   }
 
   async getFooterPriceTotal(): Promise<string> {
