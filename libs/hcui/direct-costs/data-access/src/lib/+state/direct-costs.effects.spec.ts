@@ -7,6 +7,8 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DirectCostsService } from '../services/direct-costs.service';
 import { DirectCost } from '../models/direct-cost';
 import * as DirectCostsActions from './direct-costs.actions';
+import { Status } from '../models/status';
+import { Category } from '../models/category';
 
 describe('DirectCostsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -42,8 +44,8 @@ describe('DirectCostsEffects', () => {
       const directCosts: DirectCost[] = [
         {
           id: '111',
-          status: 'draft',
-          category: 'test',
+          status: Status.Approved,
+          category: Category.GeneralExpenses,
           description: 'Description of the Direct Cost  1',
           creationDate: new Date('2021-01-25T06:28:18.000Z'),
           approvedDate: new Date('2021-01-25T08:28:18.000Z'),
@@ -54,8 +56,8 @@ describe('DirectCostsEffects', () => {
         },
         {
           id: '222',
-          status: 'draft',
-          category: 'test',
+          status: Status.Approved,
+          category: Category.GeneralExpenses,
           description: 'Description of the Direct Cost  2',
           creationDate: new Date('2021-01-25T06:28:18.000Z'),
           approvedDate: new Date('2021-01-25T08:28:18.000Z'),

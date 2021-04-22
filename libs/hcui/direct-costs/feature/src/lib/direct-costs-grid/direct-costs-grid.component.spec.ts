@@ -13,6 +13,9 @@ import { DirectCostsGridComponent } from './direct-costs-grid.component';
 describe('DirectCostsGridComponent', () => {
   const gridConfigFactoryStub = {
     options: <any>{
+      editing: {
+        mode: undefined,
+      },
       scrolling: {
         showScrollbar: undefined,
       },
@@ -107,10 +110,37 @@ describe('DirectCostsGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+      fixture.detectChanges();
+
+      tick(200);
+
+      expect(noDataContainerDiv.innerText).toEqual('noDataText');
+    }));
+
+    it('should not prepare no data text on content ready', fakeAsync(() => {
+      const grid = document.createElement('div');
+      const noDataDiv = document.createElement('div');
+      noDataDiv.className = 'dx-datagrid-nodata-demo';
+      noDataDiv.innerHTML = 'noDataText';
+      grid.append(noDataDiv);
+      const contentReadyEventArgs = <any>{
+        component: {
+          element() {
+            return grid;
+          },
+        },
+      };
+
+      const fixture = TestBed.createComponent(DirectCostsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
 
       tick(100);
 
-      expect(noDataDiv.innerText).not.toEqual(undefined);
+      expect(fixture.debugElement.query(By.css(".dx-datagrid-nodata"))).toEqual(null);
     }));
   });
 });
