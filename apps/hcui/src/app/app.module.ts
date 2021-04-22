@@ -31,6 +31,8 @@ import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { StateService as PurchaseOrdersStateServiceInterface } from '@hcworkspace/hcui/purchase-orders/feature';
 import { PurchaseOrdersFeatureStateService } from './module-services/purchase-orders-feature-state.service';
+import { StateService as ProcurementListsStateServiceInterface } from '@hcworkspace/hcui/procurement-lists/feature';
+import { ProcurementListsFeatureStateService } from './module-services/procurement-lists-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
@@ -153,15 +155,21 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { NewLayoutComponent } from './new-layout/new-layout.component';
+import { WrapperAppComponent } from './wrapper-app/wrapper-app.component';
+import { FlexLayoutModule } from '@angular/flex-layout';
+import { TopNavigationComponent } from './top-navigation/top-navigation.component';
+import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
 import { HcuiDirectCostsDataAccessModule } from '@hcworkspace/hcui/direct-costs/data-access';
 import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/feature';
 import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/hcui/direct-costs/feature';
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
+  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent, NewLayoutComponent, WrapperAppComponent, TopNavigationComponent, LeftNavigationComponent],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: PurchaseOrdersStateServiceInterface, useExisting: PurchaseOrdersFeatureStateService },
+    { provide: ProcurementListsStateServiceInterface, useExisting: ProcurementListsFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
@@ -222,6 +230,7 @@ import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/h
     OrchestrationFacade
   ],
   imports: [
+    FlexLayoutModule,
     UtilsCommonModule,
     BrowserModule,
     HttpClientModule,
@@ -297,7 +306,7 @@ import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/h
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer)
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [WrapperAppComponent]
 })
 export class AppModule {
   constructor() {}

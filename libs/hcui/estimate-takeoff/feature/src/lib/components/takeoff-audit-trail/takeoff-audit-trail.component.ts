@@ -18,7 +18,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   filter: FilterOptions;
 
   @Input() hasGraphicalTakeoff: boolean;
-  
+
   @Output() removeRow = new EventEmitter<any>();
 
   constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
