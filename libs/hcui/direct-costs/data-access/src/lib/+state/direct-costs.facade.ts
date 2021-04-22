@@ -16,7 +16,7 @@ export class DirectCostsFacade {
     this.store.dispatch(DirectCostsActions.togglePanel({ opened }));
   }
 
-  loadDirectCosts(contractId) {
-    this.store.dispatch(DirectCostsActions.loadDirectCosts(contractId));
+  loadDirectCosts(contractId:string ) {
+    this.store.dispatch(DirectCostsActions.loadDirectCosts({contractId}));
   }
 }

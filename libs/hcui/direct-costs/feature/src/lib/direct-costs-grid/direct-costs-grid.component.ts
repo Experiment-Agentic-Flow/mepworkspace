@@ -25,7 +25,6 @@ export class DirectCostsGridComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.directCostsFacade.directCostsLoaded$.pipe(takeWhile(() => this.isAlive)).subscribe((directCostList) => {
-      debugger;
       this.directCosts = new DataSource({
         store: new ArrayStore({
           key: 'id',

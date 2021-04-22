@@ -24,9 +24,9 @@ describe('DirectCostsService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DirectCostsService = TestBed.inject(DirectCostsService);
 
-      subject.getDirectCosts('contractId').subscribe();
+      subject.getDirectCosts('contractId1').subscribe();
 
-      const req = httpTestingController.expectOne('http://directCostURI.service/directcosts/contractId');
+      const req = httpTestingController.expectOne('http://directCostURI.service/directcosts/records?contractId=contractId1');
       expect(req.request.method).toEqual('GET');
     });
 
@@ -39,9 +39,9 @@ describe('DirectCostsService', () => {
 
       let result = null;
 
-      subject.getDirectCosts('contractId').subscribe((res) => (result = res));
+      subject.getDirectCosts('contractId1').subscribe((res) => (result = res));
       const req = httpTestingController
-        .expectOne('http://directCostURI.service/directcosts/contractId')
+        .expectOne('http://directCostURI.service/directcosts/records?contractId=contractId1')
         .error(new ErrorEvent(''));
 
       expect(result).toEqual([]);

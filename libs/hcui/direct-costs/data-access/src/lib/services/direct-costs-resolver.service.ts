@@ -12,7 +12,7 @@ export class DirectCostsResolverService implements Resolve<boolean> {
   constructor(private directCostsFacade: DirectCostsFacade, private actions$: Actions) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
-    this.directCostsFacade.loadDirectCosts({ contractId: '8c25fade-1d66-4409-900d-8ce07de33537' });
+    this.directCostsFacade.loadDirectCosts('8c25fade-1d66-4409-900d-8ce07de33537' );
 
     const success$ = this.directCostsFacade.directCostsLoadedStatus$.pipe(
       filter((loaded) => loaded),
