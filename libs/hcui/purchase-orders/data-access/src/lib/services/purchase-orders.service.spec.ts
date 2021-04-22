@@ -2,10 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { PurchaseOrdersConfig } from '../config/purchase-orders.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { PurchaseOrdersService } from './purchase-orders.service';
-import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
+import { Contact, Site, PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { HttpResponse } from '@angular/common/http';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
-import { Site } from '@hcworkspace/shared/sites/data-access';
 
 describe('PurchaseOrdersService', () => {
   const config: PurchaseOrdersConfig = <any>{};

@@ -1,6 +1,6 @@
 import { using } from 'jasmine-test-cases';
 import { PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
+import { Contact, Site, PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -8,8 +8,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 
 import { PurchaseOrdersPanelComponent } from './purchase-orders-panel.component';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
-import { Site } from '@hcworkspace/shared/sites/data-access';
 
 describe('PurchaseOrdersPanelComponent', () => {
   let component: PurchaseOrdersPanelComponent;

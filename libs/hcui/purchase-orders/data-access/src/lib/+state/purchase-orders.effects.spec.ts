@@ -7,13 +7,10 @@ import { PurchaseOrdersEffects } from './purchase-orders.effects';
 import * as PurchaseOrdersActions from './purchase-orders.actions';
 import { PurchaseOrdersService } from '../services/purchase-orders.service';
 import { PurchaseOrdersFacade } from './purchase-orders.facade';
-import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
+import { Contact, Site, PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
-import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
-import { Site } from '@hcworkspace/shared/sites/data-access';
 
 describe('PurchaseOrdersEffects', () => {
   let actions$: Observable<any>;

@@ -1,7 +1,5 @@
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
-import { Site } from '@hcworkspace/shared/sites/data-access';
 import { createAction, props } from '@ngrx/store';
-import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
+import { Contact, Site, PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { PurchaseOrdersActionTypes, deletePurchaseOrderSuccess } from './purchase-orders.actions';
 import { purchaseOrdersReducer, PurchaseOrdersState } from './purchase-orders.reducer';
 

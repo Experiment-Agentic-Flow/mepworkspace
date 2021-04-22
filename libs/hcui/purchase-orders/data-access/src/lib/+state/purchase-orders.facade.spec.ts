@@ -3,12 +3,10 @@ import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { PurchaseOrdersFacade } from './purchase-orders.facade';
 import { PurchaseOrdersState } from './purchase-orders.reducer';
-import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
+import { Contact, Site, PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { purchaseOrdersQuery } from './purchase-orders.selectors';
 import { EMPTY, of } from 'rxjs';
 import * as PurchaseOrdersAction from './purchase-orders.actions';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
-import { Site } from '@hcworkspace/shared/sites/data-access';
 
 describe('PurchaseOrdersFacade', () => {
   const initialState: PurchaseOrdersState = {
