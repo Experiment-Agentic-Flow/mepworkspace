@@ -1,25 +1,186 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { BreakdownPayloadModel, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { of } from 'rxjs';
 import { BreakWorkBreakdownStructureComponent } from './break-work-breakdown-structure.component';
 
 describe('BreakWorkBreakdownStructureComponent', () => {
   let component: BreakWorkBreakdownStructureComponent;
   let fixture: ComponentFixture<BreakWorkBreakdownStructureComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [ BreakWorkBreakdownStructureComponent ]
-    })
-    .compileComponents();
-  });
+  const dummyBreakdown = {
+    id: '7',
+    name: 'dummyBreak',
+    initialHours: 0,
+    factor: 0,
+    adjHours: 0,
+    globalAdjHours: 0,
+    globalAdjHoursDisplay: '',
+    totalHours: 0,
+    adjHoursDisplay: '+1.000',
+  };
+
+  const dummyPayload: BreakdownPayloadModel = {
+    id: '1',
+    estimateId: '3',
+    selectedBreakdown: null,
+    globalFactors: [],
+    systemBreakdowns: [],
+    drawingBreakdowns: [],
+    wbsBreakdowns: [dummyBreakdown],
+    unfactoredLaborHours: 0,
+    totalLaborFactor: 0,
+    totalLaborHours: 0,
+  };
+
+  const closeoutFacade = <any>{
+    get breakdown$() {
+      return of(dummyPayload);
+    },
+  };
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    TestBed.configureTestingModule({
+      declarations: [BreakWorkBreakdownStructureComponent, SignedDecimalPipe],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: CloseoutFacade, useFactory: () => closeoutFacade },
+      ],
+    }).compileComponents();
   });
 
   it('should create', () => {
+    fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+    component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit()', () => {
+    it('closeoutFacade.breakdown$.subscribe should set a value on updatedBreakdownPayload', () => {
+      fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.updatedBreakdownPayload.id).toEqual(dummyPayload.id);
+      expect(component.updatedBreakdownPayload.estimateId).toEqual(dummyPayload.estimateId);
+    });
+  });
+
+  it('should update factor and emit with dataSourceUpdating', () => {
+    fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.updatedBreakdownPayload = dummyPayload;
+    spyOn(component.wbsBreakdownsChanged, 'emit');
+
+    component.dataSourceUpdating('7', { factor: 1.8 });
+
+    expect(component.updatedBreakdownPayload.wbsBreakdowns[0].factor).toEqual(1.8);
+    expect(component.wbsBreakdownsChanged.emit).toHaveBeenCalledWith(
+      component.updatedBreakdownPayload.wbsBreakdowns
+    );
+  });
+
+  it('should call onEditorPreparing to focus', () => {
+    fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    const fakePrepare = {
+      dataField: 'factor',
+      parentType: 'dataRow',
+      editorOptions: { onFocusIn: null },
+    };
+
+    expect(fakePrepare.editorOptions.onFocusIn).toBeFalsy();
+
+    component.onEditorPreparing(fakePrepare);
+
+    expect(fakePrepare.editorOptions.onFocusIn).toBeTruthy();
+  });
+
+  describe('determineColumnWidths()', () => {
+    it('should use the object for English as a default', () => {
+      fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('');
+
+      const result = component.determineColumnWidths();
+
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.wbsBreakColumnWidths.en);
+    });
+
+    it('should use the object for French if French', () => {
+      fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('fr-FR');
+
+      const result = component.determineColumnWidths();
+
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.wbsBreakColumnWidths.fr);
+    });
+
+    it('should use the object for German if Swiss German', () => {
+      fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('de-CH');
+
+      const result = component.determineColumnWidths();
+
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.wbsBreakColumnWidths.de);
+    });
+
+    it('should set currentColumnWidths.globalAdjHours to 42 if language is English', () => {
+      fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+      component = fixture.componentInstance;
+      component.wbsBreakColumnWidths.en.globalAdjHours = 42;
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('en');
+
+      const result = component.determineColumnWidths();
+      fixture.detectChanges();
+
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.wbsBreakColumnWidths.en);
+      expect(component.currentColumnWidths.globalAdjHours).toEqual(42);
+    });
+
+    it('should set currentColumnWidths.globalAdjHours to 424 if language is French', () => {
+      fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+      component = fixture.componentInstance;
+      component.wbsBreakColumnWidths.fr.globalAdjHours = 424;
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('fr');
+
+      const result = component.determineColumnWidths();
+      fixture.detectChanges();
+
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.wbsBreakColumnWidths.fr);
+      expect(component.currentColumnWidths.globalAdjHours).toEqual(424);
+    });
+
+    it('should set currentColumnWidths.globalAdjHours to 4242 if language is German', () => {
+      fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+      component = fixture.componentInstance;
+      component.wbsBreakColumnWidths.de.globalAdjHours = 4242;
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('de');
+
+      const result = component.determineColumnWidths();
+      fixture.detectChanges();
+
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.wbsBreakColumnWidths.de);
+      expect(component.currentColumnWidths.globalAdjHours).toEqual(4242);
+    });
   });
 });

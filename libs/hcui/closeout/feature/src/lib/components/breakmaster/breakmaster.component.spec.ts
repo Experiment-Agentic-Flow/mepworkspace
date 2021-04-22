@@ -12,6 +12,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { BreakWorkBreakdownStructureComponent } from '../break-work-breakdown-structure/break-work-breakdown-structure.component';
 
 describe('BreakmasterComponent', () => {
   let component: BreakmasterComponent;
@@ -31,30 +32,30 @@ describe('BreakmasterComponent', () => {
     totalLaborHours: 0,
   };
 
-  closeoutFacadeStub = <any>{
-    breakdown$: of(dummyPayload),
-    updateGlobalFactors: function () {},
-    updateSystemBreakdowns: function () {},
-    updateDrawingBreakdowns: function () {},
-    saveBreakdown: function () {},
-    updateWbsBreakdowns() {},
-  };
-
-  const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
-    config: {
-      availableLangs: ['en-GB', 'en-US'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false,
-    },
-  };
-  const closeoutStateService: CloseoutStateService = <any>{
-    get featureBaseManageWBS$() {
-      return of(false);
-    },
-  };
-
   beforeEach(() => {
+    closeoutFacadeStub = <any>{
+      breakdown$: of(dummyPayload),
+      updateGlobalFactors: function () {},
+      updateSystemBreakdowns: function () {},
+      updateDrawingBreakdowns: function () {},
+      saveBreakdown: function () {},
+      updateWbsBreakdowns() {},
+    };
+
+    const translocoServiceStub: TranslocoService = <any>{
+      translate() {},
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false,
+      },
+    };
+    const closeoutStateService: CloseoutStateService = <any>{
+      get featureBaseManageWBS$() {
+        return of(false);
+      },
+    };
+
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
@@ -64,6 +65,7 @@ describe('BreakmasterComponent', () => {
         MockComponent(BreakdrawingComponent),
         MockComponent(BreakglobalComponent),
         MockComponent(BreakremoveComponent),
+        MockComponent(BreakWorkBreakdownStructureComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -87,8 +89,7 @@ describe('BreakmasterComponent', () => {
   describe('ngOnInit()', () => {
     it('should not set breakdownPayloadModelCopy and show breakdowns booleans when breakdown is null on closeoutFacade.breakdown$ subscribe', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
-      closeoutFacade.breakdown$ =
-        of(null);
+      closeoutFacade.breakdown$ = of(null);
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
@@ -125,10 +126,9 @@ describe('BreakmasterComponent', () => {
       spyOnProperty(closeoutStateService, 'featureBaseManageWBS$').and.returnValue(of(true));
 
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
-      closeoutFacade.breakdown$ =
-        of(<any>{
-          selectedBreakdown: 2,
-        });
+      closeoutFacade.breakdown$ = of(<any>{
+        selectedBreakdown: 2,
+      });
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
