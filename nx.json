@@ -398,7 +398,7 @@
       "tags": []
     },
     "hcui-wbs-feature": {
-      "tags": []
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }

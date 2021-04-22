@@ -40,7 +40,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() selectedWbsNode: WbsNode;
-  @Input() isFeatureBaseManageWBS$: Observable<boolean>;
+  @Input() isBaseManageWbsEnabled$: Observable<boolean>;
 
   @Input() forGraphicalTakeoff: boolean = false;
   @Input() set quantity(value: number) {
