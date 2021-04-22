@@ -41,7 +41,10 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     "SUB-ABEST-D": [ 'US', 'CA' ],
     "SUB-ESTDEST-D": [ 'US', 'CA' ],
     "SUB-EST-ALL-D-NFR": ['US', 'CA'],
-  };
+    'SUB-ESTMEP-PRO-EDU': ['US', 'CA'],
+    'SUB-ABEST-EDU': ['US', 'CA'],
+    'SUB-ACEST-EDU': ['US', 'CA']
+  }
 
   regionsRecord: RegionRecord = {
     UK: this.translocoService.translate('region.UK'),

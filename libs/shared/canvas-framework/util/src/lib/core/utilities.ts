@@ -1,20 +1,18 @@
-import { fabric } from "fabric";
-import {Object} from "fabric/fabric-impl";
-import _ from "lodash";
-import Config from "../config/config";
-import ActiveTool from "../+state/active-tool";
-import Calculate from "./calculate";
-import CallbackHandler from "./callback-handler";
-import Connection, { ObjectConnection } from "./connection";
-import Decoration from "./decoration";
-import ActiveCanvas from "../+state/active-canvas";
-import Selector from "./selector";
-import Constants from "../config/constants";
-import ActiveRun from "../+state/active-run";
+import { fabric } from 'fabric';
+import { Object } from 'fabric/fabric-impl';
+import _ from 'lodash';
+import Config from '../config/config';
+import ActiveTool from '../+state/active-tool';
+import Calculate from './calculate';
+import CallbackHandler from './callback-handler';
+import Connection, { ObjectConnection } from './connection';
+import Decoration from './decoration';
+import ActiveCanvas from '../+state/active-canvas';
+import Selector from './selector';
+import Constants from '../config/constants';
+import ActiveRun from '../+state/active-run';
 
 export default class Utilities {
-
-
   /**
    * lock objects movement
    * @param {objects} Object[] of fabric Object objects to lock.
@@ -66,7 +64,7 @@ export default class Utilities {
     object.hasControls = object.hasBorders = true;
     object.selectable = true;
 
-    if (object.specialType === "crossPoint" || object.specialType) object.selectable = false;
+    if (object.specialType === 'crossPoint' || object.specialType) object.selectable = false;
 
     var selectStyle = Config.SELECT_STYLE.unlinked;
 
@@ -84,14 +82,19 @@ export default class Utilities {
       borderScaleFactor: selectStyle.borderScaleFactor,
       transparentCorners: false,
       padding: selectStyle.padding,
-      borderDashArray: selectStyle.borderDashArray
+      borderDashArray: selectStyle.borderDashArray,
     });
 
     switch (object.type) {
-      case "circle":
-      case "amorphousVertex":
-      case "rect":
-        if (object.groupType !== "connectedLine" && object.groupType !== "dimensionLine" && object.groupType !== "pointGroup" && object.groupType !== "searchResults") {
+      case 'circle':
+      case 'amorphousVertex':
+      case 'rect':
+        if (
+          object.groupType !== 'connectedLine' &&
+          object.groupType !== 'dimensionLine' &&
+          object.groupType !== 'pointGroup' &&
+          object.groupType !== 'searchResults'
+        ) {
           object.hasControls = object.hasBorders = true;
           object.lockScalingX = false;
           object.lockScalingY = false;
@@ -103,21 +106,21 @@ export default class Utilities {
           object.hasRotatingPoint = false;
         }
         break;
-      case "group":
+      case 'group':
         object.hasControls = object.hasBorders = true;
         object.perPixelTargetFind = false;
         object.lockScalingX = false;
         object.lockScalingY = false;
         break;
-      case "triangle":
-      case "polyVertex":
+      case 'triangle':
+      case 'polyVertex':
         object.hasControls = false;
         object.lockRotation = true;
         object.lockScalingX = true;
         object.lockScalingY = true;
         object.hasRotatingPoint = false;
         break;
-      case "line":
+      case 'line':
         object.lockRotation = true;
         object.lockScalingX = true;
         object.lockScalingY = true;
@@ -126,11 +129,11 @@ export default class Utilities {
         object.hasControls = object.hasBorders = false;
         object.perPixelTargetFind = true; //this could be problematic
         break;
-      case "rectangleWorkspace":
-      case "stickyNote":
+      case 'rectangleWorkspace':
+      case 'stickyNote':
         object.hasControls = object.hasBorders = true;
         break;
-      case "polygon":
+      case 'polygon':
         object.hasControls = object.hasBorders = true;
         object.hasRotatingPoint = true;
         object.lockScalingX = true;
@@ -146,11 +149,11 @@ export default class Utilities {
       object.selectable = false;
     }
 
-    if (object.type === "polygon") {
+    if (object.type === 'polygon') {
       object.objectCaching = false;
     }
 
-    if (object.type === "circle" && object.groupType === "arrow") {
+    if (object.type === 'circle' && object.groupType === 'arrow') {
       object.lockRotation = true;
       object.lockScalingX = true;
       object.lockScalingY = true;
@@ -170,16 +173,24 @@ export default class Utilities {
 
       for (var item in group) {
         if (group.hasOwnProperty(item)) {
-          group[item].set("active", true);
+          group[item].set('active', true);
 
           var showDecorations = false;
-          var containsAdder = group[item].type === "circle" && group[item].adder && group[item].adder !== 0;
-          var containsElevation = group[item].type === "circle" && group[item].elevation && group[item].elevation !== 0 && group[item].decorations && group[item].decorations.length > 0;
+          var containsAdder = group[item].type === 'circle' && group[item].adder && group[item].adder !== 0;
+          var containsElevation =
+            group[item].type === 'circle' &&
+            group[item].elevation &&
+            group[item].elevation !== 0 &&
+            group[item].decorations &&
+            group[item].decorations.length > 0;
 
-          if (group[item].type === "line" || containsAdder) {
+          if (group[item].type === 'line' || containsAdder) {
             if (!group[item].decorations) {
-              var lengthText = Decoration.drawLengthText(group[item].length + Config.DRAWINGSCALE.drawingUoM.abbreviation, { groupType: group[item].groupType });
-              var persist = group[item].groupType === "dimensionLine" || containsAdder;
+              var lengthText = Decoration.drawLengthText(
+                group[item].length + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+                { groupType: group[item].groupType }
+              );
+              var persist = group[item].groupType === 'dimensionLine' || containsAdder;
 
               Decoration.attach(group[item], lengthText, persist);
             }
@@ -208,14 +219,16 @@ export default class Utilities {
   static deselectObjectsByGroup(groupId: string) {
     if (groupId) {
       var group = Selector.getObjectGroup(groupId.toLowerCase());
-      ActiveCanvas.activeSelectionGroupId = "";
+      ActiveCanvas.activeSelectionGroupId = '';
       for (var item in group) {
         if (group.hasOwnProperty(item)) {
           if (group[item].decorations) {
             group[item].showDecorations(false);
           }
-          if ((group[item].counted && group[item].takeoffId) || !this.isObjectTakeoffType(group[item])) group[item].set('shadow', null);
-          else if (Config.renderShadows) group[item].set('shadow', new fabric.Shadow(this.drawShadow(Config.UNLINKED_SHADOW)));
+          if ((group[item].counted && group[item].takeoffId) || !this.isObjectTakeoffType(group[item]))
+            group[item].set('shadow', null);
+          else if (Config.renderShadows)
+            group[item].set('shadow', new fabric.Shadow(this.drawShadow(Config.UNLINKED_SHADOW)));
           else group[item].set('shadow', null);
         }
       }
@@ -242,9 +255,9 @@ export default class Utilities {
   } {
     var detailScale = {
       detailScaleMultiplier: null,
-      workspaceId: ""
+      workspaceId: '',
     };
-    var workspaces = ActiveCanvas.canvas.getObjects("rectangleWorkspace") as any;
+    var workspaces = ActiveCanvas.canvas.getObjects('rectangleWorkspace') as any;
 
     for (var space in workspaces) {
       if (workspaces.hasOwnProperty(space)) {
@@ -265,9 +278,9 @@ export default class Utilities {
   static getObjectsWorkspace(object: any) {
     // add different types when we support them
     // TODO add support for hover cursor
-    var newWorkspaceId = "";
+    var newWorkspaceId = '';
     var detailScaleMultiplier = {};
-    var workspaces = ActiveCanvas.canvas.getObjects("rectangleWorkspace") as any;
+    var workspaces = ActiveCanvas.canvas.getObjects('rectangleWorkspace') as any;
     for (var space in workspaces) {
       if (workspaces.hasOwnProperty(space)) {
         if (workspaces[space].intersectsWithObject(object) || object.isContainedWithinObject(workspaces[space])) {
@@ -287,22 +300,31 @@ export default class Utilities {
     }
 
     if (!object.workspaceId) {
-      object.workspaceId = "";
+      object.workspaceId = '';
       object.detailScaleMultiplier = null;
     }
   }
 
+  static remove(obj: fabric.Object, canvas = obj.canvas) {
+    canvas?.remove(obj);
+    return canvas;
+  }
+
   static resetActiveTool() {
     ActiveTool.setDefaultTool();
-    ActiveCanvas.canvas.defaultCursor = "grab";
-    ActiveCanvas.canvas.hoverCursor = "move";
+    ActiveCanvas.canvas.defaultCursor = 'grab';
+    ActiveCanvas.canvas.hoverCursor = 'move';
     ActiveRun.inProgress = false;
 
     if (ActiveCanvas.canvas.isDrawingMode === true) {
       ActiveCanvas.canvas.isDrawingMode = false;
     }
     this.enableAll();
-    let callbackArgs = { name: Constants.CALLBACK.toolChangedCallBack, type: "notify", data: { tool: ActiveTool.tool, activeToolId: null } };
+    let callbackArgs = {
+      name: Constants.CALLBACK.toolChangedCallBack,
+      type: 'notify',
+      data: { tool: ActiveTool.tool, activeToolId: null },
+    };
     CallbackHandler.invoke(callbackArgs);
   }
 
@@ -317,10 +339,9 @@ export default class Utilities {
       }
     }
     ActiveCanvas.canvas.requestRenderAll();
-
   }
 
-  static clearSelection(){
+  static clearSelection() {
     ActiveCanvas.canvas.selection = false;
     ActiveCanvas.canvas.discardActiveObject();
     this.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
@@ -350,33 +371,33 @@ export default class Utilities {
 
   static generateGuid() {
     var d = new Date().getTime();
-    var uuid = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+    var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
       var r = (d + Math.random() * 16) % 16 | 0;
       d = Math.floor(d / 16);
-      return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+      return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
     });
     return uuid;
   }
 
   static drawShadow(options: any) {
     return {
-      color: options.color || "rgba(0,0,0,0.8)",
+      color: options.color || 'rgba(0,0,0,0.8)',
       blur: options.blur,
       offsetX: options.offsetX,
       offsetY: options.offsetY,
-      affectStroke: options.affectStroke
+      affectStroke: options.affectStroke,
     };
   }
 
   static convertHexToRGBA(hex: string, opacity: number) {
     if (hex.length > 7) return hex;
 
-    hex = hex.replace("#", "");
+    hex = hex.replace('#', '');
     var r = parseInt(hex.substring(0, 2), 16);
     var g = parseInt(hex.substring(2, 4), 16);
     var b = parseInt(hex.substring(4, 6), 16);
 
-    var result = "rgba(" + r + "," + g + "," + b + "," + opacity / 100 + ")";
+    var result = 'rgba(' + r + ',' + g + ',' + b + ',' + opacity / 100 + ')';
     return result;
   }
 
@@ -387,7 +408,17 @@ export default class Utilities {
       R = f >> 16,
       G = (f >> 8) & 0x00ff,
       B = f & 0x0000ff;
-    return "#" + (0x1000000 + (Math.round((t - R) * p) + R) * 0x10000 + (Math.round((t - G) * p) + G) * 0x100 + (Math.round((t - B) * p) + B)).toString(16).slice(1);
+    return (
+      '#' +
+      (
+        0x1000000 +
+        (Math.round((t - R) * p) + R) * 0x10000 +
+        (Math.round((t - G) * p) + G) * 0x100 +
+        (Math.round((t - B) * p) + B)
+      )
+        .toString(16)
+        .slice(1)
+    );
   }
 
   static setObjectSpecialStyle(object: any) {
@@ -402,11 +433,12 @@ export default class Utilities {
     //disconnected style is 1% visibility on the line and 5% on the circle
     //shadows are still displayed via self.renderShadow
 
-    if (object.type === "text") return;
+    if (object.type === 'text') return;
 
     var objectStyles = readObjectStyles(object);
 
-    if (Config.renderShadows && objectStyles.isTakeoff && objectStyles.counted && !objectStyles.linked) object.set('shadow', new fabric.Shadow(this.drawShadow(Config.UNLINKED_SHADOW)));
+    if (Config.renderShadows && objectStyles.isTakeoff && objectStyles.counted && !objectStyles.linked)
+      object.set('shadow', new fabric.Shadow(this.drawShadow(Config.UNLINKED_SHADOW)));
     else object.set('shadow', null);
 
     //takeoff
@@ -421,25 +453,32 @@ export default class Utilities {
     }
 
     // non take off objects
-    if (!objectStyles.isTakeoff && ((object.groupType !== "arrow" && object.type === "circle") || object.type === "rectangleWorkspace" || object.type === "rect" || object.type === "polygon" || object.groupType === "searchBox")) {
+    if (
+      !objectStyles.isTakeoff &&
+      ((object.groupType !== 'arrow' && object.type === 'circle') ||
+        object.type === 'rectangleWorkspace' ||
+        object.type === 'rect' ||
+        object.type === 'polygon' ||
+        object.groupType === 'searchBox')
+    ) {
       objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, 10);
     }
 
     object.set({
-      stroke: object.type === "amorphousVertex" ? objectStyles.vertexStroke : objectStyles.stroke,
+      stroke: object.type === 'amorphousVertex' ? objectStyles.vertexStroke : objectStyles.stroke,
       fill: objectStyles.fill,
-      strokeDashArray: objectStyles.strokeDashArray
+      strokeDashArray: objectStyles.strokeDashArray,
     });
 
     function readObjectStyles(object: any) {
       var objectStyles = {
-        stroke: "#000000",
-        vertexStroke: "#000000",
-        fill: "#000000",
+        stroke: '#000000',
+        vertexStroke: '#000000',
+        fill: '#000000',
         strokeDashArray: null,
         isTakeoff: false,
         linked: false,
-        counted: false
+        counted: false,
       };
 
       // fall back support for old objects
@@ -449,8 +488,8 @@ export default class Utilities {
       objectStyles.fill = object.fill ? object.fill : objectStyles.fill;
       objectStyles.strokeDashArray = object.strokeDashArray ? object.strokeDashArray : objectStyles.strokeDashArray;
 
-      if (object.groupType === "highlighter") {
-        objectStyles.fill = "";
+      if (object.groupType === 'highlighter') {
+        objectStyles.fill = '';
       }
 
       if (object.baseStroke) {
@@ -467,14 +506,14 @@ export default class Utilities {
         objectStyles.vertexStroke = object.baseVertexStroke;
       }
 
-      if (object.type === "circle") {
+      if (object.type === 'circle') {
         objectStyles.stroke = object.baseVertexStroke; // circles can be different colors
       }
 
-      if (object.type === "path-group") {
+      if (object.type === 'path-group') {
       }
 
-      if (object.type === "circle" && (object.groupType === "connectedLine" || object.radius < 15)) {
+      if (object.type === 'circle' && (object.groupType === 'connectedLine' || object.radius < 15)) {
         objectStyles.strokeDashArray = null;
       }
 
@@ -490,14 +529,14 @@ export default class Utilities {
 
   static isObjectTakeoffType(object: any) {
     switch (object.groupType) {
-      case "connectedLine":
-      case "pointGroup":
-      case "searchResults":
+      case 'connectedLine':
+      case 'pointGroup':
+      case 'searchResults':
         return true;
-      case "arrow":
-      case "rectangle":
-      case "circle":
-      case "connectedPolygon":
+      case 'arrow':
+      case 'rectangle':
+      case 'circle':
+      case 'connectedPolygon':
         return false;
       default:
         return false;
@@ -515,15 +554,15 @@ export default class Utilities {
     var selAdderValue = 0;
     var adderCounts: Array<number> = [];
     var i = 0;
-    group = _.sortBy(group, "ordinal"); //always count groups in an ordinal order
+    group = _.sortBy(group, 'ordinal'); //always count groups in an ordinal order
     for (var obj in group) {
       if (group.hasOwnProperty(obj)) {
         i++;
         let thisObject = group[obj];
         let hasLength = thisObject.length && thisObject.length > 0;
-        let addCountedLength = hasLength && thisObject.groupType !== "pointGroup";
+        let addCountedLength = hasLength && thisObject.groupType !== 'pointGroup';
 
-        if (thisObject.groupType === "connectedLine" && !thisObject.type.endsWith("line")) {
+        if (thisObject.groupType === 'connectedLine' && !thisObject.type.endsWith('line')) {
           addCountedLength = false;
         }
 
@@ -538,7 +577,12 @@ export default class Utilities {
 
         //only start counting elevation at the second circle
         if (i >= 2) {
-          if (thisObject.type === "circle" && thisObject.groupType === "connectedLine" && thisObject.elevation !== undefined && thisObject.elevation !== null) {
+          if (
+            thisObject.type === 'circle' &&
+            thisObject.groupType === 'connectedLine' &&
+            thisObject.elevation !== undefined &&
+            thisObject.elevation !== null
+          ) {
             var delta = 0;
             if (group.length > 2 && i >= 2) {
               delta = Math.abs(thisObject.elevation - group[i - 2].elevation);
@@ -554,7 +598,12 @@ export default class Utilities {
           }
         }
 
-        if (thisObject.type === "circle" && thisObject.groupType === "connectedLine" && thisObject.adder && thisObject.adder > 0) {
+        if (
+          thisObject.type === 'circle' &&
+          thisObject.groupType === 'connectedLine' &&
+          thisObject.adder &&
+          thisObject.adder > 0
+        ) {
           hasAdders = true;
           if (adderCounts[thisObject.adder]) adderCounts[thisObject.adder] += thisObject.adder;
           else adderCounts[thisObject.adder] = thisObject.adder;
@@ -564,13 +613,13 @@ export default class Utilities {
           countedLength += thisObject.adder;
         }
 
-        if (thisObject.type === "circle") {
+        if (thisObject.type === 'circle') {
           count++;
           if (thisObject.counted) {
             countedCount++;
           }
         }
-        if (thisObject.type === "line") {
+        if (thisObject.type === 'line') {
           segments++;
           if (thisObject.counted) {
             countedSegments++;
@@ -586,13 +635,13 @@ export default class Utilities {
       countedSegments: countedSegments,
       totalLength: length,
       countedLength: countedLength,
-      adderCounts: adderCounts
+      adderCounts: adderCounts,
     };
     return groupCount;
   }
 
   static getCMUoM(value: any) {
-    if (value.name === "Centimeters") {
+    if (value.name === 'Centimeters') {
       return true;
     } else {
       return false;
@@ -600,7 +649,7 @@ export default class Utilities {
   }
 
   static getInUoM(value: any) {
-    if (value.name === "Inches") {
+    if (value.name === 'Inches') {
       return true;
     } else {
       return false;
@@ -608,7 +657,7 @@ export default class Utilities {
   }
 
   static getFtUoM(value: any) {
-    if (value.name === "Feet") {
+    if (value.name === 'Feet') {
       return true;
     } else {
       return false;
@@ -616,7 +665,7 @@ export default class Utilities {
   }
 
   static getMUoM(value: any) {
-    if (value.name === "Meters") {
+    if (value.name === 'Meters') {
       return true;
     } else {
       return false;
@@ -629,12 +678,12 @@ export default class Utilities {
     var connectedObjects = Selector.getObjectGroup(object.groupId);
 
     for (var i = 0; i < connectedObjects.length; i++) {
-      if (connectedObjects[i].type === "line" && connectedObjects[i].counted) {
+      if (connectedObjects[i].type === 'line' && connectedObjects[i].counted) {
         disconnectedGroup.lines++;
-      } else if (connectedObjects[i].type === "line" && !connectedObjects[i].counted) {
+      } else if (connectedObjects[i].type === 'line' && !connectedObjects[i].counted) {
         disconnectedGroups.push(disconnectedGroup);
         disconnectedGroup = { lines: 0, circles: [] };
-      } else if (connectedObjects[i].type === "circle") {
+      } else if (connectedObjects[i].type === 'circle') {
         disconnectedGroup.circles.push(connectedObjects[i]);
       }
     }
@@ -656,7 +705,11 @@ export default class Utilities {
 
   static canObjectBeDeleted(object: any) {
     if (object.multiDrawingLink) {
-      CallbackHandler.invoke({ name: Constants.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete a linked point to a run on another drawing." } });
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.notifyActionPreventedCallBack,
+        type: 'notify',
+        data: { message: 'You cannot delete a linked point to a run on another drawing.' },
+      });
       return false;
     }
 
@@ -664,23 +717,46 @@ export default class Utilities {
     var connectedObjects = Selector.getObjectGroup(object.groupId);
 
     if (!connectedObjects || connectedObjects[0] === undefined) {
-      CallbackHandler.invoke({ name: Constants.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "An error occured while deleting a point. Please try again shortly." } });
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.notifyActionPreventedCallBack,
+        type: 'notify',
+        data: { message: 'An error occured while deleting a point. Please try again shortly.' },
+      });
       return false;
     }
 
     //last object in a group can't be deleted
-    if (object.takeoffId && connectedObjects.length <= 1 && (connectedObjects[0].groupType === "pointGroup" || connectedObjects[0].groupType === "searchResults")) {
-      CallbackHandler.invoke({ name: Constants.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete the last point on a count linked to estimating." } });
+    if (
+      object.takeoffId &&
+      connectedObjects.length <= 1 &&
+      (connectedObjects[0].groupType === 'pointGroup' || connectedObjects[0].groupType === 'searchResults')
+    ) {
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.notifyActionPreventedCallBack,
+        type: 'notify',
+        data: { message: 'You cannot delete the last point on a count linked to estimating.' },
+      });
       return false;
     }
 
     if (object.connectionIds && object.connectionIds.length >= 3) {
-      CallbackHandler.invoke({ name: Constants.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object." } });
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.notifyActionPreventedCallBack,
+        type: 'notify',
+        data: {
+          message:
+            'Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object.',
+        },
+      });
       return false;
     }
 
-    if (connectedObjects.length <= 3 && connectedObjects[0].groupType === "connectedLine") {
-      CallbackHandler.invoke({ name: Constants.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete any more individual points, press Shift+DEL to delete the whole object." } });
+    if (connectedObjects.length <= 3 && connectedObjects[0].groupType === 'connectedLine') {
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.notifyActionPreventedCallBack,
+        type: 'notify',
+        data: { message: 'You cannot delete any more individual points, press Shift+DEL to delete the whole object.' },
+      });
       return false;
     }
 
@@ -708,7 +784,7 @@ export default class Utilities {
   static deleteLineConnections(lineId: string, connectedObjects: any) {
     for (var obj in connectedObjects) {
       if (connectedObjects.hasOwnProperty(obj)) {
-        if (connectedObjects[obj].type === "circle" && connectedObjects[obj].connectionIds) {
+        if (connectedObjects[obj].type === 'circle' && connectedObjects[obj].connectionIds) {
           connectedObjects[obj].removeConnection(lineId);
         }
       }
@@ -720,7 +796,7 @@ export default class Utilities {
 
     for (var obj in connectedObjects) {
       if (connectedObjects.hasOwnProperty(obj)) {
-        if (connectedObjects[obj].type === "circle" && connectedObjects[obj].ordinal === ordinal) {
+        if (connectedObjects[obj].type === 'circle' && connectedObjects[obj].ordinal === ordinal) {
           Connection.connect(connectedObjects[obj], connections);
           connectedObjects[obj].updateConnections();
         }
@@ -735,7 +811,7 @@ export default class Utilities {
   static cloneObjects(objects: any) {
     const promises: any[] = [];
 
-    objects.forEach((obj: { clone: (arg0: (cloneResult: any) => void) => void; }) => {
+    objects.forEach((obj: { clone: (arg0: (cloneResult: any) => void) => void }) => {
       const promise = new Promise((resolve, reject) => {
         try {
           obj.clone((cloneResult: any) => {

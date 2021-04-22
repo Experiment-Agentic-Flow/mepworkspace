@@ -1,14 +1,13 @@
-import ActiveCanvas from "../+state/active-canvas";
-import ActiveRun from "../+state/active-run";
-import ActiveTool from "../+state/active-tool";
-import Constants from "../config/constants";
-import CallbackHandler from "../core/callback-handler";
-import DataSerializer from "../core/data-serializer";
-import ObjectFactory from "../core/object-factory";
-import Utilities from "../core/utilities";
+import ActiveCanvas from '../+state/active-canvas';
+import ActiveRun from '../+state/active-run';
+import ActiveTool from '../+state/active-tool';
+import Constants from '../config/constants';
+import CallbackHandler from '../core/callback-handler';
+import DataSerializer from '../core/data-serializer';
+import ObjectFactory from '../core/object-factory';
+import Utilities from '../core/utilities';
 
 export default class PaintBrushTool {
-
   static bindToolBrush() {
     const TYPE_BRUSH = 'brush';
 
@@ -54,7 +53,7 @@ export default class PaintBrushTool {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.getCurrentRunCallBack,
         type: 'notify',
-        data: {currentRun: ActiveRun.run},
+        data: { currentRun: ActiveRun.run },
       });
     }
 
@@ -77,7 +76,7 @@ export default class PaintBrushTool {
     }
 
     function cancelRun(external: boolean) {
-      objectsToSave.forEach(obj => {
+      objectsToSave.forEach((obj) => {
         ActiveCanvas.canvas.remove(objectsToSave[obj]);
       });
 
@@ -86,7 +85,7 @@ export default class PaintBrushTool {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.cancelRunCallBack,
         type: 'notify',
-        data: {external: Boolean(external)},
+        data: { external: Boolean(external) },
       });
     }
 
@@ -101,11 +100,11 @@ export default class PaintBrushTool {
      * @param {function} handler
      */
     function createHandler(handler: any) {
-      return function(eventArg: any) {
+      return function (eventArg: any) {
         if (ActiveTool.tool && ActiveTool.tool.name === TYPE_BRUSH) {
           handler(eventArg);
         }
       };
     }
-  };
+  }
 }

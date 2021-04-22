@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { sizeValidator } from '../../validators/size-validator';
+import { ItemQuantityComponent } from '../item-quantity/item-quantity.component';
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',
@@ -14,6 +15,7 @@ import { sizeValidator } from '../../validators/size-validator';
 export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
+  @ViewChild('itemQuantity') itemQuantity: ItemQuantityComponent;
 
   @Output() customItemQuantityCleared = new EventEmitter();
   @Output() formCanceled = new EventEmitter();

@@ -356,12 +356,6 @@ describe('TopazSearchService', () => {
       expect(result.longDescription).toEqual(mockTopazItemResponse.description);
     });
 
-    it('should map "componentName" to "size" with quotes removed', () => {
-      const subject = TestBed.inject(TopazSearchService);
-      const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
-      expect(result.size).toEqual(mockTopazItemResponse.componentName);
-    });
-
     it('should map "measureType" to "measureType"', () => {
       const subject = TestBed.inject(TopazSearchService);
       const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
@@ -403,6 +397,13 @@ describe('TopazSearchService', () => {
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
         expect(result.laborUnit).toEqual(mockTopazItemResponse.accubid.uom);
       });
+
+      it('should remove whitespace when mapping "uom" to "laborUnit"', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        mockTopazItemResponse.accubid.uom = 'C ';
+        expect(result.laborUnit).toEqual('C');
+      });
     });
 
     describe('trade service mappings', () => {
@@ -429,6 +430,13 @@ describe('TopazSearchService', () => {
         const subject = TestBed.inject(TopazSearchService);
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
         mockTopazItemResponse.traser.uom = "C";
+        expect(result.pricePerUnit).toEqual("100");
+      });
+
+      it('should map "uom" to "pricePerUnit" when the uom contains white space', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        mockTopazItemResponse.traser.uom = " C ";
         expect(result.pricePerUnit).toEqual("100");
       });
     });
@@ -549,12 +557,6 @@ describe('TopazSearchService', () => {
   });
 
   describe('determineSize()', () => {
-    it('should return the input value with quotes removed', () => {
-      const subject = TestBed.inject(TopazSearchService);
-      const result = subject.determineSize('"Gimme that 4" box"');
-      expect(result).toEqual("Gimme that 4 box");
-    });
-
     it('should return "No Size" if the input value is null', () => {
       const subject = TestBed.inject(TopazSearchService);
       const result = subject.determineSize(null);

@@ -21,7 +21,7 @@ export const sharedSitesFeatureRoutes: Route[] = [
     pathMatch: 'full',
     resolve: [SitesResolverService],
     canActivate: [FeatureFlagGuard],
-    data: { featureFlagGuard: { name: 'TruEst_Sites', redirectTo: 'estimates' } }
+    data: { featureFlagGuard: { name: 'TruEst_ContractManagement', redirectTo: 'estimates' } }
   },
   {
     path: 'details',
@@ -30,7 +30,7 @@ export const sharedSitesFeatureRoutes: Route[] = [
     resolve: [SitesResolverService],
     canActivate: [FeatureFlagGuard],
     canDeactivate: [SharedCanDeactivateGuard],
-    data: { featureFlagGuard: { name: 'TruEst_Sites', redirectTo: 'estimates' } }
+    data: { featureFlagGuard: { name: 'TruEst_ContractManagement', redirectTo: 'estimates' } }
   }
 ];
 
