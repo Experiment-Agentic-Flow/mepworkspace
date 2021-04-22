@@ -70,7 +70,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges {
   }
 
   onToolbarPreparing(event) {
-    const items: [{ location: string; template: string; name?: string; click?: any }] = event?.toolbarOptions?.items;
+    const items: [{ location: string; template: string; name?: string; click?: any }] = event.toolbarOptions.items;
     items.unshift({
       location: 'before',
       template: 'editButtonsTemplate'
