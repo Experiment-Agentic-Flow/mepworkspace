@@ -20,7 +20,7 @@
   <ng-template #panelContent>
     <div class="manage-wbs-grid-container mep-grid mep-grid-compact">
       <mep-grid id="manageWbsGrid" [gridOptions]="gridOptions">
-        <div *mepTemplate="let data of 'deleteButtonTemplate'">
+        <div *mepTemplate="let data of 'editButtonsTemplate'">
           <dx-button id="btnAdd" class="toolbar-button ticons ticons-add">
           </dx-button>
           <dx-button
