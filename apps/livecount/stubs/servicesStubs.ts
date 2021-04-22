@@ -1,3 +1,4 @@
+import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import {
   MepAuthenticateFacade,
   MepCredentialService
@@ -13,4 +14,8 @@ export const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
 export const mepCredentialServiceStub: MepCredentialService = <any>{
   logoutUrl: 'logout_url',
   loginAuthViaTpass: jasmine.createSpy('MepCredentialService.loginAuthViaTpass')
+};
+
+export const customerFacadeStub: CustomerFacade = <any>{
+  selectedCustomer$: of(undefined),
 };
