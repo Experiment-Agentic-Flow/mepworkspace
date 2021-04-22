@@ -13,14 +13,14 @@
     <h2 class="title">{{ t('panelTitleCreate') }}</h2>
   </ng-template>
   <ng-template #panelContent>
-    <mep-direct-costs-form></mep-direct-costs-form>
+    <mep-direct-costs-form [isFormSubmitted]="isFormSubmitted"></mep-direct-costs-form>
   </ng-template>
   <ng-template #panelFooter *transloco="let t; read: 'directCosts.directCostsPanel'">
     <div>
       <button class="theme-button-secondary" id="cancelCreateDirectCost" (click)="onClosePanel()">
         {{ t('cancelButton') }}
       </button>
-      <button class="theme-button-primary" id="createDirectCost">
+      <button class="theme-button-primary" id="createDirectCost" (click)="onSubmit()">
         {{ t('createButton') }}
       </button>
     </div>

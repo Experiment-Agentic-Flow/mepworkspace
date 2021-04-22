@@ -1579,8 +1579,10 @@
         "subContractors": "Subunternehmer"
       },
       "categoryPlaceholder": "Kategorie auswählen",
+      "categoryRequired": "Die Kategorie ist erforderlich",
       "description": "Bezeichnung",
       "descriptionPlaceholder": "Bezeichnung eingeben",
+      "descriptionRequired": "Die Bezeichnung ist erforderlich",
       "status": "Status",
       "statuses": {
         "approved": "Angenommen",

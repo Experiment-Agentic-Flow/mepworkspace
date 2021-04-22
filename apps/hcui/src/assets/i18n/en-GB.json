@@ -1578,8 +1578,10 @@
         "subContractors": "Sub-contractors"
       },
       "categoryPlaceholder": "Select category",
+      "categoryRequired": "Category is required",
       "description": "Description",
       "descriptionPlaceholder": "Enter description",
+      "descriptionRequired": "Description is required",
       "status": "Status",
       "statuses": {
         "approved": "Approved",

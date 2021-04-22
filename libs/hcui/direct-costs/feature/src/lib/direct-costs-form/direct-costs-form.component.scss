@@ -45,6 +45,10 @@
       font-weight: $font-weight-regular;
     }
   }
+
+  .ng-select.ng-invalid .ng-select-container {
+    border-bottom: 2px solid $col_red;
+  }
 }
 
 .form-group {
@@ -78,5 +82,9 @@
   border: none;
   outline: none;
   display: block;
+  font-weight: 600;
+}
+
+.total-placeholder {
   font-weight: 600;
 }

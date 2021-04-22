@@ -1579,8 +1579,10 @@
         "subContractors": "Sous-traitants"
       },
       "categoryPlaceholder": "Sélectionner une catégorie",
+      "categoryRequired": "La catégorie est requise",
       "description": "Description",
       "descriptionPlaceholder": "Entrer une description",
+      "descriptionRequired": "La description est requise",
       "status": "Statut",
       "statuses": {
         "approved": "Approuvé",
