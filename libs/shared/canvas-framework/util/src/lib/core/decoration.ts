@@ -177,12 +177,8 @@ export default class Decoration {
           return;
         }
 
-        if (
-          object.counted ||
-          (object.adder && object.adder > 0) ||
-          (object.elevation && object.elevation > 0) ||
-          decoration.persist
-        ) {
+        const { counted, adder, elevation } = object;
+        if (counted || adder > 0 || elevation > 0 || decoration.persist) {
           let visible = true;
           if (decoration.specialType === 'adderDecoration' || decoration.specialType === 'elevationDecoration') {
             visible = Boolean(Config.showAdderAndElevation || object.visibleDecorations);
