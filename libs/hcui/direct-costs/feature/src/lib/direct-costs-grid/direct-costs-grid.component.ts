@@ -41,7 +41,7 @@ export class DirectCostsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.remoteOperations = false;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
-
+    this.gridOptions.editing.mode = 'cell';
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };

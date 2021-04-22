@@ -1571,6 +1571,18 @@
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen"
     },
+    "categories": {
+      "generalExpenses": "Allgemeine Kosten",
+      "labor": "Arbeit",
+      "material": "Material",
+      "rentalEquipment": "Mietausrüstung",
+      "subContractors": "Subunternehmer"
+    },
+    "statuses": {
+      "approved": "Angenommen",
+      "nonApproved": "Nicht angenommen"
+    },
+
     "grid": {
       "category": "Kategorie",
       "description": "Bezeichnung",

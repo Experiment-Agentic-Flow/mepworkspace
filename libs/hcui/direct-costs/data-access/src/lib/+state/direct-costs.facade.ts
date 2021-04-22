@@ -17,6 +17,6 @@ export class DirectCostsFacade {
   }
 
   loadDirectCosts(contractId) {
-    this.store.dispatch(DirectCostsActions.loadDirectCosts({ contractId: contractId }));
+    this.store.dispatch(DirectCostsActions.loadDirectCosts(contractId));
   }
 }

@@ -1,3 +1,4 @@
+import { HcuiDirectCostsUiModule } from '@hcworkspace/hcui/direct-costs/ui';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route } from '@angular/router';
@@ -24,7 +25,7 @@ export const directCostsRoutes: Route[] = [
   },
 ];
 @NgModule({
-  imports: [CommonModule, TranslocoModule, HcuiSharedUiModule],
+  imports: [CommonModule, TranslocoModule, HcuiSharedUiModule,HcuiDirectCostsUiModule ],
   declarations: [DirectCostsComponent, DirectCostsPanelComponent, DirectCostsGridComponent],
   providers: [DirectCostsFacade, DirectCostsResolverService],
 })

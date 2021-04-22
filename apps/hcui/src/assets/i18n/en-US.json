@@ -1571,6 +1571,17 @@
       "cancelButton": "Cancel",
       "createButton": "Create"
     },
+    "categories": {
+      "generalExpenses": "General Expenses",
+      "labor": "Labor",
+      "material": "Material",
+      "rentalEquipment": "Rental Equipment",
+      "subContractors": "Sub-contractors"
+    },
+    "statuses": {
+      "approved": "Approved",
+      "nonApproved": "Non approved"
+    },
     "grid": {
       "category": "Category",
       "description": "Description",

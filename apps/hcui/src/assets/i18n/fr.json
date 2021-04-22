@@ -1571,6 +1571,18 @@
       "cancelButton": "Annuler",
       "createButton": "Créer"
     },
+    "categories": {
+      "generalExpenses": "Frais généraux",
+      "labor": "Main d'œuvre",
+      "material": "Matériel",
+      "rentalEquipment": "Matériel de location",
+      "subContractors": "Sous-traitants"
+    },
+    "statuses": {
+      "approved": "Approuvé",
+      "nonApproved": "Non approuvé"
+    },
+
     "grid": {
       "category": "Catégorie",
       "description": "Description",
