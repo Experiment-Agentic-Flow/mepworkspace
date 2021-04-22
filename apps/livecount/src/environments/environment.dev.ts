@@ -30,5 +30,4 @@ export const environment: IEnvironment = {
 
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
-  scheduleItemsURI: "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem",
 };

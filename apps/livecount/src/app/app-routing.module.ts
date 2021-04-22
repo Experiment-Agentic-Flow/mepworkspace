@@ -8,27 +8,26 @@ import { MepCustomerComponent, CustomerResolverService } from '@hcworkspace/hcui
 import { estimatesRoutes } from '@hcworkspace/hcui/estimates/feature';
 
 import { AppComponent } from './app.component';
-import { CustomerGuard } from './services/guards/customer.guard'
+import { CustomerGuard } from './services/guards/customer.guard';
 
-export const ESTIMATES_PATH: string = 'estimates';
-export const CUSTOMERS_PATH: string = 'customers';
+import { ROUTE_PATHS } from './app.constants';
 
 const routes: Routes = [
   {
-    path: CUSTOMERS_PATH,
+    path: ROUTE_PATHS.CUSTOMERS,
     component: MepCustomerComponent,
     canActivate: [MepAuthenticateGuard],
     resolve: { CustomerResolverService },
   },
-  { path: ESTIMATES_PATH, children: [...estimatesRoutes], canActivate: [MepAuthenticateGuard, CustomerGuard] },
+  { path: ROUTE_PATHS.ESTIMATES, children: [...estimatesRoutes], canActivate: [MepAuthenticateGuard, CustomerGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: '', component: AppComponent, canActivate: [MepAuthenticateGuard] }
-]
+  { path: '', component: AppComponent, canActivate: [MepAuthenticateGuard] },
+];
 
 @NgModule({
-    declarations: [],
-    imports: [BrowserModule, RouterModule.forRoot(routes)],
-    exports: [RouterModule]
+  declarations: [],
+  imports: [BrowserModule, RouterModule.forRoot(routes)],
+  exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}

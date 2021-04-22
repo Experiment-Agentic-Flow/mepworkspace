@@ -10,7 +10,7 @@ import { mepCredentialServiceStub } from 'apps/livecount/stubs/servicesStubs';
 
 import { LoginEffects } from './login.effects';
 import { CustomerSelected, LicenseActionTypes, NewCustomerSelection } from '@hcworkspace/hcui/mep-license/data-access';
-import { CUSTOMERS_PATH, ESTIMATES_PATH } from '../../app-routing.module';
+import { ROUTE_PATHS } from './../../app.constants';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
@@ -24,7 +24,7 @@ describe('LoginEffects', () => {
         { provide: Router, useFactory: () => routerStub },
         { provide: MepCredentialService, useFactory: () => mepCredentialServiceStub },
         provideMockActions(() => actions$),
-      ]
+      ],
     });
 
     effects = TestBed.inject(LoginEffects);
@@ -34,19 +34,18 @@ describe('LoginEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  [
-    { type: MepAuthenticateActionTypes.LoginIsValid },
-    { type: MepAuthenticateActionTypes.SetToken },
-  ].forEach(testCase => {
-    it(`should navigate to ${CUSTOMERS_PATH} on the "${testCase.type}" action`, (done) => {
-      actions$ = of(testCase);
+  [{ type: MepAuthenticateActionTypes.LoginIsValid }, { type: MepAuthenticateActionTypes.SetToken }].forEach(
+    (testCase) => {
+      it(`should navigate to ${ROUTE_PATHS.CUSTOMERS} on the "${testCase.type}" action`, (done) => {
+        actions$ = of(testCase);
 
-      effects.redirectToHomePage$.subscribe(() => {
-        expectNavigatedTo(CUSTOMERS_PATH);
-        done();
+        effects.redirectToHomePage$.subscribe(() => {
+          expectNavigatedTo(ROUTE_PATHS.CUSTOMERS);
+          done();
+        });
       });
-    });
-  });
+    }
+  );
 
   it('should redirect to the log out url on the "MepAuthenticateActionTypes.LOG_OUT_SUCCESS" action', (done) => {
     actions$ = of({ type: MepAuthenticateActionTypes.LOG_OUT_SUCCESS });
@@ -58,10 +57,10 @@ describe('LoginEffects', () => {
       done();
     });
   });
-  
+
   it('should dispatch CustomerSelected on NewCustomerSelection', () => {
     const customer = <any>{ accountId: '1234' };
-    
+
     actions$ = hot('a', { a: new NewCustomerSelection(customer) });
 
     expect(effects.customerSelection$).toBeObservable(hot('a', { a: new CustomerSelected(customer) }));
@@ -71,18 +70,18 @@ describe('LoginEffects', () => {
     actions$ = of({ type: LicenseActionTypes.SameCustomerSelection });
 
     effects.sameCustomerSelection$.subscribe(() => {
-      expectNavigatedTo(ESTIMATES_PATH);
+      expectNavigatedTo(ROUTE_PATHS.ESTIMATES);
       done();
-    })
+    });
   });
 
   it(`should navigate to default on "${LicenseActionTypes.CustomerClaimAdded}"`, (done) => {
     actions$ = of({ type: LicenseActionTypes.CustomerClaimAdded });
 
     effects.customerClaimAdded$.subscribe(() => {
-      expectNavigatedTo(ESTIMATES_PATH);
+      expectNavigatedTo(ROUTE_PATHS.ESTIMATES);
       done();
-    })
+    });
   });
 
   function expectNavigatedTo(path: string) {

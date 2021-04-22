@@ -3,19 +3,19 @@ import { CanActivate, UrlTree, Router } from '@angular/router';
 import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { CUSTOMERS_PATH } from '../../app-routing.module';
+import { ROUTE_PATHS } from '../../app.constants';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CustomerGuard implements CanActivate {
-  constructor(private customerFacade: CustomerFacade, private router: Router) { }
+  constructor(private customerFacade: CustomerFacade, private router: Router) {}
 
   canActivate(): Observable<boolean | UrlTree> {
     return this.customerFacade.customerSelected$.pipe(
-      switchMap(isSelectedCustomer => {
+      switchMap((isSelectedCustomer) => {
         if (!isSelectedCustomer) {
-          return this.buildTree(CUSTOMERS_PATH);
+          return this.buildTree(ROUTE_PATHS.CUSTOMERS);
         }
 
         return of(true);
@@ -26,5 +26,5 @@ export class CustomerGuard implements CanActivate {
   buildTree(url: string): Observable<UrlTree> {
     const tree: UrlTree = this.router.parseUrl(url);
     return of(tree);
-  };
+  }
 }

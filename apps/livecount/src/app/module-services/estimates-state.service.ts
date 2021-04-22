@@ -2,13 +2,8 @@ import { Inject, Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
-import {
-  CompanySettings,
-  FeatureToggleData,
-  Region,
-} from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, FeatureToggleData, Region } from '@hcworkspace/data-models/estimate-models';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
-import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({ providedIn: 'root' })
@@ -27,11 +22,7 @@ export class EstimatesStateService extends StateService {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   featureWBS$: Observable<boolean>;
 
-  constructor(
-    licenseFacade: LicenseFacade,
-    mepAuthenticateFacade: MepAuthenticateFacade,
-    private scheduleItemsFacade: ScheduleItemsFacade,
-  ) {
+  constructor(licenseFacade: LicenseFacade, mepAuthenticateFacade: MepAuthenticateFacade) {
     super();
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
@@ -44,12 +35,7 @@ export class EstimatesStateService extends StateService {
     this.featureWBS$ = licenseFacade.featureWBS$;
   }
 
-  resetUnassignedScheduleItems() {
-    // TODO: decide if LiveCount should consume ScheduleItemsFacade
-    return this.scheduleItemsFacade.resetUnassignedScheduleItems();
-  }
+  resetUnassignedScheduleItems() {}
 
-  resetLastUserWbsNode() {
-    // TODO
-  }
+  resetLastUserWbsNode() {}
 }
