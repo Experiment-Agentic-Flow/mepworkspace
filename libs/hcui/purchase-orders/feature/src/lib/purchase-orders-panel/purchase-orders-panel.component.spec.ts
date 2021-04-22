@@ -468,40 +468,40 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(result).toEqual('test');
   });
 
-  it('getTrimedFormValue should return the value in the form when there is a value filled', () => {
+  it('getTrimmedFormValue should return the value in the form when there is a value filled', () => {
     component.initForm();
     const purchaseOrder = {
       id: '',
       description: "test",
     };
     component.purchaseOrderForm.patchValue(purchaseOrder);
-    const result = component.getTrimedFormValue('description');
+    const result = component.getTrimmedFormValue('description');
 
     expect(result).toEqual('test');
   });
 
-  it('getTrimedFormValue should trim the value in the form when it is valid', () => {
+  it('getTrimmedFormValue should trim the value in the form when it is valid', () => {
     component.initForm();
     const purchaseOrder = {
       id: '',
       description: "   test   ",
     };
     component.purchaseOrderForm.patchValue(purchaseOrder);
-    const result = component.getTrimedFormValue('description');
+    const result = component.getTrimmedFormValue('description');
 
     expect(result).toEqual('test');
   });
 
   using
     .cases([null], [undefined])
-    .it('getTrimedFormValue should return empty string when the value is invalid', (value) => {
+    .it('getTrimmedFormValue should return empty string when the value is invalid', (value) => {
       component.initForm();
     const purchaseOrder = {
       id: '',
       description: value,
     };
     component.purchaseOrderForm.patchValue(purchaseOrder);
-    const result = component.getTrimedFormValue('description');
+    const result = component.getTrimmedFormValue('description');
 
     expect(result).toEqual('');
   });
