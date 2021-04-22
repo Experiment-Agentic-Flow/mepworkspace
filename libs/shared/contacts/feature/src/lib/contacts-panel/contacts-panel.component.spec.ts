@@ -612,16 +612,6 @@ describe('ContactsPanelComponent', () => {
       expect(component.saveContact.emit).toHaveBeenCalledTimes(1);
     });
 
-    it('should emit closeContactsPanel event when onSubmit() method is called and there is a valid form', () => {
-      component.selectedContact = testContact;
-      spyOn(component.closeContactsPanel, 'emit');
-      spyOnProperty(component.contactForm, 'invalid').and.returnValue(false);
-      fixture.detectChanges();
-
-      component.onSubmit();
-
-      expect(component.closeContactsPanel.emit).toHaveBeenCalledWith('close');
-    });
   });
 
   it('should emit contactChanged on change form', () => {
@@ -664,25 +654,6 @@ describe('ContactsPanelComponent', () => {
       
     }));
 
-    it('should close the panel when the confirmation buttom is pressed', fakeAsync(() => {
-      const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
-        show() {
-          return Promise.resolve(true);
-        },
-      });
-    
-      spyOn<any>(component, 'closePanel');
-
-      component.selectedContact = testContactWithId;
-      fixture.detectChanges();
-
-      component.onDelete();
-      tick(1000);
-
-      expect(confirmSpy).toHaveBeenCalled();
-      expect(component['closePanel']).toHaveBeenCalled();
-      
-    }));
 
 
     it('should not emit delete action when the cancel buttom is pressed', fakeAsync(() => {

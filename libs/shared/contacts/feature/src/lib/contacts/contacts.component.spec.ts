@@ -87,24 +87,29 @@ describe('ContactsComponent', () => {
     get isPanelOpen$() {
       return of();
     },
+    get alterActionContactStatus$() {
+      return of();
+    },
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [
-        DxDataGridModule,
-        UiCommonTestDoublesModule,
-        TranslocoTestingModule,
-        RouterTestingModule,
-        FeatureToggleModule,
-      ],
-      declarations: [ContactsComponent, ContactsPanelComponentStub],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ContactsFacade, useValue: contactsFacadeStub },
-      ],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [
+          DxDataGridModule,
+          UiCommonTestDoublesModule,
+          TranslocoTestingModule,
+          RouterTestingModule,
+          FeatureToggleModule,
+        ],
+        declarations: [ContactsComponent, ContactsPanelComponentStub],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: ContactsFacade, useValue: contactsFacadeStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ContactsComponent);
@@ -117,6 +122,7 @@ describe('ContactsComponent', () => {
     spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
     spyOnProperty(contactsFacadeStub, 'isBusy$').and.returnValue(of(false));
     spyOnProperty(contactsFacadeStub, 'isPanelOpen$').and.returnValue(of(false));
+    spyOnProperty(contactsFacadeStub, 'alterActionContactStatus$').and.returnValue(of(false));
     fixture = TestBed.createComponent(ContactsComponent);
 
     component = fixture.componentInstance;
@@ -132,6 +138,34 @@ describe('ContactsComponent', () => {
       expect(emits).toEqual(contacts);
       done();
     });
+  });
+
+  it('should reset contact panel when alter action succeed', () => {
+    spyOnProperty(contactsFacadeStub, 'alterActionContactStatus$').and.returnValue(of(true));
+
+    fixture = TestBed.createComponent(ContactsComponent);
+    component = fixture.componentInstance;
+
+    const childComponent = jasmine.createSpyObj('ContactsPanelComponent', ['reset']);
+    component.contactsPanel = childComponent;
+
+    fixture.detectChanges();
+
+    expect(childComponent.reset).toHaveBeenCalled();
+  });
+
+  it('should not reset contact panel when alter action not succeed', () => {
+    spyOnProperty(contactsFacadeStub, 'alterActionContactStatus$').and.returnValue(of(false));
+
+    fixture = TestBed.createComponent(ContactsComponent);
+    component = fixture.componentInstance;
+
+    const childComponent = jasmine.createSpyObj('ContactsPanelComponent', ['reset']);
+    component.contactsPanel = childComponent;
+
+    fixture.detectChanges();
+
+    expect(childComponent.reset).not.toHaveBeenCalled();
   });
 
   using
@@ -263,7 +297,6 @@ describe('ContactsComponent', () => {
 
       expect(contactsFacadeStub.deleteContact).toHaveBeenCalledWith(id);
     }));
-
   });
 
   describe('canDeactivate', () => {

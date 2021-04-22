@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Router } from '@angular/router';
 import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-contacts',
@@ -14,10 +15,11 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   isSpinnerVisible$: Observable<boolean>;
   isPanelOpen$: Observable<boolean>;
   navigateAway$: Subject<boolean> = new Subject<boolean>();
-  selectedContact: Contact;  
+  selectedContact: Contact;
   isFormChanged = false;
   isEdit = false;
-
+  alive = true;
+  @ViewChild('contactsPanel') contactsPanel;
 
   constructor(
     private contactsFacade: ContactsFacade,
@@ -29,6 +31,15 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
     this.contacts$ = this.contactsFacade.contacts$;
     this.isSpinnerVisible$ = this.contactsFacade.isBusy$;
     this.isPanelOpen$ = this.contactsFacade.isPanelOpen$;
+    this.contactsFacade.alterActionContactStatus$.pipe(takeWhile(() => this.alive)).subscribe((submitContactStatus) => {
+      if (submitContactStatus) {
+        this.contactsPanel.reset();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 
   calculateName(contact: Contact) {

@@ -111,7 +111,6 @@ export class ContactsPanelComponent implements OnInit {
     }
     const contact: Contact = this.getContactFromForm();
     this.saveContact.emit(contact);
-    this.closePanel();
   }
 
   private getContactFromForm(): Contact {
@@ -157,7 +156,6 @@ export class ContactsPanelComponent implements OnInit {
     deleteDialog.then((dialogResult: any) => {
       if (dialogResult) {
         this.deleteContact.emit(this.currentSelectedContact.id);
-        this.closePanel();
       }
     });
   }
