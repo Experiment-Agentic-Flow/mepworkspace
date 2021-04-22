@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { SitesConfig } from './config/sitesConfig';
 import { Observable } from 'rxjs';
-import { Site } from '@hcworkspace/data-models/contract-management-models';
+import { Site } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class SitesService {

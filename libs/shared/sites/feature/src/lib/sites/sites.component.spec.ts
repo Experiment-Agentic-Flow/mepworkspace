@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
-import { Site } from '@hcworkspace/data-models/contract-management-models';
+import { Site } from '@hcworkspace/data-models/estimate-models';
 import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridModule } from 'devextreme-angular';

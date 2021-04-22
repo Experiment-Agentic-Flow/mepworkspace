@@ -1,6 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { Contact, Site } from '@hcworkspace/data-models/contract-management-models';
+import { Contact, Site } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { locale } from 'devextreme/localization';
 import { TranslocoService } from '@ngneat/transloco';

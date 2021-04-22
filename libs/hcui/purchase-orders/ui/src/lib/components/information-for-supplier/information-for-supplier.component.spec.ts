@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { Contact, Site } from '@hcworkspace/data-models/contract-management-models';
+import { Contact, Site } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { InformationForSupplierComponent } from './information-for-supplier.component';
 import { Input, Component } from '@angular/core';

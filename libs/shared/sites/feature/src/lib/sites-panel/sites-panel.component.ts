@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { Site } from '@hcworkspace/data-models/contract-management-models';
+import { Site } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-sites-panel',

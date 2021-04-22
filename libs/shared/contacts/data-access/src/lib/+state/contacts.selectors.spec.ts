@@ -1,5 +1,5 @@
 import { contactsQuery } from './contacts.selectors';
-import { Contact } from '@hcworkspace/data-models/contract-management-models';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 
 describe('Contacts Selectors', () => {
   let storeState: any = null;

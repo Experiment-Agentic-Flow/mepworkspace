@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { Site, Contact } from '@hcworkspace/data-models/contract-management-models';
+import { Site, Contact } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/purchase-orders/feature';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 

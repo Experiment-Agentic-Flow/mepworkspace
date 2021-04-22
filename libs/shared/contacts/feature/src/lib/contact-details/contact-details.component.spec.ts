@@ -8,7 +8,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Directive, Input } from '@angular/core';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { Contact } from '@hcworkspace/data-models/contract-management-models';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { BehaviorSubject, of } from 'rxjs';
 import { By } from '@angular/platform-browser';

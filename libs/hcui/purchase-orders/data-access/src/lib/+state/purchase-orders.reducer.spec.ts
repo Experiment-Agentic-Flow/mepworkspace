@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { PurchaseOrder } from '@hcworkspace/data-models/contract-management-models';
+import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { PurchaseOrdersActionTypes, deletePurchaseOrderSuccess } from './purchase-orders.actions';
 import { purchaseOrdersReducer, PurchaseOrdersState } from './purchase-orders.reducer';
 

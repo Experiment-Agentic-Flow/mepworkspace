@@ -7,7 +7,7 @@ import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { BehaviorSubject, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { DxDataGridModule } from 'devextreme-angular';
-import { Contact } from '@hcworkspace/data-models/contract-management-models';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input } from '@angular/core';

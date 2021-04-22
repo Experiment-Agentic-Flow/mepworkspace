@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } fr
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
-import { Site } from '@hcworkspace/data-models/contract-management-models';
+import { Site } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest, Observable } from 'rxjs';
 import { custom } from 'devextreme/ui/dialog';
 import { CanComponentDeactivate } from '@hcworkspace/shared/ui';
