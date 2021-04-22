@@ -47,14 +47,14 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   onSubmit() {
     const purchaseOrder: PurchaseOrder = {
       id: this.currentSelectedPurchaseOrder.id,
-      poNumber: this.trimValue(this.getFormValue('purchaseOrderNumber')),
+      poNumber: this.getTrimedFormValue('purchaseOrderNumber'),
       status: this.currentStatus.type.trim(),
-      description: this.trimValue(this.getFormValue('description')),
+      description: this.getTrimedFormValue('description'),
       supplier: this.getSupplierFormattedName(this.getObjectFromArray(this.getFormValue('contact'))),
       dateRequired: this.getFormValue('dateRequired'),
       creationDate: this.currentSelectedPurchaseOrder.id ? this.currentSelectedPurchaseOrder.creationDate : new Date(),
-      internalNotes: this.trimValue(this.getFormValue('internalNotes')),
-      externalNotes: this.trimValue(this.getFormValue('externalNotes')),
+      internalNotes: this.getTrimedFormValue('internalNotes'),
+      externalNotes: this.getTrimedFormValue('externalNotes'),
       contact: this.getObjectFromArray(this.getFormValue('contact')),
       site: this.getObjectFromArray(this.getFormValue('site')),
     };
@@ -76,8 +76,8 @@ export class PurchaseOrdersPanelComponent implements OnInit {
     return this.purchaseOrderForm.get(formControl).value ? this.purchaseOrderForm.get(formControl).value : null;
   }
 
-  trimValue(value: string) {
-    return value ? value.trim() : '';
+  getTrimedFormValue(formControl: string) {
+    return this.purchaseOrderForm.get(formControl).value ? this.purchaseOrderForm.get(formControl).value.trim() : '';
   }
 
   getSupplierFormattedName(contact: Contact): string {

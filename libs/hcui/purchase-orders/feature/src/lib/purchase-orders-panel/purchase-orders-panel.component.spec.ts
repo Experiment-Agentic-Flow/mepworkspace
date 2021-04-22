@@ -424,7 +424,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(component.purchaseOrderForm.get('externalNotes').value).toEqual('External Notes');
   });
 
-  it('getObjectFromFormArray should return the first element of the array provided', () => {
+  it('getObjectFromArray should return the first element of the array provided', () => {
     const testArray = [contactMock]
 
     const result = component.getObjectFromArray(testArray);
@@ -432,7 +432,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(result).toEqual(contactMock);
   });
 
-  it('getObjectFromFormArray should return null when the array provided is empty', () => {
+  it('getObjectFromArray should return null when the array provided is empty', () => {
     const testArray = [];
 
     const result = component.getObjectFromArray(testArray);
@@ -468,16 +468,40 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(result).toEqual('test');
   });
 
-  it('trimValue should trim the value when it is valid', () => {
-    const result = component.trimValue('  test   ');
+  it('getTrimedFormValue should return the value in the form when there is a value filled', () => {
+    component.initForm();
+    const purchaseOrder = {
+      id: '',
+      description: "test",
+    };
+    component.purchaseOrderForm.patchValue(purchaseOrder);
+    const result = component.getTrimedFormValue('description');
+
+    expect(result).toEqual('test');
+  });
+
+  it('getTrimedFormValue should trim the value in the form when it is valid', () => {
+    component.initForm();
+    const purchaseOrder = {
+      id: '',
+      description: "   test   ",
+    };
+    component.purchaseOrderForm.patchValue(purchaseOrder);
+    const result = component.getTrimedFormValue('description');
 
     expect(result).toEqual('test');
   });
 
   using
     .cases([null], [undefined])
-    .it('trimValue should return empty string when the value is invalid', (value) => {
-    const result = component.trimValue(value);
+    .it('getTrimedFormValue should return empty string when the value is invalid', (value) => {
+      component.initForm();
+    const purchaseOrder = {
+      id: '',
+      description: value,
+    };
+    component.purchaseOrderForm.patchValue(purchaseOrder);
+    const result = component.getTrimedFormValue('description');
 
     expect(result).toEqual('');
   });
