@@ -18,6 +18,7 @@ describe('ContactsFacade', () => {
     loadedContactsStatus: false,
     isBusy: false,
     isPanelOpen: false,
+    alterActionContactStatus: false,
   };
 
   let store: MockStore<ContactsPartialState>;
