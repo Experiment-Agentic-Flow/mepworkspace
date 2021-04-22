@@ -20,5 +20,4 @@ export const environment: IEnvironment = {
 
   estimateURI: '', // TODO
   drawingsURI: '', //TODO
-  scheduleItemsURI: '',
 };

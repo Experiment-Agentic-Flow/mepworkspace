@@ -5,10 +5,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { customerFacadeStub } from './../../../../stubs/servicesStubs';
 
-import { CUSTOMERS_PATH } from '../../app-routing.module';
-
+import { ROUTE_PATHS } from '../../app.constants';
 import { CustomerGuard } from './customer.guard';
-
 
 describe('CUSTOMER GUARD', () => {
   let guard: CustomerGuard;
@@ -17,9 +15,7 @@ describe('CUSTOMER GUARD', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      providers: [
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-      ]
+      providers: [{ provide: CustomerFacade, useFactory: () => customerFacadeStub }],
     });
     guard = TestBed.inject(CustomerGuard);
     router = TestBed.inject(Router);
@@ -29,20 +25,20 @@ describe('CUSTOMER GUARD', () => {
     expect(guard).toBeTruthy();
   });
 
-  it(`should navigate to "${CUSTOMERS_PATH}" route path when customer is not selected`, (done) => {
+  it(`should navigate to "${ROUTE_PATHS.CUSTOMERS}" route path when customer is not selected`, (done) => {
     customerFacadeStub.customerSelected$ = of(false);
 
-    guard.canActivate().subscribe(result => {
-      let expected = router.parseUrl(CUSTOMERS_PATH);
+    guard.canActivate().subscribe((result) => {
+      let expected = router.parseUrl(ROUTE_PATHS.CUSTOMERS);
       expect(result as UrlTree).toEqual(expected);
       done();
     });
   });
 
-  it(`should not navigate to "${CUSTOMERS_PATH}" route path when customer is selected`, (done) => {
+  it(`should not navigate to "${ROUTE_PATHS.CUSTOMERS}" route path when customer is selected`, (done) => {
     customerFacadeStub.customerSelected$ = of(true);
 
-    guard.canActivate().subscribe(result => {
+    guard.canActivate().subscribe((result) => {
       expect(result).toBeTruthy();
       done();
     });

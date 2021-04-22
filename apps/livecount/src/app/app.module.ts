@@ -9,10 +9,8 @@ import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { translocoLoader, defaultsTranslocoConfig } from './module-configs/transloco.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { estimatesConfig } from './module-configs/estimates.config'
-import { scheduleItemConfig } from './module-configs/schedule-items.config'
+import { estimatesConfig } from './module-configs/estimates.config';
 import { EstimatesStateService } from './module-services/estimates-state.service';
-import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
 import { MepfeatureModule } from '@hcworkspace/mepfeature';
 import { LoggerModule } from '@hcworkspace/logger';
 import { HttpinterceptService } from './services/httpintercept.service';
@@ -36,9 +34,6 @@ import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature'
 
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 
-import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
-import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace/schedule-items';
-
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
   imports: [
@@ -51,8 +46,8 @@ import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace
         strictStateImmutability: false,
         strictActionImmutability: false,
         strictStateSerializability: false,
-        strictActionSerializability: false
-      }
+        strictActionSerializability: false,
+      },
     }),
     EffectsModule.forRoot([DataPersistence, LoginEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
@@ -61,7 +56,6 @@ import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     MepfeatureModule.forRoot({} as any), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config
-    ScheduleItemsModule.forRoot(scheduleItemConfig),
     TranslocoModule,
     AppRoutingModule,
     // intercept routes in store
@@ -73,7 +67,7 @@ import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace
     { provide: Window, useFactory: () => window },
     {
       provide: TRANSLOCO_CONFIG,
-      useValue: defaultsTranslocoConfig as TranslocoConfig
+      useValue: defaultsTranslocoConfig as TranslocoConfig,
     },
     translocoLoader,
     {
@@ -83,7 +77,6 @@ import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace
     },
 
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
-    { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
   ],
   bootstrap: [AppComponent],
 })
