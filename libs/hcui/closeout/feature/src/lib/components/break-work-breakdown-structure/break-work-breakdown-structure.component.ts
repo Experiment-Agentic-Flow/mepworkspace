@@ -20,20 +20,22 @@ import * as _ from 'lodash';
 })
 export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
   @Output() wbsBreakdownsChanged: EventEmitter<Breakdown[]> = new EventEmitter();
+
   alive = true;
-  public dataSource$: Observable<DataSource>;
-  private readonly keyFieldName = 'id';
+  dataSource$: Observable<DataSource>;
   updatedBreakdownPayload: BreakdownPayloadModel;
-  currentFilter = { key: 'auto', name: 'Immediately' };
-  _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
-  wbsBreakColumnWidths = {
-    en: { name: 150, initialHours: 90, wbsFactor: 170, adjHours: 190, globalAdjHours: 130, totalHours: 190 },
-    de: { name: 150, initialHours: 111, wbsFactor: 111, adjHours: 168, globalAdjHours: 144, totalHours: 172 },
-    fr: { name: 150, initialHours: 107, wbsFactor: 130, adjHours: 156, globalAdjHours: 133, totalHours: 171 },
-  };
-  currentColumnWidths;
   drawingAdjHours: string;
   globalAdjHours: string;
+  private readonly keyFieldName = 'id';
+  currentFilter = { key: 'auto', name: 'Immediately' };
+  currentColumnWidths;
+  wbsBreakColumnWidths = {
+    en: { name: 150, initialHours: 90, wbsFactor: 170, adjHours: 190, globalAdjHours: 130, totalHours: 190 },
+    de: { name: 150, initialHours: 111, wbsFactor: 170, adjHours: 190, globalAdjHours: 130, totalHours: 190 },
+    fr: { name: 150, initialHours: 107, wbsFactor: 170, adjHours: 190, globalAdjHours: 130, totalHours: 190 },
+  };
+  _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
+
   constructor(private closeoutFacade: CloseoutFacade) {}
 
   ngOnInit() {
@@ -44,9 +46,7 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
         (data) =>
           new DataSource({
             store: new ArrayStore({
-              data: data.wbsBreakdowns.map(
-                (wbsBreakdownItem) => new NewSystemBreakdownViewModel(wbsBreakdownItem)
-              ),
+              data: data.wbsBreakdowns.map((wbsBreakdownItem) => new NewSystemBreakdownViewModel(wbsBreakdownItem)),
               key: this.keyFieldName,
               onUpdating: (key, update) => this.dataSourceUpdating(key, update),
             }),
@@ -73,20 +73,20 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnDestroy() {
-    this.alive = false;
-  }
-
   determineColumnWidths(): object {
     const language = this._getBrowserCultureLang().toLowerCase();
-    let dashIndex = language.indexOf('-');
+    const dashIndex = language.indexOf('-');
 
-    let baseLang = dashIndex == -1 ? language : language.substr(0, dashIndex);
+    const baseLang = dashIndex === -1 ? language : language.substr(0, dashIndex);
     let currentLangWidths = this.wbsBreakColumnWidths[baseLang]; // grab "base" language without regional specifcs at this point
 
-    if (currentLangWidths == null || currentLangWidths == undefined) {
+    if (currentLangWidths == null) {
       currentLangWidths = this.wbsBreakColumnWidths.en; // english default
     }
     return currentLangWidths;
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
