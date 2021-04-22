@@ -1,0 +1,44 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host ::ng-deep #manageWbsSlider {
+  .header {
+    display: flex;
+    justify-content: flex-start;
+    background-color: $col_gray_light;
+    height: 48px;
+    padding: 12px 8px;
+  }
+
+  .title {
+    margin-bottom: 0px;
+    padding: initial;
+  }
+
+  .close-icon-holder {
+    font-size: 24px;
+    margin-top: -5px;
+    background-color: $col_gray_light;
+    padding: 0px;
+  }
+  
+  .panel-content {
+    height: calc(100% - 95px);
+  }
+
+  .panel-footer {
+    height: 48px;
+    min-height: 48px;
+  }
+
+  #btnSaveManageWbs {
+    margin-left: 10px;
+  }
+
+  .side-panel-right.open {
+    z-index: 2001 !important;
+  }
+}
+
+.manage-wbs-grid-container {
+  height: 100%;
+}

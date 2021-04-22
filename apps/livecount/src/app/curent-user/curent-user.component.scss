@@ -1,0 +1,76 @@
+@import './../../styles/variables.scss';
+
+.nav-current-user {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.current-user-popover {
+  display: block;
+  position: absolute;
+  right: 10px;
+  top: 49px;
+  text-align: left;
+  z-index: 2000;
+  background-color: $white;
+  color: #1b1a26;
+  width: 290px;
+  box-shadow: 0 0 6px 0 rgba(0, 0, 0, 0.3);
+  margin-right: 7px;
+  margin-top: 7px;
+}
+
+.current-user-icon-holder {
+  height: 48px;
+  width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  &:hover {
+    cursor: pointer;
+    background-color: #004277;
+  }
+}
+
+.current-user-icon-holder.menu-active {
+  background-color: #004277;
+}
+
+.current-user-info {
+  align-self: center;
+  font-size: 12px;
+}
+
+.user-photo {
+  font-size: 72px;
+  padding: 0 16px;
+  color: #bfbfc6;
+}
+
+.company-name {
+  font-weight: bold;
+}
+
+.current-user-logout {
+  height: 48px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  &:hover {
+    cursor: pointer;
+    background-color: #f3f3f7;
+  }
+
+  i.ticons-power {
+    font-size: 24px;
+    margin-right: 8px;
+  }
+}
+
+.current-user-container {
+  display: flex;
+  border-bottom: 3px solid $col_blue_dark;
+  background-color: #f9f9fb;
+}

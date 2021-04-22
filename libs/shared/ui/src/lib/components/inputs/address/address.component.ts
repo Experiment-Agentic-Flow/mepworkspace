@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -10,6 +10,7 @@ export class AddressComponent {
   @Input() form: FormGroup;
 
   @Input() selectedCountry: { code: string; name: any };
+  @Output() selectedCountryChange = new EventEmitter<string>();
 
   constructor() {}
 
@@ -39,5 +40,9 @@ export class AddressComponent {
 
   onSelectedCountryChanged(event) {
     this.form.get('country').setValue(event);
+    //should mark the control dirty and touched otherwise the form is not marked as dirty and touched
+    this.form.get('country').markAsDirty();
+    this.form.get('country').markAsTouched();
+    this.selectedCountryChange.emit(event);
   }
 }

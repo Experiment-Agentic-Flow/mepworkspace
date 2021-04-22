@@ -96,27 +96,14 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   compareContacts(first: Contact, second: Contact) {
-    if (first.firstName < second.firstName) {
+    const firstContactKey = [first.firstName, first.lastName, first.company].join(' ').trim();
+    const secondContactKey = [second.firstName, second.lastName, second.company].join(' ').trim();
+
+    if(firstContactKey.toLocaleLowerCase() < secondContactKey.toLocaleLowerCase()) {
       return -1;
     }
-
-    if (first.firstName > second.firstName) {
-      return 1;
-    }
-
-    if (first.lastName < second.lastName) {
-      return -1;
-    }
-
-    if (first.lastName > second.lastName) {
-      return 1;
-    }
-
-    if (first.company < second.company) {
-      return -1;
-    }
-
-    if (first.company > second.company) {
+    
+    if(firstContactKey.toLocaleLowerCase() > secondContactKey.toLocaleLowerCase()) {
       return 1;
     }
 

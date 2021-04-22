@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, ViewChild } from '@angular/core';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
@@ -7,6 +7,7 @@ import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
+import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-graphical-takeoff-custom-items-overview',
@@ -14,23 +15,25 @@ import * as _ from 'lodash';
   styleUrls: ['./graphical-takeoff-custom-items-overview.component.scss']
 })
 export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
+  @ViewChild(TakeoffAddCustomItemComponent) takeoffAddCustomItem: TakeoffAddCustomItemComponent;
+
   itemsDataSource: DataSource;
   isAlive = true;
-  featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
+  selectedWbsNode$: Observable<WbsNode>;
+  isFeatureBaseManageWBS$: Observable<boolean>;
+  isManageWbsSliderOpened$: Observable<boolean>;
   selectedEstimateId: string;
-
   viewType$ = this.stateService.contentViewType$;
   isTakeoffItemSliderOpened = false;
-  @Input() shouldDeselectRow: BehaviorSubject<boolean>;
   isCustomFormSubmitted = false;
   isCustomFormCleared = false;
+
+  @Input() shouldDeselectRow: BehaviorSubject<boolean>;
   @Input() customItemQuantity;
   @Input() forceQuantityReadonly;
-
   @Input() selectedEstimateId$: Observable<string>;
   @Input() accessToken$: Observable<string>;
-  @Input() customerWbsNodes$;
   @Input() featureWBS$;
   @Input() isEstimateItemCreated$;
   @Input() isEstimateItemError$;
@@ -46,7 +49,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   @Output() customItemDescriptionChanged = new EventEmitter<string>();
   @Output() customItemQuantityCleared = new EventEmitter<any>();
   @Output() customItemMeasureTypeChanged = new EventEmitter<any>();
-
   @Output() customItemSelected = new EventEmitter<EstimateLineItem>();
 
   constructor(private stateService: StateService) {}
@@ -68,11 +70,12 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
       });
 
     this.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      this.featureWbs = featureWBS;
       if (featureWBS) {
-        this.wbsNodes$ = this.customerWbsNodes$;
+        this.wbsNodes$ = this.stateService.customerWbsNodes$;
+        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
       } else {
         this.wbsNodes$ = EMPTY;
+        this.selectedWbsNode$ = EMPTY;
       }
     });
 
@@ -94,6 +97,9 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
           this.stateService.updateCustomItemSpinnerSource(false);
         }
       });
+
+    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
+    this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
@@ -132,5 +138,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
     this.isAlive = false;
   }
 
-
+  toggleManageWbsSlider(isOpened: boolean) {
+    this.stateService.toggleManageWbsSlider(isOpened);
+  }
 }

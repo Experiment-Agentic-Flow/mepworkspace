@@ -217,8 +217,8 @@ describe('SettingsMenuComponent', () => {
 
     component.featureToggleData$ = <Observable<FeatureToggleData>>of(<any>{
       TruEst_MCAA_Labor: true,
-      TruEst_Sites: true,
-      TruEst_LMP: false
+      TruEst_LMP: false,
+      TruEst_ContractManagement: true
     });
 
     fixture.detectChanges();
@@ -230,12 +230,13 @@ describe('SettingsMenuComponent', () => {
 
     expect(settingsCog).toBeTruthy();
     expect(userSettings).toBeTruthy();
-    expect(menuItemsUnderSettingsCog.length).toBe(5);
+    expect(menuItemsUnderSettingsCog.length).toBe(6);
     expect(menuItemsUnderSettingsCog[0].nativeElement.id).toBe('companySettingsMenuLink');
     expect(menuItemsUnderSettingsCog[1].nativeElement.id).toBe('contactsMenuLink');
     expect(menuItemsUnderSettingsCog[2].nativeElement.id).toBe('sitesMenuLink');
     expect(menuItemsUnderSettingsCog[3].nativeElement.id).toBe('itemManagerMenuLink');
     expect(menuItemsUnderSettingsCog[4].nativeElement.id).toBe('ampMenuLink');
+    expect(menuItemsUnderSettingsCog[5].nativeElement.id).toBe('directCostsMenuLink');
   });
 
   it('should set the accountManagementURI with ampURI when TruEst_LMP flag is false', () => {

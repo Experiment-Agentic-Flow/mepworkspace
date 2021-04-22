@@ -28,92 +28,32 @@ export class SummaryNotificationsComponent implements OnDestroy {
   missingPriceViewMenuItems = [];
   missingLaborViewMenuItems = [];
 
-  get viewButtonText() {
-    return this.transloco.translate('newSummary.notifications.view');
-  }
-
   constructor(
     private notificationService: NotificationService,
     private summaryFacade: SummaryFacade,
-    private transloco: TranslocoService) {
+    private transloco: TranslocoService
+  ) {
     this.notifications$ = this.notificationService.notifications$;
     this.isUpdateInProgress$ = this.summaryFacade.isPriceUpdateForEstimateLineItemsInProgress$;
 
-    summaryFacade.arePricingUpdateItemsFiltered$.pipe(takeWhile(() => this.isAlive))
-      .subscribe(filtered => {
-        this.arePricingUpdateItemsFiltered = filtered;
-        this.buildPricingUpdateViewMenu(filtered);
-      });
+    summaryFacade.arePricingUpdateItemsFiltered$.pipe(takeWhile(() => this.isAlive)).subscribe((filtered) => {
+      this.arePricingUpdateItemsFiltered = filtered;
+      this.buildPricingUpdateViewMenu(filtered);
+    });
 
-    summaryFacade.areMissingPriceItemsFiltered$.pipe(takeWhile(() => this.isAlive))
-      .subscribe(filtered => {
-        this.areMissingPriceItemsFiltered = filtered;
-        this.buildMissingPriceViewMenu(filtered);
-      });
+    summaryFacade.areMissingPriceItemsFiltered$.pipe(takeWhile(() => this.isAlive)).subscribe((filtered) => {
+      this.areMissingPriceItemsFiltered = filtered;
+      this.buildMissingPriceViewMenu(filtered);
+    });
 
-    summaryFacade.areMissingLaborItemsFiltered$.pipe(takeWhile(() => this.isAlive))
-      .subscribe(filtered => {
-        this.areMissingLaborItemsFiltered = filtered;
-        this.buildMissingLaborViewMenu(filtered);
-      });
+    summaryFacade.areMissingLaborItemsFiltered$.pipe(takeWhile(() => this.isAlive)).subscribe((filtered) => {
+      this.areMissingLaborItemsFiltered = filtered;
+      this.buildMissingLaborViewMenu(filtered);
+    });
   }
 
   ngOnDestroy() {
     this.isAlive = false;
-  }
-
-  private buildPricingUpdateViewMenu(filtered: boolean) {
-    if (filtered) {
-      this.pricingUpdateViewMenuItems = [
-        {
-          text: this.transloco.translate('newSummary.notifications.showAllRows'),
-          iconPath: 'assets/images/show_all_rows-icon.svg',
-        }
-      ];
-    } else {
-      this.pricingUpdateViewMenuItems = [
-        {
-          text: this.transloco.translate('newSummary.notifications.showOnlyRowsWithThisNotification'),
-          iconPath: 'assets/images/highlight_row-icon.svg',
-        }
-      ];
-    }
-  }
-
-  private buildMissingPriceViewMenu(filtered: boolean) {
-    if (filtered) {
-      this.missingPriceViewMenuItems = [
-        {
-          text: this.transloco.translate('newSummary.notifications.showAllRows'),
-          iconPath: 'assets/images/show_all_rows-icon.svg',
-        }
-      ];
-    } else {
-      this.missingPriceViewMenuItems = [
-        {
-          text: this.transloco.translate('newSummary.notifications.showOnlyRowsWithThisNotification'),
-          iconPath: 'assets/images/highlight_row-icon.svg',
-        }
-      ];
-    }
-  }
-
-  private buildMissingLaborViewMenu(filtered: boolean) {
-    if (filtered) {
-      this.missingLaborViewMenuItems = [
-        {
-          text: this.transloco.translate('newSummary.notifications.showAllRows'),
-          iconPath: 'assets/images/show_all_rows-icon.svg',
-        }
-      ];
-    } else {
-      this.missingLaborViewMenuItems = [
-        {
-          text: this.transloco.translate('newSummary.notifications.showOnlyRowsWithThisNotification'),
-          iconPath: 'assets/images/highlight_row-icon.svg',
-        }
-      ];
-    }
   }
 
   onContentReady(e) {
@@ -140,4 +80,42 @@ export class SummaryNotificationsComponent implements OnDestroy {
   onUpdateAll() {
     this.summaryFacade.applyEstimateLineItemsPricingUpdate();
   }
+
+  private buildPricingUpdateViewMenu(filtered: boolean) {
+    if (filtered) {
+      this.pricingUpdateViewMenuItems = this.showAllRowsMenuOption;
+    } else {
+      this.pricingUpdateViewMenuItems = this.highlightRowsMenuOption;
+    }
+  }
+
+  private buildMissingPriceViewMenu(filtered: boolean) {
+    if (filtered) {
+      this.missingPriceViewMenuItems = this.showAllRowsMenuOption;
+    } else {
+      this.missingPriceViewMenuItems = this.highlightRowsMenuOption;
+    }
+  }
+
+  private buildMissingLaborViewMenu(filtered: boolean) {
+    if (filtered) {
+      this.missingLaborViewMenuItems = this.showAllRowsMenuOption;
+    } else {
+      this.missingLaborViewMenuItems = this.highlightRowsMenuOption;
+    }
+  }
+
+  private showAllRowsMenuOption = [
+    {
+      text: this.transloco.translate('newSummary.notifications.showAllRows'),
+      iconPath: 'assets/images/show_all_rows-icon.svg',
+    },
+  ];
+
+  private highlightRowsMenuOption = [
+    {
+      text: this.transloco.translate('newSummary.notifications.showOnlyRowsWithThisNotification'),
+      iconPath: 'assets/images/highlight_row-icon.svg',
+    },
+  ];
 }
