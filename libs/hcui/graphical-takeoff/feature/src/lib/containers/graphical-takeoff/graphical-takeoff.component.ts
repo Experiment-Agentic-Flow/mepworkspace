@@ -396,7 +396,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         break;
       case CANVAS_CALLBACK.endRunCallBack:
-        this.commitTakeoff();
+        this.endRun();
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
@@ -446,12 +446,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   processCommandRequest(command: string) {
     switch (command) {
       case COMMAND.endRun:
-        if (this.takeoffMode === TakeoffMode.NewCustomItem) {
-          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.onFormSubmit();
-        }
-        else {
-          this.takeoffAddItemComponent.itemQuantity.onFormSubmit();
-        }
+        this.endRun();
         break;
       case COMMAND.cancelRun:
         if (this.takeoffMode === TakeoffMode.NewCustomItem) {
@@ -905,6 +900,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         return this.estimateLineItem?.id;
       case TakeoffMode.NewCustomItem:
         return this.newCustomItem?.id;
+    }
+  }
+
+  endRun(){
+    if (this.takeoffMode === TakeoffMode.NewCustomItem) {
+      this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.onFormSubmit();
+    }
+    else {
+      this.takeoffAddItemComponent.itemQuantity.onFormSubmit();
     }
   }
 

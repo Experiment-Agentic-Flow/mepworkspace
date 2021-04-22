@@ -9,26 +9,12 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
+      ...baseConfig.junitReporter,
       outputDir: '../../testreports/hangers',
       outputFile: 'hangers.xml',
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null
     },
-
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
-
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html'
-        }
-      },
       dir: join(__dirname, '../../testreports/hangers/coverage'),
       thresholds: {
         emitWarning: false,

@@ -1,7 +1,7 @@
 <div id="priceAndLaborPanel" *transloco="let t; read: 'pricingLabor'">
   <div class="price-and-labor-panel-heading">{{ t('pricingAndLabor') }}</div>
   <div class="takeoff-price-and-labor-grid">
-    <table>
+    <table id="takeoffPricingGrid">
       <caption>
         {{
           t('price')
@@ -24,6 +24,7 @@
               }}"
               [readonly]="!isEditable"
               [ngClass]="{ 'read-only-cell': !isEditable }"
+              [attr.data-test-field]="'price'"
             />
           </td>
           <td *ngIf="isPriceLaborUnitColumnVisible">
@@ -31,6 +32,7 @@
               value="{{ priceLaborQuantity.priceLaborUnit }}"
               [readonly]="!isEditable"
               [ngClass]="{ 'read-only-cell': !isEditable }"
+              [attr.data-test-field]="'priceLaborUnit'"
             />
           </td>
           <td>
@@ -38,6 +40,7 @@
               value="{{ totalPrice | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}"
               readonly
               class="read-only-cell"
+              [attr.data-test-field]="'totalPrice'"
             />
           </td>
         </tr>
@@ -46,7 +49,7 @@
   </div>
 
   <div class="takeoff-price-and-labor-grid">
-    <table>
+    <table id="takeoffLaborGrid">
       <caption>
         {{
           t('labor')
@@ -69,6 +72,7 @@
               }}"
               [readonly]="!isEditable"
               [ngClass]="{ 'read-only-cell': !isEditable }"
+              [attr.data-test-field]="'labor'"
             />
           </td>
           <td *ngIf="isPriceLaborUnitColumnVisible">
@@ -76,6 +80,7 @@
               value="{{ priceLaborQuantity.priceLaborUnit }}"
               [readonly]="!isEditable"
               [ngClass]="{ 'read-only-cell': !isEditable }"
+              [attr.data-test-field]="'priceLaborUnit'"
             />
           </td>
           <td>
@@ -83,6 +88,7 @@
               value="{{ totalLabor | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}"
               readonly
               class="read-only-cell"
+              [attr.data-test-field]="'totalLabor'"
             />
           </td>
         </tr>
