@@ -2,9 +2,14 @@
   <div class="notifications-heading">
     <h3>{{ 'newSummary.notifications.notificationsHeading' | transloco }}</h3>
   </div>
-  <div *ngFor="let notification of (notifications$ | async)">
-    <mep-notification-card [width]="'100%'" [height]="'100px'" [heading]="notification.heading"
-      [message]="notification.message" [cardType]="notification.type">
+  <div *ngFor="let notification of notifications$ | async">
+    <mep-notification-card
+      [width]="'100%'"
+      [height]="'100px'"
+      [heading]="notification.heading"
+      [message]="notification.message"
+      [cardType]="notification.type"
+    >
       <ng-template #notificationActions>
         <ng-container [ngSwitch]="notification.key">
           <ng-container *ngSwitchCase="'pricingUpdate'" [ngTemplateOutlet]="pricingUpdateActions"></ng-container>
@@ -19,41 +24,71 @@
 
 <ng-template #pricingUpdateActions>
   <div class="notification-actions">
-    <button #pricingUpdateViewBtn id="pricingUpdateViewBtn" class="theme-button-secondary" (click)="showPricingUpdateViewMenu = true">
-      {{viewButtonText}}
+    <button
+      #pricingUpdateViewBtn
+      id="pricingUpdateViewBtn"
+      class="theme-button-secondary"
+      (click)="showPricingUpdateViewMenu = true"
+    >
+      {{ 'newSummary.notifications.view' | transloco }}
     </button>
-    <dx-popup id="pricingUpdateViewMenuPopup" class="view-menu-popup"
-      [width]="'auto'" [height]="'auto'" [showTitle]="false" [dragEnabled]="false" [shading]="false"
-      [closeOnOutsideClick]="true" [showCloseButton]="false" [(visible)]="showPricingUpdateViewMenu"
-      (onContentReady)="onContentReady($event)">
+    <dx-popup
+      id="pricingUpdateViewMenuPopup"
+      class="view-menu-popup"
+      [width]="'auto'"
+      [height]="'auto'"
+      [showTitle]="false"
+      [dragEnabled]="false"
+      [shading]="false"
+      [closeOnOutsideClick]="true"
+      [showCloseButton]="false"
+      [(visible)]="showPricingUpdateViewMenu"
+      (onContentReady)="onContentReady($event)"
+    >
       <dxo-position my="top left" at="left bottom" of="#pricingUpdateViewBtn"></dxo-position>
       <div *dxTemplate="let data of 'content'">
         <div class="view-menu" *ngFor="let menuItem of pricingUpdateViewMenuItems; let i = index">
-          <a id="viewMenuItem-{{i}}" (click)="onPricingUpdateViewMenuItemClick(i)">
-            <img src={{menuItem.iconPath}} style="min-width:28px">{{menuItem.text}}
+          <a id="viewMenuItem-{{ i }}" (click)="onPricingUpdateViewMenuItemClick(i)">
+            <img src="{{ menuItem.iconPath }}" style="min-width: 28px" />{{ menuItem.text }}
           </a>
         </div>
       </div>
     </dx-popup>
 
-    <button class="theme-button-primary" [disabled]="(isUpdateInProgress$ | async)" (click)="onUpdateAll()">{{ 'newSummary.notifications.updatePricingTitle' | transloco }}</button>
+    <button class="theme-button-primary" [disabled]="isUpdateInProgress$ | async" (click)="onUpdateAll()">
+      {{ 'newSummary.notifications.updatePricingTitle' | transloco }}
+    </button>
   </div>
 </ng-template>
 
 <ng-template #missingPriceActions>
   <div class="notification-actions">
-    <button #missingPriceViewBtn id="missingPriceViewBtn" class="theme-button-secondary" (click)="showMissingPriceViewMenu = true">
-      {{viewButtonText}}
+    <button
+      #missingPriceViewBtn
+      id="missingPriceViewBtn"
+      class="theme-button-secondary"
+      (click)="showMissingPriceViewMenu = true"
+    >
+      {{ 'newSummary.notifications.view' | transloco }}
     </button>
-    <dx-popup id="missingPriceViewMenuPopup" class="view-menu-popup"
-      [width]="'auto'" [height]="'auto'" [showTitle]="false" [dragEnabled]="false" [shading]="false"
-      [closeOnOutsideClick]="true" [showCloseButton]="false" [(visible)]="showMissingPriceViewMenu"
-      (onContentReady)="onContentReady($event)">
+    <dx-popup
+      id="missingPriceViewMenuPopup"
+      class="view-menu-popup"
+      [width]="'auto'"
+      [height]="'auto'"
+      [showTitle]="false"
+      [dragEnabled]="false"
+      [shading]="false"
+      [closeOnOutsideClick]="true"
+      [showCloseButton]="false"
+      [(visible)]="showMissingPriceViewMenu"
+      (onContentReady)="onContentReady($event)"
+    >
       <dxo-position my="top left" at="left bottom" of="#missingPriceViewBtn"></dxo-position>
       <div *dxTemplate="let data of 'content'">
         <div class="view-menu" *ngFor="let menuItem of missingPriceViewMenuItems; let i = index">
-          <a id="viewMenuItem-{{i}}" (click)="onMissingPriceViewMenuItemClick(i)">
-            <img src={{menuItem.iconPath}} style="min-width:28px">{{menuItem.text}}
+          <a id="viewMenuItem-{{ i }}" (click)="onMissingPriceViewMenuItemClick(i)">
+            <img src="{{ menuItem.iconPath }}" style="min-width: 28px" />{{ menuItem.text }}
           </a>
         </div>
       </div>
@@ -63,18 +98,32 @@
 
 <ng-template #missingLaborActions>
   <div class="notification-actions">
-    <button #missingLaborViewBtn id="missingLaborViewBtn" class="theme-button-secondary" (click)="showMissingLaborViewMenu = true">
-      {{viewButtonText}}
+    <button
+      #missingLaborViewBtn
+      id="missingLaborViewBtn"
+      class="theme-button-secondary"
+      (click)="showMissingLaborViewMenu = true"
+    >
+      {{ 'newSummary.notifications.view' | transloco }}
     </button>
-    <dx-popup id="missingLaborViewMenuPopup" class="view-menu-popup"
-      [width]="'auto'" [height]="'auto'" [showTitle]="false" [dragEnabled]="false" [shading]="false"
-      [closeOnOutsideClick]="true" [showCloseButton]="false" [(visible)]="showMissingLaborViewMenu"
-      (onContentReady)="onContentReady($event)">
+    <dx-popup
+      id="missingLaborViewMenuPopup"
+      class="view-menu-popup"
+      [width]="'auto'"
+      [height]="'auto'"
+      [showTitle]="false"
+      [dragEnabled]="false"
+      [shading]="false"
+      [closeOnOutsideClick]="true"
+      [showCloseButton]="false"
+      [(visible)]="showMissingLaborViewMenu"
+      (onContentReady)="onContentReady($event)"
+    >
       <dxo-position my="top left" at="left bottom" of="#missingLaborViewBtn"></dxo-position>
       <div *dxTemplate="let data of 'content'">
         <div class="view-menu" *ngFor="let menuItem of missingLaborViewMenuItems; let i = index">
-          <a id="viewMenuItem-{{i}}" (click)="onMissingLaborViewMenuItemClick(i)">
-            <img src={{menuItem.iconPath}} style="min-width:28px">{{menuItem.text}}
+          <a id="viewMenuItem-{{ i }}" (click)="onMissingLaborViewMenuItemClick(i)">
+            <img src="{{ menuItem.iconPath }}" style="min-width: 28px" />{{ menuItem.text }}
           </a>
         </div>
       </div>

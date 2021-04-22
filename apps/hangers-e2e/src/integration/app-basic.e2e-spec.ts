@@ -83,7 +83,7 @@ describe('Basic Hanger test: ', () => {
     expect(await checkDiametersDistances.getText()).toBe(check_DiametersDistances);
 
     // Check that the "Please select..." label is correctly translated on page
-    const checkPleaseSelectPlaceholder = page.getPleaseSelectPlaceholder();
+    const checkPleaseSelectPlaceholder = page.getPresetPlaceholder();
     const check_PleaseSelectPlaceholder = 'Please select...';
     expect(await checkPleaseSelectPlaceholder).toEqual(check_PleaseSelectPlaceholder);
 
@@ -116,6 +116,32 @@ describe('Basic Hanger test: ', () => {
     const checkCancel = page.getCancel();
     const check_Cancel = 'Cancel';
     expect(await checkCancel.getText()).toBe(check_Cancel);
+  });
+
+  it('Check that the "Distribute with equal distances" icon is visible on page, hoverable and clickable', async () => {
+    //Check that the icon is visible
+    const iconDistributeWithEqualDistances = page.getDistributeWithEqualDistancesIcon();
+    await browserWaitHelper.verifyElementVisibility(iconDistributeWithEqualDistances);
+
+    //Check that the icon is hoverable
+    await browser.actions().mouseMove(page.getDistributeWithEqualDistances()).perform();
+    await browser.driver.sleep(sleepTime_500ms);
+    expect(await page.getDistributeWithEqualDistancesHoverON()).toEqual("false");
+
+    await browser.actions().mouseMove(page.getDistanceFromFitting()).perform();
+    await browser.driver.sleep(sleepTime_500ms);
+    expect(await page.getDistributeWithEqualDistancesHoverOFF()).toEqual("false");
+
+    //Check that the icon is clickable
+    await browserWaitHelper.waitForElementToBeClickable(iconDistributeWithEqualDistances);
+
+    await iconDistributeWithEqualDistances.click();
+    const checkDistributeWithEqualDistancesClickedON = page.getDistributeWithEqualDistancesClickedON();
+    expect(await checkDistributeWithEqualDistancesClickedON).toEqual("true");
+
+    await iconDistributeWithEqualDistances.click();
+    const checkDistributeWithEqualDistancesClickedOFF = page.getDistributeWithEqualDistancesClickedOFF();
+    expect(await checkDistributeWithEqualDistancesClickedOFF).toEqual("false");
   });
 
   afterEach(async () => {
