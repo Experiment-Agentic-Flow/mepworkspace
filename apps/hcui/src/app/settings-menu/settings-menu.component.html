@@ -17,7 +17,7 @@
           <ng-container>
             <a id="contactsMenuLink" (click)="clickLink($event, 'contacts')">{{ t('contacts') }}</a>
           </ng-container>
-          <ng-container *featureToggle="'TruEst_Sites'">
+          <ng-container *featureToggle="'TruEst_ContractManagement'">
             <a id="sitesMenuLink" (click)="clickLink($event, 'sites')">{{ t('sites') }}</a>
           </ng-container>
           <ng-container>
@@ -25,6 +25,9 @@
           </ng-container>
           <a *ngIf="!(featureToggleData$ | async).TruEst_LMP" id="ampMenuLink" href={{ampURI}} target="_blank">{{ t('amp') }}</a>
           <a *ngIf="(featureToggleData$ | async).TruEst_LMP" id="lmpMenuLink" href={{lmpURI}} target="_blank">{{ t('amp') }}</a>
+          <ng-container *featureToggle="'TruEst_ContractManagement'">
+            <a id="directCostsMenuLink" (click)="clickLink($event, 'directcosts')">{{ t('directCosts') }}</a>
+          </ng-container>
         </div>
       </div>
 

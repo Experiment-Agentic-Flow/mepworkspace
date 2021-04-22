@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoService } from '@ngneat/transloco';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -15,6 +15,7 @@ export class ContactsPanelComponent implements OnInit {
   @Output() public closeContactsPanel = new EventEmitter<any>();
   @Output() public saveContact = new EventEmitter<Contact>();
   @Output() public deleteContact = new EventEmitter<string>();
+  @Output() public contactChanged = new EventEmitter<any>();
 
   @Input('selectedContact') set selectedContact(value: Contact) {
     this.currentSelectedContact = value;
@@ -31,24 +32,69 @@ export class ContactsPanelComponent implements OnInit {
   isOnSubmit: boolean;
   isEdit = false;
 
-  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
+  constructor(private formBuilder: FormBuilder, private confirmationDialog: ConfirmationDialog) {}
 
   ngOnInit(): void {
     this.initForm();
   }
 
+  //Happens when you change any field on the form.
+  public onChange($event) {
+    this.updateChangedObject(true);
+  }
+
   onClosePanel() {
+    this.dialogResult(this.closePanel.bind(this), this.isEdit);
+  }
+
+  private closePanel() {
+    this.reset();
     this.closeContactsPanel.emit('close');
+  }
+
+  private quitDialog() {
+    return this.isEdit
+      ? this.confirmationDialog.quitEditConfirmation()
+      : this.confirmationDialog.quitCreateConfirmation();
+  }
+
+  private get isContactFormChanged() {
+    return this.contactForm && !this.isOnSubmit && this.contactForm.dirty && this.contactForm.touched;  
+  }
+
+  private updateChangedObject(isChangedForm: boolean) {
+    const changedObject = { isChangedForm: isChangedForm, isEdit: this.isEdit };
+    this.contactChanged.emit(changedObject);
+  }
+
+  private dialogResult(callback: () => any, isEdit: boolean): void {
+    if (this.isContactFormChanged) {      
+      this.quitDialog().then((dialogResult: any) => {
+        if (dialogResult) {
+          this.isEdit = isEdit;
+          this.updateChangedObject(false);
+          callback();
+        } else {
+          this.currentSelectedContact = this.getContactFromForm();
+        }
+      });
+    } else {
+      callback();
+      this.isEdit = isEdit;
+    }
   }
 
   onOpenPanel() {
     if (this.currentSelectedContact && this.currentSelectedContact.id) {
-      this.isEdit = true;
-      this.contactForm.patchValue(this.currentSelectedContact);
+      this.dialogResult(this.resetAndPatch.bind(this), true);
     } else {
-      this.isEdit = false;
-      this.reset();
+      this.dialogResult(this.reset.bind(this), false);
     }
+  }
+
+  private resetAndPatch() {
+    this.contactForm.reset();
+    this.contactForm.patchValue(this.currentSelectedContact);
   }
 
   reset() {
@@ -63,7 +109,13 @@ export class ContactsPanelComponent implements OnInit {
     if (this.contactForm.invalid) {
       return;
     }
-    const contact: Contact = {
+    const contact: Contact = this.getContactFromForm();
+    this.saveContact.emit(contact);
+    this.onClosePanel();
+  }
+
+  private getContactFromForm(): Contact {
+    return {
       id: this.getFormValue('id'),
       firstName: this.getFormValue('firstName'),
       lastName: this.getFormValue('lastName'),
@@ -77,8 +129,6 @@ export class ContactsPanelComponent implements OnInit {
       postalCode: this.getFormValue('postalCode'),
       country: this.getFormValue('country'),
     };
-    this.saveContact.emit(contact);
-    this.onClosePanel();
   }
 
   private getFormValue(formControl: string): string {
@@ -103,6 +153,7 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   onDelete() {
+    this.isOnSubmit = true;
     this.deleteContact.emit(this.currentSelectedContact.id);
   }
 

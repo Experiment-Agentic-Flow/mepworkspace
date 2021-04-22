@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { sizeValidator } from '../../validators/size-validator';
+import { ItemQuantityComponent } from '../item-quantity/item-quantity.component';
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',
@@ -14,6 +15,7 @@ import { sizeValidator } from '../../validators/size-validator';
 export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
+  @ViewChild('itemQuantity') itemQuantity: ItemQuantityComponent;
 
   @Output() customItemQuantityCleared = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
@@ -21,6 +23,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Output() formSubmitEvent = new EventEmitter();
   @Output() itemDescriptionChanged = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
+  @Output() manageWbsOptionClicked = new EventEmitter();
+  @Output() cancelManageWbs = new EventEmitter();
 
   @Input() isFormSubmitted$: Observable<boolean>;
   @Input() isSpinnerVisible$: Observable<boolean>;
@@ -37,7 +41,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() selectedWbsNode: WbsNode;
-  @Input() isFeatureBaseManageWBS: boolean = false;
+  @Input() isFeatureBaseManageWBS$: Observable<boolean>;
+  @Input() isManageWbsSliderOpened$: Observable<boolean>;
 
   @Input() forGraphicalTakeoff: boolean = false;
   @Input() set quantity(value: number) {
@@ -236,5 +241,13 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   public onFormChange(){
     this.formUpdated.emit(this.mapToEstimateItem());
+  }
+
+  onManageWbsClicked() {
+    this.manageWbsOptionClicked.emit();
+  }
+
+  onCancelManageWbs() {
+    this.cancelManageWbs.emit();
   }
 }

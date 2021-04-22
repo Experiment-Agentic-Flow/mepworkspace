@@ -24,6 +24,8 @@ import {
   FilterSummaryPricingUpdateItems,
   FilterSummaryMissingPriceItems,
   FilterSummaryMissingLaborItems,
+  SummaryGridLoadSuccess,
+  ClearNotificationsFilter,
 } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
@@ -685,7 +687,7 @@ describe('Summary Reducer', () => {
 
     it('should disable filterPricingUpdateItems after apply pricing update success', () => {
       const previousState = <any>{
-        filterPricingUpdateItems: true
+        filterPricingUpdateItems: true,
       };
       const action = new ApplyPricingUpdateforEstimateLineItemsSuccess('success');
       const result = summaryReducer(previousState, action);
@@ -779,4 +781,79 @@ describe('Summary Reducer', () => {
       expect(result.filterMissingLaborItems).toBeFalsy();
     });
   });
+
+  describe('Summary Grid', () => {
+    it('should update the summary grid state as not loaded on summary load', () => {
+      const previousState = <any>{
+        summaryGridLoaded: true,
+      };
+      const action = new LoadSummary();
+      const result = summaryReducer(previousState, action);
+      expect(result.summaryGridLoaded).toBeFalsy();
+    });
+
+    it('should reset the summary grid filters on summary load', () => {
+      const previousState = <any>{
+        filterMissingLaborItems: true,
+        filterMissingPriceItems: true,
+        filterPricingUpdateItems: true
+      };
+      const action = new LoadSummary();
+      const result = summaryReducer(previousState, action);
+      
+      expect(result.filterMissingLaborItems).toBeFalsy();
+      expect(result.filterMissingPriceItems).toBeFalsy();
+      expect(result.filterPricingUpdateItems).toBeFalsy();
+    });
+
+    it('should update the summary grid as loaded when handling the load success action', () => {
+      const previousState = <any>{
+        summaryGridLoaded: false,
+      };
+      const action = new SummaryGridLoadSuccess();
+      const result = summaryReducer(previousState, action);
+
+      expect(result.summaryGridLoaded).toEqual(true);
+    });
+
+    it('should update the summary grid as no longer loaded after apply pricing update success', () => {
+      const previousState = <any>{
+        summaryGridLoaded: true,
+      };
+      const action = new ApplyPricingUpdateforEstimateLineItemsSuccess('success');
+      const result = summaryReducer(previousState, action);
+
+      expect(result.summaryGridLoaded).toBeFalsy();
+    });
+  });
+
+  describe("ClearNotificationsFilter", () => {
+    it('should clear filtered price update items', () => {
+      const previousState = <any>{
+        filterPricingUpdateItems: true,
+      };
+      const action = new ClearNotificationsFilter();
+      const result = summaryReducer(previousState, action);
+
+      expect(result.filterPricingUpdateItems).toBeFalsy();
+    });
+    it('should clear filtered missing price items', () => {
+      const previousState = <any>{
+        filterMissingPriceItems: true,
+      };
+      const action = new ClearNotificationsFilter();
+      const result = summaryReducer(previousState, action);
+
+      expect(result.filterMissingPriceItems).toBeFalsy();
+    });
+    it('should clear filtered missing labor items', () => {
+      const previousState = <any>{
+        filterMissingLaborItems: true,
+      };
+      const action = new ClearNotificationsFilter();
+      const result = summaryReducer(previousState, action);
+
+      expect(result.filterMissingLaborItems).toBeFalsy();
+    });
+  })
 });

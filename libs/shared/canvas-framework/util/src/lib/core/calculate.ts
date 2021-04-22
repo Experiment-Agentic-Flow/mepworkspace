@@ -1,10 +1,9 @@
-import Config from "../config/config";
+import Config from '../config/config';
 
 export default class Calculate {
-
   static magnitudeBetweenPoints(x1: number, y1: number, x2: number, y2: number): number {
     return Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2));
-  };
+  }
 
   static lineCenterPoint(x1: number, y1: number, x2: number, y2: number) {
     var point = { x: 0, y: 0 };
@@ -13,45 +12,45 @@ export default class Calculate {
     point.y = (y1 + y2) / 2;
 
     return point;
-  };
+  }
 
   static circleOffsetPoint(left: number, top: number, radius: number, offset: number, position: string) {
     var point = { x: 0, y: 0 };
 
     switch (position) {
-      case "top":
+      case 'top':
         point.x = left;
         point.y = top - radius - offset;
         break;
-      case "top-left":
+      case 'top-left':
         point.x = left - radius - offset;
         point.y = top - radius - offset;
         break;
-      case "top-right":
+      case 'top-right':
         point.x = left + radius + offset;
         point.y = top - radius - offset;
         break;
-      case "left":
+      case 'left':
         point.x = left - radius - offset;
         point.y = top;
         break;
-      case "right":
+      case 'right':
         point.x = left + radius + offset;
         point.y = top;
         break;
-      case "bottom":
+      case 'bottom':
         point.x = left;
         point.y = top + radius + offset;
         break;
-      case "bottom-right":
+      case 'bottom-right':
         point.x = left + radius + offset;
         point.y = top + radius + offset;
         break;
-      case "bottom-left":
+      case 'bottom-left':
         point.x = left - radius - offset;
         point.y = top + radius + offset;
         break;
-      case "center":
+      case 'center':
         point.x = left;
         point.y = top;
         break;
@@ -60,13 +59,13 @@ export default class Calculate {
         point.y = top - radius - offset;
     }
     return point;
-  };
+  }
 
   static lineLength(x1: number, y1: number, x2: number, y2: number) {
     var length = Math.sqrt(Math.pow(x2 * 1 - x1 * 1, 2) + Math.pow(y2 * 1 - y1 * 1, 2));
     length = Math.round(length * 10000) / 10000;
     return length;
-  };
+  }
 
   static scaledLineLength(line: any) {
     var lineLength, lineRawLength;
@@ -75,7 +74,7 @@ export default class Calculate {
       if (line.detailScaleMultiplier) {
         lineLength = lineRawLength * line.detailScaleMultiplier;
       } else {
-        lineLength = lineRawLength * Config.SCALEMULTIPLIER
+        lineLength = lineRawLength * Config.SCALEMULTIPLIER;
       }
       lineLength = Math.round(lineLength * 1e2) / 1e2;
     } else {
@@ -83,7 +82,7 @@ export default class Calculate {
       lineLength = 0;
     }
     return { length: lineLength, rawLength: lineRawLength };
-  };
+  }
 
   static lineAngle(x1: number, y1: number, x2: number, y2: number) {
     var angle,
@@ -102,7 +101,7 @@ export default class Calculate {
     }
 
     return (angle * 180) / Math.PI;
-  };
+  }
 
   static polygonArea(polygon: any) {
     // http://www.wikihow.com/Calculate-the-Area-of-a-Polygon
@@ -111,10 +110,10 @@ export default class Calculate {
 
     var polygonCenter = polygon.getCenterPoint();
 
-    var translatedPoints = polygon.get("points")?.map(function (p: any) {
+    var translatedPoints = polygon.get('points')?.map(function (p: any) {
       return {
         x: polygonCenter.x + p.x,
-        y: polygonCenter.y + p.y
+        y: polygonCenter.y + p.y,
       };
     });
 
@@ -156,10 +155,9 @@ export default class Calculate {
     area = Math.round(area * 10000) / 10000;
     area = Math.abs(area);
     polygon.area = area;
-  };
+  }
 
   static polygonPerimeter(polygon: any) {
-
     if (polygon === null) {
       return;
     }
@@ -179,7 +177,10 @@ export default class Calculate {
     }
 
     // calc first point to last point
-    rawLength += Math.sqrt(Math.pow(polygon.points[polygon.points.length - 1].x - polygon.points[0].x, 2) + Math.pow(polygon.points[polygon.points.length - 1].y - polygon.points[0].y, 2));
+    rawLength += Math.sqrt(
+      Math.pow(polygon.points[polygon.points.length - 1].x - polygon.points[0].x, 2) +
+        Math.pow(polygon.points[polygon.points.length - 1].y - polygon.points[0].y, 2)
+    );
 
     if (polygon.detailScaleMultiplier) {
       calcLength = rawLength * polygon.detailScaleMultiplier;
@@ -199,8 +200,7 @@ export default class Calculate {
     //    // self.polygonLengthText.setText('Perimeter: ' + calcLength + self.DRAWINGSCALE.drawingUoM.abbreviation);
     //     self.canvas.add(self.polygonLengthText);
     // }
-  };
-
+  }
 
   //this is a bad function, it sets properties when it should just return area and length(perimeter)
   static rectangleDimensions(rectangle: any, width: number, height: number) {
@@ -219,13 +219,13 @@ export default class Calculate {
 
     area = Math.round(area * 1e2) / 1e2;
     rectangle
-      .set("width", width)
-      .set("height", height)
-      .set("scaleX", 1)
-      .set("scaleY", 1)
-      .set("rawLength", rawLength)
-      .set("length", calcLength)
-      .set("area", area);
+      .set('width', width)
+      .set('height', height)
+      .set('scaleX', 1)
+      .set('scaleY', 1)
+      .set('rawLength', rawLength)
+      .set('length', calcLength)
+      .set('area', area);
   }
 
   //this is slightly better it just returns the values, I combined permiter and area since the calculations are so similar it seemed silly to recalc scaled properties everytime
@@ -260,11 +260,7 @@ export default class Calculate {
     area = area * multiplier;
     area = area * multiplier;
     area = Math.round(area * 1e2) / 1e2;
-    circle
-      .set("radius", radius)
-      .set("rawLength", rawLength)
-      .set("length", calcLength)
-      .set("area", area);
+    circle.set('radius', radius).set('rawLength', rawLength).set('length', calcLength).set('area', area);
   }
 
   static angleFromHorizontal(x: number, y: number) {
@@ -317,16 +313,16 @@ export default class Calculate {
     if (isNaN(value)) return NaN;
 
     // Shift
-    value = value.toString().split("e");
-    value = Math.round(+(value[0] + "e" + (value[1] ? +value[1] + 2 : 2)));
+    value = value.toString().split('e');
+    value = Math.round(+(value[0] + 'e' + (value[1] ? +value[1] + 2 : 2)));
 
     // Shift back
-    value = value.toString().split("e");
-    return (+(value[0] + "e" + (value[1] ? +value[1] - 2 : -2))).toFixed(2);
+    value = value.toString().split('e');
+    return (+(value[0] + 'e' + (value[1] ? +value[1] - 2 : -2))).toFixed(2);
   }
 
   static scaleMultiplier(scale: any): number {
-    if (scale.scaleType !== "NoScale") {
+    if (scale.scaleType !== 'NoScale') {
       if (scale.drawingUoM.isMetric) {
         let calc1: any = (scale.drawingLength / scale.screenLength / Config.DRAWING_DPI) * Config.CMMULTIPLIER;
         return parseFloat(calc1);
@@ -341,7 +337,7 @@ export default class Calculate {
   static originOffsetFlipY(x: number, y: number) {
     var coords = {
       x: x,
-      y: 0
+      y: 0,
     };
 
     coords.y = Config.CANVAS_DIMENSIONS.height - y;
@@ -351,7 +347,7 @@ export default class Calculate {
   static originOffsetCenterToTopLeft(x: number, y: number, width: number, height: number) {
     var coords = {
       x: x - width / 2,
-      y: Config.CANVAS_DIMENSIONS.height - (y - height / 2) //TODO verify self.canvas.height same as config.CANVAS_DIMENSIONS.height
+      y: Config.CANVAS_DIMENSIONS.height - (y - height / 2), //TODO verify self.canvas.height same as config.CANVAS_DIMENSIONS.height
     };
 
     return coords;
@@ -382,7 +378,7 @@ export default class Calculate {
 
     var endPoints = {
       x2: cosx + startX,
-      y2: sinx + startY
+      y2: sinx + startY,
     };
     return endPoints;
 

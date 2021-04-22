@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ReplaySubject } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridSwissConfig } from './summary-grid-swiss.config';
@@ -15,14 +15,16 @@ describe('SummaryGridSwissConfig', () => {
 
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
-      userId$: userIdSubject.asObservable()
+      userId$: userIdSubject.asObservable(),
+      isFeatureWbs$: of(false)
     };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         SummaryGridSwissConfig,
         SummaryGridColumnDefinition,
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     });
   });
@@ -39,6 +41,7 @@ describe('SummaryGridSwissConfig', () => {
 
   it('should provide the right columns to summary grid for Swiss Electrical', () => {
     const dataFields = [
+      'itemId',
       'catalogNumber',
       'itemDescription',
       'manufacturer',
@@ -52,6 +55,7 @@ describe('SummaryGridSwissConfig', () => {
       'priceLaborUnitDisplayValue',
       'priceTotal',
       'laborTotal',
+      'workBreakdown1'
     ];
     const config = TestBed.inject(SummaryGridSwissConfig);
 

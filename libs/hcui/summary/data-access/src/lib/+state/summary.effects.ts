@@ -21,10 +21,6 @@ import {
   ApplyPricingUpdateforEstimateLineItems,
   ApplyPricingUpdateforEstimateLineItemsSuccess,
   ApplyPricingUpdateforEstimateLineItemsError,
-  FilterSummaryPricingUpdateItems,
-  FilterSummaryMissingPriceItems,
-  FilterSummaryMissingLaborItems,
-  SummaryFilterApplied,
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, take, mergeMap, concatMap, switchMap } from 'rxjs/operators';
@@ -38,7 +34,6 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryFacade } from './summary.facade';
-import { summaryQuery } from './summary.selectors';
 
 @Injectable()
 export class SummaryEffects {
@@ -151,18 +146,7 @@ export class SummaryEffects {
         switchMap((estimate) => {
           return this.lineItemSummaryService.getNotifications(estimate.id);
         }),
-        mergeMap((data) => {
-          const result: any[] = [new SummaryNotificationLoaded(data)];
-
-          if (
-            (summaryQuery.getAreMissingLaborItemsFiltered(state) && data.missingLaborCount === 0) ||
-            (summaryQuery.getAreMissingPriceItemsFiltered(state) && data.missingNetPriceCount === 0)
-          ) {
-            result.push(new SummaryFilterApplied());
-          }
-
-          return result;
-        })
+        map((data) => new SummaryNotificationLoaded(data))
       );
     },
     onError: (action: LoadSummaryNotification, error) => {
@@ -187,7 +171,6 @@ export class SummaryEffects {
                 mergeMap(() => [
                   new ApplyPricingUpdateforEstimateLineItemsSuccess(estimateId),
                   new LoadSummaryNotification(),
-                  new SummaryFilterApplied(),
                 ])
               );
           })
@@ -198,37 +181,6 @@ export class SummaryEffects {
       },
     }
   );
-
-  @Effect()
-  applySummaryPricingUpdateItemsFilter$ = this.dataPersistence.fetch(
-    SummaryActionTypes.FilterSummaryPricingUpdateItems,
-    {
-      run: (action: FilterSummaryPricingUpdateItems, state: any) => {
-        return new SummaryFilterApplied();
-      },
-    }
-  );
-
-  @Effect()
-  applySummaryMissingPriceFilter$ = this.dataPersistence.fetch(SummaryActionTypes.FilterSummaryMissingPriceItems, {
-    run: (action: FilterSummaryMissingPriceItems, state: any) => {
-      return new SummaryFilterApplied();
-    },
-  });
-
-  @Effect()
-  applySummaryMissingLaborFilter$ = this.dataPersistence.fetch(SummaryActionTypes.FilterSummaryMissingLaborItems, {
-    run: (action: FilterSummaryMissingLaborItems, state: any) => {
-      return new SummaryFilterApplied();
-    },
-  });
-
-  @Effect({ dispatch: false })
-  summaryFilterApplied$ = this.dataPersistence.fetch(SummaryActionTypes.SummaryFilterApplied, {
-    run: (action: SummaryFilterApplied, state: any) => {
-      this.lineItemSummaryService.applySummaryItemsFilter();
-    },
-  });
 
   saveSummary(state: any) {
     return combineLatest([

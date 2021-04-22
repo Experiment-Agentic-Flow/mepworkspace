@@ -30,6 +30,7 @@ export class SummaryGridSwissConfig {
 
   private getGridColumns() {
     return [
+      this.columnDefinitions.itemId,
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.manufacturer,
@@ -42,7 +43,8 @@ export class SummaryGridSwissConfig {
       this.columnDefinitions.labor,
       this.columnDefinitions.priceLaborUnit,
       this.columnDefinitions.priceTotal,
-      this.columnDefinitions.laborTotal
+      this.columnDefinitions.laborTotal,
+      this.columnDefinitions.workBreakdown
     ];
   }
 }

@@ -1,3 +1,4 @@
+import { Observable } from 'rxjs';
 import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { ContactsComponent } from './contacts.component';
@@ -13,7 +14,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input } from '@angular/core';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import * as dialog from 'devextreme/ui/dialog';
-import { debug } from 'console';
 
 describe('ContactsComponent', () => {
   let component: ContactsComponent;
@@ -422,5 +422,84 @@ describe('ContactsComponent', () => {
       expect(confirmSpy).toHaveBeenCalled();
       expect(deleteButtonResult).toBeTruthy();
     }));
+  });
+
+  describe('canDeactivate', () => {
+    using.cases([true], [false]).it('should return true if the component was just created', (isEdit) => {
+      spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+      fixture = TestBed.createComponent(ContactsComponent);
+      component = fixture.componentInstance;
+      const formChanged = {
+        isChangedForm: false,
+        isEdit: isEdit,
+      };
+      component.onFormContactChanged(formChanged);
+      fixture.detectChanges();
+
+      const canDeactivate = component.canDeactivate();
+
+      expect(canDeactivate).toBeTruthy();
+    });
+
+    using.cases([true], [false]).it(
+      'should return true if there are changes on the form and discard changes is accepted',
+      fakeAsync((isEdit) => {
+        spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+        spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+        fixture = TestBed.createComponent(ContactsComponent);
+        component = fixture.componentInstance;
+        const formChanged = {
+          isChangedForm: true,
+          isEdit: isEdit,
+        };
+        component.onFormContactChanged(formChanged);
+        fixture.detectChanges();
+        const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+          show() {
+            return Promise.resolve(true);
+          },
+        });
+
+        const result$ = component.canDeactivate() as Observable<boolean>;
+        tick(1000);
+
+        expect(confirmSpy).toHaveBeenCalled();
+        result$.subscribe((result) => {
+          fixture.detectChanges();
+          expect(result).toBeTruthy();
+        });
+      })
+    );
+
+    using.cases([true], [false]).it(
+      'should return false if there are changes on the form and cancel discard changes',
+      fakeAsync((isEdit) => {
+        spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+        spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+        fixture = TestBed.createComponent(ContactsComponent);
+        component = fixture.componentInstance;
+        const formChanged = {
+          isChangedForm: true,
+          isEdit: isEdit,
+        };
+        component.onFormContactChanged(formChanged);
+        fixture.detectChanges();
+        const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+          show() {
+            return Promise.resolve(false);
+          },
+        });
+
+        const result$ = component.canDeactivate() as Observable<boolean>;
+        tick(1000);
+
+        expect(confirmSpy).toHaveBeenCalled();
+        result$.subscribe((result) => {
+          fixture.detectChanges();
+          expect(result).toBeFalsy();
+        });
+      })
+    );
   });
 });

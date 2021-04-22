@@ -199,7 +199,7 @@
   [isPanelOpen]="isBottomPanelOpen && (isScaleSet || activeBottomPanel === 'auditTrail')  || isNoDrawing"
   [activePanel]="activeBottomPanel"
   [customItemsDataSource]="customItemsDataSource"
-  [customItemQuantity] = "this.currentLineItemQuantity$ | async"
+  [customItemQuantity] = "customItemQuantity"
   [deselectCustomItemRow]="shouldDeselectCustomItemRow"
   [forceQuantityReadonly]="isActiveTakeoff"
   [selectedEstimateId$]="this.stateService.selectedEstimateId$"
@@ -227,6 +227,7 @@
 </takeoff-bottom-panel>
 
 <mep-takeoff-add-item
+  id="takeoffAddItem"
   [forceQuantityReadonly]="isActiveTakeoff"
   [estimateLineItem]="estimateLineItem"
   [viewType]="viewType$ | async"
@@ -235,13 +236,18 @@
   [showBusy]="isAddTakeoffBusy"
   [alwaysShowClearButtonOnQuantity]="true"
   (formCanceled)="onCancelForm()"
+  [selectedWbsNode]="selectedWbsNode$ | async"
   [panelTopPosition]="'48px'"
-  [panelHeight]="'100%'"
+  [panelHeight]="'calc(100% - 48px)'"
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
-  (estimateLineItemSubmitted)="commitTakeoff()"
-  [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
-></mep-takeoff-add-item>
+  (estimateLineItemSubmitted)="handleEstimateLineItemFormSubmitted($event)"
+  [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
+  [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
+  (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
+  (cancelManageWbs)="toggleManageWbsSlider(false)"
+  [userId]="userId"
+  ></mep-takeoff-add-item>

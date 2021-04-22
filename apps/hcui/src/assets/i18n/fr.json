@@ -16,6 +16,11 @@
   "deleteButton": "Supprimer",
   "deleteItem": "Supprimer l'article?",
   "warningDelete": "L'article sera supprimé définitivement.",
+  "quitEdit": "Quitter la modification?",
+  "quitCreate": "Quitter la création?",
+  "warningQuit": "Vos modifications ne seront pas enregistrées.",
+  "quit": "Quitter",
+  "stay": "Rester",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -130,7 +135,8 @@
       "vendor": "Fournisseur",
       "supplier": "Fournisseur",
       "quote": "Offre",
-      "material": "Matériel"
+      "material": "Matériel",
+      "workBreakdown": "Subdivision"
     },
     "grid": {
       "search": "Rechercher...",
@@ -267,7 +273,9 @@
       "updatePricingTitle": "Mettre à jour les prix",
       "view": "Voir",
       "showAllRows": "Afficher toutes les lignes",
-      "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification"
+      "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification",
+      "itemsFilteredOn": "Articles filtrés par",
+      "clear": "Supprimer"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -353,7 +361,8 @@
     "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
     "contacts": "Contacts",
-    "sites": "Sites"
+    "sites": "Sites",
+    "directCosts": "Coûts directs"
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -617,7 +626,7 @@
     },
     "auditTrail": "Liste d'articles"
   },
-  "graphicalTakeoff":{
+  "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
     "contextMenu": {
       "commit": "Valider",
@@ -641,9 +650,9 @@
     },
     "upload": "Télécharger",
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
-    "deleteTakeoff":{
-      "title":"Supprimer la sélection",
-      "deleteButton":"Supprimer",
+    "deleteTakeoff": {
+      "title": "Supprimer la sélection",
+      "deleteButton": "Supprimer",
       "cancelButton": "Annuler",
       "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
     }
@@ -711,7 +720,8 @@
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
-      "successDeleteGeneric": "Supprimé avec succès"
+      "successDeleteGeneric": "Supprimé avec succès",
+      "failureDelete": "Erreur lors de la suppression depuis l'offre"
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
@@ -921,7 +931,8 @@
       "cancelButton": "Annuler",
       "deleteItemListErrorMessage": "Une erreur s'est produite lors de la suppression de la liste d'éléments"
     },
-    "noItemsMessage": "Aucun dossier ou liste d'éléments. Cliquez sur « Ajouter » pour ajouter votre premier dossier ou première liste d'éléments."
+    "noItemsMessage": "Aucun dossier ou liste d'éléments. Cliquez sur « Ajouter » pour ajouter votre premier dossier ou première liste d'éléments.",
+    "noFavoritesMessage": "Il n'y a pas de listes ici! Cliquez sur «Créer une liste» pour ajouter votre première liste préférée."
   },
   "itemList": {
     "description": "Description de l'article",
@@ -979,18 +990,18 @@
     "company": "Entreprise",
     "name": "Nom",
     "email": "E-mail",
-    "phoneNumber":"Numéro de téléphone",
+    "phoneNumber": "Numéro de téléphone",
     "category": "Catégorie",
     "details": "Détails",
     "createNewContact": "Nouveau Contact",
     "editContact": "Modifier le contact",
     "firstName": "Prénom",
     "lastName": "Nom de Famille",
-    "firstNamePlaceholder":"Entrer le prénom",
-    "lastNamePlaceholder":"Entrer le nom",
-    "emailPlaceholder":"Entrer l'e-mail",
-    "phoneNumberPlaceholder":"Entrer le numéro de téléphone",
-    "companyPlaceholder":"Entrer la raison sociale",
+    "firstNamePlaceholder": "Entrer le prénom",
+    "lastNamePlaceholder": "Entrer le nom",
+    "emailPlaceholder": "Entrer l'e-mail",
+    "phoneNumberPlaceholder": "Entrer le numéro de téléphone",
+    "companyPlaceholder": "Entrer la raison sociale",
     "create": "Créer",
     "save": "Enregistrer",
     "cancel": "Annuler",
@@ -1073,13 +1084,13 @@
     "stateProvince": "État / Province / Région",
     "postalCode": "CP / Code postal",
     "country": "Pays",
-    "addressLine1Placeholder":"Entrer une adresse ligne 1",
-    "addressLine2Placeholder":"Entrer une adresse ligne 2",
-    "cityPlaceholder":"Entrer une ville",
-    "stateProvincePlaceholder":"Entrer un état / canton / région",
-    "postalCodePlaceholder":"Entrer un CP / code postal",
-    "countryPlaceholder":"Entrer un pays",
-    "noCountriesFound":"Aucun pays trouvé"
+    "addressLine1Placeholder": "Entrer une adresse ligne 1",
+    "addressLine2Placeholder": "Entrer une adresse ligne 2",
+    "cityPlaceholder": "Entrer une ville",
+    "stateProvincePlaceholder": "Entrer un état / canton / région",
+    "postalCodePlaceholder": "Entrer un CP / code postal",
+    "countryPlaceholder": "Entrer un pays",
+    "noCountriesFound": "Aucun pays trouvé"
   },
   "sites": {
     "title": "Sites",
@@ -1106,12 +1117,12 @@
     "stateProvince": "État / Province / Région",
     "postalCode": "CP / Code postal",
     "country": "Pays",
-    "siteNamePlaceholder":"Entrer le nom du site",
-    "addressLine1Placeholder":"[Enter address line 1]",
-    "addressLine2Placeholder":"[Enter address line 2]",
-    "cityPlaceholder":"[Enter city]",
-    "stateProvincePlaceholder":"[Enter state / province / region]",
-    "postalCodePlaceholder":"[Enter ZIP / postal code]",
+    "siteNamePlaceholder": "Entrer le nom du site",
+    "addressLine1Placeholder": "[Enter address line 1]",
+    "addressLine2Placeholder": "[Enter address line 2]",
+    "cityPlaceholder": "[Enter city]",
+    "stateProvincePlaceholder": "[Enter state / province / region]",
+    "postalCodePlaceholder": "[Enter ZIP / postal code]",
     "failedLoadSites": "Erreur lors du chargement des sites",
     "failedSaveSite": "Erreur lors de l'enregistrement du site",
     "failedDeleteSite": "Erreur lors de la suppression du site",
@@ -1125,9 +1136,9 @@
       "createButton": "Créer"
     }
   },
-  "country-select":{
-    "countryPlaceholder":"Entrer un pays",
-    "noCountriesFound":"Aucun pays trouvé"
+  "country-select": {
+    "countryPlaceholder": "Entrer un pays",
+    "noCountriesFound": "Aucun pays trouvé"
   },
   "itemCatalogDescription": {
     "itemDescription": "Description de l'article",
@@ -1488,7 +1499,7 @@
       "drawing": "Dessin",
       "uploaded": "Téléchargé"
     },
-    "bom":{
+    "bom": {
       "bomSheet": "Liste de matériaux",
       "itemType": "Type d'article",
       "catalogNumber": "Référence catalogue",
@@ -1505,7 +1516,7 @@
       "labor": "Main d'œuvre",
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'œuvre",
-      "hrs" : "hrs"
+      "hrs": "hrs"
     }
   },
   "purchaseOrders": {
@@ -1515,9 +1526,9 @@
     "poNumber": "N° de BC",
     "status": "Statut",
     "supplier": "Fournisseur",
-    "description":"Description",
+    "description": "Description",
     "dateRequired": "Date requise",
-    "creationDate":"Date de création",
+    "creationDate": "Date de création",
     "purchaseOrdersPanel": {
       "panelTitleCreate": "Créer un bon de commande",
       "panelTitleEdit": "Modifier le bon de commande",
@@ -1536,9 +1547,9 @@
         "draft": "En traitement",
         "confirmed": "Confirmé"
       },
-      "creationDate":"Date de création",
+      "creationDate": "Date de création",
       "informationForSupplier": {
-        "title" : "Informations pour le fournisseur",
+        "title": "Informations pour le fournisseur",
         "supplier": "Fournisseur",
         "supplierPlaceholder": "Taper pour filtrer",
         "dateRequired": "Date requise",
@@ -1554,10 +1565,36 @@
     "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
   },
   "procurementLists": {
+    "grid":{
+      "itemType": "Type d'élément",
+    "catalogNumber": "Référence catalogue",
+    "itemDescription": "Description de l'élément",
+    "size": "Taille",
+    "remainingQuantity": "Quantité disponible",
+    "priceUnit": "Prix à l'unité",
+    "estimatedPrice": "Prix estimé",
+    "estimatedQuantity": "Quantité estimée",
+    "price": "Prix",
+    "discount%": "% de réduction",
+    "netPrice": "Prix net",
+    "procureQuantity": "Indiquer une quantité",
+    "orderedQuantity": "Quantité commandée",
+    "supplier": "Fournisseur",
+    "manufacturer": "Fabricant",
+    "notes": "Notes"
+    },
     "createProcurementListButton": "[Create Procurement List]",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Annuler"
+    }
+  },
+  "directCosts": {
+    "createCost": "Créer un coût",
+    "directCostsPanel": {
+      "panelTitleCreate": "Créer un coût",
+      "cancelButton": "Annuler",
+      "createButton": "Créer"
     }
   }
 }

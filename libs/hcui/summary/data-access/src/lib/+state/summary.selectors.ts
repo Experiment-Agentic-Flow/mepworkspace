@@ -115,6 +115,11 @@ const getAreMissingLaborItemsFiltered = createSelector(
   (state: SummaryState) => (state.filterMissingLaborItems)
 );
 
+const getSummaryGridLoaded = createSelector(
+  getSummaryState,
+  (state: SummaryState) => state.summaryGridLoaded
+);
+
 export const summaryQuery = {
   getSummaryLoaded,
   getSummary,
@@ -135,4 +140,5 @@ export const summaryQuery = {
   getArePricingUpdateItemsFiltered,
   getAreMissingPriceItemsFiltered,
   getAreMissingLaborItemsFiltered,
+  getSummaryGridLoaded
 };
