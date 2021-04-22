@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { Site } from '@hcworkspace/data-models/contract-management-models';
+import { Site } from '@hcworkspace/data-models/estimate-models';
 
 export enum SitesActionTypes {
   LoadSites = '[Sites] Load Sites',

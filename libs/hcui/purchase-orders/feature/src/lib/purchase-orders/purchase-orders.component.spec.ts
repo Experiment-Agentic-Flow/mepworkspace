@@ -1,7 +1,7 @@
 import { Component, Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync, fakeAsync, tick } from '@angular/core/testing';
 import { PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { Contact, Site, PurchaseOrder } from '@hcworkspace/data-models/contract-management-models';
+import { Contact, Site, PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { PurchaseOrdersComponent } from './purchase-orders.component';

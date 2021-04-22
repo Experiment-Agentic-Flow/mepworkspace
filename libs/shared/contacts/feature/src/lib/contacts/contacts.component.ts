@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { Contact } from '@hcworkspace/data-models/contract-management-models';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { Router } from '@angular/router';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 

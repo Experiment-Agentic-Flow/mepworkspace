@@ -1,4 +1,4 @@
-import { PurchaseOrder } from '@hcworkspace/data-models/contract-management-models';
+import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { purchaseOrdersQuery } from './purchase-orders.selectors';
 
 describe('PurchaseOrders Selectors', () => {

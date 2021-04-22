@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PurchaseOrdersConfig } from '../config/purchase-orders.config';
-import { PurchaseOrder } from '@hcworkspace/data-models/contract-management-models';
+import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',

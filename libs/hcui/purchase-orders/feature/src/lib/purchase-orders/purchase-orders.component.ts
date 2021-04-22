@@ -4,7 +4,7 @@ import { PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-acc
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { parse, toDate, isValid } from 'date-fns';
-import { Site, Contact, PurchaseOrder } from '@hcworkspace/data-models/contract-management-models';
+import { Site, Contact, PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { take } from 'rxjs/operators';
 

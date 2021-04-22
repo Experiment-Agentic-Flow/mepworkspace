@@ -13,7 +13,7 @@ import { MockDirective } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
-import { Contact } from '@hcworkspace/data-models/contract-management-models';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 
 @Directive({
   // tslint:disable-next-line:directive-selector

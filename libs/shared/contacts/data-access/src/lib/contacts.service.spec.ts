@@ -2,7 +2,7 @@ import { TestBed, getTestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
 import { ContactsService } from './contacts.service';
-import { Contact } from '@hcworkspace/data-models/contract-management-models';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ContactsConfig } from './config/contactsConfig';
 import { HttpResponse } from '@angular/common/http';
 

@@ -1,7 +1,7 @@
 import { TranslocoService } from '@ngneat/transloco';
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { Site } from '@hcworkspace/data-models/contract-management-models';
+import { Site } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-site-select',
