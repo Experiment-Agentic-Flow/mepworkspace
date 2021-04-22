@@ -73,7 +73,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges {
     const items: [{ location: string; template: string; name?: string; click?: any }] = event?.toolbarOptions?.items;
     items.unshift({
       location: 'before',
-      template: 'deleteButtonTemplate'
+      template: 'editButtonsTemplate'
     });
   }
 
@@ -94,7 +94,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges {
     this.isEnableDeleteButtonSource.next(false);
   }
 
-  private deleteSelectedNode() {
+  deleteSelectedNode() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
 
