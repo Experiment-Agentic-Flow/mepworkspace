@@ -1570,6 +1570,18 @@
       "cancelButton": "Cancel",
       "createButton": "Create"
     },
+    "categories": {
+      "generalExpenses": "Overheads",
+      "labor": "Labour",
+      "material": "Material",
+      "rentalEquipment": "Prelims",
+      "subContractors": "Sub-contractors"
+    },
+    "statuses": {
+      "approved": "Approved",
+      "nonApproved": "Non approved"
+    },
+
     "grid": {
       "category": "Category",
       "description": "Description",
