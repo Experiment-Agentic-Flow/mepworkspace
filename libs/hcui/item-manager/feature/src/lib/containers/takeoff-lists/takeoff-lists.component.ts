@@ -5,6 +5,10 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable } from 'rxjs';
 import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
+import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { FavouritesGridConfigFactory } from './configuration/favourites-grid-config-factory';
+import { StateService } from '../../application-services/state.service';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-takeoff-lists',
@@ -17,13 +21,35 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
+  gridOptions: MEPGridOptions;
+  isAlive = true;
+  hasFavourites = false;
 
-  constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {
+  constructor(
+    private translocoService: TranslocoService, 
+    private itemManagerFacade: ItemManagerFacade,
+    private favouritesGridConfigFactory: FavouritesGridConfigFactory,
+    private stateService: StateService
+    ) {
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
-    this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
+    this.takeoffLists$ = this.itemManagerFacade.takeoffLists$.pipe(takeWhile(() => this.isAlive));
+   
+    this.takeoffLists$.subscribe((list) => this.hasFavourites =  list?.length > 0);
+    
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
 
     this.populateNavItems();
+
+    this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
+      this.gridOptions = this.favouritesGridConfigFactory.getGridOptions(viewType);
+        this.gridOptions.editing.mode = 'cell';
+        this.gridOptions.scrolling.showScrollbar = 'onHover';
+        this.gridOptions.remoteOperations = true;
+        this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+        this.gridOptions.scrolling.mode = 'virtual';
+        this.gridOptions.paging.pageSize = 100;
+    });
+
   }
 
   ngOnInit() {}
@@ -100,5 +126,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.itemManagerFacade.setSelectedItem(undefined);
   }
 
-  ngOnDestroy(): void {}
+  ngOnDestroy(): void {
+    this.isAlive = false;
+  }
 }
