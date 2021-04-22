@@ -19,6 +19,7 @@ import Utilities from './core/utilities';
 import CursorEvents from './events/cursor';
 import KeyboardEvents from './events/keyboard';
 import ObjectEvents from './events/object';
+import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
 import PanMode from './modes/pan';
 import PatternSearchMode from './modes/pattern-search';
@@ -54,7 +55,10 @@ import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
  *
  */
 export class CanvasManager implements IMEPCanvas {
-  constructor() {}
+  constructor() {
+    // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
+    FabricExtensionsService.initialize();
+  }
 
   bindConnectedObjects() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
