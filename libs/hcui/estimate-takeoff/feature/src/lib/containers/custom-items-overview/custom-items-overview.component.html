@@ -19,7 +19,7 @@
   [selectedEstimateId]="selectedEstimateId"
   [featureWbs]="featureWbs"
   [panelWidth]="382"
-  [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
+  [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   [panelTopPosition]="'95px'"
   [panelHeight]="'calc(100% - 95px)'"
@@ -37,12 +37,12 @@
   [featureWbs]="featureWbs"
   (estimateLineItemSubmitted)="onAddTakeoffItemSubmitted($event)"
   (formCanceled)="onCancelForm()"
-  [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
+  [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
 ></mep-takeoff-add-item>
 <mep-manage-work-breakdowns
   class="manage-work-breakdowns"
-  *ngIf="isFeatureBaseManageWBS$ | async"
+  *ngIf="isBaseManageWbsEnabled$ | async"
   [isSliderOpened]="isManageWbsSliderOpened$ | async"
   [panelTopPosition]="'95px'"
   [panelHeight]="'calc(100% - 95px)'"

@@ -2,13 +2,13 @@
   id="manageWbsSlider"
   direction="right"
   [canTrapFocus]="true"
-  [panelWidth]="382"
-  [panelTopPosition]="panelTopPosition"
-  [panelHeight]="panelHeight"
-  [isOpen]="isSliderOpened"
-  [showCloseBtn]="true"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
+  [isOpen]="isSliderOpened"
+  [panelHeight]="panelHeight"
+  [panelTopPosition]="panelTopPosition"
+  [panelWidth]="382"
+  [showCloseBtn]="true"
   (close)="onCancel()"
 >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">

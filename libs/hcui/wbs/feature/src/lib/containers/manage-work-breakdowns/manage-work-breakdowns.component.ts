@@ -48,7 +48,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-    this.gridOptions.onRowRemoved = (event) => this.onRowRemoved(event);
+    this.gridOptions.onRowRemoved = () => this.onRowRemoved();
   }
 
   ngOnChanges() {
@@ -69,39 +69,40 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges {
     this.gridOptions.dataSource = this.dataSource;
   }
 
-  onToolbarPreparing(e) {
-    const items: [{ location: string; template: string; name?: string; click?: any }] = e.toolbarOptions.items;
+  onToolbarPreparing(event) {
+    const items: [{ location: string; template: string; name?: string; click?: any }] = event?.toolbarOptions?.items;
     items.unshift({
       location: 'before',
       template: 'deleteButtonTemplate'
     });
   }
 
-  onSelectionChanged(e) {
-    if (e.selectedRowKeys.length > 0) {
-      this.selectedItemKeys = e.selectedRowKeys;
+  onSelectionChanged(event) {
+    if (event?.selectedRowKeys?.length > 0) {
+      this.selectedItemKeys = event.selectedRowKeys;
       this.isEnableDeleteButtonSource.next(true);
     }
   }
 
-  deleteSelectedNode() {
+  // Temporary work until real Save will be implemented
+  onSave() {
+    console.log("Deleted nodes: ");
+    console.log(this.nodesToBeDeleted);
+  }
+
+  onRowRemoved() {
+    this.isEnableDeleteButtonSource.next(false);
+  }
+
+  private deleteSelectedNode() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
-    
+
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
     const selectedNode: WbsNode = selectedRowsData[0];
     this.nodesToBeDeleted.push(selectedNode);
 
     dxGridInstance.deleteRow(selectedRowIndex);
     this.selectedItemKeys = [];
-  }
-
-  onSave() {
-    console.log("Deleted nodes: ");
-    console.log(this.nodesToBeDeleted);
-  }
-
-  onRowRemoved(e) {
-    this.isEnableDeleteButtonSource.next(false);
   }
 }

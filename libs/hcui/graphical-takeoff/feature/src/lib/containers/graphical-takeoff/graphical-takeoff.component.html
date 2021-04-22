@@ -245,14 +245,14 @@
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
   (estimateLineItemSubmitted)="handleEstimateLineItemFormSubmitted($event)"
-  [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
+  [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   [userId]="userId"
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns
   class="manage-work-breakdowns"
-  *ngIf="isFeatureBaseManageWBS$ | async"
+  *ngIf="isBaseManageWbsEnabled$ | async"
   [isSliderOpened]="isManageWbsSliderOpened$ | async"
   [panelTopPosition]="'95px'"
   [panelHeight]="'calc(100% - 95px)'"
