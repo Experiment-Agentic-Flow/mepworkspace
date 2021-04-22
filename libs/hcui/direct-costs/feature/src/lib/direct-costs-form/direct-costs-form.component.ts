@@ -1,8 +1,7 @@
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { Component, Input, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Category, Status } from '@hcworkspace/hcui/direct-costs/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { Status } from './../../../../../shared/ui/src/lib/models/status';
-import { Category } from './../../../../../shared/ui/src/lib/models/category';
 
 @Component({
   selector: 'mep-direct-costs-form',
@@ -17,6 +16,10 @@ export class DirectCostsFormComponent implements OnInit {
   quantity: number;
   cost: number;
   total: number;
+  isSubmitButtonPressed: boolean;
+
+  @Input() isFormSubmitted;
+  @Input() currencySymbol = '$';
 
   constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
 
@@ -29,18 +32,29 @@ export class DirectCostsFormComponent implements OnInit {
     this.initForm();
   }
 
-  ngOnChanges() {}
+  ngOnChanges() {
+    this.isSubmitButtonPressed = this.isFormSubmitted;
+    if (this.isFormSubmitted) {
+      console.log(this.isFormSubmitted);
+    }
+  }
 
-  onSubmit() {}
+  onSubmit(): void {
+    if (this.directCostsForm.invalid) {
+      return;
+    }
+    // emit close panel event, clear form
+    // this.onClosePanel();
+  }
 
   initForm() {
     this.directCostsForm = this.formBuilder.group({
-      category: null,
-      description: '',
+      category: [null, Validators.required],
+      description: ['', Validators.required],
       status: '',
-      quantity: 0,
-      cost: 0,
-      total: 0,
+      quantity: null,
+      cost: null,
+      total: null,
     });
 
     let keys = Object.keys(Category);
@@ -85,7 +99,11 @@ export class DirectCostsFormComponent implements OnInit {
   }
 
   calculateTotal() {
-    this.total = this.quantity * this.cost;
+    if (this.quantity && this.cost) {
+      this.total = this.quantity * this.cost;
+    } else {
+      this.total = null;
+    }
   }
 
   onQuantityChanged(event) {
@@ -96,5 +114,13 @@ export class DirectCostsFormComponent implements OnInit {
   onCostChanged(event) {
     this.cost = event.value;
     this.calculateTotal();
+  }
+
+  public get showWarningForRequiredCategory() {
+    return this.directCostsForm.get('category').invalid && this.isSubmitButtonPressed;
+  }
+
+  public get showWarningForRequiredDescription() {
+    return this.directCostsForm.get('description').invalid && this.isSubmitButtonPressed;
   }
 }
