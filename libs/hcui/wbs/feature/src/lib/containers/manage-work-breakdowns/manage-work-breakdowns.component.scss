@@ -47,10 +47,11 @@
     left: auto;
     padding-right: 0px;
 
-    .dx-button-content {
-      padding: 0px;
+    & .ticons::before {
+      vertical-align: -webkit-baseline-middle;
     }
   }
+
   ::ng-deep.dx-toolbar-after {
     left: 0 !important;
     padding-left: 0px;
@@ -61,17 +62,18 @@
       margin-bottom: 0px;
     }
   }
+  
   ::ng-deep.dx-button-normal:hover:enabled,
   ::ng-deep.dx-button-normal.dx-state-hover {
     background-color: $col_gray_2;
   }
 
   ::ng-deep.dx-button-normal {
-    background-color:white;
+    background-color: white;
   }
 }
 
-.toolbar-button{
+.toolbar-button {
   position: relative;
   left: 0px;
   font-size: 19px;
