@@ -19,7 +19,7 @@ import { DxDataGridComponent } from "devextreme-angular";
 import { combineLatest, Observable } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, withLatestFrom } from 'rxjs/operators';
 import * as _ from 'lodash';
-import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { StateService } from '../../application-services/state.service';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 
 @Component({
@@ -68,7 +68,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     private route: ActivatedRoute,
     private appSettingsFacade: ApplicationSettingsFacade,
     private translocoService: TranslocoService,
-    private itemManagerStateService: ItemManagerStateService
+    private itemManagerStateService: StateService
   ) {
 
     this.itemManagerFacade.resetFolderState();
