@@ -20,7 +20,7 @@
     background-color: $col_gray_light;
     padding: 0px;
   }
-  
+
   .panel-content {
     height: calc(100% - 95px);
   }
@@ -46,6 +46,10 @@
     right: 0 !important;
     left: auto;
     padding-right: 0px;
+
+    .dx-button-content {
+      padding: 0px;
+    }
   }
   ::ng-deep.dx-toolbar-after {
     left: 0 !important;
@@ -64,17 +68,13 @@
 
   ::ng-deep.dx-button-normal {
     background-color:white;
-
-    & .ticons:before{
-      vertical-align: -webkit-baseline-middle !important;
-    }
   }
 }
 
-.toolbar-button{   
+.toolbar-button{
   position: relative;
   left: 0px;
-  font-size: 19px;    
+  font-size: 19px;
   text-align: center;
   height: 100%;
   width: 32px;
