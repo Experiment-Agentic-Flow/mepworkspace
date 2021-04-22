@@ -80,7 +80,7 @@ export function summaryReducer(
         summaryGridLoaded: false,
         filterMissingLaborItems: false,
         filterMissingPriceItems: false,
-        filterPricingUpdateItems: false
+        filterPricingUpdateItems: false,
       };
       break;
     }
@@ -334,7 +334,7 @@ export function summaryReducer(
         priceUpdateEstimateLineItemsCompleted: true,
         priceUpdateEstimateLineItems: [],
         filterPricingUpdateItems: false,
-        summaryGridLoaded: false
+        summaryGridLoaded: false,
       };
       break;
     }
@@ -374,6 +374,16 @@ export function summaryReducer(
         filterPricingUpdateItems: false,
         filterMissingPriceItems: false,
         filterMissingLaborItems: action.payload,
+      };
+      break;
+    }
+
+    case SummaryActionTypes.ClearNotificationsFilter: {
+      state = {
+        ...state,
+        filterPricingUpdateItems: false,
+        filterMissingPriceItems: false,
+        filterMissingLaborItems: false,
       };
       break;
     }

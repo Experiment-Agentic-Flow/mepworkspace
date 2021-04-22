@@ -29,6 +29,33 @@ describe('PurchaseOrdersComponent', () => {
     @Input() mepSpinnerSize;
     @Input() mepSpinnerPosition;
   }
+
+  const contactMock: Contact = {
+    id: '1',
+    firstName: 'Alin',
+    lastName: 'Mihai',
+    email: 'alin.mihai@yahoo.com',
+    phoneNumber: '88725493618',
+    company: 'dev-rot',
+    addressLine1: 'Test Address',
+    addressLine2: '',
+    city: 'City Test',
+    stateProvince: '',
+    postalCode: '8726',
+    country: 'Country',
+  };
+
+  const siteMock: Site = {
+    id: '123',
+    name: '',
+    addressLine1: 'testAddress1',
+    addressLine2: 'testAddress2',
+    city: 'testCity',
+    stateProvince: 'testStateprovince',
+    postalCode: 'testPostalCode',
+    country: 'testCountry',
+  };
+
   const purchaseOrders: PurchaseOrder[] = [
     {
       id: '111',
@@ -39,6 +66,9 @@ describe('PurchaseOrdersComponent', () => {
       dateRequired: new Date('2021-01-25T06:28:18.000Z'),
       creationDate: new Date('2021-01-25T08:28:18.000Z'),
       internalNotes: 'Notes',
+      externalNotes: 'External Notes',
+      contact: contactMock,
+      site: siteMock
     },
   ];
 
@@ -122,7 +152,7 @@ describe('PurchaseOrdersComponent', () => {
     get sites$() {
       return of(sites);
     },
-    isFeatureSites$: of(false),
+    isfeatureContractManagement$: of(false),
     get contacts$() {
       return of(contacts);
     },
@@ -174,6 +204,9 @@ describe('PurchaseOrdersComponent', () => {
       dateRequired: null,
       creationDate: null,
       internalNotes: '',
+      externalNotes: '',
+      contact: null,
+      site: null
     };
 
     component.openPurchaseOrdersPanel();
@@ -278,6 +311,9 @@ describe('PurchaseOrdersComponent', () => {
       dateRequired: new Date('2021-01-25T06:28:18.000Z'),
       creationDate: new Date('2021-01-25T08:28:18.000Z'),
       internalNotes: 'Notes',
+      externalNotes: 'External Notes',
+      contact: contactMock,
+      site: siteMock
     };
     const spy = spyOn(purchaseOrdersFacadeStub, 'savePurchaseOrder');
 
@@ -302,6 +338,9 @@ describe('PurchaseOrdersComponent', () => {
       dateRequired: null,
       creationDate: null,
       internalNotes: 'test',
+      externalNotes: 'External Notes',
+      contact: contactMock,
+      site: siteMock
     };
     const receivedData = {
       data: expectedPurchaseOrder,
@@ -326,6 +365,9 @@ describe('PurchaseOrdersComponent', () => {
           dateRequired: new Date('2021-01-25T06:28:18.000Z'),
           creationDate: new Date('2021-01-25T08:28:18.000Z'),
           internalNotes: 'Notes',
+          externalNotes: 'External Notes',
+          contact: contactMock,
+          site: siteMock
         },
       ];
 
@@ -361,6 +403,9 @@ describe('PurchaseOrdersComponent', () => {
           dateRequired: new Date('2021-01-25T06:28:18.000Z'),
           creationDate: new Date('2021-01-25T08:28:18.000Z'),
           internalNotes: 'Notes',
+          externalNotes: 'External Notes',
+          contact: contactMock,
+          site: siteMock
         },
         {
           id: '2',
@@ -371,6 +416,9 @@ describe('PurchaseOrdersComponent', () => {
           dateRequired: new Date('2021-01-25T06:28:18.000Z'),
           creationDate: new Date('2021-01-25T08:28:18.000Z'),
           internalNotes: 'Notes',
+          externalNotes: 'External Notes',
+          contact: contactMock,
+          site: siteMock
         },
       ];
 
@@ -406,6 +454,9 @@ describe('PurchaseOrdersComponent', () => {
           dateRequired: new Date('2021-01-25T06:28:18.000Z'),
           creationDate: new Date('2021-01-25T08:28:18.000Z'),
           internalNotes: 'Notes',
+          externalNotes: 'External Notes',
+          contact: contactMock,
+          site: siteMock
         },
       ];
 
@@ -442,6 +493,9 @@ describe('PurchaseOrdersComponent', () => {
           dateRequired: new Date('2021-01-25T06:28:18.000Z'),
           creationDate: new Date('2021-01-25T08:28:18.000Z'),
           internalNotes: 'Notes',
+          externalNotes: 'External Notes',
+          contact: contactMock,
+          site: siteMock
         },
       ];
 
@@ -471,7 +525,7 @@ describe('PurchaseOrdersComponent', () => {
     const purchaseOrdersStateService = TestBed.inject(StateService);
     const purchaseOrdersFacade = TestBed.inject(PurchaseOrdersFacade);
     const purchaseOrdersLoadSitesSpy = spyOn(purchaseOrdersFacade, 'loadSites');
-    purchaseOrdersStateService.isFeatureSites$ = of(true);
+    purchaseOrdersStateService.isfeatureContractManagement$ = of(true);
 
     fixture = TestBed.createComponent(PurchaseOrdersComponent);
     component = fixture.componentInstance;
@@ -484,7 +538,7 @@ describe('PurchaseOrdersComponent', () => {
     const purchaseOrdersStateService = TestBed.inject(StateService);
     const purchaseOrdersFacade = TestBed.inject(PurchaseOrdersFacade);
     const purchaseOrdersLoadSitesSpy = spyOn(purchaseOrdersFacade, 'loadSites');
-    purchaseOrdersStateService.isFeatureSites$ = of(false);
+    purchaseOrdersStateService.isfeatureContractManagement$ = of(false);
 
     fixture = TestBed.createComponent(PurchaseOrdersComponent);
     component = fixture.componentInstance;
@@ -495,7 +549,7 @@ describe('PurchaseOrdersComponent', () => {
 
   it('should not set sites$ if sites feature flag is not present', () => {
     const purchaseOrdersStateService = TestBed.inject(StateService);
-    purchaseOrdersStateService.isFeatureSites$ = of(false);
+    purchaseOrdersStateService.isfeatureContractManagement$ = of(false);
 
     fixture = TestBed.createComponent(PurchaseOrdersComponent);
     component = fixture.componentInstance;
@@ -506,7 +560,7 @@ describe('PurchaseOrdersComponent', () => {
 
   it('should set sites$ if sites feature flag is present', () => {
     const purchaseOrdersStateService = TestBed.inject(StateService);
-    purchaseOrdersStateService.isFeatureSites$ = of(true);
+    purchaseOrdersStateService.isfeatureContractManagement$ = of(true);
 
     fixture = TestBed.createComponent(PurchaseOrdersComponent);
     component = fixture.componentInstance;

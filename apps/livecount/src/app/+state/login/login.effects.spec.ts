@@ -2,12 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
+import { hot } from 'jasmine-marbles';
 import { MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 import { routerStub, windowStub } from 'apps/livecount/stubs/angularStubs';
 import { mepCredentialServiceStub } from 'apps/livecount/stubs/servicesStubs';
 
 import { LoginEffects } from './login.effects';
+import { CustomerSelected, LicenseActionTypes, NewCustomerSelection } from '@hcworkspace/hcui/mep-license/data-access';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
@@ -35,11 +37,11 @@ describe('LoginEffects', () => {
     { type: MepAuthenticateActionTypes.LoginIsValid },
     { type: MepAuthenticateActionTypes.SetToken },
   ].forEach(testCase => {
-    it(`expect to navigate to the home page on the "${testCase.type}" action`, (done) => {
+    it(`should navigate to customers on the "${testCase.type}" action`, (done) => {
       actions$ = of(testCase);
 
       effects.redirectToHomePage$.subscribe(() => {
-        expect(routerStub.navigate).toHaveBeenCalledWith(['']);
+        expect(routerStub.navigate).toHaveBeenCalledWith(['customers']);
         done();
       });
     });
@@ -55,4 +57,34 @@ describe('LoginEffects', () => {
       done();
     });
   });
+  
+  it('should dispatch CustomerSelected on NewCustomerSelection', () => {
+    const customer = <any>{ accountId: '1234' };
+    
+    actions$ = hot('a', { a: new NewCustomerSelection(customer) });
+
+    expect(effects.customerSelection$).toBeObservable(hot('a', { a: new CustomerSelected(customer) }));
+  });
+
+  it(`should navigate to default on "${LicenseActionTypes.SameCustomerSelection}"`, (done) => {
+    actions$ = of({ type: LicenseActionTypes.SameCustomerSelection });
+
+    effects.sameCustomerSelection$.subscribe(() => {
+      expectNavigatedToDefault();
+      done();
+    })
+  });
+
+  it(`should navigate to default on "${LicenseActionTypes.CustomerClaimAdded}"`, (done) => {
+    actions$ = of({ type: LicenseActionTypes.CustomerClaimAdded });
+
+    effects.customerClaimAdded$.subscribe(() => {
+      expectNavigatedToDefault();
+      done();
+    })
+  });
+
+  function expectNavigatedToDefault() {
+    expect(routerStub.navigate).toHaveBeenCalledWith(['']);
+  }
 });
