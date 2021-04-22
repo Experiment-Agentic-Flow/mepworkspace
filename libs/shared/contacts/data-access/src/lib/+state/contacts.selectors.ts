@@ -13,5 +13,5 @@ export const contactsQuery = {
   getLoadedContactsStatus,
   getStatus,
   getStatusPanel,
-  getAlterActionContactStatus: getAlterActionContactStatus,
+  getAlterActionContactStatus,
 };

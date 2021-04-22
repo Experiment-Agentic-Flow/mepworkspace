@@ -146,12 +146,12 @@ describe('ContactsComponent', () => {
     fixture = TestBed.createComponent(ContactsComponent);
     component = fixture.componentInstance;
 
-    const childComponent = jasmine.createSpyObj('ContactsPanelComponent', ['reset']);
-    component.contactsPanel = childComponent;
+    const contactsPanelComponent = jasmine.createSpyObj('ContactsPanelComponent', ['reset']);
+    component.contactsPanel = contactsPanelComponent;
 
     fixture.detectChanges();
 
-    expect(childComponent.reset).toHaveBeenCalled();
+    expect(contactsPanelComponent.reset).toHaveBeenCalled();
   });
 
   it('should not reset contact panel when alter action not succeed', () => {
@@ -160,12 +160,12 @@ describe('ContactsComponent', () => {
     fixture = TestBed.createComponent(ContactsComponent);
     component = fixture.componentInstance;
 
-    const childComponent = jasmine.createSpyObj('ContactsPanelComponent', ['reset']);
-    component.contactsPanel = childComponent;
+    const contactsPanelComponent = jasmine.createSpyObj('ContactsPanelComponent', ['reset']);
+    component.contactsPanel = contactsPanelComponent;
 
     fixture.detectChanges();
 
-    expect(childComponent.reset).not.toHaveBeenCalled();
+    expect(contactsPanelComponent.reset).not.toHaveBeenCalled();
   });
 
   using
