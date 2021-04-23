@@ -712,7 +712,10 @@
       "cancel": "Cancel",
       "itemDescription": "Item Description",
       "size": "Size",
-      "catalogNumber": "Catalog Number"
+      "catalogNumber": "Catalog Number",
+      "noAssemblyItems": "No assembly items found",
+      "itemIs": "Item Is",
+      "assemblyIs": "Assembly Is"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -739,7 +742,6 @@
   "takeoff": {
     "countBased": "Count Based",
     "lengthBased": "Length Based",
-    "itemIs": "Item Is",
     "addTakeoffButton": "Takeoff",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
@@ -1565,7 +1567,7 @@
     "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   },
   "procurementLists": {
-    "grid":{
+    "grid": {
       "itemType": "Item Type",
       "catalogNumber": "Catalog Number",
       "itemDescription": "Item Description",

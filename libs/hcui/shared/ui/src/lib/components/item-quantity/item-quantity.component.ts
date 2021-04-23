@@ -21,11 +21,12 @@ export class ItemQuantityComponent implements OnInit {
       this.quantity?.setValue(this.localizeNumber(this.quantityNumericRepresentation, 2, 2));
     } else {
       this.quantity?.setValue(value);
-    } 
+    }
   }
 
   @Input() submitButtonText: string;
   @Input() cancelButtonText: string;
+  @Input() measureTypeTitle: string;
   @Input() forceReadonly = false;
   @Input() isMeasureTypeDisabled = false;
   @Input() showCancelButton = true;
@@ -38,7 +39,7 @@ export class ItemQuantityComponent implements OnInit {
   @Output() quantityCleared = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
 
-  constructor(private formBuilder: FormBuilder, private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(private formBuilder: FormBuilder, private translocoLocaleService: TranslocoLocaleService) { }
 
   ngOnInit() {
     this.quantityForm = this.formBuilder.group({
