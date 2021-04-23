@@ -1,8 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { Site } from '@hcworkspace/shared/sites/data-access';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
+import { Site, Contact, PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 

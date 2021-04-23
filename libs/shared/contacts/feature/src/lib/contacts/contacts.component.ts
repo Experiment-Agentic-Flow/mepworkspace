@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
-import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { Router } from '@angular/router';
 import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { takeWhile } from 'rxjs/operators';
