@@ -1,11 +1,7 @@
 import { Component, OnInit } from "@angular/core";
-import { ContractsFacade, ContractsService } from "@hcworkspace/hcui/contracts/data-access";
+import { ContractsService } from "@hcworkspace/hcui/contracts/data-access";
 import { MEPGridOptions } from "@hcworkspace/hcui/shared/ui";
-import { TranslocoService } from "@ngneat/transloco";
-import ArrayStore from "devextreme/data/array_store";
 import DataSource from "devextreme/data/data_source";
-import { Observable } from "rxjs";
-import { map, takeWhile } from "rxjs/operators";
 import { ContractsListConfig } from "./configuration/contracts-list.config";
 
 @Component({

@@ -7,6 +7,7 @@ import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { ContractsFacade, ContractsResolverService } from '@hcworkspace/hcui/contracts/data-access';
 import { DxDataGridModule } from 'devextreme-angular';
 import { ContractsListComponent } from './components/contracts-list/contracts-list.component';
+import { HcuiContractsUiModule } from '@hcworkspace/hcui/contracts/ui';
 
 export const contractsRoutes: Route[] = [
   {
@@ -21,7 +22,8 @@ export const contractsRoutes: Route[] = [
     CommonModule, 
     TranslocoModule, 
     HcuiSharedUiModule, 
-    DxDataGridModule
+    DxDataGridModule,
+    HcuiContractsUiModule
   ],
   providers: [ContractsFacade, ContractsResolverService],
   declarations: [ContractsOverviewComponent, ContractsListComponent ],
