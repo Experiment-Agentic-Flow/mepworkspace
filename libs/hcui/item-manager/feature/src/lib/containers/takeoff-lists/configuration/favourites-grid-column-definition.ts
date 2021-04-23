@@ -12,23 +12,31 @@ export class FavouritesGridColumnDefinition {
     dataField: 'name',
     caption: this.translocoService.translate('name'),
     cssClass: 'read-only-cell',
+    minWidth: 100,
+    width:"25%"    
   });
 
   industry = createColumnOptions({
     dataField: 'industry',
-    caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
+    caption: this.translocoService.translate('itemManager.industry'),
     cssClass: 'read-only-cell',
+    minWidth: 100,
+    width:"25%"
   });
   
   createdBy = createColumnOptions({
     dataField: 'createdBy',
-    caption: this.translocoService.translate('estimateTakeoff.grid.material'),
+    caption: this.translocoService.translate('createdBy'),
     cssClass: 'read-only-cell',
+    minWidth: 100,
+    width:"25%"
   });
 
   lastModified = createColumnOptions({
     dataField: 'lastModified',
-    caption: this.translocoService.translate('estimateTakeoff.grid.itemType'),
+    caption: this.translocoService.translate('lastModified'),
     cssClass: 'read-only-cell',
+    minWidth: 100,
+    width:"25%"
   });
 }
