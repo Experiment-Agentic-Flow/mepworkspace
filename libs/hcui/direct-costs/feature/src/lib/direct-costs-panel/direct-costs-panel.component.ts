@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, OnChanges } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Category, Status } from '@hcworkspace/hcui/direct-costs/data-access';
+import { Category, DirectCost, Status } from '@hcworkspace/hcui/direct-costs/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -8,9 +8,16 @@ import { TranslocoService } from '@ngneat/transloco';
   templateUrl: './direct-costs-panel.component.html',
   styleUrls: ['./direct-costs-panel.component.scss'],
 })
-export class DirectCostsPanelComponent implements OnInit, OnChanges {
+export class DirectCostsPanelComponent implements OnInit {
   @Input() isPanelOpened: boolean;
   @Input() currencySymbol = '$';
+  @Input('selectedDirectCost') set selectedDirectCost(value: DirectCost) {
+    this.currentSelectedDirectCost = value;
+
+    if (this.isPanelOpened) {
+      this.onOpenPanel();
+    }
+  }
   @Output() closeDirectCostsPanel = new EventEmitter<any>();
 
   directCostsForm: FormGroup;
@@ -20,6 +27,7 @@ export class DirectCostsPanelComponent implements OnInit, OnChanges {
   cost: number;
   total: number;
   isFormSubmitted: boolean;
+  private currentSelectedDirectCost: DirectCost;
 
   constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
 
@@ -30,12 +38,6 @@ export class DirectCostsPanelComponent implements OnInit, OnChanges {
     this.cost = 0;
     this.total = 0;
     this.initForm();
-  }
-
-  ngOnChanges(): void {
-    if (this.isPanelOpened) {
-      this.onOpenPanel();
-    }
   }
 
   initForm() {
@@ -55,14 +57,14 @@ export class DirectCostsPanelComponent implements OnInit, OnChanges {
   createCategorySelect() {
     let keys = Object.keys(Category);
     let translationsKeys = Object.keys(
-      this.translocoService.translateObject('directCosts.directCostsPanel.categories')
+      this.translocoService.translateObject('directCosts.categories')
     ).sort();
 
     keys.forEach((key, index) => {
       this.categories.push({
         key: key,
         name: this.translocoService.translateObject(
-          'directCosts.directCostsPanel.categories.' + translationsKeys[index]
+          'directCosts.categories.' + translationsKeys[index]
         ),
       });
     });
@@ -73,13 +75,13 @@ export class DirectCostsPanelComponent implements OnInit, OnChanges {
   createStatusSelect() {
     let keys = Object.keys(Status);
     let translationsKeys = Object.keys(
-      this.translocoService.translateObject('directCosts.directCostsPanel.statuses')
+      this.translocoService.translateObject('directCosts.statuses')
     ).sort();
 
     keys.forEach((key, index) => {
       this.statuses.push({
         key: key,
-        name: this.translocoService.translateObject('directCosts.directCostsPanel.statuses.' + translationsKeys[index]),
+        name: this.translocoService.translateObject('directCosts.statuses.' + translationsKeys[index]),
       });
     });
 
@@ -88,10 +90,7 @@ export class DirectCostsPanelComponent implements OnInit, OnChanges {
 
   onOpenPanel() {
     this.isFormSubmitted = false;
-    if (this.directCostsForm) {
-      this.initForm();
-      this.directCostsForm.reset();
-    }
+    this.directCostsForm.patchValue(this.currentSelectedDirectCost);
   }
 
   onClosePanel() {

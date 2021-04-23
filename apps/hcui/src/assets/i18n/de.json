@@ -1571,29 +1571,29 @@
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen",
       "category": "Kategorie",
-      "categories": {
-        "generalExpenses": "Allgemeine Kosten",
-        "labor": "Arbeit",
-        "material": "Material",
-        "rentalEquipment": "Mietausrüstung",
-        "subContractors": "Subunternehmer"
-      },
       "categoryPlaceholder": "Kategorie auswählen",
       "categoryRequired": "Die Kategorie ist erforderlich",
       "description": "Bezeichnung",
       "descriptionPlaceholder": "Bezeichnung eingeben",
       "descriptionRequired": "Die Bezeichnung ist erforderlich",
       "status": "Status",
-      "statuses": {
-        "approved": "Angenommen",
-        "nonApproved": "Nicht angenommen"
-      },
       "pricing": "Pricing",
       "quantity": "Menge",
       "quantityPlaceholder": "Menge eingeben",
       "cost": "Kosten",
       "costPlaceholder": "Kosten eingeben",
       "total": "Total"
+    },
+    "categories": {
+      "generalExpenses": "Allgemeine Kosten",
+      "labor": "Arbeit",
+      "material": "Material",
+      "rentalEquipment": "Mietausrüstung",
+      "subContractors": "Subunternehmer"
+    },
+    "statuses": {
+      "approved": "Angenommen",
+      "nonApproved": "Nicht angenommen"
     }
   }
 }

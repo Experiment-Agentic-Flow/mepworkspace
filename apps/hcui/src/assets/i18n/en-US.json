@@ -1584,16 +1584,23 @@
       "descriptionPlaceholder": "Enter description",
       "descriptionRequired": "Description is required",
       "status": "Status",
-      "statuses": {
-        "approved": "Approved",
-        "nonApproved": "Non approved"
-      },
       "pricing": "Pricing",
       "quantity": "Quantity",
       "quantityPlaceholder": "Enter quantity",
       "cost": "Cost",
       "costPlaceholder": "Enter cost",
       "total": "Total"
+    },
+    "categories": {
+      "generalExpenses": "General Expenses",
+      "labor": "Labor",
+      "material": "Material",
+      "rentalEquipment": "Rental Equipment",
+      "subContractors": "Sub-contractors"
+    },
+    "statuses": {
+      "approved": "Approved",
+      "nonApproved": "Non approved"
     }
   }
 }
