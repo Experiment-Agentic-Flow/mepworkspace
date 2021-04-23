@@ -1,48 +1,84 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EMPTY, of } from 'rxjs';
 
 import { DirectCostsStateService } from './direct-costs-state.service';
 
 describe('DirectCostStateService', () => {
-  let service: DirectCostsStateService;
   const mepAuthenticateFacadeStub = <any>{
     get token$() {
       return EMPTY;
     },
   };
-  const estimatesFacadeStub = <any>{
-    currency$: of('USD'),
+  const licenseFacadeStub = <any>{
+    get isCHLicenseFlag$() {
+      return EMPTY;
+    },
+    get isUkLicenseFlag$() {
+      return EMPTY;
+    },
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        DirectCostsStateService,
         {
           provide: MepAuthenticateFacade,
           useFactory: () => mepAuthenticateFacadeStub,
         },
         {
-          provide: EstimatesFacade,
-          useFactory: () => estimatesFacadeStub,
+          provide: LicenseFacade,
+          useFactory: () => licenseFacadeStub,
         },
       ],
     });
-    service = TestBed.inject(DirectCostsStateService);
   });
 
   it('should be created', () => {
-    expect(service).toBeTruthy();
+    const subject = TestBed.inject(DirectCostsStateService);
+    expect(subject).toBeTruthy();
   });
 
-  it('should call getCurrencySymbol will estimatesFacade.currency$ and narrow', () => {
+  it('should return currency symbol $ when LicenseFacade.isCHLicenseFlag is false and LicenseFacade.isUkLicenseFlag is false', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    spyOnProperty(licenseFacade, 'isCHLicenseFlag$').and.returnValue(of(false));
+    spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+
     const subject = TestBed.inject(DirectCostsStateService);
 
     const result = [];
     subject.currencySymbol$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual('$');
+  });
+
+  it('should return currency symbol £ when LicenseFacade.isUkLicenseFlag is true', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(true));
+    spyOnProperty(licenseFacade, 'isCHLicenseFlag$').and.returnValue(of(false));
+
+    const subject = TestBed.inject(DirectCostsStateService);
+
+    const result = [];
+    subject.currencySymbol$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual('£');
+  });
+
+  it('should return currency symbol CHF when LicenseFacade.isCHLicenseFlag is true', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+    spyOnProperty(licenseFacade, 'isCHLicenseFlag$').and.returnValue(of(true));
+
+    const subject = TestBed.inject(DirectCostsStateService);
+
+    const result = [];
+    subject.currencySymbol$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual('CHF');
   });
 
   it('ngOnDestroy() should set alive to false', () => {
