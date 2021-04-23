@@ -2,6 +2,7 @@ import { fabric } from 'fabric';
 import ActiveCanvas from './+state/active-canvas';
 import { CanvasManager } from './canvas-manager';
 import Selector from './core/selector';
+import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 
 describe('Canvas Manager', () => {
   let canvasManager: CanvasManager;
@@ -13,6 +14,8 @@ describe('Canvas Manager', () => {
     spyOn(ActiveCanvas.canvas, 'bringToFront');
     spyOn(ActiveCanvas.canvas, 'sendBackwards');
     spyOn(ActiveCanvas.canvas, 'sendToBack');
+
+    spyOn(FabricExtensionsService, 'initialize');
   });
 
   let spyResults;
@@ -25,6 +28,14 @@ describe('Canvas Manager', () => {
 
     spyOn(Selector, 'getGroupByObject').and.callFake(() => spyResults.Selector.getGroupByObject);
     spyOn(Selector, 'getObjectGroup');
+  });
+
+  describe('constructor', () => {
+    it('should initialize fabric extensions', () => {
+      (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
+      canvasManager = new CanvasManager();
+      expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
+    });
   });
 
   describe('changeAnnotationZOrder', function () {

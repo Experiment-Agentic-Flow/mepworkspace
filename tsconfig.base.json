@@ -141,7 +141,8 @@
       "@hcworkspace/hcui/direct-costs/feature": ["libs/hcui/direct-costs/feature/src/index.ts"],
       "@hcworkspace/hcui/direct-costs/ui": ["libs/hcui/direct-costs/ui/src/index.ts"],
       "@hcworkspace/teklamep/contentbrowser/util": ["libs/teklamep/contentbrowser/util/src/index.ts"],
-      "@hcworkspace/teklamep/shared/entity-details": ["libs/teklamep/shared/entity-details/src/index.ts"]
+      "@hcworkspace/teklamep/shared/entity-details": ["libs/teklamep/shared/entity-details/src/index.ts"],
+      "@hcworkspace/teklamep/shared/entity-list": ["libs/teklamep/shared/entity-list/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

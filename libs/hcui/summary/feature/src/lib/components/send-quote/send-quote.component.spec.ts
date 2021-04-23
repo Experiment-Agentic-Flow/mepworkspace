@@ -7,12 +7,11 @@ import { Directive, forwardRef, Input, ElementRef, Component, Inject } from '@an
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { StateService } from '../../application-services/state.service';
-import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { MockDirective } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
-import { By } from '@angular/platform-browser';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 
 @Directive({
@@ -38,7 +37,7 @@ describe('SendQuoteComponent', () => {
   let fixture: ComponentFixture<SendQuoteComponent>;
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
+    translate() { },
     getActiveLang() {
       return '';
     },
@@ -51,7 +50,7 @@ describe('SendQuoteComponent', () => {
   };
 
   const summaryFacadeStub = <any>{
-    loadContacts() {},
+    loadContacts() { },
   };
 
   @Component({ selector: 'mep-contact-select', template: '' })
@@ -404,26 +403,30 @@ describe('SendQuoteComponent', () => {
     expect(component.editingSubject).toEqual(true);
   });
 
-  it('sendEditSubject should change editingSubject to false if it is not empty', () => {
+  it('endEditSubject should change editingSubject to false if it is not empty', () => {
     component.editingSubject = true;
     component.sendQuoteModel.subject = 'Test Subject';
+
     component.endEditSubject();
+
     expect(component.editingSubject).toEqual(false);
   });
 
-  it('sendEditSubject should NOT change editingSubject to false if it is empty', () => {
+  it('endEditSubject should NOT change editingSubject to false if it is empty', () => {
     component.editingSubject = true;
-
-    const titleDiv = document.createElement('div');
-    const inputElement = document.createElement('input');
-    titleDiv.appendChild(inputElement);
-    const titleRef = new ElementRef(titleDiv);
-
-    component.titleEdit = titleRef;
-
-    component.submitQuoteForm.form.controls['send-quote-title'].setErrors({ required: true });
+    component.sendQuoteModel.subject = '';
 
     component.endEditSubject();
+
+    expect(component.editingSubject).toEqual(true);
+  });
+
+  it('endEditSubject should NOT change editingSubject to false if it contains only whitespace', () => {
+    component.editingSubject = true;
+    component.sendQuoteModel.subject = '   ';
+
+    component.endEditSubject();
+
     expect(component.editingSubject).toEqual(true);
   });
 

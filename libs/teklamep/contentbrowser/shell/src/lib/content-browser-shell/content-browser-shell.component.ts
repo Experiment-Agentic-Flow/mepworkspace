@@ -19,8 +19,8 @@ export class ContentBrowserShellComponent implements OnInit {
   foundTrimbleId = '';
   boundObjectName: string;
   parsedValue: string;
-  boundMethodNamePrimaryButton: string = 'getSelectionResult';
-  boundMethodNameSecondaryButton: string = 'closeWindow';
+  boundMethodNamePrimaryButton = 'getSelectionResult';
+  boundMethodNameSecondaryButton = 'closeWindow';
   private selectedItem: Product;
 
   constructor(

@@ -4,7 +4,7 @@
 
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 
-export const valvesMap: DetailProperty[] = [
+export const valvesDetailsMap: DetailProperty[] = [
   {
     labelName: 'category',
     objectPropertyName: 'category',
@@ -58,8 +58,38 @@ export const valvesMap: DetailProperty[] = [
     objectPropertyName: 'articleNumber',
   },
 ];
+export const valvesListMap: DetailProperty[] = [
+  {
+    labelName: 'category',
+    objectPropertyName: 'category',
+  },
+  {
+    labelName: 'type',
+    objectPropertyName: 'type',
+  },
+  {
+    labelName: 'manufacturer',
+    objectPropertyName: 'manufacturerName',
+  },
+  {
+    labelName: 'Diameter 1 Type',
+    objectPropertyName: 'diameter1DisplayingValue',
+  },
+  {
+    labelName: 'Diameter 1',
+    objectPropertyName: 'diameter1',
+  },
+  {
+    labelName: 'Diameter 2 Type',
+    objectPropertyName: 'diameter2DisplayingValue',
+  },
+  {
+    labelName: 'Diameter 2',
+    objectPropertyName: 'diameter2',
+  },
+];
 
-export const pumpsMap: DetailProperty[] = [
+export const pumpsDetailsMap: DetailProperty[] = [
   {
     labelName: 'category',
     objectPropertyName: 'category',
@@ -111,5 +141,35 @@ export const pumpsMap: DetailProperty[] = [
   {
     labelName: 'Article Number',
     objectPropertyName: 'articleNumber',
+  },
+];
+export const pumpsListMap: DetailProperty[] = [
+  {
+    labelName: 'category',
+    objectPropertyName: 'category',
+  },
+  {
+    labelName: 'type',
+    objectPropertyName: 'type',
+  },
+  {
+    labelName: 'manufacturer',
+    objectPropertyName: 'manufacturerName',
+  },
+  {
+    labelName: 'Diameter 1 Type',
+    objectPropertyName: 'diameter1DisplayingValue',
+  },
+  {
+    labelName: 'Diameter 1',
+    objectPropertyName: 'diameter1',
+  },
+  {
+    labelName: 'Diameter 2 Type',
+    objectPropertyName: 'diameter2DisplayingValue',
+  },
+  {
+    labelName: 'Diameter 2',
+    objectPropertyName: 'diameter2',
   },
 ];
