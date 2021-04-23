@@ -167,14 +167,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   });
 
   takeoffMode: TakeoffMode = TakeoffMode.ContentSearch;
-
-  get headers$(): Observable<{ Authorization: string }> {
-    return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
-  }
-  get uploadUrl() {
-    return `${this.stateService.drawingsConvertURI}/convert`;
-  }
-
   viewType$ = this.stateService.contentViewType$;
   currencySymbol$ = this.stateService.currencySymbol$;
   isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
@@ -185,6 +177,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isManageWbsSliderOpened$: Observable<boolean>;
   isCanvasRefreshEnabled$ = this.stateService.isCanvasRefreshEnabled$;
   selectedWbsNode$: Observable<WbsNode>;
+
+  get headers$(): Observable<{ Authorization: string }> {
+    return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
+  }
+  get uploadUrl() {
+    return `${this.stateService.drawingsConvertURI}/convert`;
+  }
 
   constructor(
     private toolsService: ToolsService,

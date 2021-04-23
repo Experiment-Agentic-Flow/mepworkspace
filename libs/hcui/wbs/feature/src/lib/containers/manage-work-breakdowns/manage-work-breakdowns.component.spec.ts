@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ManageWorkBreakdownsComponent } from './manage-work-breakdowns.component';
-import { WbsFacade } from 'libs/hcui/wbs/data-access/src/lib/+state/wbs.facade';
-import DataSource from 'devextreme/data/data_source';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -42,7 +41,8 @@ describe('ManageWorkBreakdownsComponent', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const toggleManageWbsSliderSpy = spyOn(wbsFacade, 'toggleManageWbsSlider');
 
-    component.onCancel()
+    component.onCancel();
+
     expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
   });
 
@@ -70,7 +70,7 @@ describe('ManageWorkBreakdownsComponent', () => {
 
   it('ngOnChanges() should call updateDataSource', () => {
     const updateDataSourceSpy = spyOn(component, 'updateDataSource');
-    component.ngOnChanges()
+    component.ngOnChanges();
     expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -113,13 +113,6 @@ describe('ManageWorkBreakdownsComponent', () => {
     const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
     const component = fixture.componentInstance;
 
-    component.dataSource = new DataSource({
-      store: {
-        type: 'array',
-        key: 'id',
-        data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
-      },
-    });
     fixture.detectChanges();
 
     const args = { toolbarOptions: { items: [{ name: 'deleteButton' }] } };
@@ -151,7 +144,8 @@ describe('ManageWorkBreakdownsComponent', () => {
     fixture.detectChanges();
 
     component.gridOptions.onSelectionChanged(options);
-    let isEnableDeleteButtonResult: boolean = false;
+    
+    let isEnableDeleteButtonResult = false;
     component.isEnableDeleteButton$
       .pipe(take(1))
       .subscribe((isEnableDeleteButton) => (isEnableDeleteButtonResult = isEnableDeleteButton));
@@ -167,7 +161,8 @@ describe('ManageWorkBreakdownsComponent', () => {
       fixture.detectChanges();
 
       component.gridOptions.onSelectionChanged(options);
-      let isEnableDeleteButtonResult: boolean = false;
+      
+      let isEnableDeleteButtonResult = false;
       component.isEnableDeleteButton$
         .pipe(take(1))
         .subscribe((isEnableDeleteButton) => (isEnableDeleteButtonResult = isEnableDeleteButton));
