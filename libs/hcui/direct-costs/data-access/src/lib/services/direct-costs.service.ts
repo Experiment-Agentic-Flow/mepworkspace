@@ -17,7 +17,7 @@ export class DirectCostsService {
   getDirectCosts(contractId: string): Observable<DirectCost[]> {
     return this.httpClient
       .get<DirectCost[]>(
-        `${this.directCostConfig.directCostURI}/directcosts/records?contractId=null`,
+        `${this.directCostConfig.directCostURI}/directcosts/records?contractId=${contractId}`,
         this.headers
       );
   }
