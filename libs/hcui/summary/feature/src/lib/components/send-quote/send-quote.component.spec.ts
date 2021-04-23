@@ -12,7 +12,7 @@ import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { MockDirective } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
