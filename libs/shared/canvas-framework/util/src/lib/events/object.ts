@@ -233,7 +233,6 @@ export default class ObjectEvents {
     // active multiple object selection cleared
     function selectionCleared(e: any) {
       if (ActiveCanvas.processEvent.select) {
-        //Selector.activeSelectionGroupId
         if (ActiveCanvas.activeSelectionGroupId) Utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
 
         CallbackHandler.invoke({ name: Constants.CALLBACK.selectionClearedCallBack, type: 'notify', data: {} });

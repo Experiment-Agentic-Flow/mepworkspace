@@ -18,6 +18,7 @@ describe('ContactsFacade', () => {
     loadedContactsStatus: false,
     isBusy: false,
     isPanelOpen: false,
+    alterActionContactStatus: false,
   };
 
   let store: MockStore<ContactsPartialState>;
@@ -184,4 +185,18 @@ describe('ContactsFacade', () => {
 
     expect(action).toEqual(ContactsActions.closePanel());
   });
+
+  it('alterActionContactStatus$ is updated with the alter action status from the store', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === contactsQuery.getAlterActionContactStatus) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+    const facade = new ContactsFacade(store);
+    let alterActionContactStatus;
+    facade.alterActionContactStatus$.subscribe((receivedStatus) => (alterActionContactStatus = receivedStatus));
+    expect(alterActionContactStatus).toEqual(true);
+  });
+
 });

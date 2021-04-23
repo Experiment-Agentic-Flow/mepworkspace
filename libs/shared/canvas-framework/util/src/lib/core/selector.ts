@@ -24,7 +24,6 @@ export default class Selector {
    * Returns a group of objects by id in ordinal order.
    */
   static getObjectGroup(groupId: string) {
-    ActiveCanvas.activeSelectionGroupId = '';
     var objects = ActiveCanvas.canvas.getObjects() as any; //TODO FIX ANY
     var group = [];
     for (var obj in objects) {
