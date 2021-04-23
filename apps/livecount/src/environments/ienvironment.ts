@@ -14,6 +14,8 @@ export interface IEnvironment {
   readonly productSKUs: Product[];
   readonly trialproductSKUs: Product[];
   readonly licenseURIv2: string;
+  readonly estimateURI: string;
+  readonly drawingsURI: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -31,4 +33,7 @@ export class IEnvironmentTest implements IEnvironment {
   productSKUs = null;
   trialproductSKUs = null;
   licenseURIv2 = null;
+
+  estimateURI = null;
+  drawingsURI = null;
 }
