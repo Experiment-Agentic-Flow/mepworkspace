@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, OnChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Category, DirectCost, Status } from '@hcworkspace/hcui/direct-costs/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -34,9 +34,9 @@ export class DirectCostsPanelComponent implements OnInit {
   ngOnInit(): void {
     this.categories = new Array();
     this.statuses = new Array();
-    this.quantity = 0;
-    this.cost = 0;
-    this.total = 0;
+    this.quantity = null;
+    this.cost = null;
+    this.total = null;
     this.initForm();
   }
 
@@ -54,29 +54,23 @@ export class DirectCostsPanelComponent implements OnInit {
     this.createStatusSelect();
   }
 
-  createCategorySelect() {
+  private createCategorySelect() {
     let keys = Object.keys(Category);
-    let translationsKeys = Object.keys(
-      this.translocoService.translateObject('directCosts.categories')
-    ).sort();
+    let translationsKeys = Object.keys(this.translocoService.translateObject('directCosts.categories')).sort();
 
     keys.forEach((key, index) => {
       this.categories.push({
         key: key,
-        name: this.translocoService.translateObject(
-          'directCosts.categories.' + translationsKeys[index]
-        ),
+        name: this.translocoService.translateObject('directCosts.categories.' + translationsKeys[index]),
       });
     });
 
     this.categories.sort((a, b) => (a.name < b.name ? -1 : 1));
   }
 
-  createStatusSelect() {
+  private createStatusSelect() {
     let keys = Object.keys(Status);
-    let translationsKeys = Object.keys(
-      this.translocoService.translateObject('directCosts.statuses')
-    ).sort();
+    let translationsKeys = Object.keys(this.translocoService.translateObject('directCosts.statuses')).sort();
 
     keys.forEach((key, index) => {
       this.statuses.push({
@@ -105,19 +99,10 @@ export class DirectCostsPanelComponent implements OnInit {
     this.onClosePanel();
   }
 
-  onCategoryChanged(event) {
-    this.directCostsForm.get('category').setValue(event);
-  }
-
-  onStatusChanged(event) {
-    this.directCostsForm.get('status').setValue(event);
-  }
-
   calculateTotal() {
-    if (this.quantity && this.cost) {
+    this.total = null;
+    if (this.quantity != null && this.cost != null) {
       this.total = this.quantity * this.cost;
-    } else {
-      this.total = null;
     }
   }
 
