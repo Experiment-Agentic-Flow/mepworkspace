@@ -25,10 +25,6 @@ declare global {
       calcCoords: any;
       setAngle: any;
     }
-    interface Object {
-      resizeToScale();
-      getBoundingBox();
-    }
   }
 }
 
