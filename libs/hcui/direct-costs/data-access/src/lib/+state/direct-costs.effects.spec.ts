@@ -3,17 +3,18 @@ import { of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';
 import { DirectCostsEffects } from './direct-costs.effects';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DirectCostsService } from '../services/direct-costs.service';
 import { DirectCost } from '../models/direct-cost';
 import * as DirectCostsActions from './direct-costs.actions';
 import { Status } from '../models/status';
 import { Category } from '../models/category';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('DirectCostsEffects', () => {
   let actions$: ReplaySubject<any>;
   let effects: DirectCostsEffects;
-  let directCostsService: DirectCostsService = <any>{
+  const directCostsService: DirectCostsService = <any>{
     getDirectCosts() {
       return of([]);
     },
@@ -93,5 +94,29 @@ describe('DirectCostsEffects', () => {
         expect(result).toEqual(DirectCostsActions.loadDirectCostsFailure());
       });
     });
+
+    it('should show a red toaster to notify the user that load has failed when the service returns an error', () => {
+
+      const effect = TestBed.inject(DirectCostsEffects);
+      const error = 'Network communication error';
+
+      const directCostsService = TestBed.inject(DirectCostsService);
+      const errorMessage = { message: 'Server error' };
+      spyOn(directCostsService, 'getDirectCosts').and.returnValue(throwError(errorMessage));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      actions$.next(DirectCostsActions.loadDirectCosts({ contractId: 'contractId' }));
+      effect.loadDirectCosts$.subscribe((result) => {
+        expect(result).toEqual(DirectCostsActions.loadDirectCostsFailure());
+      });
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
   });
 });
+

@@ -13,7 +13,8 @@ export class DirectCostsEffects {
   constructor(
     private actions$: Actions<DirectCostsActions.DirectCostsActionsUnion>,
     private translocoService: TranslocoService,
-    private directCostsService: DirectCostsService
+    private directCostsService: DirectCostsService,
+    private toastService: ToastService,
   ) {}
 
   loadDirectCosts$ = createEffect(() =>
@@ -25,6 +26,7 @@ export class DirectCostsEffects {
             return DirectCostsActions.loadDirectCostsSuccess({ payload: directCosts });
           }),
           catchError((_) => {
+            this.toastService.error(this.translocoService.translate('directCosts.failedLoadDirectCosts'));
             return of(DirectCostsActions.loadDirectCostsFailure());
           })
         );

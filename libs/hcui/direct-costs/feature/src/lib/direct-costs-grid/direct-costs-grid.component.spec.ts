@@ -1,9 +1,8 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Category, DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
+import { Category, DirectCostsFacade,DirectCost } from '@hcworkspace/hcui/direct-costs/data-access';
 import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DirectCost } from 'libs/hcui/direct-costs/data-access/src/lib/models/direct-cost';
 import { Status } from 'libs/hcui/direct-costs/data-access/src/lib/models/status';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';

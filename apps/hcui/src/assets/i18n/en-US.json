@@ -1607,6 +1607,7 @@
       "approved": "Approved",
       "nonApproved": "Non approved"
     },
+    "failedLoadDirectCosts": "Failed to load direct costs",
     "grid": {
       "category": "Category",
       "description": "Description",

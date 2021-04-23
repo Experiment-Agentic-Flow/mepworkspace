@@ -64,7 +64,6 @@ describe('DirectCostsGridColumnDefinition', () => {
         propertyName: 'description',
         expected: {
           dataField: 'description',
-          width: 300,
           cssClass: 'read-only-cell',
           allowSorting: false,
           allowFiltering: false,
@@ -74,7 +73,6 @@ describe('DirectCostsGridColumnDefinition', () => {
         propertyName: 'status',
         expected: {
           dataField: 'status',
-          width: 300,
           cssClass: 'read-only-cell',
           allowSorting: false,
           allowFiltering: false,
@@ -84,7 +82,6 @@ describe('DirectCostsGridColumnDefinition', () => {
         propertyName: 'creationDate',
         expected: {
           dataField: 'creationDate',
-          width: 300,
           cssClass: 'read-only-cell',
           allowSorting: false,
           allowFiltering: false,
@@ -94,7 +91,6 @@ describe('DirectCostsGridColumnDefinition', () => {
         propertyName: 'approvedDate',
         expected: {
           dataField: 'approvedDate',
-          width: 300,
           cssClass: 'read-only-cell',
           allowSorting: false,
           allowFiltering: false,
@@ -106,7 +102,6 @@ describe('DirectCostsGridColumnDefinition', () => {
           dataField: 'total',
           alignment: 'right',
           headerCellTemplate: 'currencyHeaderCell',
-          width: 300,
           cssClass: 'read-only-cell',
           allowSorting: false,
           allowFiltering: false,

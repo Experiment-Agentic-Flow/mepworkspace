@@ -8,3 +8,4 @@ export * from './lib/services/direct-costs.service';
 export * from './lib/services/direct-costs-resolver.service';
 export * from './lib/models/category';
 export * from './lib/models/status';
+export * from './lib/models/direct-cost';
