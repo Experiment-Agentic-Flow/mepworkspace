@@ -1,5 +1,6 @@
 <form
-  id="quantityForm"
+  id="quantityForm{{parentId}}"
+  class="quantity-form"
   [formGroup]="quantityForm"
   autocomplete="off"
   (ngSubmit)="onFormSubmit()"
@@ -21,8 +22,8 @@
       >
       <input
         #quantityInput
-        id="quantityInput"
-        class="t-input"
+        id="quantityInput{{parentId}}"
+        class="t-input quantity-input"
         [class.quantity-active]="alwaysShowClearButton"
         [class.invalid]="quantity.errors && (quantity.dirty || quantity.touched)"
         (keypress)="onlyNumbers($event)"
@@ -47,13 +48,13 @@
   </div>
   <div class="row quantity-form-controls">
     <div class="col-12 text-right">
-      <button *ngIf="showCancelButton" id="cancelQuantityForm" type="button" class="btn btn-secondary" (click)="cancelForm()">
+      <button *ngIf="showCancelButton" id="cancelQuantityForm{{parentId}}" type="button" class="btn btn-secondary cancel-quantity-form" (click)="cancelForm()">
         {{ cancelButtonText }}
       </button>
       <button
-        id="submitQuantityForm"
+        id="submitQuantityForm{{parentId}}"
         type="button"
-        class="btn btn-primary"
+        class="btn btn-primary submit-quantity-form"
         (click)="onFormSubmit()"
         [disabled]="!quantity.value || quantity.invalid || quantity.errors"
       >

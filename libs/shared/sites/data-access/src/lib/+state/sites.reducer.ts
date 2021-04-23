@@ -1,5 +1,5 @@
 import { Action, createReducer, on } from '@ngrx/store';
-import { Site } from '../models/site';
+import { Site } from '@hcworkspace/data-models/estimate-models';
 import {
   loadSitesSuccess,
   loadSitesFailure,

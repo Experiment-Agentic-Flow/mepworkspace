@@ -1,5 +1,5 @@
-import { fabric } from "fabric";
-import { Canvas } from "fabric/fabric-impl";
+import { fabric } from 'fabric';
+import { Canvas } from 'fabric/fabric-impl';
 
 export default class ActiveCanvas {
   static canvas: Canvas;
@@ -12,7 +12,7 @@ export default class ActiveCanvas {
   static processEvent = {
     select: true,
     added: true,
-    moving: true
+    moving: true,
   };
 
   static readOnly = false;
@@ -22,7 +22,7 @@ export default class ActiveCanvas {
   static contextOpen = false;
   static detached = false;
 
-  static knownLength = { value: 0, uom: {isMetric: false} };
+  static knownLength = { value: 0, uom: { isMetric: false } };
   static uomList: any = null;
 
   static drawingId: string;
@@ -57,41 +57,41 @@ export default class ActiveCanvas {
   static stickyNoteText: string;
   // TODO convert these to use the decorations class
   // TEMPORARY until ts refactor is complete.
-  static polygonAreaText = new fabric.Text("", {
+  static polygonAreaText = new fabric.Text('', {
     fontSize: 16,
-    fontStyle: "bold" as any,
+    fontStyle: 'bold' as any,
     padding: 6,
-    backgroundColor: "#ffffff",
-    selectable: false
+    backgroundColor: '#ffffff',
+    selectable: false,
   });
 
-  static circleLengthText = new fabric.Text("", {
+  static circleLengthText = new fabric.Text('', {
     fontSize: 16,
-    fontStyle: "bold" as any,
+    fontStyle: 'bold' as any,
     padding: 6,
-    backgroundColor: "#ffffff",
-    selectable: false
+    backgroundColor: '#ffffff',
+    selectable: false,
   });
-  static circleAreaText = new fabric.Text("", {
+  static circleAreaText = new fabric.Text('', {
     fontSize: 16,
-    fontStyle: "bold" as any,
+    fontStyle: 'bold' as any,
     padding: 6,
-    backgroundColor: "#ffffff",
-    selectable: false
+    backgroundColor: '#ffffff',
+    selectable: false,
   });
 
-  static rectangleLengthText = new fabric.Text("", {
+  static rectangleLengthText = new fabric.Text('', {
     fontSize: 16,
-    fontStyle: "bold" as any,
+    fontStyle: 'bold' as any,
     padding: 6,
-    backgroundColor: "#ffffff",
-    selectable: false
+    backgroundColor: '#ffffff',
+    selectable: false,
   });
-  static rectangleAreaText = new fabric.Text("", {
+  static rectangleAreaText = new fabric.Text('', {
     fontSize: 16,
-    fontStyle: "bold" as any,
+    fontStyle: 'bold' as any,
     padding: 6,
-    backgroundColor: "#ffffff",
-    selectable: false
+    backgroundColor: '#ffffff',
+    selectable: false,
   });
 }

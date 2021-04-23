@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 import { contactsQuery } from './contacts.selectors';
 
 import { EMPTY } from 'rxjs';
-import { Contact } from '../models/contact';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import * as ContactsActions from './contacts.actions';
 
 describe('ContactsFacade', () => {
@@ -18,6 +18,7 @@ describe('ContactsFacade', () => {
     loadedContactsStatus: false,
     isBusy: false,
     isPanelOpen: false,
+    alterActionContactStatus: false,
   };
 
   let store: MockStore<ContactsPartialState>;
@@ -184,4 +185,18 @@ describe('ContactsFacade', () => {
 
     expect(action).toEqual(ContactsActions.closePanel());
   });
+
+  it('alterActionContactStatus$ is updated with the alter action status from the store', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === contactsQuery.getAlterActionContactStatus) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+    const facade = new ContactsFacade(store);
+    let alterActionContactStatus;
+    facade.alterActionContactStatus$.subscribe((receivedStatus) => (alterActionContactStatus = receivedStatus));
+    expect(alterActionContactStatus).toEqual(true);
+  });
+
 });

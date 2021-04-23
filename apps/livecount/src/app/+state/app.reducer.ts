@@ -5,6 +5,10 @@ import {
   MEP_AUTHENTICATE_FEATURE_KEY,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 
+// TODO: these libraries shared with hcui are not in a shared scope
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/mep-license/data-access';
+import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
+
 export interface AppState { }
 
 export const reducers: ActionReducerMap<AppState> = {};
@@ -26,6 +30,9 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
   return (state: State<AppState>, action: any) => {
     const keys = [
       MEP_AUTHENTICATE_FEATURE_KEY,
+      CUSTOMER_FEATURE_KEY,
+      ESTIMATE_FEATURE_KEY,
+      LICENSE_FEATURE_KEY,
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

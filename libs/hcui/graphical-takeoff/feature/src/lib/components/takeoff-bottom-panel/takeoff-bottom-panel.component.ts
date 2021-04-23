@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import {EstimateLineItem, WbsNode} from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { GraphicalTakeoffCustomItemsOverviewComponent } from '../../containers/custom-items-overview/graphical-takeoff-custom-items-overview.component';
 
 @Component({
   selector: 'takeoff-bottom-panel',
@@ -11,6 +12,7 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./takeoff-bottom-panel.component.scss']
 })
 export class TakeoffBottomPanelComponent implements OnInit {
+  @ViewChild(GraphicalTakeoffCustomItemsOverviewComponent) graphicalTakeoffCustomItemsOverview: GraphicalTakeoffCustomItemsOverviewComponent;
 
   alive: boolean = true;
   visible: boolean;

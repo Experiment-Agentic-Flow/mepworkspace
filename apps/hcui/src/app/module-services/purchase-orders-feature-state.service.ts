@@ -2,14 +2,15 @@ import { Injectable } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
-import { Site, SitesFacade } from '@hcworkspace/shared/sites/data-access';
+import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
+import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { Site, Contact } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/purchase-orders/feature';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
-import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class PurchaseOrdersFeatureStateService extends StateService {
-  isFeatureSites$: Observable<boolean>;
+  isfeatureContractManagement$: Observable<boolean>;
   sites$: Observable<Site[]>;
   contacts$: Observable<Contact[]>;
 
@@ -22,6 +23,6 @@ export class PurchaseOrdersFeatureStateService extends StateService {
     this.contacts$ = contactsFacade.contacts$;
 
     this.sites$ = sitesFacade.sites$;
-    this.isFeatureSites$ = licenseFacade.featureSites$;
+    this.isfeatureContractManagement$ = licenseFacade.featureContractManagement$;
   }
 }
