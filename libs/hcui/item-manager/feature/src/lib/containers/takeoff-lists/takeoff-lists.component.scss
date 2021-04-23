@@ -24,3 +24,7 @@
 mep-no-items {
   height: 100%;
 }
+
+:host ::ng-deep .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+  border-top: none !important;
+}

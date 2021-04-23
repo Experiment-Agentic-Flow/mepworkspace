@@ -32,11 +32,11 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     private stateService: StateService
     ) {
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
-    this.takeoffLists$ = of([<any>{ id: "1234"}])
+    this.takeoffLists$ = of([<any>{ id: "1234", name: "Neils favourite list but want to see if truncate will work, but its quite a large column so will need to write even more words", industry: "Electrical", createdBy: "Neil Clayton", lastModified: "23/04/2021" }]);
     
     //this.itemManagerFacade.takeoffLists$.pipe(takeWhile(() => this.isAlive));
    
-    this.takeoffLists$.subscribe((list) => this.hasFavourites =  list?.length > 0);
+    
     
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
 
@@ -49,11 +49,16 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
-
-
+    this.gridOptions.wordWrapEnabled = false;
+    this.gridOptions.hoverStateEnabled = true;
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.takeoffLists$.pipe(takeWhile(() => this.isAlive)).subscribe((list) => {
+      this.hasFavourites =  list?.length > 0;
+      this.gridOptions.dataSource = list;
+    });
+  }
 
   submitButtonIsEnabled(input: string) {
     if (!input) {
