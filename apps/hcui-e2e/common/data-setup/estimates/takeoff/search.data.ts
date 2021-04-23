@@ -84,3 +84,49 @@ export const searchData = {
   },
 }
 
+export const UKSearchItem1 = {
+  CatalogNumber: 'ABD/CH',
+  ItemDescription: 'Ansell ABD/CH Downlight MR16/GU10 50W',
+  Size: '50W',
+  Quantity: '3.00',
+  Price: '12.10',
+  DiscountMultiplier: '1.000',
+  NetPrice: '12.10',
+  Labor: '0.300',
+  PriceLaborUnit: '1',
+  TotalPrice: '36.30', //price * quantity
+  TotalLabor: '0.900'
+};
+
+export const CHSearchItem1 = {
+  CatalogNumber: 'PB1010',
+  ItemDescription: 'Polypipe PB1010 90Deg 10mm Elbow&Sleeve',
+  Size: '4.5x25.5mm',
+  Quantity: '5.00',
+  Price: '5.55',
+  DiscountMultiplier: '1.000',
+  NetPrice: '5.55',
+  Labor: '0.170',
+  PriceLaborUnit: '1',
+  TotalPrice: '27.75', //price * quantity
+  TotalLabor: '0.850',
+  PriceTabPricePerLaborUnit: '1',
+  LaborTabPricePerLaborUnit: '1'
+};
+
+export const USElectricalSearchItem1 = {
+  Keyword: 'elbow',
+  CatalogNumber: '2-1/2_45DEG_EMT',
+  ItemDescription: 'Elbow 45 Degree - EMT',
+  Size: '2-1/2',
+  Quantity: '5.00',
+  Price: '5,054.00',
+  DiscountMultiplier: '1.000',
+  NetPrice: '5,054.00',
+  Labor: '50.000',
+  PriceLaborUnit: '100',
+  TotalPrice: '252.70', //price * quantity
+  TotalLabor: '2.500',
+  PriceTabPricePerLaborUnit: '100',
+  LaborTabPricePerLaborUnit: '100'
+};
