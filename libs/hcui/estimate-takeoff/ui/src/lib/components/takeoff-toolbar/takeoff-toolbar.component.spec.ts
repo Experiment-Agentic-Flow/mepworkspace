@@ -273,16 +273,30 @@ describe('TakeoffToolbarComponent', () => {
 
       const estimateTakeoffCustomItem = fixture.debugElement.query(By.css('#estimateTakeoffCustomItem'));
       searchElement = document.getElementById('estimateTakeoffCustomItem');
-      
+
       expect(estimateTakeoffCustomItem.nativeNode.classList).not.toContain("disabled");
       expect(searchElement.classList).toContain('active');
     });
 
-    it('should not set the estimateTakeoffAuditTrail to disabled and active to false when isAddTakeoffDisabled is true', () => {
+    it('should set the estimateTakeoffAuditTrail to disabled when isAddTakeoffDisabled is true', () => {
       let searchElement = document.getElementById('estimateTakeoffAuditTrail');
       component.setActiveElement(searchElement);
 
       component.isAddTakeoffDisabled = true;    
+      fixture.detectChanges();
+
+      const estimateTakeoffAuditTrail = fixture.debugElement.query(By.css('#estimateTakeoffAuditTrail'));
+      searchElement = document.getElementById('estimateTakeoffAuditTrail');
+
+      expect(searchElement.classList).not.toContain('active');
+      expect(estimateTakeoffAuditTrail.nativeNode.classList).toContain("disabled");
+    });
+
+    it('should not set the estimateTakeoffAuditTrail to disabled when isAddTakeoffDisabled is false', () => {
+      let searchElement = document.getElementById('estimateTakeoffAuditTrail');
+      component.setActiveElement(searchElement);
+
+      component.isAddTakeoffDisabled = false;    
       fixture.detectChanges();
 
       const estimateTakeoffAuditTrail = fixture.debugElement.query(By.css('#estimateTakeoffAuditTrail'));

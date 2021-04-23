@@ -32,11 +32,17 @@
         <mep-item-quantity #itemQuantity [forceReadonly]="forceQuantityReadonly" [value]="estimateLineItem?.quantity"
           [measureType]="estimateLineItem?.measureType"
           [measureTypeTitle]="t(estimateLineItem?.isAssembly ? 'assemblyIs' : 'itemIs')"
-          [isMeasureTypeDisabled]="estimateLineItem?.isAssembly" [submitButtonText]="t('commit')"
-          [cancelButtonText]="t('cancel')" [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
-          (cancelFormEvent)="onCancelForm()" (quantityEdited)="onQuantityEdited($event)"
-          (quantitySubmitted)="onTakeoffItemSubmitted($event)" (quantityCleared)="onQuantityCleared()"
-          (measureTypeChanged)="onMeasureTypeChanged($event)"></mep-item-quantity>
+          [isMeasureTypeDisabled]="estimateLineItem?.isAssembly"
+          [parentId]="'-takeoff-add-item'"
+          [submitButtonText]="t('commit')"
+          [cancelButtonText]="t('cancel')"
+          [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
+          (cancelFormEvent)="onCancelForm()"
+          (quantityEdited)="onQuantityEdited($event)"
+          (quantitySubmitted)="onTakeoffItemSubmitted($event)"
+          (quantityCleared)="onQuantityCleared()"
+          (measureTypeChanged)="onMeasureTypeChanged($event)"
+        ></mep-item-quantity>
       </div>
 
       <mep-work-breakdown-selection *ngIf="featureWbs" #workBreakdownSelection [form]="itemForm" [items]="wbsNodes"

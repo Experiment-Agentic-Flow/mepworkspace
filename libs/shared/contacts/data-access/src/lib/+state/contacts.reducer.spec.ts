@@ -1,5 +1,5 @@
 import { ContactsState, contactsReducer } from './contacts.reducer';
-import { Contact } from '../models/contact';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ContactsActionTypes, deleteContactSuccess } from './contacts.actions';
 import { createAction, props } from '@ngrx/store';
 
@@ -12,6 +12,7 @@ describe('Contacts Reducer', () => {
       loadedContactsStatus: false,
       isBusy: false,
       isPanelOpen: false,
+      alterActionContactStatus: false,
     };
   });
 
@@ -87,7 +88,13 @@ describe('Contacts Reducer', () => {
 
     const newState = contactsReducer(initialState, saveContactSuccessAction({ payload: contact }));
 
-    expect(newState).toEqual({ ...initialState, contacts: updatedContactsList, isBusy: false });
+    expect(newState).toEqual({
+      ...initialState,
+      contacts: updatedContactsList,
+      isBusy: false,
+      isPanelOpen: false,
+      alterActionContactStatus: true,
+    });
   });
 
   it('SaveContactSuccess - should update contacts list when contact has been successfully updated', () => {
@@ -133,7 +140,12 @@ describe('Contacts Reducer', () => {
     const newState = contactsReducer(initialState, saveContactSuccessAction({ payload: contact }));
     const updatedContactsList = initialState.contacts.map((item) => (item.id === contact.id ? contact : item));
 
-    expect(newState).toEqual({ ...initialState, contacts: updatedContactsList, isBusy: false });
+    expect(newState).toEqual({
+      ...initialState,
+      contacts: updatedContactsList,
+      isBusy: false,
+      alterActionContactStatus: true,
+    });
   });
 
   it('SaveContact - should update status to busy and panel status to open', () => {
@@ -194,10 +206,17 @@ describe('Contacts Reducer', () => {
     const contactsAfterDelete = [contactToPersist];
     initialState.isBusy = true;
     initialState.contacts = initialContacts;
+    initialState.alterActionContactStatus = false;
 
     const newState = contactsReducer(initialState, deleteContactSuccess({ payload: contactToBeDeleted.id }));
 
-    expect(newState).toEqual({ ...initialState, contacts: contactsAfterDelete, isBusy: false, isPanelOpen: false });
+    expect(newState).toEqual({
+      ...initialState,
+      contacts: contactsAfterDelete,
+      isBusy: false,
+      isPanelOpen: false,
+      alterActionContactStatus: true,
+    });
   });
 
   it('DeleteContactSuccess - should not update the contacts list when the contact id to be deleted has not been found.', () => {
@@ -218,6 +237,7 @@ describe('Contacts Reducer', () => {
 
     initialState.isBusy = true;
     initialState.isPanelOpen = true;
+    initialState.alterActionContactStatus = false;
     initialState.contacts = [contact];
 
     const newState = contactsReducer(initialState, deleteContactSuccess({ payload: contact.id + 1 }));
@@ -227,6 +247,7 @@ describe('Contacts Reducer', () => {
       contacts: [contact],
       isBusy: false,
       isPanelOpen: false,
+      alterActionContactStatus: true,
     });
   });
 

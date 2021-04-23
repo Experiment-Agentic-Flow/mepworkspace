@@ -3,7 +3,7 @@ import { ContactsPartialState } from './contacts.reducer';
 import { Store } from '@ngrx/store';
 import { contactsQuery } from './contacts.selectors';
 import * as ContactsActions from './contacts.actions';
-import { Contact } from '../models/contact';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class ContactsFacade {
@@ -11,6 +11,7 @@ export class ContactsFacade {
   loadedContactsStatus$ = this.store.select(contactsQuery.getLoadedContactsStatus);
   isBusy$ = this.store.select(contactsQuery.getStatus);
   isPanelOpen$ = this.store.select(contactsQuery.getStatusPanel);
+  alterActionContactStatus$ = this.store.select(contactsQuery.getAlterActionContactStatus);
 
   constructor(private store: Store<ContactsPartialState>) {}
 
