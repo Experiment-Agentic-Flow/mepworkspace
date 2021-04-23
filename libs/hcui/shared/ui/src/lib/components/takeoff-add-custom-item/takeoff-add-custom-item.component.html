@@ -29,6 +29,7 @@
       <div class="quantity-form-container">
         <mep-item-quantity
           *ngIf="!forGraphicalTakeoff"
+          [parentId]="'-takeoff-add-custom-item-nongraphical'"
           [submitButtonText]="t('commit')"
           [showCancelButton]="false"
           (quantityEdited)="onQuantityEdited($event)"
@@ -38,6 +39,7 @@
         <mep-item-quantity
           *ngIf="forGraphicalTakeoff"
           #itemQuantity
+          [parentId]="'-takeoff-add-custom-item-graphical'"
           [submitButtonText]="t('commit')"
           [forceReadonly]="forceQuantityReadonly"
           [showCancelButton]="false"
