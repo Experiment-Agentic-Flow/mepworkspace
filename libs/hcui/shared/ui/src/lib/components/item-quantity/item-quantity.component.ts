@@ -20,6 +20,7 @@ export class ItemQuantityComponent implements OnInit {
 
   @Input() submitButtonText: string;
   @Input() cancelButtonText: string;
+  @Input() parentId: string;
   @Input() forceReadonly = false;
   @Input() isMeasureTypeDisabled = false;
   @Input() showCancelButton = true;

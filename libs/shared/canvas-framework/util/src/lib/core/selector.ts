@@ -13,6 +13,13 @@ export default class Selector {
     return obj ? obj : null;
   }
 
+  static getGroupByObject(obj) {
+    if (!obj.groupId) {
+      return [obj];
+    }
+    return this.getObjectGroup(obj.groupId);
+  }
+
   /**
    * Returns a group of objects by id in ordinal order.
    */

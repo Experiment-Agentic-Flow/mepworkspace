@@ -1,8 +1,8 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-#quantityForm {
+.quantity-form {
   margin-bottom: 16px;
-  
+
   .quantity-label {
     color: $col_gray_8;
   }
@@ -12,12 +12,12 @@
     margin: auto;
   }
 
-  #cancelQuantityForm {
+  .cancel-quantity-form {
     margin-right: 8px;
   }
 
-  #submitQuantityForm,
-  #cancelQuantityForm {
+  .submit-quantity-form,
+  .cancel-quantity-form {
     height: 32px;
     padding: 4px 16px;
   }

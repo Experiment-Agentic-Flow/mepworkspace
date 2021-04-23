@@ -1,5 +1,6 @@
 <form
-  id="quantityForm"
+  id="quantityForm{{parentId}}"
+  class="quantity-form"
   [formGroup]="quantityForm"
   autocomplete="off"
   (ngSubmit)="onFormSubmit()"
@@ -21,7 +22,7 @@
       >
       <dx-number-box
         #quantityInput
-        id="quantityInput"
+        id="quantityInput{{parentId}}"
         clearButton
         [ngClass]="{
           invalid: quantity.errors && (quantity.dirty || quantity.touched)
@@ -45,13 +46,13 @@
   </div>
   <div class="row quantity-form-controls">
     <div class="col-12 text-right">
-      <button *ngIf="showCancelButton" id="cancelQuantityForm" type="button" class="btn btn-secondary" (click)="cancelForm()">
+      <button *ngIf="showCancelButton" id="cancelQuantityForm{{parentId}}" type="button" class="btn btn-secondary cancel-quantity-form" (click)="cancelForm()">
         {{ cancelButtonText }}
       </button>
       <button
-        id="submitQuantityForm"
+        id="submitQuantityForm{{parentId}}"
         type="button"
-        class="btn btn-primary"
+        class="btn btn-primary submit-quantity-form"
         (click)="onFormSubmit()"
         [disabled]="(!quantity.value && quantity.value !== 0) || quantity.invalid || quantity.errors"
       >
