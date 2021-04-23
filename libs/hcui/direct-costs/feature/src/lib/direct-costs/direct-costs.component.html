@@ -4,6 +4,7 @@
   </button>
   <mep-direct-costs-panel
     [isPanelOpened]="isPanelOpened$ | async"
+    [selectedDirectCost]="selectedDirectCost"
     (closeDirectCostsPanel)="onToggleDirectCostsPanel(false)"
   >
   </mep-direct-costs-panel>

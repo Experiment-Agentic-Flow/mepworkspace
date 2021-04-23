@@ -6,3 +6,4 @@ export * from './lib/hcui-direct-costs-data-access.module';
 export * from './lib/config/direct-costs.config';
 export * from './lib/models/category';
 export * from './lib/models/status';
+export * from './lib/models/direct-cost';
