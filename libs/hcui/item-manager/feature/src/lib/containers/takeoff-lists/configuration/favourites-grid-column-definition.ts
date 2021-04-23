@@ -8,66 +8,27 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class FavouritesGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
-  catalogNumber = createColumnOptions({
-    dataField: 'catalogNumber',
-    caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
+  name = createColumnOptions({
+    dataField: 'name',
+    caption: this.translocoService.translate('name'),
     cssClass: 'read-only-cell',
   });
 
-  itemDescription = createColumnOptions({
-    dataField: 'itemDescription',
+  industry = createColumnOptions({
+    dataField: 'industry',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
     cssClass: 'read-only-cell',
   });
   
-  material = createColumnOptions({
-    dataField: 'material',
+  createdBy = createColumnOptions({
+    dataField: 'createdBy',
     caption: this.translocoService.translate('estimateTakeoff.grid.material'),
     cssClass: 'read-only-cell',
   });
 
-  itemType = createColumnOptions({
-    dataField: 'itemType',
+  lastModified = createColumnOptions({
+    dataField: 'lastModified',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemType'),
-    cssClass: 'read-only-cell',
-  });
-
-  size = createColumnOptions({
-    dataField: 'sizeString',
-    caption: this.translocoService.translate('estimateTakeoff.grid.size'),
-    cssClass: 'read-only-cell',
-  });
-
-  manufacturer = createColumnOptions({
-    dataField: 'manufacturer',
-    caption: this.translocoService.translate('estimateTakeoff.grid.manufacturer'),
-    cssClass: 'read-only-cell',
-  });
-
-  price = createColumnOptions({
-    alignment: 'right',
-    dataField: 'unitPrice',
-    caption: this.translocoService.translate('estimateTakeoff.grid.price'),
-    headerCellTemplate: 'currencyHeaderCell',
-    cellTemplate: 'precisionTwoCell',
-    cssClass: 'read-only-cell',
-  });
-
-  labor = createColumnOptions({
-    alignment: 'right',
-    dataField: 'labor',
-    caption: `${this.translocoService.translate('estimateTakeoff.grid.labor')} (${this.translocoService.translate(
-      'estimateTakeoff.grid.hrs'
-    )})`,
-    cellTemplate: 'precisionThreeCell',
-    cssClass: 'read-only-cell',
-  });
-
-  priceLaborUnit = createColumnOptions({
-    alignment: 'right',
-    dataField: 'priceLaborUnit',
-    caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
-    customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
     cssClass: 'read-only-cell',
   });
 }
