@@ -712,7 +712,10 @@
       "cancel": "Annuler",
       "itemDescription": "Description de l'article",
       "size": "Dimension",
-      "catalogNumber": "Référence catalogue"
+      "catalogNumber": "Référence catalogue",
+      "noAssemblyItems": "Aucun article d'assemblage trouvé",
+      "itemIs": "L'article est basé sur",
+      "assemblyIs": "L'assemblage est"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -739,7 +742,6 @@
   "takeoff": {
     "countBased": "Coût",
     "lengthBased": "Longueur",
-    "itemIs": "L'article est basé sur",
     "addTakeoffButton": "Ajouter",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer la liste de dessins",
@@ -1565,23 +1567,23 @@
     "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
   },
   "procurementLists": {
-    "grid":{
+    "grid": {
       "itemType": "Type d'élément",
-    "catalogNumber": "Référence catalogue",
-    "itemDescription": "Description de l'élément",
-    "size": "Taille",
-    "remainingQuantity": "Quantité disponible",
-    "priceUnit": "Prix à l'unité",
-    "estimatedPrice": "Prix estimé",
-    "estimatedQuantity": "Quantité estimée",
-    "price": "Prix",
-    "discount%": "% de réduction",
-    "netPrice": "Prix net",
-    "procureQuantity": "Indiquer une quantité",
-    "orderedQuantity": "Quantité commandée",
-    "supplier": "Fournisseur",
-    "manufacturer": "Fabricant",
-    "notes": "Notes"
+      "catalogNumber": "Référence catalogue",
+      "itemDescription": "Description de l'élément",
+      "size": "Taille",
+      "remainingQuantity": "Quantité disponible",
+      "priceUnit": "Prix à l'unité",
+      "estimatedPrice": "Prix estimé",
+      "estimatedQuantity": "Quantité estimée",
+      "price": "Prix",
+      "discount%": "% de réduction",
+      "netPrice": "Prix net",
+      "procureQuantity": "Indiquer une quantité",
+      "orderedQuantity": "Quantité commandée",
+      "supplier": "Fournisseur",
+      "manufacturer": "Fabricant",
+      "notes": "Notes"
     },
     "createProcurementListButton": "[Create Procurement List]",
     "procurementListsPanel": {
