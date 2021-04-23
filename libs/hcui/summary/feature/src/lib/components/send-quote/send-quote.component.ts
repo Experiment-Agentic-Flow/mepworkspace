@@ -4,7 +4,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { take } from 'rxjs/operators';
 import { ContactSelectComponent } from '@hcworkspace/shared/contacts/ui';
 import { MantaEmailRequest, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { Router } from '@angular/router';
@@ -41,7 +40,7 @@ export class SendQuoteComponent implements OnInit {
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.summaryFacade.loadContacts();
@@ -101,6 +100,12 @@ export class SendQuoteComponent implements OnInit {
   }
 
   endEditSubject() {
+    this.sendQuoteModel.subject = this.sendQuoteModel.subject.trim();
+    if (!this.sendQuoteModel.subject) {
+      this.startEditSubject();
+      return;
+    }
+
     if (this.submitQuoteForm?.form.controls['send-quote-title'].valid) {
       this.editingSubject = false;
     } else {
