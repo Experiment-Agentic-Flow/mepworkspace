@@ -10,7 +10,7 @@
   }
 
   .title {
-    margin-bottom: 0px;
+    margin-bottom: 0;
     padding: initial;
   }
 
@@ -18,11 +18,7 @@
     font-size: 24px;
     margin-top: -5px;
     background-color: $col_gray_light;
-    padding: 0px;
-  }
-
-  .panel-content {
-    height: calc(100% - 95px);
+    padding: 0;
   }
 
   .panel-footer {
@@ -45,7 +41,7 @@
   ::ng-deep.dx-toolbar-before {
     right: 0 !important;
     left: auto;
-    padding-right: 0px;
+    padding-right: 0;
 
     & .ticons::before {
       vertical-align: -webkit-baseline-middle;
@@ -54,12 +50,12 @@
 
   ::ng-deep.dx-toolbar-after {
     left: 0 !important;
-    padding-left: 0px;
+    padding-left: 0;
   }
 
   ::ng-deep.dx-datagrid-header-panel {
     .dx-toolbar {
-      margin-bottom: 0px;
+      margin-bottom: 0;
     }
   }
   
@@ -69,13 +65,13 @@
   }
 
   ::ng-deep.dx-button-normal {
-    background-color: white;
+    background-color: $col_white;
   }
 }
 
 .toolbar-button {
   position: relative;
-  left: 0px;
+  left: 0;
   font-size: 19px;
   text-align: center;
   height: 100%;

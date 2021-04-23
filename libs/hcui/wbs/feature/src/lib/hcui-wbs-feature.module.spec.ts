@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { HcuiWbsFeatureModule } from './hcui-wbs-feature.module';
 
 describe('HcuiWbsFeatureModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HcuiWbsFeatureModule],
     }).compileComponents();

@@ -1,5 +1,5 @@
-import { WbsFacade } from './../../../../../data-access/src/lib/+state/wbs.facade';
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, ViewChild } from '@angular/core';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { Component, Input, OnInit, OnChanges, ViewChild } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -29,7 +29,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges {
   });
 
   dataSource: DataSource;
-  selectedItemKeys: any[] = [];
+  selectedItemKeys: string[] = [];
   nodesToBeDeleted: WbsNode[] = [];
   wbsNodes: WbsNode[];
 
