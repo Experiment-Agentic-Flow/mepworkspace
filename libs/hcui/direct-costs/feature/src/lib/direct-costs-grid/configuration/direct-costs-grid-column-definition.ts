@@ -3,8 +3,8 @@ import { CategoryCellTemplateComponent, StatusCellTemplateComponent } from '@hcw
 import { createColumnOptions } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { parse, toDate, isValid } from 'date-fns';
+import { DateFnsType } from '../../models/date-fns-type';
 
-type dateFnsType = { isValid: Function; parse: Function; toDate: Function };
 
 @Injectable({
   providedIn: 'root',
@@ -12,14 +12,14 @@ type dateFnsType = { isValid: Function; parse: Function; toDate: Function };
 export class DirectCostsGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
-  dateFns: dateFnsType = { isValid, parse, toDate };
-  public static dateOptions = { year: 'numeric', month: '2-digit', day: '2-digit' } as const;
+  dateFns: DateFnsType = { isValid, parse, toDate };
+  dateOptions = { year: 'numeric', month: '2-digit', day: '2-digit' } as const;
 
   dateFormatter = {
     formatter: (date) => {
       const value = new Intl.DateTimeFormat(
         this.translocoService.getActiveLang(),
-        DirectCostsGridColumnDefinition.dateOptions
+        this.dateOptions
       ).format(date);
       return value;
     },
@@ -44,7 +44,6 @@ export class DirectCostsGridColumnDefinition {
   description = createColumnOptions({
     dataField: 'description',
     caption: this.translocoService.translate('directCosts.grid.description'),
-    width: 300,
     cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: false,
@@ -57,7 +56,6 @@ export class DirectCostsGridColumnDefinition {
       templateName: 'statusTemplate',
       component: StatusCellTemplateComponent,
     },
-    width: 300,
     cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: false,
@@ -66,7 +64,6 @@ export class DirectCostsGridColumnDefinition {
   creationDate = createColumnOptions({
     dataField: 'creationDate',
     caption: this.translocoService.translate('directCosts.grid.creationDate'),
-    width: 300,
     cssClass: 'read-only-cell',
     dataType: 'date',
     format: this.dateFormatter,
@@ -77,7 +74,6 @@ export class DirectCostsGridColumnDefinition {
   approvedDate = createColumnOptions({
     dataField: 'approvedDate',
     caption: this.translocoService.translate('directCosts.grid.approvedDate'),
-    width: 300,
     cssClass: 'read-only-cell',
     dataType: 'date',
     format: this.dateFormatter,
@@ -90,7 +86,6 @@ export class DirectCostsGridColumnDefinition {
     alignment: 'right',
     headerCellTemplate: 'currencyHeaderCell',
     caption: this.translocoService.translate('directCosts.grid.total'),
-    width: 300,
     cssClass: 'read-only-cell',
     allowSorting: false,
     allowFiltering: false,

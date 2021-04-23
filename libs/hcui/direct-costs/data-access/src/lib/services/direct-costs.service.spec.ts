@@ -29,22 +29,5 @@ describe('DirectCostsService', () => {
       const req = httpTestingController.expectOne('http://directCostURI.service/directcosts/records?contractId=contractId1');
       expect(req.request.method).toEqual('GET');
     });
-
-    it('should emit empty list when error fetching from API endpoint', () => {
-      const config: DirectCostsConfig = TestBed.inject(DirectCostsConfig);
-      config.directCostURI = 'http://directCostURI.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: DirectCostsService = TestBed.inject(DirectCostsService);
-
-      let result = null;
-
-      subject.getDirectCosts('contractId1').subscribe((res) => (result = res));
-      const req = httpTestingController
-        .expectOne('http://directCostURI.service/directcosts/records?contractId=contractId1')
-        .error(new ErrorEvent(''));
-
-      expect(result).toEqual([]);
-    });
   });
 });
