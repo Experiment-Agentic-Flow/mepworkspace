@@ -10,6 +10,7 @@ describe('Contacts Selectors', () => {
         loadedContactsStatus: false,
         isBusy: false,
         isPanelOpen: false,
+        alterActionContactStatus: false
       },
     };
   });
@@ -67,4 +68,11 @@ describe('Contacts Selectors', () => {
     const result = contactsQuery.getStatusPanel(storeState);
     expect(result).toEqual(true);
   });
+
+  it('getAlterActionContactStatus should return the current alter action status', () => {
+    storeState.contacts.alterActionContactStatus = true;
+    const result = contactsQuery.getAlterActionContactStatus(storeState);
+    expect(result).toEqual(true);
+  });
+
 });
