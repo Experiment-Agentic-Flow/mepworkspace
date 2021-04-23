@@ -273,7 +273,9 @@
       "updatePricingTitle": "Update Prices",
       "view": "View",
       "showAllRows": "Show All Rows",
-      "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification"
+      "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification",
+      "itemsFilteredOn": "Items filtered on",
+      "clear": "Clear"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -1462,7 +1464,7 @@
     "priceLaborValidationRangeMessage": "This value must be a number greater than 0"
   },
   "contracts": {
-    "grid": {
+    "list": {
       "id": "ID",
       "name": "Name",
       "description": "Description",
@@ -1570,6 +1572,24 @@
     "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   },
   "procurementLists": {
+    "grid":{
+      "itemType": "Item Type",
+      "catalogNumber": "Catalog Number",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "remainingQuantity": "Remaining Quantity",
+      "priceUnit": "Price Unit",
+      "estimatedPrice": "Estimated Price",
+      "estimatedQuantity": "Estimated Quantity",
+      "price": "Price",
+      "discount%": "Discount %",
+      "netPrice": "Net Price",
+      "procureQuantity": "Procure Quantity",
+      "orderedQuantity": "Ordered Quantity",
+      "supplier": "Supplier",
+      "manufacturer": "Manufacturer",
+      "notes": "Notes"
+    },
     "createProcurementListButton": "[Create Procurement List]",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
