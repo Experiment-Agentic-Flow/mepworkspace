@@ -1,7 +1,7 @@
 @import 'theme.scss';
 
 .takeoff-audit-trail-container {
-  height: 83vh;
+  height: calc(100vh - 166px);
   ::ng-deep.dx-toolbar-before {
     right: 0 !important;
     left: auto;

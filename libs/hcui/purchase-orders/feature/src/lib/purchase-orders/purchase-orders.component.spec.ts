@@ -9,6 +9,9 @@ import { DxDataGridModule } from 'devextreme-angular';
 import * as dialog from 'devextreme/ui/dialog';
 import { StateService } from '../application-services/state.service';
 
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router } from '@angular/router';
+
 describe('PurchaseOrdersComponent', () => {
   let component: PurchaseOrdersComponent;
   let fixture: ComponentFixture<PurchaseOrdersComponent>;
@@ -160,7 +163,7 @@ describe('PurchaseOrdersComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [PurchaseOrdersComponent, PurchaseOrdersPanelStub, BusyStubDirective],
-      imports: [TranslocoTestingModule, DxDataGridModule],
+      imports: [TranslocoTestingModule, DxDataGridModule, RouterTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: PurchaseOrdersFacade, useValue: purchaseOrdersFacadeStub },
@@ -591,5 +594,111 @@ describe('PurchaseOrdersComponent', () => {
     });
 
     expect(result).toEqual(contacts);
+  });
+
+  it('openPurchaseOrder should navigate to the purchase order details page when the panel is closed', () => {
+    spyOnProperty(purchaseOrdersFacadeStub, 'isPanelOpen$').and.returnValue(of(false));
+    const selectedId = '__test__';
+    const router = TestBed.inject(Router);
+    spyOn(router, 'navigate');
+    const event = {
+      data: { id: selectedId }
+    };
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.openPurchaseOrder(event);
+
+    expect(router.navigate).toHaveBeenCalledWith(['purchaseorders/details'], { queryParams: { id: selectedId } });
+  });
+
+  it('openPurchaseOrder should not navigate to the purchase order details page when the panel is open', () => {
+    spyOnProperty(purchaseOrdersFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
+    const selectedId = '__test__';
+    const router = TestBed.inject(Router);
+    spyOn(router, 'navigate');
+    const event = {
+      data: { id: selectedId }
+    };
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.openPurchaseOrder(event);
+
+    expect(router.navigate).toHaveBeenCalledTimes(0);
+  });
+
+  it('editPurchaseOrder should change the selected purchase order when the panel is open', () => {
+    spyOnProperty(purchaseOrdersFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
+    const purchaseOrderMock: PurchaseOrder =
+    {
+      id: '1',
+      poNumber: '1234',
+      status: 'draft',
+      supplier: 'Supplier 1',
+      description: 'Description of the Purchase Order 1',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+      externalNotes: 'External Notes',
+      contact: contactMock,
+      site: siteMock
+    };
+    const receivedData = {
+      data:  purchaseOrderMock
+    };
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.editPurchaseOrder(receivedData);
+
+    expect(component.selectedPurchaseOrder).toEqual(purchaseOrderMock);
+  });
+
+  it('editPurchaseOrder should not change the selected purchase order when the panel is closed', () => {
+    spyOnProperty(purchaseOrdersFacadeStub, 'isPanelOpen$').and.returnValue(of(false));
+    const expectedPurchaseOrder: PurchaseOrder =
+    {
+      id: '111',
+      poNumber: '12345',
+      status: 'confirmed',
+      supplier: 'supp',
+      description: '',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes for testing',
+      externalNotes: 'External',
+      contact: contactMock,
+      site: siteMock
+    };
+    const purchaseOrderMock: PurchaseOrder =
+    {
+      id: '1',
+      poNumber: '1234',
+      status: 'draft',
+      supplier: 'Supplier 1',
+      description: 'Description of the Purchase Order 1',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+      externalNotes: 'External Notes',
+      contact: contactMock,
+      site: siteMock
+    };
+    const receivedData = {
+      data:  purchaseOrderMock
+    };
+
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
+    component = fixture.componentInstance;
+    component.selectedPurchaseOrder = expectedPurchaseOrder;
+    fixture.detectChanges();
+
+    component.editPurchaseOrder(receivedData);
+
+    expect(component.selectedPurchaseOrder).toEqual(expectedPurchaseOrder);
   });
 });
