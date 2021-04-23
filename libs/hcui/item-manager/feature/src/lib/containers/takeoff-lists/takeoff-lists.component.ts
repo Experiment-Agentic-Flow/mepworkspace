@@ -3,7 +3,7 @@ import { AreaType, ItemManagerChildComponent } from '@hcworkspace/hcui/item-mana
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
 import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { FavouritesGridConfigFactory } from './configuration/favourites-grid-config-factory';
@@ -32,23 +32,24 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     private stateService: StateService
     ) {
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
-    this.takeoffLists$ = this.itemManagerFacade.takeoffLists$.pipe(takeWhile(() => this.isAlive));
+    this.takeoffLists$ = of([<any>{ id: "1234"}])
+    
+    //this.itemManagerFacade.takeoffLists$.pipe(takeWhile(() => this.isAlive));
    
     this.takeoffLists$.subscribe((list) => this.hasFavourites =  list?.length > 0);
     
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
 
     this.populateNavItems();
+    
+    this.gridOptions = this.favouritesGridConfigFactory.getGridOptions();
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.remoteOperations = true;
+    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.paging.pageSize = 100;
 
-    this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
-      this.gridOptions = this.favouritesGridConfigFactory.getGridOptions(viewType);
-        this.gridOptions.editing.mode = 'cell';
-        this.gridOptions.scrolling.showScrollbar = 'onHover';
-        this.gridOptions.remoteOperations = true;
-        this.gridOptions.scrolling.rowRenderingMode = 'virtual';
-        this.gridOptions.scrolling.mode = 'virtual';
-        this.gridOptions.paging.pageSize = 100;
-    });
 
   }
 

@@ -1,12 +1,12 @@
 <div class="takeoff-lists-view-container" data-dismiss="selected" >
-  <mep-grid *ngIf="hasFavourites"
+  <mep-grid *ngIf="hasFavourites; else showNoItems"
     id="takeoffGrid"
     [gridOptions]="gridOptions"
     (selectedRowEvent)="onCustomItemSelected($event)"
   ></mep-grid>
 
-  <ng-template #showNoItems *ngIf="!hasFavourites">
-    <mep-no-items [message]="'itemManager.noFavoritesMessage' | transloco"></mep-no-items>
+  <ng-template #showNoItems >
+    <mep-no-items *ngIf="!hasFavourites" [message]="'itemManager.noFavoritesMessage' | transloco"></mep-no-items>
   </ng-template>
 </div>
 
