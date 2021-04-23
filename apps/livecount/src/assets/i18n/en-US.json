@@ -22,6 +22,18 @@
     "company": "Company",
     "continue": "Continue"
   },
+  "estimates": {
+    "loggingOut": "Logging Out...",
+    "createEstimate": "Create Estimate",
+    "filterEstimates": "Filter estimates",
+    "statusLabel": "Status"
+  },
+   "status": {
+    "draft": "Draft",
+    "lost": "Lost",
+    "pending": "Pending",
+    "won": "Won"
+  },
   "countries": {
     "AF": "Afghanistan",
     "AX": "Åland Islands",
