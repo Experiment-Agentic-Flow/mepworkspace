@@ -23,6 +23,7 @@
       <dx-number-box
         #quantityInput
         id="quantityInput{{parentId}}"
+        class="quantity-input"
         clearButton
         [ngClass]="{
           invalid: quantity.errors && (quantity.dirty || quantity.touched)

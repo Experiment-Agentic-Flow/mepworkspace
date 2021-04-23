@@ -23,22 +23,22 @@
   }
 }
 
-:host #quantityForm ::ng-deep #quantityInputClearBtn {
+:host .quantity-form ::ng-deep  .quantity-form-inputs .clear-button {
   right: 20px;
 }
-:host #quantityForm ::ng-deep #quantityInput.dx-state-focused {
+:host .quantity-form ::ng-deep .quantity-input.dx-state-focused {
   border-bottom: 2px solid $col_trimble_blue;
 }
 
-:host #quantityForm ::ng-deep #quantityInput.invalid {
+:host .quantity-form ::ng-deep .quantity-input.invalid {
   border-bottom: 2px solid $col_red;
 }
 
-:host #quantityForm ::ng-deep #quantityInput div.dx-placeholder::before {
+:host .quantity-form ::ng-deep .quantity-input div.dx-placeholder::before {
   padding: 1px 2px 2px 8px;
 }
 
-:host #quantityForm ::ng-deep #quantityInput {
+:host .quantity-form ::ng-deep .quantity-input {
   border-radius: 0;
   outline: none;
   border: 1px solid $col_gray_1;
