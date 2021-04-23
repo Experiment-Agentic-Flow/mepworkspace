@@ -169,7 +169,7 @@ export default class Utilities {
   static selectObjectsByGroup(groupId: string) {
     if (groupId) {
       var group = Selector.getObjectGroup(groupId.toLowerCase());
-      // Selector.activeSelectionGroupId = groupId; this is set in the selector now
+      ActiveCanvas.activeSelectionGroupId = groupId;
 
       for (var item in group) {
         if (group.hasOwnProperty(item)) {
@@ -303,6 +303,11 @@ export default class Utilities {
       object.workspaceId = '';
       object.detailScaleMultiplier = null;
     }
+  }
+
+  static remove(obj: fabric.Object, canvas = obj.canvas) {
+    canvas?.remove(obj);
+    return canvas;
   }
 
   static resetActiveTool() {

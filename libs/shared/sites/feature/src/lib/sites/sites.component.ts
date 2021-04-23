@@ -1,7 +1,7 @@
 import { TranslocoService } from '@ngneat/transloco';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { Site } from '@hcworkspace/shared/sites/data-access';
+import { Site } from '@hcworkspace/data-models/estimate-models';
 import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
 import { Observable } from 'rxjs';
 

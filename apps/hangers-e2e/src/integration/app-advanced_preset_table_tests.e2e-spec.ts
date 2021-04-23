@@ -132,6 +132,7 @@ describe('Advanced Preset Table tests: ', () => {
   it('Check that the values in the Preset table are correct ', async () => {
     const selectSelect = page.getPresetDropDownIcon();
     const countSelectDropDownMenu_Options = page.getPresetDropDownMenu_Options();
+    await browser.driver.sleep(1000);
 
     ///// DIN EN 10220
     ///// Diameter & Maximal distance between hangers values
@@ -154,10 +155,12 @@ describe('Advanced Preset Table tests: ', () => {
   });
 
   it('Check that the scroll in the Preset table works and that the last values are correct ', async () => {
-    const checkPresetTableDiameterValues = page.getPresetTableDiameterValues();
-    const checkPresetMaximalDistanceValues = page.getPresetTableMaximalDistanceValues();
     const selectSelect = page.getPresetDropDownIcon();
     const countSelectDropDownMenu_Options = page.getPresetDropDownMenu_Options();
+    await browser.driver.sleep(1000);
+    const checkPresetTableDiameterValues = page.getPresetTableDiameterValues();
+    const checkPresetMaximalDistanceValues = page.getPresetTableMaximalDistanceValues();
+
 
     ///// DIN EN 10220
     ///// Diameter & Maximal distance between hangers values
