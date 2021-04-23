@@ -1456,6 +1456,27 @@
     "priceLaborValidationRangeMessage": "This value must be a number greater than 0"
   },
   "contracts": {
+    "overview": {
+      "contractsTitle": "Contracts",
+      "createNewContract":"Create Contract"
+    },
+    "contractsPanel": {
+      "createContractTitle": "Create Contract",
+      "contractId": "ID",
+      "name":"Name",
+      "description":"Description",
+      "status":"Status",
+      "contractIdPlaceholder":"Enter ID",
+      "contractNamePlaceholder":"Enter name",
+      "contractDescriptionPlaceholder":"Enter description",
+      "create":"Create",
+      "cancel":"Cancel"
+    },
+    "contractStatuses": {
+      "inProgress": "In Progress",
+      "onHold": "On Hold",
+      "complete": "Complete"
+    },
     "list": {
       "id": "ID",
       "name": "Name",
