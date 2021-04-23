@@ -51,6 +51,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isCustomItemSpinnerVisible$: Observable<boolean>;
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
+  isBaseManageWbsEnabled$: Observable<boolean>;
   estimateIndustry$;
   wbsNodes$;
   featureWbs;
@@ -173,7 +174,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateLineItem$ = this.stateService.selectedEstimateLineItem$;
   currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
-  isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
   isCanvasRefreshEnabled$ = this.stateService.isCanvasRefreshEnabled$;
   selectedWbsNode$: Observable<WbsNode>;

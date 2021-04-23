@@ -21,11 +21,12 @@ export class ItemQuantityComponent implements OnInit {
       this.quantity?.setValue(this.localizeNumber(this.quantityNumericRepresentation, 2, 2));
     } else {
       this.quantity?.setValue(value);
-    } 
+    }
   }
 
   @Input() submitButtonText: string;
   @Input() cancelButtonText: string;
+  @Input() parentId: string;
   @Input() forceReadonly = false;
   @Input() isMeasureTypeDisabled = false;
   @Input() showCancelButton = true;
