@@ -35,7 +35,6 @@ export class LicenseFacade {
   flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
   featureNewTakeoff$ = this.featureFlagData$.pipe(map(data => data.TruEst_NewTakeoff));
   hideSystems$ = this.featureFlagData$.pipe(map(data => data.TruEst_Hide_Systems));
-  featureNewSummary$ = this.featureFlagData$.pipe(map(data => data.TruEst_Summary));
   featureWBS$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_BaseWBS));
   featurePurchaseOrders$ = this.featureFlagData$.pipe(map(data => data.TruEst_PurchaseOrders));
   featureAssemblies$ = this.featureFlagData$.pipe(map(data => data.TruEst_Assemblies));
