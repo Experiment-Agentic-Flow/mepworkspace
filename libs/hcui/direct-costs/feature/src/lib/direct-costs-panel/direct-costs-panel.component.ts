@@ -23,6 +23,7 @@ export class DirectCostsPanelComponent implements OnInit {
   directCostsForm: FormGroup;
   categories: { key: string; name: string }[];
   statuses: { key: string; name: string }[];
+  currentStatus: { key: string; name: string };
   quantity: number;
   cost: number;
   total: number;
@@ -79,10 +80,11 @@ export class DirectCostsPanelComponent implements OnInit {
       });
     });
 
-    this.directCostsForm.get('status').setValue(this.statuses.filter((status) => status.key === 'NonApproved')[0]);
+    this.currentStatus = this.statuses.filter((status) => status.key === 'NonApproved')[0];
   }
 
   onOpenPanel() {
+    this.initForm();
     this.isFormSubmitted = false;
     this.directCostsForm.patchValue(this.currentSelectedDirectCost);
   }
@@ -96,7 +98,14 @@ export class DirectCostsPanelComponent implements OnInit {
     if (this.directCostsForm.invalid) {
       return;
     }
-    this.onClosePanel();
+
+    this.initForm();
+    this.isFormSubmitted = false;
+  }
+
+  onStatusChanged(event) {
+    this.currentStatus = event;
+    this.directCostsForm.get('status').setValue(this.currentStatus.key);
   }
 
   calculateTotal() {

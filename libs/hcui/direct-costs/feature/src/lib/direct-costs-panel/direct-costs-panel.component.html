@@ -15,30 +15,28 @@
   <ng-template #panelContent>
     <div *transloco="let t; read: 'directCosts.directCostsPanel'">
       <form [formGroup]="directCostsForm" id="directCostsForm" (ngSubmit)="onSubmit()">
-        <div class="form-group">
-          <div>
-            <label class="theme-input-label theme-input-required-asterisk">{{ t('category') }}</label>
-            <ng-select
-              id="categorySelect"
-              formControlName="category"
-              [items]="categories"
-              bindLabel="name"
-              [multiple]="false"
-              [clearable]="false"
-              [placeholder]="t('categoryPlaceholder')"
-              [class.ng-invalid]="showWarningForRequiredCategory"
-            >
-            </ng-select>
-            <label class="theme-input-error-message" *ngIf="showWarningForRequiredCategory">
-              {{ t('categoryRequired') }}
-            </label>
-          </div>
+        <div id="formGroup">
+          <label class="theme-input-label theme-input-required-asterisk">{{ t('category') }}</label>
+          <ng-select
+            id="categorySelect"
+            formControlName="category"
+            [items]="categories"
+            bindLabel="name"
+            [multiple]="false"
+            [clearable]="false"
+            [placeholder]="t('categoryPlaceholder')"
+            [class.ng-invalid]="showWarningForRequiredCategory"
+          >
+          </ng-select>
+          <label class="theme-input-error-message" *ngIf="showWarningForRequiredCategory">
+            {{ t('categoryRequired') }}
+          </label>
 
-          <div class="description-group">
+          <div id="descriptionGroup">
             <label class="theme-input-label theme-input-required-asterisk">{{ t('description') }}</label>
             <textarea
               id="description"
-              class="description theme-input"
+              class="theme-input"
               formControlName="description"
               name="description"
               bindLabel="description"
@@ -54,16 +52,18 @@
             <label class="theme-input-label">{{ t('status') }}</label>
             <ng-select
               id="status"
-              formControlName="status"
+              [ngModel]="currentStatus"
+              [ngModelOptions]="{ standalone: true }"
               [items]="statuses"
               bindLabel="name"
               [multiple]="false"
               [clearable]="false"
+              (change)="onStatusChanged($event)"
             >
             </ng-select>
           </div>
 
-          <div class="pricing-section">
+          <div id="pricingSection">
             <h4 class="pricing-title">{{ t('pricing') }}</h4>
 
             <div>
@@ -98,12 +98,12 @@
               <label class="theme-input-label">{{ t('total') }} ({{ currencySymbol }})</label>
               <div *ngIf="total != null; else totalPlaceholder"></div>
               <input
-                class="total-value"
+                id="totalValue"
                 formControlName="total"
                 value="{{ total | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}"
                 readonly
               />
-              <ng-template #totalPlaceholder><p class="total-placeholder">-</p></ng-template>
+              <ng-template #totalPlaceholder><p id="totalPlaceholder">-</p></ng-template>
             </div>
           </div>
         </div>

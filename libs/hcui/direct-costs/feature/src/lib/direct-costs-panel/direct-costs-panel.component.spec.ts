@@ -30,19 +30,19 @@ describe('DirectCostsPanelComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  it('should create', () => {
     fixture = TestBed.createComponent(DirectCostsPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
 
-  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
   it('should emit an event which indicates closing of the Direct Costs side panel', () => {
-    const closeDirectCostsPanelSpy = spyOn(component.closeDirectCostsPanel, 'emit');
+    fixture = TestBed.createComponent(DirectCostsPanelComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
+    const closeDirectCostsPanelSpy = spyOn(component.closeDirectCostsPanel, 'emit');
 
     component.onClosePanel();
 
@@ -51,33 +51,49 @@ describe('DirectCostsPanelComponent', () => {
 
   describe('onSubmit', () => {
     it('should set isFormSubmitted to true when submit button is pressed', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
       component.onSubmit();
+
       expect(component.isFormSubmitted).toEqual(true);
     });
 
-    it('should not emit an event which indicates closing of the Direct Costs side panel when the form is invalid', () => {
-      const closeDirectCostsPanelSpy = spyOn(component.closeDirectCostsPanel, 'emit');
+    it('should not reinitialize form and set isFormSubmitted to false when the form is invalid', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const initFormSpy = spyOn(component, 'initForm');
+
       component.onSubmit();
-      expect(closeDirectCostsPanelSpy).not.toHaveBeenCalled();
+
+      expect(initFormSpy).not.toHaveBeenCalled();
+      expect(component.isFormSubmitted).toEqual(true);
     });
 
-    it('should emit an event which indicates closing of the Direct Costs side panel when the form is valid', () => {
-      const closeDirectCostsPanelSpy = spyOn(component.closeDirectCostsPanel, 'emit');
+    it('should reinitialize form and set isFormSubmitted to false when the form is valid', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const initFormSpy = spyOn(component, 'initForm');
       component.directCostsForm.controls['category'].setValue(Category.GeneralExpenses);
       component.directCostsForm.controls['description'].setValue('description');
 
       component.onSubmit();
 
-      expect(closeDirectCostsPanelSpy).toHaveBeenCalled();
+      expect(initFormSpy).toHaveBeenCalled();
+      expect(component.isFormSubmitted).toEqual(false);
     });
   });
 
   it('should set isFormSubmitted to false and replace changed properties in directCostsForm when side panel is opened', () => {
+    fixture = TestBed.createComponent(DirectCostsPanelComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
     const expectedDescription = 'updatedDescription';
-
     directCost.description = 'updatedDescription';
     component.selectedDirectCost = directCost;
-    fixture.detectChanges();
 
     component.onOpenPanel();
 
@@ -86,13 +102,13 @@ describe('DirectCostsPanelComponent', () => {
   });
 
   it('should call onOpenPanel when selectedDirectCost is changed and isPanelOpenes is true', () => {
+    fixture = TestBed.createComponent(DirectCostsPanelComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
     const onOpenPanel = spyOn(component, 'onOpenPanel');
-
     component.isPanelOpened = true;
     directCost.description = 'updatedDescription';
     component.selectedDirectCost = directCost;
-
-    fixture.detectChanges();
 
     expect(onOpenPanel).toHaveBeenCalled();
   });
@@ -101,6 +117,9 @@ describe('DirectCostsPanelComponent', () => {
     using
       .cases([''], [null], [undefined])
       .it('should show warning when category is empty, null or undefined and submit button is pressed', (category) => {
+        fixture = TestBed.createComponent(DirectCostsPanelComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
         component.directCostsForm.controls['category'].setValue(category);
         component.isFormSubmitted = true;
 
@@ -113,6 +132,9 @@ describe('DirectCostsPanelComponent', () => {
       .it(
         'should show warning when description is empty, null or undefined and submit button is pressed',
         (description) => {
+          fixture = TestBed.createComponent(DirectCostsPanelComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
           component.directCostsForm.controls['description'].setValue(description);
           component.isFormSubmitted = true;
 
@@ -124,6 +146,9 @@ describe('DirectCostsPanelComponent', () => {
 
   describe('Direct Costs form values changes', () => {
     it('should update the quantity value and call calculateTotal() if the quantity value is changed', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
       const newQuantity = 10;
       const calculateTotalSpy = spyOn(component, 'calculateTotal');
 
@@ -133,12 +158,27 @@ describe('DirectCostsPanelComponent', () => {
     });
 
     it('should update the cost value and call calculateTotal() if the cost value is changed', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
       const newCost = 10;
       const calculateTotalSpy = spyOn(component, 'calculateTotal');
 
       component.onCostChanged(newCost);
 
       expect(calculateTotalSpy).toHaveBeenCalled();
+    });
+
+    it('should update the currentStatus and set the value of status in directCostsForm if the status value is changed', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const newStatus = { key: 'NonApproved', name: 'Non approved' };
+
+      component.onStatusChanged(newStatus);
+
+      expect(component.currentStatus).toEqual(newStatus);
+      expect(component.directCostsForm.controls['status'].value).toEqual(newStatus.key);
     });
   });
 
@@ -151,8 +191,12 @@ describe('DirectCostsPanelComponent', () => {
         [{ quantity: null, cost: 5, total: null }]
       )
       .it('should set total to different values depending on the values of quantity and cost', (configuration) => {
+        fixture = TestBed.createComponent(DirectCostsPanelComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
         component.quantity = configuration.quantity;
         component.cost = configuration.cost;
+
         component.calculateTotal();
 
         expect(component.total).toEqual(configuration.total);
