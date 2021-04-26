@@ -6,6 +6,7 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 // TODO: these libraries shared with hcui are not in a shared scope
 import { MepCustomerComponent, CustomerResolverService } from '@hcworkspace/hcui/mep-license/feature';
 import { estimatesRoutes } from '@hcworkspace/hcui/estimates/feature';
+import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feature';
 
 import { AppComponent } from './app.component';
 import { CustomerGuard } from './services/guards/customer.guard';
@@ -20,6 +21,12 @@ const routes: Routes = [
     resolve: { CustomerResolverService },
   },
   { path: ROUTE_PATHS.ESTIMATES, children: [...estimatesRoutes], canActivate: [MepAuthenticateGuard, CustomerGuard] },
+  {
+    path: ROUTE_PATHS.DRAWINGS,
+    children: [...drawingRoutes],
+    canActivate: [MepAuthenticateGuard],
+    resolve: [DrawingsResolver],
+  },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: '', component: AppComponent, canActivate: [MepAuthenticateGuard] },
