@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
 import { ContentBrowserShellComponent } from './content-browser-shell/content-browser-shell.component';
 import { RouterModule, Routes } from '@angular/router';
 import { TranslocoModule } from '@ngneat/transloco';
-import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button';
+import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/buttons';
 import { DetailsComponent } from './details/details.component';
 import { SelectorComponent } from './selector/selector.component';
 import { GridSelectionListComponent } from './grid-selection-list/grid-selection-list.component';
@@ -19,10 +19,13 @@ import { reducerTreeView } from './+state/content-browser.reducer';
 import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 
 import { TeklamepProductselectorShellModule } from 'libs/teklamep/productselector/shell/src';
+import { TeklamepSharedEntityDetailsModule } from '@hcworkspace/teklamep/shared/entity-details';
+import { TeklamepSharedEntityListModule } from '@hcworkspace/teklamep/shared/entity-list';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { NavbarSelectorComponent } from './navbar-selector/navbar-selector.component';
 import { NavbarDetailsComponent } from './navbar-details/navbar-details.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 const routes: Routes = [
   { path: '', redirectTo: '/selector', pathMatch: 'full' },
   { path: 'selector', component: SelectorComponent },
@@ -36,11 +39,15 @@ const routes: Routes = [
     CommonModule,
     RouterModule.forRoot(routes),
     TranslocoModule,
-    TeklamepSharedButtonModule,
+    TeklamepSharedButtonsModule,
+    TeklamepProductselectorShellModule,
+    TeklamepSharedEntityDetailsModule,
     SharedContentSearchUiModule,
     StoreModule.forFeature('TreeView', reducerTreeView),
     EffectsModule.forFeature([ContentBrowserEffects]),
     TeklamepProductselectorShellModule,
+    SharedUiModule,
+    TeklamepSharedEntityListModule,
   ],
   declarations: [
     ContentBrowserShellComponent,

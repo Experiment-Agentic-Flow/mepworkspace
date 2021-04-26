@@ -6,7 +6,6 @@ import {
   COMMAND,
   EstimateLineItem,
   EstimateLineItemCreationConfig,
-  ItemMeasureType,
   WbsNode,
 } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/hcui/drawings/data-access';
@@ -25,6 +24,8 @@ import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawin
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { TakeoffMode } from '../../models/TakeoffMode';
 import * as _ from 'lodash';
+import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -37,6 +38,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
   @ViewChild('deleteTakeoffDialog') deleteTakeoffPopup: DxPopupComponent;
+  @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
+  @ViewChild(TakeoffAddItemComponent) takeoffAddItemComponent: TakeoffAddItemComponent;
 
   //All needed to for the custom item panel.
   //Still need to initialise in later story
@@ -73,6 +76,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   contextInfo = null;
   currentRotation = 0;
   currentScale = null;
+  customItemQuantity = 0;
   defaultTakeoffToolbarActiveItem = '';
   displayContext = false;
   displaySelectedObjectBar = false;
@@ -329,15 +333,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.currentLineItemQuantity$.pipe(
       takeWhile(() => this.alive),
-      filter(quantity => quantity !== undefined)
+      filter(quantity => quantity !== undefined),
+      distinctUntilChanged()
       ).subscribe(quantity => {
         this.stateService.takeoffQuantityChanged(quantity);
         if (this.takeoffMode === TakeoffMode.NewCustomItem && this.newCustomItem ) {
           this.newCustomItem.quantity = quantity;
         }
+        this.customItemQuantity = quantity;
     });
 
     this.isActiveTakeoff$.subscribe(isActive => this.isActiveTakeoff = isActive);
+
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       this.featureWbs = featureWBS;
       if (featureWBS) {
@@ -389,7 +396,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         break;
       case CANVAS_CALLBACK.endRunCallBack:
-        this.commitTakeoff();
+        this.endRun();
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         if (this.activeCommand) {
@@ -434,13 +441,27 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.processCommandRequest(event.itemData.command);
   }
 
+  // Handles commands from the canvas right-click menu
+  // Not ideal but we need a way to trigger methods in the form components in order to save the estimate item, etc
   processCommandRequest(command: string) {
     switch (command) {
       case COMMAND.endRun:
-        this.commitTakeoff();
+        this.endRun();
         break;
       case COMMAND.cancelRun:
-        this.onCancelForm();
+        if (this.takeoffMode === TakeoffMode.NewCustomItem) {
+          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.clearQuantityInput();
+          this.onCancelForm();
+        }
+        if (this.takeoffMode === TakeoffMode.ExistingCustomItem) {
+          // During add item takeoff quantity values have been populating/lingering in the add custom item form
+          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.clearQuantityInput();
+          this.takeoffAddItemComponent.itemQuantity.cancelForm();
+        }
+        if (this.takeoffMode === TakeoffMode.ContentSearch) {
+          // Resets values in add takeoff form then emits + calls onCancelForm()
+          this.takeoffAddItemComponent.itemQuantity.cancelForm();
+        }
         break;
     }
   }
@@ -513,7 +534,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       if (selectedDrawing) {
         this.stateService.loadAnnotationsForDrawing(selectedDrawing.id);
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
-        this.isNoDrawing = this.activeDrawing.name === 'No drawing';
+        this.isNoDrawing = this.activeDrawing.isDigitalDrawing === false;
         this.stateService.loadAllScales();
       }
     });
@@ -751,6 +772,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.toggleManageWbsSlider(false);
     this.takeoffMode = TakeoffMode.NewCustomItem;
     this.newCustomItem = this.emptyNewCustomItemObject();
+    this.customItemQuantity = 0;
+    this.isActiveTakeoff = false;
   }
 
   onTakeOffToolbarAuditTrail() {
@@ -880,6 +903,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
+  endRun(){
+    if (this.takeoffMode === TakeoffMode.NewCustomItem) {
+      this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.onFormSubmit();
+    }
+    else {
+      this.takeoffAddItemComponent.itemQuantity.onFormSubmit();
+    }
+  }
+
   //Save the estimate item and the annotations
   commitTakeoff() {
     if (!this.isItemValid()) {
@@ -987,7 +1019,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     const { id, measureType } = this.newCustomItem;
     const customItem = { ...eventObject.estimateItem, id, measureType, drawingId: this.activeDrawing?.id, drawingName: this.activeDrawing?.name} as EstimateLineItem;
     this.stateService.setSelectedEstimateLineItem(customItem);
-    this.stateService.addEstimateItem(eventObject.estimateItem, eventObject.node);
+    this.stateService.addEstimateItem(customItem, eventObject.node);
     this.newCustomItem.quantity = eventObject.estimateItem.quantity;
     this.commitTakeoff();
   }

@@ -9,23 +9,13 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     junitReporter: {
+      ...baseConfig.junitReporter,
       outputDir: '../../testreports/systemmanager',
       outputFile: 'systemmanager.xml',
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null
+      
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html'
-        }
-      },
       dir: join(__dirname, '../../testreports/systemmanager/coverage'),
       thresholds: {
         emitWarning: false,

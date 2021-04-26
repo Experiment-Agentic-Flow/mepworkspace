@@ -393,6 +393,12 @@
     },
     "hcui-direct-costs-ui": {
       "tags": ["scope:hcui", "type:ui"]
+    },
+    "teklamep-shared-entity-details": {
+      "tags": []
+    },
+    "teklamep-shared-entity-list": {
+      "tags": []
     }
   }
 }

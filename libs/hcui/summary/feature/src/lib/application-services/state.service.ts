@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { Currency } from '@hcworkspace/utils-common';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Customer } from '@hcworkspace/hcui/mep-license/data-access';
@@ -23,12 +23,13 @@ export abstract class StateService {
   abstract isLuckinsPriceUpdateUndefined$: Observable<boolean>;
   abstract isEUContent$: Observable<boolean>;
   abstract isCHLicense$: Observable<boolean>;
-  abstract hideSystems$: Observable<boolean>;  
+  abstract hideSystems$: Observable<boolean>;
   abstract contacts$: Observable<Contact[]>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedCustomer$: Observable<Customer>;
+  abstract isFeatureWbs$: Observable<boolean>;
 
   abstract luckinsCheckForPriceUpdate();
   abstract luckinsCancelCheckForPriceUpdate();

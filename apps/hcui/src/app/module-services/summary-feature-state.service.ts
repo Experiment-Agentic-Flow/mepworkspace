@@ -8,7 +8,8 @@ import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-acce
 import { StateService } from '@hcworkspace/hcui/summary/feature';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { Currency } from '@hcworkspace/utils-common';
-import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
@@ -36,7 +37,8 @@ export class SummaryFeatureStateService extends StateService {
   isLuckinsPriceUpdateUndefined$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  hideSystems$: Observable<boolean>;  
+  hideSystems$: Observable<boolean>;
+  isFeatureWbs$: Observable<boolean>;
 
   contacts$: Observable<Contact[]>;
   selectedEstimate$: Observable<Estimate>;
@@ -65,11 +67,11 @@ export class SummaryFeatureStateService extends StateService {
     );
     this.isUKLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isEUContent$ = licenseFacade.isEUContent$;
-    this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;    
+    this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = estimatesFacade.selectedEstimate$;
-
+    this.isFeatureWbs$ = licenseFacade.featureWBS$;
     this.luckinsDatePriceUpdateAvailable$ = luckinsFacade.datePriceUpdateAvailable$;
     this.isLuckinsPriceUpdateAvailable$ = luckinsFacade.isPriceUpdatesAvailable$;
     this.isLuckinsPriceUpdateSuccess$ = luckinsFacade.isPriceUpdateSuccess$;
