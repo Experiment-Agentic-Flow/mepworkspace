@@ -12,7 +12,7 @@ export class CloseoutStateApiService extends CloseoutStateService {
   hideSystems$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
   selectedEstimate$: Observable<Estimate>;
-  featureBaseManageWBS$: Observable<boolean>;
+  isBaseManageWbsEnabled$: Observable<boolean>;
 
   constructor(
     private hideSystemsService: HideSystemsService,
@@ -24,7 +24,7 @@ export class CloseoutStateApiService extends CloseoutStateService {
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.selectedEstimate$ = this.estimateFacade.selectedEstimate$;
-    this.featureBaseManageWBS$ = this.licenseFacade.featureBaseManageWBS$;
+    this.isBaseManageWbsEnabled$ = this.licenseFacade.featureBaseManageWBS$;
   }
 
   exportEstimate(selectedEstimate: Estimate) {
