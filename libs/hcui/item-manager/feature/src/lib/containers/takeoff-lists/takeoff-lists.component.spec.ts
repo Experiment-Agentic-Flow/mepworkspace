@@ -101,7 +101,7 @@ describe('TakeoffListsComponent', () => {
   
       component.ngOnInit();
 
-      expect(component.industries).toEqual([
+      expect(component.industryList).toEqual([
         { industry: "Mechanical", localisedIndustry: "region.mechanical" },
         { industry: "Electrical", localisedIndustry: "region.electrical" }
       ]);
