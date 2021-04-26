@@ -16,7 +16,7 @@ describe('Filtering Service', () => {
         areMissingLaborItemsFiltered$: of(),
         areMissingPriceItemsFiltered$: of(),
         arePricingUpdateItemsFiltered$: of(),
-        priceUpdateEstimateLineItems$: of(),
+        priceUpdateEstimateLineItems$: of([]),
       });
 
       TestBed.configureTestingModule({
@@ -41,7 +41,9 @@ describe('Filtering Service', () => {
       stateService.selectedEstimateId$ = of('selected-estimate-id');
 
       const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
       summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
 
       const fixture = TestBed.inject(FilteringService);
 
@@ -57,6 +59,8 @@ describe('Filtering Service', () => {
 
       stateService.selectedEstimateId$ = of('selected-estimate-id');
       summaryFacade.areMissingPriceItemsFiltered$ = of(true);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
 
       const fixture = TestBed.inject(FilteringService);
 
@@ -74,6 +78,8 @@ describe('Filtering Service', () => {
 
       stateService.selectedEstimateId$ = of('selected-estimate-id');
       summaryFacade.areMissingLaborItemsFiltered$ = of(true);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
 
       const fixture = TestBed.inject(FilteringService);
 
@@ -88,8 +94,8 @@ describe('Filtering Service', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
 
       stateService.selectedEstimateId$ = of('selected-estimate-id');
-      summaryFacade.areMissingLaborItemsFiltered$ = of();
-      summaryFacade.areMissingPriceItemsFiltered$ = of();
+      summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
       summaryFacade.arePricingUpdateItemsFiltered$ = of(true);
       summaryFacade.priceUpdateEstimateLineItems$ = of(<any>[{ itemId: 'item-1' }, { itemId: 'item-2' }]);
 
@@ -113,8 +119,8 @@ describe('Filtering Service', () => {
 
       stateService.selectedEstimateId$ = estimateIdSubject.asObservable();
       summaryFacade.areMissingLaborItemsFiltered$ = isFilteringSubject.asObservable();
-      summaryFacade.areMissingPriceItemsFiltered$ = of();
-      summaryFacade.arePricingUpdateItemsFiltered$ = of();
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
       summaryFacade.priceUpdateEstimateLineItems$ = of([]);
 
       const fixture = TestBed.inject(FilteringService);
@@ -126,6 +132,52 @@ describe('Filtering Service', () => {
       estimateIdSubject.next('selected-estimate-2');
 
       expect(filterResult).toEqual([['estimateId', '=', 'selected-estimate-2']]);
+    });
+
+    it('should apply the latest active filter when the filters are changed', () => {
+      const stateService = TestBed.inject(StateService);
+      const summaryFacade = TestBed.inject(SummaryFacade);
+
+      const isFilteringLaborSubject = new BehaviorSubject(false);
+      const isFilteringMissingPriceSubject = new BehaviorSubject(false);
+      const isFilteringPriceUpdateSubject = new BehaviorSubject(false);
+
+      stateService.selectedEstimateId$ = of('selected-estimate-1');
+      summaryFacade.areMissingLaborItemsFiltered$ = isFilteringLaborSubject.asObservable();
+      summaryFacade.areMissingPriceItemsFiltered$ = isFilteringMissingPriceSubject.asObservable();
+      summaryFacade.arePricingUpdateItemsFiltered$ = isFilteringPriceUpdateSubject.asObservable();
+      summaryFacade.priceUpdateEstimateLineItems$ = of([]);
+
+      const fixture = TestBed.inject(FilteringService);
+
+      let filterResult;
+      fixture.filter$.subscribe((filter) => (filterResult = filter));
+
+      // apply missing price filter
+      isFilteringMissingPriceSubject.next(true);
+      isFilteringLaborSubject.next(false);
+      isFilteringPriceUpdateSubject.next(false);
+
+      // apply missing labor filter
+      isFilteringMissingPriceSubject.next(false);
+      isFilteringLaborSubject.next(true);
+      isFilteringPriceUpdateSubject.next(false);
+
+      // apply price update filter
+      isFilteringMissingPriceSubject.next(false);
+      isFilteringLaborSubject.next(false);
+      isFilteringPriceUpdateSubject.next(true);
+
+      // apply missing price filter again
+      isFilteringMissingPriceSubject.next(true);
+      isFilteringLaborSubject.next(false);
+      isFilteringPriceUpdateSubject.next(false);
+
+      expect(filterResult).toEqual([
+        ['estimateId', '=', 'selected-estimate-1'],
+        'and', 
+        ['netPrice', '=', 0]
+      ]);
     });
   });
 });

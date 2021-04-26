@@ -1,19 +1,26 @@
-import { Component, OnInit } from '@angular/core';
-import { Observable } from 'rxjs';
-import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { Observable, Subject } from 'rxjs';
+import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { Router } from '@angular/router';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-contacts',
   templateUrl: './contacts.component.html',
   styleUrls: ['./contacts.component.scss'],
 })
-export class ContactsComponent implements OnInit {
+export class ContactsComponent implements OnInit, CanComponentDeactivate {
   contacts$: Observable<Contact[]>;
   isSpinnerVisible$: Observable<boolean>;
   isPanelOpen$: Observable<boolean>;
+  navigateAway$: Subject<boolean> = new Subject<boolean>();
   selectedContact: Contact;
+  isFormChanged = false;
+  isEdit = false;
+  alive = true;
+  @ViewChild('contactsPanel') contactsPanel;
 
   constructor(
     private contactsFacade: ContactsFacade,
@@ -25,6 +32,15 @@ export class ContactsComponent implements OnInit {
     this.contacts$ = this.contactsFacade.contacts$;
     this.isSpinnerVisible$ = this.contactsFacade.isBusy$;
     this.isPanelOpen$ = this.contactsFacade.isPanelOpen$;
+    this.contactsFacade.alterActionContactStatus$.pipe(takeWhile(() => this.alive)).subscribe((submitContactStatus) => {
+      if (submitContactStatus) {
+        this.contactsPanel.reset();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 
   calculateName(contact: Contact) {
@@ -40,8 +56,29 @@ export class ContactsComponent implements OnInit {
   }
 
   openContactPanelForEdit(event) {
-    this.selectedContact = event.data;
+    this.selectedContact = { ...event.data }; //need for detect changes when select again same row
     this.contactsFacade.openPanel();
+  }
+
+  canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
+    if (!this.isFormChanged) {
+      this.contactsFacade.closePanel();
+      return true;
+    }
+    const navigateAway$: Subject<boolean> = new Subject<boolean>();
+    this.quitDialog().then((dialogResult: any) => {
+      if (dialogResult) {
+        this.contactsFacade.closePanel();
+      }
+      navigateAway$.next(dialogResult);
+    });
+    return navigateAway$;
+  }
+
+  private quitDialog() {
+    return this.isEdit
+      ? this.confirmationDialog.quitEditConfirmation()
+      : this.confirmationDialog.quitCreateConfirmation();
   }
 
   onOpenContactsPanel() {
@@ -71,12 +108,11 @@ export class ContactsComponent implements OnInit {
   }
 
   onDeleteContact(contactId: string) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    this.contactsFacade.deleteContact(contactId);
+  }
 
-    deleteDialog.then((dialogResult: any) => {
-      if (dialogResult) {
-        this.contactsFacade.deleteContact(contactId);
-      }
-    });
+  onFormContactChanged(formChanged: any) {
+    this.isFormChanged = formChanged.isChangedForm;
+    this.isEdit = formChanged.isEdit;
   }
 }
