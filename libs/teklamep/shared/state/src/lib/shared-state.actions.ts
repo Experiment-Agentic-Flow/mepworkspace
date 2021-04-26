@@ -5,6 +5,8 @@
 import { createAction, props } from '@ngrx/store';
 import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
 
+// -------------------------------USER-INFO--------------------------------------------
+
 /**
  * Requests the user info
  */
@@ -22,3 +24,14 @@ export const loadUserInfoSuccess = createAction(
  * Load user info failed
  */
 export const loadUserInfoFail = createAction('[User-Info] Load user info fail');
+
+// -------------------------------ERROR--------------------------------------------
+
+/** Display error Action */
+export const displayError = createAction('[General] Error', props<{ newError: any }>());
+
+/** Display warning Action */
+export const displayWarning = createAction(
+  '[General] Warning',
+  props<{ newWarning: { name: string; type: string } }>()
+);
