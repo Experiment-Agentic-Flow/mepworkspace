@@ -9,23 +9,12 @@ module.exports = function (config) {
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../testreports',
-      outputFile: 'livecount.xml',
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null,
+      ...baseConfig.junitReporter,
+      outputDir: '../../testreports/livecount',
+      outputFile: 'livecount.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html',
-        },
-      },
       dir: join(__dirname, '../../testreports/livecount/coverage'),
       thresholds: {
         emitWarning: false,
@@ -37,6 +26,5 @@ module.exports = function (config) {
         },
       },
     },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
   });
 };

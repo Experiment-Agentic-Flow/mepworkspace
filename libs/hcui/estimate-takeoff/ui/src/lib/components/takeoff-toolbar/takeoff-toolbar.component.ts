@@ -77,14 +77,10 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
   }
 
   //remove active on disabled icons.
-  resetDisabledIcons(){
+  resetDisabledIcons() {
     const active = document.getElementsByClassName('active')[0];
-    if(active) {
-      if(active.id !== "estimateTakeoffAuditTrail") {
-        if(!this.window.location.href.includes(this.ESTIMATE_TAKEOFF_URL)) {
-          active.classList.remove('active');
-        }
-      }
+    if (active && !this.window.location.href.includes(this.ESTIMATE_TAKEOFF_URL)) {
+      active.classList.remove('active');
     }
   }
 

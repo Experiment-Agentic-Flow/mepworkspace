@@ -3,7 +3,7 @@
 .summary-toolbar-container {
   margin-left: 1px;
   margin-right: 1px;
-  border: 1px solid #D0D0D7;
+  border: 1px solid $col_gray_2;
   
   .summary-toolbar {
     padding-left: 9px;
@@ -11,6 +11,23 @@
 
   .summary-toolbar-button {
     @include trimble-icon-wrapper;
+  }
+}
+
+.notifications-filter-applied {
+  font-family: Open Sans;
+  font-weight: 600;
+  font-size: 11px;
+  color: $col_gray_8;
+  font-style: normal;
+  letter-spacing: 0.0025em;
+  line-height: 15px;
+
+  a {
+    color: $col_trimble_blue_light;
+    font-weight: bold;
+    text-decoration: underline;
+    line-height: 18px;
   }
 }
 

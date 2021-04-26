@@ -32,6 +32,7 @@
       <a
         id="estimateTakeoffAuditTrail"
         class="btn btn-light trimble-icon-anchor"
+        [class.disabled]="_isAddTakeoffDisabled"
         (click)="auditTrailClicked.emit()">
         <i class="ticons ticons-history small-icon"></i>
         <span class="audit-trail-icon-text"> {{ t('auditTrail') }}</span></a>
