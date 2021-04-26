@@ -27,8 +27,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Input('panelTopPosition') public panelTopPosition: string = null;
   @Input() showBusy;
   @Input() selectedWbsNode: WbsNode;
-  @Input() isFeatureBaseManageWBS$: Observable<boolean>;
-  @Input() isManageWbsSliderOpened$: Observable<boolean>;
+  @Input() isBaseManageWbsEnabled$: Observable<boolean>;
   @Input() userId: string = undefined;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
@@ -37,7 +36,6 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Output() estimateLineItemQuantityChanged = new EventEmitter<number>();
   @Output() measureTypeChanged = new EventEmitter();
   @Output() manageWbsOptionClicked = new EventEmitter();
-  @Output() cancelManageWbs = new EventEmitter();
 
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
@@ -84,10 +82,6 @@ export class TakeoffAddItemComponent implements OnChanges {
 
   onManageWbsClicked() {
     this.manageWbsOptionClicked.emit();
-  }
-
-  onCancelManageWbs() {
-    this.cancelManageWbs.emit();
   }
 
   onMeasureTypeChanged($event) {

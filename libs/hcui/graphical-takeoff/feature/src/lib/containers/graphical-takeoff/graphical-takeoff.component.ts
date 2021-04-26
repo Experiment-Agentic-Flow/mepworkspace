@@ -51,6 +51,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isCustomItemSpinnerVisible$: Observable<boolean>;
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
+  isBaseManageWbsEnabled$: Observable<boolean>;
   estimateIndustry$;
   wbsNodes$;
   featureWbs;
@@ -167,6 +168,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   });
 
   takeoffMode: TakeoffMode = TakeoffMode.ContentSearch;
+  viewType$ = this.stateService.contentViewType$;
+  currencySymbol$ = this.stateService.currencySymbol$;
+  isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
+  selectedEstimateLineItem$ = this.stateService.selectedEstimateLineItem$;
+  currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
+  TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
+  isManageWbsSliderOpened$: Observable<boolean>;
+  isCanvasRefreshEnabled$ = this.stateService.isCanvasRefreshEnabled$;
+  selectedWbsNode$: Observable<WbsNode>;
 
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
@@ -174,17 +184,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   get uploadUrl() {
     return `${this.stateService.drawingsConvertURI}/convert`;
   }
-
-  viewType$ = this.stateService.contentViewType$;
-  currencySymbol$ = this.stateService.currencySymbol$;
-  isSliderOpened$ = this.stateService.isAddTakeoffItemSliderOpened$;
-  selectedEstimateLineItem$ = this.stateService.selectedEstimateLineItem$;
-  currentLineItemQuantity$ = this.stateService.currentLineItemQuantity$;
-  TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
-  isFeatureBaseManageWBS$: Observable<boolean>;
-  isManageWbsSliderOpened$: Observable<boolean>;
-  isCanvasRefreshEnabled$ = this.stateService.isCanvasRefreshEnabled$;
-  selectedWbsNode$: Observable<WbsNode>;
 
   constructor(
     private toolsService: ToolsService,
@@ -202,7 +201,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
     this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
-    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
+    this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
 
     this.stateService.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe(groups => this.annotationGroups = groups);

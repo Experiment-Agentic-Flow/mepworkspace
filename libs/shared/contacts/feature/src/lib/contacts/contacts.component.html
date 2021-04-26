@@ -76,6 +76,8 @@
       </dx-data-grid>
       <div>
         <mep-contacts-panel
+          #contactsPanel
+          id="contactsPanel"
           [isPanelOpen]="isPanelOpen$ | async"
           [isSpinnerVisible]="isSpinnerVisible$ | async"
           [selectedContact]="selectedContact"
