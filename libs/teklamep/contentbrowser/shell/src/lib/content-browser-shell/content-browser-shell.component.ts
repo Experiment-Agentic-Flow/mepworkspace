@@ -4,11 +4,11 @@
 
 import { Component, OnInit } from '@angular/core';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import * as fromPSState from '../../../../../productselector/shell/src/lib/+state/productselector-shell.reducer';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store, select } from '@ngrx/store';
 import { Product } from '@hcworkspace/teklamep/productselector/util';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { FORBIDDEN, UNAUTHORIZED } from 'http-status-codes';
 
 @Component({
   selector: 'mep-content-browser-shell',
@@ -21,48 +21,57 @@ export class ContentBrowserShellComponent implements OnInit {
   parsedValue: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
+  isPrimaryButtonEnabled = true;
+
   private selectedItem: Product;
 
   constructor(
-    private readonly storeTrimbleId: Store<fromPSState.TrimbleIdState>,
-    private readonly productStore: Store<fromPSState.ProductsState>,
-    private readonly userInfoStore: Store<fromSharedState.UserInfoState>
+    private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
+    private readonly errorStore: Store<fromSharedState.ErrorState>,
+    private readonly handlerService: ErrorHandlerService
   ) {}
 
   ngOnInit(): void {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
-    this.setTrimbleId();
-    this.setSelectedItem();
-
+    this.setError();
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
   }
 
   /**
-   * Sets selected item
+   * Sets error
    */
-  private setSelectedItem() {
-    this.productStore.pipe(select(fromPSState.getSelectedProduct)).subscribe((selectedItem) => {
-      this.selectedItem = selectedItem;
-    });
-  }
-  /**
-   * Sets trimble id
-   */
-  private setTrimbleId() {
-    this.storeTrimbleId.pipe(select(fromPSState.getTrimbleId)).subscribe((data) => {
-      this.foundTrimbleId = data;
-      //this.enablePrimaryButton = !!this.foundTrimbleId && this.foundTrimbleId !== UserConfig.TrimbleIdForEdit;
+  private setError() {
+    this.errorStore.pipe(select(fromSharedState.getError)).subscribe((error) => {
+      if (!error) {
+        return;
+      }
 
-      if (window.parent !== window.self && this.selectedItem !== null && window[this.boundObjectName] === undefined) {
-        this.parsedValue = JSON.stringify({
-          trimble_id: this.foundTrimbleId,
-          trimbim_url: this.selectedItem.trimbimUrl,
-        });
-      } else {
-        this.parsedValue = JSON.stringify({
-          trimble_id: this.foundTrimbleId,
-        });
+      this.handlerService.handleError(error);
+
+      this.isPrimaryButtonEnabled = false;
+
+      if (!error.status) {
+        return;
+      }
+
+      // We should trigger error even if the error status is unauthorized or forbidden
+      const errorStatus = error.status.toString();
+
+      if (error.status !== UNAUTHORIZED && error.status !== FORBIDDEN) {
+        return;
+      }
+      // if an authorization error occurs, the selector will emit the error, which will be handled by error handling service
+      const boundObjectSetErrorMethod = 'setErrorCode';
+      if (window[this.boundObjectName]) {
+        window[this.boundObjectName][boundObjectSetErrorMethod](errorStatus);
+      }
+    });
+
+    this.errorStore.pipe(select(fromSharedState.getWarning)).subscribe((warning) => {
+      // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
+      if (!!warning) {
+        this.handlerService.toggleWarning(warning);
       }
     });
   }
