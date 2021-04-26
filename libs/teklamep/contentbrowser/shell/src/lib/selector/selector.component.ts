@@ -73,8 +73,8 @@ export class SelectorComponent implements OnInit {
       this.selectedFilterIds = selectedFilterCategories.map((filter) => filter?.id);
       this.filterCategories = filterCategories;
     });
-    this.contentBrowserFacade.updateFiltersCategories(
-      this.contentDataService.getInitialData().then((data) => data) as any
+    this.contentDataService.getInitialData().then((data) => 
+      this.contentBrowserFacade.updateFiltersCategories(data as any)
     );
   }
 
