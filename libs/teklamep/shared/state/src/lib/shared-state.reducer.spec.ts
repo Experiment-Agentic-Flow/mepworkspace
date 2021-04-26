@@ -17,9 +17,9 @@ describe('Shared State reducer', () => {
       providers: [
         {
           provide: 'msdsApiUrl',
-          useValue: ''
-        }
-      ]
+          useValue: '',
+        },
+      ],
     }).compileComponents();
   });
 
@@ -38,24 +38,24 @@ describe('Shared State reducer', () => {
         [
           // unknown action
           {} as any,
-          sharedReducer.initialUserInfoState.user
+          sharedReducer.initialUserInfoState.user,
         ],
         [
           sharedActions.loadUserInfoSuccess({
-            userDetails: null
+            userDetails: null,
           }),
-          null
+          null,
         ],
         [
           sharedActions.loadUserInfoSuccess({
-            userDetails: StateMocks.userDetails
+            userDetails: StateMocks.userDetails,
           }),
-          StateMocks.userDetails
+          StateMocks.userDetails,
         ],
         [
           // load fail
           sharedActions.loadUserInfoFail(),
-          IdentifyService.userFields
+          IdentifyService.userFields,
         ]
       )
       .it('actions', (selectProductAction, expectedUserInfo) => {
@@ -65,9 +65,80 @@ describe('Shared State reducer', () => {
 
     it('selector', () => {
       const result = sharedReducer.getUserDetails({
-        UserInfo: StateMocks.mockUserInfoState
+        UserInfo: StateMocks.mockUserInfoState,
       });
       expect(result).toEqual(StateMocks.mockUserInfoState.user);
+    });
+  });
+
+  describe('Error ', () => {
+    it('undefined error state', () => {
+      const result = sharedReducer.reducerErrors(undefined, {} as any);
+      expect(result).toEqual(sharedReducer.initialErrorState);
+    });
+
+    using
+      .cases(
+        [
+          // unknown action
+          {} as any,
+          sharedReducer.initialErrorState.error,
+        ],
+        [
+          sharedActions.displayError({
+            newError: null,
+          }),
+          null,
+        ],
+        [
+          sharedActions.displayError({
+            newError: StateMocks.mockError,
+          }),
+          StateMocks.mockError,
+        ]
+      )
+      .it('error actions', (action, expectedError) => {
+        const result = sharedReducer.reducerErrors(sharedReducer.initialErrorState, action);
+        expect(result.error).toEqual(expectedError);
+      });
+
+    using
+      .cases(
+        [
+          // unknown action
+          {} as any,
+          sharedReducer.initialErrorState.warning,
+        ],
+        [
+          sharedActions.displayWarning({
+            newWarning: null,
+          }),
+          null,
+        ],
+        [
+          sharedActions.displayWarning({
+            newWarning: StateMocks.mockWarning,
+          }),
+          StateMocks.mockWarning,
+        ]
+      )
+      .it('warning actions', (action, expectedWarning) => {
+        const result = sharedReducer.reducerErrors(sharedReducer.initialErrorState, action);
+        expect(result.warning).toEqual(expectedWarning);
+      });
+
+    it('error selector', () => {
+      const result = sharedReducer.getError({
+        Error: StateMocks.mockErrorState,
+      });
+      expect(result).toEqual(StateMocks.mockErrorState.error);
+    });
+
+    it('warning selector', () => {
+      const result = sharedReducer.getWarning({
+        Error: StateMocks.mockErrorState,
+      });
+      expect(result).toEqual(StateMocks.mockErrorState.warning);
     });
   });
 });

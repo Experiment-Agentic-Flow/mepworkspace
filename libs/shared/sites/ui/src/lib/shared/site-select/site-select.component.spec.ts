@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Site } from '@hcworkspace/shared/sites/data-access';
+import { Site } from '@hcworkspace/data-models/estimate-models';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -103,8 +103,10 @@ describe('SiteSelectComponent', () => {
 
   using
     .cases([{ country: 'France' }], [{ country: '' }], [{ country: undefined }], [{ country: null }])
-    .it('should not translate country value if it is not a country code but should return an empty string', (site) => {
-      const expectedTranslation = '';
+    .it(
+      'should not translate country value if it is not a country code but should return an empty string',
+      (site) => {
+        const expectedTranslation = '';
 
       const translocoService = TestBed.inject(TranslocoService);
       const translationSpy = spyOn(translocoService, 'translate');

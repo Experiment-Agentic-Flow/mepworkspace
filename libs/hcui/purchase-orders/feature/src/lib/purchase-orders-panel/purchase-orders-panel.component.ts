@@ -1,8 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { Site } from '@hcworkspace/shared/sites/data-access';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
+import { Site, Contact, PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 
@@ -49,27 +47,36 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   onSubmit() {
     const purchaseOrder: PurchaseOrder = {
       id: this.currentSelectedPurchaseOrder.id,
-      poNumber: this.getFormValue('purchaseOrderNumber'),
+      poNumber: this.getTrimmedFormValue('purchaseOrderNumber'),
       status: this.currentStatus.type.trim(),
-      description: this.getFormValue('description'),
-      supplier: this.getSupplierFormattedName(this.getFormObject('contact')),
-      dateRequired: this.purchaseOrderForm.get('dateRequired').value,
+      description: this.getTrimmedFormValue('description'),
+      supplier: this.getSupplierFormattedName(this.getObjectFromArray(this.getFormValue('contact'))),
+      dateRequired: this.getFormValue('dateRequired'),
       creationDate: this.currentSelectedPurchaseOrder.id ? this.currentSelectedPurchaseOrder.creationDate : new Date(),
-      internalNotes: this.getFormValue('internalNotes'),
-      externalNotes: this.getFormValue('externalNotes'),
-      contact: this.getFormObject('contact'),
-      site: this.getFormObject('site'),
+      internalNotes: this.getTrimmedFormValue('internalNotes'),
+      externalNotes: this.getTrimmedFormValue('externalNotes'),
+      contact: this.getObjectFromArray(this.getFormValue('contact')),
+      site: this.getObjectFromArray(this.getFormValue('site')),
     };
 
     this.savePurchaseOrder.emit(purchaseOrder);
     this.onClosePanel();
   }
 
-  getFormObject(value: string) {
-    return this.purchaseOrderForm.get(value).value ? this.purchaseOrderForm.get(value).value[0] : null;
+  getObjectFromArray(value: any[]) {
+    // For Contact and Site data we expect an array with a single element
+    // due to the way the selectors are used
+    if (value && value.length) {
+      return value[0];
+    }
+    return null;
   }
 
-  getFormValue(formControl: string): string {
+  getFormValue(formControl: string) {
+    return this.purchaseOrderForm.get(formControl).value ? this.purchaseOrderForm.get(formControl).value : null;
+  }
+
+  getTrimmedFormValue(formControl: string) {
     return this.purchaseOrderForm.get(formControl).value ? this.purchaseOrderForm.get(formControl).value.trim() : '';
   }
 
@@ -83,7 +90,7 @@ export class PurchaseOrdersPanelComponent implements OnInit {
         return contact.email ? contact.email.trim() : '';
       }
 
-      const fullName = [firstName, lastName].join(' ');
+      const fullName = [firstName, lastName].join(' ').trim();
       const formattedName = company ? `${fullName} (${company})` : fullName;
 
       return formattedName;
@@ -103,9 +110,9 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       description: '',
       internalNotes: '',
       creationDate: '',
-      contact: null,
-      dateRequired: null,
-      site: null,
+      contact: [],
+      dateRequired: '',
+      site: [],
       externalNotes: '',
     });
 
@@ -134,9 +141,9 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       description: this.currentSelectedPurchaseOrder.description,
       internalNotes: this.currentSelectedPurchaseOrder.internalNotes,
       creationDate: this.currentSelectedPurchaseOrder.creationDate,
-      contact: this.currentSelectedPurchaseOrder.contact,
+      contact: [this.currentSelectedPurchaseOrder.contact],
       dateRequired: this.currentSelectedPurchaseOrder.dateRequired,
-      site: this.currentSelectedPurchaseOrder.site,
+      site: [this.currentSelectedPurchaseOrder.site],
       externalNotes: this.currentSelectedPurchaseOrder.externalNotes,
     };
     this.purchaseOrderForm.patchValue(newFormValues);
