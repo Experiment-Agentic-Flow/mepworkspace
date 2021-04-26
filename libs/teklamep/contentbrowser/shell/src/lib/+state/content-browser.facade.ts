@@ -15,9 +15,15 @@ export class ContentBrowserFacade {
     this.treeViewStore.dispatch(ContentBrowserActions.updateSelectedFilters({ selection }));
   }
 
-  updateFiltersCategories(selection: any[]) {
+  updateSelectedFiltersByLevel() {
+    this.treeViewStore.dispatch(ContentBrowserActions.loadDataByLevel());
+  }
+
+  updateFiltersCategories(selection: Promise<any[]>) {
     this.treeViewStore.dispatch(
-      ContentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: selection })
+      ContentBrowserActions.loadFilterCategoriesSuccess({
+        selectionElementChildren: selection.then((data) => data) as any,
+      })
     );
   }
 }

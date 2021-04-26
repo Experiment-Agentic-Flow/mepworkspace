@@ -6,6 +6,7 @@ import { Component, OnInit } from '@angular/core';
 import { FilterCategory } from '../../../../../../shared/content-search/ui/src/lib/interfaces/filter-category';
 import { combineLatest } from 'rxjs';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
+import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 
 @Component({
   selector: 'mep-selector',
@@ -64,7 +65,7 @@ export class SelectorComponent implements OnInit {
     },
   ];
 
-  constructor(private contentBrowserFacade: ContentBrowserFacade) {
+  constructor(private contentDataService: ContentDataService, private contentBrowserFacade: ContentBrowserFacade) {
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
       this.contentBrowserFacade.selectedFilterCategories$,
@@ -72,7 +73,9 @@ export class SelectorComponent implements OnInit {
       this.selectedFilterIds = selectedFilterCategories.map((filter) => filter?.id);
       this.filterCategories = filterCategories;
     });
-    this.contentBrowserFacade.updateFiltersCategories(this.mockedFilterCategories);
+    this.contentBrowserFacade.updateFiltersCategories(
+      this.contentDataService.getInitialData().then((data) => data) as any
+    );
   }
 
   ngOnInit(): void {}
@@ -87,6 +90,10 @@ export class SelectorComponent implements OnInit {
   }
   selectionChanged(event: any) {
     this.contentBrowserFacade.updateSelectedFilters(event);
-    this.contentBrowserFacade.updateFiltersCategories(this.mockedChildrenCategories);
+    console.log(event);
+    // this.contentDataService
+    //   .getManufacturerOrCategoryFilteredList('category', 'valve')
+    //   .subscribe((value) => console.log(this.contentBrowserFacade.updateFiltersCategories(value)));
+    this.contentBrowserFacade.updateSelectedFiltersByLevel();
   }
 }
