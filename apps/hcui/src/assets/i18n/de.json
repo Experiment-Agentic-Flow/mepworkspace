@@ -1458,7 +1458,7 @@
   },
   "contracts": {
     "overview": {
-      "contractsTitle": "[Aufträge]",
+      "contractsTitle": "Aufträge",
       "createNewContract":"Auftrag erstellen"
     },
     "contractsPanel": {
