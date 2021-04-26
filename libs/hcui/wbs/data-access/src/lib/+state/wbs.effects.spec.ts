@@ -393,6 +393,21 @@ describe('WbsEffects', () => {
 
       expect(effects.loadNodes$).toBeObservable(hot('a', { a: WbsActions.loadNodesError() }));
     });
+
+    it('should return loadNodes action when there is an error with retry on true', () => {
+      const forestId = 'test_forest';
+      const treeId = 'test_tree';
+      actions$ = hot('a', { a: WbsActions.loadNodes({ forestId: forestId, treeId: treeId }) });
+
+      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
+      spyOn(wbsOrganizerService, 'listNodesWithRetry').and.returnValue(cold('#', {}, { retry: true }));
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.loadNodes$).toBeObservable(
+        hot('a', { a: WbsActions.loadNodes({ forestId: forestId, treeId: treeId }) })
+      );
+    });
   });
 
   describe('prepareNodeCreation$', () => {
@@ -706,6 +721,29 @@ describe('WbsEffects', () => {
 
       expect(effects.createAdditionalTreesForForest$).toBeObservable(
         hot('a', { a: WbsActions.wbsSetupError({ message: payloadError.message, error: payloadError.error }) })
+      );
+    });
+
+    it('should return checkExistingCustomerTrees action when there is an error with retry on true', () => {
+      const forestId = 'forestId';
+      const referenceTreeIdList = [''];
+      actions$ = hot('a', {
+        a: WbsActions.createAdditionalTreesForForest({
+          forestId: forestId,
+          referenceTreeIdList: referenceTreeIdList,
+          customerId: 'test_customerId',
+        }),
+      });
+
+      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
+      spyOn(wbsOrganizerService, 'createTreeWithRetry').and.returnValue(cold('#', {}, { retry: true }));
+
+      const effects = TestBed.inject(WbsEffects);
+
+      expect(effects.createAdditionalTreesForForest$).toBeObservable(
+        hot('a', {
+          a: WbsActions.checkExistingCustomerTrees({ forestId: forestId, referenceTreeIdList: referenceTreeIdList }),
+        })
       );
     });
   });
