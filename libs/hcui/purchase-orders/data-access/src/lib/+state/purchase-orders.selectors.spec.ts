@@ -1,6 +1,4 @@
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
-import { Site } from '@hcworkspace/shared/sites/data-access';
-import { PurchaseOrder } from '../models/purchase-order';
+import { Contact, Site, PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { purchaseOrdersQuery } from './purchase-orders.selectors';
 
 describe('PurchaseOrders Selectors', () => {
