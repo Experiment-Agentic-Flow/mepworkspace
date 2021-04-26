@@ -200,7 +200,6 @@ describe('EstimateLineItemHelper', () => {
   });
 
   it('buildItemWbsMetadata() should build wbsMetadata ', () => {
-    const TREE_KEY: string = 'mepwbsbase';
     const estimateItemHelper: EstimateItemHelper = TestBed.inject(EstimateItemHelper);
 
     const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
@@ -209,6 +208,11 @@ describe('EstimateLineItemHelper', () => {
     estimateItemHelper.buildItemWbsMetadata(estimateItem, node);
 
     expect(estimateItem.wbsMetadata).not.toBeNull();
-    expect(estimateItem[`${TREE_KEY}${node.treeId}`]).toEqual(node.nodeName);
+    expect(estimateItem.wbsMetadata['workBreakdown1']).toEqual({
+      nodeId: node.id,
+      forestId: node.forestId,
+      treeId: node.treeId
+    })
+    expect(estimateItem.workBreakdown1).toEqual(node.nodeName);
   });
 });

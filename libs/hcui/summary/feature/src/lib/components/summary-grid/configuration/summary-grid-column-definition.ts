@@ -5,14 +5,36 @@ import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworks
 import { TranslocoService } from '@ngneat/transloco';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { StateService } from '../../../application-services/state.service';
+import { take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SummaryGridColumnDefinition {
   currencySymbol = '';
+  isFeatureWbs;
 
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService,
+    private stateService: StateService
+  ) {
+    //allow workBreakdown grouping only when isFeatureWbs$ fflag is enabled
+    this.stateService.isFeatureWbs$.pipe(take(1)).subscribe((isWbsFlagEnabled) => {
+      this.isFeatureWbs = isWbsFlagEnabled;
+    });
+  }
+
+  get itemId(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'itemId',
+      sortIndex: 99, // make the itemId column the last to be sorted by to maintain row position in grid.
+      sortOrder: 'asc',
+      visible: false,
+      allowSorting: true
+    });
+  }
 
   get itemType(): MEPColumnOptions {
     return createColumnOptions({
@@ -207,6 +229,16 @@ export class SummaryGridColumnDefinition {
       )})`,
       cellTemplate: 'precisionThreeCell',
       allowFiltering: true,
+    });
+  }
+
+  get workBreakdown(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'workBreakdown1',
+      caption: this.translocoService.translate('summary.grouping.workBreakdown'),
+      visible: false,
+      allowFiltering: true,
+      allowGrouping: this.isFeatureWbs
     });
   }
 

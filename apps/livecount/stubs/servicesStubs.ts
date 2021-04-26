@@ -14,3 +14,8 @@ export const mepCredentialServiceStub: MepCredentialService = <any>{
   logoutUrl: 'logout_url',
   loginAuthViaTpass: jasmine.createSpy('MepCredentialService.loginAuthViaTpass')
 };
+
+export const customerFacadeStub = <any>{
+  selectedCustomer$: of(undefined),
+  customerSelected$: of<boolean>(true),
+};

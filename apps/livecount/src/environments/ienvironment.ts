@@ -1,3 +1,5 @@
+import { Product } from "@hcworkspace/data-models/estimate-models";
+
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
   readonly production: boolean;
@@ -8,6 +10,12 @@ export interface IEnvironment {
   productId: string;
   logoutUrl: string;
   authenticationURI: string;
+
+  readonly productSKUs: Product[];
+  readonly trialproductSKUs: Product[];
+  readonly licenseURIv2: string;
+  readonly estimateURI: string;
+  readonly drawingsURI: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -21,4 +29,11 @@ export class IEnvironmentTest implements IEnvironment {
   productId = null;
   logoutUrl = null;
   authenticationURI = null;
+
+  productSKUs = null;
+  trialproductSKUs = null;
+  licenseURIv2 = null;
+
+  estimateURI = null;
+  drawingsURI = null;
 }

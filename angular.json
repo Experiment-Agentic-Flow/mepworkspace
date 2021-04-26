@@ -324,7 +324,8 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/hcui/src/styles"]
             }
-          }
+          },
+          "outputs": ["testreports/hcui"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -378,7 +379,8 @@
             "tsConfig": "libs/takeoff/tsconfig.spec.json",
             "karmaConfig": "libs/takeoff/karma.conf.js",
             "sourceMap": true
-          }
+          },
+          "outputs": ["testreports/takeoff"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -429,7 +431,8 @@
             "main": "libs/schedule-items/src/test.ts",
             "tsConfig": "libs/schedule-items/tsconfig.spec.json",
             "karmaConfig": "libs/schedule-items/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/schedule-items"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -457,7 +460,8 @@
             "main": "libs/adminpicklist/src/test.ts",
             "tsConfig": "libs/adminpicklist/tsconfig.spec.json",
             "karmaConfig": "libs/adminpicklist/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/adminpicklist"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -480,7 +484,8 @@
             "main": "libs/share/src/test.ts",
             "tsConfig": "libs/share/tsconfig.spec.json",
             "karmaConfig": "libs/share/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/share"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -503,7 +508,8 @@
             "main": "libs/ui-common/src/test.ts",
             "tsConfig": "libs/ui-common/tsconfig.spec.json",
             "karmaConfig": "libs/ui-common/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/ui-common"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -527,7 +533,8 @@
             "main": "libs/utils-common/src/test.ts",
             "tsConfig": "libs/utils-common/tsconfig.spec.json",
             "karmaConfig": "libs/utils-common/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/utils-common"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -551,7 +558,8 @@
             "main": "libs/logger/src/test.ts",
             "tsConfig": "libs/logger/tsconfig.spec.json",
             "karmaConfig": "libs/logger/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/logger"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -575,7 +583,8 @@
             "main": "libs/luckinsmodule/src/test.ts",
             "tsConfig": "libs/luckinsmodule/tsconfig.spec.json",
             "karmaConfig": "libs/luckinsmodule/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/luckinsmodule"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -610,7 +619,8 @@
             "main": "libs/content-data/src/test.ts",
             "tsConfig": "libs/content-data/tsconfig.spec.json",
             "karmaConfig": "libs/content-data/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/content-data"]
         }
       },
       "schematics": {
@@ -638,7 +648,8 @@
             "main": "libs/canvas/src/test.ts",
             "tsConfig": "libs/canvas/tsconfig.spec.json",
             "karmaConfig": "libs/canvas/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/canvas"]
         }
       }
     },
@@ -661,7 +672,8 @@
             "main": "libs/mepfeature/src/test.ts",
             "tsConfig": "libs/mepfeature/tsconfig.spec.json",
             "karmaConfig": "libs/mepfeature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/mepfeature"]
         }
       },
       "schematics": {
@@ -689,7 +701,8 @@
             "main": "libs/ipaddress/src/test.ts",
             "tsConfig": "libs/ipaddress/tsconfig.spec.json",
             "karmaConfig": "libs/ipaddress/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/ipaddress"]
         }
       },
       "schematics": {}
@@ -713,7 +726,8 @@
             "main": "libs/gainsight/src/test.ts",
             "tsConfig": "libs/gainsight/tsconfig.spec.json",
             "karmaConfig": "libs/gainsight/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/gainsight"]
         }
       },
       "schematics": {
@@ -744,7 +758,8 @@
             "main": "libs/data-models/estimate-models/src/test.ts",
             "tsConfig": "libs/data-models/estimate-models/tsconfig.spec.json",
             "karmaConfig": "libs/data-models/estimate-models/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/estimate-models"]
         }
       },
       "schematics": {
@@ -772,7 +787,8 @@
             "main": "libs/symbol-points/src/test.ts",
             "tsConfig": "libs/symbol-points/tsconfig.spec.json",
             "karmaConfig": "libs/symbol-points/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/symbol-points"]
         }
       },
       "schematics": {
@@ -937,7 +953,8 @@
             "styles": [],
             "scripts": [],
             "assets": []
-          }
+          },
+          "outputs":["testreports/livecountcustomelements"]
         }
       }
     },
@@ -2212,7 +2229,8 @@
             "main": "libs/shared/content-search/data-access/src/test.ts",
             "tsConfig": "libs/shared/content-search/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/content-search/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-content-search-data-access"]
         }
       },
       "schematics": {
@@ -2243,7 +2261,8 @@
             "main": "libs/shared/content-search/feature/src/test.ts",
             "tsConfig": "libs/shared/content-search/feature/tsconfig.spec.json",
             "karmaConfig": "libs/shared/content-search/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-content-search-feature"]
         }
       },
       "schematics": {
@@ -2274,7 +2293,8 @@
             "main": "libs/shared/content-search/ui/src/test.ts",
             "tsConfig": "libs/shared/content-search/ui/tsconfig.spec.json",
             "karmaConfig": "libs/shared/content-search/ui/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-content-search-ui"]
         }
       },
       "schematics": {
@@ -2302,7 +2322,8 @@
             "main": "libs/application-settings/src/test.ts",
             "tsConfig": "libs/application-settings/tsconfig.spec.json",
             "karmaConfig": "libs/application-settings/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/application-settings"]
         }
       },
       "schematics": {
@@ -2365,7 +2386,8 @@
             "main": "libs/hcui/closeout/data-access/src/test.ts",
             "tsConfig": "libs/hcui/closeout/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/closeout/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-closeout-data-access"]
         }
       },
       "schematics": {}
@@ -2392,7 +2414,8 @@
             "main": "libs/shared/content-providers/luckins/data-access/src/test.ts",
             "tsConfig": "libs/shared/content-providers/luckins/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/content-providers/luckins/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-content-providers-luckins-data-access"]
         }
       },
       "schematics": {
@@ -2423,7 +2446,8 @@
             "main": "libs/hcui/estimates/data-access/src/test.ts",
             "tsConfig": "libs/hcui/estimates/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/estimates/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-estimates-data-access"]
         }
       },
       "schematics": {}
@@ -2450,7 +2474,8 @@
             "main": "libs/hcui/estimates/feature/src/test.ts",
             "tsConfig": "libs/hcui/estimates/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/estimates/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-estimates-feature"]
         }
       },
       "schematics": {}
@@ -3085,7 +3110,8 @@
             "main": "libs/hcui/estimate-takeoff/data-access/src/test.ts",
             "tsConfig": "libs/hcui/estimate-takeoff/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/estimate-takeoff/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-estimate-takeoff-data-access"]
         }
       },
       "schematics": {
@@ -3120,7 +3146,8 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/hcui/src/styles"]
             }
-          }
+          },
+          "outputs": ["testreports/hcui-estimate-takeoff-feature"]
         }
       },
       "schematics": {
@@ -3155,7 +3182,8 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/hcui/src/styles"]
             }
-          }
+          },
+          "outputs": ["testreports/hcui-estimate-takeoff-ui"]
         }
       },
       "schematics": {
@@ -3186,7 +3214,8 @@
             "main": "libs/shared/content-providers/topaz/data-access/src/test.ts",
             "tsConfig": "libs/shared/content-providers/topaz/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/content-providers/topaz/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-content-providers-topaz-data-access"]
         }
       },
       "schematics": {
@@ -3249,7 +3278,8 @@
             "main": "libs/hcui/picklist/data-access/src/test.ts",
             "tsConfig": "libs/hcui/picklist/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/picklist/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-picklist-data-access"]
         }
       },
       "schematics": {
@@ -3280,7 +3310,8 @@
             "main": "libs/hcui/picklist/feature/src/test.ts",
             "tsConfig": "libs/hcui/picklist/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/picklist/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-picklist-feature"]
         }
       },
       "schematics": {
@@ -3343,7 +3374,8 @@
             "main": "libs/hcui/takeoff/data-access/src/test.ts",
             "tsConfig": "libs/hcui/takeoff/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/takeoff/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-takeoff-data-access"]
         }
       },
       "schematics": {
@@ -3374,7 +3406,8 @@
             "main": "libs/hcui/item-manager/data-access/src/test.ts",
             "tsConfig": "libs/hcui/item-manager/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/item-manager/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-item-manager-data-access"]
         }
       },
       "schematics": {}
@@ -3405,7 +3438,8 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/hcui/src/styles"]
             }
-          }
+          },
+          "outputs": ["testreports/hcui-item-manager-feature"]
         }
       },
       "schematics": {}
@@ -3432,7 +3466,8 @@
             "main": "libs/shared/terms-of-service/data-access/src/test.ts",
             "tsConfig": "libs/shared/terms-of-service/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/terms-of-service/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-terms-of-service-data-access"]
         }
       },
       "schematics": {
@@ -3463,7 +3498,8 @@
             "main": "libs/shared/terms-of-service/feature/src/test.ts",
             "tsConfig": "libs/shared/terms-of-service/feature/tsconfig.spec.json",
             "karmaConfig": "libs/shared/terms-of-service/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-terms-of-service-feature"]
         }
       },
       "schematics": {
@@ -3494,7 +3530,8 @@
             "main": "libs/shared/terms-of-service/ui/src/test.ts",
             "tsConfig": "libs/shared/terms-of-service/ui/tsconfig.spec.json",
             "karmaConfig": "libs/shared/terms-of-service/ui/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-terms-of-service-ui"]
         }
       },
       "schematics": {
@@ -3522,7 +3559,8 @@
             "main": "libs/shared/ui/src/test.ts",
             "tsConfig": "libs/shared/ui/tsconfig.spec.json",
             "karmaConfig": "libs/shared/ui/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-ui"]
         }
       },
       "schematics": {
@@ -3553,7 +3591,8 @@
             "main": "libs/shared/content-providers/building-data/data-access/src/test.ts",
             "tsConfig": "libs/shared/content-providers/building-data/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/content-providers/building-data/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-content-providers-building-data-data-access"]
         }
       },
       "schematics": {
@@ -3584,7 +3623,8 @@
             "main": "libs/hcui/closeout/feature/src/test.ts",
             "tsConfig": "libs/hcui/closeout/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/closeout/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-closeout-feature"]
         }
       },
       "schematics": {
@@ -3615,7 +3655,8 @@
             "main": "libs/hcui/drawings/data-access/src/test.ts",
             "tsConfig": "libs/hcui/drawings/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/drawings/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-drawings-data-access"]
         }
       },
       "schematics": {
@@ -3646,7 +3687,8 @@
             "main": "libs/hcui/drawings/feature/src/test.ts",
             "tsConfig": "libs/hcui/drawings/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/drawings/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-drawings-feature"]
         }
       },
       "schematics": {
@@ -3904,7 +3946,8 @@
             "styles": [],
             "scripts": [],
             "assets": []
-          }
+          },
+          "outputs": ["testreports/hangers"]
         }
       }
     },
@@ -3961,7 +4004,8 @@
             "main": "libs/hangers/data-access/src/test.ts",
             "tsConfig": "libs/hangers/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hangers/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hangers-data-access"]
         }
       },
       "schematics": {
@@ -3986,7 +4030,8 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/hcui/src/styles"]
             }
-          }
+          },
+          "outputs": ["testreports/hcui-summary-feature"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -4024,7 +4069,8 @@
             "main": "libs/hcui/summary/data-access/src/test.ts",
             "tsConfig": "libs/hcui/summary/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/summary/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-summary-data-access"]
         }
       },
       "schematics": {
@@ -4059,7 +4105,8 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/hcui/src/styles"]
             }
-          }
+          },
+          "outputs": ["testreports/hcui-graphical-takeoff-feature"]
         }
       },
       "schematics": {
@@ -4090,7 +4137,8 @@
             "main": "libs/hcui/graphical-takeoff/data-access/src/test.ts",
             "tsConfig": "libs/hcui/graphical-takeoff/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/graphical-takeoff/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-graphical-takeoff-data-access"]
         }
       },
       "schematics": {
@@ -4118,7 +4166,8 @@
             "main": "libs/hcui/wbs/data-access/src/test.ts",
             "tsConfig": "libs/hcui/wbs/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/wbs/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-wbs-data-access"]
         }
       },
       "schematics": {
@@ -4146,7 +4195,8 @@
             "main": "libs/shared/sites/feature/src/test.ts",
             "tsConfig": "libs/shared/sites/feature/tsconfig.spec.json",
             "karmaConfig": "libs/shared/sites/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-sites-feature"]
         }
       },
       "schematics": {
@@ -4177,7 +4227,8 @@
             "main": "libs/shared/sites/data-access/src/test.ts",
             "tsConfig": "libs/shared/sites/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/sites/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-sites-data-access"]
         }
       },
       "schematics": {
@@ -4205,7 +4256,8 @@
             "main": "libs/shared/sites/ui/src/test.ts",
             "tsConfig": "libs/shared/sites/ui/tsconfig.spec.json",
             "karmaConfig": "libs/shared/sites/ui/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-sites-ui"]
         }
       },
       "schematics": {
@@ -4233,7 +4285,8 @@
             "main": "libs/shared/util/src/test.ts",
             "tsConfig": "libs/shared/util/tsconfig.spec.json",
             "karmaConfig": "libs/shared/util/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-util"]
         }
       },
       "schematics": {
@@ -4264,7 +4317,8 @@
             "main": "libs/shared/contacts/data-access/src/test.ts",
             "tsConfig": "libs/shared/contacts/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/contacts/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-contacts-data-access"]
         }
       },
       "schematics": {
@@ -4295,7 +4349,8 @@
             "main": "libs/shared/contacts/feature/src/test.ts",
             "tsConfig": "libs/shared/contacts/feature/tsconfig.spec.json",
             "karmaConfig": "libs/shared/contacts/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-contacts-feature"]
         }
       },
       "schematics": {
@@ -4323,7 +4378,8 @@
             "main": "libs/shared/contacts/ui/src/test.ts",
             "tsConfig": "libs/shared/contacts/ui/tsconfig.spec.json",
             "karmaConfig": "libs/shared/contacts/ui/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-contacts-ui"]
         }
       },
       "schematics": {
@@ -4355,7 +4411,8 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/hcui/src/styles"]
             }
-          }
+          },
+          "outputs": ["testreports/hcui-shared-ui"]
         }
       },
       "schematics": {
@@ -4386,7 +4443,8 @@
             "main": "libs/hcui/mcaa/data-access/src/test.ts",
             "tsConfig": "libs/hcui/mcaa/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/mcaa/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-mcaa-data-access"]
         }
       },
       "schematics": {
@@ -4414,7 +4472,8 @@
             "main": "libs/hcui/mcaa/feature/src/test.ts",
             "tsConfig": "libs/hcui/mcaa/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/mcaa/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-mcaa-feature"]
         }
       },
       "schematics": {
@@ -4445,7 +4504,8 @@
             "main": "libs/hcui/contracts/data-access/src/test.ts",
             "tsConfig": "libs/hcui/contracts/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/contracts/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-contracts-data-access"]
         }
       },
       "schematics": {
@@ -4473,7 +4533,8 @@
             "main": "libs/hcui/contracts/ui/src/test.ts",
             "tsConfig": "libs/hcui/contracts/ui/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/contracts/ui/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-contracts-ui"]
         }
       },
       "schematics": {
@@ -4508,7 +4569,8 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/hcui/src/styles"]
             }
-          }
+          },
+          "outputs": ["testreports/hcui-contracts-feature"]
         }
       },
       "schematics": {
@@ -4539,7 +4601,8 @@
             "main": "libs/hcui/content-providers/item-library/data-access/src/test.ts",
             "tsConfig": "libs/hcui/content-providers/item-library/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/content-providers/item-library/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-content-providers-item-library-data-access"]
         }
       },
       "schematics": {
@@ -4570,7 +4633,8 @@
             "main": "libs/hcui/purchase-orders/ui/src/test.ts",
             "tsConfig": "libs/hcui/purchase-orders/ui/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/purchase-orders/ui/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-purchase-orders-ui"]
         }
       },
       "schematics": {
@@ -4601,7 +4665,8 @@
             "main": "libs/hcui/purchase-orders/feature/src/test.ts",
             "tsConfig": "libs/hcui/purchase-orders/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/purchase-orders/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-purchase-orders-feature"]
         }
       },
       "schematics": {
@@ -4632,7 +4697,8 @@
             "main": "libs/hcui/purchase-orders/data-access/src/test.ts",
             "tsConfig": "libs/hcui/purchase-orders/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/purchase-orders/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-purchase-orders-data-access"]
         }
       },
       "schematics": {
@@ -4832,7 +4898,8 @@
             "styles": [],
             "scripts": [],
             "assets": []
-          }
+          },
+          "outputs": ["testreports/constructionxchange"]
         }
       }
     },
@@ -4893,7 +4960,8 @@
             "main": "libs/shared/mep-authenticate/data-access/src/test.ts",
             "tsConfig": "libs/shared/mep-authenticate/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/mep-authenticate/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-mep-authenticate-data-access"]
         }
       },
       "schematics": {
@@ -4924,7 +4992,8 @@
             "main": "libs/hcui/mep-license/data-access/src/test.ts",
             "tsConfig": "libs/hcui/mep-license/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/mep-license/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-mep-license-data-access"]
         }
       },
       "schematics": {
@@ -4955,7 +5024,8 @@
             "main": "libs/hcui/mep-license/feature/src/test.ts",
             "tsConfig": "libs/hcui/mep-license/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/mep-license/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-mep-license-feature"]
         }
       },
       "schematics": {
@@ -4986,7 +5056,8 @@
             "main": "libs/hcui/content-providers/feature/src/test.ts",
             "tsConfig": "libs/hcui/content-providers/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/content-providers/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-content-providers-feature"]
         }
       },
       "schematics": {
@@ -5021,7 +5092,8 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/hcui/src/styles"]
             }
-          }
+          },
+          "outputs": ["testreports/hcui-estimate-export-data-access"]
         }
       },
       "schematics": {
@@ -5052,7 +5124,8 @@
             "main": "libs/shared/annotations/data-access/src/test.ts",
             "tsConfig": "libs/shared/annotations/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/annotations/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-annotations-data-access"]
         }
       },
       "schematics": {
@@ -5121,6 +5194,21 @@
                 "glob": "*",
                 "input": "libs/teklamep/shared/translations/i18n",
                 "output": "assets/i18n"
+              },
+              {
+                "glob": "**/*",
+                "input": "webgl-viewer/images/",
+                "output": "/images/"
+              },
+              {
+                "glob": "**/*",
+                "input": "webgl-viewer/fonts/",
+                "output": "/fonts/"
+              },
+              {
+                "glob": "**/*",
+                "input": "webgl-viewer-plugin-trimbim/dist/workers/",
+                "output": "/dist/workers/"
               }
             ],
             "styles": [
@@ -5304,7 +5392,8 @@
             "main": "libs/hcui/procurement-lists/data-access/src/test.ts",
             "tsConfig": "libs/hcui/procurement-lists/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/procurement-lists/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-procurement-lists-data-access"]
         }
       },
       "schematics": {
@@ -5334,8 +5423,13 @@
           "options": {
             "main": "libs/hcui/procurement-lists/feature/src/test.ts",
             "tsConfig": "libs/hcui/procurement-lists/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/procurement-lists/feature/karma.conf.js"
-          }
+            "karmaConfig": "libs/hcui/procurement-lists/feature/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
+          },
+          "outputs": ["testreports/hcui-procurement-lists-feature"]
         }
       },
       "schematics": {
@@ -5365,8 +5459,13 @@
           "options": {
             "main": "libs/hcui/procurement-lists/ui/src/test.ts",
             "tsConfig": "libs/hcui/procurement-lists/ui/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/procurement-lists/ui/karma.conf.js"
-          }
+            "karmaConfig": "libs/hcui/procurement-lists/ui/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
+          },
+          "outputs": ["testreports/hcui-procurement-lists-ui"]
         }
       },
       "schematics": {
@@ -5453,8 +5552,18 @@
             "tsConfig": "apps/livecount/tsconfig.app.json",
             "aot": true,
             "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"],
-            "styles": ["node_modules/bootstrap/dist/css/bootstrap.min.css", "apps/livecount/src/styles.scss"],
-            "scripts": []
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/devextreme/dist/css/dx.common.css",
+              "node_modules/devextreme/dist/css/dx.light.css",
+              "node_modules/@ng-select/ng-select/themes/default.theme.css",
+              "apps/livecount/src/styles.scss"
+            ],
+            "scripts": [],
+            "allowedCommonJsDependencies": [
+              "devextreme",
+              "flat"
+            ]
           },
           "configurations": {
             "dev": {
@@ -5581,7 +5690,8 @@
             "styles": [],
             "scripts": [],
             "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"]
-          }
+          },
+          "outputs":["testreports/livecount"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -5639,7 +5749,8 @@
             "main": "libs/teklamep/contentbrowser/util/src/test.ts",
             "tsConfig": "libs/teklamep/contentbrowser/util/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/contentbrowser/util/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/teklamep-contentbrowser-util"]
         }
       },
       "schematics": {
@@ -5670,7 +5781,8 @@
             "main": "libs/shared/canvas-framework/util/src/test.ts",
             "tsConfig": "libs/shared/canvas-framework/util/tsconfig.spec.json",
             "karmaConfig": "libs/shared/canvas-framework/util/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-canvas-framework-util"]
         }
       },
       "schematics": {
@@ -5701,7 +5813,8 @@
             "main": "libs/hcui/direct-costs/data-access/src/test.ts",
             "tsConfig": "libs/hcui/direct-costs/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/direct-costs/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/hcui-direct-costs-data-access"]
         }
       },
       "schematics": {
@@ -5735,7 +5848,8 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/hcui/src/styles"]
             }
-          }
+          },
+          "outputs": ["testreports/hcui-direct-costs-feature"]
         }
       },
       "schematics": {
@@ -5766,7 +5880,73 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/hcui/src/styles"]
             }
+          },
+          "outputs": ["testreports/hcui-direct-costs-ui"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "teklamep-shared-entity-details": {
+      "projectType": "library",
+      "root": "libs/teklamep/shared/entity-details",
+      "sourceRoot": "libs/teklamep/shared/entity-details/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/shared/entity-details/tsconfig.lib.json",
+              "libs/teklamep/shared/entity-details/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/entity-details/**/*"]
           }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/shared/entity-details/src/test.ts",
+            "tsConfig": "libs/teklamep/shared/entity-details/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/shared/entity-details/karma.conf.js"
+          },
+          "outputs": ["testreports/teklamep-shared-entity-details"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "teklamep-shared-entity-list": {
+      "projectType": "library",
+      "root": "libs/teklamep/shared/entity-list",
+      "sourceRoot": "libs/teklamep/shared/entity-list/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/shared/entity-list/tsconfig.lib.json",
+              "libs/teklamep/shared/entity-list/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/entity-list/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/shared/entity-list/src/test.ts",
+            "tsConfig": "libs/teklamep/shared/entity-list/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/shared/entity-list/karma.conf.js",
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+          },
+          "outputs": ["testreports/teklamep-shared-entity-list"]
         }
       },
       "schematics": {

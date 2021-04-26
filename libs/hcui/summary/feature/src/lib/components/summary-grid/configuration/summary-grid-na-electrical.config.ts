@@ -25,11 +25,11 @@ export class SummaryGridNaElectricalConfig {
       take(1),
       map(userId => `summary-grid-user-state-${userId}`)
     ).subscribe(gridStorageKey => this.options.stateStoring.storageKey = gridStorageKey);
-
   }
 
   private getGridColumns() {
     return [
+      this.columnDefinitions.itemId,
       this.columnDefinitions.itemType,
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
@@ -44,7 +44,8 @@ export class SummaryGridNaElectricalConfig {
       this.columnDefinitions.labor,
       this.columnDefinitions.priceLaborUnit,
       this.columnDefinitions.priceTotal,
-      this.columnDefinitions.laborTotal
+      this.columnDefinitions.laborTotal,
+      this.columnDefinitions.workBreakdown
     ];
   }
 }
