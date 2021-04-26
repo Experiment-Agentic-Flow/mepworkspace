@@ -38,7 +38,6 @@
               id="description"
               class="theme-input"
               formControlName="description"
-              name="description"
               bindLabel="description"
               [placeholder]="t('descriptionPlaceholder')"
               [class.invalid]="showWarningForRequiredDescription"
@@ -65,20 +64,17 @@
 
           <div id="pricingSection">
             <h4 class="pricing-title">{{ t('pricing') }}</h4>
-
-            <div>
-              <label class="theme-input-label">{{ t('quantity') }}</label>
-              <dx-number-box
-                id="quantityInput"
-                class="number-box"
-                formControlName="quantity"
-                [placeholder]="t('quantityPlaceholder')"
-                format="#,##0.00"
-                [value]="null"
-                (onValueChanged)="onQuantityChanged($event)"
-              >
-              </dx-number-box>
-            </div>
+            <label class="theme-input-label">{{ t('quantity') }}</label>
+            <dx-number-box
+              id="quantityInput"
+              class="number-box"
+              formControlName="quantity"
+              [placeholder]="t('quantityPlaceholder')"
+              format="#,##0.00"
+              [value]="null"
+              (onValueChanged)="onQuantityChanged($event)"
+            >
+            </dx-number-box>
 
             <div class="form-item">
               <label class="theme-input-label">{{ t('cost') }} ({{ currencySymbol }})</label>
