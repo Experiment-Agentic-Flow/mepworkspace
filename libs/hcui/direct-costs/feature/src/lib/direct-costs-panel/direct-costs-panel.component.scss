@@ -90,20 +90,19 @@
   }
 }
 
-.form-group {
+#formGroup {
   position: relative;
   margin: 8px 16px 0px 16px;
 }
 
-.description {
+#description {
   height: 107px;
   resize: none;
   overflow: auto;
 }
 
-.description-group {
+#descriptionGroup {
   margin-top: 12px;
-  // flex-direction: column;
 }
 
 .form-item {
@@ -114,17 +113,17 @@
   margin-bottom: 8px;
 }
 
-.pricing-section {
+#pricingSection {
   margin-top: 16px;
 }
 
-.total-value {
+#totalValue {
   border: none;
   outline: none;
   display: block;
   font-weight: 600;
 }
 
-.total-placeholder {
+#totalPlaceholder {
   font-weight: 600;
 }
