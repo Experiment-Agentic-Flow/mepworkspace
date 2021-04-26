@@ -12,6 +12,8 @@ import Utilities from './utilities';
  * TODO: delete needs revisting, it's fugly
  */
 export default class DataSerializer {
+  //TODO: move save and delete in a different class, and only do serialization here
+
   static serializeObject(objectToSerialize: any) {
     if (objectToSerialize.id === undefined) {
       objectToSerialize.id = Utilities.generateGuid();
