@@ -15,6 +15,10 @@
   .ng-input {
     position: absolute;
   }
+
+  .ng-value {
+    z-index: 1;
+  }
 }
 
 :host .workBreakdownSection ::ng-deep .wbs-section {
