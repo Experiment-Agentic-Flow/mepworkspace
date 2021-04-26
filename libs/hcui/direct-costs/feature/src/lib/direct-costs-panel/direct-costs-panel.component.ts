@@ -56,8 +56,8 @@ export class DirectCostsPanelComponent implements OnInit {
   }
 
   private createCategorySelect() {
-    let keys = Object.keys(Category);
-    let translationsKeys = Object.keys(this.translocoService.translateObject('directCosts.categories')).sort();
+    const keys = Object.keys(Category);
+    const translationsKeys = Object.keys(this.translocoService.translateObject('directCosts.categories')).sort();
 
     keys.forEach((key, index) => {
       this.categories.push({
@@ -70,8 +70,8 @@ export class DirectCostsPanelComponent implements OnInit {
   }
 
   private createStatusSelect() {
-    let keys = Object.keys(Status);
-    let translationsKeys = Object.keys(this.translocoService.translateObject('directCosts.statuses')).sort();
+    const keys = Object.keys(Status);
+    const translationsKeys = Object.keys(this.translocoService.translateObject('directCosts.statuses')).sort();
 
     keys.forEach((key, index) => {
       this.statuses.push({
