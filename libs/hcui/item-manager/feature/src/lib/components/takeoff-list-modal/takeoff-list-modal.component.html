@@ -2,10 +2,10 @@
     <form id="modalForm">
         <div id="modalHeader">
             <div id="title-div">
-                <h2 id="modalTitle">{{ data.title }}</h2>
+                <h2 id="modalTitle">{{ formData.title }}</h2>
             </div>
             <div id="close-panel-div">
-                <button id="closePanel" class="btn close-icon-holder" (click)="data.secondaryCallback(data)">
+                <button id="closePanel" class="btn close-icon-holder" (click)="formData.secondaryCallback(formData)">
                     <i class="ticons ticons-content_close"></i>
                 </button>
             </div>
@@ -14,7 +14,7 @@
         <div id="modalBody">
             <div>
                 <label id="favouriteNameLabel" class="modalLabel" for="favouriteNameInput">
-                    {{ data.name.label }}
+                    {{ formData.name.label }}
                 </label>
                 <input 
                     #itemName="ngModel" 
@@ -23,26 +23,26 @@
                     type="text" 
                     class="t-input"
                     name="favouriteNameInput" 
-                    placeholder="{{ data.name.placeholder }}" 
-                    value="{{ data.name.value }}"
-                    [(ngModel)]="data.name.value" 
-                    [uniqueItemName]="data.name.value"
-                    [sourceListToCompare]="data?.list$" />
+                    placeholder="{{ formData.name.placeholder }}" 
+                    value="{{ formData.name.value }}"
+                    [(ngModel)]="formData.name.value" 
+                    [uniqueItemName]="formData.name.value"
+                    [sourceListToCompare]="formData?.list$" />
                 <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">
-                    {{data.duplicateNameErrorMessage}}
+                    {{formData.duplicateNameErrorMessage}}
                 </div>
             </div>
 
             <div id="industry-container" [class.duplicate-error]="itemName.errors?.duplicateName">
                 <label id="favouriteIndustryLabel" class="modalLabel" for="favouriteIndustry">
-                    {{ data.industry.label }}
+                    {{ formData.industry.label }}
                 </label>
 
                 <ng-select 
-                    [items]="data.industry.industries"
+                    [items]="industryList"
                     bindLabel="localisedIndustry"
                     bindValue="industry" 
-                    [(ngModel)]="data.industry.value.industry"
+                    [(ngModel)]="formData.industry.value.industry"
                     name="industry-select-input" 
                     [clearable]="false"
                     id="industry-select-input">
@@ -50,14 +50,14 @@
             </div>
 
             <div id="modalFooter">
-                <button id="modalCancel" type="button" class="btn btn-secondary modalButton"
-                    (click)="data.secondaryCallback(data)">
-                    {{ data.cancel }}
+                <button id="modalCancel" type="button" class="btn btn-secondary modal-button"
+                    (click)="formData.secondaryCallback(formData)">
+                    {{ formData.cancel }}
                 </button>
-                <button id="modalSubmit" type="submit" class="btn btn-primary modalButton"
-                    (click)="data.primaryCallback(data)"
-                    [disabled]="!data.submitButtonIsEnabled(data.name.value) || itemName.errors">
-                    {{ data.submit }}
+                <button id="modalSubmit" type="submit" class="btn btn-primary modal-button"
+                    (click)="formData.primaryCallback(formData)"
+                    [disabled]="!formData.submitButtonIsEnabled(formData.name.value) || itemName.errors">
+                    {{ formData.submit }}
                 </button>
             </div>
         </div>

@@ -18,12 +18,12 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   @ViewChild('ItemManagerModal') modal: DxPopupComponent;
 
   alive = true;
-  companyIndustry: string = "";
+  companyIndustry = "";
   takeoffLists$: Observable<TakeoffList[]> = of([{id:"12345", name: "test", industry: "electrical"}]);  //test data until this.itemManagerFacade.takeoffLists$ is reimplemnented
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
-  industries = [];
+  industryList = [];
 
   constructor(
     private translocoService: TranslocoService, 
@@ -42,7 +42,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   ngOnInit() {
     for (const industry in DiscriminatorIndustry) {
       const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
-      this.industries.push(<any>{ industry: industry, localisedIndustry: localised });
+      this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
     }
 
   }
@@ -68,8 +68,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       },
       industry:{
         label: this.translocoService.translate('itemManager.industry'),
-        value: { industry: this.companyIndustry, localisedIndustry: this.translocoService.translate('region.' + this.companyIndustry.toLowerCase()) },
-        industries: this.industries
+        value: { industry: this.companyIndustry, localisedIndustry: this.translocoService.translate('region.' + this.companyIndustry.toLowerCase()) }       
       },     
       cancel: this.translocoService.translate('cancel'),
       submit: this.translocoService.translate('create'),

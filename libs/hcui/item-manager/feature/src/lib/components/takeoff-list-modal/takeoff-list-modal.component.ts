@@ -6,7 +6,8 @@ import { Component, Input, OnInit } from '@angular/core';
   styleUrls: ['./takeoff-list-modal.component.scss']
 })
 export class TakeoffListModalComponent implements OnInit {
-  @Input() data: any;
+  @Input() formData: any;
+  @Input() industryList: [];
   
   constructor() { }
 

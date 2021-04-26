@@ -20,10 +20,14 @@
 </div>
 
 <dx-popup #ItemManagerModal [width]="295" [height]="225" [showTitle]="false" [dragEnabled]="false" [shading]="true"
-    [closeOnOutsideClick]="true" class="favouriteDxPopup" [showCloseButton]="true"
+    [closeOnOutsideClick]="true" class="favourite-dx-popup" [showCloseButton]="true"
     [visible]="modalParameters" (onHidden)="onModalHidden($event)"
 >
   <div *dxTemplate="let data of 'content'">
-    <mep-takeoff-list-modal id="modalPopup" [data]="modalParameters"></mep-takeoff-list-modal>
+    <mep-takeoff-list-modal 
+      id="modalPopup" 
+      [formData]="modalParameters" 
+      [industryList]="industryList"
+    ></mep-takeoff-list-modal>
   </div>
 </dx-popup>
