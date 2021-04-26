@@ -12,8 +12,6 @@
     (itemDescriptionChanged)="handleCustomItemDescriptionChange($event)"
     (measureTypeChanged) = "onCustomItemMeasureTypeChanged($event)"
     (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
-    (cancelManageWbs)="toggleManageWbsSlider(false)"
-
     [isFormSubmitted$]="isCustomItemSubmitted$"
     [isSpinnerVisible$]="isCustomItemSpinnerVisible$"
     [isSwissRegion$]="isSwissRegion$"
@@ -25,8 +23,7 @@
     [featureWbs]="featureWBS$ | async"
     [wbsNodes$]="wbsNodes$"
     [selectedWbsNode]="selectedWbsNode$ | async"
-    [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
-    [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
+    [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
     [panelWidth]="382"
     [panelHeight]="'calc(100% - 48px)'"
     [panelTopPosition]="'48px'"
