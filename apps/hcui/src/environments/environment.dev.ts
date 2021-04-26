@@ -58,7 +58,7 @@ export const environment: IEnvironment = {
   luckinsURI: "https://dev-services.trimbleplatform.ninja/luckinsservice",
   luckinsURIv2: "https://dev-services.trimbleplatform.ninja/luckinsservice/v2",
   mcaaWebLemURI: "https://dev-services.trimbleplatform.ninja/mcaaweblems",
-  organizerURI: 'https://org-api.stage.connect.trimble.com/v1/',
+  organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   picklistURI: "https://dev-services.trimbleplatform.ninja/estimates/picklist",
   pricingUpdateURI: "https://dev-services.trimbleplatform.ninja/priceupdates",
   procurementListsURI: "https://dev-services.trimbleplatform.ninja/procurementlistservice/procurementlist",
