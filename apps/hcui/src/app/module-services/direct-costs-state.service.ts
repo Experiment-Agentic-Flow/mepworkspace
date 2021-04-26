@@ -1,12 +1,11 @@
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable, OnDestroy } from '@angular/core';
 import { StateService } from '@hcworkspace/hcui/direct-costs/feature';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Currency } from '@hcworkspace/utils-common';
 import { combineLatest, Observable, of } from 'rxjs';
-import { filter, map, take, takeWhile } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
