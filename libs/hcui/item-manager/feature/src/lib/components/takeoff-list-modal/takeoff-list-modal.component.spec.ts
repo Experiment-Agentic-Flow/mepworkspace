@@ -62,7 +62,7 @@ describe('TakeoffListModalComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffListModalComponent);
     component = fixture.componentInstance;
-    component.data = modalParameters;
+    component.formData = modalParameters;
     fixture.detectChanges();
   });
 
@@ -71,14 +71,14 @@ describe('TakeoffListModalComponent', () => {
   });
 
   describe('Create button', () =>{
-    it('should call the primary callback method from the data object when submit is clicked', fakeAsync(() => {
-      component.data = {
+    it('should call the primary callback method from the formData object when submit is clicked', fakeAsync(() => {
+      component.formData = {
         primaryCallback: () => {},
         name: {
           value: "test1"
         }
       }
-      const primaryCallbackSpy = spyOn(component.data, 'primaryCallback');
+      const primaryCallbackSpy = spyOn(component.formData, 'primaryCallback');
       
       const buttonElement = fixture.debugElement.query(By.css('#modalSubmit'));
       console.log(buttonElement);
@@ -90,7 +90,7 @@ describe('TakeoffListModalComponent', () => {
     }));
 
     it('should set to disabled when the name value is empty', () => {
-      component.data.submitButtonIsEnabled = () => false;
+      component.formData.submitButtonIsEnabled = () => false;
       const buttonElement = fixture.debugElement.query(By.css('#modalSubmit'));
       
       fixture.detectChanges();
@@ -99,7 +99,7 @@ describe('TakeoffListModalComponent', () => {
     });
 
     it('should not set to disabled when the name value is not empty', () => {
-      component.data.submitButtonIsEnabled = () => true;
+      component.formData.submitButtonIsEnabled = () => true;
       const buttonElement = fixture.debugElement.query(By.css('#modalSubmit'));
 
       fixture.detectChanges();
@@ -109,8 +109,8 @@ describe('TakeoffListModalComponent', () => {
   });
 
   describe('cancel button', () =>{
-    it('should call the secondary callback method from the data object when cancel is clicked', fakeAsync(() => {
-      const secondaryCallbackSpy = spyOn(component.data, 'secondaryCallback');
+    it('should call the secondary callback method from the formData object when cancel is clicked', fakeAsync(() => {
+      const secondaryCallbackSpy = spyOn(component.formData, 'secondaryCallback');
       
       const buttonElement = fixture.debugElement.query(By.css('#modalCancel'));
       console.log(buttonElement);
@@ -123,8 +123,8 @@ describe('TakeoffListModalComponent', () => {
   })
 
   describe('cancel icon', () =>{
-    it('should call the secondary callback method from the data object when cancel icon is clicked', fakeAsync(() => {
-      const secondaryCallbackSpy = spyOn(component.data, 'secondaryCallback');
+    it('should call the secondary callback method from the formData object when cancel icon is clicked', fakeAsync(() => {
+      const secondaryCallbackSpy = spyOn(component.formData, 'secondaryCallback');
       
       const buttonElement = fixture.debugElement.query(By.css('#closePanel'));
       console.log(buttonElement);
