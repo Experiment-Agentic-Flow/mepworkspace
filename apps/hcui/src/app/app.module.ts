@@ -163,11 +163,16 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { NewLayoutComponent } from './new-layout/new-layout.component';
+import { WrapperAppComponent } from './wrapper-app/wrapper-app.component';
+import { FlexLayoutModule } from '@angular/flex-layout';
+import { TopNavigationComponent } from './top-navigation/top-navigation.component';
+import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
 import { HcuiDirectCostsDataAccessModule } from '@hcworkspace/hcui/direct-costs/data-access';
 import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/feature';
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
+  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent, NewLayoutComponent, WrapperAppComponent, TopNavigationComponent, LeftNavigationComponent],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: PurchaseOrdersStateServiceInterface, useExisting: PurchaseOrdersFeatureStateService },
@@ -227,6 +232,7 @@ import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/fea
     OrchestrationFacade,
   ],
   imports: [
+    FlexLayoutModule,
     UtilsCommonModule,
     BrowserModule,
     HttpClientModule,
@@ -302,7 +308,7 @@ import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/fea
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
   ],
-  bootstrap: [AppComponent],
+  bootstrap: [WrapperAppComponent]
 })
 export class AppModule {
   constructor() {}

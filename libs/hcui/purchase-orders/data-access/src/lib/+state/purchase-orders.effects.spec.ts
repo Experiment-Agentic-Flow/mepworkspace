@@ -7,10 +7,9 @@ import { PurchaseOrdersEffects } from './purchase-orders.effects';
 import * as PurchaseOrdersActions from './purchase-orders.actions';
 import { PurchaseOrdersService } from '../services/purchase-orders.service';
 import { PurchaseOrdersFacade } from './purchase-orders.facade';
-import { PurchaseOrder } from '../models/purchase-order';
+import { Contact, Site, PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
-import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 describe('PurchaseOrdersEffects', () => {
@@ -28,6 +27,32 @@ describe('PurchaseOrdersEffects', () => {
     get loadedPurchaseOrdersStatus$() {
       return of(false);
     },
+  };
+
+  const contactMock: Contact = {
+    id: '1',
+    firstName: 'Alin',
+    lastName: 'Mihai',
+    email: 'alin.mihai@yahoo.com',
+    phoneNumber: '88725493618',
+    company: 'dev-rot',
+    addressLine1: 'Test Address',
+    addressLine2: '',
+    city: 'City Test',
+    stateProvince: '',
+    postalCode: '8726',
+    country: 'Country',
+  };
+
+  const siteMock: Site = {
+    id: '123',
+    name: '',
+    addressLine1: 'testAddress1',
+    addressLine2: 'testAddress2',
+    city: 'testCity',
+    stateProvince: 'testStateprovince',
+    postalCode: 'testPostalCode',
+    country: 'testCountry',
   };
 
   beforeEach(() => {
@@ -66,6 +91,9 @@ describe('PurchaseOrdersEffects', () => {
           dateRequired: new Date('2021-01-25T06:28:18.000Z'),
           creationDate: new Date('2021-01-25T08:28:18.000Z'),
           internalNotes: 'Notes',
+          externalNotes: 'External Notes',
+          contact: contactMock,
+          site: siteMock
         },
       ];
       const purchaseOrdersFacade = TestBed.inject(PurchaseOrdersFacade);
@@ -96,6 +124,9 @@ describe('PurchaseOrdersEffects', () => {
           dateRequired: new Date('2021-01-25T06:28:18.000Z'),
           creationDate: new Date('2021-01-25T08:28:18.000Z'),
           internalNotes: 'Notes',
+          externalNotes: 'External Notes',
+          contact: contactMock,
+          site: siteMock
         },
       ];
       const response = cold('-a|', { a: puchaseOrders });
@@ -159,6 +190,9 @@ describe('PurchaseOrdersEffects', () => {
         dateRequired: new Date('2021-01-25T06:28:18.000Z'),
         creationDate: new Date('2021-01-25T08:28:18.000Z'),
         internalNotes: 'Notes',
+        externalNotes: 'External Notes',
+        contact: contactMock,
+        site: siteMock
       };
       const action = PurchaseOrdersActions.savePurchaseOrder({ payload: purchaseOrder });
       const outcome = PurchaseOrdersActions.savePurchaseOrderSuccess({ payload: purchaseOrder });
@@ -183,6 +217,9 @@ describe('PurchaseOrdersEffects', () => {
         dateRequired: new Date('2021-01-25T06:28:18.000Z'),
         creationDate: new Date('2021-01-25T08:28:18.000Z'),
         internalNotes: 'Notes',
+        externalNotes: 'External Notes',
+        contact: contactMock,
+        site: siteMock
       };
       const error = 'Network communication error';
 
@@ -208,6 +245,9 @@ describe('PurchaseOrdersEffects', () => {
         dateRequired: new Date('2021-01-25T06:28:18.000Z'),
         creationDate: new Date('2021-01-25T08:28:18.000Z'),
         internalNotes: 'Notes',
+        externalNotes: 'External Notes',
+        contact: contactMock,
+        site: siteMock
       };
 
       const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 
 import { Store } from '@ngrx/store';
-import { PurchaseOrder } from '../models/purchase-order';
+import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import * as PurchaseOrdersAction from './purchase-orders.actions';
 import { PurchaseOrdersState } from './purchase-orders.reducer';
 import { purchaseOrdersQuery } from './purchase-orders.selectors';
