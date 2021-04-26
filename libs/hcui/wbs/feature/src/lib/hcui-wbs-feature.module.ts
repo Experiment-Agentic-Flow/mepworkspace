@@ -1,0 +1,22 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ManageWorkBreakdownsComponent } from './containers/manage-work-breakdowns/manage-work-breakdowns.component';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { DxButtonModule } from 'devextreme-angular';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+
+@NgModule({
+  imports: [
+    CommonModule,
+    HcuiSharedUiModule,
+    DxButtonModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
+  ],
+  declarations: [
+    ManageWorkBreakdownsComponent
+  ],
+  exports: [ManageWorkBreakdownsComponent]
+})
+export class HcuiWbsFeatureModule {}
