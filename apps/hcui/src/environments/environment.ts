@@ -52,6 +52,9 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/closeouts";
     //return "http://localhost:49792/closeouts";
   },
+  get connectEcomURI() {
+    return "https://ecom.stage.connect.trimble.com/v1/";
+  },
   get consumerURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/consumer";
     //return "http://localhost:49791/estimates/consumer";
@@ -128,7 +131,7 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/mcaaweblems";
   },
   get organizerURI() {
-    return 'https://org-api.connect.trimble.com/v1/';
+    return 'https://org-api.stage.connect.trimble.com/v1/';
   },
   get picklistURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/picklist";
