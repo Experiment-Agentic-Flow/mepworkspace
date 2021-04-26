@@ -3,6 +3,7 @@ import { Store } from '@ngrx/store';
 import * as ContentBrowserActions from '../+state/content-browser.actions';
 import { TreeViewState } from './content-browser.reducer';
 import { contentBrowserSelectors } from '../+state/content-browser.selectors';
+import { SearchFilterCategory } from '../models/search-filter-category';
 
 @Injectable({ providedIn: 'root' })
 export class ContentBrowserFacade {
@@ -19,10 +20,10 @@ export class ContentBrowserFacade {
     this.treeViewStore.dispatch(ContentBrowserActions.loadDataByLevel());
   }
 
-  updateFiltersCategories(selection: Promise<any[]>) {
+  updateFiltersCategories(selection: SearchFilterCategory[]) {
     this.treeViewStore.dispatch(
       ContentBrowserActions.loadFilterCategoriesSuccess({
-        selectionElementChildren: selection.then((data) => data) as any,
+        selectionElementChildren: selection
       })
     );
   }
