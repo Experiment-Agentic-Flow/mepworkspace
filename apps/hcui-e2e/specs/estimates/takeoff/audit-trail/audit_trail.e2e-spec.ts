@@ -13,7 +13,7 @@ import { TakeoffItemSliderPage } from "../../../../page-models/estimates/takeoff
 import { EstimateTakeoffPage } from '../../../../page-models/estimates/takeoff/estimate-takeoff.page';
 import { CreateCustomItemHelper } from '../../../../common/helpers/estimates/takeoff/create-custom-item.helper';
 import { SwissCustomItem1, UKCustomItem1, USCustomItem1, SwissCustomItemTakeoff1, UKCustomItemTakeoff1, USCustomItemTakeoff1 } from '../../../../common/data-setup/estimates/takeoff/custom-item.data';
-import { CHSearchItem1, UKSearchItem1, USElectricalSearchItem1 } from "../../../../common/data-setup/estimates/takeoff/search.data";
+import { SearchItemUK, SearchItemCH, SearchItemUSElectrical } from "../../../../common/data-setup/estimates/takeoff/search.data";
 import { AuditTrailPage } from '../../../../page-models/estimates/takeoff/audit-trail/audit-trail.page';
 import { CompanySettingsHelper } from '../../../../common/helpers/company-settings/company-settings.helper';
 import { EventHandler } from "../../../../common/handlers/event-handler";
@@ -54,7 +54,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwissCompany);
             await _estimatesHelper.createNewEstimate(testEstimate);
             await _drawingsPage.ClickNextBeginTakeoffButton();
-            await _searchItemHelper.SearchAndAddTakeoffItem(CHSearchItem1.CatalogNumber, 1, CHSearchItem1.Quantity);
+            await _searchItemHelper.SearchAndAddTakeoffItem(SearchItemCH.CatalogNumber, 1, SearchItemCH.Quantity);
             await _takeoffItemSliderPage.ClickCommitButton();
             await browser.sleep(5000);
             await _estimateTakeoffPage.clickCustomItemButton();
@@ -138,7 +138,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKCompany);
             await _estimatesHelper.createNewEstimate(testEstimate);
             await _drawingsPage.ClickNextBeginTakeoffButton();
-            await _searchItemHelper.SearchAndAddTakeoffItem(UKSearchItem1.CatalogNumber, 1, UKSearchItem1.Quantity);
+            await _searchItemHelper.SearchAndAddTakeoffItem(SearchItemUK.CatalogNumber, 1, SearchItemUK.Quantity);
             await _takeoffItemSliderPage.ClickCommitButton();
             await browser.sleep(5000);
             await _estimateTakeoffPage.clickCustomItemButton();
@@ -223,7 +223,7 @@ describe('Audit Trail in Full Screen Takeoff', () => {
             await _companySettingsHelper.selectIndustry(CompanySettingsResources.Electrical);
             await _estimatesHelper.createNewEstimate(testEstimate);
             await _drawingsPage.ClickNextBeginTakeoffButton();
-            await _searchItemHelper.SearchAndAddTakeoffItem(USElectricalSearchItem1.CatalogNumber, 1, USElectricalSearchItem1.Quantity);
+            await _searchItemHelper.SearchAndAddTakeoffItem(SearchItemUSElectrical.CatalogNumber, 1, SearchItemUSElectrical.Quantity);
             await _takeoffItemSliderPage.ClickCommitButton();
             await browser.sleep(5000);
             await _estimateTakeoffPage.clickCustomItemButton();
