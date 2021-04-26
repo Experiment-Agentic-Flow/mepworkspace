@@ -1,5 +1,5 @@
-import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { Observable } from "rxjs";
+import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
+import { Observable } from 'rxjs';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 export abstract class StateService {
