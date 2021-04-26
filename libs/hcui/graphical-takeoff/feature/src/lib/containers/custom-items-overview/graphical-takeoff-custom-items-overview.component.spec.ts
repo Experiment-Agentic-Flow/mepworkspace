@@ -43,7 +43,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     updateCustomItemSubmittedSource() {},
     customerWbsNodes$: EMPTY,
     lastUsedNode$: EMPTY,
-    isFeatureBaseManageWBS$: EMPTY,
+    isBaseManageWbsEnabled$: EMPTY,
     isManageWbsSliderOpened$: EMPTY,
     toggleManageWbsSlider() {},
   };

@@ -6,10 +6,11 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EffectsModule } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { translocoLoader, defaultsTranslocoConfig } from './module-configs/transloco.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
+import { estimatesConfig } from './module-configs/estimates.config';
+import { EstimatesStateService } from './module-services/estimates-state.service';
 import { MepfeatureModule } from '@hcworkspace/mepfeature';
 import { LoggerModule } from '@hcworkspace/logger';
 import { HttpinterceptService } from './services/httpintercept.service';
@@ -26,8 +27,12 @@ import { NavHeaderComponent } from './nav-header/nav-header.component';
 import { CurentUserComponent } from './curent-user/curent-user.component';
 
 // TODO: these libraries shared with hcui are not in a shared scope
-import { CustomerEffects, HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
+import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
+import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
+
+import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -41,13 +46,14 @@ import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-
         strictStateImmutability: false,
         strictActionImmutability: false,
         strictStateSerializability: false,
-        strictActionSerializability: false
-      }
+        strictActionSerializability: false,
+      },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginEffects, CustomerEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
+    HcuiEstimatesFeatureModule,
     HcuiMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
-    HcuiEstimatesDataAccessModule.forRoot({} as any), //TODO: add config
+    HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     MepfeatureModule.forRoot({} as any), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config
     TranslocoModule,
@@ -61,7 +67,7 @@ import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-
     { provide: Window, useFactory: () => window },
     {
       provide: TRANSLOCO_CONFIG,
-      useValue: defaultsTranslocoConfig as TranslocoConfig
+      useValue: defaultsTranslocoConfig as TranslocoConfig,
     },
     translocoLoader,
     {
@@ -69,6 +75,8 @@ import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-
       useClass: HttpinterceptService,
       multi: true,
     },
+
+    { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
   ],
   bootstrap: [AppComponent],
 })

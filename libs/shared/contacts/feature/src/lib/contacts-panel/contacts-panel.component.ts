@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Component({
@@ -59,7 +59,8 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   private get isContactFormChanged() {
-    return this.contactForm && !this.isOnSubmit && this.contactForm.dirty && this.contactForm.touched;  
+    const { dirty, touched } = this.contactForm;
+    return dirty && touched;
   }
 
   private updateChangedObject(isChangedForm: boolean) {
@@ -68,7 +69,7 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   private dialogResult(callback: () => any, isEdit: boolean): void {
-    if (this.isContactFormChanged) {      
+    if (this.isContactFormChanged) {
       this.quitDialog().then((dialogResult: any) => {
         if (dialogResult) {
           this.isEdit = isEdit;
@@ -93,15 +94,14 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   private resetAndPatch() {
-    this.contactForm.reset();
+    this.reset();
     this.contactForm.patchValue(this.currentSelectedContact);
   }
 
   reset() {
     this.isOnSubmit = false;
-    if (this.contactForm) {
-      this.contactForm.reset();
-    }
+    this.contactForm.reset();
+    this.updateChangedObject(false);
   }
 
   onSubmit(): void {
@@ -111,7 +111,6 @@ export class ContactsPanelComponent implements OnInit {
     }
     const contact: Contact = this.getContactFromForm();
     this.saveContact.emit(contact);
-    this.onClosePanel();
   }
 
   private getContactFromForm(): Contact {
@@ -153,8 +152,12 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   onDelete() {
-    this.isOnSubmit = true;
-    this.deleteContact.emit(this.currentSelectedContact.id);
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    deleteDialog.then((dialogResult: any) => {
+      if (dialogResult) {
+        this.deleteContact.emit(this.currentSelectedContact.id);
+      }
+    });
   }
 
   whitespaceValidator(control: AbstractControl) {

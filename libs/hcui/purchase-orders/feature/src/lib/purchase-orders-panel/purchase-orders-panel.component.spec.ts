@@ -1,5 +1,6 @@
 import { using } from 'jasmine-test-cases';
-import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { Contact, Site, PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -7,8 +8,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 
 import { PurchaseOrdersPanelComponent } from './purchase-orders-panel.component';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
-import { Site } from '@hcworkspace/shared/sites/data-access';
 
 describe('PurchaseOrdersPanelComponent', () => {
   let component: PurchaseOrdersPanelComponent;
@@ -418,42 +417,31 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(component.purchaseOrderForm.get('description').value).toEqual('Description of the Purchase Order');
     expect(component.purchaseOrderForm.get('internalNotes').value).toEqual('Notes');
     expect(component.purchaseOrderForm.get('creationDate').value).toEqual(new Date('2021-01-25T08:28:18.000Z'));
-    expect(component.purchaseOrderForm.get('contact').value).toEqual(contactMock);
+    expect(component.purchaseOrderForm.get('contact').value).toEqual([contactMock]);
     expect(component.purchaseOrderForm.get('dateRequired').value).toEqual(new Date('2021-01-25T06:28:18.000Z'));
-    expect(component.purchaseOrderForm.get('site').value).toEqual(siteMock);
+    expect(component.purchaseOrderForm.get('site').value).toEqual([siteMock]);
     expect(component.purchaseOrderForm.get('externalNotes').value).toEqual('External Notes');
   });
 
-  it('getFormObject should return a contact when there is a contact set in the field', () => {
-    component.initForm();
-    component.purchaseOrderForm.get('contact').setValue([contactMock]);
+  it('getObjectFromArray should return the first element of the array provided', () => {
+    const testArray = [contactMock]
 
-    const result = component.getFormObject('contact');
+    const result = component.getObjectFromArray(testArray);
 
     expect(result).toEqual(contactMock);
   });
 
-  it('getFormObject should return a site when there is a site set in the field', () => {
-    component.initForm();
-    component.purchaseOrderForm.get('site').setValue([siteMock]);
+  it('getObjectFromArray should return null when the array provided is empty', () => {
+    const testArray = [];
 
-    const result = component.getFormObject('site');
-
-    expect(result).toEqual(siteMock);
-  });
-
-  it('getFormObject should return a null when the value in the form is null', () => {
-    component.initForm();
-    component.purchaseOrderForm.get('contact').setValue(null);
-
-    const result = component.getFormObject('contact');
+    const result = component.getObjectFromArray(testArray);
 
     expect(result).toBeNull();
   });
 
   using
-    .cases([''], [' '], [null], [undefined])
-    .it('getFormValue should return empty string when the value in the form is invalid', (description) => {
+    .cases([null], [undefined])
+    .it('getFormValue should return null when the value in the form is invalid', (description) => {
       component.initForm();
       const purchaseOrder = {
         id: '',
@@ -463,7 +451,7 @@ describe('PurchaseOrdersPanelComponent', () => {
 
       const result = component.getFormValue('description');
 
-      expect(result).toEqual('');
+      expect(result).toBeNull();
     });
 
   it('getFormValue should return the value in the form when there is a value filled', () => {
@@ -479,17 +467,42 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(result).toEqual('test');
   });
 
-  it('getFormValue should trim the value from the form when there is a value filled', () => {
+  it('getTrimmedFormValue should return the value in the form when there is a value filled', () => {
     component.initForm();
     const purchaseOrder = {
       id: '',
-      description: 'test         ',
+      description: "test",
     };
     component.purchaseOrderForm.patchValue(purchaseOrder);
-
-    const result = component.getFormValue('description');
+    const result = component.getTrimmedFormValue('description');
 
     expect(result).toEqual('test');
+  });
+
+  it('getTrimmedFormValue should trim the value in the form when it is valid', () => {
+    component.initForm();
+    const purchaseOrder = {
+      id: '',
+      description: "   test   ",
+    };
+    component.purchaseOrderForm.patchValue(purchaseOrder);
+    const result = component.getTrimmedFormValue('description');
+
+    expect(result).toEqual('test');
+  });
+
+  using
+    .cases([null], [undefined])
+    .it('getTrimmedFormValue should return empty string when the value is invalid', (value) => {
+      component.initForm();
+    const purchaseOrder = {
+      id: '',
+      description: value,
+    };
+    component.purchaseOrderForm.patchValue(purchaseOrder);
+    const result = component.getTrimmedFormValue('description');
+
+    expect(result).toEqual('');
   });
 
   using(undefined, null)
