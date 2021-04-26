@@ -1,3 +1,4 @@
+import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
 import ActiveMode from '../+state/active-mode';
@@ -98,21 +99,32 @@ export default class ObjectEvents {
       });
     }
 
-    // delete object via keypress (del)
-    function onKeyDown(event: any) {
-      var active = Selector.getActiveObject();
-      var object = active !== null ? active[0] : null;
-      var delAll = false;
-      if (object) {
-        switch (event.which) {
-          case Constants.KEY_CODES.Delete:
-            if (event.shiftKey) {
-              delAll = true;
-            }
-            DataSerializer.deleteObject(object, { removeGroup: delAll, hardDelete: true });
-            break;
-        }
+    function onKeyDown(event) {
+      switch (event.which) {
+        case Constants.KEY_CODES.Delete:
+          deleteActiveObjects(event.shiftKey);
+          break;
+        default:
+          break;
       }
+    }
+
+    function deleteActiveObjects(removeGroup: boolean) {
+      const objects = ActiveCanvas.canvas.getActiveObjects();
+      if (objects.length < 1) {
+        return;
+      }
+
+      if (ActiveCanvas.notifyOnDelete) {
+        CallbackHandler.invoke({
+          name: Constants.CALLBACK.deleteAnnotationCallBack,
+          type: 'notify',
+          data: objects[0],
+        });
+        return;
+      }
+
+      DataSerializer.deleteObject(objects[0], { removeGroup, hardDelete: true });
     }
 
     //object added to canvas
