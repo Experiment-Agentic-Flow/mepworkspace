@@ -45,7 +45,7 @@ describe('TakeoffAddItemComponent', () => {
 
   const translocoPipeStub = <any>{ transform() {} };
 
-  const mockItemQuantityComponent = {
+  const mockItemQuantityComponent = <any>{
     clearQuantityInput() {},
   };
 

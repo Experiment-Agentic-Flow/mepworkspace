@@ -2,12 +2,38 @@ import { TestBed } from '@angular/core/testing';
 import { PurchaseOrdersConfig } from '../config/purchase-orders.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { PurchaseOrdersService } from './purchase-orders.service';
-import { PurchaseOrder } from '../models/purchase-order';
+import { Contact, Site, PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 import { HttpResponse } from '@angular/common/http';
 
 describe('PurchaseOrdersService', () => {
   const config: PurchaseOrdersConfig = <any>{};
   const uri = 'http://purchaseOrdersUri';
+
+  const contactMock: Contact = {
+    id: '1',
+    firstName: 'Alin',
+    lastName: 'Mihai',
+    email: 'alin.mihai@yahoo.com',
+    phoneNumber: '88725493618',
+    company: 'dev-rot',
+    addressLine1: 'Test Address',
+    addressLine2: '',
+    city: 'City Test',
+    stateProvince: '',
+    postalCode: '8726',
+    country: 'Country',
+  };
+
+  const siteMock: Site = {
+    id: '123',
+    name: '',
+    addressLine1: 'testAddress1',
+    addressLine2: 'testAddress2',
+    city: 'testCity',
+    stateProvince: 'testStateprovince',
+    postalCode: 'testPostalCode',
+    country: 'testCountry',
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -34,6 +60,9 @@ describe('PurchaseOrdersService', () => {
           dateRequired: new Date('2021-01-25T06:28:18.000Z'),
           creationDate: new Date('2021-01-25T08:28:18.000Z'),
           internalNotes: 'Notes',
+          externalNotes: 'External Notes',
+          contact: contactMock,
+          site: siteMock
         },
         {
           id: '222',
@@ -44,6 +73,9 @@ describe('PurchaseOrdersService', () => {
           dateRequired: new Date('2021-01-25T06:28:18.000Z'),
           creationDate: new Date('2021-01-25T08:28:18.000Z'),
           internalNotes: 'Notes',
+          externalNotes: 'External Notes',
+          contact: contactMock,
+          site: siteMock
         },
       ];
       const purchaseOrdersService: PurchaseOrdersService = TestBed.inject(PurchaseOrdersService);
@@ -111,6 +143,9 @@ describe('PurchaseOrdersService', () => {
         dateRequired: new Date('2021-01-25T06:28:18.000Z'),
         creationDate: new Date('2021-01-25T08:28:18.000Z'),
         internalNotes: 'Notes',
+        externalNotes: 'External Notes',
+        contact: contactMock,
+        site: siteMock
       };
       const purchaseOrdersService: PurchaseOrdersService = TestBed.inject(PurchaseOrdersService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -134,6 +169,9 @@ describe('PurchaseOrdersService', () => {
         dateRequired: new Date('2021-01-25T06:28:18.000Z'),
         creationDate: new Date('2021-01-25T08:28:18.000Z'),
         internalNotes: 'Notes',
+        externalNotes: 'External Notes',
+        contact: contactMock,
+        site: siteMock
       };
       const purchaseOrdersService: PurchaseOrdersService = TestBed.inject(PurchaseOrdersService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -156,6 +194,9 @@ describe('PurchaseOrdersService', () => {
         dateRequired: new Date('2021-01-25T06:28:18.000Z'),
         creationDate: new Date('2021-01-25T08:28:18.000Z'),
         internalNotes: 'Notes',
+        externalNotes: 'External Notes',
+        contact: contactMock,
+        site: siteMock
       };
       const purchaseOrdersService: PurchaseOrdersService = TestBed.inject(PurchaseOrdersService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

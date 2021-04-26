@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
-import { Contact } from '../models/contact';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ContactsService } from '../contacts.service';
 import * as ContactsActions from './contacts.actions';
 import { switchMap, map, catchError, tap, exhaustMap, withLatestFrom } from 'rxjs/operators';

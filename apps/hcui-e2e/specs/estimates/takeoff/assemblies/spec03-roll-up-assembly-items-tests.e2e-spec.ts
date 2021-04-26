@@ -75,7 +75,7 @@ describe('Full screen takeoff, Commit assemblies and roll up items tests', () =>
         })
 
         it('should display correct total price on the footer of the summary page', async () => {
-            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$1,159.27');
+            expect(await new SummaryPage().getFooterPriceTotal()).toEqual('$1,159.29'); //1159.27
         })
 
         it('should display correct total labor on the footer of the summary page', async () => {

@@ -1,9 +1,10 @@
 CODEOWNERS.destination_branch_pattern develop
 
 @@@OwnersGroup            adela_duna@trimble.com roxana_ailoaie@trimble.com matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com raluca_lapusneanu@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com sergiu_solomon@trimble.com emanuela_fenechiu@trimble.com
-@@@DaVinci                adela_duna@trimble.com roxana_ailoaie@trimble.com andrei_dos@trimble.com catalinmihai_ezaru@trimble.com mariamagdalena_marin@trimble.com sorinaandreea_ocheana@trimble.com
+@@@DaVinci                adela_duna@trimble.com roxana_ailoaie@trimble.com andrei_dos@trimble.com catalinmihai_ezaru@trimble.com mihai_costescu@trimble.com
 @@@EstimationGroup        matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com raluca_lapusneanu@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com
 @@@QAGroup                ajitkartik_mohanraja@trimble.com hemalatha_rengaramanujam@trimble.com dave_johnson@trimble.com edmund_chua@trimble.com rich_olson@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com shubhada_bhalerao@trimble.com simona_purcaroiu@trimble.com loredana_iosub@trimble.com
+@@@QAPanthersGroup        rich_olson@trimble.com ryan_kamp@trimble.com daniel_boariu@trimble.com
 @@@Pulsar                 emanuela_fenechiu@trimble.com george_folea@trimble.com
 @@@Raptor                 alex_muntean@trimble.com cristian_secheli@trimble.com dana_scanteie@trimble.com imola_csiki@trimble.com ionutalexandru_alesandrescu@trimble.com jozsef_kurta@trimble.com victor_vladu@trimble.com
 
@@ -28,6 +29,7 @@ apps/systemmanager-e2e/		   @@DaVinci
 libs/teklamep/				   @@DaVinci
 
 apps/hcui-e2e/                 @@QAGroup
+apps/livecount-e2e/            @@QAPanthersGroup
 
 apps/hcui/                                                        @@EstimationGroup
 apps/hcui/src/app/+state/                                         @@Quantum
@@ -65,6 +67,7 @@ libs/hcui/shared/ui/src/lib/components/slider-panel/	            @@Phoenix
 libs/hcui/shared/ui/src/lib/components/takeoff-add-custom-item/	  @@Quantum
 libs/hcui/shared/ui/src/lib/components/takeoff-add-item/	        @@Beethoven
 libs/hcui/shared/ui/src/lib/components/work-breakdown-selection/	@@Quantum
+libs/hcui/shared/ui/src/lib/components/price-and-labor/	          @@Beethoven
 libs/hcui/summary/	                                              @@Willow
 libs/hcui/takeoff/	                                              @@EstimationGroup
 libs/hcui/wbs/	                                                  @@Quantum
