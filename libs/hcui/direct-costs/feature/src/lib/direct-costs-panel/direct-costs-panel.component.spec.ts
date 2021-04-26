@@ -101,7 +101,7 @@ describe('DirectCostsPanelComponent', () => {
     expect(component.directCostsForm.controls['description'].value).toEqual(expectedDescription);
   });
 
-  it('should call onOpenPanel when selectedDirectCost is changed and isPanelOpenes is true', () => {
+  it('should call onOpenPanel when selectedDirectCost is changed and isPanelOpened is true', () => {
     fixture = TestBed.createComponent(DirectCostsPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -145,7 +145,7 @@ describe('DirectCostsPanelComponent', () => {
   });
 
   describe('Direct Costs form values changes', () => {
-    it('should update the quantity value and call calculateTotal() if the quantity value is changed', () => {
+    it('should call calculateTotal() if the quantity value is changed', () => {
       fixture = TestBed.createComponent(DirectCostsPanelComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -157,7 +157,7 @@ describe('DirectCostsPanelComponent', () => {
       expect(calculateTotalSpy).toHaveBeenCalled();
     });
 
-    it('should update the cost value and call calculateTotal() if the cost value is changed', () => {
+    it('should call calculateTotal() if the cost value is changed', () => {
       fixture = TestBed.createComponent(DirectCostsPanelComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
