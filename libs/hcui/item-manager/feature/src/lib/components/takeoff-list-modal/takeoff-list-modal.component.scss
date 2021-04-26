@@ -50,7 +50,7 @@ h2 {
    margin-top: 8px;
 }
 
-.modalButton {
+.modal-button {
   width: 77px;
   height: 32px;
   font-size: 12px;
@@ -67,7 +67,7 @@ button.btn.btn-primary.modalButton:disabled {
 }
 
 // Not using :host here because it will "box" the style into this child modal component
-::ng-deep .favouriteDxPopup .dx-popup-normal {
+::ng-deep .favourite-dx-popup .dx-popup-normal {
     padding: 0;
     & .dx-popup-content {
       padding: 16px;
