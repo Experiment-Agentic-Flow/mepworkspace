@@ -1,3 +1,6 @@
+import { Site } from '../sites/site';
+import { Contact } from '../contacts/contact';
+
 export interface PurchaseOrder {
   id: string;
   poNumber: string;
@@ -7,4 +10,7 @@ export interface PurchaseOrder {
   dateRequired: Date;
   creationDate: Date;
   internalNotes: string;
+  externalNotes: string;
+  contact: Contact;
+  site: Site;
 }

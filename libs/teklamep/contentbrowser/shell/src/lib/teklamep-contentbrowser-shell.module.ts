@@ -20,6 +20,7 @@ import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 
 import { TeklamepProductselectorShellModule } from 'libs/teklamep/productselector/shell/src';
 import { TeklamepSharedEntityDetailsModule } from '@hcworkspace/teklamep/shared/entity-details';
+import { TeklamepSharedEntityListModule } from '@hcworkspace/teklamep/shared/entity-list';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { NavbarSelectorComponent } from './navbar-selector/navbar-selector.component';
 import { NavbarDetailsComponent } from './navbar-details/navbar-details.component';
@@ -46,6 +47,7 @@ const routes: Routes = [
     EffectsModule.forFeature([ContentBrowserEffects]),
     TeklamepProductselectorShellModule,
     SharedUiModule,
+    TeklamepSharedEntityListModule,
   ],
   declarations: [
     ContentBrowserShellComponent,

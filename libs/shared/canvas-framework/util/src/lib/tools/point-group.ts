@@ -1,35 +1,39 @@
-import _ from "lodash";
-import ActiveCanvas from "../+state/active-canvas";
-import { ActiveKeys } from "../+state/active-keys";
-import ActiveMode from "../+state/active-mode";
-import ActiveRun from "../+state/active-run";
-import ActiveTool from "../+state/active-tool";
-import Constants from "../config/constants";
-import CallbackHandler from "../core/callback-handler";
-import DataSerializer from "../core/data-serializer";
-import ObjectFactory from "../core/object-factory";
-import Selector from "../core/selector";
-import Utilities from "../core/utilities";
+import _ from 'lodash';
+import ActiveCanvas from '../+state/active-canvas';
+import { ActiveKeys } from '../+state/active-keys';
+import ActiveMode from '../+state/active-mode';
+import ActiveRun from '../+state/active-run';
+import ActiveTool from '../+state/active-tool';
+import Constants from '../config/constants';
+import CallbackHandler from '../core/callback-handler';
+import DataSerializer from '../core/data-serializer';
+import ObjectFactory from '../core/object-factory';
+import Selector from '../core/selector';
+import Utilities from '../core/utilities';
 
 /**
-*  Creates a collection of points used to count items on the canvas.
-*  Supports an optional SVG file path that will use that to render the point, otherwise it will default to a circle.
-*
-*  CanvasManager.init calls bindToolPointSVGGroup.
-*  Set ActiveTool.name = 'pointGroup' to activate.
-*
-*  Primary use is for the Count takeoff workflow. Each click creates a new circle the quantity of which is used to update the audit trail entry.
-*
-*  Callbacks:
-*  * self.CALLBACK.getCurrentRunCallBack
-*  * self.CALLBACK.cancelRunCallBack
-*  * self.CALLBACK.endRunCallBack
-*/
+ *  Creates a collection of points used to count items on the canvas.
+ *  Supports an optional SVG file path that will use that to render the point, otherwise it will default to a circle.
+ *
+ *  CanvasManager.init calls bindToolPointSVGGroup.
+ *  Set ActiveTool.name = 'pointGroup' to activate.
+ *
+ *  Primary use is for the Count takeoff workflow. Each click creates a new circle the quantity of which is used to update the audit trail entry.
+ *
+ *  Callbacks:
+ *  * self.CALLBACK.getCurrentRunCallBack
+ *  * self.CALLBACK.cancelRunCallBack
+ *  * self.CALLBACK.endRunCallBack
+ */
 export default class PointGroupTool {
-
   static bindToolPointGroup() {
     var isPointGroup = function () {
-      return ActiveTool.tool && "pointGroup" === ActiveTool.tool.name && ActiveKeys.keys.activeCode !== 32 && ActiveMode.mode.name !== Constants.MODES.pan;
+      return (
+        ActiveTool.tool &&
+        'pointGroup' === ActiveTool.tool.name &&
+        ActiveKeys.keys.activeCode !== 32 &&
+        ActiveMode.mode.name !== Constants.MODES.pan
+      );
     };
 
     var runStarted;
@@ -40,13 +44,13 @@ export default class PointGroupTool {
 
     const options = resetOptions();
 
-    ActiveCanvas.canvas.on("mouse:up", function (event: any) {
+    ActiveCanvas.canvas.on('mouse:up', function (event: any) {
       if (isPointGroup() && event.e.button === 0 && !draggedPoint) {
         options.groupId = ActiveTool.tool.groupId;
 
         if (ActiveTool.tool.groupId) options.groupId = ActiveTool.tool.groupId;
 
-        if (ActiveTool.tool.takeoffId !== null && ActiveTool.tool.takeoffId !== "") {
+        if (ActiveTool.tool.takeoffId !== null && ActiveTool.tool.takeoffId !== '') {
           options.counted = true;
           options.takeoffId = ActiveTool.tool.takeoffId;
           options.takeoffItem = ActiveTool.tool.takeoffItem;
@@ -55,9 +59,9 @@ export default class PointGroupTool {
         if (!options.groupId) {
           options.groupId = Utilities.generateGuid();
           ActiveTool.tool.groupId = options.groupId;
-        } else if (options.groupId !== "" && ActiveTool.tool.isAddition && !additionStarted) {
+        } else if (options.groupId !== '' && ActiveTool.tool.isAddition && !additionStarted) {
           var group = Selector.getObjectGroup(options.groupId);
-          group = _.sortBy(group, "ordinal");
+          group = _.sortBy(group, 'ordinal');
           additionStarts = group.length;
           var lastPoint = _.last(group);
           options.ordinal = lastPoint.ordinal;
@@ -103,7 +107,11 @@ export default class PointGroupTool {
             ActiveCanvas.canvas.add(point);
             objectsToSave.push(point);
             ActiveRun.run = objectsToSave;
-            CallbackHandler.invoke({ name: Constants.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) } });
+            CallbackHandler.invoke({
+              name: Constants.CALLBACK.getCurrentRunCallBack,
+              type: 'notify',
+              data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) },
+            });
             ActiveCanvas.canvas.requestRenderAll();
           });
         } else {
@@ -117,7 +125,11 @@ export default class PointGroupTool {
           objectsToSave.push(point);
           ActiveRun.run = objectsToSave;
           // self.getCurrentRunCallBack();
-          CallbackHandler.invoke({ name: Constants.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) } });
+          CallbackHandler.invoke({
+            name: Constants.CALLBACK.getCurrentRunCallBack,
+            type: 'notify',
+            data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) },
+          });
           ActiveCanvas.canvas.requestRenderAll();
         }
       }
@@ -125,7 +137,7 @@ export default class PointGroupTool {
       draggedPoint = null;
     });
 
-    ActiveCanvas.canvas.on("key:down", function (e: any) {
+    ActiveCanvas.canvas.on('key:down', function (e: any) {
       if (isPointGroup() && e.which === Constants.KEY_CODES.Enter) {
         if (ActiveRun.valid) endRun(true); //need to notify the outside world to end the run
       } else if (isPointGroup() && e.which === Constants.KEY_CODES.Escape) {
@@ -149,7 +161,7 @@ export default class PointGroupTool {
       }
     });
 
-    ActiveCanvas.canvas.on("object:modified", function (e) {
+    ActiveCanvas.canvas.on('object:modified', function (e) {
       if (isPointGroup()) {
         draggedPoint = e.target;
       }
@@ -158,10 +170,17 @@ export default class PointGroupTool {
     function endRun(runEndedFromCanvas: boolean) {
       if (objectsToSave.length > 0) {
         runStarted = false;
-        if (runEndedFromCanvas) { //command came from canvas, need to tell the outside world to save the data
-          DataSerializer.saveObjects(objectsToSave, { isNew: true, unCount: false, notify: true, context: null, runEnded: runEndedFromCanvas });
+        if (runEndedFromCanvas) {
+          //command came from canvas, need to tell the outside world to save the data
+          DataSerializer.saveObjects(objectsToSave, {
+            isNew: true,
+            unCount: false,
+            notify: true,
+            context: null,
+            runEnded: runEndedFromCanvas,
+          });
         }
-        CallbackHandler.invoke({ name: Constants.CALLBACK.endRunCallBack, type: "notify", data: {} });
+        CallbackHandler.invoke({ name: Constants.CALLBACK.endRunCallBack, type: 'notify', data: {} });
         resetToolState();
       } else {
         cancelRun(!runEndedFromCanvas);
@@ -175,7 +194,11 @@ export default class PointGroupTool {
       ActiveCanvas.canvas.requestRenderAll();
       ActiveRun.run = objectsToSave;
 
-      CallbackHandler.invoke({ name: Constants.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) } });
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.getCurrentRunCallBack,
+        type: 'notify',
+        data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) },
+      });
     }
 
     function cancelRun(external: boolean) {
@@ -190,7 +213,11 @@ export default class PointGroupTool {
           }
         }
       }
-      CallbackHandler.invoke({ name: Constants.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external, groupId: options.groupId } });
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.cancelRunCallBack,
+        type: 'notify',
+        data: { external: external, groupId: options.groupId },
+      });
       resetToolState();
     }
 
@@ -225,5 +252,5 @@ export default class PointGroupTool {
         height: undefined,
       });
     }
-  };
+  }
 }

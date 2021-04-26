@@ -77,14 +77,14 @@ export class AppPage {
 
   getPlace() {
     return element(
-      by.className('ok_button dx-button dx-button-default dx-button-mode-contained dx-widget dx-button-has-text')
-    ).element(by.className('dx-button-text'));
+      by.className('container-selector-buttons')
+    ).element(by.className('ok_button'));
   }
 
   getCancel() {
     return element(
-      by.className('cancel_button dx-button dx-button-default dx-button-mode-contained dx-widget dx-button-has-text')
-    ).element(by.className('dx-button-text'));
+      by.className('container-selector-buttons')
+    ).element(by.className('cancel_button'));
   }
 
   getSelectDropDownIcon() {
