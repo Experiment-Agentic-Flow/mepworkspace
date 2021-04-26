@@ -43,6 +43,7 @@ describe('BreakremoveComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
 
+      //buttonText and removeText translations
       expect(spy).toHaveBeenCalledTimes(2);
     });
 

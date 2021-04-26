@@ -142,9 +142,10 @@ describe('BreakWorkBreakdownStructureComponent', () => {
     });
 
     it('should set currentColumnWidths.globalAdjHours to 42 if language is English', () => {
+      const globalAdjHoursValue = 42;
       fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
       component = fixture.componentInstance;
-      component.wbsBreakColumnWidths.en.globalAdjHours = 42;
+      component.wbsBreakColumnWidths.en.globalAdjHours = globalAdjHoursValue;
       const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('en');
 
       const result = component.determineColumnWidths();
@@ -152,13 +153,14 @@ describe('BreakWorkBreakdownStructureComponent', () => {
 
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.wbsBreakColumnWidths.en);
-      expect(component.currentColumnWidths.globalAdjHours).toEqual(42);
+      expect(component.currentColumnWidths.globalAdjHours).toEqual(globalAdjHoursValue);
     });
 
     it('should set currentColumnWidths.globalAdjHours to 424 if language is French', () => {
+      const globalAdjHoursValue = 424;
       fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
       component = fixture.componentInstance;
-      component.wbsBreakColumnWidths.fr.globalAdjHours = 424;
+      component.wbsBreakColumnWidths.fr.globalAdjHours = globalAdjHoursValue;
       const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('fr');
 
       const result = component.determineColumnWidths();
@@ -166,13 +168,14 @@ describe('BreakWorkBreakdownStructureComponent', () => {
 
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.wbsBreakColumnWidths.fr);
-      expect(component.currentColumnWidths.globalAdjHours).toEqual(424);
+      expect(component.currentColumnWidths.globalAdjHours).toEqual(globalAdjHoursValue);
     });
 
     it('should set currentColumnWidths.globalAdjHours to 4242 if language is German', () => {
+      const globalAdjHoursValue = 4242;
       fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
       component = fixture.componentInstance;
-      component.wbsBreakColumnWidths.de.globalAdjHours = 4242;
+      component.wbsBreakColumnWidths.de.globalAdjHours = globalAdjHoursValue;
       const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('de');
 
       const result = component.determineColumnWidths();
@@ -180,7 +183,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
 
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.wbsBreakColumnWidths.de);
-      expect(component.currentColumnWidths.globalAdjHours).toEqual(4242);
+      expect(component.currentColumnWidths.globalAdjHours).toEqual(globalAdjHoursValue);
     });
   });
 });

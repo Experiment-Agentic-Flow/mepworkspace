@@ -12,7 +12,7 @@ export class BreakremoveComponent implements OnInit, OnChanges {
   @Output() cancelRemove: EventEmitter<any> = new EventEmitter();
   @Output() removeBreakdownType: EventEmitter<boolean> = new EventEmitter();
   buttonText: string;
-  content: string;
+  translatedContent: string;
 
   constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) {}
 
@@ -37,11 +37,11 @@ export class BreakremoveComponent implements OnInit, OnChanges {
   private setContent() {
     const selectedBreakdownTypeAsString = this.selectedBreakdownType?.toString();
     if (this.selectedBreakdownType === BreakdownType.System || selectedBreakdownTypeAsString === '0') {
-      this.content = this.translocoService.translate('breakdownFactoring.removingYourSystem');
+      this.translatedContent = this.translocoService.translate('breakdownFactoring.removingYourSystem');
     } else if (this.selectedBreakdownType === BreakdownType.Drawing || selectedBreakdownTypeAsString === '1') {
-      this.content = this.translocoService.translate('breakdownFactoring.removingYourDrawing');
+      this.translatedContent = this.translocoService.translate('breakdownFactoring.removingYourDrawing');
     } else if (this.selectedBreakdownType === BreakdownType.WorkBreakdown || selectedBreakdownTypeAsString === '2') {
-      this.content = this.translocoService.translate('breakdownFactoring.removingYourWbs');
+      this.translatedContent = this.translocoService.translate('breakdownFactoring.removingYourWbs');
     }
   }
 }
