@@ -7,6 +7,7 @@ import { FilterCategory } from '../../../../../../shared/content-search/ui/src/l
 import { combineLatest } from 'rxjs';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
+import { Breadcrumb } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-selector',
@@ -16,6 +17,7 @@ import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 export class SelectorComponent implements OnInit {
   filterCategories: FilterCategory[] = [];
   selectedFilterIds: string[] = [];
+  breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
   mockedFilterCategories: FilterCategory[] = [
     {
       filterKey: 'manufacturers',
@@ -72,6 +74,7 @@ export class SelectorComponent implements OnInit {
     ]).subscribe(([filterCategories, selectedFilterCategories]) => {
       this.selectedFilterIds = selectedFilterCategories.map((filter) => filter?.id);
       this.filterCategories = filterCategories;
+      this.breadCrumbs = selectedFilterCategories.map((filter) => ({ name: filter?.filterHeading }));
     });
     this.contentDataService.getInitialData().then((data) => 
       this.contentBrowserFacade.updateFiltersCategories(data as any)
@@ -95,5 +98,10 @@ export class SelectorComponent implements OnInit {
     //   .getManufacturerOrCategoryFilteredList('category', 'valve')
     //   .subscribe((value) => console.log(this.contentBrowserFacade.updateFiltersCategories(value)));
     this.contentBrowserFacade.updateSelectedFiltersByLevel();
+  }
+
+  selectionIndexChanged(index: number) {
+    const selectedIds = this.selectedFilterIds.slice(0, index);
+    this.contentBrowserFacade.updateSelectedFilters(selectedIds);
   }
 }

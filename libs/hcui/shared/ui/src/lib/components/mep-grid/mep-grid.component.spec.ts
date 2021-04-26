@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
-import { async, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from './mep-grid.component';
-import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
 import { CommonCellTemplatesComponent } from './templates/common/common-cell-templates.component';
@@ -17,7 +17,6 @@ import {
   MEPExtensionMethods,
 } from './extensions/extension-methods';
 import { using } from 'jasmine-test-cases';
-import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -48,7 +47,7 @@ class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
 class GridWrapperComponent {}
 
 describe('MEPGridComponent', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [CommonModule, DevextremeTestDoublesModule],
       declarations: [

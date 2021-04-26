@@ -13,6 +13,7 @@ export class CustomItemPage {
   // partial ID
   CatalogNumberDisplayed = element.all(by.css('[id*=catalogNumber-]')).get(0);
   CountBased = element.all(by.id('count-based')).get(0);
+  CreateAndCommitGraphicalButton = element.all(by.id('submitQuantityForm')).get(0);
   QuantityIsArrow = element(by.css('[class="ng-arrow"]'));
   CreateButtonOnSlidout = element(by.id('btnCreateNewCustomItem'));
   CreateItemButton = element(by.id('btnCreateCustomItem'));
@@ -23,20 +24,30 @@ export class CustomItemPage {
   ItemDescriptionTextbox = element(by.id('txtItemDescription'));
   ItemLibraryBreadcrumb = element.all(by.css('[class="breadcrumb-inactive"]')).get(0);
   ItemTypeDisplayed = element.all(by.css('[id*=itemType]')).get(0);
+  ItemTypeGraphicalTextbox = element(by.id('itemTypeInput'));
   ItemTypeTextbox = element(by.id('txtItemType')).element(by.tagName('input'));
   LaborDisplayed = element.all(by.css('[id*=labor-]')).get(0);
+  LaborGraphicalTextbox = element.all(by.css('[data-test-field="labor"]')).get(0);
   LaborTextbox = element(by.id('txtLabor'));
   LengthBased = element(by.id('length-based'));
+  LengthBasedGraphical = element.all(by.css('[class="ng-option-label"]')).get(1);
   ManufacturerDisplayed = element.all(by.css('[id*=manufacturer]')).get(0);
+  ManufacturerGraphicalTextbox = element(by.id('manufacturerInput'));
   ManufacturerTextbox = element(by.id('txtManufacturer')).element(by.tagName('input'));
   MaterialDisplayed = element.all(by.css('[id*=material]')).get(0);
   MaterialTextbox = element(by.id('txtMaterial')).element(by.tagName('input'));
   PriceLaborUnitDisplayed = element.all(by.css('[id*=pricePer]')).get(0);
+  PriceLaborUnitGraphicalTextbox = element.all(by.css('[aria-rowindex="1"]')).get(0).element(by.css('[aria-colindex="2"]'));
+  PriceLaborUnitGraphicalTextbox2 = element(by.css('[class="dx-texteditor-input"]'));
   PriceLaborUnitTextbox = element(by.id('txtPricePer'));
   PriceDisplayed = element.all(by.css('[id*=price]')).get(0);
+  PriceGraphicalTextbox = element.all(by.css('[data-test-field="price"]')).get(0);
   PriceTextbox = element(by.id('txtPrice'));
   QuantityIsDisplayed = element.all(by.css('[id*=quantityIs]')).get(0);
   QuantityIsSelectorDropdown = element(by.id('quantity-is')).element(by.css('[class="ng-arrow-wrapper"]'));
+  QuantityIsGraphicalSelectorDropdown = element.all(by.id('measureTypeSelect')).get(0).element(
+    by.css('[class="ng-arrow-wrapper"]')
+  );
   SaveButton = element(by.id('btnCreateNewCustomItem'));
   SelectRow = element.all(by.css('[id*=undefined-]'));
   SizeDisplayed = element.all(by.css('[id*=sizeString]')).get(0);
@@ -52,6 +63,10 @@ export class CustomItemPage {
     await this.EventHandler.Click(this.CreateItemButton);
   }
 
+  public async ClickCreateAndCommitGraphicalButton() {
+    await this.EventHandler.Click(this.CreateAndCommitGraphicalButton);
+  }
+
   public async ClickEditPencil() {
     await this.EventHandler.Click(this.EditPencil);
   }
@@ -62,6 +77,10 @@ export class CustomItemPage {
 
   public async ClickQuantityIsSelectorDropdown() {
     await this.EventHandler.Click(this.QuantityIsSelectorDropdown);
+  }
+
+  public async ClickQuantityIsGraphicalSelectorDropdown() {
+    await this.EventHandler.Click(this.QuantityIsGraphicalSelectorDropdown);
   }
 
   public async ClickSaveButton() {
@@ -77,15 +96,39 @@ export class CustomItemPage {
     await this.EventHandler.SendKeys(value, this.ItemDescriptionTextbox);
   }
 
+  public async EnterValueInItemTypeGraphicalTextbox(value) {
+    await this.EventHandler.ClearAndClick(this.ItemTypeGraphicalTextbox);
+    await this.EventHandler.SendKeys(value, this.ItemTypeGraphicalTextbox);
+    await this.EventHandler.SendKeys(protractor.Key.TAB);
+  }
+
   public async EnterValueInItemTypeTextbox(value) {
     await this.EventHandler.ClearAndClick(this.ItemTypeTextbox);
     await this.EventHandler.SendKeys(value, this.ItemTypeTextbox);
     await this.EventHandler.SendKeys(protractor.Key.TAB);
   }
+  
+  public async EnterValueInLaborGraphicalTextbox(value) {
+    await browser
+      .actions()
+      .mouseMove(this.LaborGraphicalTextbox)
+      .perform()
+      .then(async function (x) {
+        await browser.actions().doubleClick(protractor.Button.LEFT).perform();
+      })
+      .then(async function (y) {
+        await browser.actions().sendKeys(value).perform();
+      });
+  }
 
   public async EnterValueInLaborTextbox(value) {
     await this.EventHandler.ClearAndClick(this.LaborTextbox);
     await this.EventHandler.SendKeys(value, this.LaborTextbox);
+  }
+
+  public async EnterValueInManufacturerGraphicalTextbox(value) {
+    await this.EventHandler.SendKeys(value, this.ManufacturerGraphicalTextbox);
+    await this.EventHandler.SendKeys(protractor.Key.TAB);
   }
 
   public async EnterValueInManufacturerTextbox(value) {
@@ -98,9 +141,38 @@ export class CustomItemPage {
     await this.EventHandler.SendKeys(protractor.Key.TAB);
   }
 
+  public async EnterValueInPriceLaborUnitGraphicalTextbox(value) {
+    await browser
+      .actions()
+      .mouseMove(this.PriceLaborUnitGraphicalTextbox)
+      .perform()
+      .then(async function () {
+        await browser.actions().doubleClick(protractor.Button.LEFT).perform();
+      })
+      .then(async function () {
+        await browser.actions().doubleClick(protractor.Button.LEFT).perform();
+      })
+      .then(async function () {
+        await browser.actions().sendKeys(value).perform();
+      });
+  }
+
   public async EnterValueInPriceLaborUnitTextbox(value) {
     await this.EventHandler.SendKeys(protractor.Key.BACK_SPACE, this.PriceLaborUnitTextbox);
     await this.EventHandler.SendKeys(value, this.PriceLaborUnitTextbox);
+  }
+
+  public async EnterValueInPriceGraphicalTextbox(value) {
+    await browser
+      .actions()
+      .mouseMove(this.PriceGraphicalTextbox)
+      .perform()
+      .then(async function (x) {
+        await browser.actions().doubleClick(protractor.Button.LEFT).perform();
+      })
+      .then(async function (y) {
+        await browser.actions().sendKeys(value).perform();
+      });
   }
 
   public async EnterValueInPriceTextbox(value) {
@@ -182,5 +254,9 @@ export class CustomItemPage {
 
   public async SelectLengthBased() {
     await this.EventHandler.Click(this.LengthBased);
+  }
+
+  public async SelectLengthBasedGraphical() {
+    await this.EventHandler.Click(this.LengthBasedGraphical);
   }
 } // end CustomItemPage

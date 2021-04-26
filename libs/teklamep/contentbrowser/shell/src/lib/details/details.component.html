@@ -6,9 +6,23 @@
     <span>Filters</span>
   </div>
   <div class="products-area">
-    <hcworkspace-product-list class="product-list"></hcworkspace-product-list>
+    <mep-entity-list
+      [loadEntitiesCallback]="loadCallback"
+      [resetListSubject]="resetEntityListSubject"
+      [propertiesMap]="showListProperties"
+      (selectEntity)="selectEntity($event)"
+      [propertiesVerticalView]="false"
+      [label]="entityDetailsLabel"
+      [noDataText]="entityDetailsNoSelectionText"
+    ></mep-entity-list>
   </div>
   <div class="details-area">
-    <span>Details</span>
+    <mep-entity-details
+      class="details-area"
+      [label]="entityDetailsLabel"
+      [noSelectionText]="entityDetailsNoSelectionText"
+      [entity]="product"
+      [propertiesToShow]="showDetailProperties"
+    ></mep-entity-details>
   </div>
 </div>

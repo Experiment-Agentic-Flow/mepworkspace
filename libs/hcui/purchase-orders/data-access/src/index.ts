@@ -6,4 +6,3 @@ export * from './lib/+state/purchase-orders.effects';
 export * from './lib/services/purchase-orders-resolver.service';
 export * from './lib/hcui-purchase-orders-data-access.module';
 export * from './lib/config/purchase-orders.config';
-export * from './lib/models/purchase-order';

@@ -119,6 +119,15 @@ describe('GraphicalTakeoffComponent', () => {
     @Output() public close = new EventEmitter<boolean>();
   }
 
+  const mockGraphicalTakeoffCustomItemsOverview = <any>{
+    takeoffAddCustomItem: {
+      itemQuantity: {
+        onFormSubmit: ()=>{},
+        clearQuantityInput: ()=>{}
+      }
+    }
+  }
+
   beforeEach(
     waitForAsync(() => {
       const toolsServiceStub = <any>{
@@ -474,18 +483,27 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.addCustomItemSliderOpen).toBe(false);
     });
 
-    it('should set activeBottomPanel to addCustomItem on onTakeOffToolbarAddCustomItem call and set addCustomItemSliderOpen to true and call toggleAddTakeoffItemSlider setting the value to false', () => {
+    it(`onTakeOffToolbarAddCustomItem should do the following:
+          set activeBottomPanel to addCustomItem 
+          call and set addCustomItemSliderOpen to true 
+          call toggleAddTakeoffItemSlider setting the value to false
+          set customItemQuantity to 0
+          set isActiveTakeoff to false`, () => {
       component.activeBottomPanel = null;
       component.addCustomItemSliderOpen = false;
+      component.isActiveTakeoff = true;
+      component.customItemQuantity = 56;
       const stateService = TestBed.inject(StateService);
 
       spyOn(stateService, 'toggleAddTakeoffItemSlider');
-
+      
       component.onTakeOffToolbarAddCustomItem();
 
       expect(component.activeBottomPanel).toBe('addCustomItem');
       expect(component.addCustomItemSliderOpen).toBe(true);
       expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
+      expect(component.isActiveTakeoff).toBe(false);
+      expect(component.customItemQuantity).toBe(0);
     });
 
     it('should set activeBottomPanel to auditTrail on onTakeOffToolbarAuditTrail call and set addCustomItemSliderOpen to false', () => {
@@ -656,17 +674,19 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.activeCommandId).toEqual(null);
     }));
 
-    it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item', () => {
+    it('currentLineItemQuantity$ from state service should set the quantity field on the estimate line item and the customItemQuantity', () => {
       const stateService = TestBed.inject(StateService);
       stateService.takeoffQuantityChanged = jasmine.createSpy('takeoffQuantityChanged');
 
       component.estimateLineItem = <EstimateLineItem>{ quantity: 0 };
       component.currentLineItemQuantity$ = of(3);
+      component.customItemQuantity = 0;
 
       component.ngOnInit();
       fixture.detectChanges();
 
       expect(stateService.takeoffQuantityChanged).toHaveBeenCalledWith(3);
+      expect(component.customItemQuantity).toBe(3);
     });
 
     it('currentLineItemQuantity$ from state service should set the quantity field on the new custom item object when the takeoff mode is new custom item', () => {
@@ -1088,6 +1108,24 @@ describe('GraphicalTakeoffComponent', () => {
         );
       });
 
+      it('onScaleChanged() when no drawing set calls updateAnnotationsAndEstimateItemsForScaleChange() with drawing id undefined', () => {
+        const updateAnnotationsAndEstimateItemsForScaleChangeSpy = spyOn(
+          component,
+          'updateAnnotationsAndEstimateItemsForScaleChange'
+        );
+
+        const mockDrawingId = '1234';
+        const mockScale = <any>{ previousScale: { id: 'test-scale-1' }, newScale: { id: 'test-scale-2' } };
+
+        component.activeDrawing = null;
+        component.onScaleChanged(mockScale);
+        expect(updateAnnotationsAndEstimateItemsForScaleChangeSpy).toHaveBeenCalledWith(
+          { id: 'test-scale-1' },
+          { id: 'test-scale-2' },
+         undefined
+        );
+      });
+
       it('updateAnnotationsAndEstimateItemsForScaleChange() calculates the scale multiplier and calls updateAnnotationsAndEstimateItemsForScaleChange() on the state service when there are active annotations', () => {
         const stateService = TestBed.inject(StateService);
         const updateAnnotationsAndEstimateItemsForScaleChangeSpy = spyOn(
@@ -1276,15 +1314,15 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateCurrentAnnotationGroupSpy).not.toHaveBeenCalled();
       });
 
-      it('should call commitTakeoff when called with endRunCallBack', () => {
+      it('should call EndRun when called with endRunCallBack', () => {
         const stateService = TestBed.inject(StateService);
-        spyOn(component, 'commitTakeoff');
+        spyOn(component, 'endRun');
         const event = { name: CANVAS_CALLBACK.endRunCallBack, data: { takeoffId: null, groupId: "groupId_234" } };
 
         component.onNotifyUser(event);
         fixture.detectChanges();
 
-        expect(component.commitTakeoff).toHaveBeenCalled();
+        expect(component.endRun).toHaveBeenCalled();
       });
       it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true when called with deleteAnnotationCallBack', () => {
         const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
@@ -1368,23 +1406,98 @@ describe('GraphicalTakeoffComponent', () => {
       });
     });
 
-    describe('processCommandRequest', () => {
-      it('should call onCancelForm when Command is cancelRun', () => {
-        const onCancelFormSpy = spyOn(component, 'onCancelForm');
-
-        component.processCommandRequest(COMMAND.cancelRun);
-
-        expect(onCancelFormSpy).toHaveBeenCalledWith();
-      });
-
-      it('should call onCommit when Command is endRun', () => {
-
-        const onCommitSpy = spyOn(component, 'commitTakeoff');
+    describe('endRun', () => {
+      it('should call takeoffAddCustomItem.itemQuantity.onFormSubmit() when takeoff mode is new custom item', () => {
+        component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview = mockGraphicalTakeoffCustomItemsOverview;
+        const submitSpy = spyOn(component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity, 'onFormSubmit');
+        component.takeoffMode = TakeoffMode.NewCustomItem;
 
         component.processCommandRequest(COMMAND.endRun);
 
-        expect(onCommitSpy).toHaveBeenCalledWith();
+        expect(submitSpy).toHaveBeenCalled();
       });
+
+      it('should call takeoffAddItemComponent.itemQuantity.onFormSubmit() when takeoff mode is existing custom item', () => {
+        component.takeoffAddItemComponent = <any>{ itemQuantity: { onFormSubmit: ()=>{} } };
+        const submitSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'onFormSubmit');
+        component.takeoffMode = TakeoffMode.ExistingCustomItem;
+
+        component.processCommandRequest(COMMAND.endRun);
+
+        expect(submitSpy).toHaveBeenCalled();
+      });
+
+      it('should call takeoffAddItemComponent.itemQuantity.onFormSubmit() when takeoff mode is content search', () => {
+        component.takeoffAddItemComponent = <any>{ itemQuantity: { onFormSubmit: ()=>{} } };
+        const submitSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'onFormSubmit');
+        component.takeoffMode = TakeoffMode.ContentSearch;
+
+        component.processCommandRequest(COMMAND.endRun);
+
+        expect(submitSpy).toHaveBeenCalled();
+      });
+    })
+
+    describe('processCommandRequest', () => {
+      it('should call this.onCancelForm() and takeoffAddCustomItem.itemQuantity.clearQuantityInput() when command is cancelRun and takeoff mode is new custom item', () => {
+        component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview = mockGraphicalTakeoffCustomItemsOverview;
+        const clearItemSpy = spyOn(component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity, 'clearQuantityInput');
+        const onCancelFormSpy = spyOn(component, 'onCancelForm');
+        component.takeoffMode = TakeoffMode.NewCustomItem;
+
+        component.processCommandRequest(COMMAND.cancelRun);
+
+        expect(clearItemSpy).toHaveBeenCalled();
+        expect(onCancelFormSpy).toHaveBeenCalled();
+      });
+
+      it('should call takeoffAddCustomItem.itemQuantity.clearQuantityInput() and takeoffAddItemComponent.itemQuantity.cancelForm() when command is cancelRun and takeoff mode is existing item', () => {
+        component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview = mockGraphicalTakeoffCustomItemsOverview;
+        component.takeoffAddItemComponent = <any>{ itemQuantity: { cancelForm: ()=>{} } };
+        const clearItemSpy = spyOn(component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity, 'clearQuantityInput');
+        const cancelSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'cancelForm');
+        component.takeoffMode = TakeoffMode.ExistingCustomItem;
+
+        component.processCommandRequest(COMMAND.cancelRun);
+
+        expect(clearItemSpy).toHaveBeenCalled();
+        expect(cancelSpy).toHaveBeenCalled();
+      });
+
+      it('should call takeoffAddItemComponent.itemQuantity.cancelForm() when command is cancelRun and takeoff mode is content search', () => {
+        component.takeoffAddItemComponent = <any>{ itemQuantity: { cancelForm: ()=>{} } };
+        const cancelSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'cancelForm');
+        component.takeoffMode = TakeoffMode.ContentSearch;
+
+        component.processCommandRequest(COMMAND.cancelRun);
+
+        expect(cancelSpy).toHaveBeenCalled();
+      });
+
+      it('should do nothing when command is cancelRun and takeoff mode is null', () => {
+        component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview = mockGraphicalTakeoffCustomItemsOverview;
+        component.takeoffAddItemComponent = <any>{ itemQuantity: { cancelForm: ()=>{} } };
+        const clearItemSpy = spyOn(component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity, 'clearQuantityInput');
+        const cancelSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'cancelForm');
+        component.takeoffMode = null;
+
+        component.processCommandRequest(COMMAND.cancelRun);
+
+        expect(clearItemSpy).not.toHaveBeenCalled();
+        expect(cancelSpy).not.toHaveBeenCalled();
+      });
+
+      it('should call EndRun when command is endRun', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(component, 'endRun');       
+
+        component.processCommandRequest(COMMAND.endRun);
+        fixture.detectChanges();
+
+        expect(component.endRun).toHaveBeenCalled();
+      });
+
+      
     });
 
     describe('clearActiveCommand', () => {
@@ -1628,12 +1741,13 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('test defaults overwritten', () => {
-    it('should set isNoDrawing to true, if selectedDrawing name is No drawing', () => {
+    it('should set isNoDrawing to true, if selectedDrawing is not a digital drawing', () => {
       const stateService = TestBed.inject(StateService);
 
       const newDrawing = <any>{
         id: 'mockDrawingId2',
         name: 'No drawing',
+        isDigitalDrawing: false
       };
 
       stateService.selectedDrawing$ = of(newDrawing);
@@ -1647,12 +1761,13 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isNoDrawing).toBe(true);
     });
 
-    it('should set isNoDrawing to false, if selectedDrawing name is not No drawing', () => {
+    it('should set isNoDrawing to false, if selectedDrawing is a digital drawing', () => {
       const stateService = TestBed.inject(StateService);
 
       const newDrawing = <any>{
         id: 'mockDrawingId2',
         name: 'other Drawing',
+        isDigitalDrawing: true
       };
 
       stateService.selectedDrawing$ = of(newDrawing);
@@ -1865,6 +1980,36 @@ describe('GraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.currentAnnotation$ = of(<any>{
         annotations: [],
+      });
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isActiveTakeoff = true;
+
+      fixture.detectChanges();
+      flush();
+
+      expect(component.isActiveTakeoff).toBe(false);
+    }));
+
+    it('should set isActiveTakeoff to false if currentAnnotation group is null', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.currentAnnotation$ = of(null);
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isActiveTakeoff = true;
+
+      fixture.detectChanges();
+      flush();
+
+      expect(component.isActiveTakeoff).toBe(false);
+    }));
+
+    it('should set isActiveTakeoff to false if currentAnnotation group annotations is null', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.currentAnnotation$ = of(<any>{
+        annotations: null
       });
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -2847,25 +2992,55 @@ describe('GraphicalTakeoffComponent', () => {
 
     });
 
-    it('should submit the custom item form', () => {
-      const mockEstimateLineItem = <any> {
-        id:'estimate-item-id',
-        itemDescription: 'Item',
-        quantity: 1,
-        measureType: 'count'
-      };
+    describe('handleCustomItemFormSubmitted', () => {
+      it('should submit the custom item form', () => {
+        const mockEstimateLineItem = <any> {
+          id:'estimate-item-id',
+          itemDescription: 'Item',
+          quantity: 1,
+          measureType: 'count'
+        };
+  
+        component.newCustomItem = <any> {id: 'estimate-item-id', measureType: 'count'};
+  
+        const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
+        component.newCustomItem  = <any> {};
+        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
+        fixture.detectChanges();
+  
+        expect(commitTakeoffSpy).toHaveBeenCalled();
+  
+      });
 
-      component.newCustomItem = <any> {id: 'estimate-item-id', measureType: 'count'};
+      it('should save the line item using the custom items properties', () => {
+        const addEstimateItemSpy = spyOn(component.stateService, 'addEstimateItem');
+        const mockEstimateLineItem = <any> {
+          id:'',
+          itemDescription: 'Item',
+          quantity: 1,
+          measureType: ''
+        };
 
-      const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
-      component.newCustomItem  = <any> {};
-      component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
-      fixture.detectChanges();
-
-      expect(commitTakeoffSpy).toHaveBeenCalled();
-
+        const updatedLineItem = <any>{
+          id:'estimate-item-id-custom',
+          itemDescription: 'Item',
+          quantity: 1,
+          measureType: 'count',
+          drawingId: "draw-1",
+          drawingName: "test drawing"
+        };
+        
+        component.activeDrawing = <any>{id: "draw-1", name: "test drawing"}
+        component.newCustomItem = <any> {id: 'estimate-item-id-custom', measureType: 'count'};
+        
+        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
+        fixture.detectChanges();
+  
+        expect(addEstimateItemSpy).toHaveBeenCalledWith(updatedLineItem,{});
+      });
     });
 
+   
     it('handleCustomItemSelected should set takeoffMode to ExistingCustomItem if input is truthy and call state service', () => {
       const stateService = TestBed.inject(StateService);
 

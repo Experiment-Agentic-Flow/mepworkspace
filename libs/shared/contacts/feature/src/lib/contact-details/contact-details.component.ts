@@ -16,7 +16,8 @@ import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/fo
 import { Router, ActivatedRoute } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
-import { ContactsFacade, Contact } from '@hcworkspace/shared/contacts/data-access';
+import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { CanComponentDeactivate } from '@hcworkspace/shared/ui';
 
 @Component({
