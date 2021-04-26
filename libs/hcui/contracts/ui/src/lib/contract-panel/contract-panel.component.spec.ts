@@ -121,15 +121,6 @@ describe('ContractPanelComponent', () => {
 
   describe('Contract Form: General', () => {
     describe('Contract ID', () => {
-      it('should be displayed as mandatory', () => {
-        const fixture = TestBed.createComponent(ContractPanelComponent);
-        fixture.detectChanges();
-        const contractIdLabel = fixture.debugElement.query(By.css('#contractIdLabel'))
-          .nativeElement as HTMLLabelElement;
-  
-        expect(contractIdLabel.classList.contains('theme-input-required-asterisk')).toBeTruthy();
-      });
-  
       it('should display placeholder text when empty', () => {
         const fixture = TestBed.createComponent(ContractPanelComponent);
         fixture.detectChanges();
@@ -173,7 +164,7 @@ describe('ContractPanelComponent', () => {
         expect(statusSelect.items[2].value).toEqual(ContractStatus.Complete);
       });
 
-      it('should translate the provided the contract status options', () => {
+      it('should translate the provided contract status options', () => {
         const translocoService = TestBed.inject(TranslocoService);
         translocoService.translateObject = () =>
           <any>{
@@ -220,7 +211,6 @@ describe('ContractPanelComponent', () => {
         const fixture = TestBed.createComponent(ContractPanelComponent);
         fixture.detectChanges();
         
-        
         const contractId = fixture.debugElement.query(By.css('#contractId'));
         contractId.nativeElement.focus = jasmine.createSpy('focus');
 
@@ -259,7 +249,7 @@ describe('ContractPanelComponent', () => {
       it('should display required validation state when the value is empty and the form is submitted', () => {
         const fixture = TestBed.createComponent(ContractPanelComponent);
         fixture.detectChanges();
-        let submitContract = fixture.debugElement.query(By.css('#submitContract')).nativeElement as HTMLButtonElement;
+        const submitContract = fixture.debugElement.query(By.css('#submitContract')).nativeElement as HTMLButtonElement;
 
         // Act
         submitContract.click();
