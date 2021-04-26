@@ -1,0 +1,74 @@
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { TranslocoService } from '@ngneat/transloco';
+import { ContractStatus } from './contract-status.model';
+
+@Component({
+  selector: 'mep-contract-panel',
+  templateUrl: './contract-panel.component.html',
+  styleUrls: ['./contract-panel.component.scss'],
+})
+export class ContractPanelComponent implements OnInit {
+  @ViewChild('contractId') contractIdInput;
+  @Input() mode: 'add' | 'edit' = 'add'
+  @Input() opened: boolean;
+  @Output() openedChange = new EventEmitter<boolean>();
+
+  contractForm: FormGroup;
+  hasSubmit: boolean;
+  contractStatuses:{ value: ContractStatus, text: string }[] = [];
+  selectedStatus: ContractStatus
+
+  get contractId() {
+    return this.contractForm.get('contractId');
+  }
+
+  get hasContractIdFailedRequiredValidation() {
+    return this.contractId.errors?.required && (this.contractId.dirty || this.hasSubmit);
+  }
+
+  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {
+  }
+
+  ngOnInit(): void {
+    const translatedStatuses = this.translocoService.translateObject('contracts.contractStatuses');
+    this.contractStatuses.push({ text: translatedStatuses[ContractStatus.InProgress], value: ContractStatus.InProgress });
+    this.contractStatuses.push({ text: translatedStatuses[ContractStatus.OnHold], value: ContractStatus.OnHold });
+    this.contractStatuses.push({ text: translatedStatuses[ContractStatus.Complete], value: ContractStatus.Complete });
+    this.selectedStatus = ContractStatus.InProgress;
+
+    this.contractForm = this.createContractFormGroup();
+  }
+ 
+  onCancelClicked() {
+    this.closePanel();
+  }
+
+  onSliderClosed() {
+    this.closePanel();
+  }
+
+  onSliderOpened() {
+    this.hasSubmit = false;
+    this.contractForm = this.createContractFormGroup();
+    this.contractIdInput.nativeElement.focus();
+  }
+
+  onSubmit() {
+    this.hasSubmit = true;
+  }
+
+  private createContractFormGroup() {
+    return this.formBuilder.group({
+      contractId: ['', [Validators.required, Validators.minLength(4)]],
+      contractName: [],
+      contractDescription: [],
+      contractStatus: [this.selectedStatus, []],
+    });
+  }
+
+  private closePanel() {
+    this.opened = false;
+    this.openedChange.emit(this.opened);
+  }
+}

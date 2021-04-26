@@ -3,7 +3,7 @@
  */
 
 import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
-import { UserInfoState } from './shared-state.reducer';
+import { ErrorState, UserInfoState } from './shared-state.reducer';
 
 export class StateMocks {
   static get userDetails(): UserDetails {
@@ -13,13 +13,33 @@ export class StateMocks {
       firstName: 'mockedFirstName',
       id: 'mockedId',
       lastName: 'mockedLastName',
-      signUpDate: 1234567890000
+      signUpDate: 1234567890000,
     };
   }
 
   static get mockUserInfoState(): UserInfoState {
     return {
-      user: this.userDetails
+      user: this.userDetails,
+    };
+  }
+
+  static get mockError() {
+    return {
+      name: 'error',
+    };
+  }
+
+  static get mockWarning() {
+    return {
+      name: 'warning',
+      type: 'type',
+    };
+  }
+
+  static get mockErrorState(): ErrorState {
+    return {
+      error: this.mockError,
+      warning: this.mockWarning,
     };
   }
 }

@@ -21,17 +21,51 @@
     height: 32px;
     padding: 4px 16px;
   }
+}
 
-  .quantity-form-inputs .clear-button {
-    right: 20px !important;
+:host .quantity-form ::ng-deep  .quantity-form-inputs .clear-button {
+  right: 20px;
+}
+:host .quantity-form ::ng-deep .quantity-input.dx-state-focused {
+  border-bottom: 2px solid $col_trimble_blue;
+}
+
+:host .quantity-form ::ng-deep .quantity-input.invalid {
+  border-bottom: 2px solid $col_red;
+}
+
+:host .quantity-form ::ng-deep .quantity-input div.dx-placeholder::before {
+  padding: 1px 2px 2px 8px;
+}
+
+:host .quantity-form ::ng-deep .quantity-input {
+  border-radius: 0;
+  outline: none;
+  border: 1px solid $col_gray_1;
+  height: $spacing-05;
+
+  & div.dx-texteditor-container {
+    height: $spacing-05;
   }
 
-  .quantity-input {
-    padding-left: 8px;
-    padding-right: 30px;
+  & div.dx-texteditor-input-container {
+    height: $spacing-05;
+    width: 100%;
+    & input {
+      height:$spacing-05;
+      min-height: $spacing-05;
+      width: 100%;
+      border-radius: 0px;
+      font-weight: $font-weight-regular;
+      font-size: $font-size-14;
+      color: $col_trimble_gray;
+    }
   }
-  .quantity-active {
-    border-bottom: 2px solid $col_trimble_blue;
-    padding-top: 2px;
+
+  & div.dx-placeholder {
+    color: $col_gray_5;
+    font-size: $font-size-14;
+    font-style: $font-style-italic;
+    font-weight: $font-weight-regular;
   }
 }
