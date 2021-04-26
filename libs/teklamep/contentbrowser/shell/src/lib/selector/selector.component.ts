@@ -38,6 +38,22 @@ export class SelectorComponent implements OnInit {
           filterValue: 'electrical',
           hasChildren: true,
           id: 'electrical_id',
+          children: [
+            {
+              filterKey: 'electricalchild1',
+              filterHeading: 'ElectricalChild1',
+              filterValue: 'electricalChild1',
+              hasChildren: false,
+              id: 'electrical_child_1_id',
+            },
+            {
+              filterKey: 'electricalchild2',
+              filterHeading: 'ElectricalChild2',
+              filterValue: 'electricalChild2',
+              hasChildren: false,
+              id: 'electrical_child_2_id',
+            },
+          ]
         },
         {
           filterKey: 'heating_cooling',
@@ -49,22 +65,22 @@ export class SelectorComponent implements OnInit {
       ],
     },
   ];
-  mockedChildrenCategories: FilterCategory[] = [
-    {
-      filterKey: 'electricalchild1',
-      filterHeading: 'ElectricalChild1',
-      filterValue: 'electricalChild1',
-      hasChildren: false,
-      id: 'electrical_child_1_id',
-    },
-    {
-      filterKey: 'electricalchild2',
-      filterHeading: 'ElectricalChild2',
-      filterValue: 'electricalChild2',
-      hasChildren: false,
-      id: 'electrical_child_2_id',
-    },
-  ];
+  // mockedChildrenCategories: FilterCategory[] = [
+  //   {
+  //     filterKey: 'electricalchild1',
+  //     filterHeading: 'ElectricalChild1',
+  //     filterValue: 'electricalChild1',
+  //     hasChildren: false,
+  //     id: 'electrical_child_1_id',
+  //   },
+  //   {
+  //     filterKey: 'electricalchild2',
+  //     filterHeading: 'ElectricalChild2',
+  //     filterValue: 'electricalChild2',
+  //     hasChildren: false,
+  //     id: 'electrical_child_2_id',
+  //   },
+  // ];
 
   constructor(private contentBrowserFacade: ContentBrowserFacade) {
     combineLatest([
@@ -90,7 +106,7 @@ export class SelectorComponent implements OnInit {
   }
   selectionChanged(event: any) {
     this.contentBrowserFacade.updateSelectedFilters(event);
-    this.contentBrowserFacade.updateFiltersCategories(this.mockedChildrenCategories);
+    //this.contentBrowserFacade.updateFiltersCategories(this.mockedChildrenCategories);
   }
 
   selectionIndexChanged(index: number) {

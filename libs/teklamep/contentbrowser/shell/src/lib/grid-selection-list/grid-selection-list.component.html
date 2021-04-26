@@ -1,4 +1,3 @@
 <div class="grid-selection-container">
-  <p>Grid selection</p>
-  <button routerLink="/details">TO DETAILS</button>
+  <button *ngFor="let filter of filterCategories" class="selection-button" (click)="selectItem(filter)">{{filter.filterHeading}}</button>
 </div>
