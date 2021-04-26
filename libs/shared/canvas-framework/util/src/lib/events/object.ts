@@ -106,6 +106,15 @@ export default class ObjectEvents {
       if (object) {
         switch (event.which) {
           case Constants.KEY_CODES.Delete:
+            if (ActiveCanvas.notifyOnDelete) {
+              CallbackHandler.invoke({
+                name: Constants.CALLBACK.deleteAnnotationCallBack,
+                type: 'notify',
+                data: object,
+              });
+              break;
+            }
+
             if (event.shiftKey) {
               delAll = true;
             }
