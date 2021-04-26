@@ -31,6 +31,7 @@ export const procurementListRoutes: Route[] = [
     DxCheckBoxModule,
     NgSelectModule,
   ],
+  declarations: [ProcurementListsPanelComponent, ProcurementListComponent, ProcurementListGridComponent],
   providers: [ProcurementListsFacade],
 })
 export class HcuiProcurementListsFeatureModule {}
