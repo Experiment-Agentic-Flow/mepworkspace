@@ -23,7 +23,7 @@ export class DirectCostsStateService extends StateService implements OnDestroy {
     this.accessToken$ = this.mepAuthenticateFacade.token$;
 
     combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$])
-      .pipe(take(1))
+      .pipe( takeWhile(() => this.alive))
       .subscribe(([isUkLicenseFlag, isCHLicenseFlag]) => {
         this.isUkLicense = isUkLicenseFlag;
         this.isCHLicense = isCHLicenseFlag;
