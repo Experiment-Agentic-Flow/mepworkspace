@@ -1,7 +1,7 @@
 import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 
 import { ContactSelectComponent } from './contact-select.component';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';

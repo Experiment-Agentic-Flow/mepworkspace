@@ -1,14 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  MepAuthenticateActionTypes,
-  MepCredentialService
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, Effect, ofType } from '@ngrx/effects';
 import { map, tap } from 'rxjs/operators';
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import { CustomerSelected, LicenseActionTypes, NewCustomerSelection } from '@hcworkspace/hcui/mep-license/data-access';
+import { ROUTE_PATHS } from './../../app.constants';
 
 @Injectable()
 export class LoginEffects {
@@ -17,14 +15,13 @@ export class LoginEffects {
     private window$: Window,
     private router: Router,
     private mepCredentialService: MepCredentialService
-  ) {
-  }
+  ) {}
 
   @Effect({ dispatch: false })
   redirectToHomePage$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LoginIsValid, MepAuthenticateActionTypes.SetToken),
     tap(() => {
-      this.router.navigate(['customers']);
+      this.router.navigate([ROUTE_PATHS.CUSTOMERS]);
     })
   );
 
@@ -45,16 +42,16 @@ export class LoginEffects {
   @Effect({ dispatch: false })
   sameCustomerSelection$ = this.actions$.pipe(
     ofType(LicenseActionTypes.SameCustomerSelection),
-    tap(() => this.navigateToDefault())
+    tap(() => this.navigateToEstimates())
   );
 
   @Effect({ dispatch: false })
   customerClaimAdded$ = this.actions$.pipe(
     ofType(LicenseActionTypes.CustomerClaimAdded),
-    tap(() => this.navigateToDefault())
+    tap(() => this.navigateToEstimates())
   );
 
-  private navigateToDefault() {
-    this.router.navigate(['']);
+  private navigateToEstimates() {
+    this.router.navigate([ROUTE_PATHS.ESTIMATES]);
   }
 }

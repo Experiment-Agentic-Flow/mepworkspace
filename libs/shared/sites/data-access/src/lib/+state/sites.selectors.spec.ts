@@ -1,4 +1,4 @@
-import { Site } from '../models/site';
+import { Site } from '@hcworkspace/data-models/estimate-models';
 import { sitesQuery } from './sites.selectors';
 
 describe('Sites Selectors', () => {
