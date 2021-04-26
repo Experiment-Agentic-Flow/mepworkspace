@@ -1,11 +1,15 @@
-<div class="contracts-container container-fluid p-0" *transloco="let t; read: 'menu'">
+<div class="contracts-container" *transloco="let t; read: 'contracts.overview'">
   <div class="row contracts-header-space">
-    <h1 id="contractsTitle">{{ t('contracts') }}</h1>
+    <h1 id="contractsTitle">{{ t('contractsTitle') }}</h1>
   </div>
 
   <div class="row contracts-header-space">
-    <trimble-button className="btn-primary" id="createNewContract">Create</trimble-button>
+    <button id="createNewContract" class="theme-button-primary" (click)="createContract()">
+      {{ t('createNewContract') }}
+    </button>
   </div>
-    
+
   <mep-contracts-list></mep-contracts-list>
+
+  <mep-contract-panel id="contractPanel" [(opened)]="isContractPanelOpened" mode="add"> </mep-contract-panel>
 </div>
