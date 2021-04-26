@@ -3,7 +3,8 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 import { StateService } from '@hcworkspace/hcui/procurement-lists/feature';
-import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
+import { PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { filter, map, takeWhile } from 'rxjs/operators';

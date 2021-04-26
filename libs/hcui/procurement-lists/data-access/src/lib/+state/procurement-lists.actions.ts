@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { PurchaseOrder } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 
 export enum ProcurementListsActionTypes {
   OpenSliderPanel = '[ProcurementLists] Open Slider Panel',
