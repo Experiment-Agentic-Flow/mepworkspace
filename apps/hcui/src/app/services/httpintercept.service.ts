@@ -7,7 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { TopazDataAccessConfig } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade, TrimbleLicense } from '@hcworkspace/hcui/mep-license/data-access';
-import { environment } from '../../environments/environment';
+import { WbsConfig } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +17,8 @@ export class HttpinterceptService implements HttpInterceptor {
   private license: TrimbleLicense;
 
   constructor(
-    @Inject(TopazDataAccessConfig) private env: TopazDataAccessConfig,
+    @Inject(TopazDataAccessConfig) private topazConfig: TopazDataAccessConfig,
+    @Inject(WbsConfig) private wbsConfig: WbsConfig,
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private logsFacade: LogsFacade,
@@ -41,10 +42,10 @@ export class HttpinterceptService implements HttpInterceptor {
     }
 
     const currentLang = this.translocoService.getActiveLang();
-    const isConnectRequest = request.url.startsWith(environment.organizerURI) || request.url.startsWith(environment.connectEcomURI);
+    const isConnectRequest = request.url.startsWith(this.wbsConfig.organizerURI) || request.url.startsWith(this.wbsConfig.connectEcomURI);
 
     let authToken;
-    if (request && request.url && (request.url.startsWith(environment.topazURI) || isConnectRequest)) {
+    if (request && request.url && ((this.topazConfig.topazURI.length > 0 && request.url.startsWith(this.topazConfig.topazURI)) || isConnectRequest)) {
       authToken = `Bearer ${this.token}`;
     } else {
       authToken = this.token;
