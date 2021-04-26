@@ -5,7 +5,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
-import { reducerUserInfo } from './shared-state.reducer';
+import { reducerUserInfo, reducerErrors } from './shared-state.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { SharedEffects } from './shared-state.effects';
 
@@ -13,7 +13,8 @@ import { SharedEffects } from './shared-state.effects';
   imports: [
     CommonModule,
     StoreModule.forFeature('UserInfo', reducerUserInfo),
-    EffectsModule.forFeature([SharedEffects])
-  ]
+    StoreModule.forFeature('Error', reducerErrors),
+    EffectsModule.forFeature([SharedEffects]),
+  ],
 })
 export class TeklamepSharedStateModule {}
