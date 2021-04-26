@@ -26,15 +26,6 @@ export const reducer = createReducer(
     ...state,
     isPanelOpen: false,
   })),
-  on(ProcurementListsAction.loadPurchaseOrdersSuccess, (state, action) => ({
-    ...state,
-    purchaseOrders: action.payload,
-    hasLoadedPurchaseOrders: true,
-  })),
-  on(ProcurementListsAction.loadPurchaseOrdersFailure, (state, action) => ({
-    ...state,
-    hasLoadedPurchaseOrders: false,
-  }))
 );
 
 export function procurementListsReducer(state: ProcurementListsState | undefined, action: Action) {
