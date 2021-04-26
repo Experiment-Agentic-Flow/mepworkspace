@@ -14,10 +14,3 @@ export const openPanel = createAction(ProcurementListsActionTypes.OpenSliderPane
 export const closePanel = createAction(ProcurementListsActionTypes.CloseSliderPanel);
 
 export const loadPurchaseOrders = createAction(ProcurementListsActionTypes.LoadPurchaseOrders);
-
-export const loadPurchaseOrdersSuccess = createAction(
-  ProcurementListsActionTypes.LoadPurchaseOrdersSuccess,
-  props<{ payload: PurchaseOrder[] }>()
-);
-
-export const loadPurchaseOrdersFailure = createAction(ProcurementListsActionTypes.LoadPurchaseOrdersFailure);
