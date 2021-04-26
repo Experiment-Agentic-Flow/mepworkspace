@@ -7,6 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { TopazDataAccessConfig } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade, TrimbleLicense } from '@hcworkspace/hcui/mep-license/data-access';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -40,15 +41,16 @@ export class HttpinterceptService implements HttpInterceptor {
     }
 
     const currentLang = this.translocoService.getActiveLang();
+    const isConnectRequest = request.url.startsWith(environment.organizerURI) || request.url.startsWith(environment.connectEcomURI);
 
     let authToken;
-    if (this.env.topazURI.length > 0 && request && request.url && request.url.startsWith(this.env.topazURI)) {
+    if (request && request.url && (request.url.startsWith(environment.topazURI) || isConnectRequest)) {
       authToken = `Bearer ${this.token}`;
     } else {
       authToken = this.token;
     }
 
-    if (this.license && this.token && !skipLicense) {
+    if (this.license && this.token && !skipLicense && !isConnectRequest) {
       finalRequest = request.clone({
         setHeaders: {
           Authorization: authToken,

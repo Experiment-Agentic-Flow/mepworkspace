@@ -1,3 +1,4 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { OrganizerClient } from './organizer.client';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { WbsConfig } from '../config/wbsConfig';
@@ -22,7 +23,7 @@ import { TranslocoService } from '@ngneat/transloco';
 describe('WbsOrganizerService', () => {
   const wbsConfig: WbsConfig = <any>{
     organizerURI: 'https://org-test.uri.com/v1/',
-    environmentType: 'test'
+    environmentType: 'test',
   };
 
   const orgClientStub: OrganizerClient = <any>{
@@ -30,23 +31,23 @@ describe('WbsOrganizerService', () => {
     createTree() {},
     listNodes() {},
     createNode() {},
-    listTrees() {}
+    listTrees() {},
   };
 
   const logsFacade: LogsFacade = <any>{
-    saveLog() {}
+    saveLog() {},
   };
 
   beforeEach(() =>
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, HttpClientTestingModule],
       providers: [
         WbsOrganizerService,
         { provide: WbsConfig, useFactory: () => wbsConfig },
         { provide: OrganizerClient, useFactory: () => orgClientStub },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ]
+      ],
     })
   );
 
@@ -72,7 +73,7 @@ describe('WbsOrganizerService', () => {
     const serviceSpy = spyOn(service, 'createTree').and.returnValue(from(Promise.resolve(resultResponse)));
     const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-    service.createCustomerForest(WBS_FOREST, '3').subscribe((serviceResponse) => {
+    service.createCustomerForest(WBS_FOREST, '3', 'accounIdClaim').subscribe((serviceResponse) => {
       expect(serviceResponse).toBeTruthy();
       expect(serviceResponse).toEqual(resultResponse);
     });
@@ -91,12 +92,10 @@ describe('WbsOrganizerService', () => {
     const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
     const translocoService = TestBed.inject(TranslocoService);
-    const fakeError = 'Failed to authenticate with Work Breakdown repository'
+    const fakeError = 'Failed to authenticate with Work Breakdown repository';
     spyOn(translocoService, 'translate').and.returnValue(fakeError);
 
-    expect(() => service.createCustomerForest('forestId1001', '3')).toThrowError(
-      fakeError
-    );
+    expect(() => service.createCustomerForest('forestId1001', '3', 'accounIdClaim')).toThrowError(fakeError);
 
     expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
   });
@@ -111,14 +110,12 @@ describe('WbsOrganizerService', () => {
       orgClient.config.credentials = credentials;
 
       const translocoService = TestBed.inject(TranslocoService);
-      const fakeError = 'Failed to authenticate with Work Breakdown repository'
+      const fakeError = 'Failed to authenticate with Work Breakdown repository';
       spyOn(translocoService, 'translate').and.returnValue(fakeError);
 
       const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-      expect(() => service.createCustomerForest('forestId1000', '3')).toThrowError(
-        fakeError
-      );
+      expect(() => service.createCustomerForest('forestId1000', '3', 'accounIdClaim')).toThrowError(fakeError);
 
       expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
     });
@@ -130,12 +127,10 @@ describe('WbsOrganizerService', () => {
     orgClient.config.credentials = { token: '12345' };
 
     const translocoService = TestBed.inject(TranslocoService);
-    const fakeError = 'Work Breakdown data reference category not defined'
+    const fakeError = 'Work Breakdown data reference category not defined';
     spyOn(translocoService, 'translate').and.returnValue(fakeError);
 
-    expect(() => service.createCustomerForest('testForestId', treeId)).toThrowError(
-      fakeError
-    );
+    expect(() => service.createCustomerForest('testForestId', treeId, 'accounIdClaim')).toThrowError(fakeError);
   });
 
   it('listNodes should list all nodes based on forest and tree id', fakeAsync(() => {
@@ -149,7 +144,7 @@ describe('WbsOrganizerService', () => {
         forestId: forestId,
         treeId: treeId,
         nodeName: 'testNodeName',
-        id: 'testNodeId'
+        id: 'testNodeId',
       },
     ];
     const expectedServiceResponse: TC.ServiceResponse<ListNodesResponse> = <any>{
@@ -234,7 +229,7 @@ describe('WbsOrganizerService', () => {
     expect(orgClientSpy).toHaveBeenCalledWith(forestId);
   }));
 
-  it('createTree should create a new tree using forestId, treeId and treeName parameters', fakeAsync(() => {
+  it('createTree should create a new tree using forestId, treeId, treeName and accountPolicyClaim parameters', fakeAsync(() => {
     const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
     const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
     orgClient.config.credentials = { token: '12345' };
@@ -242,9 +237,20 @@ describe('WbsOrganizerService', () => {
     const forestId = 'testForest';
     const treeId = 'testtreeId';
     const treeName = 'testreename';
+    const accountPolicyClaim = 'test_account';
     const newTree: WbsTreeResponse = <any>{
       id: treeId,
       name: treeName,
+      policy: {
+        statements: [
+          {
+            effect: 'Allow',
+            principal: `account:${accountPolicyClaim}`,
+            action: '*',
+            resource: '*',
+          },
+        ],
+      },
     };
     const expectedServiceResponse: TC.ServiceResponse<TreeResponse> = <any>{
       data: newTree,
@@ -254,7 +260,7 @@ describe('WbsOrganizerService', () => {
     const orgClientSpy = spyOn(orgClient, 'createTree').and.returnValue(Promise.resolve(expectedServiceResponse));
 
     const results = [];
-    service.createTree(forestId, treeId, treeName).subscribe((result) => {
+    service.createTree(forestId, treeId, treeName, accountPolicyClaim).subscribe((result) => {
       results.push(result);
     });
     tick();
@@ -270,7 +276,7 @@ describe('WbsOrganizerService', () => {
         statements: [
           {
             effect: 'Allow',
-            principal: '*',
+            principal: `account:${accountPolicyClaim}`,
             action: '*',
             resource: '*',
           },
