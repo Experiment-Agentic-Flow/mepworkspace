@@ -1,6 +1,7 @@
-import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
+import AnnotationsHelper from '../../../test/helpers/annotation/annotationsHelper.spec';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
@@ -8,22 +9,11 @@ import ObjectEvents from './object';
 
 describe('ObjectEvents', () => {
   beforeEach(() => {
-    ActiveCanvas.canvas = new fabric.Canvas('');
+    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ObjectEvents.bindObjectEvents();
   });
 
-  let spyResults;
   beforeEach(() => {
-    spyResults = {
-      ActiveCanvas: {
-        canvas: {
-          getActiveObjects: [],
-        },
-      },
-    };
-
-    spyOn(ActiveCanvas.canvas, 'getActiveObjects').and.callFake(() => spyResults.ActiveCanvas.canvas.getActiveObjects);
-
     spyOn(CallbackHandler, 'invoke');
 
     spyOn(DataSerializer, 'deleteObject');
@@ -32,8 +22,8 @@ describe('ObjectEvents', () => {
   describe('key:up events', function () {
     describe('Delete', () => {
       it('should notify but not delete, if notifyOnDelete is true', () => {
-        const obj = {};
-        spyResults.ActiveCanvas.canvas.getActiveObjects = [obj];
+        const obj = AnnotationsHelper.generateAnnotationObject();
+        (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj]);
 
         ActiveCanvas.notifyOnDelete = true;
         CanvasMocks.fireKeyDownDelete(ActiveCanvas.canvas);
@@ -47,8 +37,8 @@ describe('ObjectEvents', () => {
       });
 
       it('should NOT notify and just delete, if notifyOnDelete is false', () => {
-        const obj = {};
-        spyResults.ActiveCanvas.canvas.getActiveObjects = [obj];
+        const obj = AnnotationsHelper.generateAnnotationObject();
+        (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj]);
 
         ActiveCanvas.notifyOnDelete = false;
         CanvasMocks.fireKeyDownDelete(ActiveCanvas.canvas);
