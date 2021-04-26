@@ -3,7 +3,7 @@
  */
 
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { ErrorHandler, NgModule } from '@angular/core';
 import { TeklamepContentBrowserShellModule } from '@hcworkspace/teklamep/contentbrowser/shell';
 import { AppComponent } from './app.component';
 import { httpLoader } from './transloco.loader';
@@ -12,7 +12,11 @@ import { environment } from '../environments/environment';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { ErrorHandlerService, HttpErrorInterceptor } from '@hcworkspace/teklamep/shared/error';
+import {
+  ErrorHandlerService,
+  HttpErrorInterceptor,
+  TeklamepSharedErrorModule,
+} from '@hcworkspace/teklamep/shared/error';
 import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
@@ -21,6 +25,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
   imports: [
     BrowserModule,
     TeklamepContentBrowserShellModule,
+    TeklamepSharedErrorModule,
     TranslocoModule,
     HttpClientModule,
     EffectsModule.forRoot([]),
@@ -49,6 +54,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
       useClass: HttpErrorInterceptor,
       multi: true,
     },
+    { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: 'msdsApiUrl', useValue: environment.apiUrl },
     { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
     httpLoader,
