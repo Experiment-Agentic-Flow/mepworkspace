@@ -6,6 +6,7 @@ import { Component, OnInit } from '@angular/core';
 import { FilterCategory } from '../../../../../../shared/content-search/ui/src/lib/interfaces/filter-category';
 import { combineLatest } from 'rxjs';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
+import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 
 @Component({
@@ -82,7 +83,7 @@ export class SelectorComponent implements OnInit {
   //   },
   // ];
 
-  constructor(private contentBrowserFacade: ContentBrowserFacade) {
+  constructor(private contentDataService: ContentDataService, private contentBrowserFacade: ContentBrowserFacade) {
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
       this.contentBrowserFacade.selectedFilterCategories$,
@@ -91,7 +92,9 @@ export class SelectorComponent implements OnInit {
       this.filterCategories = filterCategories;
       this.breadCrumbs = selectedFilterCategories.map((filter) => ({ name: filter?.filterHeading }));
     });
-    this.contentBrowserFacade.updateFiltersCategories(this.mockedFilterCategories);
+    this.contentDataService.getInitialData().then((data) => 
+      this.contentBrowserFacade.updateFiltersCategories(data as any)
+    );
   }
 
   ngOnInit(): void {}
@@ -105,8 +108,13 @@ export class SelectorComponent implements OnInit {
     this.contentBrowserFacade.updateSelectedFilters(selectedIds);
   }
   selectionChanged(event: any) {
-    this.contentBrowserFacade.updateSelectedFilters(event);
-    //this.contentBrowserFacade.updateFiltersCategories(this.mockedChildrenCategories);
+    // this.contentBrowserFacade.updateSelectedFilters(event);
+    // this.contentBrowserFacade.updateFiltersCategories(this.mockedChildrenCategories);
+    // console.log(event);
+    // this.contentDataService
+    //   .getManufacturerOrCategoryFilteredList('category', 'valve')
+    //   .subscribe((value) => console.log(this.contentBrowserFacade.updateFiltersCategories(value)));
+    this.contentBrowserFacade.updateSelectedFiltersByLevel();
   }
 
   selectionIndexChanged(index: number) {
