@@ -1,5 +1,6 @@
 {
   "save": "Speichern",
+  "create": "Erstellen",
   "cancel": "Abbrechen",
   "name": "Name",
   "edit": "Bearbeiten",
@@ -664,7 +665,7 @@
     "discountMultiplierARequiredValue": "Der Rabattfaktor ist ein erforderlicher Wert",
     "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
     "laborGreater": "Die Arbeit muss einen Wert von 0.0 oder höher haben",
-    "quantityMessage": "Die Menge muss eine Zahl zwischen 0.00 und 99999.00 liegen",
+    "quantityMessage": "Die Menge muss eine Zahl zwischen -9999999999.999 und 9999999999.999 liegen",
     "linkedAnnotation": "Dieser Wert ist mit einer Anmerkung verknüpft und kann nur in der Zeichnung bearbeitet werden.",
     "assemblyQuantityMessage": "Die Menge kan niet 0 zijn",
     "grid": {
@@ -817,12 +818,15 @@
     "breakdown": "Gruppe",
     "system": "System",
     "drawing": "Zeichnung",
+    "workBreakdown": "Gliederung",
     "select": "Wählen",
     "removeSystemBreakdown": "Systemgruppe löschen?",
     "removeDrawingBreakdown": "Zeichnungsgruppe löschen?",
+    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
     "removeBreakdown": "Gruppe löschen",
     "removingYourSystem": "Durch das löschen Ihres Systemgruppe werden alle Faktor-Änderungen gelöscht die Sie in dieser Gruppe vorgenommen haben.",
     "removingYourDrawing": "Wenn Sie Ihre Zeichnungsgruppe löschen, werden alle Faktor-Änderungen gelöscht die Sie in dieser Gruppe vorgenommen haben.",
+    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
     "factorGrids": {
       "initialHours": "Geplante Std",
       "globalFactor": "Gesamtheitlicher Faktor",
@@ -837,7 +841,11 @@
       "systemBreakdown": "Systemgruppe",
       "systemFactor": "Gruppenfaktor",
       "systemHours": "Angepasste Std",
-      "totalSystemHours": "Gesamtstunden"
+      "totalSystemHours": "Gesamtstunden",
+      "wbsBreakdown": "Work Breakdown",
+      "wbsFactor": "Work Breakdown Factor",
+      "wbsHours": "Work Breakdown Adj. Hours",
+      "totalWbsHours": "Total Work Breakdown Hours"
     },
     "footer": {
       "unfactoredLaborHours": "Nicht verrechnete Arbeitsstunden",
@@ -872,6 +880,8 @@
     "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "itemManager": {
+    "namePlaceholder": "Name eingeben",
+    "industry": "Branche",    
     "addTakeofflistError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
@@ -914,7 +924,7 @@
     "takeoffListName": "Name der Artikelliste",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "takeoffLists": "Favoritenlisten",
-    "takeoffListsDuplicateNameMessage": "Die Artikelliste ist bereits vorhanden. Bitte geben Sie einen neuen Namen ein.",
+    "takeoffListsDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
@@ -1459,6 +1469,27 @@
     "priceLaborValidationRangeMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
   },
   "contracts": {
+    "overview": {
+      "contractsTitle": "Aufträge",
+      "createNewContract":"Auftrag erstellen"
+    },
+    "contractsPanel": {
+      "createContractTitle": "Auftrag erstellen",
+      "contractId": "ID",
+      "name":"Name",
+      "description":"Bezeichnung",
+      "status":"Status",
+      "contractIdPlaceholder":"ID eingeben",
+      "contractNamePlaceholder":"Name eingeben",
+      "contractDescriptionPlaceholder":"Beschreibung eingeben",
+      "create":"Erstellen",
+      "cancel":"Abbrechen"
+    },
+    "contractStatuses": {
+      "inProgress": "In Bearbeitung",
+      "onHold": "In der Warteschleife",
+      "complete": "Abgeschlossen"
+    },
     "list": {
       "id": "ID",
       "name": "Name",
@@ -1597,6 +1628,28 @@
       "panelTitleCreate": "Kosten erstellen",
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen"
+    },
+    "categories": {
+      "generalExpenses": "Allgemeine Kosten",
+      "labor": "Arbeit",
+      "material": "Material",
+      "rentalEquipment": "Mietausrüstung",
+      "subContractors": "Subunternehmer"
+    },
+    "statuses": {
+      "approved": "Angenommen",
+      "nonApproved": "Nicht angenommen"
+    },
+    "failedLoadDirectCosts": "Fehler beim Laden der Liste der Einzelkosten",
+    "grid": {
+      "category": "Kategorie",
+      "description": "Bezeichnung",
+      "status": "Status",
+      "creationDate": "Erstellungsdatum",
+      "approvedDate": "Annahmedatum",
+      "total": "Total",
+      "noData": "Keine Daten",
+      "noDataText": "Hier gibt es keine Kosten! Tippen Sie auf „Kosten erstellen“, um Ihre ersten Kosten in diese Liste einzutragen."
     }
   }
 }

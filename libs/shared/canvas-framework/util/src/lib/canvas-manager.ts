@@ -274,6 +274,7 @@ export class CanvasManager implements IMEPCanvas {
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
+    ActiveCanvas.notifyOnDelete = options.notifyOnDelete;
 
     //callbacks
     CallbackHandler.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
@@ -420,25 +421,25 @@ export class CanvasManager implements IMEPCanvas {
     // otherwise the ActiveCanvas.canvas.calcViewportBoundaries() will use the zoom value that was previously set
     ActiveCanvas.canvas.setZoom(zoom);
 
-    let derivedImgWidth: number = 0;
-    let derivedImgHeight: number = 0;
-    let imgRotation: number = 0;
-    let imgAbsRotation: number = 0;
+    let derivedImgWidth = 0;
+    let derivedImgHeight = 0;
+    let imgRotation = 0;
+    let imgAbsRotation = 0;
 
-    let backgroundImgAsAny = ActiveCanvas.canvas.backgroundImage as any;
+    const backgroundImage = ActiveCanvas.canvas.backgroundImage as fabric.Image;
 
-    if (backgroundImgAsAny && backgroundImgAsAny.angle && backgroundImgAsAny.width && backgroundImgAsAny.height) {
-      imgRotation = backgroundImgAsAny.angle;
+    if (backgroundImage) {
+      imgRotation = backgroundImage.angle;
       imgAbsRotation = Math.abs(imgRotation);
 
       // use derived values for img width and height in case image has rotation value
-      derivedImgWidth = backgroundImgAsAny.width;
-      derivedImgHeight = backgroundImgAsAny.height;
+      derivedImgWidth = backgroundImage.width;
+      derivedImgHeight = backgroundImage.height;
       // looking for values like 90, 270, 450, 630, etc
       if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0) {
         // transpose width and height
-        derivedImgWidth = backgroundImgAsAny.height;
-        derivedImgHeight = backgroundImgAsAny.width;
+        derivedImgWidth = backgroundImage.height;
+        derivedImgHeight = backgroundImage.width;
       }
       const isPortraitOrientation = derivedImgHeight > derivedImgWidth;
       zoom = this.determineZoom(isPortraitOrientation, derivedImgHeight, derivedImgWidth, viewport, zoom);
@@ -457,8 +458,7 @@ export class CanvasManager implements IMEPCanvas {
       // https://stackoverflow.com/questions/32207966/how-to-zoom-in-and-center-on-an-object-with-fabricjs
 
       // passing true argument returns absolute coordinates (aCoords)
-      let backgroundAsAny = ActiveCanvas.canvas.backgroundImage as any;
-      const imgCoordinates = backgroundAsAny ? backgroundAsAny.calcCoords(true) : null;
+      const imgCoordinates = backgroundImage.calcCoords(true);
 
       // top-left of the drawing is actually found in different location names depending on rotation
       const imgTopLeftPosition = this.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
@@ -501,7 +501,7 @@ export class CanvasManager implements IMEPCanvas {
     return zoom;
   }
 
-  determineTopLeft(imgCoordinates: any, imgRotation: any, imgAbsRotation: any) {
+  determineTopLeft(imgCoordinates: any, imgRotation: number, imgAbsRotation: number) {
     // if rotated 0 or 360, top left is top left
     if (imgRotation === 0 || imgAbsRotation % 360 === 0) {
       return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
@@ -1261,9 +1261,9 @@ export class CanvasManager implements IMEPCanvas {
   }
 
   setDrawingRotation(rotation: number) {
-    let backgroundAsAny = ActiveCanvas.canvas.backgroundImage as any;
-    if (rotation && backgroundAsAny) {
-      backgroundAsAny.setAngle(rotation);
+    const backgroundImage = ActiveCanvas.canvas.backgroundImage as fabric.Image;
+    if (rotation && backgroundImage) {
+      backgroundImage.setAngle(rotation);
     }
   }
 

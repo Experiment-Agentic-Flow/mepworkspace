@@ -14,7 +14,7 @@ import { Store } from '@ngrx/store';
 
 import { SharedEffects } from './shared-state.effects';
 import * as actions from '../lib/shared-state.actions';
-import { UserInfoState } from './shared-state.reducer';
+import { ErrorState, UserInfoState } from './shared-state.reducer';
 import { StateMocks } from './state.mocks';
 
 describe('SharedEffects', () => {
@@ -30,12 +30,13 @@ describe('SharedEffects', () => {
       email: '',
       firstName: '',
       lastName: '',
-      signUpDate: 0
-    }
+      signUpDate: 0,
+    },
+    Error: {
+      error: null,
+      warning: null,
+    },
   };
-
-  const error = 'Error';
-  const warning = 'Warning';
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -46,28 +47,30 @@ describe('SharedEffects', () => {
         provideMockActions(() => actions$),
         {
           provide: 'msdsApiUrl',
-          useValue: stringEmpty
+          useValue: stringEmpty,
         },
         {
           provide: 'trimbleIdentityUrl',
-          useValue: stringEmpty
+          useValue: stringEmpty,
         },
         {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
-            missingHandler: { logMissingKey: false }
-          }
-        }
-      ]
+            missingHandler: { logMissingKey: false },
+          },
+        },
+      ],
     });
     sharedEffects = TestBed.inject(SharedEffects);
     store = TestBed.inject<
       Store<{
         userInfo: UserInfoState;
+        Error: ErrorState;
       }>
     >(Store) as MockStore<{
       userInfo: UserInfoState;
+      Error: ErrorState;
     }>;
   });
 
@@ -77,28 +80,28 @@ describe('SharedEffects', () => {
 
   it('loadUserInfo success', () => {
     actions$ = hot('-a', {
-      a: actions.getUserInfo()
+      a: actions.getUserInfo(),
     });
 
     spyOn((sharedEffects as any).userInfoService, 'getUserInfo').and.returnValue(of(StateMocks.userDetails));
 
     expect(sharedEffects.loadUserInfo$).toBeObservable(
       hot('-a', {
-        a: actions.loadUserInfoSuccess({ userDetails: StateMocks.userDetails })
+        a: actions.loadUserInfoSuccess({ userDetails: StateMocks.userDetails }),
       })
     );
   });
 
   it('loadUserInfo fail', () => {
     actions$ = hot('-a', {
-      a: actions.getUserInfo()
+      a: actions.getUserInfo(),
     });
 
     spyOn((sharedEffects as any).userInfoService, 'getUserInfo').and.returnValue(cold('#'));
 
     expect(sharedEffects.loadUserInfo$).toBeObservable(
       hot('-(a|)', {
-        a: actions.loadUserInfoFail()
+        a: actions.loadUserInfoFail(),
       })
     );
   });
