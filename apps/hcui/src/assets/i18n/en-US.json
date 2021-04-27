@@ -1619,6 +1619,28 @@
       "panelTitleCreate": "Create Cost",
       "cancelButton": "Cancel",
       "createButton": "Create"
+    },
+    "categories": {
+      "generalExpenses": "General Expenses",
+      "labor": "Labor",
+      "material": "Material",
+      "rentalEquipment": "Rental Equipment",
+      "subContractors": "Sub-contractors"
+    },
+    "statuses": {
+      "approved": "Approved",
+      "nonApproved": "Non approved"
+    },
+    "failedLoadDirectCosts": "Failed to load direct costs",
+    "grid": {
+      "category": "Category",
+      "description": "Description",
+      "status": "Status",
+      "creationDate": "Creation Date",
+      "approvedDate": "Approved Date",
+      "total": "Total",
+      "noData": "No data",
+      "noDataText": "There are no costs here! Click \"Create Cost\" to add your first cost to this list."
     }
   }
 }

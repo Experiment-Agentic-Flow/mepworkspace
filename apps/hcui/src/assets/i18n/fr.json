@@ -1619,6 +1619,28 @@
       "panelTitleCreate": "Créer un coût",
       "cancelButton": "Annuler",
       "createButton": "Créer"
+    },
+    "categories": {
+      "generalExpenses": "Frais généraux",
+      "labor": "Main d'œuvre",
+      "material": "Matériel",
+      "rentalEquipment": "Matériel de location",
+      "subContractors": "Sous-traitants"
+    },
+    "statuses": {
+      "approved": "Approuvé",
+      "nonApproved": "Non approuvé"
+    },
+    "failedLoadDirectCosts": "Erreur lors du chargement de la liste des coûts directs",
+    "grid": {
+      "category": "Catégorie",
+      "description": "Description",
+      "status": "Statut",
+      "creationDate": "Date de création",
+      "approvedDate": "Date approuvée",
+      "total": "Total",
+      "noData": "No data",
+      "noDataText": "Il n'y a aucun coût ici. Cliquez sur «Créer un coût» pour ajouter votre premier coût dans cette liste."
     }
   }
 }
