@@ -16,7 +16,7 @@ export class ContentBrowserEffects {
   constructor(
     private contentDataService: ContentDataService,
     private actions$: Actions,
-    private contentBrowserFacade: ContentBrowserFacade
+    private contentBrowserFacade: ContentBrowserFacade,
   ) {}
 
   // filterSelection$ = createEffect(() =>
@@ -108,10 +108,10 @@ export class ContentBrowserEffects {
           const children = await this.contentDataService.getProductClassFilteredList(headingsList);
           return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
         }
-        // if (headingsList.length === 5) {
-        //   const selectedProduct = this.contentDataService.getFilteredDataByProductType(headingsList);
-        //   //send to detail page
-        // }
+        if (headingsList.length === 5) {
+          const selectedProduct = selectedFilters[selectedFilters.length - 1];
+          //send to detail page
+        }
         return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: selectedFilters[selectedFilters.length - 1].children});
       })
     )
