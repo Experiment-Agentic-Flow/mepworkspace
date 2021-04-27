@@ -44,7 +44,7 @@ libs/gainsight/                                                   @@EstimationGr
 libs/hcui/	                                                      @@EstimationGroup
 libs/hcui/closeout/	                                              @@EstimationGroup
 libs/hcui/content-providers/	                                    @@Willow
-libs/hcui/contracts/	                                            @@Quantum
+libs/hcui/contracts/	                                            @@Willow
 libs/hcui/drawings/	                                              @@EstimationGroup
 libs/hcui/estimate-export/	                                      @@Quantum
 libs/hcui/estimate-takeoff/	                                      @@Quantum @@Beethoven

@@ -399,6 +399,9 @@
     },
     "teklamep-shared-entity-list": {
       "tags": []
+    },
+    "hcui-wbs-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }

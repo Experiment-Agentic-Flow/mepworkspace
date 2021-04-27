@@ -24,6 +24,7 @@ export interface IEnvironment {
     readonly contactsURI: string;
     readonly contractManagementAppURI: string;
     readonly contractManagementURI: string;
+    readonly directCostURI: string;
     readonly drawingConvertURI: string;
     readonly drawingScalesURI: string;
     readonly drawingsURI: string;
@@ -57,6 +58,7 @@ export interface IEnvironment {
     readonly topazURI: string;
     readonly trimbleEcom: string;
     readonly wbsReferenceDataURI: string;
+
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -85,6 +87,7 @@ export class IEnvironmentTest implements IEnvironment {
     contactsURI = null;
     contractManagementAppURI = null;
     contractManagementURI = null;
+    directCostURI = null;
     drawingConvertURI = null;
     drawingScalesURI = null;
     drawingsURI = null;
@@ -118,4 +121,5 @@ export class IEnvironmentTest implements IEnvironment {
     topazURI = null;
     trimbleEcom = null;
     wbsReferenceDataURI = null;
+
 }
