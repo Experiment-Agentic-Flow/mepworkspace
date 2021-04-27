@@ -38,7 +38,7 @@ import { CurentUserComponent } from './curent-user/curent-user.component';
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
-import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
+import { EstimatesGuard, HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { HcuiDrawingsDataAccessModule } from '@hcworkspace/hcui/drawings/data-access';
 
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
@@ -81,18 +81,18 @@ import { GainsightModule } from '@hcworkspace/gainsight';
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
   ],
   providers: [
+    EstimatesGuard,
+    translocoLoader,
     { provide: Window, useFactory: () => window },
     {
       provide: TRANSLOCO_CONFIG,
       useValue: defaultsTranslocoConfig as TranslocoConfig,
     },
-    translocoLoader,
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpinterceptService,
       multi: true,
     },
-
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
