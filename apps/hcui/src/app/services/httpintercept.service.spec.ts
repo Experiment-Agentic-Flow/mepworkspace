@@ -85,7 +85,7 @@ describe('HttpinterceptService', () => {
   using
     .cases(['testTopaz'], ['ecom.connect'], ['org.connect'])
     .it(
-      'should include Bearer in authentication credentials for all http requests that have with topaz, organizer or ecom connect URI',
+      'should include Bearer in the authentication credentials for all http requests that starts with topaz, organizer or ecom connect URI',
       (url) => {
         const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
         mepAuthenticateFacade.token$ = of('test-token');
@@ -106,7 +106,8 @@ describe('HttpinterceptService', () => {
 
         let translation = TestBed.inject(TranslocoService);
         let activeLangSpyOn = spyOn(translation, 'getActiveLang');
-        activeLangSpyOn.and.returnValue('en-us');
+        const activeLanguage = 'en-US';
+        activeLangSpyOn.and.returnValue(activeLanguage);
 
         const subject = TestBed.inject(HttpinterceptService);
         subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
@@ -118,7 +119,7 @@ describe('HttpinterceptService', () => {
           jasmine.objectContaining({
             setHeaders: {
               Authorization: 'Bearer test-token',
-              'Accept-Language': 'en-us',
+              'Accept-Language': activeLanguage,
             },
           })
         );
@@ -232,7 +233,8 @@ describe('HttpinterceptService', () => {
 
       let translation = TestBed.inject(TranslocoService);
       let activeLangSpyOn = spyOn(translation, 'getActiveLang');
-      activeLangSpyOn.and.returnValue('de-CH');
+      const activeLanguage = 'de-CH';
+      activeLangSpyOn.and.returnValue(activeLanguage);
 
       const subject = TestBed.inject(HttpinterceptService);
       subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
@@ -244,7 +246,7 @@ describe('HttpinterceptService', () => {
         jasmine.objectContaining({
           setHeaders: {
             Authorization: 'Bearer auth-token',
-            'Accept-Language': 'de-CH',
+            'Accept-Language': activeLanguage,
           },
         })
       );
