@@ -81,7 +81,6 @@ describe('TakeoffListModalComponent', () => {
       const primaryCallbackSpy = spyOn(component.formData, 'primaryCallback');
       
       const buttonElement = fixture.debugElement.query(By.css('#modalSubmit'));
-      console.log(buttonElement);
       buttonElement.triggerEventHandler('click', null);
 
       flush();
@@ -113,7 +112,6 @@ describe('TakeoffListModalComponent', () => {
       const secondaryCallbackSpy = spyOn(component.formData, 'secondaryCallback');
       
       const buttonElement = fixture.debugElement.query(By.css('#modalCancel'));
-      console.log(buttonElement);
       buttonElement.triggerEventHandler('click', null);
 
       flush();
@@ -126,8 +124,7 @@ describe('TakeoffListModalComponent', () => {
     it('should call the secondary callback method from the formData object when cancel icon is clicked', fakeAsync(() => {
       const secondaryCallbackSpy = spyOn(component.formData, 'secondaryCallback');
       
-      const buttonElement = fixture.debugElement.query(By.css('#closePanel'));
-      console.log(buttonElement);
+      const buttonElement = fixture.debugElement.query(By.css('#closePanelBtn'));
       buttonElement.triggerEventHandler('click', null);
 
       flush();
