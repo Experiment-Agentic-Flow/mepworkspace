@@ -1,5 +1,6 @@
 {
   "save": "Save",
+  "create": "Create",
   "cancel": "Cancel",
   "name": "Name",
   "edit": "Edit",
@@ -870,6 +871,8 @@
     "industryResetError": "An error occurred, please try again."
   },
   "itemManager": {
+    "namePlaceholder": "Enter name",
+    "industry": "Industry",
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
@@ -912,7 +915,7 @@
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Favorites Lists",
-    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
+    "takeoffListsDuplicateNameMessage": "Please enter a unique favorite list name.",
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
@@ -1617,13 +1620,6 @@
       "cancelButton": "Cancel",
       "createButton": "Create",
       "category": "Category",
-      "categories": {
-        "generalExpenses": "General Expenses",
-        "labor": "Labor",
-        "material": "Material",
-        "rentalEquipment": "Rental Equipment",
-        "subContractors": "Sub-contractors"
-      },
       "categoryPlaceholder": "Select category",
       "categoryRequired": "Category is required",
       "description": "Description",
@@ -1647,6 +1643,17 @@
     "statuses": {
       "approved": "Approved",
       "nonApproved": "Non approved"
+    },
+    "failedLoadDirectCosts": "Failed to load direct costs",
+    "grid": {
+      "category": "Category",
+      "description": "Description",
+      "status": "Status",
+      "creationDate": "Creation Date",
+      "approvedDate": "Approved Date",
+      "total": "Total",
+      "noData": "No data",
+      "noDataText": "There are no costs here! Click \"Create Cost\" to add your first cost to this list."
     }
   }
 }

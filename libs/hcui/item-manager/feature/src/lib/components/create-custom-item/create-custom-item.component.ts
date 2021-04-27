@@ -35,7 +35,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   _selectedItem: CustomItemFormModel
   @Input() set selectedItem(value: CustomItemFormModel){
     this._selectedItem = value;
-    if (this._selectedItem && this.canEdit){
+    if (this._selectedItem){
         this.inEditMode = true;
         this.editForm(this._selectedItem);
     }
@@ -45,7 +45,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  @Input() canEdit: boolean;
   @Input() isSliderOpen: boolean;
 
   @Output() createCustomItem = new EventEmitter();

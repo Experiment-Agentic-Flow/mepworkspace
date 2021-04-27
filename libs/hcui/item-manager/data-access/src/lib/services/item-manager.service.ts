@@ -41,10 +41,10 @@ export class ItemManagerService {
     return this.httpClient.get<ItemManagerObject>(url);
   }
 
-  saveTakeoffList(takeoffListName: string, region?: string): Observable<ItemManagerObject> {
+  saveTakeoffList(takeoffListName: string, region?: string): Observable<any> {
     let takeOffListObject: ItemManagerObject = new ItemManagerObject(region);
     takeOffListObject = {...takeOffListObject, name: takeoffListName, origin: Origin.TakeoffList, isItemList: true };
-    return this.httpClient.post<ItemManagerObject>(this.config.itemManagerFolderURI, takeOffListObject);
+    return this.httpClient.post<any>(this.config.itemManagerFolderURI, takeOffListObject);
   }
 
   editTakeoffList(takeoffList: TakeoffList): Observable<TakeoffList> {
