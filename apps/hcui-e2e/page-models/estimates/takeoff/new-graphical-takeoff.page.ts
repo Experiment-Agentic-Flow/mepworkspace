@@ -19,7 +19,7 @@ export class NewGraphicalTakeoffPage {
   );
   CircleShape = element(by.id('canvasToolCircle'));
   CommitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
-  CreateAndCommitGrapicalButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-graphical'));
+  CreateAndCommitGraphicalButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-graphical'));
   CreateAndCommitFullScreenButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-nongraphical'));
   ContentSource = element(by.id('content-sources'));
   ContentSourceToSelect = element.all(by.css('[class="ng-option-label"]'));
@@ -55,8 +55,8 @@ export class NewGraphicalTakeoffPage {
     await this.EventHandler.Click(this.CommitButton);
   }
 
-  public async ClickCreateAndCommitGrapicalButton() {
-    await this.EventHandler.Click(this.CreateAndCommitGrapicalButton);
+  public async ClickCreateAndCommitGraphicalButton() {
+    await this.EventHandler.Click(this.CreateAndCommitGraphicalButton);
   }
 
   public async ClickCreateAndCommitFullScreenButton() {
