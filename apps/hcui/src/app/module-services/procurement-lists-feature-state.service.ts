@@ -27,7 +27,7 @@ export class ProcurementListsFeatureStateService extends StateService implements
     private purchaseOrdersFacade: PurchaseOrdersFacade
   ) {
     super();
-    this.purchaseOrders$ = purchaseOrdersFacade.purchaseOrders$;
+    this.purchaseOrders$ = this.purchaseOrdersFacade.purchaseOrders$;
 
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.selectedEstimateId$ = of('75db3ee2-c57b-456f-850a-8d92f4f20d2f');

@@ -5,8 +5,6 @@ export enum ProcurementListsActionTypes {
   OpenSliderPanel = '[ProcurementLists] Open Slider Panel',
   CloseSliderPanel = '[ProcurementLists] Close Slider Panel',
   LoadPurchaseOrders = '[ProcurementLists] Load PurchaseOrders',
-  LoadPurchaseOrdersSuccess = '[ProcurementLists] Load PurchaseOrders Success',
-  LoadPurchaseOrdersFailure = '[ProcurementLists] Load PurchaseOrders Failure',
 }
 
 export const openPanel = createAction(ProcurementListsActionTypes.OpenSliderPanel);
