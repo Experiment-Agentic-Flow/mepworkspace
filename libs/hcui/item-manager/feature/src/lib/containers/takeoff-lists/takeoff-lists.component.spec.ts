@@ -1,16 +1,18 @@
 import { async, TestBed } from '@angular/core/testing';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { TakeoffListsComponent } from './takeoff-lists.component';
-import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, FavoriteViewModel, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
+import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 class MockItemManagerFacade {
   addTakeoffList = undefined;
@@ -49,6 +51,14 @@ describe('TakeoffListsComponent', () => {
       langChanges$: of()
     };
 
+    const appSettingsStateServiceStub: AppSettingsStateService = <any>{
+      selectedCustomer$: of(<any>{ accountId: 'testId123' }),
+      isIndustryRequired$: of(true),
+      license$: of({
+        productSku: '' // Empty productSku should not restrict the region options at all
+      })
+    };
+
     TestBed.configureTestingModule({
       imports: [DxPopupModule, FormsModule, TranslocoTestingModule],
       declarations: [
@@ -62,6 +72,7 @@ describe('TakeoffListsComponent', () => {
         { provide: ItemManagerFacade, useValue: itemManagerFacade },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ItemManagerStateService, useFactory: () => itemManagerStateService },
+        { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
         {
           provide: TRANSLOCO_LOADER,
           useFactory: () => {
@@ -89,7 +100,7 @@ describe('TakeoffListsComponent', () => {
     it('should set the companyIndustry', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
-  
+
       expect(component.companyIndustry).toBe("Electrical");
     });
   });
@@ -98,7 +109,7 @@ describe('TakeoffListsComponent', () => {
     it('Should create an array of industries', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
-  
+
       component.ngOnInit();
 
       expect(component.industryList).toEqual([
@@ -175,6 +186,7 @@ describe('TakeoffListsComponent', () => {
       itemManagerService.addTakeoffList = () => {};
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
+      const inputData = { name: {value: "test"}, industry: {value: {industry: "Electrical"}} };
       component.modal = <any>{
         instance: {
           hide() {}
@@ -182,23 +194,43 @@ describe('TakeoffListsComponent', () => {
       };
 
       component.modal.instance.hide = jasmine.createSpy('hide');
-      component.modalCallback({});
+      component.modalCallback(inputData);
       expect(component.modal.instance.hide).toHaveBeenCalled();
     });
 
-    it('should request to create a new takeoff with the inputted takeoff list name', () => {
+    it('should create a FavoriteViewModel with the data returned from the modal', () => {
       const itemManagerService = TestBed.inject(ItemManagerFacade);
       itemManagerService.addTakeoffList = jasmine.createSpy('addTakeoffList');
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
+      const createSpy = spyOn(component, "createFavorite");
+      const inputData = { name: {value: "test"}, industry: {value: {industry: "Electrical"}} };
       component.modal = <any>{
         instance: {
           hide() {}
         }
       };
 
-      component.modalCallback({ input: 'takeoff-list-name' });
-      expect(itemManagerService.addTakeoffList).toHaveBeenCalledWith('takeoff-list-name');
+      component.modalCallback(inputData);
+      expect(createSpy).toHaveBeenCalledWith("test", "Electrical");
+    });
+
+    it('should call addTakeoffList with the data returned from the modal', () => {
+      const itemManagerService = TestBed.inject(ItemManagerFacade);
+      itemManagerService.addTakeoffList = jasmine.createSpy('addTakeoffList');
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      const inputData = { name: {value: "test"}, industry: {value: {industry: "Electrical"}} };
+      const favoriteViewModel = new FavoriteViewModel();
+      spyOn(component, "createFavorite").and.returnValue(favoriteViewModel);
+      component.modal = <any>{
+        instance: {
+          hide() {}
+        }
+      };
+
+      component.modalCallback(inputData);
+      expect(itemManagerService.addTakeoffList).toHaveBeenCalledWith(favoriteViewModel);
     });
   });
 
@@ -248,7 +280,7 @@ describe('TakeoffListsComponent', () => {
   it('should display the take off lists as a card view if takeoffLists$ has elements', () => {
     const itemManagerFacade = TestBed.inject(ItemManagerFacade);
     spyOnProperty(itemManagerFacade, "takeoffLists$").and.returnValue(of([{}, {}]));
-    
+
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
 
@@ -258,7 +290,7 @@ describe('TakeoffListsComponent', () => {
 
   it('should provide a list of takeoff lists', async () => {
     const facadeStub = TestBed.inject(ItemManagerFacade);
-    spyOnProperty(facadeStub, 'takeoffLists$').and.returnValue(of([{ id: '1', name: 'list a' }]));
+    spyOnProperty(facadeStub, 'takeoffLists$').and.returnValue(of([{ id: '1', description: 'list a' }]));
 
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
@@ -266,7 +298,7 @@ describe('TakeoffListsComponent', () => {
 
     const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
 
-    expect(listComponent.items).toEqual([{id:"12345", name: "test", industry: "electrical"}]);
+    expect(listComponent.items).toEqual([{id:"12345", description: "test", industry: "Electrical"}]);
    // expect(listComponent.items).toEqual([{ id: '1', name: 'list a',  }]); reimplements when takeoffLists$ is reimplemented
   });
 

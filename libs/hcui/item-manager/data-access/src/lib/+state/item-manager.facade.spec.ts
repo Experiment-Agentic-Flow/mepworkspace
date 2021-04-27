@@ -4,7 +4,7 @@ import { AreaType } from '../models/area-type';
 import { ItemManagerFacade } from './item-manager.facade';
 import { provideMockStore } from '@ngrx/store/testing';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerObject, Origin, Discriminator, initFolderInfo } from '../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator, initFolderInfo, FavoriteViewModel } from '../models/item-manager.model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ReplaySubject } from 'rxjs';
 
@@ -164,7 +164,7 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      const takeoffListName = 'take-off-list';
+      const takeoffListName = new FavoriteViewModel();
 
       subject.addTakeoffList(takeoffListName);
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.addTakeoffList(takeoffListName));
@@ -190,7 +190,7 @@ describe('ItemManagerFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.editCustomItem(<any>{description: "test"}));
     });
   });
- 
+
   describe('loadMaterialsList', () => {
     it('should dispatch an action to get the materials list', () => {
       const storeStub = TestBed.inject(Store);
