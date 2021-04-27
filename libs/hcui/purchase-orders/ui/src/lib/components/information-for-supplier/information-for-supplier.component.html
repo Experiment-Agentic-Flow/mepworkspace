@@ -4,7 +4,7 @@
     <label class="theme-input-label">{{ t('informationForSupplier.supplier') }}</label>
     <mep-contact-select
       [contacts$]="contacts$"
-      [contact]="selectedContact"
+      [selectedContact]="selectedContact"
       placeholder="{{ t('informationForSupplier.supplierPlaceholder') }}"
       (selectedContactsChange)="onSelectedContactChange($event)"
     ></mep-contact-select>
@@ -26,7 +26,7 @@
   </div>
   <div class="form-group" [formGroup]="form">
     <label class="theme-input-label">{{ t('informationForSupplier.deliverySite') }}</label>
-    <mep-site-select [sites]="sites" [site]="selectedSite" (selectedSiteChange)="onSelectedSiteChange($event)"></mep-site-select>
+    <mep-site-select [sites]="sites" [selectedSite]="selectedSite" (selectedSiteChange)="onSelectedSiteChange($event)"></mep-site-select>
   </div>
   <div class="form-group d-flex information-for-supplier-external-group" [formGroup]="form">
     <label class="theme-input-label">{{ t('informationForSupplier.externalNotes') }}</label>

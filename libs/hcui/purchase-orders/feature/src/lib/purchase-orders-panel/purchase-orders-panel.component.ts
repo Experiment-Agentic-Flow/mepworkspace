@@ -19,8 +19,8 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
   @Output() public savePurchaseOrder = new EventEmitter<PurchaseOrder>();
   @Output() public deletePurchaseOrder = new EventEmitter<string>();
-  public selectedContact : Contact;
-  public selectedSite : Site;
+  public selectedContact: Contact;
+  public selectedSite: Site;
 
   @Input('selectedPurchaseOrder') set selectedPurchaseOrder(value: PurchaseOrder) {
     this.currentSelectedPurchaseOrder = value;
@@ -147,20 +147,21 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       externalNotes: this.currentSelectedPurchaseOrder.externalNotes,
     };
     this.purchaseOrderForm.patchValue(newFormValues);
+    this.showInformationForSupplier();
     if (this.currentSelectedPurchaseOrder.id) {
       this.currentStatus = this.statuses.filter(
         (status) => status.type === this.currentSelectedPurchaseOrder.status
       )[0];
-      this.showInformationForSupplierOnEdit();
       this.isEdit = true;
     } else {
       this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
       this.isEdit = false;
     }
   }
-  showInformationForSupplierOnEdit(){
-    this.selectedContact=this.currentSelectedPurchaseOrder.contact;
-    this.selectedSite=this.currentSelectedPurchaseOrder.site;
+
+  showInformationForSupplier() {
+    this.selectedContact = { ...this.currentSelectedPurchaseOrder.contact };
+    this.selectedSite = { ...this.currentSelectedPurchaseOrder.site };
   }
 
   onClosePanel() {
