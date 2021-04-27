@@ -49,6 +49,6 @@ export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
   }
 
   private sortItems(items: WbsNode[]): WbsNode[] {
-    return items.sort((a, b) => (a.nodeName < b.nodeName ? -1 : 1));
+    return items.sort((a, b) => (a.nodeName.toLowerCase() < b.nodeName.toLowerCase() ? -1 : 1));
   }
 }
