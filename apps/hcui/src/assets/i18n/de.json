@@ -22,6 +22,8 @@
   "warningQuit": "Vorgenommene Änderungen werden nicht gespeichert",
   "quit": "Beenden",
   "stay": "Bleiben",
+  "createdBy": "Created By",
+  "lastModified": "Last Modified",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
