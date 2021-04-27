@@ -14,7 +14,7 @@ export class NewEstimateTakeoffPage {
   CircleShape = element(by.id('canvasToolCircle'));
   ContentSource = element(by.id('content-sources'));
   ContentSourceToSelect = element.all(by.css('[class="ng-option-label"]'));
-  EnterQuantityTextbox = element(by.id('quantityInput'));
+  EnterQuantityTextbox = element(by.id('quantityInput-takeoff-add-item'));
   FirstRecordReturnedFromSearch = element(by.css('[aria-rowindex="1"]'));
   ItemToSelectInScaleDropdown = element.all(by.css('[class="ng-option-label"]'));
   RectangleShape = element(by.id('canvasToolRectangle'));

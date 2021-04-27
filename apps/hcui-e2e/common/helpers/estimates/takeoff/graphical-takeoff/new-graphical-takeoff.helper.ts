@@ -103,7 +103,7 @@ export class NewGraphicalTakeoffHelper {
     await browser.sleep(3000);
     await this.AnnotationHelper.MoveMouseToXYCoordsArrayClick(xArray, yArray);
     await browser.sleep(3000);
-    await this.CustomItemPage.ClickCreateAndCommitGraphicalButton();
+    await this.NewGraphicalTakeoffPage.ClickCreateAndCommitGrapicalButton();
     await browser.sleep(3000);
     await new AuditTrailPage().WaitForBusySpinnerInSearchToDisappear(10000);
     await browser.sleep(3000);
