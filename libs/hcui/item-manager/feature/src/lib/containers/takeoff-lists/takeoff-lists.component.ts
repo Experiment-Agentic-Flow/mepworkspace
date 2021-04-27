@@ -9,7 +9,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { FavouritesGridConfigFactory } from './configuration/favourites-grid-config-factory';
 import { StateService } from '../../application-services/state.service';
-import { takeWhile } from 'rxjs/operators';
+import { delay, takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-takeoff-lists',
@@ -21,7 +21,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
 
   alive = true;
   companyIndustry = "";
-  takeoffLists$: Observable<TakeoffList[]> = of([{id:"12345", name: "test", industry: "electrical"}]);  //test data until this.itemManagerFacade.takeoffLists$ is reimplemnented
+  favouriteLists$: Observable<TakeoffList[]>;
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
@@ -29,6 +29,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   gridOptions: MEPGridOptions;
   isAlive = true;
   hasFavourites = false;
+  isDataLoaded = false;
 
   constructor(
     private translocoService: TranslocoService, 
@@ -37,9 +38,8 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     private stateService: StateService
     ) {
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
-    this.takeoffLists$ = of([<any>{ id: "1234", name: "Neils favourite list but want to see if truncate will work, but its quite a large column so will need to write even more words", industry: "Electrical", createdBy: "Neil Clayton", lastModified: "23/04/2021" }]);
-    
-    //this.itemManagerFacade.takeoffLists$.pipe(takeWhile(() => this.isAlive));
+    this.itemManagerFacade.loadTakeoffLists();
+    this.favouriteLists$ = this.itemManagerFacade.takeoffLists$.pipe(takeWhile(() => this.isAlive));
    
     
     
@@ -66,9 +66,19 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
     }
 
-    this.takeoffLists$.pipe(takeWhile(() => this.isAlive)).subscribe((list) => {
+    //added delay to test busy spinner
+    this.favouriteLists$.pipe(
+      takeWhile(() => this.isAlive),
+      delay(1000)).subscribe((list) => {
       this.hasFavourites =  list?.length > 0;
+
+      //set the industry based on the localised value
+      list.forEach((item) => {
+        item.industry = this.translocoService.translate(`region.${item.industry.toLowerCase()}`);        
+      });
+
       this.gridOptions.dataSource = list;
+      this.isDataLoaded = true;
     });
   }
 
@@ -101,7 +111,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
       sender: this,
-      list$: this.takeoffLists$,
+      list$: this.favouriteLists$,
       duplicateNameErrorMessage: this.translocoService.translate('itemManager.takeoffListsDuplicateNameMessage')
     };
   }

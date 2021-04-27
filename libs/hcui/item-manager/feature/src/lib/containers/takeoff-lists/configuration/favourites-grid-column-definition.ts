@@ -34,9 +34,12 @@ export class FavouritesGridColumnDefinition {
 
   lastModified = createColumnOptions({
     dataField: 'lastModified',
+    dataType: 'date',
+    format: 'shortDate',
     caption: this.translocoService.translate('lastModified'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"25%"
+    width:"25%",
+    sortOrder: "asc"
   });
 }

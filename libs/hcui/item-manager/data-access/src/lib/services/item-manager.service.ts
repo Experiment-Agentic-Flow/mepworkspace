@@ -30,10 +30,26 @@ export class ItemManagerService {
   }
 
   loadTakeoffLists(): Observable<TakeoffList[]> {
-    const url = `${this.config.itemManagerFolderURI}/takeofflists`;
-    return this.httpClient.get<any>(url).pipe(
-      catchError(()=> of([]))
-    );
+    return of(<any>[
+      { 
+        id: "1234", 
+        name: "Neils favourite list but want to see if truncate will work, but its quite a large column so will need to write even more words", 
+        industry: "Electrical", 
+        createdBy: "Neil Clayton", 
+        lastModified: new Date("2021-04-23")
+      },
+      { 
+        id: "12345", 
+        name: "test", 
+        industry: "Mechanical", 
+        createdBy: "Neil Clayton", 
+        lastModified: new Date("2021-04-22")
+      },
+    ]);
+    // const url = `${this.config.itemManagerFolderURI}/takeofflists`;
+    // return this.httpClient.get<any>(url).pipe(
+    //   catchError(()=> of([]))
+    // );
   }
 
   loadItemList(listId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
