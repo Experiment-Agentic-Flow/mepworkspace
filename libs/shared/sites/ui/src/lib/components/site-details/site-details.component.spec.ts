@@ -3,7 +3,8 @@ import { Component } from '@angular/core';
 
 import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { Site, SitesFacade } from '@hcworkspace/shared/sites/data-access';
+import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
+import { Site } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { ActivatedRoute, Router } from '@angular/router';

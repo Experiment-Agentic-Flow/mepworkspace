@@ -20,18 +20,6 @@ declare global {
     class RectangleWorkspace {
       constructor(properties: any);
     }
-    class StickyNote {
-      constructor(properties: any);
-    }
-    interface Image {
-      angle: any;
-      calcCoords: any;
-      setAngle: any;
-    }
-    interface Object {
-      resizeToScale();
-      getBoundingBox();
-    }
   }
 }
 
