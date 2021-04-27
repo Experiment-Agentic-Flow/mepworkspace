@@ -108,12 +108,7 @@ export class SelectorComponent implements OnInit {
     this.contentBrowserFacade.updateSelectedFilters(selectedIds);
   }
   selectionChanged(event: any) {
-    // this.contentBrowserFacade.updateSelectedFilters(event);
-    // this.contentBrowserFacade.updateFiltersCategories(this.mockedChildrenCategories);
-    // console.log(event);
-    // this.contentDataService
-    //   .getManufacturerOrCategoryFilteredList('category', 'valve')
-    //   .subscribe((value) => console.log(this.contentBrowserFacade.updateFiltersCategories(value)));
+    this.contentBrowserFacade.updateSelectedFilters(event);
     this.contentBrowserFacade.updateSelectedFiltersByLevel();
   }
 
