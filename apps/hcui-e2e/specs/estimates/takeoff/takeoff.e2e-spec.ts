@@ -147,7 +147,7 @@ describe('Graphical Takeoff', () => {
 
       expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('LTA200-50');
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Conduit - LFMC Aluminum Gray');
-      expect(await _auditTrailPage.ReturnSizeText(2)).toBe('2');
+      expect(await _auditTrailPage.ReturnSizeText(2)).toBe('2"');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('60.55');
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe('0.00');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('');
