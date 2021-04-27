@@ -18,9 +18,9 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   @Input() allowMultipleSelection = false;
   @Input() addTag = false;
   @Input() placeholder = '';
-  @Input() set contact(contact: Contact) {
+  @Input() set selectedContact(contact: Contact) {
     this.contactSelectForm?.reset();
-    if(contact){
+    if (contact && Object.keys(contact).length != 0) {
       this.contactSelectForm?.get('selectedContactsFormControl')?.setValue([contact]);
     }
   }
@@ -105,11 +105,11 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
     const firstContactKey = [first.firstName, first.lastName, first.company].join(' ').trim();
     const secondContactKey = [second.firstName, second.lastName, second.company].join(' ').trim();
 
-    if(firstContactKey.toLocaleLowerCase() < secondContactKey.toLocaleLowerCase()) {
+    if (firstContactKey.toLocaleLowerCase() < secondContactKey.toLocaleLowerCase()) {
       return -1;
     }
 
-    if(firstContactKey.toLocaleLowerCase() > secondContactKey.toLocaleLowerCase()) {
+    if (firstContactKey.toLocaleLowerCase() > secondContactKey.toLocaleLowerCase()) {
       return 1;
     }
 

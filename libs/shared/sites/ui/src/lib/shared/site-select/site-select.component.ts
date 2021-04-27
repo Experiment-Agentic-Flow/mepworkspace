@@ -12,9 +12,9 @@ export class SiteSelectComponent implements OnInit {
   @Input() set sites(value: Site[]) {
     this.sortedSites = value.sort((a, b) => this.compareSites(a, b));
   }
-  @Input() set site(site: Site) {
+  @Input() set selectedSite(site: Site) {
     this.siteSelectForm?.reset();
-    if (site) {
+    if (site && Object.keys(site).length != 0) {
       this.siteSelectForm?.get('selectedSitesFormControl')?.setValue([site]);
     }
   }
