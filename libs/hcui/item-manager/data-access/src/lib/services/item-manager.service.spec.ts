@@ -1,9 +1,9 @@
-import { flush, TestBed } from '@angular/core/testing';
-import {TakeoffList} from '../models/takeoff-list.model';
+import { TestBed } from '@angular/core/testing';
 import { ItemManagerService } from './item-manager.service';
 import { ItemManagerConfig } from '../config/item-manager.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { Discriminator, ItemManagerObject, Origin } from '../models/item-manager.model';
+import { Discriminator, FavoriteViewModel, ItemManagerObject, Origin } from '../models/item-manager.model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('ItemManagerService', () => {
   beforeEach(() => TestBed.configureTestingModule({
@@ -146,9 +146,9 @@ describe('ItemManagerService', () => {
 
   describe('Save Takeoff Lists', () => {
     it('should emit the added takeoff list', () =>{
-      let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list', industry: "Electrical" };
+      let mockTakeoffList : FavoriteViewModel = {id: '100', description: 'take-off-list', industry: DiscriminatorIndustry.Electrical };
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
-      config.itemManagerFolderURI = 'http://itemmanager.service/itemmanager';
+      config.favoriteURI = 'http://itemmanager.service/itemmanager';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ItemManagerService = TestBed.inject(ItemManagerService);
@@ -162,7 +162,7 @@ describe('ItemManagerService', () => {
 
   describe('Edit Takeoff Lists', () => {
     it('should emit the edited takeoff list', () =>{
-      let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list', industry: "Electrical" };
+      let mockTakeoffList : FavoriteViewModel = {id: '100', description: 'take-off-list', industry: DiscriminatorIndustry.Electrical };
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.itemManagerFolderURI = 'http://itemmanager.service';
 
@@ -304,7 +304,7 @@ describe('ItemManagerService', () => {
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.itemManagerPartURI + '/materials');
-      
+
     });
   });
 
@@ -328,7 +328,7 @@ describe('ItemManagerService', () => {
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.itemManagerPartURI + '/itemtypes');
-      
+
     });
   });
 
@@ -352,7 +352,7 @@ describe('ItemManagerService', () => {
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.itemManagerPartURI + '/manufacturers');
-      
+
     });
   });
 
@@ -377,7 +377,7 @@ describe('ItemManagerService', () => {
       expect(testRequest.request.url).toEqual(config.itemManagerFolderURI + '/checkUserPermission/' + folderId);
 
       expect(result).toEqual("true");
-      
+
     });
   });
 

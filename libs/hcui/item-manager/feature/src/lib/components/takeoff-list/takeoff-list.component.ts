@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { AreaType, ItemManagerFacade, PartViewModel, TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, FavoriteViewModel, ItemManagerFacade, PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, combineLatest } from 'rxjs';
 import {  take, map } from 'rxjs/operators';
@@ -37,7 +37,7 @@ export class TakeoffListComponent implements OnInit {
     });
   }
 
-  populateNavItems(takeOffLists: TakeoffList[], selectedId: string, ) {
+  populateNavItems(takeOffLists: FavoriteViewModel[], selectedId: string, ) {
     let crumbs = [];
 
     this.itemManagerFacade.setHeader("");
@@ -50,7 +50,7 @@ export class TakeoffListComponent implements OnInit {
     let selectedItem = takeOffLists.find(x => x.id === selectedId);
 
     if (selectedItem) {
-      crumbs.push({ name: selectedItem.name, path: '' });
+      crumbs.push({ name: selectedItem.description, path: '' });
     }
 
     this.itemManagerFacade.setBreadcrumbs(crumbs);
