@@ -1619,6 +1619,28 @@
       "panelTitleCreate": "Kosten erstellen",
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen"
+    },
+    "categories": {
+      "generalExpenses": "Allgemeine Kosten",
+      "labor": "Arbeit",
+      "material": "Material",
+      "rentalEquipment": "Mietausrüstung",
+      "subContractors": "Subunternehmer"
+    },
+    "statuses": {
+      "approved": "Angenommen",
+      "nonApproved": "Nicht angenommen"
+    },
+    "failedLoadDirectCosts": "Fehler beim Laden der Liste der Einzelkosten",
+    "grid": {
+      "category": "Kategorie",
+      "description": "Bezeichnung",
+      "status": "Status",
+      "creationDate": "Erstellungsdatum",
+      "approvedDate": "Annahmedatum",
+      "total": "Total",
+      "noData": "Keine Daten",
+      "noDataText": "Hier gibt es keine Kosten! Tippen Sie auf „Kosten erstellen“, um Ihre ersten Kosten in diese Liste einzutragen."
     }
   }
 }
