@@ -36,13 +36,11 @@ export class GridSelectionListComponent implements OnInit {
   ngOnInit(): void {
   }
 
-  public selectItem(item: FilterCategory) {
-    if(item.hasChildren){
-      this.selectedCategoriesIds.push(item.id);
+  public selectItem(filterId: string) {
+    if(this.filterCategories[this.filterCategories.length - 1].hasChildren){
+      this.selectedCategoriesIds.push(filterId);
       this.contentBrowserFacade.updateSelectedFilters(this.selectedCategoriesIds);
     }else{
-      this.selectedCategoriesIds = [];
-      this.contentBrowserFacade.updateSelectedFilters([]);
       this.router.navigate(['/details']);
     }
   }
