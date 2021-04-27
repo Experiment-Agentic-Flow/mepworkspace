@@ -6,7 +6,9 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable, of } from 'rxjs';
 import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { FavouritesGridConfigFactory } from './configuration/favourites-grid-config-factory';
+import { StateService } from '../../application-services/state.service';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
@@ -24,19 +26,38 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   selectedItemId$: Observable<string>;
   modalParameters: any;
   industryList = [];
+  gridOptions: MEPGridOptions;
+  isAlive = true;
+  hasFavourites = false;
 
   constructor(
     private translocoService: TranslocoService, 
     private itemManagerFacade: ItemManagerFacade,
-    private stateService: ItemManagerStateService 
+    private favouritesGridConfigFactory: FavouritesGridConfigFactory,
+    private stateService: StateService
     ) {
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
-    //this.takeoffLists$ = this.itemManagerFacade.takeoffLists$; needs to be reimplemented
+    this.takeoffLists$ = of([<any>{ id: "1234", name: "Neils favourite list but want to see if truncate will work, but its quite a large column so will need to write even more words", industry: "Electrical", createdBy: "Neil Clayton", lastModified: "23/04/2021" }]);
+    
+    //this.itemManagerFacade.takeoffLists$.pipe(takeWhile(() => this.isAlive));
+   
+    
+    
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
     this.stateService.companyIndustry$.pipe(
       takeWhile(()=>this.alive))
       .subscribe((industry) => this.companyIndustry = industry);
     this.populateNavItems();
+    
+    this.gridOptions = this.favouritesGridConfigFactory.getGridOptions();
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.remoteOperations = true;
+    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.wordWrapEnabled = false;
+    this.gridOptions.hoverStateEnabled = true;
   }
 
   ngOnInit() {
@@ -45,6 +66,10 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
     }
 
+    this.takeoffLists$.pipe(takeWhile(() => this.isAlive)).subscribe((list) => {
+      this.hasFavourites =  list?.length > 0;
+      this.gridOptions.dataSource = list;
+    });
   }
 
   submitButtonIsEnabled(input: string) {
@@ -126,7 +151,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.itemManagerFacade.setSelectedItem(undefined);
   }
 
-  ngOnDestroy() {
-    this.alive = false;
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 }
