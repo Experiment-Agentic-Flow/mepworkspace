@@ -115,7 +115,8 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           width: 200,
-          allowSorting: false,
+          allowSorting: true,
+          allowFiltering: true,
         },
       },
       {

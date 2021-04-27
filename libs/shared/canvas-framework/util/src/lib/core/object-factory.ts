@@ -20,11 +20,6 @@ declare global {
     class RectangleWorkspace {
       constructor(properties: any);
     }
-    interface Image {
-      angle: any;
-      calcCoords: any;
-      setAngle: any;
-    }
   }
 }
 

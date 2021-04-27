@@ -24,7 +24,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
-  isFeatureBaseManageWBS$: Observable<boolean>;
+  isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
   userId: string = undefined;
 
@@ -35,7 +35,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     private estimateLineItemService: EstimateLineItemService,
     private translocoService: TranslocoService
   ) {
-    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
+    this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
 }
 

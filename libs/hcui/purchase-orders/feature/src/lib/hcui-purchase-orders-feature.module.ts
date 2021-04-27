@@ -26,7 +26,7 @@ export const purchaseOrdersRoutes: Route[] = [
     pathMatch: 'full',
     resolve: [PurchaseOrdersResolverService],
     canActivate: [FeatureFlagGuard],
-    data: { featureFlagGuard: { name: 'TruEst_PurchaseOrders', redirectTo: 'estimates' } },
+    data: { featureFlagGuard: { name: 'TruEst_ContractManagement', redirectTo: 'estimates' } },
   },
   {
     path: 'details',
@@ -34,7 +34,7 @@ export const purchaseOrdersRoutes: Route[] = [
     pathMatch: 'full',
     resolve: [PurchaseOrdersResolverService],
     canActivate: [FeatureFlagGuard],
-    data: { featureFlagGuard: { name: 'TruEst_PurchaseOrders', redirectTo: 'estimates' } },
+    data: { featureFlagGuard: { name: 'TruEst_ContractManagement', redirectTo: 'estimates' } },
   },
 ];
 

@@ -1,0 +1,39 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.direct-costs-grid-container {
+  height: 100%;
+  ::ng-deep.dx-datagrid-nodata {
+    color: $col_trimble_gray;
+
+  }
+  .hide {
+    display: none;
+  }
+
+  .no-data-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
+    .no-data {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 400px;
+      height: 230px;
+      background-color: $col_gray_light;
+      border-radius: 32px;
+
+      #noDataTextMessage {
+        margin-top: 10px;
+        font-weight: 550;
+        font-size: 14px;
+        line-height: 21px;
+        min-width: 192px;
+        max-width: 250px;
+      }
+    }
+  }
+}
