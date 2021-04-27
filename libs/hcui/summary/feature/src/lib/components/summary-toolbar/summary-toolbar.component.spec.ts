@@ -58,6 +58,19 @@ describe('SummaryToolbarComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should maintain the popup hidden state when closed', ()=> {
+    const fixture = TestBed.createComponent(SummaryToolbarComponent);
+    const component = fixture.componentInstance;
+    component.toolbarPopupVisible = true;
+  
+    fixture.detectChanges();
+
+    const popup = fixture.debugElement.query(By.directive(DxPopupComponent)).componentInstance as DxPopupComponent;
+    popup.onHidden.emit();
+
+    expect(component.toolbarPopupVisible).toBeFalsy();
+  })
+
   describe('grouping', () => {
     it('should update the group picker service with the currently selected grouping when the item groupings changed event is emitted', () => {
       const groupingService = TestBed.inject(GroupingService);
@@ -160,7 +173,7 @@ describe('SummaryToolbarComponent', () => {
   });
 
   describe('notifications', () => {
-    it('show the popup when the notifications button is clicked', () => {
+    it('should show the popup when the notifications button is clicked', () => {
       const notificationService = TestBed.inject(NotificationService);
       notificationService.notifications$ = of([
         {
@@ -180,7 +193,7 @@ describe('SummaryToolbarComponent', () => {
       expect(popup.visible).toBeTruthy();
     });
 
-    it('show hide the popup when the notifications button is clicked while open', () => {
+    it('should hide the popup when the notifications button is clicked while open', () => {
       const notificationService = TestBed.inject(NotificationService);
       notificationService.notifications$ = of([
         {
