@@ -18,13 +18,14 @@ import { StoreModule } from '@ngrx/store';
 import { reducerTreeView } from './+state/content-browser.reducer';
 import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 
-import { TeklamepProductselectorShellModule } from 'libs/teklamep/productselector/shell/src';
 import { TeklamepSharedEntityDetailsModule } from '@hcworkspace/teklamep/shared/entity-details';
-import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
+import { TeklamepSharedEntityListModule } from '@hcworkspace/teklamep/shared/entity-list';
+import { ErrorHandlerService, TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 import { NavbarSelectorComponent } from './navbar-selector/navbar-selector.component';
 import { NavbarDetailsComponent } from './navbar-details/navbar-details.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
 const routes: Routes = [
   { path: '', redirectTo: '/selector', pathMatch: 'full' },
   { path: 'selector', component: SelectorComponent },
@@ -39,13 +40,14 @@ const routes: Routes = [
     RouterModule.forRoot(routes),
     TranslocoModule,
     TeklamepSharedButtonsModule,
-    TeklamepProductselectorShellModule,
     TeklamepSharedEntityDetailsModule,
+    TeklamepSharedErrorModule,
     SharedContentSearchUiModule,
     StoreModule.forFeature('TreeView', reducerTreeView),
     EffectsModule.forFeature([ContentBrowserEffects]),
-    TeklamepProductselectorShellModule,
     SharedUiModule,
+    TeklamepSharedEntityListModule,
+    TeklamepSharedStateModule,
   ],
   declarations: [
     ContentBrowserShellComponent,

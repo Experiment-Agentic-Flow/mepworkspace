@@ -1,5 +1,6 @@
 <form
-  id="quantityForm"
+  id="quantityForm{{parentId}}"
+  class="quantity-form"
   [formGroup]="quantityForm"
   autocomplete="off"
   (ngSubmit)="onFormSubmit()"
@@ -19,24 +20,23 @@
       <label class="quantity-label" for="quantityInput"
         >{{ t('itemQuantity.quantity') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
       >
-      <input
+      <dx-number-box
         #quantityInput
-        id="quantityInput"
-        class="t-input"
-        [class.quantity-active]="alwaysShowClearButton"
-        [class.invalid]="quantity.errors && (quantity.dirty || quantity.touched)"
-        (keypress)="onlyNumbers($event)"
-        (click)="onClickFormatQuantity()"
-        (keyup)="emitCurrentQuantity($event)"
-        (change)="formatQuantity()"
-        formControlName="quantity"
-        [placeholder]="t('itemQuantity.quantityPlaceholder')"
-        [readonly]="forceReadonly"
+        id="quantityInput{{parentId}}"
+        class="quantity-input"
         clearButton
+        [ngClass]="{
+          invalid: quantity.errors && (quantity.dirty || quantity.touched)
+        }"
+        [readOnly]="forceReadonly"
+        [placeholder]="t('itemQuantity.quantityPlaceholder')"
         [alwaysShowClearButton]="alwaysShowClearButton"
-        (focus)="onQuantityFocusChanged(true)"
-        (blur)="onQuantityFocusChanged(false)"
-      />
+        (onValueChanged)="onValueChanged($event)"
+        valueChangeEvent="keyup"
+        formControlName="quantity"
+        format="#,##0.##"
+      >
+      </dx-number-box>
       <div
         class="t-input-error-message"
         *ngIf="quantity.invalid && quantity.errors && (quantity.dirty || quantity.touched)"
@@ -47,15 +47,15 @@
   </div>
   <div class="row quantity-form-controls">
     <div class="col-12 text-right">
-      <button *ngIf="showCancelButton" id="cancelQuantityForm" type="button" class="btn btn-secondary" (click)="cancelForm()">
+      <button *ngIf="showCancelButton" id="cancelQuantityForm{{parentId}}" type="button" class="btn btn-secondary cancel-quantity-form" (click)="cancelForm()">
         {{ cancelButtonText }}
       </button>
       <button
-        id="submitQuantityForm"
+        id="submitQuantityForm{{parentId}}"
         type="button"
-        class="btn btn-primary"
+        class="btn btn-primary submit-quantity-form"
         (click)="onFormSubmit()"
-        [disabled]="!quantity.value || quantity.invalid || quantity.errors"
+        [disabled]="(!quantity.value && quantity.value !== 0) || quantity.invalid || quantity.errors"
       >
         {{ submitButtonText }}
       </button>

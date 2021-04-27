@@ -71,8 +71,8 @@ export class TakeoffAuditTrailGridColumnDefinition {
         validationCallback: this.validateAssemblyQuantity
       }),
       createRangeRule({
-        max: 99999.0,
-        min: 0.0,
+        max: 9999999999.999,
+        min: -9999999999.999,
         message: this.translocoService.translate('estimateTakeoff.quantityMessage'),
       }),
     ],
