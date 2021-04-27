@@ -1,96 +1,44 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { Contract, ContractsFacade, ContractStatus } from '@hcworkspace/hcui/contracts/data-access';
+import { TestBed, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ContractPanelComponent } from '@hcworkspace/hcui/contracts/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs';
-
+import { MockComponent } from 'ng-mocks';
+import { ContractsListComponent } from '../../components/contracts-list/contracts-list.component';
 import { ContractsOverviewComponent } from './contracts-overview.component';
 
+
 describe('ContractsOverviewComponent', () => {
-  let component: ContractsOverviewComponent;
-  let fixture: ComponentFixture<ContractsOverviewComponent>;
-
-  let contractsFacadeStub: ContractsFacade;
-
-  const contracts: Contract[] = [
-    {
-      id: '1',
-      name: 'Test1',
-      description:
-        'Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1.',
-      creationDate: new Date('01.02.2020'),
-      status: ContractStatus.InProgress
-    },
-    {
-      id: '2',
-      name: 'Test2',
-      description: 'Description for Test2.',
-      creationDate: new Date('03.02.2021'),
-      status: ContractStatus.Done
-    },
-    {
-      id: '3',
-      name: 'Test3',
-      description: 'Description for Test3.',
-      creationDate: new Date('03.02.2020'),
-      status: ContractStatus.DoneArchived
-    }
-  ];
-
-  contractsFacadeStub = <any>{
-    get contracts$() {
-      return of(contracts);
-    }
-  };
-
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ContractsOverviewComponent],
+      declarations: [
+        ContractsOverviewComponent, 
+        MockComponent(ContractsListComponent),
+        MockComponent(ContractPanelComponent)
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ContractsFacade, useValue: contractsFacadeStub }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
   }));
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ContractsOverviewComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
   it('should create', () => {
+    const fixture = TestBed.createComponent(ContractsOverviewComponent);
+    const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
 
-  it('should format date', () => {
-    const expectedDate = '09/24/2020';
-    const date = new Date(2020, 8, 24);
+  it('should display the create contract panel when the create contract button is clicked', () => {
+    const fixture = TestBed.createComponent(ContractsOverviewComponent);
+    fixture.detectChanges();
 
-    const result = component.dateFormatter.formatter(date);
+    const createNewContract = fixture.debugElement.query(By.css('#createNewContract')).nativeElement as HTMLButtonElement;
+    createNewContract.click();
+    fixture.detectChanges();
+    
+    const createContractPanel = fixture.debugElement.query(By.directive(ContractPanelComponent)).componentInstance as ContractPanelComponent;
+    
+    expect(createContractPanel.opened).toBeTruthy();
+  })
 
-    expect(result).toEqual(expectedDate);
-  });
-
-  it('should return date if date is valid while parsing it', () => {
-    const date = new Date(2020, 8, 24);
-    spyOn(component.dateFns, "parse").and.returnValues(date);
-    spyOn(component.dateFns, "isValid").and.returnValues(true);
-    spyOn(component.dateFns, "toDate").and.callThrough();
-
-    const result = component.dateFormatter.parser(date);
-
-    expect(result).toEqual(date);
-  });
-
-  it('should return empty string if date is not valid while parsing it', () => {
-    const date = 'invalid date';
-    spyOn(component.dateFns, "parse").and.returnValues(date);
-    spyOn(component.dateFns, "isValid").and.returnValues(false);
-    spyOn(component.dateFns, "toDate").and.callThrough();
-
-    const result = component.dateFormatter.parser(date);
-
-    expect(result).toEqual('');
-  });
 });

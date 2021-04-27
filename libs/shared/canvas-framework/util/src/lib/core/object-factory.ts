@@ -1,11 +1,10 @@
-import { fabric } from "fabric";
-import {Object} from "fabric/fabric-impl";
+import { fabric } from 'fabric';
+import { Object } from 'fabric/fabric-impl';
 import * as $ from 'jquery';
-import ActiveCanvas from "../+state/active-canvas";
-import ActiveTool from "../+state/active-tool";
-import ActiveUser from "../+state/active-user";
-import Utilities from "./utilities";
-
+import ActiveCanvas from '../+state/active-canvas';
+import ActiveTool from '../+state/active-tool';
+import ActiveUser from '../+state/active-user';
+import Utilities from './utilities';
 
 /* 
   Fabric Namespace extensions  Prob need to move to custom object files
@@ -13,35 +12,21 @@ import Utilities from "./utilities";
 declare global {
   namespace fabric {
     class AmorphousVertex {
-      constructor(properties: any)
+      constructor(properties: any);
     }
     class PolyVertex {
-      constructor(properties: any)
+      constructor(properties: any);
     }
     class RectangleWorkspace {
-      constructor(properties: any)
+      constructor(properties: any);
     }
-    class StickyNote {
-      constructor(properties: any)
-    }
-    interface Image {
-      angle: any;
-      calcCoords: any;
-      setAngle: any;
-    }
-    interface Object {
-      resizeToScale();
-      getBoundingBox();
-    }
+  }
 }
-}
-
-
 
 /** Build objects for rendering on canvas
  * takes objects physical parameters (radius, points, width, height, etc...) and optional set of parameters
- * has defaults if parameters are not supplied. and adjusts some parameters to fix visibilty issues 
- * 
+ * has defaults if parameters are not supplied. and adjusts some parameters to fix visibilty issues
+ *
  * self.objects.
  *            getDefaults
  *            buildCircle
@@ -59,14 +44,13 @@ declare global {
  *            buildPath
  */
 export default class ObjectFactory {
-
   static getDefaults() {
     var defaults = {
-      id: "",
+      id: '',
       userId: ActiveUser.user.id,
       userName: ActiveUser.user.name,
-      groupId: "",
-      groupType: "",
+      groupId: '',
+      groupType: '',
       takeoffId: ActiveTool.tool.takeoffId,
       takeoffItem: ActiveTool.tool.takeoffItem,
       systemId: ActiveTool.tool.takeoffItem ? ActiveTool.tool.takeoffItem.configuredSystemId : '',
@@ -105,7 +89,7 @@ export default class ObjectFactory {
       layerId: ActiveCanvas.layerId,
       styleId: ActiveTool.properties.id,
       version: ActiveCanvas.annotationVersion,
-      supportHover: false
+      supportHover: false,
     };
     return defaults;
   }
@@ -248,19 +232,19 @@ export default class ObjectFactory {
   static buildStickyNote(options: any, top: number, left: number, width: number, height: number) {
     const properties = this.buildProperties(options);
 
-    properties.fill = "#ffff00";
-    properties.backgroundColor = "#ffff00";
-    properties.baseFill = "#ffff00";
+    properties.fill = '#ffff00';
+    properties.backgroundColor = '#ffff00';
+    properties.baseFill = '#ffff00';
     properties.top = top;
     properties.left = left;
     properties.width = width;
     properties.height = height;
-    properties.stroke = "#000000";
-    properties.baseStroke = "#000000";
+    properties.stroke = '#000000';
+    properties.baseStroke = '#000000';
     properties.strokeWidth = 0;
-    properties.cornerStyle = "circle";
-    properties.fontSize = "18";
-    properties.fontFamily = "Helvetica";
+    properties.cornerStyle = 'circle';
+    properties.fontSize = '18';
+    properties.fontFamily = 'Helvetica';
     properties.text = ActiveCanvas.stickyNoteText;
 
     var sticky = new fabric.StickyNote(properties);
@@ -281,7 +265,7 @@ export default class ObjectFactory {
   /**
    * Applies style and options (with highlighter specific constraints) to the given path object.
    */
-   static buildHighlighterPath(pathObj: any, options: any) {
+  static buildHighlighterPath(pathObj: any, options: any) {
     pathObj = this.buildPath(pathObj, options);
 
     const color = Utilities.convertHexToRGBA(pathObj.stroke, 40);
@@ -297,7 +281,7 @@ export default class ObjectFactory {
   /**
    * Applies style and options to the given path object.
    */
-   static buildPath(pathObj: any, options: any) {
+  static buildPath(pathObj: any, options: any) {
     const bundleOptions = this.buildProperties(options);
 
     pathObj.id = bundleOptions.id;
@@ -328,4 +312,4 @@ export default class ObjectFactory {
     }
     return properties;
   }
-};
+}

@@ -8,9 +8,14 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: '../../testreports/symbol-points',
+      outputFile: 'symbol-points.xml'
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/symbol-points')
+      dir: join(__dirname, '../../testreports/symbol-points/coverage')
     }
   });
 };

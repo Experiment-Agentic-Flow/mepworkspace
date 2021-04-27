@@ -5,10 +5,10 @@
 import { Component, OnInit } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
-
-import * as fromPSState from '../../../../../productselector/shell/src/lib/+state/productselector-shell.reducer';
-import * as fromPSShellAction from '../../../../../productselector/shell/src/lib/+state/productselector-shell.actions';
+import { ScrollBarResult, EntityListMocks } from '@hcworkspace/teklamep/shared/entity-list';
+import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import * as mapper from './entity-mapper';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-details',
@@ -18,44 +18,68 @@ import * as mapper from './entity-mapper';
 export class DetailsComponent implements OnInit {
   entityDetailsLabel = 'Label';
   entityDetailsNoSelectionText = 'Please select something';
+  resetEntityListSubject = new Subject<any>();
+  currentError: any;
 
   product: any = undefined;
 
-  showProperties: DetailProperty[] = [];
+  showDetailProperties: DetailProperty[] = [];
+  showListProperties: DetailProperty[] = [];
 
-  constructor(
-    private readonly filtersStore: Store<fromPSState.FiltersState>,
-    private readonly productsStore: Store<fromPSState.ProductsState>
-  ) {}
+  constructor(private readonly errorStore: Store<fromSharedState.ErrorState>) {}
 
   ngOnInit(): void {
-    this.loadProducs();
-    this.productsStore.pipe(select(fromPSState.getSelectedProduct)).subscribe((selectedProduct) => {
-      if (selectedProduct === null || selectedProduct === undefined) {
-        return;
-      }
-      this.product = selectedProduct;
-      this.mapEntity(selectedProduct.category);
-    });
+    this.showListProperties = mapper.valvesListMap;
+    this.setError();
   }
 
-  private loadProducs() {
-    // TODO: change the way products are loaded
-    this.filtersStore.dispatch(fromPSShellAction.initializeFilters());
+  /**
+   * Sets error
+   */
+  private setError() {
+    this.errorStore.pipe(select(fromSharedState.getError)).subscribe((error) => {
+      if (error) {
+        this.currentError = error;
+        this.disableUiInteractions();
+      }
+    });
   }
 
   private mapEntity(category: string) {
     switch (true) {
       case category.includes('VALVE'):
         {
-          this.showProperties = mapper.valvesMap;
+          this.showDetailProperties = mapper.valvesDetailsMap;
         }
         break;
       case category.includes('PUMP'):
         {
-          this.showProperties = mapper.pumpsMap;
+          this.showDetailProperties = mapper.pumpsDetailsMap;
         }
         break;
     }
+  }
+
+  loadCallback = (): ScrollBarResult => {
+    if (this.currentError) {
+      return;
+    }
+    //Temporary so we can see some items in the list
+    const valve = EntityListMocks.parsedValve;
+    var content = [valve, valve, valve, valve, valve, valve, valve, valve, valve, valve, valve];
+
+    return { entitiesResulted: content, isNextPage: true };
+  };
+
+  selectEntity(entity: any) {
+    if (entity === null || entity === undefined) {
+      return;
+    }
+    this.product = entity;
+    this.mapEntity(entity.category);
+  }
+
+  disableUiInteractions() {
+    this.resetEntityListSubject.next();
   }
 }

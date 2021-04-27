@@ -396,6 +396,12 @@
     },
     "teklamep-shared-entity-details": {
       "tags": []
+    },
+    "teklamep-shared-entity-list": {
+      "tags": []
+    },
+    "hcui-wbs-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }

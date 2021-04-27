@@ -42,6 +42,7 @@ describe('ProcurementListGridUniversalConfig', () => {
       'itemDescription',
       'sizeString',
       'remainingQuantity',
+      'priceLaborUnit',
       'estimatedPrice',
       'unitPrice',
       'discountMultiplier',

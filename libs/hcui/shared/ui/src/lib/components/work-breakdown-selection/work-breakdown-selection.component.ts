@@ -11,7 +11,7 @@ import { Observable } from 'rxjs';
 export class WorkBreakdownSelectionComponent implements OnInit {
   @Input() form: FormGroup;
   @Input() items: WbsNode[];
-  @Input() isFeatureBaseManageWBS = false;
+  @Input() isBaseManageWbsEnabled = false;
 
   @Input() selectedItem: WbsNode;
   @Output() onManageWbsOptionClicked = new EventEmitter();

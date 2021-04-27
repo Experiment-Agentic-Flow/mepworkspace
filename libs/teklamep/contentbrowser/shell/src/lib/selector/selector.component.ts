@@ -7,6 +7,8 @@ import { FilterCategory } from '../../../../../../shared/content-search/ui/src/l
 import { combineLatest } from 'rxjs';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
+import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
+import { select, Store } from '@ngrx/store';
 
 @Component({
   selector: 'mep-selector',
@@ -66,7 +68,10 @@ export class SelectorComponent implements OnInit {
     },
   ];
 
-  constructor(private contentBrowserFacade: ContentBrowserFacade) {
+  constructor(
+    private readonly contentBrowserFacade: ContentBrowserFacade,
+    private readonly errorStore: Store<fromSharedState.ErrorState>
+  ) {
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
       this.contentBrowserFacade.selectedFilterCategories$,
@@ -78,7 +83,9 @@ export class SelectorComponent implements OnInit {
     this.contentBrowserFacade.updateFiltersCategories(this.mockedFilterCategories);
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.setError();
+  }
 
   itemExpanded(event: any) {
     this.contentBrowserFacade.updateSelectedFilters([event]);
@@ -96,5 +103,20 @@ export class SelectorComponent implements OnInit {
   selectionIndexChanged(index: number) {
     const selectedIds = this.selectedFilterIds.slice(0, index);
     this.contentBrowserFacade.updateSelectedFilters(selectedIds);
+  }
+
+  /**
+   * Sets error
+   */
+  private setError() {
+    this.errorStore.pipe(select(fromSharedState.getError)).subscribe((error) => {
+      if (error) {
+        this.disableUiInteractions();
+      }
+    });
+  }
+
+  disableUiInteractions() {
+    //in the future it will be added the loading screens and the logic will be added then
   }
 }

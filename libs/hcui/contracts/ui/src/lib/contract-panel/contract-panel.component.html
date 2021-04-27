@@ -1,0 +1,113 @@
+<div *transloco="let t; read: 'contracts.contractsPanel'">
+  <mep-slider-panel
+    id="contractsPanel"
+    class="detail-panel"
+    [isOpen]="opened"
+    [isHeaderHidden]="false"
+    [isFooterHidden]="false"
+    [panelWidth]="320"
+    [showCloseBtn]="true"
+    canTrapFocus="true"
+    (close)="onSliderClosed()"
+    (open)="onSliderOpened()"
+  >
+    <ng-template #headerTitleTemplate>
+      <div class="detail-panel-header">
+        <h2 id="contractPanelTitle" class="detail-panel-title">
+          {{ mode === 'add' ? t('createContractTitle') : '' }}
+        </h2>
+      </div>
+    </ng-template>
+
+    <ng-template #panelContent>
+      <div class="detail-panel-content">
+        <form id="contractForm" [formGroup]="contractForm" (ngSubmit)="onSubmit()">
+          <!-- ID -->
+          <div class="form-group">
+            <label id="contractIdLabel" class="theme-input-label theme-input-required-asterisk">{{
+              t('contractId')
+            }}</label>
+            <input
+              #contractId
+              id="contractId"
+              class="theme-input"
+              formControlName="contractId"
+              [class.invalid]="hasContractIdFailedRequiredValidation"
+              placeholder="{{ t('contractIdPlaceholder') }}"
+              clearButton
+            />
+            <label
+              id="contractIdRequired"
+              class="theme-input-error-message"
+              *ngIf="hasContractIdFailedRequiredValidation"
+              >Contract ID is required</label
+            >
+          </div>
+
+          <!-- Name -->
+          <div class="form-group">
+            <label class="theme-input-label">{{ t('name') }}</label>
+            <input
+              id="contractName"
+              class="theme-input"
+              formControlName="contractName"
+              placeholder="{{ t('contractNamePlaceholder') }}"
+              clearButton
+            />
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <label class="theme-input-label">{{ t('description') }}</label>
+            <textarea
+              id="contractDescription"
+              class="text-area theme-input"
+              formControlName="contractDescription"
+              placeholder="{{ t('contractDescriptionPlaceholder') }}"
+              clearButton
+            >
+            </textarea>
+          </div>
+
+          <!-- Status -->
+          <div class="form-group">
+            <label class="theme-input-label">{{ t('status') }}</label>
+            <ng-select
+              #contractStatusSelect
+              id="contractStatusSelect"
+              formControlName="contractStatus"
+              [items]="contractStatuses"
+              bindLabel="text"
+              bindValue="value"
+              [selectOnTab]="true"
+              [clearable]="false"
+              [ngModel]="selectedStatus"
+            >
+            </ng-select>
+          </div>
+        </form>
+      </div>
+    </ng-template>
+
+    <ng-template #panelFooter>
+      <div class="detail-panel-footer">
+        <div class="footer-left">
+          <!-- Trash can -->
+        </div>
+        <div class="footer-right">
+          <button class="theme-button-secondary" id="cancelContract" (click)="onCancelClicked()">
+            {{ t('cancel') }}
+          </button>
+          <button
+            class="theme-button-primary"
+            id="submitContract"
+            form="contractForm"
+            type="submit"
+          >
+            {{ t('create') }}
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </mep-slider-panel>
+</div>
