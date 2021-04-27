@@ -1,5 +1,5 @@
-import { Site } from '@hcworkspace/shared/sites/data-access';
-import { Contact } from '@hcworkspace/shared/contacts/data-access';
+import { Site } from '../sites/site';
+import { Contact } from '../contacts/contact';
 
 export interface PurchaseOrder {
   id: string;

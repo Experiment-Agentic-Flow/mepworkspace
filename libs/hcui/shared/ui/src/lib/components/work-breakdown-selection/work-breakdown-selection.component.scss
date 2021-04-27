@@ -13,7 +13,11 @@
   padding-left: 8px;
 
   .ng-input {
-    position: fixed;
+    position: absolute;
+  }
+
+  .ng-value {
+    z-index: 1;
   }
 }
 

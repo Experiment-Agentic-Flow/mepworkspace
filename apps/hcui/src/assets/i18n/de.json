@@ -1,5 +1,6 @@
 {
   "save": "Speichern",
+  "create": "Erstellen",
   "cancel": "Abbrechen",
   "name": "Name",
   "edit": "Bearbeiten",
@@ -664,7 +665,7 @@
     "discountMultiplierARequiredValue": "Der Rabattfaktor ist ein erforderlicher Wert",
     "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
     "laborGreater": "Die Arbeit muss einen Wert von 0.0 oder höher haben",
-    "quantityMessage": "Die Menge muss eine Zahl zwischen 0.00 und 99999.00 liegen",
+    "quantityMessage": "Die Menge muss eine Zahl zwischen -9999999999.999 und 9999999999.999 liegen",
     "linkedAnnotation": "Dieser Wert ist mit einer Anmerkung verknüpft und kann nur in der Zeichnung bearbeitet werden.",
     "assemblyQuantityMessage": "Die Menge kan niet 0 zijn",
     "grid": {
@@ -870,6 +871,8 @@
     "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "itemManager": {
+    "namePlaceholder": "Name eingeben",
+    "industry": "Branche",    
     "addTakeofflistError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
@@ -912,7 +915,7 @@
     "takeoffListName": "Name der Artikelliste",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "takeoffLists": "Favoritenlisten",
-    "takeoffListsDuplicateNameMessage": "Die Artikelliste ist bereits vorhanden. Bitte geben Sie einen neuen Namen ein.",
+    "takeoffListsDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
@@ -1457,7 +1460,28 @@
     "priceLaborValidationRangeMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
   },
   "contracts": {
-    "grid": {
+    "overview": {
+      "contractsTitle": "Aufträge",
+      "createNewContract":"Auftrag erstellen"
+    },
+    "contractsPanel": {
+      "createContractTitle": "Auftrag erstellen",
+      "contractId": "ID",
+      "name":"Name",
+      "description":"Bezeichnung",
+      "status":"Status",
+      "contractIdPlaceholder":"ID eingeben",
+      "contractNamePlaceholder":"Name eingeben",
+      "contractDescriptionPlaceholder":"Beschreibung eingeben",
+      "create":"Erstellen",
+      "cancel":"Abbrechen"
+    },
+    "contractStatuses": {
+      "inProgress": "In Bearbeitung",
+      "onHold": "In der Warteschleife",
+      "complete": "Abgeschlossen"
+    },
+    "list": {
       "id": "ID",
       "name": "Name",
       "description": "Bezeichnung",
@@ -1572,7 +1596,7 @@
       "size": "Abmessung",
       "remainingQuantity": "Restliche Menge",
       "priceUnit": "Preiseinheit",
-      "estimatedPrice": "Voraussichtliche Menge",
+      "estimatedPrice": "Voraussichtlicher Preis",
       "estimatedQuantity": "Voraussichtliche Menge",
       "price": "Preis",
       "discount%": "Rabatt %",

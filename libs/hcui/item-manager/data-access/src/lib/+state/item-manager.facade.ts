@@ -30,13 +30,10 @@ export class ItemManagerFacade {
   itemTypesList$ = this.store.pipe(select(itemManagerQuery.getItemTypesList));
   manufacturersList$ = this.store.pipe(select(itemManagerQuery.getManufacturersList));
   selectedPartName$ = this.store.pipe(select(itemManagerQuery.getSelectedPartName));
+  takeoffLists$ = this.store.pipe(select(itemManagerQuery.getTakeoffLists));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
-
-  public get takeoffLists$() {
-    return this.store.pipe(select(itemManagerQuery.getTakeoffLists));
-  }
-
+ 
   loadFolder(parentId, origin, region) {
     this.store.dispatch(ItemManagerActions.loadFolder(parentId, origin, region));
   }

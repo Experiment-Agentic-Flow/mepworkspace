@@ -3,8 +3,11 @@ import { AreaType, ItemManagerChildComponent } from '@hcworkspace/hcui/item-mana
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-takeoff-lists',
@@ -13,20 +16,36 @@ import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
 })
 export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
   @ViewChild('ItemManagerModal') modal: DxPopupComponent;
-  takeoffLists$: Observable<TakeoffList[]>;
+
+  alive = true;
+  companyIndustry = "";
+  takeoffLists$: Observable<TakeoffList[]> = of([{id:"12345", name: "test", industry: "electrical"}]);  //test data until this.itemManagerFacade.takeoffLists$ is reimplemnented
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
+  industryList = [];
 
-  constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {
+  constructor(
+    private translocoService: TranslocoService, 
+    private itemManagerFacade: ItemManagerFacade,
+    private stateService: ItemManagerStateService 
+    ) {
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
-    this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
+    //this.takeoffLists$ = this.itemManagerFacade.takeoffLists$; needs to be reimplemented
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
-
+    this.stateService.companyIndustry$.pipe(
+      takeWhile(()=>this.alive))
+      .subscribe((industry) => this.companyIndustry = industry);
     this.populateNavItems();
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+    for (const industry in DiscriminatorIndustry) {
+      const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+      this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
+    }
+
+  }
 
   submitButtonIsEnabled(input: string) {
     if (!input) {
@@ -41,11 +60,18 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.modalParameters = {
       action: 'create',
       type: itemType,
-      title: this.translocoService.translate('itemManager.addNewTakeoffList'),
-      label: this.translocoService.translate('itemManager.takeoffListName'),
-      placeholder: this.translocoService.translate('itemManager.takeoffListName'),
+      title: this.translocoService.translate('itemManager.createList'),
+      name:{
+        label: this.translocoService.translate('name'),
+        placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
+        value: '',
+      },
+      industry:{
+        label: this.translocoService.translate('itemManager.industry'),
+        value: { industry: this.companyIndustry, localisedIndustry: this.translocoService.translate('region.' + this.companyIndustry.toLowerCase()) }       
+      },     
       cancel: this.translocoService.translate('cancel'),
-      submit: this.translocoService.translate('itemManager.addTakeoffList'),
+      submit: this.translocoService.translate('create'),
       submitButtonIsEnabled: this.submitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
@@ -100,5 +126,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.itemManagerFacade.setSelectedItem(undefined);
   }
 
-  ngOnDestroy(): void {}
+  ngOnDestroy() {
+    this.alive = false;
+  }
 }

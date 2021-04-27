@@ -1,5 +1,6 @@
 {
   "save": "Save",
+  "create": "Create",
   "cancel": "Cancel",
   "name": "Name",
   "edit": "Edit",
@@ -664,7 +665,7 @@
     "discountMultiplierARequiredValue": "Discount multiplier is a required value",
     "netPrice": "Net price must be between 0.00 and 99999.00",
     "laborGreater": "Labour must be a value of 0.0 or greater",
-    "quantityMessage": "Quantity must be a number between 0.00 and 99999.00",
+    "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
     "assemblyQuantityMessage": "Quantity cannot be 0",
     "grid": {
       "catalogueNumber": "Catalog Number",
@@ -870,6 +871,8 @@
     "industryResetError": "An error occurred, please try again."
   },
   "itemManager": {
+    "namePlaceholder": "Enter name",
+    "industry": "Industry",
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
@@ -912,7 +915,7 @@
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Favorites Lists",
-    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
+    "takeoffListsDuplicateNameMessage": "Please enter a unique favorite list name.",
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
@@ -1457,7 +1460,28 @@
     "priceLaborValidationRangeMessage": "This value must be a number greater than 0"
   },
   "contracts": {
-    "grid": {
+    "overview": {
+      "contractsTitle": "Contracts",
+      "createNewContract":"Create Contract"
+    },
+    "contractsPanel": {
+      "createContractTitle": "Create Contract",
+      "contractId": "ID",
+      "name":"Name",
+      "description":"Description",
+      "status":"Status",
+      "contractIdPlaceholder":"Enter ID",
+      "contractNamePlaceholder":"Enter name",
+      "contractDescriptionPlaceholder":"Enter description",
+      "create":"Create",
+      "cancel":"Cancel"
+    },
+    "contractStatuses": {
+      "inProgress": "In Progress",
+      "onHold": "On Hold",
+      "complete": "Complete"
+    },
+    "list": {
       "id": "ID",
       "name": "Name",
       "description": "Description",

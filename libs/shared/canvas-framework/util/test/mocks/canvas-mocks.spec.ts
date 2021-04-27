@@ -92,4 +92,12 @@ export default class CanvasMocks {
   static fireEndRun(canvas, args?) {
     canvas.fire(Constants.EVENTS.endRun, args);
   }
+
+  static fireKeyDownDelete(canvas: fabric.Canvas) {
+    const event = {
+      which: Constants.KEY_CODES.Delete,
+    };
+
+    canvas.fire('key:down', event);
+  }
 }
