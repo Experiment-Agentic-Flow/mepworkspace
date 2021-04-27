@@ -84,6 +84,13 @@ describe('EstimateLineItemHelper', () => {
 
     expect(prepareNodeCreationSpy).toHaveBeenCalledTimes(1);
     expect(prepareNodeCreationSpy).toHaveBeenCalledWith(selectedNode.nodeName);
+    expect(estimateItem.wbsMetadata).not.toBeNull();
+    expect(estimateItem.wbsMetadata['workBreakdown1']).toEqual({
+      nodeId: createdNode.id,
+      forestId: createdNode.forestId,
+      treeId: createdNode.treeId
+    })
+    expect(estimateItem.workBreakdown1).toEqual(selectedNode.nodeName);
   });
 
   it('addEstimateItem() should call only createEstimateLineItem() when featureWbs is false', () => {
@@ -157,7 +164,6 @@ describe('EstimateLineItemHelper', () => {
       treeId: selectedNode.treeId
     })
     expect(estimateItem.workBreakdown1).toEqual(selectedNode.nodeName);
-
   });
 
   it('addEstimateItem() should call createEstimateLineItem() when featureWbs is true, node exists and is an assembly item ', () => {
@@ -180,6 +186,13 @@ describe('EstimateLineItemHelper', () => {
 
     expect(prepareNodeCreationSpy).not.toHaveBeenCalled();
     expect(createEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
+    expect(estimateItem.wbsMetadata).not.toBeNull();
+    expect(estimateItem.wbsMetadata['workBreakdown1']).toEqual({
+      nodeId: selectedNode.id,
+      forestId: selectedNode.forestId,
+      treeId: selectedNode.treeId
+    })
+    expect(estimateItem.workBreakdown1).toEqual(selectedNode.nodeName);
   });
 
   it('addEstimateItem() should call setLastUserWbsNode when featureWbs is true and node exists', () => {
@@ -198,5 +211,12 @@ describe('EstimateLineItemHelper', () => {
     estimateItemHelper.addEstimateItem(estimateItem, selectedNode);
 
     expect(setLastUserWbsNodeSpy).toHaveBeenCalledWith(selectedNode);
+    expect(estimateItem.wbsMetadata).not.toBeNull();
+    expect(estimateItem.wbsMetadata['workBreakdown1']).toEqual({
+      nodeId: selectedNode.id,
+      forestId: selectedNode.forestId,
+      treeId: selectedNode.treeId
+    })
+    expect(estimateItem.workBreakdown1).toEqual(selectedNode.nodeName);
   });
 });
