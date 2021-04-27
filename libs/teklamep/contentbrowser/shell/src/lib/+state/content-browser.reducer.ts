@@ -47,7 +47,7 @@ const treeViewReducer = createReducer(
       }
       const lastSelectedId = state.selectedFilterKeys[state.selectedFilterKeys.length - 1];
       updateFilterWithsubcategories(state.filterCategories, selectionElementChildren, lastSelectedId);
-      return state;
+      return {...state};
     }
   ),
   on(

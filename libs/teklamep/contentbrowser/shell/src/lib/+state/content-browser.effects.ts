@@ -90,9 +90,9 @@ export class ContentBrowserEffects {
     this.actions$.pipe(
       ofType(contentBrowserActions.updateSelectedFilters),
       withLatestFrom(this.contentBrowserFacade.selectedFilterCategories$, this.contentBrowserFacade.filterCategories$),
-      switchMap(async ([_, ids, filterCategories]) => {
+      switchMap(async ([_, selectedFilters, filterCategories]) => {
         const headingsList = this.findHeadingById(
-          ids.map((value) => value.id),
+          selectedFilters.map((value) => value.id),
           filterCategories
         );
 
@@ -112,7 +112,7 @@ export class ContentBrowserEffects {
         //   const selectedProduct = this.contentDataService.getFilteredDataByProductType(headingsList);
         //   //send to detail page
         // }
-        return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: ids[ids.length - 1].children});
+        return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: selectedFilters[selectedFilters.length - 1].children});
       })
     )
   );
