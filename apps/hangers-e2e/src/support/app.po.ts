@@ -152,7 +152,9 @@ export class AppPage {
   }
 
   async getPresetSelectedOptions(): Promise<string> {
-    return element(by.className('dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible')).all(by.className('dx-item dx-list-item')).getAttribute('aria-selected');
+    return element(by.className('dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible'))
+    .all(by.className('dx-item dx-list-item'))
+    .getAttribute('aria-selected');
   }
 
   getPresetTableDiameterValues(){
