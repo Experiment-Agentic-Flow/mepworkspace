@@ -1,15 +1,8 @@
-<div style='font-family: Arial, Helvetica, sans-serif; font-size: 12px' *transloco="let t; read: 'breakdownFactoring'">
-  <div *ngIf="showSystem; else showDrawing">
-    <div>
-      {{ t('removingYourSystem') }}
-    </div>
+<div style="font-family: Arial, Helvetica, sans-serif; font-size: 12px" *transloco="let t; read: 'breakdownFactoring'">
+  <div>
+    {{ translatedContent }}
   </div>
 
-  <ng-template #showDrawing>
-    <div>
-      {{ t('removingYourDrawing') }}
-    </div>
-  </ng-template>
   <div class="breakremove-buttons">
     <button (click)="onCancel($event)" class="btn btn-secondary --small" id="btnCancel">
       {{ 'cancel' | transloco }}
