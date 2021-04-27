@@ -95,17 +95,19 @@ export class ContentBrowserEffects {
           ids.map((value) => value.id),
           filterCategories
         );
-        if (headingsList.length === 2) {
-          const children = this.contentDataService.getManufacturerOrCategoryFilteredList(headingsList);
 
-          return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children as any });
+        if (headingsList.length === 2) {
+          const children = await this.contentDataService.getManufacturerOrCategoryFilteredList(headingsList);
+
+          return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
         }
         if (headingsList.length === 3) {
-          const children = this.contentDataService.getComponentGroupFilteredList(headingsList);
+          const children = await this.contentDataService.getComponentGroupFilteredList(headingsList);
+          
           return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children as any });
         }
         if (headingsList.length === 4) {
-          const children = this.contentDataService.getProductClassFilteredList(headingsList);
+          const children = await this.contentDataService.getProductClassFilteredList(headingsList);
           return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children as any });
         }
         if (headingsList.length === 5) {

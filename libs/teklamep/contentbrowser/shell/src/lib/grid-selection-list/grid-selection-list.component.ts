@@ -29,8 +29,6 @@ export class GridSelectionListComponent implements OnInit {
       }else{
         this.selectedCategoriesIds = selectedFilterCategories.map((category) => category.id);
         this.filterCategories = selectedFilterCategories[selectedFilterCategories.length - 1].children;
-        console.log(this.filterCategories);
-        console.log(selectedFilterCategories[selectedFilterCategories.length - 1]);
       }
     });
   }

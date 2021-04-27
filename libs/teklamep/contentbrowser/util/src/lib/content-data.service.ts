@@ -16,7 +16,7 @@ export class ContentDataService {
   readonly httpOptions = {
     headers: new HttpHeaders({
       'Content-Type': 'application/json',
-      Authorization: '206de9275d0755929e386b73e7ae8b0f',
+      Authorization: 'acee1fb6f272c022199393c3af92ad54',
     }),
   };
 
@@ -28,8 +28,8 @@ export class ContentDataService {
   async getData() {
     const dataList: any = await this.httpClient
       .get(this.topazV3ConsumerUrl + 'Components?SearchText=stabi&api-version=3.1', this.httpOptions)
-      .toPromise();
-    return dataList.items;
+      .toPromise<any>().then((data)=>data.items);
+    return dataList;
   }
 
   async getInitialData() {
@@ -51,21 +51,13 @@ export class ContentDataService {
         children: await this.getAllCategories(),
       },
     ];
-    console.log(mockedFilterCategories);
     return mockedFilterCategories;
   }
 
   async getAllManufacturers() {
-    return (await this.getData()).map((data) => {
-      return data.manufacturer;
-    });
-  }
-
-  async getAllCategories() {
     return this.convertToFilterCategory(
       await this.getData().then((data) =>
         data.map((data) => {
-          console.log(data);
           return data.manufacturerName;
         })
       ),
@@ -73,7 +65,18 @@ export class ContentDataService {
     );
   }
 
-  async getManufacturerOrCategoryFilteredList(headingsList: string[]): Promise<Observable<FilterCategory[]>> {
+  async getAllCategories() {
+    return this.convertToFilterCategory(
+      await this.getData().then((data) =>
+        data.map((data) => {
+          return data.componentGroup;
+        })
+      ),
+      true
+    );
+  }
+
+  async getManufacturerOrCategoryFilteredList(headingsList: string[]): Promise<any> {
     const categoryOrManufacturer = headingsList[0];
     const filterValue = headingsList[1];
     // return of(
@@ -81,30 +84,26 @@ export class ContentDataService {
     //     (data) => data.componentGroup
     //   )
     // );
-    return of(
-      this.convertToFilterCategory(
-        (await this.getFilteredDataByManufacturerOrCategory(categoryOrManufacturer, filterValue)).map(
-          (data) => data.componentGroup
-        ),
-        true
-      )
-    );
+    return this.convertToFilterCategory(
+      (await this.getFilteredDataByManufacturerOrCategory(categoryOrManufacturer, filterValue)).map(
+        (data) => data.componentGroup
+      ),
+      true
+    )
   }
 
-  async getComponentGroupFilteredList(headingsList: string[]) {
+  async getComponentGroupFilteredList(headingsList: string[]): Promise<any> {
     const categoryOrManufacturer = headingsList[0];
     const manufacturerOrCategoryParam = headingsList[1];
     const componentGroup = headingsList[2];
-    return of(
-      this.convertToFilterCategory(
-        await this.getFilteredDataByComponentGroup(
-          categoryOrManufacturer,
-          manufacturerOrCategoryParam,
-          componentGroup
-        ).then((data) => data.map((data) => data.productClass)),
-        true
-      )
-    );
+    this.convertToFilterCategory(
+      await this.getFilteredDataByComponentGroup(
+        categoryOrManufacturer,
+        manufacturerOrCategoryParam,
+        componentGroup
+      ).then((data) => data.map((data) => data.productClass)),
+      true
+    )
   }
 
   async getProductClassFilteredList(headingsList: string[]) {
@@ -145,10 +144,10 @@ export class ContentDataService {
 
   private getFilteredDataByManufacturerOrCategory(categoryOrManufacturer: string, filterValue: string) {
     if (categoryOrManufacturer === this.category) {
-      return this.getData().then((data) => data.filter((data) => data.manufacturerName === filterValue));
+      return this.getData().then((data) => data.filter((data) => data.componentGroup === filterValue));   //TODO: check if filtering is correct
     }
     if (categoryOrManufacturer === this.manufacturer) {
-      return this.getData().then((data) => data.filter((data) => data.manufacturer === filterValue));
+      return this.getData().then((data) => data.filter((data) => data.manufacturerName === filterValue));
     }
   }
 
