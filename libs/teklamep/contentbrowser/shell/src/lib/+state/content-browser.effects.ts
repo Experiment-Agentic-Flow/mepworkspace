@@ -5,7 +5,7 @@
 import { EMPTY, of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
-import { filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { switchMap, withLatestFrom } from 'rxjs/operators';
 import { ContentBrowserFacade } from './content-browser.facade';
 import * as contentBrowserActions from './content-browser.actions';
 import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
@@ -88,7 +88,7 @@ export class ContentBrowserEffects {
 
   loadDataByLevel$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(contentBrowserActions.loadDataByLevel),
+      ofType(contentBrowserActions.updateSelectedFilters),
       withLatestFrom(this.contentBrowserFacade.selectedFilterCategories$, this.contentBrowserFacade.filterCategories$),
       switchMap(async ([_, ids, filterCategories]) => {
         const headingsList = this.findHeadingById(
@@ -98,22 +98,21 @@ export class ContentBrowserEffects {
 
         if (headingsList.length === 2) {
           const children = await this.contentDataService.getManufacturerOrCategoryFilteredList(headingsList);
-
           return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
         }
         if (headingsList.length === 3) {
           const children = await this.contentDataService.getComponentGroupFilteredList(headingsList);
-          
-          return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children as any });
+          return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
         }
         if (headingsList.length === 4) {
           const children = await this.contentDataService.getProductClassFilteredList(headingsList);
-          return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children as any });
+          return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
         }
-        if (headingsList.length === 5) {
-          const selectedProduct = this.contentDataService.getFilteredDataByProductType(headingsList);
-          //send to detail page
-        }
+        // if (headingsList.length === 5) {
+        //   const selectedProduct = this.contentDataService.getFilteredDataByProductType(headingsList);
+        //   //send to detail page
+        // }
+        return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: ids[ids.length - 1].children});
       })
     )
   );

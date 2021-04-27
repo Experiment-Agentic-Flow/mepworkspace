@@ -40,9 +40,11 @@ export class GridSelectionListComponent implements OnInit {
     if(item.hasChildren){
       this.selectedCategoriesIds.push(item.id);
       this.contentBrowserFacade.updateSelectedFilters(this.selectedCategoriesIds);
+      //this.contentBrowserFacade.updateSelectedFiltersByLevel();
     }else{
       this.selectedCategoriesIds = [];
       this.contentBrowserFacade.updateSelectedFilters([]);
+      //this.contentBrowserFacade.updateSelectedFiltersByLevel();
       this.router.navigate(['/details']);
     }
   }

@@ -18,70 +18,6 @@ export class SelectorComponent implements OnInit {
   filterCategories: FilterCategory[] = [];
   selectedFilterIds: string[] = [];
   breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
-  mockedFilterCategories: FilterCategory[] = [
-    {
-      filterKey: 'manufacturers',
-      filterHeading: 'Manufacturer',
-      filterValue: 'manufacturers',
-      hasChildren: false,
-      id: 'manufacturer_id',
-    },
-    {
-      filterKey: 'categories',
-      filterHeading: 'Category',
-      filterValue: 'categories',
-      hasChildren: true,
-      id: 'category_id',
-      children: [
-        {
-          filterKey: 'electrical',
-          filterHeading: 'Electrical',
-          filterValue: 'electrical',
-          hasChildren: true,
-          id: 'electrical_id',
-          children: [
-            {
-              filterKey: 'electricalchild1',
-              filterHeading: 'ElectricalChild1',
-              filterValue: 'electricalChild1',
-              hasChildren: false,
-              id: 'electrical_child_1_id',
-            },
-            {
-              filterKey: 'electricalchild2',
-              filterHeading: 'ElectricalChild2',
-              filterValue: 'electricalChild2',
-              hasChildren: false,
-              id: 'electrical_child_2_id',
-            },
-          ]
-        },
-        {
-          filterKey: 'heating_cooling',
-          filterHeading: 'Heating & cooling',
-          filterValue: 'heating_cooling',
-          hasChildren: false,
-          id: 'heating_cooling_id',
-        },
-      ],
-    },
-  ];
-  // mockedChildrenCategories: FilterCategory[] = [
-  //   {
-  //     filterKey: 'electricalchild1',
-  //     filterHeading: 'ElectricalChild1',
-  //     filterValue: 'electricalChild1',
-  //     hasChildren: false,
-  //     id: 'electrical_child_1_id',
-  //   },
-  //   {
-  //     filterKey: 'electricalchild2',
-  //     filterHeading: 'ElectricalChild2',
-  //     filterValue: 'electricalChild2',
-  //     hasChildren: false,
-  //     id: 'electrical_child_2_id',
-  //   },
-  // ];
 
   constructor(private contentDataService: ContentDataService, private contentBrowserFacade: ContentBrowserFacade) {
     combineLatest([
@@ -109,7 +45,7 @@ export class SelectorComponent implements OnInit {
   }
   selectionChanged(event: any) {
     this.contentBrowserFacade.updateSelectedFilters(event);
-    this.contentBrowserFacade.updateSelectedFiltersByLevel();
+    //this.contentBrowserFacade.updateSelectedFiltersByLevel();
   }
 
   selectionIndexChanged(index: number) {
