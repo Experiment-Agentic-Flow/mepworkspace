@@ -714,7 +714,10 @@
       "cancel": "Abbrechen",
       "itemDescription": "Artikel Bezeichnung",
       "size": "Abmessung",
-      "catalogNumber": "Katalognummer"
+      "catalogNumber": "Katalognummer",
+      "noAssemblyItems": "Keine Baugruppenelemente gefunden",
+      "itemIs": "Artikel ist",
+      "assemblyIs": "Baugruppe ist"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
@@ -740,7 +743,6 @@
   "takeoff": {
     "countBased": "Anzahl",
     "lengthBased": "Länge",
-    "itemIs": "Artikel ist",
     "addTakeoffButton": "Hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
@@ -1596,7 +1598,7 @@
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
   },
   "procurementLists": {
-    "grid":{
+    "grid": {
       "itemType": "Artikeltyp",
       "catalogNumber": "Katalognummer",
       "itemDescription": "Artikelbeschreibung",
