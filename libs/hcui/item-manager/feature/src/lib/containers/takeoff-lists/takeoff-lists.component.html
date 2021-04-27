@@ -1,21 +1,11 @@
-<div class="takeoff-lists-view-container" data-dismiss="selected">
-  <mep-grid-view
-    *ngIf="(takeoffLists$ | async)?.length > 0; else showNoItems"
-    id="takeoffLists"
-    gridStyle="card"
-    [title]="takeoffListsTitle"
-    displayName="name"
-    [items]="takeoffLists$ | async"
-    [selectedItemId]="selectedItemId$ |async"
-    (selectedItemChanged)="selectTakeOffList($event)"
-  >
-    <ng-template #itemIcon>
-      <div class="list-icon"></div>
-    </ng-template>
-  </mep-grid-view>
+<div class="takeoff-lists-view-container" data-dismiss="selected" >
+  <mep-grid *ngIf="hasFavourites; else showNoItems"
+    id="takeoffGrid"
+    [gridOptions]="gridOptions"    
+  ></mep-grid>
 
-  <ng-template #showNoItems>
-    <mep-no-items [message]="'itemManager.noFavoritesMessage' | transloco"></mep-no-items>
+  <ng-template #showNoItems >
+    <mep-no-items *ngIf="!hasFavourites" [message]="'itemManager.noFavoritesMessage' | transloco"></mep-no-items>
   </ng-template>
 </div>
 
