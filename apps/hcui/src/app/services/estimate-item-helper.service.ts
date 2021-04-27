@@ -11,8 +11,8 @@ import { filter, take } from 'rxjs/operators';
 export class EstimateItemHelper {
   // This a shared service used in HcuiGraphicalTakeoffFeatureModule and HcuiEstimateTakeoffFeatureModule.
   // This service depends on EstimateTakeoffFacade, WbsFacade and LicenseFacade.
-  // It was placed in the app in order to avoid circular dependecies.
-  featureWbs: boolean;
+  // It is placed in the app/services/ in order to avoid circular dependecies between modules. EstimateTakeoffFacade it is used here in `addEstimateItem` and also in TakeoffSearchComponent and in CustomItemsOverviewComponent where `addEstimateItem` it's called.
+  isWbsBaseEnabled: boolean;
 
   constructor(
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -20,17 +20,17 @@ export class EstimateItemHelper {
     private licenseFacade: LicenseFacade
   ) {
     this.licenseFacade.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      this.featureWbs = featureWBS;
+      this.isWbsBaseEnabled = featureWBS;
     });
   }
 
   // This method it's used to create an estimate line item with/without a wbs node:
-  // - If a wbs node wasn't selected for an estimate line item, setLastUserWbsNode is called to save in state that no node has been selected. After this call, createEstimateLineItem is called in order to save the estimate line item into the database.
-  // - If an existing wbs node was selected, setLastUserWbsNode is called to save in state the node that has been selected. After this call, the selected node is added to the estimate line item and createEstimateLineItem is called to save the estimate line item into the database.
-  // - If the selected wbs node doesn't exists, it's created and saved in state. After this calls, createEstimateLineItem is called to save the estimate line item into the database.
-  // The setLastUserWbsNode sets the last used wbs node in order to have it selected in the work breakdown dropdown, for all the sliders.
+  // - If a WBS tag wasn't selected for a LineItem, setLastUserWbsNode is called to save in state that no node has been selected. After this call, `createEstimateLineItem` is called in order to save the LineItem into the database.
+  // - If an existing WBS tag was selected, setLastUserWbsNode is called to save in state the tag that has been selected. After this call, the selected tag is appended to the LineItem and `createEstimateLineItem` is called to save the LineItem into the database.
+  // - If the selected WBS tag doesn't exists, it will firstly be created using Organizer Service and then will be saved in state. After this call, `createEstimateLineItem` is called to save the LineItem into the database.
+  // The setLastUserWbsNode sets the last used WBS tag in order to have it selected in the Work breakdown dropdown, for all the sliders.
   public addEstimateItem(estimateLineItem: EstimateLineItem, node: WbsNode) {
-    if (this.featureWbs) {
+    if (this.isWbsBaseEnabled) {
       if (node.id == null && node.nodeName == null) {
         //no tag has been selected
         this.wbsFacade.setLastUserWbsNode(null);
@@ -66,7 +66,8 @@ export class EstimateItemHelper {
       });
     }
   }
-  public buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
+
+  private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
     estimateLineItem.workBreakdown1 = node.nodeName;
     estimateLineItem.wbsMetadata = {};
     estimateLineItem.wbsMetadata['workBreakdown1'] = {
