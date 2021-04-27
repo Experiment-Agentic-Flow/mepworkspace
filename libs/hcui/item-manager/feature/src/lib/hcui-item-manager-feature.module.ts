@@ -37,8 +37,8 @@ import { NavigationSidebarComponent } from './components/navigation-sidebar/navi
 import { MyContentGuard } from './my-content.guard';
 import { FilterGroupingEditToolbarComponent } from './components/filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
 import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
-import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { TakeoffListModalComponent } from './components/takeoff-list-modal/takeoff-list-modal.component';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -107,8 +107,7 @@ export const itemManagerRoutes: Routes = [
     UtilsCommonModule,
     UiCommonModule,
     NgSelectModule,
-    HcuiSharedUiModule,
-    FeatureToggleModule
+    HcuiSharedUiModule
   ],
   providers: [DecimalPipe],
   declarations: [
@@ -123,7 +122,8 @@ export const itemManagerRoutes: Routes = [
     UniqueItemNameDirective,
     NoItemsComponent,
     NavigationSidebarComponent,
-    FilterGroupingEditToolbarComponent
+    FilterGroupingEditToolbarComponent,
+    TakeoffListModalComponent
   ]
 })
 export class HcuiItemManagerFeatureModule {}

@@ -1,3 +1,4 @@
+import { DirectCostsStateService } from './module-services/direct-costs-state.service';
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -170,6 +171,7 @@ import { TopNavigationComponent } from './top-navigation/top-navigation.componen
 import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
 import { HcuiDirectCostsDataAccessModule } from '@hcworkspace/hcui/direct-costs/data-access';
 import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/feature';
+import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/hcui/direct-costs/feature';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent, NewLayoutComponent, WrapperAppComponent, TopNavigationComponent, LeftNavigationComponent],
@@ -229,7 +231,11 @@ import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/fea
       provide: WbsStateServiceInterface,
       useExisting: WbsStateApiService,
     },
-    OrchestrationFacade,
+    {
+      provide: DirectCostsStateServiceInterface,
+      useExisting: DirectCostsStateService
+    },
+
   ],
   imports: [
     FlexLayoutModule,

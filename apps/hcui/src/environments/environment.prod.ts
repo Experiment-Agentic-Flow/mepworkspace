@@ -40,6 +40,7 @@ export const environment: IEnvironment = {
     contactsURI: "https://services.trimbleplatform.com/contacts/contact",
     contractManagementAppURI: 'https://contractmanagement.trimble.com',
     contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
+    directCostURI: "https://services.trimbleplatform.com/directcosts",
     drawingConvertURI : "https://services.trimbleplatform.com/conversions",
     drawingScalesURI : "https://services.trimbleplatform.com/canvasutilities",
     drawingsURI : "https://services.trimbleplatform.com/drawings",
@@ -72,6 +73,6 @@ export const environment: IEnvironment = {
     topazAssemblyURI: "https://prod-topaz.trimbleplatform.net",
     topazURI: "https://prod-topaz.trimbleplatform.net/consumer/v3",
     trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
-    wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata'
+    wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
 };
 
