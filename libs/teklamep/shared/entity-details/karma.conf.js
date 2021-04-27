@@ -21,12 +21,6 @@ module.exports = function (config) {
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html',
-        },
-      },
       dir: join(__dirname, '../../../../testreports/teklamep-shared-entity-details/coverage'),
       thresholds: {
         emitWarning: false,

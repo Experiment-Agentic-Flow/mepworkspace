@@ -1,2 +1,7 @@
-<dx-button class="navigate_button" routerLink="/selector" [text]="'Back to Overview'"></dx-button>
+<dx-button
+  class="navigate_button"
+  routerLink="/selector"
+  [text]="'Back to Overview'"
+  [disabled]="backButtonDisabled"
+></dx-button>
 <label class="label_spacing">{{ label }}</label>
