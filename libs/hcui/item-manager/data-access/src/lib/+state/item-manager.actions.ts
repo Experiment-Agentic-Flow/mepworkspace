@@ -2,6 +2,7 @@ import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../models/active-area';
+import { TakeoffList } from '../models';
 
 export const loadFolder = createAction(
   '[Item Manager] Folders Load',
@@ -98,7 +99,7 @@ export const addTakeoffList = createAction (
 
 export const addTakeoffListSuccess = createAction (
     '[Item Manager] Add TakeoffList Success',
-    (payload: ItemManagerObject) => ({payload})
+    (payload: TakeoffList) => ({payload})
 );
 
 export const addTakeoffListFailed = createAction (
