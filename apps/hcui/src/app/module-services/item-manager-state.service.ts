@@ -13,38 +13,20 @@ import { getCurrencySymbol } from '@angular/common';
 @Injectable({
   providedIn: 'root'
 })
-export class ItemManagerApiService extends StateService {
+export class ItemManagerStateService extends StateService {
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
-  contentViewType$: Observable<ContentViewType>;
-  currencySymbol$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
   isAlive = true;
 
   constructor(
     private licenseFacade: LicenseFacade, 
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private contentViewTypeService: ContentViewTypeService,
-    private estimatesFacade: EstimatesFacade
   ) {
     super();
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
-    this.featureFlagData$ = this.licenseFacade.featureFlagData$;
-    this.contentViewType$ = this.contentViewTypeService.viewType$;
-
-    this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
-      takeWhile(() => this.isAlive),
-      filter(data => !!data),
-      map((data) => {
-        return getCurrencySymbol(data.toString(), 'narrow');
-      })
-    );
-  }
-
-  ngOnDestroy(): void {
-    this.isAlive = false;
   }
 }

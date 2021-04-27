@@ -7,6 +7,4 @@ export abstract class StateService {
   abstract companyIndustry$: Observable<DiscriminatorIndustry>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
-  abstract contentViewType$: Observable<ContentViewType>;
-  abstract currencySymbol$: Observable<string>;
 }
