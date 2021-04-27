@@ -3,8 +3,9 @@ import { EstimateLineItemService, RequestOptions } from '@hcworkspace/hcui/estim
 import { ProcurementListsFacade } from '@hcworkspace/hcui/procurement-lists/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest, Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-procurement-list',
@@ -14,8 +15,10 @@ import { StateService } from '../application-services/state.service';
 export class ProcurementListComponent implements OnInit, OnDestroy {
   isAlive = true;
   procurementListItems: DataSource;
+  raiseOrderVisible = false;
 
   isPanelOpen$: Observable<boolean>;
+  purchaseOrders$: Observable<PurchaseOrder[]>;
 
   constructor(
     private stateService: StateService,
@@ -41,6 +44,12 @@ export class ProcurementListComponent implements OnInit, OnDestroy {
           requestOptions
         );
       });
+
+    this.procurementListsFacade.loadPurchaseOrders();
+    this.purchaseOrders$ = this.stateService.purchaseOrders$;
+    this.purchaseOrders$ = this.purchaseOrders$.pipe(
+      map((purchaseOrders) => purchaseOrders.filter((purchaseOrder) => purchaseOrder.status == 'draft'))
+    );
   }
 
   openProcurementListsPanel() {
@@ -53,5 +62,9 @@ export class ProcurementListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.isAlive = false;
+  }
+
+  openAddItemsDialog() {
+    this.raiseOrderVisible = true;
   }
 }

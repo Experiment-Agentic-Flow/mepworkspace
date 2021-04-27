@@ -1,8 +1,24 @@
-<div class="container-fluid p-0" *transloco="let t; read: 'procurementLists'">
-  <div class="row procurement-list-header-space">
-    <button class="theme-button-primary" id="createNewProcurementList" (click)="openProcurementListsPanel()">
-      {{ t('createProcurementListButton') }}
-    </button>
+<div id="procurement-lists" class="container-fluid p-0" *transloco="let t; read: 'procurementLists'">
+  <div class="row procurement-lists-toolbar procurement-list-header-space">
+    <div class="left">
+      <h3 class="">
+        {{ t('createProcurementListButton') }}
+      </h3>
+    </div>
+    <div class="right">
+      <button
+        class="theme-button-outline"
+        type="button"
+        id="createNewProcurementList"
+        (click)="openProcurementListsPanel()"
+      >
+        {{ t('createProcurementListButton') }}
+      </button>
+      <button class="theme-button-secondary" type="button" id="importItems">Import items</button>
+      <button class="theme-button-primary" type="button" id="openAddItemsDialog" (click)="openAddItemsDialog()">
+        {{ t('raiseOrderButton') }}
+      </button>
+    </div>
   </div>
   <div class="procurement-list-container">
     <mep-procurement-list-grid [dataSource]="procurementListItems"> </mep-procurement-list-grid>
@@ -13,3 +29,10 @@
   >
   </mep-procurement-lists-panel>
 </div>
+
+<hcworkspace-procurement-list-raise-order
+  [raiseOrderVisible]="raiseOrderVisible"
+  [purchaseOrders]="purchaseOrders$ | async"
+  (close)="closeAddItemsDialog()"
+>
+</hcworkspace-procurement-list-raise-order>
