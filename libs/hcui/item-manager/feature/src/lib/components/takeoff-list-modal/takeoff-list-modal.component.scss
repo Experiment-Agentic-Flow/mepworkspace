@@ -1,0 +1,120 @@
+@import '../../../styles.scss';
+
+
+#industryContainer {
+  margin-top: 15px;
+  height: 52px;
+}
+
+.duplicate-error{
+  margin-top: 2px !important;
+}
+
+#modalHeader{
+    display: flex;
+}
+
+#title-div{
+    width:100%;
+    float:left;
+}
+
+.modal-label {
+  color: $col_gray_6;
+  font-size: 10px;
+  margin-bottom: 3px;
+  height: 16px;
+}
+
+h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: $space;
+    line-height: 28px;
+    font-style: normal;
+    font-family: 'Open Sans';
+  }
+
+.close-icon-holder {
+  height: 28px;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  padding: 0 5px;
+  color: $col_gray_7;
+  background-color: $col_white;
+}
+
+#modalFooter {
+   float: right;
+   margin-top: 8px;
+}
+
+.modal-button {
+  width: 77px;
+  height: 32px;
+  font-size: 12px;
+  padding: 0;
+}
+
+#modalCancel {
+    margin-right: 8px;
+}
+
+button.btn.btn-primary.modalButton:disabled {
+  background-color: $col_blue_light;
+  opacity: 0.5;
+}
+
+// Not using :host here because it will "box" the style into this child modal component
+::ng-deep .favourite-dx-popup .dx-popup-normal {
+    padding: 0;
+    & .dx-popup-content {
+      padding: 16px;
+    }
+  }
+
+ #favouriteIndustrySelect {
+    font-weight: 400;
+    color: $col_gray_6;
+    font-size: 14px;
+    line-height: 15px;
+    margin-bottom: 3px;
+    height: 16px;
+    width:100%;
+    text-align: left;
+    
+    & input{
+        font-family: $sans-serif;  
+    }
+  }
+  
+  :host ::ng-deep #modalForm .ng-select {
+
+    & .ng-dropdown-panel {
+      margin-top: 4px;
+      font-family: $sans-serif;
+      font-size: 14px;
+    }
+  
+    & .ng-option {
+  
+      text-align: left;
+  
+      &.ng-option-marked {
+        background-color: #F3F3F7;
+      }
+    }
+  
+    & .ng-select-container {
+  
+      border: 1px solid $col_gray_1;
+      border-radius: 0px;
+      font-family: $sans-serif;
+  
+        & .ng-value-container{
+        font-size: 14px;
+        font-family: $sans-serif;  
+      }
+    }
+  }

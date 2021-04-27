@@ -167,9 +167,9 @@ describe('TakeoffListComponent', () => {
         const component = fixture.componentInstance;
 
         component.populateNavItems([
-          {id: "ID1", name: "Takeoff List 1"},
-          {id: "ID2", name: "Takeoff List 2"},
-          {id: "ID3", name: "Takeoff List 3"}
+          {id: "ID1", name: "Takeoff List 1", industry: "Electrical"},
+          {id: "ID2", name: "Takeoff List 2", industry: "Mechanical"},
+          {id: "ID3", name: "Takeoff List 3", industry: "Electrical"},
         ],"ID2");
 
 
@@ -188,9 +188,9 @@ describe('TakeoffListComponent', () => {
         const component = fixture.componentInstance;
 
         component.populateNavItems([
-          {id: "ID1", name: "Takeoff List 1"},
-          {id: "ID2", name: "Takeoff List 2"},
-          {id: "ID3", name: "Takeoff List 3"}
+          {id: "ID1", name: "Takeoff List 1", industry: "Electrical"},
+          {id: "ID2", name: "Takeoff List 2", industry: "Mechanical"},
+          {id: "ID3", name: "Takeoff List 3", industry: "Electrical"},
         ],"ID4");
 
 
