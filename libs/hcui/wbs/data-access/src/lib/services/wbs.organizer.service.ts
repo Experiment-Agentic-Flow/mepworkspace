@@ -92,7 +92,7 @@ export class WbsOrganizerService {
   }
 
   //Connect Organizer does not handle the activations and claims refresh when a user first request resources on organizer API and this cause authorization issues
-  //A retry mechanism was introduced here which checks if the user is unauthorized to perform list nodes operation
+  //A retry mechanism was introduced here to check if the user is unauthorized to perform list nodes operation
   //In case it is a 403 error, the calls to refresh Connect Activations and Claims Cache are done and an error set with 'retry' boolean on true is thrown (which will be handled in effect)
   //If there is another error, that error is thrown
   listNodesWithRetry(forestId: string, treeId: string): Observable<TC.ServiceResponse<ListNodesResponse>> {
