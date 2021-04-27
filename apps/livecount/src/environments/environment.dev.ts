@@ -27,7 +27,8 @@ export const environment: IEnvironment = {
     { sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] },
   ],
   licenseURIv2: 'https://dev-services.trimbleplatform.ninja/licenses/v2',
-
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
+  drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
+  drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
 };

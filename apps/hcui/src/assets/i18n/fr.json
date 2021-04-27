@@ -713,7 +713,10 @@
       "cancel": "Annuler",
       "itemDescription": "Description de l'article",
       "size": "Dimension",
-      "catalogNumber": "Référence catalogue"
+      "catalogNumber": "Référence catalogue",
+      "noAssemblyItems": "Aucun article d'assemblage trouvé",
+      "itemIs": "L'article est basé sur",
+      "assemblyIs": "L'assemblage est"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
@@ -740,7 +743,6 @@
   "takeoff": {
     "countBased": "Coût",
     "lengthBased": "Longueur",
-    "itemIs": "L'article est basé sur",
     "addTakeoffButton": "Ajouter",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer la liste de dessins",
@@ -816,12 +818,15 @@
     "breakdown": "Groupe ",
     "system": "Système",
     "drawing": "Dessin",
+    "workBreakdown": "Subdivision",
     "select": "Sélectionner",
     "removeSystemBreakdown": "Supprimer la répartition du système ?",
     "removeDrawingBreakdown": "Supprimer la répartition du dessin ?",
+    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
     "removeBreakdown": "Supprimer la répartition",
     "removingYourSystem": "En supprimant votre répartition du système, vous effacerez les modifications de facteurs que vous avez apportées.",
     "removingYourDrawing": "En supprimant votre répartition de dessin, vous effacerez les modifications de facteurs que vous avez apportées.",
+    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
     "factorGrids": {
       "initialHours": "Heures prévues",
       "globalFactor": "Facteur global",
@@ -836,7 +841,11 @@
       "systemBreakdown": "Répartition du système",
       "systemFactor": "Facteur du groupe",
       "systemHours": "Heures ajustées",
-      "totalSystemHours": "Total des heures"
+      "totalSystemHours": "Total des heures",
+      "wbsBreakdown": "Work Breakdown",
+      "wbsFactor": "Work Breakdown Factor",
+      "wbsHours": "Work Breakdown Adj. Hours",
+      "totalWbsHours": "Total Work Breakdown Hours"
     },
     "footer": {
       "unfactoredLaborHours": "Heures non calculés",
@@ -1589,23 +1598,23 @@
     "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
   },
   "procurementLists": {
-    "grid":{
+    "grid": {
       "itemType": "Type d'élément",
-    "catalogNumber": "Référence catalogue",
-    "itemDescription": "Description de l'élément",
-    "size": "Taille",
-    "remainingQuantity": "Quantité disponible",
-    "priceUnit": "Prix à l'unité",
-    "estimatedPrice": "Prix estimé",
-    "estimatedQuantity": "Quantité estimée",
-    "price": "Prix",
-    "discount%": "% de réduction",
-    "netPrice": "Prix net",
-    "procureQuantity": "Indiquer une quantité",
-    "orderedQuantity": "Quantité commandée",
-    "supplier": "Fournisseur",
-    "manufacturer": "Fabricant",
-    "notes": "Notes"
+      "catalogNumber": "Référence catalogue",
+      "itemDescription": "Description de l'élément",
+      "size": "Taille",
+      "remainingQuantity": "Quantité disponible",
+      "priceUnit": "Prix à l'unité",
+      "estimatedPrice": "Prix estimé",
+      "estimatedQuantity": "Quantité estimée",
+      "price": "Prix",
+      "discount%": "% de réduction",
+      "netPrice": "Prix net",
+      "procureQuantity": "Indiquer une quantité",
+      "orderedQuantity": "Quantité commandée",
+      "supplier": "Fournisseur",
+      "manufacturer": "Fabricant",
+      "notes": "Notes"
     },
     "createProcurementListButton": "[Create Procurement List]",
     "procurementListsPanel": {
