@@ -35,6 +35,7 @@ describe('BreakdrawingComponent', () => {
       drawingBreakdowns: [
         dummyBreakdown
       ],
+      wbsBreakdowns: [],
       unfactoredLaborHours: 0,
       totalLaborFactor: 0,
       totalLaborHours: 0

@@ -262,15 +262,19 @@ describe('Item Manager Reducer', () => {
       let mockTakeoffLists: TakeoffList[] = [
         {
           id: '1001',
-          name: 'List1'
+          name: 'List1',
+          industry: "Electrical"
+
         },
         {
           id: '1002',
-          name: 'List2'
+          name: 'List2',
+          industry: "Mechanical"
         },
         {
           id: '1003',
-          name: 'List3'
+          name: 'List3',
+          industry: "Electrical"
         }
       ];
       let initialState: ItemManagerState = <any>{
@@ -292,7 +296,8 @@ describe('Item Manager Reducer', () => {
 
       let mockTakeoffList: TakeoffList = {
         id: '1001',
-        name: 'List1'
+        name: 'List1',
+        industry: "Electrical"
       };
 
       const initialAction = ItemManagerActions.addTakeoffListSuccess(<any>mockTakeoffList);
