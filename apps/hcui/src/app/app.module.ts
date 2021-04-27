@@ -129,7 +129,7 @@ import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { directCostsConfig } from './module-configs/direct-costs.config';
-import { ItemManagerApiService } from './module-services/item-manager-state.service';
+import { ItemManagerStateService } from './module-services/item-manager-state.service';
 import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
@@ -179,7 +179,7 @@ import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/h
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
-    { provide: ItemManagerStateServiceInterface, useExisting: ItemManagerApiService },
+    { provide: ItemManagerStateServiceInterface, useExisting: ItemManagerStateService },
     { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
