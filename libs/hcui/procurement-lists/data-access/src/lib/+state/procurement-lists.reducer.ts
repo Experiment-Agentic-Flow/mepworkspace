@@ -6,14 +6,10 @@ export const PROCUREMENT_LISTS_FEATURE_KEY = 'procurementLists';
 
 export interface ProcurementListsState {
   isPanelOpen: boolean;
-  purchaseOrders: PurchaseOrder[];
-  hasLoadedPurchaseOrders: boolean;
 }
 
 export const initialProcurementListsState: ProcurementListsState = {
   isPanelOpen: false,
-  purchaseOrders: [],
-  hasLoadedPurchaseOrders: false,
 };
 
 export const reducer = createReducer(
@@ -25,7 +21,7 @@ export const reducer = createReducer(
   on(ProcurementListsAction.closePanel, (state) => ({
     ...state,
     isPanelOpen: false,
-  })),
+  }))
 );
 
 export function procurementListsReducer(state: ProcurementListsState | undefined, action: Action) {
