@@ -4,22 +4,48 @@
     </mep-breakpanel>
   </div>
   <div class="breakdown-global">
-    <mep-breakglobal (globalFactorsChanged)="onGlobalFactorsChanged($event)" [subSectionShown]="(showSystemBreakdown || showDrawingBreakdown)"></mep-breakglobal>
-    <div style="margin-top:-4px;" *ngIf="showSystemBreakdown"><mep-breaksystem (systemBreakdownsChanged)="onSystemBreakdownsChanged($event)"></mep-breaksystem></div>
-    <div style="margin-top:-4px;" *ngIf="showDrawingBreakdown"><mep-breakdrawing (drawingBreakdownsChanged)="onDrawingBreakdownsChanged($event)"></mep-breakdrawing></div>
+    <mep-breakglobal
+      (globalFactorsChanged)="onGlobalFactorsChanged($event)"
+      [subSectionShown]="showSystemBreakdown || showDrawingBreakdown"
+    ></mep-breakglobal>
+    <div style="margin-top: -4px" *ngIf="showSystemBreakdown">
+      <mep-breaksystem (systemBreakdownsChanged)="onSystemBreakdownsChanged($event)"></mep-breaksystem>
+    </div>
+    <div style="margin-top: -4px" *ngIf="showDrawingBreakdown">
+      <mep-breakdrawing (drawingBreakdownsChanged)="onDrawingBreakdownsChanged($event)"></mep-breakdrawing>
+    </div>
+    <div style="margin-top: -4px" *ngIf="showWbsBreakdown && isBaseManageWbsEnabled">
+      <mep-break-work-breakdown-structure
+        (wbsBreakdownsChanged)="onWbsBreakdownsChanged($event)"
+      ></mep-break-work-breakdown-structure>
+    </div>
   </div>
 </div>
 
-<dx-popup [width]="400" [height]="170" [showTitle]="true" [title]="modalTitleRemove" [dragEnabled]="false" [shading]="true"
-  [closeOnOutsideClick]="false" [(visible)]="removeBreakdDownPopupVisible" id="mdlRemoveBreakdown" [showCloseButton]="false"
-  [elementAttr]="{ class: 'breakdown-popup'}" titleTemplate="title">
-
+<dx-popup
+  id="mdlRemoveBreakdown"
+  [width]="400"
+  [height]="'auto'"
+  [showTitle]="true"
+  [title]="modalTitleRemove"
+  [dragEnabled]="false"
+  [shading]="true"
+  [closeOnOutsideClick]="false"
+  [(visible)]="removeBreakdDownPopupVisible"
+  [showCloseButton]="false"
+  [elementAttr]="{ class: 'breakdown-popup' }"
+  titleTemplate="title"
+  (onContentReady)="onContentReady($event)"
+>
   <div class="breakdown-popup-title" *dxTemplate="let data of 'title'">
-    {{modalTitleRemove}}
+    {{ modalTitleRemove }}
   </div>
 
   <div class="breakdown-popup-content" *dxTemplate="let data of 'content'">
-    <mep-breakremove (cancelRemove)="onCancelBreakdownRemove($event)" (removeBreakdownType)="onRemoveBreakdownType($event)"
-    [showSystem]="showSystemBreakdown"></mep-breakremove>
+    <mep-breakremove
+      (cancelRemove)="onCancelBreakdownRemove($event)"
+      (removeBreakdownType)="onRemoveBreakdownType($event)"
+      [selectedBreakdownType]="breakdownPayloadModelCopy.selectedBreakdown"
+    ></mep-breakremove>
   </div>
 </dx-popup>

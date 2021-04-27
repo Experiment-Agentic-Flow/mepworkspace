@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
 
 @Injectable()
-export class DirectCostsConfig {}
+export class DirectCostsConfig {
+  directCostURI: string;
+}

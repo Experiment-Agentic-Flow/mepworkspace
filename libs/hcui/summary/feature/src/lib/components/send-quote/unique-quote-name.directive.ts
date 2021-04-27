@@ -26,7 +26,7 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDest
   alreadyExists: string = null;
   pricedItems;
   estimate: Estimate;
-  
+
   constructor(
     private summaryFacade: SummaryFacade,
     stateService: StateService,
@@ -46,9 +46,9 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDest
       return of({ nonUniqueName: true }).pipe(
         delay(500),
         switchMap((validationFailureResult) => {
-          return this.lineItemSummaryService.isQuoteNameUnique(this.estimate.id, control.value).pipe(
-            map(isNameUnique => isNameUnique ? null : validationFailureResult)
-          );
+          return this.lineItemSummaryService
+            .quoteExists(this.estimate.id, control.value)
+            .pipe(map((quoteExists) => (quoteExists ? validationFailureResult : null)));
         })
       );
     } else {
