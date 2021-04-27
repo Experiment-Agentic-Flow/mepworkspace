@@ -788,7 +788,7 @@ describe('GraphicalTakeoffStateService', () => {
     const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 
     const emit = [];
-    subject.isFeatureBaseManageWBS$.subscribe((result) => emit.push(result));
+    subject.isBaseManageWbsEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
   });

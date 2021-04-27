@@ -1,0 +1,283 @@
+import Config from '../config/config';
+import Decoration from './decoration';
+import Utilities from './utilities';
+
+describe('Decoration', () => {
+  beforeEach(() => {
+    spyOn(Utilities, 'remove');
+  });
+
+  describe('attach()', () => {
+    let decorations;
+    let objWithDecorations;
+    beforeEach(function () {
+      decorations = [
+        {
+          id: 'decoration-0-id',
+          sendToBack: jasmine.createSpy('decoration 0 sendToBack'),
+        },
+        {
+          id: 'decoration-1-id',
+          sendToBack: jasmine.createSpy('decoration 1 sendToBack'),
+        },
+      ];
+
+      objWithDecorations = {
+        canvas: { add: jasmine.createSpy('obj canvas add') },
+      };
+      Decoration.attach(objWithDecorations, decorations[0]);
+      Decoration.attach(objWithDecorations, decorations[1]);
+    });
+
+    describe('showDecorations(true)', function () {
+      it('if object is not visible (object.visible falsy), should remove each decorations', function () {
+        objWithDecorations.visible = false;
+
+        objWithDecorations.showDecorations(true);
+
+        expect(Utilities.remove).toHaveBeenCalledWith(decorations[0]);
+        expect(Utilities.remove).toHaveBeenCalledWith(decorations[1]);
+      });
+
+      describe('if object is visible (object.visible truthy)', function () {
+        beforeEach(function () {
+          objWithDecorations.visible = true;
+        });
+
+        it('if object is already visible (decoration.isVisible truthy), should do nothing', function () {
+          objWithDecorations.isVisible = true;
+
+          objWithDecorations.showDecorations(true);
+
+          expect(Utilities.remove).not.toHaveBeenCalled();
+          expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
+        });
+
+        describe('if object is NOT already visible (decoration.isVisible falsy)', function () {
+          beforeEach(function () {
+            objWithDecorations.isVisible = false;
+          });
+
+          it('if cannot show decoration, should do nothing', function () {
+            objWithDecorations.counted = false;
+            objWithDecorations.adder = 0;
+            objWithDecorations.elevation = 0;
+            decorations[0].persist = false;
+            decorations[1].persist = false;
+
+            objWithDecorations.showDecorations(true);
+
+            expect(Utilities.remove).not.toHaveBeenCalled();
+            expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
+          });
+
+          it('show adder decoration', function () {
+            objWithDecorations.adder = 1;
+            Config.showAdderAndElevation = true;
+
+            objWithDecorations.decorations.length = 1;
+            decorations[0].specialType = 'adderDecoration';
+
+            objWithDecorations.showDecorations(true);
+
+            expect(Utilities.remove).not.toHaveBeenCalled();
+            expect(objWithDecorations.canvas.add).toHaveBeenCalledWith(decorations[0]);
+
+            expect(decorations[0].visible).toBe(true);
+            expect(decorations[0].isVisible).toBe(true);
+            expect(decorations[0].hidden).toBe(false);
+          });
+
+          it('skip adder decoration', function () {
+            objWithDecorations.adder = 1;
+            Config.showAdderAndElevation = false;
+
+            objWithDecorations.decorations.length = 1;
+            decorations[0].specialType = 'adderDecoration';
+
+            objWithDecorations.showDecorations(true);
+
+            expect(Utilities.remove).not.toHaveBeenCalled();
+            expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
+
+            expect(decorations[0].visible).toBe(false);
+            expect(decorations[0].isVisible).toBe(false);
+            expect(decorations[0].hidden).toBe(true);
+          });
+
+          it('show elevation decoration', function () {
+            objWithDecorations.elevation = 1;
+            Config.showAdderAndElevation = true;
+
+            objWithDecorations.decorations.length = 1;
+            decorations[0].specialType = 'elevationDecoration';
+
+            objWithDecorations.showDecorations(true);
+
+            expect(Utilities.remove).not.toHaveBeenCalled();
+            expect(objWithDecorations.canvas.add).toHaveBeenCalledWith(decorations[0]);
+
+            expect(decorations[0].visible).toBe(true);
+            expect(decorations[0].isVisible).toBe(true);
+            expect(decorations[0].hidden).toBe(false);
+          });
+
+          it('skip elevation decoration', function () {
+            objWithDecorations.elevation = 1;
+            Config.showAdderAndElevation = false;
+
+            objWithDecorations.decorations.length = 1;
+            decorations[0].specialType = 'elevationDecoration';
+
+            objWithDecorations.showDecorations(true);
+
+            expect(Utilities.remove).not.toHaveBeenCalled();
+            expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
+
+            expect(decorations[0].visible).toBe(false);
+            expect(decorations[0].isVisible).toBe(false);
+            expect(decorations[0].hidden).toBe(true);
+          });
+
+          it('show cross point decoration (no flatten)', function () {
+            objWithDecorations.elevation = 1;
+            Config.showAdderAndElevation = false;
+
+            objWithDecorations.decorations.length = 1;
+            decorations[0].specialType = 'crossPoint';
+
+            objWithDecorations.showDecorations(true);
+
+            expect(Utilities.remove).not.toHaveBeenCalled();
+            expect(objWithDecorations.canvas.add).toHaveBeenCalledWith(decorations[0]);
+
+            expect(decorations[0].visible).toBe(true);
+            expect(decorations[0].isVisible).toBe(true);
+            expect(decorations[0].hidden).toBe(false);
+
+            expect(decorations[0].sendToBack).not.toHaveBeenCalled();
+          });
+
+          it('show cross point decoration (and flatten)', function () {
+            objWithDecorations.elevation = 1;
+            Config.showAdderAndElevation = false;
+
+            objWithDecorations.decorations.length = 1;
+            decorations[0].specialType = 'crossPoint';
+
+            objWithDecorations.showDecorations(true, true);
+
+            expect(Utilities.remove).not.toHaveBeenCalled();
+            expect(objWithDecorations.canvas.add).toHaveBeenCalledWith(decorations[0]);
+
+            expect(decorations[0].visible).toBe(true);
+            expect(decorations[0].isVisible).toBe(true);
+            expect(decorations[0].hidden).toBe(false);
+
+            expect(decorations[0].sendToBack).toHaveBeenCalled();
+          });
+        });
+      });
+    });
+
+    describe('showDecorations(false)', function () {
+      it('if object is not visible (object.visible falsy), should remove each decorations', function () {
+        objWithDecorations.visible = false;
+
+        objWithDecorations.showDecorations(false);
+
+        expect(Utilities.remove).toHaveBeenCalledWith(decorations[0]);
+        expect(Utilities.remove).toHaveBeenCalledWith(decorations[1]);
+      });
+
+      describe('if object is visible (object.visible truthy)', function () {
+        beforeEach(function () {
+          objWithDecorations.visible = true;
+
+          objWithDecorations.decorations.length = 1;
+        });
+
+        it('if decoration is cross point, should do nothing', function () {
+          decorations[0].specialType = 'crossPoint';
+
+          objWithDecorations.showDecorations(false);
+
+          expect(Utilities.remove).not.toHaveBeenCalled();
+          expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
+        });
+
+        describe('if decoration persists', function () {
+          beforeEach(function () {
+            decorations[0].persist = true;
+          });
+
+          describe('if showing adder and elevation', function () {
+            beforeEach(function () {
+              Config.showAdderAndElevation = true;
+            });
+
+            it('should show decoration if it is NOT visible', function () {
+              decorations[0].isVisible = false;
+
+              objWithDecorations.showDecorations(false);
+
+              expect(objWithDecorations.canvas.add).toHaveBeenCalledWith(decorations[0]);
+              expect(Utilities.remove).not.toHaveBeenCalled();
+
+              expect(decorations[0].visible).toBe(true);
+              expect(decorations[0].isVisible).toBe(true);
+            });
+
+            it('should do nothing if it is visible', function () {
+              decorations[0].isVisible = true;
+
+              objWithDecorations.showDecorations(false);
+
+              expect(Utilities.remove).not.toHaveBeenCalled();
+              expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
+            });
+          });
+
+          it('should hide decoration, if not showing adder and elevation', function () {
+            Config.showAdderAndElevation = false;
+
+            objWithDecorations.showDecorations(false);
+
+            expect(Utilities.remove).toHaveBeenCalledWith(decorations[0]);
+            expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
+
+            expect(decorations[0].visible).toBe(false);
+            expect(decorations[0].isVisible).toBe(false);
+          });
+        });
+
+        it('should hide decoration, if it does NOT persist', function () {
+          decorations[0].persist = false;
+
+          objWithDecorations.showDecorations(false);
+
+          expect(Utilities.remove).toHaveBeenCalledWith(decorations[0]);
+          expect(objWithDecorations.canvas.add).not.toHaveBeenCalled();
+
+          expect(decorations[0].visible).toBe(false);
+          expect(decorations[0].isVisible).toBe(false);
+        });
+      });
+    });
+
+    describe('removeDecorations()', function () {
+      it('should remove each decoration', function () {
+        objWithDecorations.removeDecorations();
+
+        expect(Utilities.remove).toHaveBeenCalledWith(decorations[0]);
+        expect(Utilities.remove).toHaveBeenCalledWith(decorations[1]);
+      });
+
+      it('should clear obj.decorations', function () {
+        objWithDecorations.removeDecorations();
+
+        expect(objWithDecorations.decorations.length).toBe(0);
+      });
+    });
+  });
+});

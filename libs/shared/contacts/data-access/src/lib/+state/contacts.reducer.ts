@@ -1,4 +1,4 @@
-import { Contact } from './../models/contact';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import * as ContactsActions from './contacts.actions';
 import { on, createReducer, Action } from '@ngrx/store';
 
@@ -9,6 +9,7 @@ export interface ContactsState {
   loadedContactsStatus: boolean;
   isBusy: boolean; // used for busy spinner
   isPanelOpen: boolean;
+  alterActionContactStatus: boolean;
 }
 
 export const initialContactsState: ContactsState = {
@@ -16,6 +17,7 @@ export const initialContactsState: ContactsState = {
   loadedContactsStatus: false,
   isBusy: false,
   isPanelOpen: false,
+  alterActionContactStatus: false,
 };
 
 export interface ContactsPartialState {
@@ -28,16 +30,19 @@ const reducer = createReducer(
     ...state,
     contacts: action.payload,
     loadedContactsStatus: true,
+    alterActionContactStatus: false,
   })),
   on(ContactsActions.loadContactsFailure, (state, action) => ({
     ...state,
     loadedContactsStatus: false,
+    alterActionContactStatus: false,
   })),
   on(ContactsActions.saveContact, (state) => {
     return {
       ...state,
       isBusy: true,
       isPanelOpen: true,
+      alterActionContactStatus: false,
     };
   }),
   on(ContactsActions.saveContactSuccess, (state, action) => {
@@ -52,6 +57,7 @@ const reducer = createReducer(
       contacts: updatedContacts,
       isBusy: false,
       isPanelOpen: false,
+      alterActionContactStatus: true,
     };
   }),
   on(ContactsActions.saveContactFailure, (state) => {
@@ -59,6 +65,7 @@ const reducer = createReducer(
       ...state,
       isBusy: false,
       isPanelOpen: true,
+      alterActionContactStatus: false,
     };
   }),
   on(ContactsActions.deleteContact, (state) => {
@@ -66,6 +73,7 @@ const reducer = createReducer(
       ...state,
       isBusy: true,
       isPanelOpen: true,
+      alterActionContactStatus: false,
     };
   }),
   on(ContactsActions.deleteContactSuccess, (state, action) => ({
@@ -73,19 +81,23 @@ const reducer = createReducer(
     contacts: state.contacts.filter((f) => f.id !== action.payload),
     isBusy: false,
     isPanelOpen: false,
+    alterActionContactStatus: true,
   })),
   on(ContactsActions.deleteContactFailure, (state) => ({
     ...state,
     isBusy: false,
     isPanelOpen: true,
+    alterActionContactStatus: false,
   })),
   on(ContactsActions.openPanel, (state) => ({
     ...state,
     isPanelOpen: true,
+    alterActionContactStatus: false,
   })),
   on(ContactsActions.closePanel, (state) => ({
     ...state,
     isPanelOpen: false,
+    alterActionContactStatus: false,
   }))
 );
 

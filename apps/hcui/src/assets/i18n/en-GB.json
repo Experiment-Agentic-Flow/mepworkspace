@@ -664,7 +664,7 @@
     "discountMultiplierARequiredValue": "Discount multiplier is a required value",
     "netPrice": "Net price must be between 0.00 and 99999.00",
     "laborGreater": "Labour must be a value of 0.0 or greater",
-    "quantityMessage": "Quantity must be a number between 0.00 and 99999.00",
+    "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
     "assemblyQuantityMessage": "Quantity cannot be 0",
     "grid": {
       "catalogueNumber": "Catalogue Number",
@@ -1459,7 +1459,28 @@
     "priceLaborValidationRangeMessage": "This value must be a number greater than 0"
   },
   "contracts": {
-    "grid": {
+    "overview": {
+      "contractsTitle": "Contracts",
+      "createNewContract":"Create Contract"
+    },
+    "contractsPanel": {
+      "createContractTitle": "Create Contract",
+      "contractId": "ID",
+      "name":"Name",
+      "description":"Description",
+      "status":"Status",
+      "contractIdPlaceholder":"Enter ID",
+      "contractNamePlaceholder":"Enter name",
+      "contractDescriptionPlaceholder":"Enter description",
+      "create":"Create",
+      "cancel":"Cancel"
+    },
+    "contractStatuses": {
+      "inProgress": "In Progress",
+      "onHold": "On Hold",
+      "complete": "Complete"
+    },
+    "list": {
       "id": "ID",
       "name": "Name",
       "description": "Description",

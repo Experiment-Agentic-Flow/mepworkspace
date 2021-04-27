@@ -19,20 +19,18 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
 
   itemsDataSource: DataSource;
   isAlive = true;
-  featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
-  isFeatureBaseManageWBS$: Observable<boolean>;
-  isManageWbsSliderOpened$: Observable<boolean>;
+  selectedWbsNode$: Observable<WbsNode>;
+  isBaseManageWbsEnabled$: Observable<boolean>;
   selectedEstimateId: string;
-
   viewType$ = this.stateService.contentViewType$;
   isTakeoffItemSliderOpened = false;
-  @Input() shouldDeselectRow: BehaviorSubject<boolean>;
   isCustomFormSubmitted = false;
   isCustomFormCleared = false;
+
+  @Input() shouldDeselectRow: BehaviorSubject<boolean>;
   @Input() customItemQuantity;
   @Input() forceQuantityReadonly;
-
   @Input() selectedEstimateId$: Observable<string>;
   @Input() accessToken$: Observable<string>;
   @Input() featureWBS$;
@@ -50,7 +48,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   @Output() customItemDescriptionChanged = new EventEmitter<string>();
   @Output() customItemQuantityCleared = new EventEmitter<any>();
   @Output() customItemMeasureTypeChanged = new EventEmitter<any>();
-
   @Output() customItemSelected = new EventEmitter<EstimateLineItem>();
 
   constructor(private stateService: StateService) {}
@@ -72,11 +69,12 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
       });
 
     this.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      this.featureWbs = featureWBS;
       if (featureWBS) {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
+        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
       } else {
         this.wbsNodes$ = EMPTY;
+        this.selectedWbsNode$ = EMPTY;
       }
     });
 
@@ -99,8 +97,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
         }
       });
 
-    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
-    this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
+    this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {

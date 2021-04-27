@@ -3,11 +3,10 @@ import {
   Directive,
   ElementRef,
   HostListener,
-  OnInit,
   Renderer2,
   Self,
   OnDestroy,
-  Optional, Input,
+  Optional, Input, AfterViewInit,
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
 
@@ -15,9 +14,9 @@ import { NgControl } from '@angular/forms';
   selector: '[clearButton]',
   exportAs: 'clearButton',
 })
-export class ClearButtonDirective implements OnInit, OnDestroy {
+export class ClearButtonDirective implements OnDestroy, AfterViewInit {
   $clearButton: HTMLElement;
-  $hostField: HTMLInputElement | HTMLTextAreaElement;
+  $hostField: HTMLElement;
   isAlive = true;
   @Input('alwaysShowClearButton') alwaysShowClearButton = false;
 
@@ -37,7 +36,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
 
   constructor(private elementRef: ElementRef, private renderer: Renderer2, @Optional() @Self() private ngControl: NgControl) {}
 
-  ngOnInit(): void {
+  ngAfterViewInit(): void {
     this.$hostField = this.elementRef.nativeElement;
     this.$clearButton = this.renderer.createElement('span') as HTMLElement;
 
@@ -58,9 +57,14 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
     if (this.ngControl) {
       //after form is submitted: hides the X button
       this.ngControl.control.valueChanges.pipe(takeWhile(() => this.isAlive)).subscribe(() => {
-        if (!this.ngControl.value || this.ngControl.value.length == 0) {
+        const inputType = typeof(this.ngControl.value);
+        if (inputType !== 'number' && inputType !== 'string') {
           this.hideElement();
-        } else if (this.alwaysShowClearButton) {
+        }
+        else if (inputType === 'string' && this.ngControl.value.length === 0) {
+          this.hideElement();
+        }
+        else if (this.alwaysShowClearButton) {
           this.showElement();
         }
       });
@@ -71,6 +75,8 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
     if (this.ngControl) {
       this.ngControl.reset();
       this.$hostField.dispatchEvent(new CustomEvent('change', { bubbles: true }));
+      //this is needed to detect the changes and show a confirmation dialog after clearing the control
+      this.ngControl.control.markAsDirty();
     }
     this.renderer.setProperty(this.$hostField, 'value', '');
     this.hideElement();

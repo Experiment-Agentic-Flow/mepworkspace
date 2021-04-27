@@ -1314,15 +1314,15 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateCurrentAnnotationGroupSpy).not.toHaveBeenCalled();
       });
 
-      it('should call commitTakeoff when called with endRunCallBack', () => {
+      it('should call EndRun when called with endRunCallBack', () => {
         const stateService = TestBed.inject(StateService);
-        spyOn(component, 'commitTakeoff');
+        spyOn(component, 'endRun');
         const event = { name: CANVAS_CALLBACK.endRunCallBack, data: { takeoffId: null, groupId: "groupId_234" } };
 
         component.onNotifyUser(event);
         fixture.detectChanges();
 
-        expect(component.commitTakeoff).toHaveBeenCalled();
+        expect(component.endRun).toHaveBeenCalled();
       });
       it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true when called with deleteAnnotationCallBack', () => {
         const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
@@ -1406,6 +1406,38 @@ describe('GraphicalTakeoffComponent', () => {
       });
     });
 
+    describe('endRun', () => {
+      it('should call takeoffAddCustomItem.itemQuantity.onFormSubmit() when takeoff mode is new custom item', () => {
+        component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview = mockGraphicalTakeoffCustomItemsOverview;
+        const submitSpy = spyOn(component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity, 'onFormSubmit');
+        component.takeoffMode = TakeoffMode.NewCustomItem;
+
+        component.processCommandRequest(COMMAND.endRun);
+
+        expect(submitSpy).toHaveBeenCalled();
+      });
+
+      it('should call takeoffAddItemComponent.itemQuantity.onFormSubmit() when takeoff mode is existing custom item', () => {
+        component.takeoffAddItemComponent = <any>{ itemQuantity: { onFormSubmit: ()=>{} } };
+        const submitSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'onFormSubmit');
+        component.takeoffMode = TakeoffMode.ExistingCustomItem;
+
+        component.processCommandRequest(COMMAND.endRun);
+
+        expect(submitSpy).toHaveBeenCalled();
+      });
+
+      it('should call takeoffAddItemComponent.itemQuantity.onFormSubmit() when takeoff mode is content search', () => {
+        component.takeoffAddItemComponent = <any>{ itemQuantity: { onFormSubmit: ()=>{} } };
+        const submitSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'onFormSubmit');
+        component.takeoffMode = TakeoffMode.ContentSearch;
+
+        component.processCommandRequest(COMMAND.endRun);
+
+        expect(submitSpy).toHaveBeenCalled();
+      });
+    })
+
     describe('processCommandRequest', () => {
       it('should call this.onCancelForm() and takeoffAddCustomItem.itemQuantity.clearQuantityInput() when command is cancelRun and takeoff mode is new custom item', () => {
         component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview = mockGraphicalTakeoffCustomItemsOverview;
@@ -1455,35 +1487,17 @@ describe('GraphicalTakeoffComponent', () => {
         expect(cancelSpy).not.toHaveBeenCalled();
       });
 
-      it('should call takeoffAddCustomItem.itemQuantity.onFormSubmit() when command is endRun and takeoff mode is new custom item', () => {
-        component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview = mockGraphicalTakeoffCustomItemsOverview;
-        const submitSpy = spyOn(component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity, 'onFormSubmit');
-        component.takeoffMode = TakeoffMode.NewCustomItem;
+      it('should call EndRun when command is endRun', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(component, 'endRun');       
 
         component.processCommandRequest(COMMAND.endRun);
+        fixture.detectChanges();
 
-        expect(submitSpy).toHaveBeenCalled();
+        expect(component.endRun).toHaveBeenCalled();
       });
 
-      it('should call takeoffAddItemComponent.itemQuantity.onFormSubmit() when command is endRun and takeoff mode is existing custom item', () => {
-        component.takeoffAddItemComponent = <any>{ itemQuantity: { onFormSubmit: ()=>{} } };
-        const submitSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'onFormSubmit');
-        component.takeoffMode = TakeoffMode.ExistingCustomItem;
-
-        component.processCommandRequest(COMMAND.endRun);
-
-        expect(submitSpy).toHaveBeenCalled();
-      });
-
-      it('should call takeoffAddItemComponent.itemQuantity.onFormSubmit() when command is endRun and takeoff mode is content search', () => {
-        component.takeoffAddItemComponent = <any>{ itemQuantity: { onFormSubmit: ()=>{} } };
-        const submitSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'onFormSubmit');
-        component.takeoffMode = TakeoffMode.ContentSearch;
-
-        component.processCommandRequest(COMMAND.endRun);
-
-        expect(submitSpy).toHaveBeenCalled();
-      });
+      
     });
 
     describe('clearActiveCommand', () => {
@@ -2978,25 +2992,55 @@ describe('GraphicalTakeoffComponent', () => {
 
     });
 
-    it('should submit the custom item form', () => {
-      const mockEstimateLineItem = <any> {
-        id:'estimate-item-id',
-        itemDescription: 'Item',
-        quantity: 1,
-        measureType: 'count'
-      };
+    describe('handleCustomItemFormSubmitted', () => {
+      it('should submit the custom item form', () => {
+        const mockEstimateLineItem = <any> {
+          id:'estimate-item-id',
+          itemDescription: 'Item',
+          quantity: 1,
+          measureType: 'count'
+        };
+  
+        component.newCustomItem = <any> {id: 'estimate-item-id', measureType: 'count'};
+  
+        const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
+        component.newCustomItem  = <any> {};
+        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
+        fixture.detectChanges();
+  
+        expect(commitTakeoffSpy).toHaveBeenCalled();
+  
+      });
 
-      component.newCustomItem = <any> {id: 'estimate-item-id', measureType: 'count'};
+      it('should save the line item using the custom items properties', () => {
+        const addEstimateItemSpy = spyOn(component.stateService, 'addEstimateItem');
+        const mockEstimateLineItem = <any> {
+          id:'',
+          itemDescription: 'Item',
+          quantity: 1,
+          measureType: ''
+        };
 
-      const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
-      component.newCustomItem  = <any> {};
-      component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
-      fixture.detectChanges();
-
-      expect(commitTakeoffSpy).toHaveBeenCalled();
-
+        const updatedLineItem = <any>{
+          id:'estimate-item-id-custom',
+          itemDescription: 'Item',
+          quantity: 1,
+          measureType: 'count',
+          drawingId: "draw-1",
+          drawingName: "test drawing"
+        };
+        
+        component.activeDrawing = <any>{id: "draw-1", name: "test drawing"}
+        component.newCustomItem = <any> {id: 'estimate-item-id-custom', measureType: 'count'};
+        
+        component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
+        fixture.detectChanges();
+  
+        expect(addEstimateItemSpy).toHaveBeenCalledWith(updatedLineItem,{});
+      });
     });
 
+   
     it('handleCustomItemSelected should set takeoffMode to ExistingCustomItem if input is truthy and call state service', () => {
       const stateService = TestBed.inject(StateService);
 

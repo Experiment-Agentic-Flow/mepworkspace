@@ -19,7 +19,7 @@ import { HangersPrepareConfigurator } from './prepare/hangers-prepare-config';
 import { HangersPrepareResolver } from './prepare/hangers-prepare.resolver';
 import { HangersProgressConfigurator } from './progress/hangers-progress-configurator';
 import { HangersProgressResolver } from './progress/hangers-progress.resolver';
-import { TeklamepSharedButtonsModule } from '../../../../teklamep/shared/buttons/src/lib/teklamep-shared-buttons.module';
+import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button';
 import { HangersPrepareEffects } from './+state/hangers-prepare.effects';
 import { DistributionServiceClientModule } from './distribution-service-client.module';
 import { HangersTokenProvider } from './services/hangers-token-provider';
@@ -27,7 +27,7 @@ import { HangerURLProvider } from './services/hangers-url-provider';
 import { HangersConfigServiceProvider } from './services/hangers-config-service-provider';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule ,ReactiveFormsModule} from '@angular/forms';
-import { DxSelectBoxModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, DxTextBoxModule, DxButtonModule, DxDropDownButtonModule } from 'devextreme-angular';
+import { DxSelectBoxModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, DxTextBoxModule, DxDropDownButtonModule } from 'devextreme-angular';
 import { DxDataGridModule, DxTreeListModule} from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { LoadingSpinnerComponent } from './components/loading-spinner/loading-spinner.component';
@@ -37,7 +37,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   imports: [
     CommonModule,
     HttpClientModule,
-    TeklamepSharedButtonsModule,
+    TeklamepSharedButtonModule,
     EffectsModule.forFeature([HangersInitializeEffects]),
     EffectsModule.forFeature([HangersPrepareEffects]),
     StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer),
@@ -49,7 +49,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     DxDropDownButtonModule,
     DxFormModule,
     DxTemplateModule,
-    DxButtonModule,
     TranslocoModule,
     FormsModule,
     ReactiveFormsModule,

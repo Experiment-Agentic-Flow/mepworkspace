@@ -3,10 +3,11 @@ import { CommonModule } from '@angular/common';
 import { ContractsOverviewComponent } from './containers/contracts-overview/contracts-overview.component';
 import { Route } from '@angular/router';
 import { TranslocoModule } from '@ngneat/transloco';
-import { UiCommonModule } from '@hcworkspace/ui-common';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { ContractsFacade, ContractsResolverService } from '@hcworkspace/hcui/contracts/data-access';
 import { DxDataGridModule } from 'devextreme-angular';
+import { ContractsListComponent } from './components/contracts-list/contracts-list.component';
+import { HcuiContractsUiModule } from '@hcworkspace/hcui/contracts/ui';
 
 export const contractsRoutes: Route[] = [
   {
@@ -17,8 +18,14 @@ export const contractsRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, UiCommonModule, HcuiSharedUiModule, DxDataGridModule],
+  imports: [
+    CommonModule, 
+    TranslocoModule, 
+    HcuiSharedUiModule, 
+    DxDataGridModule,
+    HcuiContractsUiModule
+  ],
   providers: [ContractsFacade, ContractsResolverService],
-  declarations: [ContractsOverviewComponent]
+  declarations: [ContractsOverviewComponent, ContractsListComponent ],
 })
-export class HcuiContractsFeatureModule {}
+export class HcuiContractsFeatureModule { }

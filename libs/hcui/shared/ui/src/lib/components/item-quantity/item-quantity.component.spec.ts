@@ -1,11 +1,8 @@
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { ItemQuantityComponent } from './item-quantity.component';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { NumberTypes, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { By } from '@angular/platform-browser';
 
 @Component({ selector: 'mep-measure-type', template: '' })
 class MockMeasureTypeComponent {
@@ -25,7 +22,7 @@ describe('ItemQuantityComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FormsModule, ReactiveFormsModule],
+        imports: [FormsModule, ReactiveFormsModule],
         declarations: [ItemQuantityComponent, MockMeasureTypeComponent],
         providers: [
           // FormBuilder,
@@ -95,53 +92,54 @@ describe('ItemQuantityComponent', () => {
     expect(quantitySubmittedSpy).not.toHaveBeenCalled();
   });
 
-  it('should emit a quantity edited event when the user inputed value is valid', () => {
-    component.quantity.setValue('1.0');
+  it('should emit a quantity edited event with user input value when the form is valid and quantity value is not null', () => {
     const quantityEditedSpy = spyOn(component.quantityEdited, 'emit');
 
-    component.emitCurrentQuantity();
+    component.quantityNumericRepresentation = 123;
+    component.quantity.setValue(123);
+    component.emitValue();
 
-    expect(component.quantityNumericRepresentation).toEqual(1);
-    expect(quantityEditedSpy).toHaveBeenCalledWith(1);
+    expect(quantityEditedSpy).toHaveBeenCalledWith(123);
   });
 
-  it('should not emit a quantity edited event when the user inputed value is invalid', () => {
-    component.quantity.setValue(99999999999999999999999);
+  it('should not emit a quantity edited event when the form is not valid', () => {
     const quantityEditedSpy = spyOn(component.quantityEdited, 'emit');
 
-    component.emitCurrentQuantity();
+    component.quantity.setValue(99999999999999999999999);
+    component.emitValue();
 
-    expect(component.quantityNumericRepresentation).not.toEqual(component.quantity.value);
     expect(quantityEditedSpy).not.toHaveBeenCalled();
   });
 
-  it('should emit a quantity edited event with value 0 when the input field is empty', () => {
-    component.quantity.setValue('');
+  it('should emit 0 when the quantity value is null', () => {
     const quantityEditedSpy = spyOn(component.quantityEdited, 'emit');
 
-    component.emitCurrentQuantity();
+    component.quantity.setValue(null);
+    component.emitValue();
 
     expect(quantityEditedSpy).toHaveBeenCalledWith(0);
   });
 
-  it('should emit a quantity cleared event when the input field is cleared', () => {
-    component.quantity.setValue('15');
-    const quantityClearedSpy = spyOn(component.quantityCleared, 'emit');
+  it('should change quantityNumericRepresentation and quantityInput when event value is null and previous value is not null', () => {
+    const event = { value: null, previousValue: 123 };
+    const emitValueSpy = spyOn(component, 'emitValue');
 
-    component.clearQuantityInput();
+    component.onValueChanged(event);
 
-    expect(quantityClearedSpy).toHaveBeenCalled();
+    expect(component.quantityNumericRepresentation).toEqual(event.value);
+    expect(component.quantityInput).toEqual(undefined);
+    expect(emitValueSpy).toHaveBeenCalled();
   });
+  it('should change quantityNumericRepresentation and call emitValue when input value changed', () => {
+    const event = { value: 123 };
+    const emitValueSpy = spyOn(component, 'emitValue');
 
-  it('should not emit a quantity cleared event when the input field is cleared with emitClearEvent = false', () => {
-    component.quantity.setValue('');
-    const quantityClearedSpy = spyOn(component.quantityCleared, 'emit');
+    component.onValueChanged(event);
 
-    component.clearQuantityInput(false);
-
-    expect(quantityClearedSpy).not.toHaveBeenCalled();
+    expect(component.quantityNumericRepresentation).toEqual(event.value);
+    expect(emitValueSpy).toHaveBeenCalled();
   });
-
+  
   it('should emit a form canceled event', () => {
     const cancelFormSpy = spyOn(component.cancelFormEvent, 'emit');
 
@@ -150,129 +148,30 @@ describe('ItemQuantityComponent', () => {
     expect(cancelFormSpy).toHaveBeenCalled();
   });
 
-  it('should clear the form input', () => {
-    component.clearQuantityInput();
-
-    expect(component.quantity.value).toEqual(null);
-  });
-
-  it('onlyNumbers should call prevent default', () => {
-    const event = { key: '+', preventDefault() { } } as KeyboardEvent;
-    const spy = spyOn(event, 'preventDefault');
-    component.onlyNumbers(event);
-    fixture.detectChanges();
-
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('onlyNumbers should not call prevent default', () => {
-    const event = { key: '0', preventDefault() { } } as KeyboardEvent;
-    const spy = spyOn(event, 'preventDefault');
-    component.onlyNumbers(event);
-
-    fixture.detectChanges();
-    expect(spy).not.toHaveBeenCalled();
-  });
-
-  it('should format a valid quantity', () => {
-    component.quantity.setValue('1');
-
-    component.formatQuantity();
-
-    expect(component.quantityNumericRepresentation).toEqual(1);
-    expect(component.quantity.value).toEqual('1.00');
-  });
-
-  it('should not set the value of a quantity with errors', () => {
-    component.quantity.setErrors({ test: true });
-    const setSpy = spyOn(component.quantity, 'setValue');
-    const resetSpy = spyOn(component, 'clearQuantityInput');
-
-    component.formatQuantity();
-
-    expect(component.quantity.errors).toBeTruthy();
-    expect(setSpy).not.toHaveBeenCalled();
-  });
-
-  it('should reset the numeric representation if the value if not a number', () => {
-    component.quantity.setValue('abc');
-
-    component.formatQuantity();
-
-    expect(component.quantityNumericRepresentation).toEqual(undefined);
-  });
-
-  it('should use default value for formattedQuantity if the quantity form property if undefined', () => {
-    component.quantity.setValue(undefined);
-
-    component.formatQuantity();
-
-    expect(component.quantityNumericRepresentation).toEqual(undefined);
-  });
-
   it('should return undefined if the form does not have a quantity key', () => {
     component.quantityForm = formBuilder.group({});
 
     expect(component.quantity).toEqual(undefined);
   });
 
-  it('should call clearQuantityInput method if the quantity value is null', () => {
-    const clearQuantityInputSpy = spyOn(component, 'clearQuantityInput');
-    component.quantity.setValue(null);
-
-    component.formatQuantity();
-
-    expect(clearQuantityInputSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('should convert the quantity to a numeric representation when the user clicks on the quantity input', () => {
-    component.quantityNumericRepresentation = 1111.23;
-
-    component.onClickFormatQuantity();
-
-    expect(component.quantity.value).toEqual(component.quantityNumericRepresentation);
-  });
-
-  it('quantity field should have errors when the value is bigger than 9999999999.999', () => {
+  it('quantity field should have errors when the value is greater than 999999999999999', () => {
     const fixture = TestBed.createComponent(ItemQuantityComponent);
     const component = fixture.componentInstance;
 
     component.ngOnInit();
     component.quantity.setValue(99999999999999999999999);
-    component.formatQuantity();
 
     expect(component.quantity.errors).not.toBeNull();
   });
 
-  it('should NOT localize incoming quantity value when the user is typing values', () => {
+  it('quantity field should have errors when the value is less than -999999999999999', () => {
     const fixture = TestBed.createComponent(ItemQuantityComponent);
     const component = fixture.componentInstance;
-    fixture.detectChanges();
 
-    let quantityInput = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLInputElement;
-    quantityInput.dispatchEvent(new Event('focus'));
+    component.ngOnInit();
+    component.quantity.setValue(-99999999999999999999999);
 
-    component.value = 123;
-    fixture.detectChanges();
-
-    quantityInput = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLInputElement;
-
-    expect(quantityInput.value).toEqual('123');
-  });
-
-  it('should localize incoming quantity values when the quantity field is not being typed into', () => {
-    const fixture = TestBed.createComponent(ItemQuantityComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    let quantityInput = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLInputElement;
-
-    component.value = 123;
-    fixture.detectChanges();
-
-    quantityInput = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLInputElement;
-
-    expect(quantityInput.value).toEqual('123.00');
+    expect(component.quantity.errors).not.toBeNull();
   });
 
   it('should reset the form and quantity value when the form is cancelled', () => {
@@ -286,9 +185,45 @@ describe('ItemQuantityComponent', () => {
     component.cancelForm();
     fixture.detectChanges();
 
-    const quantityInput = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLInputElement;
-
-    expect(quantityInput.value).toEqual('');
+    expect(component.quantity.value).toEqual(null);
     expect(component.quantityNumericRepresentation).toEqual(undefined);
+  });
+
+  it('should clear the form input when clearQuantityInput is called', () => {
+    component.clearQuantityInput();
+  
+    expect(component.quantity.value).toEqual(null);
+  });
+
+  it('should emit quantity edited event with value 0 when clearQuantityInput is called', () => {
+    const quantityEditedSpy = spyOn(component.quantityEdited, 'emit');
+
+    component.clearQuantityInput();
+  
+    expect(quantityEditedSpy).toHaveBeenCalledWith(0);
+  });
+
+  it('should set quantityNumericRepresentation to undefined when clearQuantityInput is called', () => {
+    component.clearQuantityInput();
+  
+    expect(component.quantityNumericRepresentation).toEqual(undefined);
+  });
+
+  it('should emit a quantity cleared event when clearQuantityInput is called', () => {
+    component.quantity.setValue(15);
+    const quantityClearedSpy = spyOn(component.quantityCleared, 'emit');
+
+    component.clearQuantityInput();
+
+    expect(quantityClearedSpy).toHaveBeenCalled();
+  });
+
+  it('should not emit a quantity cleared event when clearQuantityInput is called with emitClearEvent = false', () => {
+    component.quantity.setValue(undefined);
+    const quantityClearedSpy = spyOn(component.quantityCleared, 'emit');
+
+    component.clearQuantityInput(false);
+
+    expect(quantityClearedSpy).not.toHaveBeenCalled();
   });
 });
