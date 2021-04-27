@@ -714,7 +714,10 @@
       "cancel": "Abbrechen",
       "itemDescription": "Artikel Bezeichnung",
       "size": "Abmessung",
-      "catalogNumber": "Katalognummer"
+      "catalogNumber": "Katalognummer",
+      "noAssemblyItems": "Keine Baugruppenelemente gefunden",
+      "itemIs": "Artikel ist",
+      "assemblyIs": "Baugruppe ist"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
@@ -740,7 +743,6 @@
   "takeoff": {
     "countBased": "Anzahl",
     "lengthBased": "Länge",
-    "itemIs": "Artikel ist",
     "addTakeoffButton": "Hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
@@ -816,12 +818,15 @@
     "breakdown": "Gruppe",
     "system": "System",
     "drawing": "Zeichnung",
+    "workBreakdown": "Gliederung",
     "select": "Wählen",
     "removeSystemBreakdown": "Systemgruppe löschen?",
     "removeDrawingBreakdown": "Zeichnungsgruppe löschen?",
+    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
     "removeBreakdown": "Gruppe löschen",
     "removingYourSystem": "Durch das löschen Ihres Systemgruppe werden alle Faktor-Änderungen gelöscht die Sie in dieser Gruppe vorgenommen haben.",
     "removingYourDrawing": "Wenn Sie Ihre Zeichnungsgruppe löschen, werden alle Faktor-Änderungen gelöscht die Sie in dieser Gruppe vorgenommen haben.",
+    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
     "factorGrids": {
       "initialHours": "Geplante Std",
       "globalFactor": "Gesamtheitlicher Faktor",
@@ -836,7 +841,11 @@
       "systemBreakdown": "Systemgruppe",
       "systemFactor": "Gruppenfaktor",
       "systemHours": "Angepasste Std",
-      "totalSystemHours": "Gesamtstunden"
+      "totalSystemHours": "Gesamtstunden",
+      "wbsBreakdown": "Work Breakdown",
+      "wbsFactor": "Work Breakdown Factor",
+      "wbsHours": "Work Breakdown Adj. Hours",
+      "totalWbsHours": "Total Work Breakdown Hours"
     },
     "footer": {
       "unfactoredLaborHours": "Nicht verrechnete Arbeitsstunden",
@@ -1589,7 +1598,7 @@
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
   },
   "procurementLists": {
-    "grid":{
+    "grid": {
       "itemType": "Artikeltyp",
       "catalogNumber": "Katalognummer",
       "itemDescription": "Artikelbeschreibung",

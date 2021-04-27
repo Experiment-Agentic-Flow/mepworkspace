@@ -712,7 +712,10 @@
       "cancel": "Cancel",
       "itemDescription": "Item Description",
       "size": "Size",
-      "catalogNumber": "Catalogue Number"
+      "catalogNumber": "Catalogue Number",
+      "noAssemblyItems": "No assembly items found",
+      "itemIs": "Item Is",
+      "assemblyIs": "Assembly Is"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
@@ -739,7 +742,7 @@
   "takeoff": {
     "countBased": "Count Based",
     "lengthBased": "Length Based",
-    "itemIs": "Item Is",
+    "assemblyIs": "Assembly Is",
     "addTakeoffButton": "Takeoff",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
@@ -815,12 +818,15 @@
     "breakdown": "Breakdown",
     "system": "System",
     "drawing": "Drawing",
+    "workBreakdown": "Work Breakdown",
     "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
+    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
     "removeBreakdown": "Remove Breakdown",
     "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
     "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
     "factorGrids": {
       "initialHours": "Initial Hours",
       "globalFactor": "Global Factor",
@@ -835,7 +841,11 @@
       "systemBreakdown": "System Breakdown",
       "systemFactor": "System Factor",
       "systemHours": "System Adj. Hours",
-      "totalSystemHours": "Total System Hours"
+      "totalSystemHours": "Total System Hours",
+      "wbsBreakdown": "Work Breakdown",
+      "wbsFactor": "Work Breakdown Factor",
+      "wbsHours": "Work Breakdown Adj. Hours",
+      "totalWbsHours": "Total Work Breakdown Hours"
     },
     "footer": {
       "unfactoredLaborHours": "Unfactored Labour Hours",
@@ -1588,7 +1598,7 @@
     "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   },
   "procurementLists": {
-    "grid":{
+    "grid": {
       "itemType": "Item Type",
       "catalogNumber": "Catalog Number",
       "itemDescription": "Item Description",
