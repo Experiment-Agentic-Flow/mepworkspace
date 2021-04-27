@@ -33,6 +33,13 @@
   .side-panel-right.open {
     z-index: 1502 !important;
   }
+
+  .side-panel {
+    overflow-y: hidden;
+  }
+  .panel-content {
+    height: calc(100% - 95px);
+  }
 }
 
 .manage-wbs-grid-container {
