@@ -2,21 +2,20 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 import { Inject, Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import * as data from './content-data.json';
-import { FilterCategory } from '../../../../../shared/content-search/ui/src/lib/interfaces/filter-category';
+import { of } from 'rxjs';
+import { FilterCategory } from '@hcworkspace/shared/content-search/ui';
 import { Guid } from 'guid-typescript';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Injectable()
 export class ContentDataService {
-  // dataList = data['default'];
   readonly category = 'category';
   readonly manufacturer = 'manufacturer';
   readonly httpOptions = {
     headers: new HttpHeaders({
       'Content-Type': 'application/json',
-      Authorization: 'acee1fb6f272c022199393c3af92ad54',
+      Authorization: UserConfig.AccessToken,
     }),
   };
 
@@ -96,33 +95,32 @@ export class ContentDataService {
     const categoryOrManufacturer = headingsList[0];
     const manufacturerOrCategoryParam = headingsList[1];
     const componentGroup = headingsList[2];
-    this.convertToFilterCategory(
-      await this.getFilteredDataByComponentGroup(
+
+    return this.convertToFilterCategory(
+      (await this.getFilteredDataByComponentGroup(
         categoryOrManufacturer,
         manufacturerOrCategoryParam,
         componentGroup
-      ).then((data) => data.map((data) => data.productClass)),
+      )).map((data) => data.productClass),
       true
     )
   }
 
-  async getProductClassFilteredList(headingsList: string[]) {
+  async getProductClassFilteredList(headingsList: string[]): Promise<any> {
     const categoryOrManufacturer = headingsList[0];
     const manufacturerOrCategoryParam = headingsList[1];
     const componentGroupParam = headingsList[2];
     const productClass = headingsList[3];
 
-    return of(
-      this.convertToFilterCategory(
-        await this.getFilteredDataByProductClass(
-          categoryOrManufacturer,
-          manufacturerOrCategoryParam,
-          componentGroupParam,
-          productClass
-        ).then((data) => data.map((data) => data.productType)),
-        true
-      )
-    );
+    return this.convertToFilterCategory(
+      await this.getFilteredDataByProductClass(
+        categoryOrManufacturer,
+        manufacturerOrCategoryParam,
+        componentGroupParam,
+        productClass
+      ).then((data) => data.map((data) => data.productType)),
+      false
+    )
   }
 
   getFilteredDataByProductType(headingsList: string[]) {
