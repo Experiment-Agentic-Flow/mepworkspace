@@ -19,18 +19,27 @@
   </ng-template>
   <ng-template #panelContent>
     <form autocomplete="off" [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()" (change)="onFormChange()">
-      <mep-item-catalog-description #itemCatalogDescription [form]="itemForm" [isFormSubmitted]="isFormSubmitted" (itemDescriptionChanged)="handleCustomItemDescriptionChanged($event)">
+      <mep-item-catalog-description
+        #itemCatalogDescription
+        [form]="itemForm"
+        [isFormSubmitted]="isFormSubmitted"
+        (itemDescriptionChanged)="handleCustomItemDescriptionChanged($event)"
+      >
       </mep-item-catalog-description>
       <div class="quantity-form-container">
-        <mep-item-quantity *ngIf="!forGraphicalTakeoff"
+        <mep-item-quantity
+          *ngIf="!forGraphicalTakeoff"
+          [parentId]="'-takeoff-add-custom-item-nongraphical'"
           [submitButtonText]="t('commit')"
           [showCancelButton]="false"
           (quantityEdited)="onQuantityEdited($event)"
           (quantitySubmitted)="onFormSubmit()"
           (measureTypeChanged)="onMeasureTypeChanged($event)"
         ></mep-item-quantity>
-        <mep-item-quantity *ngIf="forGraphicalTakeoff"
+        <mep-item-quantity
+          *ngIf="forGraphicalTakeoff"
           #itemQuantity
+          [parentId]="'-takeoff-add-custom-item-graphical'"
           [submitButtonText]="t('commit')"
           [forceReadonly]="forceQuantityReadonly"
           [showCancelButton]="false"
@@ -44,7 +53,15 @@
         ></mep-item-quantity>
       </div>
       <div class="wbs-form" *ngIf="featureWbs">
-        <mep-work-breakdown-selection *ngIf="featureWbs" #workBreakdownSelection [form]="itemForm" [items]="wbsNodes$ | async" [selectedItem]="selectedWbsNode" [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async" (onManageWbsOptionClicked)="onManageWbsClicked()">
+        <mep-work-breakdown-selection
+          *ngIf="featureWbs"
+          #workBreakdownSelection
+          [form]="itemForm"
+          [items]="wbsNodes$ | async"
+          [selectedItem]="selectedWbsNode"
+          [isBaseManageWbsEnabled]="isBaseManageWbsEnabled$ | async"
+          (onManageWbsOptionClicked)="onManageWbsClicked()"
+        >
         </mep-work-breakdown-selection>
       </div>
       <mep-item-details
@@ -65,12 +82,3 @@
     </form>
   </ng-template>
 </mep-slider-panel>
-<mep-manage-work-breakdowns
-  class="manage-work-breakdowns"
-  *ngIf="isFeatureBaseManageWBS$ | async"
-  [isSliderOpened]="isManageWbsSliderOpened$ | async"
-  [panelTopPosition]="panelTopPosition"
-  [panelHeight]="panelHeight"
-  [wbsNodes]="wbsNodes$ | async"
-  (cancelManageWbs)="onCancelManageWbs()"
-></mep-manage-work-breakdowns>

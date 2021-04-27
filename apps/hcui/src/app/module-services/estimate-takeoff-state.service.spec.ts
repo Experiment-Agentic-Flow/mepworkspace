@@ -196,14 +196,14 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(expected);
   });
 
-  it('should set isFeatureBaseManageWBS$ with the isFeatureBaseManageWBS$ from LicenseFacade', () => {
+  it('should set isBaseManageWbsEnabled$ with the isBaseManageWbsEnabled$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     const expected = true;
     spyOnProperty(licenseFacade, 'featureBaseManageWBS$').and.returnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
-    service.isFeatureBaseManageWBS$.subscribe((res) => result.push(res));
+    service.isBaseManageWbsEnabled$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
   });

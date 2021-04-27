@@ -19,6 +19,7 @@ import Utilities from './core/utilities';
 import CursorEvents from './events/cursor';
 import KeyboardEvents from './events/keyboard';
 import ObjectEvents from './events/object';
+import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
 import PanMode from './modes/pan';
 import PatternSearchMode from './modes/pattern-search';
@@ -54,7 +55,10 @@ import { IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
  *
  */
 export class CanvasManager implements IMEPCanvas {
-  constructor() {}
+  constructor() {
+    // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
+    FabricExtensionsService.initialize();
+  }
 
   bindConnectedObjects() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
@@ -249,8 +253,6 @@ export class CanvasManager implements IMEPCanvas {
       fireRightClick: true,
     });
 
-    this.addPrototypes();
-
     if (options.viewport) {
       ActiveCanvas.viewport = options.viewport;
     }
@@ -272,6 +274,7 @@ export class CanvasManager implements IMEPCanvas {
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
+    ActiveCanvas.notifyOnDelete = options.notifyOnDelete;
 
     //callbacks
     CallbackHandler.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
@@ -327,147 +330,6 @@ export class CanvasManager implements IMEPCanvas {
     this.endRun(false);
 
     return true;
-  }
-
-  // TODO move this to it's own protoype class or collection of classes
-  addPrototypes() {
-    fabric.Object.prototype.originX = fabric.Object.prototype.originY = 'center';
-
-    fabric.Object.prototype.toObject = (function (toObject) {
-      return function (propertiesToInclude) {
-        propertiesToInclude = (propertiesToInclude || []).concat([
-          'drawingId',
-          'searchId',
-          'id',
-          'userId',
-          'userName',
-          'groupId',
-          'groupType',
-          'takeoffId',
-          'workspaceId',
-          'ordinal',
-          'line1Id',
-          'line2Id',
-          'counted',
-          'elevation',
-          'rawLength',
-          'length',
-          'locked',
-          'area',
-          'isoLength',
-          'detailScale',
-          'detailScaleMultiplier',
-          'isIsometric',
-          'linePattern',
-          'hidden',
-          'baseStroke',
-          'baseVertexStroke',
-          'baseFill',
-          'baseStrokeDashArray',
-          'systemId',
-          'picklistId',
-          'lineEnding',
-          'relatedVertexId',
-          'version',
-          'multiDrawingLink',
-          'adder',
-          'linkedView',
-          'svgPath',
-          'supportHover',
-          'connectionIds',
-        ]);
-        return toObject.apply(this, [propertiesToInclude]);
-      };
-    })(fabric.Object.prototype.toObject);
-    //A new property was added (strokeUniform) that when set to true makes this below prototype redundant
-    //TODO add strokeUniform default object props in object builder and remove this prototype
-    fabric.Object.prototype.resizeToScale = function () {
-      // resizes an object that has been scaled (e.g. by manipulating the handles), setting scale to 1 and recalculating bounding box where necessary
-      switch (this.type) {
-        case 'circle':
-          this.radius *= this.scaleX;
-          this.scaleX = 1;
-          this.scaleY = 1;
-          break;
-        case 'ellipse':
-          this.rx *= this.scaleX;
-          this.ry *= this.scaleY;
-          this.width = this.rx * 2;
-          this.height = this.ry * 2;
-          this.scaleX = 1;
-          this.scaleY = 1;
-          break;
-        case 'polygon':
-        case 'polyline':
-          var points = this.get('points');
-          for (var i = 0; i < points.length; i++) {
-            var p = points[i];
-            p.x *= this.scaleX;
-            p.y *= this.scaleY;
-          }
-          this.scaleX = 1;
-          this.scaleY = 1;
-          this.width = this.getBoundingBox().width;
-          this.height = this.getBoundingBox().height;
-          break;
-        case 'triangle':
-        case 'line':
-        case 'rect':
-          this.width *= this.scaleX;
-          this.height *= this.scaleY;
-          this.scaleX = 1;
-          this.scaleY = 1;
-        default:
-          break;
-      }
-    };
-
-    fabric.Object.prototype.getBoundingBox = function () {
-      var minX = null;
-      var minY = null;
-      var maxX = null;
-      var maxY = null;
-      switch (this.type) {
-        case 'polygon':
-        case 'polyline':
-          var points = this.get('points');
-
-          for (var i = 0; i < points.length; i++) {
-            if (typeof minX == undefined) {
-              minX = points[i].x;
-            } else if (points[i].x < minX) {
-              minX = points[i].x;
-            }
-            if (typeof minY == undefined) {
-              minY = points[i].y;
-            } else if (points[i].y < minY) {
-              minY = points[i].y;
-            }
-            if (typeof maxX == undefined) {
-              maxX = points[i].x;
-            } else if (points[i].x > maxX) {
-              maxX = points[i].x;
-            }
-            if (typeof maxY == undefined) {
-              maxY = points[i].y;
-            } else if (points[i].y > maxY) {
-              maxY = points[i].y;
-            }
-          }
-          break;
-        default:
-          minX = this.left;
-          minY = this.top;
-          maxX = this.left + this.width;
-          maxY = this.top + this.height;
-      }
-      return {
-        topLeft: new fabric.Point(minX, minY),
-        bottomRight: new fabric.Point(maxX, maxY),
-        width: maxX - minX,
-        height: maxY - minY,
-      };
-    };
   }
 
   setActiveRevisionId(revisionId: string) {
@@ -559,25 +421,25 @@ export class CanvasManager implements IMEPCanvas {
     // otherwise the ActiveCanvas.canvas.calcViewportBoundaries() will use the zoom value that was previously set
     ActiveCanvas.canvas.setZoom(zoom);
 
-    let derivedImgWidth: number = 0;
-    let derivedImgHeight: number = 0;
-    let imgRotation: number = 0;
-    let imgAbsRotation: number = 0;
+    let derivedImgWidth = 0;
+    let derivedImgHeight = 0;
+    let imgRotation = 0;
+    let imgAbsRotation = 0;
 
-    let backgroundImgAsAny = ActiveCanvas.canvas.backgroundImage as any;
+    const backgroundImage = ActiveCanvas.canvas.backgroundImage as fabric.Image;
 
-    if (backgroundImgAsAny && backgroundImgAsAny.angle && backgroundImgAsAny.width && backgroundImgAsAny.height) {
-      imgRotation = backgroundImgAsAny.angle;
+    if (backgroundImage) {
+      imgRotation = backgroundImage.angle;
       imgAbsRotation = Math.abs(imgRotation);
 
       // use derived values for img width and height in case image has rotation value
-      derivedImgWidth = backgroundImgAsAny.width;
-      derivedImgHeight = backgroundImgAsAny.height;
+      derivedImgWidth = backgroundImage.width;
+      derivedImgHeight = backgroundImage.height;
       // looking for values like 90, 270, 450, 630, etc
       if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0) {
         // transpose width and height
-        derivedImgWidth = backgroundImgAsAny.height;
-        derivedImgHeight = backgroundImgAsAny.width;
+        derivedImgWidth = backgroundImage.height;
+        derivedImgHeight = backgroundImage.width;
       }
       const isPortraitOrientation = derivedImgHeight > derivedImgWidth;
       zoom = this.determineZoom(isPortraitOrientation, derivedImgHeight, derivedImgWidth, viewport, zoom);
@@ -596,8 +458,7 @@ export class CanvasManager implements IMEPCanvas {
       // https://stackoverflow.com/questions/32207966/how-to-zoom-in-and-center-on-an-object-with-fabricjs
 
       // passing true argument returns absolute coordinates (aCoords)
-      let backgroundAsAny = ActiveCanvas.canvas.backgroundImage as any;
-      const imgCoordinates = backgroundAsAny ? backgroundAsAny.calcCoords(true) : null;
+      const imgCoordinates = backgroundImage.calcCoords(true);
 
       // top-left of the drawing is actually found in different location names depending on rotation
       const imgTopLeftPosition = this.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
@@ -640,7 +501,7 @@ export class CanvasManager implements IMEPCanvas {
     return zoom;
   }
 
-  determineTopLeft(imgCoordinates: any, imgRotation: any, imgAbsRotation: any) {
+  determineTopLeft(imgCoordinates: any, imgRotation: number, imgAbsRotation: number) {
     // if rotated 0 or 360, top left is top left
     if (imgRotation === 0 || imgAbsRotation % 360 === 0) {
       return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
@@ -1050,64 +911,29 @@ export class CanvasManager implements IMEPCanvas {
     }
   }
 
-  //TODO: update with utils and better get by group
-  changeAnnotationZOrder(object: any, direction: any) {
-    // direction = 'forward, backward, front, back'
-    // move the annotation up or down depending on the supplied direction
-
-    // if object belongs to a group, get each object in the group and update it with the same z-order.
-    // resave the object(s) to the database TODO: save doesn't appear to persist, I think fabric gives them new zorders when theyre rendered from the json
-    var objectsToSave = [];
-    if (object.groupId !== '' && object.groupId !== undefined && object.groupId !== '') {
-      var objects = ActiveCanvas.canvas.getObjects() as any;
-
-      for (var obj in objects) {
-        if (objects.hasOwnProperty(obj)) {
-          if (objects[obj].groupId === object.groupId) {
-            switch (direction) {
-              case 'forward':
-                ActiveCanvas.canvas.bringForward(objects[obj]);
-                break;
-              case 'backward':
-                ActiveCanvas.canvas.sendBackwards(objects[obj]);
-                break;
-              case 'front':
-                ActiveCanvas.canvas.bringToFront(objects[obj]);
-                break;
-              case 'back':
-                ActiveCanvas.canvas.sendToBack(objects[obj]);
-                break;
-              default:
-                return; // do nothing if no direction supplied
-            }
-            objectsToSave.push(objects[obj]);
-          }
-        }
-      }
-    } else {
-      // move zorder
-      switch (direction) {
-        case 'forward':
-          ActiveCanvas.canvas.bringForward(object);
-          break;
-        case 'backward':
-          ActiveCanvas.canvas.sendBackwards(object);
-          break;
-        case 'front':
-          ActiveCanvas.canvas.bringToFront(object);
-          break;
-        case 'back':
-          ActiveCanvas.canvas.sendToBack(object);
-          break;
-        default:
-          return; // do nothing if no direction supplied
-      }
-      objectsToSave.push(object);
+  changeAnnotationZOrder(object, direction: 'forward' | 'backward' | 'front' | 'back') {
+    let changeOrderFuncName;
+    switch (direction) {
+      case 'forward':
+        changeOrderFuncName = 'bringForward';
+        break;
+      case 'backward':
+        changeOrderFuncName = 'sendBackwards';
+        break;
+      case 'front':
+        changeOrderFuncName = 'bringToFront';
+        break;
+      case 'back':
+        changeOrderFuncName = 'sendToBack';
+        break;
+      default:
+        return;
     }
 
-    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: false, context: null });
+    const objects = Selector.getGroupByObject(object);
+    objects.forEach((obj) => ActiveCanvas.canvas[changeOrderFuncName](obj));
 
-    objectsToSave.length = 0;
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   hideAnnotations() {
@@ -1435,9 +1261,9 @@ export class CanvasManager implements IMEPCanvas {
   }
 
   setDrawingRotation(rotation: number) {
-    let backgroundAsAny = ActiveCanvas.canvas.backgroundImage as any;
-    if (rotation && backgroundAsAny) {
-      backgroundAsAny.setAngle(rotation);
+    const backgroundImage = ActiveCanvas.canvas.backgroundImage as fabric.Image;
+    if (rotation && backgroundImage) {
+      backgroundImage.setAngle(rotation);
     }
   }
 
