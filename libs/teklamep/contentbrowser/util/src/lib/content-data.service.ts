@@ -3,8 +3,8 @@
  */
 import { Inject, Injectable } from '@angular/core';
 import { of } from 'rxjs';
-import { FilterCategory } from '@hcworkspace/shared/content-search/ui';
 import { Guid } from 'guid-typescript';
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/shell'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
@@ -32,7 +32,7 @@ export class ContentDataService {
   }
 
   async getInitialData() {
-    const mockedFilterCategories: FilterCategory[] = [
+    const mockedFilterCategories: SearchFilterCategory[] = [
       {
         filterKey: 'manufacturers',
         filterHeading: 'manufacturer',
@@ -75,7 +75,7 @@ export class ContentDataService {
     );
   }
 
-  async getManufacturerOrCategoryFilteredList(headingsList: string[]): Promise<any> {
+  async getManufacturerOrCategoryFilteredList(headingsList: string[]): Promise<SearchFilterCategory[]> {
     const categoryOrManufacturer = headingsList[0];
     const filterValue = headingsList[1];
     // return of(
@@ -91,7 +91,7 @@ export class ContentDataService {
     )
   }
 
-  async getComponentGroupFilteredList(headingsList: string[]): Promise<any> {
+  async getComponentGroupFilteredList(headingsList: string[]): Promise<SearchFilterCategory[]> {
     const categoryOrManufacturer = headingsList[0];
     const manufacturerOrCategoryParam = headingsList[1];
     const componentGroup = headingsList[2];
@@ -106,7 +106,7 @@ export class ContentDataService {
     )
   }
 
-  async getProductClassFilteredList(headingsList: string[]): Promise<any> {
+  async getProductClassFilteredList(headingsList: string[]): Promise<SearchFilterCategory[]> {
     const categoryOrManufacturer = headingsList[0];
     const manufacturerOrCategoryParam = headingsList[1];
     const componentGroupParam = headingsList[2];
@@ -123,14 +123,15 @@ export class ContentDataService {
     )
   }
 
-  getFilteredDataByProductType(headingsList: string[]) {
+  async getFilteredDataByProductType(headingsList: string[]): Promise<SearchFilterCategory[]> {
     const categoryOrManufacturer = headingsList[0];
     const manufacturerOrCategoryParam = headingsList[1];
     const componentGroupParam = headingsList[2];
     const productClassParam = headingsList[3];
     const productType = headingsList[4];
-    return of(
-      this.getFilteredDataByProductClass(
+
+    return this.convertToFilterCategory(
+      await this.getFilteredDataByProductClass(
         categoryOrManufacturer,
         manufacturerOrCategoryParam,
         componentGroupParam,
@@ -173,10 +174,10 @@ export class ContentDataService {
     ).then((data) => data.filter((data) => data.productClass === productClass));
   }
 
-  private convertToFilterCategory(dataList: string[], hasChildren: boolean): FilterCategory[] {
+  private convertToFilterCategory(dataList: string[], hasChildren: boolean): SearchFilterCategory[] {
     dataList = [...new Set(dataList)];
     return dataList.map((value) => {
-      const filterCategory: FilterCategory = {
+      const filterCategory: SearchFilterCategory = {
         filterHeading: value,
         filterKey: value,
         hasChildren: hasChildren,
