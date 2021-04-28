@@ -93,7 +93,33 @@ describe('WorkBreakdownSelectionComponent', () => {
   it('wbs items should be sorted on ngOnChanges', () => {
     fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
     component = fixture.componentInstance;
-    component.items = wbsMockData;
+    component.items = <any>[
+      {
+        nodeName: 'System 3',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure'
+      },
+      {
+        nodeName: 'Office Area',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure'
+      },
+      {
+        nodeName: 'office area test',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure'
+      },
+      {
+        nodeName: 'Level 1',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure'
+      }, 
+      {
+        nodeName: 'level 2',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure'
+      },
+    ];;
     fixture.detectChanges();
 
     const sortedItems = <any>[
@@ -103,7 +129,17 @@ describe('WorkBreakdownSelectionComponent', () => {
         treeName: 'Work Breakdown Structure'
       },
       {
+        nodeName: 'level 2',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure'
+      },
+      {
         nodeName: 'Office Area',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure'
+      },
+      {
+        nodeName: 'office area test',
         treeId: 'wbs_1',
         treeName: 'Work Breakdown Structure'
       },
