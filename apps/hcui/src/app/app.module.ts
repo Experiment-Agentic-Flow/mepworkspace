@@ -174,7 +174,17 @@ import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/fea
 import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/hcui/direct-costs/feature';
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent, NewLayoutComponent, WrapperAppComponent, TopNavigationComponent, LeftNavigationComponent],
+  declarations: [
+    AppComponent,
+    ParentnavComponent,
+    ApierrorComponent,
+    EstimateSetupComponent,
+    SettingsMenuComponent,
+    NewLayoutComponent,
+    WrapperAppComponent,
+    TopNavigationComponent,
+    LeftNavigationComponent,
+  ],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: PurchaseOrdersStateServiceInterface, useExisting: PurchaseOrdersFeatureStateService },
@@ -233,9 +243,9 @@ import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/h
     },
     {
       provide: DirectCostsStateServiceInterface,
-      useExisting: DirectCostsStateService
+      useExisting: DirectCostsStateService,
     },
-
+    OrchestrationFacade,
   ],
   imports: [
     FlexLayoutModule,
@@ -314,7 +324,7 @@ import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/h
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
   ],
-  bootstrap: [WrapperAppComponent]
+  bootstrap: [WrapperAppComponent],
 })
 export class AppModule {
   constructor() {}
