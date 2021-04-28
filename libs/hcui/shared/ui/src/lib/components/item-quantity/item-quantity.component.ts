@@ -1,4 +1,3 @@
-import { TOUCH_BUFFER_MS } from '@angular/cdk/a11y';
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
@@ -20,6 +19,7 @@ export class ItemQuantityComponent implements OnInit {
 
   @Input() submitButtonText: string;
   @Input() cancelButtonText: string;
+  @Input() measureTypeTitle: string;
   @Input() parentId: string;
   @Input() forceReadonly = false;
   @Input() isMeasureTypeDisabled = false;

@@ -27,6 +27,7 @@ import {
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { getEventPayload } from '@ngneat/transloco/lib/shared';
+import { TakeoffList } from '../models';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 
@@ -41,7 +42,7 @@ export interface ItemManagerState  //get response object
   itemListPartsLoaded: boolean;
   itemListLoaded: boolean;
   childFolders: ItemManagerObject[];
-  takeoffLists: ItemManagerObject[];
+  takeoffLists: TakeoffList[];
   activeArea: ActiveArea | null;
   selectedItemId: string;
   breadCrumbs: BreadCrumb[];

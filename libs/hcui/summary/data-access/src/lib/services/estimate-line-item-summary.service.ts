@@ -5,14 +5,13 @@ import { Store } from '@ngrx/store';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { Observable, of } from 'rxjs';
-import { catchError, mapTo } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';
 import { SummaryPartialState } from '../+state/summary.reducer';
 import { SummaryDataAccessConfig } from '../config/summary.config';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
-import { QuoteGetModel } from '../models/quote-get.model';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { SummaryRequestOptions } from '../models/summary-request-options';
 
@@ -47,11 +46,11 @@ export class EstimateLineItemSummaryService {
       store: store,
       reshapeOnPush: true,
       onChanged: () => this.store.dispatch(new SummaryGridLoadSuccess()),
-      filter: ['estimateId', '=', requestOptions.estimateId]
+      filter: ['estimateId', '=', requestOptions.estimateId],
     });
 
     this.gridDataSourceConfig = { store, dataSource };
-    
+
     return this.gridDataSourceConfig;
   }
 
@@ -64,20 +63,16 @@ export class EstimateLineItemSummaryService {
     );
   }
 
-  isQuoteNameUnique(estimateId: string, quoteName: string): Observable<boolean> {
+  quoteExists(estimateId: string, quoteName: string): Observable<boolean> {
     return this.httpClient
-      .get<QuoteGetModel>(
+      .get<boolean>(
         this.summaryConfig.estimateLineItemURI +
-          '/quote/records?estimateID=' +
+          '/quote/records/quoteExists?estimateID=' +
           estimateId +
           '&quoteName=' +
-          encodeURIComponent(quoteName),
-        { headers: { 'No-Toast-On-Error': 'true' } }
+          encodeURIComponent(quoteName)
       )
-      .pipe(
-        mapTo(false),
-        catchError(() => of(true))
-      );
+      .pipe(map((quoteExists) => quoteExists));
   }
 
   createAndSendQuote(quoteCreateRequest: QuoteCreateRequestModel): Observable<string> {
@@ -115,7 +110,10 @@ export class EstimateLineItemSummaryService {
     };
 
     if (method === 'load') {
-      options.url = `${options.url}?rollUpKeys=${JSON.stringify([...this.rollUpKeys, ...(requestOptions.groupKeys || [])])}`;
+      options.url = `${options.url}?rollUpKeys=${JSON.stringify([
+        ...this.rollUpKeys,
+        ...(requestOptions.groupKeys || []),
+      ])}`;
     }
 
     return options;
@@ -126,6 +124,11 @@ export class EstimateLineItemSummaryService {
   }
 
   getSummary(estimateId: string) {
-    return this.httpClient.get<any>(this.summaryConfig.estimateLineItemURI + '/estimatelineitem/records/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`);
+    return this.httpClient.get<any>(
+      this.summaryConfig.estimateLineItemURI +
+        '/estimatelineitem/records/summary/' +
+        estimateId +
+        `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`
+    );
   }
 }

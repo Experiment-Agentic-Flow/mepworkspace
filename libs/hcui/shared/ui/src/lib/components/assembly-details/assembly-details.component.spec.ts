@@ -1,7 +1,7 @@
 import { Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { MEPGridComponent } from '../mep-grid/mep-grid.component';
 import { AssemblyDetailsComponent } from './assembly-details.component';
@@ -45,7 +45,7 @@ describe('AssemblyDetailsComponent', () => {
   it('should build the assembly details storage key when a user Id is configured', () => {
     fixture = TestBed.createComponent(AssemblyDetailsComponent);
     component = fixture.componentInstance;
-    component.userId = 'test-user-id'
+    component.userId = 'test-user-id';
     fixture.detectChanges();
 
     expect(component.assemblyDetailsStorageKey).toEqual('assembly-details-accordion-test-user-id');
@@ -64,13 +64,21 @@ describe('AssemblyDetailsComponent', () => {
   });
 
   it('should configure gridOptions', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    spyOn(translocoService, 'translate').and.callFake((key) => {
+      if (key === 'estimateTakeoff.addItem.noAssemblyItems') {
+        return <any>'No assembly items found.';
+      }
+
+      return <any>'';
+    });
     fixture = TestBed.createComponent(AssemblyDetailsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(component.gridOptions.editing.mode).toEqual('cell');
     expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
-    expect(component.gridOptions.noDataText).toEqual('No assembly items found');
+    expect(component.gridOptions.noDataText).toEqual('No assembly items found.');
     expect(component.gridOptions.keyExpr).toEqual('itemId');
   });
 
