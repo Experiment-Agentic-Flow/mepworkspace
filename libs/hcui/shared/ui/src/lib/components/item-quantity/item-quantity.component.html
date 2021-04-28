@@ -11,7 +11,7 @@
       <mep-measure-type
         [selectedMeasureType]="measureType"
         [title]="measureTypeTitle"
-        [isDisabled]="forceReadonly || isMeasureTypeDisabled"
+        [disabled]="forceReadonly || measureTypeDisabled"
         (measureTypeChanged)="onMeasureTypeChanged($event)"
       >
       </mep-measure-type>

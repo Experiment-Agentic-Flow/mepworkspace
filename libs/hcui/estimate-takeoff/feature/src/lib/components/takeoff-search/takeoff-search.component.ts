@@ -67,9 +67,6 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     this.selectedEstimateLineItem$
       .pipe(
         takeWhile(() => this.alive),
-        /*HON-8259 As we show spinner removed condition in html.
-        As per this change quantity measure type by default its auto selecting count in which
-        assigning measure type in selected item eventhough not selected any item search results */
         filter((selectedItem) => !!selectedItem)
       )
       .subscribe((selectedItem) => {
