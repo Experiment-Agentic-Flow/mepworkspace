@@ -43,10 +43,10 @@ export class ContentBrowserEffects {
     this.actions$.pipe(
       ofType(contentBrowserActions.loadManufacturersAndCategories),
       switchMap(async () => {
-        let initialData = await this.contentDataService.getInitialData();
+        const initialData = await this.contentDataService.getInitialData();
         return contentBrowserActions.loadFilterCategoriesSuccess(
           {
-            selectionElementChildren: initialData as any
+            selectionElementChildren: initialData
           }
         )
       })
