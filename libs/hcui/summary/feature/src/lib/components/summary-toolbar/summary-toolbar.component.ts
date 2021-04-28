@@ -82,6 +82,10 @@ export class SummaryToolbarComponent implements OnInit {
   onShown(event) {
     setTimeout((_) => event.component.repaint()); // Immediately redraw popup in order to resize to contents
   }
+  
+  onHidden(event){
+    this.toolbarPopupVisible = false;
+  }
 
   onContentReady(e) {
     // Unable to remove padding without use of ng-deep so having to force it here to keep change local to component

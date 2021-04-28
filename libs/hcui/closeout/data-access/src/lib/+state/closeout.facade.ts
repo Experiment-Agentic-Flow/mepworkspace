@@ -19,7 +19,8 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   ApiErrorCloseout,
   UpdateTotals,
   LoadTotalLabor,
-  ResetFinalPricing
+  ResetFinalPricing,
+  UpdateWbsBreakdownsModel
   } from './closeout.actions';
 import { BehaviorSubject } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
@@ -214,6 +215,10 @@ export class CloseoutFacade {
 
   updateDrawingBreakdowns(data: Breakdown[]) {
     this.store.dispatch(new UpdateDrawingsBreakdownsModel(data));
+  }
+
+  updateWbsBreakdowns(data: Breakdown[]) {
+    this.store.dispatch(new UpdateWbsBreakdownsModel(data));
   }
   //END BREAKDOWN
 
