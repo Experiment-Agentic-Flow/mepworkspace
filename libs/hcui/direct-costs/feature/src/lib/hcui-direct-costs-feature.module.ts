@@ -12,6 +12,10 @@ import {
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { DirectCostsPanelComponent } from './direct-costs-panel/direct-costs-panel.component';
 import { DirectCostsComponent } from './direct-costs/direct-costs.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { DxNumberBoxModule } from 'devextreme-angular';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DirectCostsGridComponent } from './direct-costs-grid/direct-costs-grid.component';
 
 export const directCostsRoutes: Route[] = [
@@ -25,7 +29,17 @@ export const directCostsRoutes: Route[] = [
   },
 ];
 @NgModule({
-  imports: [CommonModule, TranslocoModule, HcuiSharedUiModule,HcuiDirectCostsUiModule ],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
+    HcuiSharedUiModule,
+    ReactiveFormsModule,
+    FormsModule,
+    NgSelectModule,
+    DxNumberBoxModule,
+    HcuiDirectCostsUiModule
+  ],
   declarations: [DirectCostsComponent, DirectCostsPanelComponent, DirectCostsGridComponent],
   providers: [DirectCostsFacade, DirectCostsResolverService],
 })

@@ -1628,7 +1628,20 @@
     "directCostsPanel": {
       "panelTitleCreate": "Créer un coût",
       "cancelButton": "Annuler",
-      "createButton": "Créer"
+      "createButton": "Créer",
+      "category": "Catégorie",
+      "categoryPlaceholder": "Sélectionner une catégorie",
+      "categoryRequired": "La catégorie est requise",
+      "description": "Description",
+      "descriptionPlaceholder": "Entrer une description",
+      "descriptionRequired": "La description est requise",
+      "status": "Statut",
+      "pricing": "Prix",
+      "quantity": "Quantité",
+      "quantityPlaceholder": "Entrer une quantité",
+      "cost": "Coût",
+      "costPlaceholder": "Entrer un coût",
+      "total": "Total"
     },
     "categories": {
       "generalExpenses": "Frais généraux",
