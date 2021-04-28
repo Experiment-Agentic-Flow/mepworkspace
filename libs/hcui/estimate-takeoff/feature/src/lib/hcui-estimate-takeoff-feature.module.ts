@@ -22,6 +22,7 @@ import { CustomItemGridConfigFactory } from './components/custom-item-grid/confi
 import { CustomItemsOverviewComponent } from './containers/custom-items-overview/custom-items-overview.component';
 import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { TakeoffAuditTrailGridConfigFactory } from './components/takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-config-factory';
+import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -103,6 +104,7 @@ export const estimateTakeoffRoutes: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule.init(),
     DxButtonModule,
+    HcuiWbsFeatureModule
   ],
   declarations: [
     EstimateTakeoffComponent,

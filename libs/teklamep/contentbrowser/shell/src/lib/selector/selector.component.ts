@@ -9,6 +9,8 @@ import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { Router } from '@angular/router';
+import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
+import { select, Store } from '@ngrx/store';
 
 @Component({
   selector: 'mep-selector',
@@ -20,7 +22,12 @@ export class SelectorComponent implements OnInit {
   selectedFilterIds: string[] = [];
   breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
 
-  constructor(private contentDataService: ContentDataService, private contentBrowserFacade: ContentBrowserFacade, private router: Router) {
+  constructor(
+    private contentDataService: ContentDataService,
+    private contentBrowserFacade: ContentBrowserFacade,
+    private readonly errorStore: Store<fromSharedState.ErrorState>,
+    private router: Router
+  ) {
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
       this.contentBrowserFacade.selectedFilterCategories$,
@@ -36,7 +43,9 @@ export class SelectorComponent implements OnInit {
     }
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.setError();
+  }
 
   itemExpanded(event: any) {
     this.contentBrowserFacade.updateSelectedFilters([event]);
@@ -64,5 +73,20 @@ export class SelectorComponent implements OnInit {
   selectionIndexChanged(index: number) {
     const selectedIds = this.selectedFilterIds.slice(0, index);
     this.contentBrowserFacade.updateSelectedFilters(selectedIds);
+  }
+
+  /**
+   * Sets error
+   */
+  private setError() {
+    this.errorStore.pipe(select(fromSharedState.getError)).subscribe((error) => {
+      if (error) {
+        this.disableUiInteractions();
+      }
+    });
+  }
+
+  disableUiInteractions() {
+    //in the future it will be added the loading screens and the logic will be added then
   }
 }
