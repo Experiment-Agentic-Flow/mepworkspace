@@ -8,6 +8,7 @@ import { Store } from '@ngrx/store';
 import { SelectorComponent } from './selector.component';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TreeViewState } from '../+state/content-browser.reducer';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('SelectorComponent', () => {
   let component: SelectorComponent;
@@ -37,6 +38,7 @@ describe('SelectorComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SelectorComponent],
+      imports: [RouterTestingModule],
       providers: [provideMockStore({ initialState: mockedState })],
     }).compileComponents();
     store = TestBed.inject<Store<{ TreeView: TreeViewState }>>(Store) as MockStore<{
@@ -83,11 +85,9 @@ describe('SelectorComponent', () => {
     const testEvent = 'testEvent';
 
     spyOn(contentBrowserFacade, 'updateSelectedFilters');
-    spyOn(contentBrowserFacade, 'updateFiltersCategories');
     component.selectionChanged(testEvent);
 
     expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(testEvent);
-    expect(contentBrowserFacade.updateFiltersCategories).toHaveBeenCalled();
   });
 
   it('change senection index', () => {
