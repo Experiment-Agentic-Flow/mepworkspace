@@ -22,7 +22,7 @@ import { NavigationService } from './services/navigation.service';
 
 import { MepfeatureModule } from '@hcworkspace/mepfeature';
 import { LoggerModule } from '@hcworkspace/logger';
-import { HttpinterceptService } from './services/httpintercept.service';
+import { HttpInterceptService } from './services/httpintercept.service';
 import { NgSelectModule } from '@ng-select/ng-select';
 
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -90,7 +90,7 @@ import { GainsightModule } from '@hcworkspace/gainsight';
     },
     {
       provide: HTTP_INTERCEPTORS,
-      useClass: HttpinterceptService,
+      useClass: HttpInterceptService,
       multi: true,
     },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },

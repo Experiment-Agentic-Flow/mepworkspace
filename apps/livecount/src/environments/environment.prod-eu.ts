@@ -9,6 +9,7 @@ export const environment: IEnvironment = {
   consumerKey: 'BfzENKN_UxdRZnJEF6R9jlqbfTEa',
   logoutUrl:
     'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin',
+  authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   authenticationURI: 'https://services.trimbleplatform.com/authentications',
 
   productSKUs: [
