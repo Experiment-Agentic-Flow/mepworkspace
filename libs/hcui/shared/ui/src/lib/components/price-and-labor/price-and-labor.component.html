@@ -23,6 +23,8 @@
                   | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
               }}"
               [readonly]="!isEditable"
+              (change)="onPriceChanged($event)"
+
               [ngClass]="{ 'read-only-cell': !isEditable }"
               [attr.data-test-field]="'price'"
             />

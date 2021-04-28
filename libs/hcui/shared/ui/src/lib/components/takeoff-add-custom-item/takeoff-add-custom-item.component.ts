@@ -51,6 +51,14 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       this.priceLaborQuantity.quantity = this._quantity || 0;
     }
   }
+  @Input()  set priceLaborTotal(value: PriceLaborQuantity) {
+
+    this.priceLaborQuantity = value;
+    debugger;
+  }
+
+  @Output() priceLaborTotalEvent = new EventEmitter<PriceLaborQuantity>();
+
   _quantity;
   itemForm: FormGroup;
   isFormSubmitted: boolean;
@@ -249,5 +257,9 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   onCancelManageWbs() {
     this.cancelManageWbs.emit();
+  }
+  calculatePriceLaborTotal(event){
+    debugger;
+    this.priceLaborTotalEvent.emit(event);
   }
 }

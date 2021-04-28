@@ -20,35 +20,18 @@ describe('PriceAndLaborService', () => {
     const service: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
     expect(service).toBeTruthy();
   });
-  describe('calculateTotalLabor', () => {
-    it('should make an API request to calculate total labor', () => {
+  describe('calculateTotalPriceLabor', () => {
+    it('should make an API request to calculate total price labor', () => {
       const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
       config.estimateLineItemURI = 'http://estimatelineitem.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
 
-      subject.calculateTotalLabor(3, 4, 5).subscribe();
+      subject.calculateTotalPriceLabor(3, 4, 5, 6).subscribe();
 
       const request = httpTestingController.expectOne(
-        'http://estimatelineitem.service/estimatelineitem/totalpricelabor?labor=3&quantity=4&priceLaborUnit=5&price=1&discountMultiplier=1'
-      );
-      expect(request.request.method).toEqual('GET');
-    });
-  });
-
-  describe('calculateTotalPrice', () => {
-    it('should make an API request to calculate total price', () => {
-      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: PriceAndLaborService = TestBed.inject(PriceAndLaborService);
-
-      subject.calculateTotalPrice(2, 3, 4).subscribe();
-
-      const request = httpTestingController.expectOne(
-        'http://estimatelineitem.service/estimatelineitem/totalpricelabor?price=2&quantity=3&priceLaborUnit=4&labor=1&discountMultiplier=1'
+        'http://estimatelineitem.service/estimatelineitem/totalpricelabor?&price=3&labor=4&quantity=5&priceLaborUnit=6&discountMultiplier=1'
       );
       expect(request.request.method).toEqual('GET');
     });

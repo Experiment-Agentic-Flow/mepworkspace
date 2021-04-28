@@ -14,31 +14,32 @@ export class PriceAndLaborService {
     private httpClient: HttpClient
   ) {}
 
-  calculateTotalLabor(labor: number, quantity: number, priceLaborUnit: number): Observable<PriceLaborTotalResponse> {
+  calculateTotalPriceLabor(price: number, labor: number, quantity: number, priceLaborUnit: number): Observable<PriceLaborTotalResponse> {
     let params = new HttpParams();
+
+    params = params.append('price', price.toString());
     params = params.append('labor', labor.toString());
     params = params.append('quantity', quantity.toString());
     params = params.append('priceLaborUnit', priceLaborUnit.toString());
-    params = params.append('price', '1');
     params = params.append('discountMultiplier', '1');
 
     const options = { params: params, headers: this.headers };
 
-    const url = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/totalpricelabor`;
+    const url = `${this.takeoffConfig.estimateLineItemURI}/calculation/totalpricelabor`;
     return this.httpClient.get<PriceLaborTotalResponse>(url, options);
   }
 
-  calculateTotalPrice(price: number, quantity: number, priceLaborUnit: number): Observable<PriceLaborTotalResponse> {
-    let params = new HttpParams();
-    params = params.append('price', price.toString());
-    params = params.append('quantity', quantity.toString());
-    params = params.append('priceLaborUnit', priceLaborUnit.toString());
-    params = params.append('labor', '1');
-    params = params.append('discountMultiplier', '1');
+  // calculateTotalPrice(price: number, quantity: number, priceLaborUnit: number): Observable<PriceLaborTotalResponse> {
+  //   let params = new HttpParams();
+  //   params = params.append('price', price.toString());
+  //   params = params.append('quantity', quantity.toString());
+  //   params = params.append('priceLaborUnit', priceLaborUnit.toString());
+  //   params = params.append('labor', '1');
+  //   params = params.append('discountMultiplier', '1');
 
-    const options = { params: params, headers: this.headers };
+  //   const options = { params: params, headers: this.headers };
 
-    const url = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/totalpricelabor`;
-    return this.httpClient.get<PriceLaborTotalResponse>(url, options);
-  }
+  //   const url = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/totalpricelabor`;
+  //   return this.httpClient.get<PriceLaborTotalResponse>(url, options);
+  // }
 }
