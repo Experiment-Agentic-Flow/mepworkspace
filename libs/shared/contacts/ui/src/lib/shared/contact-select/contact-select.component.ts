@@ -132,7 +132,8 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   onSelectionChanged(event) {
     //for single selection the change event will be emited onAdd.
     //check allowMultipleSelection to avoid emit twice the same event
-    if (this.allowMultipleSelection) {
+    //check event lenght to emit empty when clearing selection
+    if (this.allowMultipleSelection || !event.length) {
       this.selectedContactsChange.emit(event);
     }
   }
