@@ -2,9 +2,10 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ItemManagerConfig } from '../config/item-manager.config';
 import { catchError } from 'rxjs/operators';
-import { ItemManagerObject, Discriminator, Origin, PartViewModel, FavoriteViewModel } from '../models/item-manager.model';
+import { ItemManagerObject, Discriminator, Origin, PartViewModel } from '../models/item-manager.model';
 import { Observable, of } from 'rxjs';
 import { CustomItemFormModel } from '../models/custom-item-form.model';
+import { FavoriteViewModel } from '../models/favorite.model';
 
 @Injectable( )
 export class ItemManagerService {

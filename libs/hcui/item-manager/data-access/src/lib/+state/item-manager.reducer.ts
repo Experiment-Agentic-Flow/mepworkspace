@@ -1,5 +1,5 @@
 import { CustomItemFormModel } from '../models/custom-item-form.model';
-import { ItemManagerObject, PartViewModel, BreadCrumb, FavoriteViewModel } from '../models/item-manager.model';
+import { ItemManagerObject, PartViewModel, BreadCrumb } from '../models/item-manager.model';
 import {
   addTakeoffListSuccess,
   editFolderSuccess,
@@ -26,6 +26,7 @@ import {
   editCustomItemSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
+import { FavoriteViewModel } from '../models/favorite.model';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 

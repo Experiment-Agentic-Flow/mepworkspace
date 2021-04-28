@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
-import { AreaType, FavoriteViewModel, ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -9,6 +9,7 @@ import { ItemManagerStateService } from '../../application-services/item-manager
 import { take, takeWhile } from 'rxjs/operators';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { Customer } from '@hcworkspace/hcui/mep-license/data-access';
+import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
 
 @Component({
   selector: 'mep-takeoff-lists',
@@ -21,7 +22,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   alive = true;
   companyIndustry = "";
   companyId = "";
-  takeoffLists$: Observable<FavoriteViewModel[]> = of([{id:"12345", description: "test", industry: DiscriminatorIndustry.Electrical}]);  //test data until this.itemManagerFacade.takeoffLists$ is reimplemnented
+  takeoffLists$: Observable<FavoriteViewModel[]> = of([{id:"12345", name: "test", industry: DiscriminatorIndustry.Electrical}]);  //test data until this.itemManagerFacade.takeoffLists$ is reimplemnented
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
@@ -131,7 +132,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
 
   createFavorite(description, industry) {
     const favorite = new FavoriteViewModel();
-    favorite.description = description;
+    favorite.name = description;
     favorite.industry = DiscriminatorIndustry[industry];
     favorite.companyId = this.companyId;
     return favorite;

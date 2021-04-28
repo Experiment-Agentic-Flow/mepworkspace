@@ -3,8 +3,9 @@ import { select, Store } from '@ngrx/store';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
-import { ActiveArea, ItemManagerObject, BreadCrumb, initFolderInfo, FavoriteViewModel } from '../models';
+import { ActiveArea, ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
 import { CustomItemFormModel } from '../models/custom-item-form.model';
+import { FavoriteViewModel } from '../models/favorite.model';
 
 @Injectable()
 export class ItemManagerFacade {

@@ -1,7 +1,7 @@
 import { async, TestBed } from '@angular/core/testing';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { TakeoffListsComponent } from './takeoff-lists.component';
-import { AreaType, FavoriteViewModel, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DxPopupModule } from 'devextreme-angular';
@@ -13,6 +13,7 @@ import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
 
 class MockItemManagerFacade {
   addTakeoffList = undefined;
@@ -290,7 +291,7 @@ describe('TakeoffListsComponent', () => {
 
   it('should provide a list of takeoff lists', async () => {
     const facadeStub = TestBed.inject(ItemManagerFacade);
-    spyOnProperty(facadeStub, 'takeoffLists$').and.returnValue(of([{ id: '1', description: 'list a' }]));
+    spyOnProperty(facadeStub, 'takeoffLists$').and.returnValue(of([{ id: '1', name: 'list a' }]));
 
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
@@ -298,7 +299,7 @@ describe('TakeoffListsComponent', () => {
 
     const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
 
-    expect(listComponent.items).toEqual([{id:"12345", description: "test", industry: "Electrical"}]);
+    expect(listComponent.items).toEqual([{id:"12345", name: "test", industry: "Electrical"}]);
    // expect(listComponent.items).toEqual([{ id: '1', name: 'list a',  }]); reimplements when takeoffLists$ is reimplemented
   });
 

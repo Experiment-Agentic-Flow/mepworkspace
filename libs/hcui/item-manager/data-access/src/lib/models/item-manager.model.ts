@@ -1,4 +1,3 @@
-import { manufacturer } from './../../../../../../teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
 import { DiscriminatorIndustry, QuantityIs } from "@hcworkspace/data-models/estimate-models";
 
 export interface IItemManagerObject {
@@ -71,25 +70,4 @@ export interface PartViewModel {
   itemType: string;
   manufacturer: string;
   quantityIs: QuantityIs;
-}
-
-export class FavoriteViewModel {
-  id: string;
-  description: string;
-  industry: DiscriminatorIndustry;
-  companyId?: string;
-  sortOrder?: number;
-  items?: FavoriteItemViewModel[];
-}
-
-export class FavoriteItemViewModel {
-  id: string;
-  sourceId: string;
-  favoriteSource: FavoriteSource;
-  sortOrder: number;
-  description: string;
-  manufacturer: string;
-  catalogNumber: string;
-  itemType: string;
-  size: string;
 }

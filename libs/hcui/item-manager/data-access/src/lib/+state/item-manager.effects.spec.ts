@@ -9,9 +9,10 @@ import { provideMockStore} from '@ngrx/store/testing';
 import { ItemManagerFacade } from './item-manager.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerService } from '../services/item-manager.service';
-import { ItemManagerObject, Origin, Discriminator, FavoriteViewModel } from '../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from '../models/favorite.model';
 
 describe('Item Manager Effects', () => {
 
@@ -313,7 +314,7 @@ describe('Item Manager Effects', () => {
 
   it('should make an API request to save a favoriteList', () => {
     let mockFavoriteList = {
-      description: "list 1",
+      name: "list 1",
       industry: DiscriminatorIndustry.Electrical,
       companyId: "companyId"
     } as FavoriteViewModel;

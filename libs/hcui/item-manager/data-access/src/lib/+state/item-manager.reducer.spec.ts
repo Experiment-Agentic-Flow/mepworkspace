@@ -1,10 +1,11 @@
 import { AreaType } from '../models/area-type';
 import { ItemManagerState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerObject, Origin, Discriminator, PartViewModel, initFolderInfo, FavoriteViewModel } from '../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator, PartViewModel, initFolderInfo } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
 import { Breadcrumb } from '../models/breadcrumb.model';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from '../models/favorite.model';
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;
@@ -261,18 +262,18 @@ describe('Item Manager Reducer', () => {
       let mockTakeoffLists: FavoriteViewModel[] = [
         {
           id: '1001',
-          description: 'List1',
+          name: 'List1',
           industry: DiscriminatorIndustry.Electrical
 
         },
         {
           id: '1002',
-          description: 'List2',
+          name: 'List2',
           industry: DiscriminatorIndustry.Mechanical
         },
         {
           id: '1003',
-          description: 'List3',
+          name: 'List3',
           industry: DiscriminatorIndustry.Electrical
         }
       ];
@@ -295,7 +296,7 @@ describe('Item Manager Reducer', () => {
 
       let mockTakeoffList: FavoriteViewModel = {
         id: '1001',
-        description: 'List1',
+        name: 'List1',
         industry: DiscriminatorIndustry.Electrical
       };
 
