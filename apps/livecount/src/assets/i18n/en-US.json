@@ -28,7 +28,21 @@
     "filterEstimates": "Filter estimates",
     "statusLabel": "Status"
   },
-   "status": {
+  "drawings": {
+    "title": "Upload your drawings",
+    "takeOffWithDrawings": "Takeoff with drawings",
+    "dragAndDrop": "Drag and drop your files here OR",
+    "browseFiles": "Browse files",
+    "takeOffWithoutDrawings": "Takeoff without drawings",
+    "continue": "Continue",
+    "searchByDrawingName": "Search by drawing name",
+    "nextTakeOff": "Next: Begin Takeoff",
+    "uploaded": "Uploaded"
+  },
+  "ticksheet": {
+    "noDrawing": "No drawing"
+  },
+  "status": {
     "draft": "Draft",
     "lost": "Lost",
     "pending": "Pending",

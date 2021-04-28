@@ -12,7 +12,7 @@ import {
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError,
   UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError,
   CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel,
-  CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded, LoadTotalLabor
+  CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded, LoadTotalLabor, UpdateWbsBreakdownsModel
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
 import { map, concatMap } from 'rxjs/operators';
@@ -532,6 +532,26 @@ export class CloseoutEffects {
     onError: (action: UpdateDrawingsBreakdownsModel, error) => {
       console.error('Error', error);
       this.apiErrorRaise(error, 'UpdateDrawingsBreakdownsModel');
+      return new CreateBreakdownPayloadModelSaveError(error);
+    }
+  });
+
+  @Effect()
+  updateWbsBreakdowns$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateWbsBreakdownsModel, {
+    run: (action: UpdateWbsBreakdownsModel, state: CloseoutPartialState) => {
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
+      payload.wbsBreakdowns = action.payload;
+
+      return this.closeoutService.saveBreakdown(payload).pipe(
+        concatMap(data =>
+          [
+            new CreateBreakdownPayloadModelSaved(data),
+            new LoadFinalPricing()
+          ]
+        ));
+    },
+    onError: (action: UpdateWbsBreakdownsModel, error) => {
+      this.apiErrorRaise(error, 'UpdateWbsBreakdownsModel');
       return new CreateBreakdownPayloadModelSaveError(error);
     }
   });
