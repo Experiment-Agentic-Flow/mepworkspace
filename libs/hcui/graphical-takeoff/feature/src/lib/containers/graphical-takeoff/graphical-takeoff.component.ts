@@ -25,7 +25,7 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { TakeoffMode } from '../../models/TakeoffMode';
 import * as _ from 'lodash';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 
 @Component({
   selector: 'mep-graphical-takeoff',

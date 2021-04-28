@@ -3,10 +3,10 @@ import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
-import { MEPGridComponent } from '../mep-grid/mep-grid.component';
 import { AssemblyDetailsComponent } from './assembly-details.component';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 
 describe('AssemblyDetailsComponent', () => {
   let component: AssemblyDetailsComponent;

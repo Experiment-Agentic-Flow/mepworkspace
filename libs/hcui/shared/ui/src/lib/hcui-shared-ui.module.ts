@@ -21,15 +21,12 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
 import { NotificationCardComponent } from './components/messages/notification-card/notification-card.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
-import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
 import { SliderPanelComponent } from './components/slider-panel/slider-panel.component';
 import { ColorSelectorComponent } from './components/color-selector/color-selector.component';
 import { A11yModule } from '@angular/cdk/a11y';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
-import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
 import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
@@ -69,12 +66,9 @@ import { PriceAndLaborComponent } from './components/price-and-labor/price-and-l
     MepEstimateFooterComponent,
     NotificationCardComponent,
     WorkBreakdownSelectionComponent,
-    TakeoffAddItemComponent,
     SliderPanelComponent,
     ColorSelectorComponent,
-    TakeoffAddCustomItemComponent,
     MeasureTypeComponent,
-    AssemblyDetailsComponent,
     MEPCellNotificationDirective,
     ScrollIntoViewDirective,
     AutoFocusDirective,
@@ -92,11 +86,8 @@ import { PriceAndLaborComponent } from './components/price-and-labor/price-and-l
     MepEstimateFooterComponent,
     NotificationCardComponent,
     WorkBreakdownSelectionComponent,
-    TakeoffAddItemComponent,
     SliderPanelComponent,
     ColorSelectorComponent,
-    TakeoffAddCustomItemComponent,
-    AssemblyDetailsComponent,
     MEPCellNotificationDirective,
     ScrollIntoViewDirective,
     AutoFocusDirective

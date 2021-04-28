@@ -1,11 +1,9 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Catalog, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { ItemQuantityComponent, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { PriceLaborQuantity } from '../../models/price-labor-quantity';
-import { sizeValidator } from '../../validators/size-validator';
-import { ItemQuantityComponent } from '../item-quantity/item-quantity.component';
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',

@@ -402,6 +402,9 @@
     },
     "hcui-wbs-feature": {
       "tags": ["scope:hcui", "type:feature"]
+    },
+    "hcui-takeoff-ui": {
+      "tags": ["scope:hcui", "type:ui"]
     }
   }
 }
