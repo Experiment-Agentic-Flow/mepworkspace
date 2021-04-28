@@ -168,9 +168,9 @@ describe('TakeoffListComponent', () => {
         const component = fixture.componentInstance;
 
         component.populateNavItems([
-          {id: "ID1", description: "Takeoff List 1", industry: DiscriminatorIndustry.Electrical},
-          {id: "ID2", description: "Takeoff List 2", industry: DiscriminatorIndustry.Mechanical},
-          {id: "ID3", description: "Takeoff List 3", industry: DiscriminatorIndustry.Electrical},
+          {id: "ID1", name: "Takeoff List 1", industry: DiscriminatorIndustry.Electrical},
+          {id: "ID2", name: "Takeoff List 2", industry: DiscriminatorIndustry.Mechanical},
+          {id: "ID3", name: "Takeoff List 3", industry: DiscriminatorIndustry.Electrical},
         ],"ID2");
 
 
@@ -189,9 +189,9 @@ describe('TakeoffListComponent', () => {
         const component = fixture.componentInstance;
 
         component.populateNavItems([
-          {id: "ID1", description: "Takeoff List 1", industry: DiscriminatorIndustry.Electrical},
-          {id: "ID2", description: "Takeoff List 2", industry: DiscriminatorIndustry.Mechanical},
-          {id: "ID3", description: "Takeoff List 3", industry: DiscriminatorIndustry.Electrical},
+          {id: "ID1", name: "Takeoff List 1", industry: DiscriminatorIndustry.Electrical},
+          {id: "ID2", name: "Takeoff List 2", industry: DiscriminatorIndustry.Mechanical},
+          {id: "ID3", name: "Takeoff List 3", industry: DiscriminatorIndustry.Electrical},
         ],"ID4");
 
 
