@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, OnChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
   templateUrl: './work-breakdown-selection.component.html',
   styleUrls: ['./work-breakdown-selection.component.scss']
 })
-export class WorkBreakdownSelectionComponent implements OnInit {
+export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
   @Input() form: FormGroup;
   @Input() items: WbsNode[];
   @Input() isBaseManageWbsEnabled = false;
@@ -19,7 +19,11 @@ export class WorkBreakdownSelectionComponent implements OnInit {
   constructor() {}
 
   ngOnInit() {
-    this.items = this.items.sort((a, b) => (a.nodeName < b.nodeName ? -1 : 1));
+    this.items = this.sortItems(this.items);
+  }
+
+  ngOnChanges() {
+    this.items = this.sortItems(this.items);
   }
 
   onCreateNewWbs(name: string) {
@@ -36,11 +40,15 @@ export class WorkBreakdownSelectionComponent implements OnInit {
     //when a new wbs is created, the items list is sorted alphabetically
     if (event != null && !this.items.find(item => item.nodeName === event.nodeName)) {
       this.items = [...this.items, event];
-      this.items = this.items.sort((a, b) => (a.nodeName.toLowerCase() < b.nodeName.toLowerCase() ? -1 : 1));
+      this.items = this.sortItems(this.items);
     }
   }
 
   onManageWbsClicked() {
     this.onManageWbsOptionClicked.emit();
+  }
+
+  private sortItems(items: WbsNode[]): WbsNode[] {
+    return items.sort((a, b) => (a.nodeName.toLowerCase() < b.nodeName.toLowerCase() ? -1 : 1));
   }
 }

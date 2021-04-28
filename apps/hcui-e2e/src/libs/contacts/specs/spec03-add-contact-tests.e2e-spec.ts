@@ -61,14 +61,14 @@ describe('Add Contacts Tests', () => {
     expect(await contactsPage.isButtonCreateNewDisplayed()).toBe(true);
   });
 
-  fit('Test07 verify creating new contact only with mandatory field (Last Name)', async () => {
+  it('Test07 verify creating new contact only with mandatory field (Last Name)', async () => {
     await createNewContact('', contactName, '', '', '', '', '', '', '', '', '');
     expect(await contactsPage.isTableContactsDisplayed());
     expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 LastName');  
   });
 
 
-  fit('Test08 verify creating new contact with all fields filled in', async () => {
+  it('Test08 verify creating new contact with all fields filled in', async () => {
     await createNewContact(firstName, contactName, Email, telephoneNumber, companyName, addrLine1, addrLine2, city, state, postalCode, country);
     expect(await contactsPage.isTableContactsDisplayed());
     expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 LastName test@test.com Company');

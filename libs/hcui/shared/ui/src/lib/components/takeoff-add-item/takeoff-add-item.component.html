@@ -1,7 +1,17 @@
-<mep-slider-panel id="addTakeoffItemSlider" [canTrapFocus]="true" [panelWidth]="382" [panelHeight]="panelHeight"
-  [panelTopPosition]="panelTopPosition" direction="right" [isOpen]="isSliderOpened" [showCloseBtn]="false"
-  [isHeaderHidden]="false" [showMepBusy]="showBusy" mepBusySize="medium"
-  *transloco="let t; read: 'estimateTakeoff.addItem'">
+<mep-slider-panel
+  id="addTakeoffItemSlider"
+  [canTrapFocus]="true"
+  [panelWidth]="382"
+  [panelHeight]="panelHeight"
+  [panelTopPosition]="panelTopPosition"
+  direction="right"
+  [isOpen]="isSliderOpened"
+  [showCloseBtn]="false"
+  [isHeaderHidden]="false"
+  [showMepBusy]="showBusy"
+  mepBusySize="medium"
+  *transloco="let t; read: 'estimateTakeoff.addItem'"
+>
   <ng-template #headerTitleTemplate>
     <h2 class="title" id="headerTitle">{{ t(estimateLineItem?.isAssembly ? 'takeoffAssembly' : 'takeoffItem') }}</h2>
   </ng-template>
@@ -29,7 +39,10 @@
       </div>
 
       <div class="quantity-form-container">
-        <mep-item-quantity #itemQuantity [forceReadonly]="forceQuantityReadonly" [value]="estimateLineItem?.quantity"
+        <mep-item-quantity
+          #itemQuantity
+          [forceReadonly]="forceQuantityReadonly"
+          [value]="estimateLineItem?.quantity"
           [measureType]="estimateLineItem?.measureType"
           [measureTypeTitle]="t(estimateLineItem?.isAssembly ? 'assemblyIs' : 'itemIs')"
           [isMeasureTypeDisabled]="estimateLineItem?.isAssembly"
@@ -57,16 +70,20 @@
       </mep-work-breakdown-selection>
 
       <div class="assembly-details" *ngIf="estimateLineItem?.isAssembly">
-        <mep-assembly-details [assemblyItems]="estimateLineItem?.children"
-          [assemblyQuantity]="priceLaborQuantity?.quantity" [userId]="userId"></mep-assembly-details>
+        <mep-assembly-details
+          [assemblyItems]="estimateLineItem?.children"
+          [assemblyQuantity]="priceLaborQuantity?.quantity"
+          [userId]="userId"
+        ></mep-assembly-details>
       </div>
 
-      <mep-price-and-labor [priceLaborQuantity]="priceLaborQuantity"
-        [isPriceLaborUnitColumnVisible]="!(estimateLineItem?.isAssembly)" [currencySymbol]="currencySymbol"
-        [isTotalsCalculationsEnabled]="!(estimateLineItem?.isAssembly)" [isEditable]="false"></mep-price-and-labor>
+      <mep-price-and-labor
+        [priceLaborQuantity]="priceLaborQuantity"
+        [isPriceLaborUnitColumnVisible]="!estimateLineItem?.isAssembly"
+        [currencySymbol]="currencySymbol"
+        [isTotalsCalculationsEnabled]="!estimateLineItem?.isAssembly"
+        [isEditable]="false"
+      ></mep-price-and-labor>
     </form>
   </ng-template>
 </mep-slider-panel>
-<mep-manage-work-breakdowns class="manage-work-breakdowns" *ngIf="isFeatureBaseManageWBS$ | async"
-  [isSliderOpened]="isManageWbsSliderOpened$ | async" [panelTopPosition]="panelTopPosition" [panelHeight]="panelHeight"
-  [wbsNodes]="wbsNodes" (cancelManageWbs)="onCancelManageWbs()"></mep-manage-work-breakdowns>

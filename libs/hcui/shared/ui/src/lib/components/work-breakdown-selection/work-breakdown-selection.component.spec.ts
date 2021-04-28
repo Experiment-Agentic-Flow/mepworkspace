@@ -90,6 +90,34 @@ describe('WorkBreakdownSelectionComponent', () => {
     expect(actualWbsNode).toEqual(expectedWbsNode);
   });
 
+  it('wbs items should be sorted on ngOnChanges', () => {
+    fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
+    component = fixture.componentInstance;
+    component.items = wbsMockData;
+    fixture.detectChanges();
+
+    const sortedItems = <any>[
+      {
+        nodeName: 'Level 1',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure'
+      },
+      {
+        nodeName: 'Office Area',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure'
+      },
+      {
+        nodeName: 'System 3',
+        treeId: 'wbs_1',
+        treeName: 'Work Breakdown Structure'
+      }
+    ];
+    component.ngOnChanges();
+
+    expect(component.items).toEqual(sortedItems);
+  });
+
   it('onChanges should sort the items list alphabetically when a new wbs ndoe is created', () => {
     fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
     component = fixture.componentInstance;

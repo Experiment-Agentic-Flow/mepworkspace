@@ -181,8 +181,8 @@ describe('Estimate Line Item Summary Service', () => {
     });
   });
 
-  describe('isQuoteNameUnique', () => {
-    it('should succesfully retrieve "quote is unique" response from the EstimateLineItem API', () => {
+  describe('quoteExists', () => {
+    it('should check quote name exists', () => {
       const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
       config.estimateLineItemURI = 'http://estimate-line-item/quote.service';
 
@@ -193,41 +193,17 @@ describe('Estimate Line Item Summary Service', () => {
       const quoteName = 'Quote name';
 
       let data = null;
-      subject.isQuoteNameUnique(estimateId, quoteName).subscribe((notification) => (data = notification));
+      subject.quoteExists(estimateId, quoteName).subscribe((quoteExists) => (data = quoteExists));
 
       const expectedUrl =
-        config.estimateLineItemURI + '/quote/records?estimateID=' + estimateId + '&quoteName=Quote%20name';
+        config.estimateLineItemURI + '/quote/records/quoteExists?estimateID=' + estimateId + '&quoteName=Quote%20name';
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(expectedUrl);
 
-      testRequest.flush('x');
-      expect(data).toEqual(false);
-    });
-
-    it('should catch error response when "quote is unique" (i.e. does not already exist) from the EstimateLineItem API', () => {
-      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemURI = 'http://estimate-line-item/quote.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const subject = TestBed.inject(EstimateLineItemSummaryService);
-      const estimateId = 'estimate-fakeid';
-      const quoteName = 'Quote name';
-
-      let data = null;
-      subject.isQuoteNameUnique(estimateId, quoteName).subscribe((notification) => (data = notification));
-
-      const expectedUrl =
-        config.estimateLineItemURI + '/quote/records?estimateID=' + estimateId + '&quoteName=Quote%20name';
-      const testRequest = httpTestingController.expectOne(expectedUrl);
-
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(expectedUrl);
-
-      testRequest.flush('404 error', { status: 404, statusText: 'Not Found' });
-      expect(data).toEqual(true);
+      testRequest.flush('true');
+      expect(data).toBeTruthy();
     });
   });
 
