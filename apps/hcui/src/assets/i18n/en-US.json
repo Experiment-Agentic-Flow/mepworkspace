@@ -1628,7 +1628,20 @@
     "directCostsPanel": {
       "panelTitleCreate": "Create Cost",
       "cancelButton": "Cancel",
-      "createButton": "Create"
+      "createButton": "Create",
+      "category": "Category",
+      "categoryPlaceholder": "Select category",
+      "categoryRequired": "Category is required",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter description",
+      "descriptionRequired": "Description is required",
+      "status": "Status",
+      "pricing": "Pricing",
+      "quantity": "Quantity",
+      "quantityPlaceholder": "Enter quantity",
+      "cost": "Cost",
+      "costPlaceholder": "Enter cost",
+      "total": "Total"
     },
     "categories": {
       "generalExpenses": "General Expenses",
