@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick, flush, waitForAsync } from '@angular/core/testing';
 import * as dialog from 'devextreme/ui/dialog';
 import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
@@ -34,8 +34,6 @@ import { NoItemsComponent } from '../no-items/no-items.component';
 import { Component, Directive, Input } from '@angular/core';
 import { FilterGroupingEditToolbarComponent } from '../filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
 import { getTestScheduler } from '@nrwl/angular/testing';
-import { By } from '@angular/platform-browser';
-import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 
 describe('ItemManagerListComponent', () => {
@@ -102,11 +100,10 @@ describe('ItemManagerListComponent', () => {
   const itemManagerStateServiceStub = <any>{
     isSwissRegion$: of(),
     isEUContent$: of(),
-    companyIndustry$: of(),
-    featureFlagData$: of(<any>{ TruEst_EditItem: true })
+    companyIndustry$: of()
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
 
     itemManagerFacadeStub = <any>{
       childFolders$: of([]),
@@ -155,8 +152,7 @@ describe('ItemManagerListComponent', () => {
         DxTreeViewModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
-        RouterModule.forRoot([]),
-        FeatureToggleModule
+        RouterModule.forRoot([])
       ],
       declarations: [
         ItemManagerListComponent,
@@ -1057,57 +1053,6 @@ describe('ItemManagerListComponent', () => {
       expect(component.alive).toEqual(false);
     });
 
-  });
-
-  describe('featureFlagData', () => {
-
-    it('should display the mep-filter-grouping-edit-toolbar when feature flag TruEst_EditItem is true', () => {
-      const stateService: ItemManagerStateService = TestBed.inject(ItemManagerStateService);      
-      stateService.featureFlagData$ = of(<any>{ TruEst_EditItem: true });
-      
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      
-      fixture.detectChanges();
-      const filterGroupingEditToolbar = fixture.debugElement.query(By.css('#filterGroupingEditToolbar'))
-       
-      fixture.detectChanges();
-      expect(filterGroupingEditToolbar).toBeTruthy();
-
-    });
-
-    it('should not display the mep-filter-grouping-edit-toolbar when feature flag TruEst_EditItem is true', () => {
-      const stateService: ItemManagerStateService = TestBed.inject(ItemManagerStateService);      
-      stateService.featureFlagData$ = of(<any>{ TruEst_EditItem: false });
-      
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const filterGroupingEditToolbar = fixture.debugElement.query(By.css('#filterGroupingEditToolbar'));
-      fixture.detectChanges();
-
-      expect(filterGroupingEditToolbar).toBeFalsy();
-
-    });
-
-    it('should set canEdit to true if TruEst_EditItem is true', () => {
-      const stateService: ItemManagerStateService = TestBed.inject(ItemManagerStateService);      
-      stateService.featureFlagData$ = of(<any>{ TruEst_EditItem: true });
-      
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-
-      expect(component.canEdit).toEqual(true);
-    });
-
-    it('should set canEdit to false if TruEst_EditItem is false', () => {
-      const stateService: ItemManagerStateService = TestBed.inject(ItemManagerStateService);      
-      stateService.featureFlagData$ = of(<any>{ TruEst_EditItem: false });
-      
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-
-      expect(component.canEdit).toEqual(false);
-    });
   });
 
 });

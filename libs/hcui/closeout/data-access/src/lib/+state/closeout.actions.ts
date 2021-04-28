@@ -55,6 +55,7 @@ export enum CloseoutActionTypes {
   UpdateGlobalFactorsModel = '[Closeout] Update Globla Factors Breakdown',
   UpdateSystemsBreakdownsModel = '[Closeout] Update Systems Breakdown',
   UpdateDrawingsBreakdownsModel = '[Closeout] Update Drawings Breakdown',
+  UpdateWbsBreakdownsModel = '[Closeout] Update Wbs Breakdown',
   StartLabor = "[Closeout] StartLabor",
   LaborStarted = "[Closeout]  LaborStarted",
   LaborStartedError = "[Closeout] LaborStartedError",
@@ -377,6 +378,10 @@ export class UpdateDrawingsBreakdownsModel implements Action {
   constructor(public payload: Breakdown[]) { }
 }
 
+export class UpdateWbsBreakdownsModel implements Action {
+  readonly type = CloseoutActionTypes.UpdateWbsBreakdownsModel;
+  constructor(public payload: Breakdown[]) { }
+}
 //END BREAKDOWN
 
 
@@ -450,6 +455,7 @@ export type CloseoutAction =
   UpdateGlobalFactorsModel |
   UpdateSystemsBreakdownsModel |
   UpdateDrawingsBreakdownsModel |
+  UpdateWbsBreakdownsModel |
 
   ResetFinalPricing |
   FinalPricingTotalsUpdated ;
@@ -525,6 +531,7 @@ export const fromCloseoutActions = {
   UpdateGlobalFactorsModel,
   UpdateSystemsBreakdownsModel,
   UpdateDrawingsBreakdownsModel,
+  UpdateWbsBreakdownsModel,
 
   FinalPricingTotalsUpdated
 };

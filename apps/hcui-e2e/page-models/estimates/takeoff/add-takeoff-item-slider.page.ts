@@ -30,9 +30,9 @@ export class AddTakeoffItemSliderPage {
     }
 
     assemblyDescription = element(by.id('itemDescription'));
-    quantity = element(by.id('quantityInput'));
-    commitButton = element(by.id('submitQuantityForm'));
-    cancelButton = element(by.id('cancelQuantityForm'));
+    quantity = element(by.id('quantityInput-takeoff-add-item'));
+    commitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
+    cancelButton = element(by.id('cancelQuantityForm-takeoff-add-item'));
 
     async getAssemblyName(): Promise<string> {
         return await this.assemblyDescription.getText();
