@@ -11,4 +11,3 @@ export * from './lib/interfaces/search-panel-component';
 export * from './lib/interfaces/filter-panel-component';
 export * from './lib/interfaces/breadcrumb-panel-component';
 export * from './lib/interfaces/results-panel-component';
-export * from './lib/interfaces/filter-category';

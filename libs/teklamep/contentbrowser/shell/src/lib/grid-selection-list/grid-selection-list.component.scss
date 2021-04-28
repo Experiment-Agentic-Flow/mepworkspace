@@ -22,4 +22,11 @@
     border: 1px solid $col_gray_1;
     background-color: white;
   }
+
+  .selection-button:focus{
+    outline: none;
+  }
+  .selection-button:focus-visible{
+    outline: none;
+  }
 }
