@@ -802,12 +802,12 @@ describe('ContactSelectComponent', () => {
     control.setValue([contact]);
     const spyFormReset = spyOn(component.contactSelectForm, 'reset');
     const spyFormGet = spyOn(component.contactSelectForm, 'get').and.returnValue(control);
-    const spyFormControl = spyOn(component.contactSelectForm.get('selectedSitesFormControl'), 'setValue');
+    const spyFormControl = spyOn(control, 'setValue');
 
     component.selectedContact = contact;
 
     expect(spyFormReset).toHaveBeenCalledTimes(1);
-    expect(spyFormGet).toHaveBeenCalledTimes(2);
+    expect(spyFormGet).toHaveBeenCalledTimes(1);
     expect(spyFormControl).toHaveBeenCalledWith([contact]);
   });
 

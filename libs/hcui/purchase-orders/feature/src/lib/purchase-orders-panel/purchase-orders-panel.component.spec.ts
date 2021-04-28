@@ -622,9 +622,22 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(result).toEqual('test test (test)');
   });
 
-  it('showInformationForSupplier should show the contact of the  the selected purchase order', () => {
-    expect(component.selectedContact).toBeUndefined();
-    expect(component.selectedSite).toBeUndefined();
+  it('showInformationForSupplier should show the contact of the selected purchase order', () => {
+    const contact: Contact = {
+      id: '100',
+      firstName: 'Jane',
+      lastName: 'Jon',
+      email: 'email@mail.com',
+      phoneNumber: '123888',
+      company: 'dev-rot',
+      addressLine1: 'Address1',
+      addressLine2: 'Address2',
+      city: 'City Test',
+      stateProvince: '',
+      postalCode: '8726',
+      country: 'FR',
+    };
+    component.selectedContact = contact;
 
     component.selectedPurchaseOrder = testPurchaseOrder;
     fixture.detectChanges();
@@ -635,8 +648,18 @@ describe('PurchaseOrdersPanelComponent', () => {
   });
 
   it('showInformationForSupplier should show the site of the selected purchase order', () => {
-    expect(component.selectedContact).toBeUndefined();
-    expect(component.selectedSite).toBeUndefined();
+
+    const site: Site = {
+      id: '123',
+      name: 'Name',
+      addressLine1: 'Address1',
+      addressLine2: 'Address2',
+      city: 'Paris',
+      stateProvince: 'Province',
+      postalCode: '1099',
+      country: 'RO',
+    };
+    component.selectedSite = site;
 
     component.selectedPurchaseOrder = testPurchaseOrder;
     fixture.detectChanges();

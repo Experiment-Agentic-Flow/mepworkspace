@@ -356,12 +356,12 @@ describe('SiteSelectComponent', () => {
     control.setValue([site]);
     const spyFormReset = spyOn(component.siteSelectForm, 'reset');
     const spyFormGet = spyOn(component.siteSelectForm, 'get').and.returnValue(control);
-    const spyFormControl = spyOn(component.siteSelectForm.get('selectedSitesFormControl'), 'setValue');
+    const spyFormControl = spyOn(control, 'setValue');
 
     component.selectedSite = site;
 
     expect(spyFormReset).toHaveBeenCalledTimes(1);
-    expect(spyFormGet).toHaveBeenCalledTimes(2);
+    expect(spyFormGet).toHaveBeenCalledTimes(1);
     expect(spyFormControl).toHaveBeenCalledWith([site]);
   });
 
