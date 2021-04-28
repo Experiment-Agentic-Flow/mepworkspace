@@ -2994,6 +2994,9 @@ describe('GraphicalTakeoffComponent', () => {
 
     describe('handleCustomItemFormSubmitted', () => {
       it('should submit the custom item form', () => {
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+
         const mockEstimateLineItem = <any> {
           id:'estimate-item-id',
           itemDescription: 'Item',
@@ -3002,17 +3005,20 @@ describe('GraphicalTakeoffComponent', () => {
         };
   
         component.newCustomItem = <any> {id: 'estimate-item-id', measureType: 'count'};
-  
         const commitTakeoffSpy = spyOn(component, 'commitTakeoff');
         component.newCustomItem  = <any> {};
+
         component.handleCustomItemFormSubmitted({ estimateItem: mockEstimateLineItem, node: <any> {}});
         fixture.detectChanges();
   
         expect(commitTakeoffSpy).toHaveBeenCalled();
-  
       });
 
       it('should save the line item using the custom items properties', () => {
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+
+        spyOn(component, 'commitTakeoff');
         const addEstimateItemSpy = spyOn(component.stateService, 'addEstimateItem');
         const mockEstimateLineItem = <any> {
           id:'',

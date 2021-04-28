@@ -314,7 +314,7 @@ describe('Item Manager Effects', () => {
     const featureService: MepFeatureApi = TestBed.inject(MepFeatureApi);
     featureService.region$ = of('region');
 
-    let mockTakeoffList = Object.assign({}, {...mockFolder, id: '1'});
+    let mockTakeoffList = {id: "123454", name: "list 1", industry: "electric"};
     const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.saveTakeoffList = jasmine.createSpy('savedTakeoffList').and.returnValue(of(mockTakeoffList));
     subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
