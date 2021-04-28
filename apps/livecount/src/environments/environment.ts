@@ -33,4 +33,5 @@ export const environment: IEnvironment = {
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
+  notificationsURI: 'http://localhost:50503/notifications',
 };

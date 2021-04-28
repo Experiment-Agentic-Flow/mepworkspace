@@ -9,9 +9,18 @@ import {
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/mep-license/data-access';
 import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 
-export interface AppState { }
+import { signalrReducer } from 'ngrx-signalr';
 
-export const reducers: ActionReducerMap<AppState> = {};
+// TODO: create notifications facade and actions
+export const notificationReducerKey: string = 'notificationReducerKey';
+
+export interface AppState { 
+  notificationReducerKey: any;
+}
+
+export const reducers: ActionReducerMap<AppState> = {
+  notificationReducerKey: signalrReducer
+};
 
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
