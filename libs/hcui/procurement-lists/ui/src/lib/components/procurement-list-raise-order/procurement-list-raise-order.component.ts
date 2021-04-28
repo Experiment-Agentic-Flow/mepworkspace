@@ -3,7 +3,7 @@ import { Observable } from 'rxjs';
 import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-  selector: 'hcworkspace-procurement-list-raise-order',
+  selector: 'mep-procurement-list-raise-order',
   templateUrl: './procurement-list-raise-order.component.html',
   styleUrls: ['./procurement-list-raise-order.component.scss'],
 })

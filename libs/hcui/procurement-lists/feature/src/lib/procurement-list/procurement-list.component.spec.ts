@@ -8,20 +8,58 @@ import { MockComponent } from 'ng-mocks';
 import { Component, Input } from '@angular/core';
 import { ProcurementListsFacade } from '@hcworkspace/hcui/procurement-lists/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 
 describe('ProcurementListComponent', () => {
   let component: ProcurementListComponent;
   let fixture: ComponentFixture<ProcurementListComponent>;
   let procurementListsFacadeStub: ProcurementListsFacade;
-
+ 
+  const purchaseOrdersMock: PurchaseOrder[] = [
+    {
+      id: '111',
+      poNumber: '1234',
+      status: 'draft',
+      supplier: 'Supplier',
+      description: 'Description of the Purchase Order',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+      externalNotes: 'External Notes',
+      contact: null,
+      site: null
+    },
+    {
+      id: '112',
+      poNumber: '1235',
+      status: 'confirmed',
+      supplier: 'Supplier new',
+      description: 'Description of the Purchase Order',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+      externalNotes: 'External Notes',
+      contact: null,
+      site: null
+    },
+  ];
+  
   @Component({ selector: 'mep-procurement-lists-panel', template: '' })
   class ProcurementListsPanelStub {
     @Input() isPanelOpen;
   }
 
+  @Component({ selector: 'mep-procurement-list-raise-order', template: '' })
+  class ProcurementListRaiseOrderStub {
+    @Input() currentPurchaseOrder;
+    @Input() raiseOrderVisible;
+    @Input() purchaseOrders;
+  }
+
   procurementListsFacadeStub = <any>{
     openSliderPanel() {},
     closeSliderPanel() {},
+    loadPurchaseOrders() {},
     get isPanelOpen$() {
       return EMPTY;
     },
@@ -37,6 +75,9 @@ describe('ProcurementListComponent', () => {
     get accessToken$() {
       return of('testToken');
     },
+    get purchaseOrders$() {
+      return of(purchaseOrdersMock);
+    }
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
@@ -45,7 +86,7 @@ describe('ProcurementListComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ProcurementListComponent, ProcurementListsPanelStub, MockComponent(ProcurementListGridComponent)],
+      declarations: [ProcurementListComponent, ProcurementListsPanelStub, ProcurementListRaiseOrderStub, MockComponent(ProcurementListGridComponent)],
       imports: [TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -123,5 +164,40 @@ describe('ProcurementListComponent', () => {
     component.isPanelOpen$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expectedIsPanelOpen);
+  });
+
+  it('should load draft purchase orders', () => {
+    spyOn(procurementListsFacadeStub,'loadPurchaseOrders');
+    const expectedPurchaseOrders = [
+      {
+        id: '111',
+        poNumber: '1234',
+        status: 'draft',
+        supplier: 'Supplier',
+        description: 'Description of the Purchase Order',
+        dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+        creationDate: new Date('2021-01-25T08:28:18.000Z'),
+        internalNotes: 'Notes',
+        externalNotes: 'External Notes',
+        contact: null,
+        site: null
+      }
+    ];
+    const fixture = TestBed.createComponent(ProcurementListComponent);
+    fixture.detectChanges();
+
+    let filteredPurchaseOrders: PurchaseOrder[];
+    component.purchaseOrders$.subscribe(data => filteredPurchaseOrders = data);
+
+    expect(procurementListsFacadeStub.loadPurchaseOrders).toHaveBeenCalledTimes(1);
+    expect(filteredPurchaseOrders).toEqual(expectedPurchaseOrders);
+  });
+
+  it('openAddItemsDialog() should set raiseOrderVisible to true', () => {
+    expect(component.raiseOrderVisible).toEqual(false);
+
+    component.openAddItemsDialog();
+
+    expect(component.raiseOrderVisible).toEqual(true);
   });
 });
