@@ -1,12 +1,16 @@
+@import '../../../../../shared/styles/colors.scss';
+
 .grid-selection-container {
   display: block;
   justify-content: flex-start;
   align-items: flex-start;
   height: 100%;
-  padding: 1px;
+  padding: 8px;
+  background-color: white;
+  border: 1px solid $col_gray_1;
 
   .selection-button {
-    margin: 16px;
+    margin: 8px;
     width: 120px;
     height: 48px;
     padding: 8px;
@@ -15,5 +19,7 @@
     overflow: hidden;
     white-space: nowrap;
     display: inline-block;
+    border: 1px solid $col_gray_1;
+    background-color: white;
   }
 }
