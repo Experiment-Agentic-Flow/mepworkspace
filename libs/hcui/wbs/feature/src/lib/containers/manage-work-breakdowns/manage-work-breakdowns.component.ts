@@ -39,10 +39,6 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges {
   constructor(private wbsFacade: WbsFacade) {}
 
   ngOnInit() {
-    this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
-      this.wbsNodes = customerWbsNodes;
-    });
-
     this.updateDataSource();
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.mode = 'cell';
@@ -60,10 +56,14 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges {
   }
 
   updateDataSource() {
+    this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
+      this.wbsNodes = customerWbsNodes;
+    });
+
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
-        data: this.wbsNodes,
+        data: [...this.wbsNodes],
       }),
     });
     this.gridOptions.dataSource = this.dataSource;

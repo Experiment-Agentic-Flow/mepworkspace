@@ -24,6 +24,7 @@
   .panel-footer {
     height: 48px;
     min-height: 48px;
+    margin-left: 0;
   }
 
   #btnSaveManageWbs {
@@ -32,6 +33,15 @@
 
   .side-panel-right.open {
     z-index: 1502 !important;
+  }
+
+  .side-panel {
+    overflow-y: hidden;
+    border-bottom: 0;
+    border-left: 0;
+  }
+  .panel-content {
+    height: calc(100% - 95px);
   }
 }
 

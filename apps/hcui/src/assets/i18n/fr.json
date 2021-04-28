@@ -720,7 +720,8 @@
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
-      "commit": "Créer et valider"
+      "commit": "Créer et valider",
+      "itemIs": "L'article est basé sur"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
