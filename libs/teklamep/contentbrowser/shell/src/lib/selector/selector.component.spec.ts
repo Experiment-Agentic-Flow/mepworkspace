@@ -25,13 +25,12 @@ describe('SelectorComponent', () => {
     hasChildren: false,
   };
 
-  const testKey = 'testKey';
 
   const mockedState = {
     TreeView: {
       isLoadingFilters: false,
       filterCategories: [testfilter],
-      selectedFilterKeys: [testKey],
+      selectedFilterKeys: [],
     },
   };
 
