@@ -23,7 +23,7 @@ import {
   CreateBreakdownPayloadModel, CreateBreakdownPayloadModelSaved, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel, UpdateDrawingsBreakdownsModel,
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LaborLoadError,
   CreateFinalPricingPayloadModelSaveError, CreateEquipmentPayloadModelSaveError, LaborStartedError, EquipmentLoadError, GeneralExpenseLoadError,
-  CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError
+  CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError, UpdateWbsBreakdownsModel
 } from './closeout.actions';
 import {
   FinalPricingPayloadModel, RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel,
@@ -687,5 +687,27 @@ describe('CloseoutEffects', () => {
 
       expect(effects.updateDrawingBreakdowns$).toBeObservable(hot('-a-|', { a: new CreateBreakdownPayloadModelSaveError('error') }));
     });
-  })
+
+    it('should update wbs breakdowns', () => {
+      const closeoutService = TestBed.inject(CloseoutService);
+      spyOn(closeoutService, 'saveBreakdown').and.returnValue(of(<any>{}));
+
+      actions = hot('-a', { a: new UpdateWbsBreakdownsModel(<any>{}) });
+
+      expect(effects.updateWbsBreakdowns$).toBeObservable(
+        hot('-(ab)', { a: new CreateBreakdownPayloadModelSaved(<any>{}), b: new LoadFinalPricing() })
+      );
+    });
+
+    it('should handle update wbs breakdowns error', () => {
+      const closeoutService = TestBed.inject(CloseoutService);
+      closeoutService.saveBreakdown = () => throwError('error');
+
+      actions = hot('-a-|', { a: new UpdateWbsBreakdownsModel(<any>{}) });
+
+      expect(effects.updateWbsBreakdowns$).toBeObservable(
+        hot('-a-|', { a: new CreateBreakdownPayloadModelSaveError('error') })
+      );
+    });
+  });
 });
