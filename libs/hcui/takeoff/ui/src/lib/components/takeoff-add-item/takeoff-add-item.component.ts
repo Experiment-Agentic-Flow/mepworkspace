@@ -1,10 +1,8 @@
 import { Component, Input, OnChanges, Output, EventEmitter, ViewChild } from '@angular/core';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { PriceLaborQuantity } from '../../models/price-labor-quantity';
-import { ContentViewType } from '../../models/content-view-type';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { ItemQuantityComponent } from '../item-quantity/item-quantity.component';
+import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-takeoff-add-item',
