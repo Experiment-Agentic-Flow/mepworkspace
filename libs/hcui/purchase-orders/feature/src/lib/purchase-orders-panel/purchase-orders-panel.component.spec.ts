@@ -49,7 +49,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     internalNotes: 'Notes',
     externalNotes: 'External Notes',
     contact: contactMock,
-    site: siteMock
+    site: siteMock,
   };
   const purchaseOrders: PurchaseOrder[] = [
     {
@@ -63,7 +63,7 @@ describe('PurchaseOrdersPanelComponent', () => {
       internalNotes: 'Notes',
       externalNotes: 'External Notes',
       contact: contactMock,
-      site: siteMock
+      site: siteMock,
     },
   ];
 
@@ -84,9 +84,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [PurchaseOrdersPanelComponent, PurchaseOrdersComponent, SliderPanelStub],
       imports: [TranslocoTestingModule, ReactiveFormsModule],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 
@@ -165,7 +163,7 @@ describe('PurchaseOrdersPanelComponent', () => {
         internalNotes: 'Notes',
         externalNotes: 'External Notes',
         contact: contactMock,
-        site: siteMock
+        site: siteMock,
       };
       component.selectedPurchaseOrder = testPO;
       component.savePurchaseOrder.subscribe((purchaseOrder: PurchaseOrder) => {
@@ -211,7 +209,7 @@ describe('PurchaseOrdersPanelComponent', () => {
           internalNotes: 'Notes',
           externalNotes: '',
           contact: null,
-          site: null
+          site: null,
         },
       ],
       [
@@ -226,7 +224,7 @@ describe('PurchaseOrdersPanelComponent', () => {
           internalNotes: 'Notes',
           externalNotes: '',
           contact: null,
-          site: null
+          site: null,
         },
       ],
       [
@@ -241,7 +239,7 @@ describe('PurchaseOrdersPanelComponent', () => {
           internalNotes: 'Notes',
           externalNotes: '',
           contact: null,
-          site: null
+          site: null,
         },
       ]
     )
@@ -298,7 +296,7 @@ describe('PurchaseOrdersPanelComponent', () => {
           internalNotes: 'Notes',
           externalNotes: '',
           contact: null,
-          site: null
+          site: null,
         },
         true,
       ],
@@ -314,7 +312,7 @@ describe('PurchaseOrdersPanelComponent', () => {
           internalNotes: '',
           externalNotes: '',
           contact: null,
-          site: null
+          site: null,
         },
         false,
       ]
@@ -347,7 +345,7 @@ describe('PurchaseOrdersPanelComponent', () => {
           internalNotes: '',
           externalNotes: '',
           contact: null,
-          site: null
+          site: null,
         },
         { type: 'draft', name: 'Draft' },
       ],
@@ -363,7 +361,7 @@ describe('PurchaseOrdersPanelComponent', () => {
           internalNotes: 'Notes',
           externalNotes: '',
           contact: null,
-          site: null
+          site: null,
         },
         { type: 'confirmed', name: 'Confirmed' },
       ],
@@ -379,7 +377,7 @@ describe('PurchaseOrdersPanelComponent', () => {
           internalNotes: 'Notes',
           externalNotes: '',
           contact: null,
-          site: null
+          site: null,
         },
         { type: 'draft', name: 'Draft' },
       ]
@@ -422,7 +420,7 @@ describe('PurchaseOrdersPanelComponent', () => {
   });
 
   it('getObjectFromArray should return the first element of the array provided', () => {
-    const testArray = [contactMock]
+    const testArray = [contactMock];
 
     const result = component.getObjectFromArray(testArray);
 
@@ -456,7 +454,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     component.initForm();
     const purchaseOrder = {
       id: '',
-      description: "test",
+      description: 'test',
     };
     component.purchaseOrderForm.patchValue(purchaseOrder);
 
@@ -469,7 +467,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     component.initForm();
     const purchaseOrder = {
       id: '',
-      description: "test",
+      description: 'test',
     };
     component.purchaseOrderForm.patchValue(purchaseOrder);
     const result = component.getTrimmedFormValue('description');
@@ -481,7 +479,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     component.initForm();
     const purchaseOrder = {
       id: '',
-      description: "   test   ",
+      description: '   test   ',
     };
     component.purchaseOrderForm.patchValue(purchaseOrder);
     const result = component.getTrimmedFormValue('description');
@@ -493,22 +491,24 @@ describe('PurchaseOrdersPanelComponent', () => {
     .cases([null], [undefined])
     .it('getTrimmedFormValue should return empty string when the value is invalid', (value) => {
       component.initForm();
-    const purchaseOrder = {
-      id: '',
-      description: value,
-    };
-    component.purchaseOrderForm.patchValue(purchaseOrder);
-    const result = component.getTrimmedFormValue('description');
+      const purchaseOrder = {
+        id: '',
+        description: value,
+      };
+      component.purchaseOrderForm.patchValue(purchaseOrder);
+      const result = component.getTrimmedFormValue('description');
 
-    expect(result).toEqual('');
-  });
+      expect(result).toEqual('');
+    });
 
-  using(undefined, null)
-  .it('getSupplierFormattedName should return empty string when the contact is invalid', (contact) => {
-    const result = component.getSupplierFormattedName(contact);
+  using(undefined, null).it(
+    'getSupplierFormattedName should return empty string when the contact is invalid',
+    (contact) => {
+      const result = component.getSupplierFormattedName(contact);
 
-    expect(result).toEqual('');
-  });
+      expect(result).toEqual('');
+    }
+  );
 
   using
     .cases([''], [' '], null, undefined)
@@ -534,33 +534,30 @@ describe('PurchaseOrdersPanelComponent', () => {
 
         expect(result).toEqual('test');
       }
-  );
+    );
 
   using
     .cases([''], [' '], null, undefined)
-    .it(
-      'getSupplierFormattedName should return empty string when contact data is invalid',
-      (incorectValue) => {
-        const emptyContact = {
-          id: '',
-          firstName: incorectValue,
-          lastName: incorectValue,
-          email: incorectValue,
-          phoneNumber: '',
-          company: incorectValue,
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          stateProvince: '',
-          postalCode: '',
-          country: '',
-        };
+    .it('getSupplierFormattedName should return empty string when contact data is invalid', (incorectValue) => {
+      const emptyContact = {
+        id: '',
+        firstName: incorectValue,
+        lastName: incorectValue,
+        email: incorectValue,
+        phoneNumber: '',
+        company: incorectValue,
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
 
-        const result = component.getSupplierFormattedName(emptyContact);
+      const result = component.getSupplierFormattedName(emptyContact);
 
-        expect(result).toEqual('');
-      }
-    );
+      expect(result).toEqual('');
+    });
 
   it('getSupplierFormattedName should return the formated name when the contact has no company', () => {
     const emptyContact = {
@@ -625,7 +622,7 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(result).toEqual('test test (test)');
   });
 
-  it('showInformationForSupplier should show the contact and the site of the  the selected purchase order', () => {
+  it('showInformationForSupplier should show the contact of the  the selected purchase order', () => {
     expect(component.selectedContact).toBeUndefined();
     expect(component.selectedSite).toBeUndefined();
 
@@ -635,6 +632,17 @@ describe('PurchaseOrdersPanelComponent', () => {
     component.showInformationForSupplier();
 
     expect(component.selectedContact).toEqual(testPurchaseOrder.contact);
+  });
+
+  it('showInformationForSupplier should show the site of the selected purchase order', () => {
+    expect(component.selectedContact).toBeUndefined();
+    expect(component.selectedSite).toBeUndefined();
+
+    component.selectedPurchaseOrder = testPurchaseOrder;
+    fixture.detectChanges();
+
+    component.showInformationForSupplier();
+
     expect(component.selectedSite).toEqual(testPurchaseOrder.site);
   });
 });

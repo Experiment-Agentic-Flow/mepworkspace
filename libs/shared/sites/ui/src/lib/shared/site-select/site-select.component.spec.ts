@@ -103,10 +103,8 @@ describe('SiteSelectComponent', () => {
 
   using
     .cases([{ country: 'France' }], [{ country: '' }], [{ country: undefined }], [{ country: null }])
-    .it(
-      'should not translate country value if it is not a country code but should return an empty string',
-      (site) => {
-        const expectedTranslation = '';
+    .it('should not translate country value if it is not a country code but should return an empty string', (site) => {
+      const expectedTranslation = '';
 
       const translocoService = TestBed.inject(TranslocoService);
       const translationSpy = spyOn(translocoService, 'translate');
@@ -354,7 +352,7 @@ describe('SiteSelectComponent', () => {
   });
 
   it('should set a site in the form if the site is received as input', () => {
-    const control=new FormControl(null);
+    const control = new FormControl(null);
     control.setValue([site]);
     const spyFormReset = spyOn(component.siteSelectForm, 'reset');
     const spyFormGet = spyOn(component.siteSelectForm, 'get').and.returnValue(control);
@@ -402,7 +400,7 @@ describe('SiteSelectComponent', () => {
         expect(selectedSitesFormControl).toHaveBeenCalledTimes(1);
         expect(component.selectedSite).toBeUndefined();
       }
-  );
+    );
 
   it('onSelectionChanged should emit selected sites for multiple selection', () => {
     const spyContactsChanged = spyOn(component.selectedSiteChange, 'emit');
