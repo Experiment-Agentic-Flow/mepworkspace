@@ -1516,7 +1516,7 @@
       "equipment": "Matériel de location",
       "expenses": "Frais généraux",
       "tax": "TVA",
-      "subTotal": "Sous-total",
+      "subtotal": "Sous-total",
       "overhead": "Frais généraux",
       "markup": "Supplément",
       "total": "Total",
