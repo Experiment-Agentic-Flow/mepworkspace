@@ -49,8 +49,8 @@ describe('ContentDataService', () => {
   });
 
   it('getInitialData', async () => {
-    var categoriesSpy = spyOn(service, 'getAllCategories').and.returnValue(Promise.resolve([mockedSearchFilter]));
-    var manufacturersSpy = spyOn(service, 'getAllManufacturers').and.returnValue(Promise.resolve([mockedSearchFilter]));
+    const categoriesSpy = spyOn(service, 'getAllCategories').and.returnValue(Promise.resolve([mockedSearchFilter]));
+    const manufacturersSpy = spyOn(service, 'getAllManufacturers').and.returnValue(Promise.resolve([mockedSearchFilter]));
 
     const initialData = await service.getInitialData();
 
