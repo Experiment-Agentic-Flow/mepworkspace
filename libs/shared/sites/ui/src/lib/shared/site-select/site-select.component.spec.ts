@@ -297,7 +297,7 @@ describe('SiteSelectComponent', () => {
     const spyFormGet = spyOn(component.siteSelectForm, 'get').and.returnValue(control);
     const spyFormControl = spyOn(component.siteSelectForm.get('selectedSitesFormControl'), 'setValue');
 
-    component.site = site;
+    component.selectedSite = site;
 
     expect(spyFormReset).toHaveBeenCalledTimes(1);
     expect(spyFormGet).toHaveBeenCalledTimes(2);
@@ -308,7 +308,7 @@ describe('SiteSelectComponent', () => {
     const spyFormReset = spyOn(component.siteSelectForm, 'reset');
     const spyFormGet = spyOn(component.siteSelectForm, 'get');
 
-    component.site = null;
+    component.selectedSite = null;
 
     expect(spyFormReset).toHaveBeenCalledTimes(1);
     expect(spyFormGet).not.toHaveBeenCalled();
@@ -320,7 +320,7 @@ describe('SiteSelectComponent', () => {
       const spyFormReset = spyOn(component.siteSelectForm, 'reset');
       component.siteSelectForm = siteSelectForm;
 
-      component.site = site;
+      component.selectedSite = site;
 
       expect(spyFormReset).not.toHaveBeenCalled();
     });
@@ -333,11 +333,11 @@ describe('SiteSelectComponent', () => {
         selectedSitesFormControl = spyOn(component.siteSelectForm, 'get');
         const spyFormReset = spyOn(component.siteSelectForm, 'reset');
 
-        component.site = site;
+        component.selectedSite = site;
 
         expect(spyFormReset).toHaveBeenCalledTimes(1);
         expect(selectedSitesFormControl).toHaveBeenCalledTimes(1);
-        expect(component.site).toBeUndefined();
+        expect(component.selectedSite).toBeUndefined();
       }
     );
 });

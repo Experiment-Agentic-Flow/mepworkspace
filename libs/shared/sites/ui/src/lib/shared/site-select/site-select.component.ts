@@ -14,7 +14,7 @@ export class SiteSelectComponent implements OnInit {
   }
   @Input() set selectedSite(site: Site) {
     this.siteSelectForm?.reset();
-    if (site && Object.keys(site).length != 0) {
+    if (site && Object.keys(site).length !== 0) {
       this.siteSelectForm?.get('selectedSitesFormControl')?.setValue([site]);
     }
   }
