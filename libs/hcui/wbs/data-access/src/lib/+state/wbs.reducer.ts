@@ -84,16 +84,17 @@ export const reducer = createReducer(
   })),
   on(WbsActions.createAdditionalTreesForForestSuccess, (state, action) => ({
     ...state,
-    customerTrees: [...action.customerTrees]
+    customerTrees: [...state.customerTrees, ...action.customerTrees]
   })),
   on(WbsActions.setCustomerTrees, (state, action) => ({
     ...state,
-    customerTrees: [...action.customerTrees]
+    customerTrees: [...state.customerTrees, ...action.customerTrees]
   })),
   on(WbsActions.checkForCustomerWbsForest, (state) => ({
     ...state,
     customerForest: null,
-    customerTrees: []
+    customerTrees: [],
+    additionalTreesToCreate: []
   })),
   on(WbsActions.setLastUserWbsNode, (state, action) => ({
     ...state,

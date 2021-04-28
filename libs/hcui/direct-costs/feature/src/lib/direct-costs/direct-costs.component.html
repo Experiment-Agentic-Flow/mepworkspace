@@ -1,10 +1,16 @@
-<div *transloco="let t; read: 'directCosts'">
+<div id="directCostsContainer" *transloco="let t; read: 'directCosts'">
   <button class="theme-button-primary" id="createDirectCost" (click)="onToggleDirectCostsPanel(true)">
     {{ t('createCost') }}
   </button>
   <mep-direct-costs-panel
     [isPanelOpened]="isPanelOpened$ | async"
+    [selectedDirectCost]="selectedDirectCost"
     (closeDirectCostsPanel)="onToggleDirectCostsPanel(false)"
   >
   </mep-direct-costs-panel>
+
+  <div id="directCostsContainerGrid">
+    <mep-direct-costs-grid></mep-direct-costs-grid>
+  </div>
+
 </div>

@@ -1,5 +1,5 @@
 <form
-  id="quantityForm{{parentId}}"
+  id="quantityForm{{ parentId }}"
   class="quantity-form"
   [formGroup]="quantityForm"
   autocomplete="off"
@@ -10,9 +10,10 @@
     <div class="col-12 col-md-5">
       <mep-measure-type
         [selectedMeasureType]="measureType"
-        [title]="t('takeoff.itemIs')"
-        [isDisabled]="forceReadonly || measureTypeDisabled"
-        (measureTypeChanged)="onMeasureTypeChanged($event)">
+        [title]="measureTypeTitle"
+        [isDisabled]="forceReadonly || isMeasureTypeDisabled"
+        (measureTypeChanged)="onMeasureTypeChanged($event)"
+      >
       </mep-measure-type>
     </div>
 
@@ -22,7 +23,7 @@
       >
       <dx-number-box
         #quantityInput
-        id="quantityInput{{parentId}}"
+        id="quantityInput{{ parentId }}"
         class="quantity-input"
         clearButton
         [ngClass]="{
@@ -47,11 +48,17 @@
   </div>
   <div class="row quantity-form-controls">
     <div class="col-12 text-right">
-      <button *ngIf="showCancelButton" id="cancelQuantityForm{{parentId}}" type="button" class="btn btn-secondary cancel-quantity-form" (click)="cancelForm()">
+      <button
+        *ngIf="showCancelButton"
+        id="cancelQuantityForm{{ parentId }}"
+        type="button"
+        class="btn btn-secondary cancel-quantity-form"
+        (click)="cancelForm()"
+      >
         {{ cancelButtonText }}
       </button>
       <button
-        id="submitQuantityForm{{parentId}}"
+        id="submitQuantityForm{{ parentId }}"
         type="button"
         class="btn btn-primary submit-quantity-form"
         (click)="onFormSubmit()"

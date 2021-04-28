@@ -7,10 +7,16 @@ import { directCostsQuery } from './direct-costs.selectors';
 @Injectable()
 export class DirectCostsFacade {
   isPanelOpened$ = this.store.select(directCostsQuery.getIsPanelOpened);
+  directCostsLoaded$ = this.store.select(directCostsQuery.getDirectCostsLoaded);
+  directCostsLoadedStatus$ = this.store.select(directCostsQuery.getDirectCostsLoadedStatus);
 
   constructor(private store: Store<DirectCostsPartialState>) {}
 
   togglePanel(opened: boolean) {
     this.store.dispatch(DirectCostsActions.togglePanel({ opened }));
+  }
+
+  loadDirectCosts(contractId:string ) {
+    this.store.dispatch(DirectCostsActions.loadDirectCosts({contractId}));
   }
 }

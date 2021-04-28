@@ -48,14 +48,13 @@ export class CreateAndAddTakeoffItemPage {
     itemDescriptionInputBox = element(by.id('txtItemDescription'));
     descriptionClearButton = element(by.id('txtItemDescriptionClearBtn'));
     catalogNumberInputBox = element(by.id('txtCatalogNumber'));
-    quantityInputBox = element(by.id('customItemSidePanel')).element(by.id('quantityInput'));
-    takeoffItemQuantityInputBox = element(by.id('addTakeoffItemSlider')).element(by.id('quantityInput'));
+    quantityInputBox = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
+    takeoffItemQuantityInputBox = element(by.id('quantityInput-takeoff-add-item'));
     quantityClearButton = element(by.id('customItemSidePanel')).element(by.id('quantityInputClearBtn'));
     takeoffitemquantityClearButton = element(by.id('addTakeoffItemSlider')).element(by.id('quantityInputClearBtn'));
     itemIsDropDown = element(by.id('customItemSidePanel')).element(by.id('measureTypeSelect'));
-
-    createAndCommitButton = element(by.id('customItemSidePanel')).element(by.id('submitQuantityForm'));
-    takeoffItemCommitButton = element(by.id('addTakeoffItemSlider')).element(by.id('submitQuantityForm'));
+    createAndCommitButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-nongraphical'));
+    takeoffItemCommitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
 
     //Item Details
     sizeOneInputBox = element(by.id('txtSizeOne'));
@@ -84,8 +83,8 @@ export class CreateAndAddTakeoffItemPage {
         await this.priceLaborPanel.click();
     }
 
-    quantityWarningMessage = element(by.id('customItemSidePanel')).element(by.id('quantityForm')).element(by.css('div[class="t-input-error-message"]'));
-    takeoffQuantityWarningMessage = element(by.id('addTakeoffItemSlider')).element(by.id('quantityForm')).element(by.css('div[class="t-input-error-message"]'));
+    quantityWarningMessage = element(by.id('customItemSidePanel')).element(by.id('quantityForm-takeoff-add-custom-item-nongraphical')).element(by.css('div[class="t-input-error-message"]'));
+    takeoffQuantityWarningMessage = element(by.id('addTakeoffItemSlider')).element(by.id('quantityForm-takeoff-add-item')).element(by.css('div[class="t-input-error-message"]'));
     itemDescriptionWarningMessage = element(by.id('item-catalog-description')).element(by.css('div[class="t-input-error-message"]'));
 
     async enterItemDescription(description: string): Promise<void> {

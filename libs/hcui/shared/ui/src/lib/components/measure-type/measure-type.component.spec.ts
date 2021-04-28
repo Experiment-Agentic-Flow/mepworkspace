@@ -50,4 +50,10 @@ describe('MeasureTypeComponent', () => {
 
     expect(measureSpy).toHaveBeenCalledWith(ItemMeasureType.Count);
   });
+
+  it('types should contain count and length', () => {
+    component.ngOnInit();
+    expect(component.types[0].value).toEqual('count');
+    expect(component.types[1].value).toEqual('length');
+  });
 });
