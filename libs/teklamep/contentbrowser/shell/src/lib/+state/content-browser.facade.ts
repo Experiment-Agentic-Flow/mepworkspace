@@ -27,4 +27,8 @@ export class ContentBrowserFacade {
       })
     );
   }
+
+  loadManufacturersAndCategories(): void {
+    this.treeViewStore.dispatch(ContentBrowserActions.loadManufacturersAndCategories());
+  }
 }

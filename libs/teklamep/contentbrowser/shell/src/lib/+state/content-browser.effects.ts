@@ -43,24 +43,13 @@ export class ContentBrowserEffects {
   loadManufacturersAndCategories$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.loadManufacturersAndCategories),
-      switchMap(() => {
-        return [
-          this.contentDataService.getAllManufacturers().then((data) => data) as any,
-          this.contentDataService.getAllCategories().then((data) => data) as any,
-        ];
-        // return [
-        //   contentBrowserActions.loadFilterCategoriesSuccess({
-        //     selectionElementChildren: [
-        //       {
-        //         id: '0',
-        //         filterHeading: 'heading',
-        //         filterKey: 'key',
-        //         hasChildren: true,
-        //         children: [this.contentDataService.getAllCategories(), this.contentDataService.getAllManufacturers()],
-        //       },
-        //     ],
-        //   }),
-        // ];
+      switchMap(async () => {
+        let initialData = await this.contentDataService.getInitialData();
+        return contentBrowserActions.loadFilterCategoriesSuccess(
+          {
+            selectionElementChildren: initialData as any
+          }
+        )
       })
     )
   );

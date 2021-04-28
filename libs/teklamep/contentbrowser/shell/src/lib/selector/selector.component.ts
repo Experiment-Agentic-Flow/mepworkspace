@@ -6,7 +6,6 @@ import { Component, OnInit } from '@angular/core';
 import { FilterCategory } from '../../../../../../shared/content-search/ui/src/lib/interfaces/filter-category';
 import { combineLatest } from 'rxjs';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
-import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { Router } from '@angular/router';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
@@ -21,9 +20,9 @@ export class SelectorComponent implements OnInit {
   filterCategories: FilterCategory[] = [];
   selectedFilterIds: string[] = [];
   breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
+  hasPreviousSelection = false;
 
   constructor(
-    private contentDataService: ContentDataService,
     private contentBrowserFacade: ContentBrowserFacade,
     private readonly errorStore: Store<fromSharedState.ErrorState>,
     private router: Router
@@ -35,15 +34,14 @@ export class SelectorComponent implements OnInit {
       this.selectedFilterIds = selectedFilterCategories.map((filter) => filter?.id);
       this.filterCategories = filterCategories;
       this.breadCrumbs = selectedFilterCategories.map((filter) => ({ name: filter?.filterHeading }));
+      this.hasPreviousSelection = !this.hasPreviousSelection && selectedFilterCategories.length > 0;
     });
-    if(this.filterCategories.length === 0){
-      this.contentDataService.getInitialData().then((data) => 
-        this.contentBrowserFacade.updateFiltersCategories(data as any)
-      );
-    }
   }
 
   ngOnInit(): void {
+    if(!this.hasPreviousSelection){
+      this.contentBrowserFacade.loadManufacturersAndCategories();
+    }
     this.setError();
   }
 
