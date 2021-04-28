@@ -305,6 +305,17 @@ describe('ContactSelectComponent', () => {
     expect(spyContactsChanged).toHaveBeenCalledTimes(0);
   });
 
+  it('onSelectionChanged should emit empty array when clearing selection', () => {
+    const clearInput = [];
+    const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
+    component.allowMultipleSelection = false;
+
+    component.onSelectionChanged(clearInput);
+
+    expect(spyContactsChanged).toHaveBeenCalledTimes(1);
+    expect(spyContactsChanged).toHaveBeenCalledWith(clearInput);
+  });
+
   using
     .cases(
       [

@@ -9,6 +9,7 @@ import { Site } from '@hcworkspace/data-models/estimate-models';
   styleUrls: ['./site-select.component.scss'],
 })
 export class SiteSelectComponent implements OnInit {
+  @Input() allowMultipleSelection = false;
   @Input() set sites(value: Site[]) {
     this.sortedSites = value.sort((a, b) => this.compareSites(a, b));
   }
@@ -84,9 +85,20 @@ export class SiteSelectComponent implements OnInit {
   }
 
   onAdd(event: Site) {
-    this.siteSelectForm.reset();
-    this.siteSelectForm.get('selectedSitesFormControl').setValue([event]);
-    const selectedSite = [event] as Site[];
-    this.selectedSiteChange.emit(selectedSite);
+    if (!this.allowMultipleSelection) {
+      this.siteSelectForm.reset();
+      this.siteSelectForm.get('selectedSitesFormControl').setValue([event]);
+      const selectedSite = [event] as Site[];
+      this.selectedSiteChange.emit(selectedSite);
+    }
+  }
+
+  onSelectionChanged(event) {
+    //for single selection the change event will be emited onAdd.
+    //check allowMultipleSelection to avoid emit twice the same event
+    //check event lenght to emit empty when clearing selection
+    if (this.allowMultipleSelection || !event.length) {
+      this.selectedSiteChange.emit(event);
+    }
   }
 }
