@@ -133,22 +133,10 @@ describe('CloseoutComponent', () => {
     },
   };
 
-  const exportEstimate = <any>{
+  const closeoutStateService = <any>{
     exportEstimate() {},
   };
 
-  const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
-    getActiveLang() {
-      return '';
-    },
-    config: {
-      availableLangs: ['en-GB', 'en-US'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false,
-    },
-    langChanges$: of(),
-  };
   const aptrinsicStub = <any>{
     aptrinsicTrack(e, o) {},
 
@@ -177,7 +165,7 @@ describe('CloseoutComponent', () => {
     NewName: 'New Name',
   };
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     const activatedRoute: ActivatedRoute = <any>{};
 
     TestBed.configureTestingModule({
@@ -199,10 +187,10 @@ describe('CloseoutComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
-        { provide: CloseoutStateService, useFactory: () => exportEstimate },
+        { provide: CloseoutStateService, useFactory: () => closeoutStateService },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CloseoutComponent);
@@ -1047,109 +1035,79 @@ describe('CloseoutComponent', () => {
   });
 
   describe('aptrinsicHandleLaborChange', () => {
-    beforeEach(() => {
-      fixture.detectChanges();
-    });
     it('should log any errors in aptrinsicHandleLaborChange', () => {
-      let errorText = 'error!';
-      let testObj = {} as LaborPayloadModel;
-      let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
-      let iterateSpy = spyOn(component, 'iterate').and.throwError(errorText);
-      let consoleSpy = spyOn(console, 'error');
-      component.aptrinsicHandleLaborChange(testObj);
+      const aptrinsicService: any = TestBed.inject(AptrinsicService);
+      const aptrinsicSpy = spyOn(aptrinsicService, 'aptrinsicTrack');
+
+      const fixture = TestBed.createComponent(CloseoutComponent);
+      const component = fixture.componentInstance;
+      const iterateSpy = spyOn(component, 'iterate').and.throwError('error!');
+      const consoleSpy = spyOn(console, 'error');
+      fixture.detectChanges();
+
+      component.aptrinsicHandleLaborChange(<any>{});
+
       expect(iterateSpy).toHaveBeenCalled();
       expect(aptrinsicSpy).not.toHaveBeenCalled();
       expect(consoleSpy).toHaveBeenCalled();
     });
-    
-    it('bothPopulated should remaind false if labor.blended.fringe !== 0', () => {
-      class LaborPayloadModelMock implements LaborPayloadModel {
-        id: string;
-        estimateId: string;
-        rateType: LaborRateType;
-        crewItemList: LaborCrewItemModel[];
-        indirectLaborCrewItemList: IndirectLaborCrewItemModel[];
-        blended: LaborBlendedModel;
-        crewCostPerHour: number;
-        directLaborTotalHours: number;
-        directLaborCostTotal: number;
-        indirectLaborCostTotal: number;
-        indirectLaborHoursTotal: number;
-        totalHours: number;
-        laborCostTotal: number;
-        directStarted: boolean;
-        indirectStarted: boolean;
-        breakdownStarted: boolean;
-        factoredHours: number;
-        totalCost: number;
-      }
 
-      var mock = new LaborPayloadModelMock();
-      mock.rateType = LaborRateType.Blended;
-      mock.blended = {
-        cost: 0,
-        burden: 0,
-        fringe: 1,
-        total: 0,
-      };
-      component.laborState = mock;
+    it('bothPopulated should remain false if labor.blended.fringe !== 0', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      spyOnProperty(closeoutFacade, 'labor$').and.returnValue(
+        of(<any>{
+          blended: {
+            cost: 0,
+            burden: 0,
+            fringe: 1,
+            total: 0,
+          },
+        })
+      );
 
-      let testObj = ({ blended: { burden: 1, fringe: 0 }, rateType: 1, fringe: true } as unknown) as LaborPayloadModel;
+      const aptrinsicService: any = TestBed.inject(AptrinsicService);
+      const aptrinsicSpy = spyOn(aptrinsicService, 'aptrinsicTrack');
+      const testObj = <any>{ blended: { burden: 1, fringe: 0 }, rateType: 1, fringe: true };
 
-      let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
+      const fixture = TestBed.createComponent(CloseoutComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
       component.aptrinsicHandleLaborChange(testObj);
 
-      let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
+      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
 
       expect(component.key).toEqual('fringe');
       expect(aptrinsicSpy).toHaveBeenCalled();
       expect(args[1]['Are Both Populated']).toBe(false);
     });
-    
-    it('bothPopulated should remaind false if labor.crewItemList[this.index].fringe !== 0', () => {
-      class LaborPayloadModelMock implements LaborPayloadModel {
-        id: string;
-        estimateId: string;
-        rateType: LaborRateType;
-        crewItemList: LaborCrewItemModel[];
-        indirectLaborCrewItemList: IndirectLaborCrewItemModel[];
-        blended: LaborBlendedModel;
-        crewCostPerHour: number;
-        directLaborTotalHours: number;
-        directLaborCostTotal: number;
-        indirectLaborCostTotal: number;
-        indirectLaborHoursTotal: number;
-        totalHours: number;
-        laborCostTotal: number;
-        directStarted: boolean;
-        indirectStarted: boolean;
-        breakdownStarted: boolean;
-        factoredHours: number;
-        totalCost: number;
-      }
 
-      var mock = new LaborPayloadModelMock();
-      mock.rateType = LaborRateType.Crew;
-      mock.crewItemList = [
-        {
-          id: '',
-          description: '',
-          cost: 0,
-          quantity: 0,
-          burden: 0,
-          fringe: 1,
-          total: 0,
-          delete: false,
-        },
-      ];
-      component.laborState = mock;
+    it('bothPopulated should remain false if labor.crewItemList[this.index].fringe !== 0', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      spyOnProperty(closeoutFacade, 'labor$').and.returnValue(
+        of(<any>{
+          blended: {
+            cost: 0,
+            burden: 0,
+            fringe: 1,
+            total: 0,
+          },
+          crewItemList: [{ burden: 1, fringe: 1 }],
+        })
+      );
 
-      let testObj = ({crewItemList: [{ burden: 1, fringe: 0 }], rateType: 0, fringe: true, 0: true } as unknown) as LaborPayloadModel;
-      debugger
-      let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
+      const aptrinsicService: any = TestBed.inject(AptrinsicService);
+      const aptrinsicSpy = spyOn(aptrinsicService, 'aptrinsicTrack');
+
+      const testObj = <any>{ crewItemList: [{ burden: 1, fringe: 0 }], rateType: 0, fringe: true, 0: true };
+
+      const fixture = TestBed.createComponent(CloseoutComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
       component.aptrinsicHandleLaborChange(testObj);
 
-      let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
+      const args = aptrinsicService.aptrinsicTrack.calls.argsFor(0);
 
       expect(component.key).toEqual('fringe');
       expect(aptrinsicSpy).toHaveBeenCalled();
@@ -1161,7 +1119,7 @@ describe('CloseoutComponent', () => {
     const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     const expectedCurrency = Currency.GBP;
     const expectedCurrencySymbol = '£';
-    const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+    jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
 
     spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
 
@@ -1238,7 +1196,7 @@ describe('CloseoutComponent', () => {
       expect(exportButton).toBeNull();
     });
 
-    it('exportEstimate method from CloseoutStateService service should be called when press exportButton button', () => {
+    it('exportEstimate method from CloseoutStateService service should be called on exportButton button click', () => {
       const closeoutFacade = TestBed.inject(CloseoutFacade);
       const model = { startTab: 'final', subSection: null };
       spyOnProperty(closeoutFacade, 'closeoutNavModel$').and.returnValue(of(model));
@@ -1255,6 +1213,5 @@ describe('CloseoutComponent', () => {
       expect(exportButton).not.toBeNull();
       expect(spyOnExportEstimate).toHaveBeenCalled();
     });
-
   });
 });
