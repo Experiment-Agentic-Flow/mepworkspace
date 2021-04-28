@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { StoreModule } from '@ngrx/store';
+import { ActionReducer, combineReducers, StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EffectsModule } from '@ngrx/effects';
@@ -24,6 +24,7 @@ import { MepfeatureModule } from '@hcworkspace/mepfeature';
 import { LoggerModule } from '@hcworkspace/logger';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { SignalREffects, signalrReducer } from 'ngrx-signalr';
 
 import { reducers, metaReducers } from './+state/app.reducer';
 import * as env from '../environments/environment';
@@ -31,6 +32,7 @@ import * as env from '../environments/environment';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { LoginEffects } from './+state/login/login.effects';
+import { NotificationEffects } from './+state/notifications/notifications.effects';
 import { NavHeaderComponent } from './nav-header/nav-header.component';
 import { CurentUserComponent } from './curent-user/curent-user.component';
 
@@ -64,7 +66,7 @@ import { GainsightModule } from '@hcworkspace/gainsight';
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
     HcuiMepLicenseDataAccessModule.forRoot(mepLicenseConfig),

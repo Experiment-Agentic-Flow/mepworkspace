@@ -5559,7 +5559,10 @@
               "node_modules/@ng-select/ng-select/themes/default.theme.css",
               "apps/livecount/src/styles.scss"
             ],
-            "scripts": [],
+            "scripts": [
+              "node_modules/jquery/dist/jquery.js",
+              "node_modules/signalr/jquery.signalR.js"
+            ],
             "allowedCommonJsDependencies": [
               "devextreme",
               "flat"
