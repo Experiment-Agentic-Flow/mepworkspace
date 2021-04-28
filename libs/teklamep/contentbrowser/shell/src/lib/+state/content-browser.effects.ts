@@ -8,8 +8,7 @@ import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { switchMap, withLatestFrom } from 'rxjs/operators';
 import { ContentBrowserFacade } from './content-browser.facade';
 import * as contentBrowserActions from './content-browser.actions';
-import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
-import { SearchFilterCategory } from '../models/search-filter-category';
+import { ContentDataService, SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 
 @Injectable({ providedIn: 'root' })
 export class ContentBrowserEffects {

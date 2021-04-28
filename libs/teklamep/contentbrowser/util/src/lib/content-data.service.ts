@@ -2,11 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 import { Inject, Injectable } from '@angular/core';
-import { of } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/shell'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { SearchFilterCategory } from './models/search-filter-category';
 
 @Injectable()
 export class ContentDataService {

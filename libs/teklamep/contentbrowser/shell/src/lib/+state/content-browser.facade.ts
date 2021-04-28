@@ -7,7 +7,7 @@ import { Store } from '@ngrx/store';
 import * as ContentBrowserActions from '../+state/content-browser.actions';
 import { TreeViewState } from './content-browser.reducer';
 import { contentBrowserSelectors } from '../+state/content-browser.selectors';
-import { SearchFilterCategory } from '../models/search-filter-category';
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 
 @Injectable({ providedIn: 'root' })
 export class ContentBrowserFacade {

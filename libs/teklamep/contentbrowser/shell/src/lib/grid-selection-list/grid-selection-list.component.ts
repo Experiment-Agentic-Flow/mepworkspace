@@ -4,7 +4,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { FilterCategory } from 'libs/shared/content-search/ui/src/lib/interfaces/filter-category';
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { combineLatest } from 'rxjs';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 
@@ -15,7 +15,7 @@ import { ContentBrowserFacade } from '../+state/content-browser.facade';
 })
 export class GridSelectionListComponent implements OnInit {
 
-  filterCategories: FilterCategory[] = [];
+  filterCategories: SearchFilterCategory[] = [];
   selectedCategoriesIds: string[] = [];
 
   constructor(private contentBrowserFacade: ContentBrowserFacade, private router: Router) {

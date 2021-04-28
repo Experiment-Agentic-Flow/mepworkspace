@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { createAction, props } from '@ngrx/store';
-import { SearchFilterCategory } from '../models/search-filter-category';
 
 export const loadManufacturersAndCategories = createAction('[TreeView] LOAD_ALL_MANUFACTURERS_AND_CATEGORIES');
 
