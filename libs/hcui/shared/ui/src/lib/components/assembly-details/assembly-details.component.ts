@@ -30,7 +30,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
 
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.noDataText = 'No assembly items found';
+    this.gridOptions.noDataText = this.translocoService.translate('estimateTakeoff.addItem.noAssemblyItems');
 
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.total.dataField;

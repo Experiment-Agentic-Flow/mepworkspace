@@ -10,6 +10,7 @@ import { By } from '@angular/platform-browser';
 import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
+import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
 
 class MockItemManagerFacade {
   addTakeoffList = undefined;
@@ -25,6 +26,10 @@ class MockItemManagerFacade {
 describe('TakeoffListsComponent', () => {
   beforeEach(async(() => {
     const itemManagerFacade = new MockItemManagerFacade();
+
+    const itemManagerStateService = {
+      companyIndustry$: of("Electrical")
+    }
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() {
@@ -56,6 +61,7 @@ describe('TakeoffListsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ItemManagerFacade, useValue: itemManagerFacade },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: ItemManagerStateService, useFactory: () => itemManagerStateService },
         {
           provide: TRANSLOCO_LOADER,
           useFactory: () => {
@@ -77,6 +83,40 @@ describe('TakeoffListsComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();
+  });
+
+  describe('Constructor', () => {
+    it('should set the companyIndustry', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+  
+      expect(component.companyIndustry).toBe("Electrical");
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('Should create an array of industries', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+  
+      component.ngOnInit();
+
+      expect(component.industryList).toEqual([
+        { industry: "Mechanical", localisedIndustry: "region.mechanical" },
+        { industry: "Electrical", localisedIndustry: "region.electrical" }
+      ]);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('Should set alive to false on destroy', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      component.alive = true;
+
+      component.ngOnDestroy();
+      expect(component.alive).toBe(false);
+    });
   });
 
   describe('Modal Submit Button', () => {
@@ -109,17 +149,23 @@ describe('TakeoffListsComponent', () => {
     it('should set the modal parameters', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
+      component.companyIndustry = "Electrical";
 
       component.addItem('');
 
       expect(component.modalParameters.action).toEqual('create');
       expect(component.modalParameters.type).toEqual('');
-      expect(component.modalParameters.title).toEqual('itemManager.addNewTakeoffList');
-      expect(component.modalParameters.label).toEqual('itemManager.takeoffListName');
-      expect(component.modalParameters.placeholder).toEqual('itemManager.takeoffListName');
+      expect(component.modalParameters.title).toEqual('itemManager.createList');
+      expect(component.modalParameters.name.label).toEqual('name');
+      expect(component.modalParameters.name.placeholder).toEqual('itemManager.namePlaceholder');
+      expect(component.modalParameters.name.value).toEqual('');
+      expect(component.modalParameters.industry.label).toEqual('itemManager.industry');
+      expect(component.modalParameters.industry.value).toEqual({ industry: "Electrical", localisedIndustry: 'region.electrical' });
       expect(component.modalParameters.cancel).toEqual('cancel');
-      expect(component.modalParameters.submit).toEqual('itemManager.addTakeoffList');
+      expect(component.modalParameters.submit).toEqual('create');
       expect(component.modalParameters.sender).toEqual(component);
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.takeoffListsDuplicateNameMessage');
+      expect(component.modalParameters.list$).toEqual(component.takeoffLists$); //Needs to be changed when takeoffLists$ is reimplemented
     });
   });
 
@@ -220,7 +266,8 @@ describe('TakeoffListsComponent', () => {
 
     const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
 
-    expect(listComponent.items).toEqual([{ id: '1', name: 'list a' }]);
+    expect(listComponent.items).toEqual([{id:"12345", name: "test", industry: "electrical"}]);
+   // expect(listComponent.items).toEqual([{ id: '1', name: 'list a',  }]); reimplements when takeoffLists$ is reimplemented
   });
 
   it('should display the name of takeoff list items', async () => {

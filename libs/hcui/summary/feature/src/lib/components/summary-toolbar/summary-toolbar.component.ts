@@ -3,9 +3,10 @@ import { SelectionGroupingModel } from '@hcworkspace/shared/ui';
 import { NotificationService } from '../../services/notification.service';
 import { combineLatest, Observable } from 'rxjs';
 import { GroupingService } from '../../services/grouping.service';
-import { map, takeWhile, tap } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import * as $ from 'jquery';
 @Component({
   selector: 'mep-summary-toolbar',
   templateUrl: './summary-toolbar.component.html',
@@ -92,4 +93,8 @@ export class SummaryToolbarComponent implements OnInit {
   clearNotificationsFilter() {
     this.summaryFacade.clearNotificationsFilter();
   }
+
+  closeOnOutsideClick = (event: { target: HTMLElement }) => {
+    return !($(this.activeToolbarPopupTarget).find(event.target).length > 0);
+  };
 }

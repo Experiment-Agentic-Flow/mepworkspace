@@ -27,12 +27,12 @@ describe('Edit Contacts Test', () => {
     done();
   });
 
-  fit('Test01 verify the first contact from the list', async () => {
+  it('Test01 verify the first contact from the list', async () => {
     expect(await contactsPage.isTableContactsDisplayed());
     expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 LastName test@test.com Company');
   });
 
-  fit('Test02 ensure that clicking on one contact leads to Edit contact page', async () => {
+  it('Test02 ensure that clicking on one contact leads to Edit contact page', async () => {
     await contactsDetailsPage.clickFirstContact();
     expect(await contactsDetailsPage.isSliderPanelDisplayed()).toBe(true);
     expect(await contactsDetailsPage.isCancelButtonDisplayed()).toBe(true);
@@ -59,13 +59,13 @@ describe('Edit Contacts Test', () => {
     expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 LastName test@test.com Company');
   });
 
-  fit('Test06 verify Edit of Mandatory field of the contact', async () => {
+  it('Test06 verify Edit of Mandatory field of the contact', async () => {
     await editContact('', contactName, '', '', '', '', '', '', '', '', '');
     expect(await contactsPage.isTableContactsDisplayed());
     expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 EditedLastName test@test.com Company');
   });
 
-  fit('Test07 verify Edit for all fields of the contact', async () => {
+  it('Test07 verify Edit for all fields of the contact', async () => {
     await editContact(firstName, contactName, Email, telephoneNumber, companyName, addrLine1, addrLine2, city, state, postalCode, country);
     expect(await contactsPage.isTableContactsDisplayed());
     expect(await contactsDetailsPage.getContactsFromTable(0)).toContain(

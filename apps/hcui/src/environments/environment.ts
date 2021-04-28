@@ -50,7 +50,10 @@ export const environment: IEnvironment = {
   },
   get closeoutURI() {
     return "https://dev-services.trimbleplatform.ninja/closeouts";
-    //return "http://localhost:49792/closeouts";
+   //return "http://localhost:50011/closeouts";
+  },
+  get connectEcomURI() {
+    return "https://ecom.stage.connect.trimble.com/v1/";
   },
   get consumerURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/consumer";
@@ -65,6 +68,10 @@ export const environment: IEnvironment = {
   },
   get contractManagementURI() {
     return "https://dev-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api";
+  },
+  get directCostURI() {
+    return "https://dev-services.trimbleplatform.ninja/directcosts";
+    //return "http://localhost:50649/directcosts";
   },
   get drawingConvertURI() {
     return "https://dev-services.trimbleplatform.ninja/conversions";
@@ -87,7 +94,7 @@ export const environment: IEnvironment = {
   },
   get estimateURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
-    //return "http://localhost:49791/estimates/estimate";
+    //return "http://localhost:50012/estimates/estimate";
   },
   get featureFlagURI() {
     return "https://dev-services.trimbleplatform.ninja/featureflags";
@@ -133,7 +140,7 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/mcaaweblems";
   },
   get organizerURI() {
-    return 'https://org-api.connect.trimble.com/v1/';
+    return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
   },
   get picklistURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/picklist";
@@ -190,5 +197,6 @@ export const environment: IEnvironment = {
   get wbsReferenceDataURI() {
     return "https://dev-services.trimbleplatform.ninja/wbsreferencedata"
     //return "http://localhost:50291/wbsreferencedata";
-  }
+  },
+
 };
