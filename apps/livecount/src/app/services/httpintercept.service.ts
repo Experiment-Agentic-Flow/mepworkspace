@@ -8,7 +8,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 @Injectable({
   providedIn: 'root',
 })
-export class HttpinterceptService implements HttpInterceptor {
+export class HttpInterceptService implements HttpInterceptor {
   private token: string;
 
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private logsFacade: LogsFacade) {
@@ -20,7 +20,7 @@ export class HttpinterceptService implements HttpInterceptor {
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
 
-    if (this.token) {
+    if (!request.headers.has('Authorization') && this.token) {
       finalRequest = request.clone({
         setHeaders: {
           Authorization: this.token,

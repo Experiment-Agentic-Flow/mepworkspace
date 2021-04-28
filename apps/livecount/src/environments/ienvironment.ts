@@ -9,6 +9,7 @@ export interface IEnvironment {
   consumerKey: string;
   productId: string;
   logoutUrl: string;
+  readonly authorizationURI: string;
   authenticationURI: string;
 
   readonly productSKUs: Product[];
@@ -30,6 +31,7 @@ export class IEnvironmentTest implements IEnvironment {
   consumerKey = null;
   productId = null;
   logoutUrl = null;
+  authorizationURI = null;
   authenticationURI = null;
 
   productSKUs = null;

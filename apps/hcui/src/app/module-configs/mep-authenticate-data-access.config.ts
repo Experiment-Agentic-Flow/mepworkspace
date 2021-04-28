@@ -6,6 +6,7 @@ export const mepAuthenticateDataAccessConfig: MepAuthenticateDataAccessConfig = 
   redirectUrl: environment.redirectUrl,
   clientIdQ: environment.clientIdQ,
   consumerKey: environment.consumerKey,
+  authorizationURI: null, // authorization endpoint(s) not used in HC at the moment
   authenticationURI: environment.authenticationURI,
   productId: environment.productId,
   logoutUrl: environment.logoutUrl,
