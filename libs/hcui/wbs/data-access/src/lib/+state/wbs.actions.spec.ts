@@ -72,9 +72,10 @@ describe('Wbs Actions', () => {
   });
 
   it('should return createAdditionalTreesForForest action', () => {
-    expect(fromWbs.createAdditionalTreesForForest({ forestId: '', referenceTreeIdList: [''] }).type).toBe(
-      '[Wbs] Create Additional Trees For Forest'
-    );
+    expect(
+      fromWbs.createAdditionalTreesForForest({ forestId: '', referenceTreeIdList: [''], customerId: 'test_customerId' })
+        .type
+    ).toBe('[Wbs] Create Additional Trees For Forest');
   });
 
   it('should return createAdditionalTreesForForestSuccess action', () => {
@@ -114,8 +115,6 @@ describe('Wbs Actions', () => {
   });
 
   it('should return toggleManageWbsSlider action', () => {
-    expect(fromWbs.toggleManageWbsSlider({ isOpened: false }).type).toBe(
-      '[Wbs] Toggle Manage WBS Slider'
-    );
+    expect(fromWbs.toggleManageWbsSlider({ isOpened: false }).type).toBe('[Wbs] Toggle Manage WBS Slider');
   });
 });

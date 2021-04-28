@@ -721,7 +721,8 @@
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
-      "commit": "Erstellen und festlegen"
+      "commit": "Erstellen und festlegen",
+      "itemIs": "Artikel ist"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
