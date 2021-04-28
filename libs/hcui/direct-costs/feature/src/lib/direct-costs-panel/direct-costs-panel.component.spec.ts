@@ -6,10 +6,13 @@ import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Category, DirectCost, Status } from '@hcworkspace/hcui/direct-costs/data-access';
 import { using } from 'jasmine-test-cases';
+import { ReplaySubject } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 
 describe('DirectCostsPanelComponent', () => {
   let component: DirectCostsPanelComponent;
   let fixture: ComponentFixture<DirectCostsPanelComponent>;
+  let currencySymbolSubject: ReplaySubject<string>;
 
   const directCost: DirectCost = {
     id: '',
@@ -22,11 +25,19 @@ describe('DirectCostsPanelComponent', () => {
     contractId: '',
   };
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    currencySymbolSubject = new ReplaySubject(1);
+    const stateServiceStub = <any>{
+      currencySymbol$: currencySymbolSubject.asObservable(),
+    };
+
+    TestBed.configureTestingModule({
       declarations: [DirectCostsPanelComponent, MockComponent(SliderPanelComponent)],
       imports: [TranslocoTestingModule, ReactiveFormsModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
     }).compileComponents();
   });
 
@@ -36,6 +47,14 @@ describe('DirectCostsPanelComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+  });
+
+  it('should provide currency to Direct Costs side panel', () => {
+    currencySymbolSubject.next('$e');
+    fixture = TestBed.createComponent(DirectCostsPanelComponent);
+    component = fixture.componentInstance;
+
+    expect(component.currencySymbol).toEqual('$e');
   });
 
   it('should emit an event which indicates closing of the Direct Costs side panel', () => {
