@@ -39,8 +39,8 @@ describe('ContentDataService', () => {
     const mockedResponse = {
       items: ['testItem_1', 'testItem_2']
     }
-    let requestSpy = spyOn(httpClient, 'get').and.returnValue(of(mockedResponse));
-    let request = await service.getData();
+    const requestSpy = spyOn(httpClient, 'get').and.returnValue(of(mockedResponse));
+    const request = await service.getData();
 
     console.log(request);
 
@@ -52,8 +52,9 @@ describe('ContentDataService', () => {
     var categoriesSpy = spyOn(service, 'getAllCategories').and.returnValue(Promise.resolve([mockedSearchFilter]));
     var manufacturersSpy = spyOn(service, 'getAllManufacturers').and.returnValue(Promise.resolve([mockedSearchFilter]));
 
-    const testServiceCall = await service.getInitialData();
+    const initialData = await service.getInitialData();
 
+    expect(initialData.length).toBeGreaterThan(0);
     expect(categoriesSpy).toHaveBeenCalledTimes(1);
     expect(manufacturersSpy).toHaveBeenCalledTimes(1);
   });
