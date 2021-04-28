@@ -11,7 +11,7 @@ import { PurchaseOrdersPanelComponent } from './purchase-orders-panel.component'
 describe('PurchaseOrdersPanelComponent', () => {
   let component: PurchaseOrdersPanelComponent;
   let fixture: ComponentFixture<PurchaseOrdersPanelComponent>;
-  
+
   const contactMock: Contact = {
     id: '1',
     firstName: 'Alin',
@@ -625,14 +625,14 @@ describe('PurchaseOrdersPanelComponent', () => {
     expect(result).toEqual('test test (test)');
   });
 
-  it('showInformationForSupplierOnEdit should show the contact and the site of the  the selected purchase order', () => {
+  it('showInformationForSupplier should show the contact and the site of the  the selected purchase order', () => {
     expect(component.selectedContact).toBeUndefined();
     expect(component.selectedSite).toBeUndefined();
 
     component.selectedPurchaseOrder = testPurchaseOrder;
     fixture.detectChanges();
 
-    component.showInformationForSupplierOnEdit();
+    component.showInformationForSupplier();
 
     expect(component.selectedContact).toEqual(testPurchaseOrder.contact);
     expect(component.selectedSite).toEqual(testPurchaseOrder.site);

@@ -20,7 +20,7 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   @Input() placeholder = '';
   @Input() set selectedContact(contact: Contact) {
     this.contactSelectForm?.reset();
-    if (contact && Object.keys(contact).length != 0) {
+    if (contact && Object.keys(contact).length !== 0) {
       this.contactSelectForm?.get('selectedContactsFormControl')?.setValue([contact]);
     }
   }
