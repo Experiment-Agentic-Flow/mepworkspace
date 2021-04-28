@@ -92,21 +92,6 @@ describe('CloseoutComponent', () => {
     resetFinalPricing() {},
     updateTotals() {},
     setCloseoutNavModel() {},
-    get laborTotals() {
-      return;
-    },
-    get equipment() {
-      return;
-    },
-    get generalExpenses() {
-      return;
-    },
-    get subContractors() {
-      return;
-    },
-    get laborfinalPricingTotals() {
-      return;
-    },
     get loadedFinalPricing$() {
       return of();
     },
@@ -125,9 +110,18 @@ describe('CloseoutComponent', () => {
     get closeoutNavModel$() {
       return of();
     },
+    get breakdown$() {
+      return of();
+    },
+    get subGroups$() {
+      return of()
+    }
   };
 
   const estimatesStub = <any>{
+    get allEstimates$() {
+      return of()
+    },
     get currency$() {
       return of();
     },
