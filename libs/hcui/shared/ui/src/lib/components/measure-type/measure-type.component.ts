@@ -10,7 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 export class MeasureTypeComponent implements OnInit {
   @Input() selectedMeasureType: ItemMeasureType
   @Input() title: string;
-  @Input() isDisabled: boolean;
+  @Input() disabled: boolean;
 
   @Output() measureTypeChanged = new EventEmitter();
   types = [];
