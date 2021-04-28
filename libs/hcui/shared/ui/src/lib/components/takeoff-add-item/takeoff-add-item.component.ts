@@ -38,6 +38,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Output() measureTypeChanged = new EventEmitter();
   @Output() manageWbsOptionClicked = new EventEmitter();
   @Output() cancelManageWbs = new EventEmitter();
+  @Output() priceLaborTotalEvent = new EventEmitter<PriceLaborQuantity>();
 
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
@@ -96,6 +97,11 @@ export class TakeoffAddItemComponent implements OnChanges {
 
   get contentViewType(): typeof ContentViewType {
     return ContentViewType;
+  }
+
+  calculatePriceLaborTotal(event){
+    debugger;
+    this.priceLaborTotalEvent.emit(event);
   }
 
   private updateLaborAndPriceModel() {

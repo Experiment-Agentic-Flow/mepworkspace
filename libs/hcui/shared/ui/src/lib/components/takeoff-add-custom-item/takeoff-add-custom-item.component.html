@@ -58,12 +58,21 @@
         [showFieldAsDropdown]="false"
       >
       </mep-item-details>
-      <mep-pricing-labor
+      <!-- <mep-pricing-labor
         [currencySymbol]="currencySymbol$ | async"
         [editable]="true"
         [(priceLaborQuantity)]="priceLaborQuantity"
+        (priceLaborQuantity)="calculatePriceLaborTotal($event)"
       >
-      </mep-pricing-labor>
+      </mep-pricing-labor> -->
+
+      <mep-price-and-labor
+      [priceLaborQuantity]="priceLaborQuantity"
+      [currencySymbol]="currencySymbol$ | async"
+      (priceLaborQuantityEvent)="calculatePriceLaborTotal($event)"
+      [isEditable]="true"
+    ></mep-price-and-labor>
+
     </form>
   </ng-template>
 </mep-slider-panel>

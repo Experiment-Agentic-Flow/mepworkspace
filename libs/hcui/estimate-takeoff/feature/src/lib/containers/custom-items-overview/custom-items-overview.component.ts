@@ -13,6 +13,8 @@ import { combineLatest } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { PriceAndLaborService } from 'libs/hcui/estimate-takeoff/data-access/src/lib/services/price-and-labor.service';
 
 @Component({
   selector: 'mep-custom-items-overview',
@@ -41,11 +43,13 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   selectedWbsNode$: Observable<WbsNode>;
   isFeatureBaseManageWBS$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
+  priceLaborTotal: PriceLaborQuantity;
 
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private priceAndLaborService: PriceAndLaborService
   ) {}
 
   ngOnInit() {
@@ -102,7 +106,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.estimateIndustry$ = this.stateService.estimateIndustry$;
     this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
-}
+  }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     this.estimateItemService.updateCustomItemSpinnerSource(true);
@@ -166,6 +170,20 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
+  }
+
+  calculatePriceLaborTotal(event: PriceLaborQuantity) {
+    debugger;
+    this.priceAndLaborService
+      .calculateTotalPriceLabor(event.price.price, event.labor.labor, event.quantity, event.priceLaborUnit)
+      .subscribe((item) => {
+        this.priceLaborTotal = event;
+        this.priceLaborTotal.price.totalPrice = item.totalPrice;
+        this.priceLaborTotal.labor.totalLabor = item.totalLabor;
+
+      });
+
+    //this.priceLaborTotalEvent.emit(event);
   }
 
   ngOnDestroy(): void {
