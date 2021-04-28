@@ -13,7 +13,7 @@ export class CustomItemPage {
   // partial ID
   CatalogNumberDisplayed = element.all(by.css('[id*=catalogNumber-]')).get(0);
   CountBased = element.all(by.id('count-based')).get(0);
-  CreateAndCommitGraphicalButton = element.all(by.id('submitQuantityForm')).get(0);
+  CreateAndCommitGraphicalButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-graphical'));
   QuantityIsArrow = element(by.css('[class="ng-arrow"]'));
   CreateButtonOnSlidout = element(by.id('btnCreateNewCustomItem'));
   CreateItemButton = element(by.id('btnCreateCustomItem'));
