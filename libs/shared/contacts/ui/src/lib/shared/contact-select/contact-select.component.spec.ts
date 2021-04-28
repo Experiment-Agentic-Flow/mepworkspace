@@ -15,7 +15,7 @@ describe('ContactSelectComponent', () => {
   let component: ContactSelectComponent;
   let fixture: ComponentFixture<ContactSelectComponent>;
 
-  const contact: Contact={
+  const contact: Contact = {
     id: '3',
     firstName: 'Ana',
     lastName: 'Roman',
@@ -28,7 +28,7 @@ describe('ContactSelectComponent', () => {
     stateProvince: '',
     postalCode: '',
     country: '',
-  }
+  };
   const mockedContacts: Contact[] = [
     {
       id: '1',
@@ -211,7 +211,7 @@ describe('ContactSelectComponent', () => {
         { firstName: null, lastName: null, company: null },
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
         -1,
-      ],
+      ]
     )
     .it(
       'compareContacts should compare two contacts by first name,last name and company',
@@ -235,43 +235,27 @@ describe('ContactSelectComponent', () => {
       [
         'ike',
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        true
+        true,
       ],
       [
         'aln',
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        false
+        false,
       ],
-      [
-        'Trim',
-        { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' },
-        true
-      ],
-      [
-        'Abcd',
-        { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' },
-        false
-      ],
+      ['Trim', { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' }, true],
+      ['Abcd', { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' }, false],
       [
         'mike.ral',
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: null },
-        true
+        true,
       ],
       [
         'abc.def@gmail.com',
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: null },
-        false
+        false,
       ],
-      [
-        'mik',
-        { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: null },
-        true
-      ],
-      [
-        'xyz',
-        { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: null },
-        false
-      ]
+      ['mik', { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: null }, true],
+      ['xyz', { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: null }, false]
     )
     .it('searchContactFn should match searched name within the existing contacts', (searchTerm, contact, isMatched) => {
       const result = component.searchContactFn(searchTerm, contact);
@@ -347,7 +331,7 @@ describe('ContactSelectComponent', () => {
       .cases(
         [{ id: ' ', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' }],
         [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: '', company: 'Trimble' }],
-        [{ id: ' ', firstName: '', lastName: '', email: ' ', company: '' }],
+        [{ id: ' ', firstName: '', lastName: '', email: ' ', company: '' }]
       )
       .it('should return false on null or whitespace email assigned to the input contact', (contact) => {
         const result = component.hasValidEmail(contact);
@@ -814,7 +798,7 @@ describe('ContactSelectComponent', () => {
   });
 
   it('should set a contact in the form if the contact is received as input', () => {
-    const control=new FormControl(null);
+    const control = new FormControl(null);
     control.setValue([contact]);
     const spyFormReset = spyOn(component.contactSelectForm, 'reset');
     const spyFormGet = spyOn(component.contactSelectForm, 'get').and.returnValue(control);
@@ -863,4 +847,4 @@ describe('ContactSelectComponent', () => {
         expect(component.selectedContact).toBeUndefined();
       }
     );
- });
+});
