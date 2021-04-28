@@ -18,8 +18,7 @@ import { delay, takeWhile } from 'rxjs/operators';
 })
 export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
   @ViewChild('ItemManagerModal') modal: DxPopupComponent;
-
-  alive = true;
+  
   companyIndustry = "";
   favouriteLists$: Observable<TakeoffList[]>;
   itemSelected: EventEmitter<any> = new EventEmitter();
@@ -45,7 +44,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
     this.stateService.companyIndustry$.pipe(
-      takeWhile(()=>this.alive))
+      takeWhile(()=>this.isAlive))
       .subscribe((industry) => this.companyIndustry = industry);
     this.populateNavItems();
     

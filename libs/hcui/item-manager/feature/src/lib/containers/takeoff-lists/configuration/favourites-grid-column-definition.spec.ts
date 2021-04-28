@@ -12,21 +12,20 @@ describe('FavouritesGridColumnDefinition', () => {
 
   describe('configure custom item columns', () => {
     const cases = [
+      {propertyName: 'name',  expected: { dataField: 'name', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "25%"  } },
+      {propertyName: 'industry', expected: { dataField: 'industry', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "25%"  }},
+      {propertyName: 'createdBy', expected: { dataField: 'createdBy', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "25%"  }},
       {
-        propertyName: 'catalogNumber',
-        expected: { dataField: 'catalogNumber', alignment: 'left', cssClass: 'read-only-cell' }
-      },
-      {
-        propertyName: 'itemDescription',
-        expected: { dataField: 'itemDescription', alignment: 'left', cssClass: 'read-only-cell' }
-      },
-      { propertyName: 'material', expected: { dataField: 'material', alignment: 'left', cssClass: 'read-only-cell' } },
-      { propertyName: 'itemType', expected: { dataField: 'itemType', alignment: 'left', cssClass: 'read-only-cell' } },
-      { propertyName: 'size', expected: { dataField: 'sizeString', alignment: 'left', cssClass: 'read-only-cell' } },
-      { propertyName: 'manufacturer', expected: { dataField: 'manufacturer', alignment: 'left', cssClass: 'read-only-cell' } },
-      { propertyName: 'price', expected: { dataField: 'unitPrice', alignment: 'right', cssClass: 'read-only-cell' } },
-      { propertyName: 'labor', expected: { dataField: 'labor', alignment: 'right', cssClass: 'read-only-cell' } },
-      { propertyName: 'priceLaborUnit', expected: { dataField: 'priceLaborUnit', alignment: 'right', cssClass: 'read-only-cell' } }
+        propertyName: 'lastModified', 
+        expected: { 
+          dataField: 'lastModified', 
+          alignment: 'left', 
+          cssClass: 'read-only-cell', 
+          minWidth: 100,
+          width: "25%" ,  
+          dataType: 'date',
+          format: 'shortDate', 
+        }},
     ];
     cases.forEach(testData => {
       it(`should provide the ${testData.propertyName} column`, () => {
