@@ -3,14 +3,26 @@ import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
-import { MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  MepAuthenticateActionTypes,
+  MepCredentialService,
+  SetToken,
+} from '@hcworkspace/shared/mep-authenticate/data-access';
 
 import { routerStub, windowStub } from 'apps/livecount/stubs/angularStubs';
 import { mepCredentialServiceStub } from 'apps/livecount/stubs/servicesStubs';
 
 import { LoginEffects } from './login.effects';
-import { CustomerSelected, LicenseActionTypes, NewCustomerSelection } from '@hcworkspace/hcui/mep-license/data-access';
+import {
+  ClearCustomerState,
+  ClearLicenseState,
+  CustomerActionTypes,
+  CustomerSelected,
+  LicenseActionTypes,
+  NewCustomerSelection,
+} from '@hcworkspace/hcui/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
+import { EstimatesActionTypes } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
@@ -34,19 +46,6 @@ describe('LoginEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  [{ type: MepAuthenticateActionTypes.LoginIsValid }, { type: MepAuthenticateActionTypes.SetToken }].forEach(
-    (testCase) => {
-      it(`should navigate to ${ROUTE_PATHS.CUSTOMERS} on the "${testCase.type}" action`, (done) => {
-        actions$ = of(testCase);
-
-        effects.redirectToHomePage$.subscribe(() => {
-          expectNavigatedTo(ROUTE_PATHS.CUSTOMERS);
-          done();
-        });
-      });
-    }
-  );
-
   it('should redirect to the log out url on the "MepAuthenticateActionTypes.LOG_OUT_SUCCESS" action', (done) => {
     actions$ = of({ type: MepAuthenticateActionTypes.LOG_OUT_SUCCESS });
 
@@ -58,6 +57,12 @@ describe('LoginEffects', () => {
     });
   });
 
+  it(`should dispatch a ${CustomerActionTypes.ClearCustomerState} and ${LicenseActionTypes.ClearLicenseState} actions after the token has been set`, () => {
+    actions$ = hot('a', { a: new SetToken(<any>{}) });
+    
+    expect(effects.setToken$).toBeObservable(hot('(ab)', { a: new ClearCustomerState(), b: new ClearLicenseState() }));
+  });
+
   it('should dispatch CustomerSelected on NewCustomerSelection', () => {
     const customer = <any>{ accountId: '1234' };
 
@@ -66,7 +71,7 @@ describe('LoginEffects', () => {
     expect(effects.customerSelection$).toBeObservable(hot('a', { a: new CustomerSelected(customer) }));
   });
 
-  it(`should navigate to default on "${LicenseActionTypes.SameCustomerSelection}"`, (done) => {
+  it(`should navigateto "${ROUTE_PATHS.ESTIMATES}" route on "${LicenseActionTypes.SameCustomerSelection}"`, (done) => {
     actions$ = of({ type: LicenseActionTypes.SameCustomerSelection });
 
     effects.sameCustomerSelection$.subscribe(() => {
@@ -75,11 +80,29 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigate to default on "${LicenseActionTypes.CustomerClaimAdded}"`, (done) => {
+  it(`should navigate to "${ROUTE_PATHS.ESTIMATES}" route on "${LicenseActionTypes.CustomerClaimAdded}"`, (done) => {
     actions$ = of({ type: LicenseActionTypes.CustomerClaimAdded });
 
     effects.customerClaimAdded$.subscribe(() => {
       expectNavigatedTo(ROUTE_PATHS.ESTIMATES);
+      done();
+    });
+  });
+
+  it(`should navigate to "${ROUTE_PATHS.CUSTOMERS}" route on "${CustomerActionTypes.ClearCustomerState}"`, (done) => {
+    actions$ = of({ type: CustomerActionTypes.ClearCustomerState });
+
+    effects.clearCustomerState$.subscribe(() => {
+      expectNavigatedTo(ROUTE_PATHS.CUSTOMERS);
+      done();
+    });
+  });
+
+  it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route on "${EstimatesActionTypes.EstimateSelected}"`, (done) => {
+    actions$ = of({ type: EstimatesActionTypes.EstimateSelected });
+
+    effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
+      expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
       done();
     });
   });

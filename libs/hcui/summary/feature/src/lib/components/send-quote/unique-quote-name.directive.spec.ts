@@ -4,10 +4,8 @@ import {
   TakeoffSummaryModel,
   PricedItem,
   VendorQuote,
-  EstimateLineItemSummaryService,
 } from '@hcworkspace/hcui/summary/data-access';
-import { StateService } from '../../application-services/state.service';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, tick } from '@angular/core/testing';
 
 describe('UniqueQuoteNameValidatorDirective', () => {
   it('should create an instance', () => {
@@ -151,7 +149,7 @@ describe('UniqueQuoteNameValidatorDirective', () => {
           selectedEstimate$: of(<any>{ version: 2 }),
         };
         const lineItemService = <any>{
-          isQuoteNameUnique() { return of(true) },
+          quoteExists() { return of(false) },
         };
         const subject = new UniqueQuoteNameValidatorDirective(summaryFacade, stateService, lineItemService);
         let validationResult = { nonUniqueName: true };
@@ -169,7 +167,7 @@ describe('UniqueQuoteNameValidatorDirective', () => {
           selectedEstimate$: of(<any>{ version: 2 }),
         };
         const lineItemService = <any>{
-          isQuoteNameUnique() { return of(false) },
+          quoteExists() { return of(true) },
         };
         const subject = new UniqueQuoteNameValidatorDirective(summaryFacade, stateService, lineItemService);
         let validationResult = { nonUniqueName: false };
@@ -186,7 +184,7 @@ describe('UniqueQuoteNameValidatorDirective', () => {
           selectedEstimate$: of(<any>{ version: 2 }),
         };
         const lineItemService = <any>{
-          isQuoteNameUnique() { return of(true) },
+          quoteExists() { return of(true) },
         };
 
         const subject = new UniqueQuoteNameValidatorDirective(summaryFacade, stateService, lineItemService);

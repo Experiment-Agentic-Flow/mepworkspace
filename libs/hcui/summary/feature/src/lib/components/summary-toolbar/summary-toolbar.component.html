@@ -42,9 +42,10 @@
     [shading]="false"
     [closeOnOutsideClick]="true"
     [showCloseButton]="false"
-    [(visible)]="toolbarPopupVisible"
+    [visible]="toolbarPopupVisible"
     (onShown)="onShown($event)"
     (onContentReady)="onContentReady($event)"
+    (onHidden)="onHidden($event)"
   >
     <dxo-position my="top left" at="left bottom" [of]="activeToolbarPopupTarget"></dxo-position>
     <ng-container [ngSwitch]="activeToolbarButton">
