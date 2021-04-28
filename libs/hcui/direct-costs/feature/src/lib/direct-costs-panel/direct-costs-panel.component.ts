@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Category, DirectCost, Status } from '@hcworkspace/hcui/direct-costs/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../application-services/state.service';
 
 @Component({
   selector: 'mep-direct-costs-panel',
@@ -30,7 +31,15 @@ export class DirectCostsPanelComponent implements OnInit {
   isFormSubmitted: boolean;
   private currentSelectedDirectCost: DirectCost;
 
-  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
+  constructor(
+    private formBuilder: FormBuilder,
+    private translocoService: TranslocoService,
+    private stateService: StateService
+  ) {
+    this.stateService.currencySymbol$.subscribe((symbol) => {
+      this.currencySymbol = symbol;
+    });
+  }
 
   ngOnInit(): void {
     this.categories = new Array();
