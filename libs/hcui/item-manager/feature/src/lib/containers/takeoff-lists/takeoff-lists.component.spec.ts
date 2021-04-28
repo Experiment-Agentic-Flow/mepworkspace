@@ -10,7 +10,7 @@ import { By } from '@angular/platform-browser';
 import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
-import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { StateService } from '../../application-services/state.service';
 
 class MockItemManagerFacade {
   addTakeoffList = undefined;
@@ -61,7 +61,7 @@ describe('TakeoffListsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ItemManagerFacade, useValue: itemManagerFacade },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: ItemManagerStateService, useFactory: () => itemManagerStateService },
+        { provide: StateService, useFactory: () => itemManagerStateService },
         {
           provide: TRANSLOCO_LOADER,
           useFactory: () => {
@@ -112,10 +112,10 @@ describe('TakeoffListsComponent', () => {
     it('Should set alive to false on destroy', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
-      component.alive = true;
+      component.isAlive = true;
 
       component.ngOnDestroy();
-      expect(component.alive).toBe(false);
+      expect(component.isAlive).toBe(false);
     });
   });
 
@@ -165,7 +165,7 @@ describe('TakeoffListsComponent', () => {
       expect(component.modalParameters.submit).toEqual('create');
       expect(component.modalParameters.sender).toEqual(component);
       expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.takeoffListsDuplicateNameMessage');
-      expect(component.modalParameters.list$).toEqual(component.takeoffLists$); //Needs to be changed when takeoffLists$ is reimplemented
+      expect(component.modalParameters.list$).toEqual(component.favouriteLists$); //Needs to be changed when takeoffLists$ is reimplemented
     });
   });
 
@@ -231,57 +231,7 @@ describe('TakeoffListsComponent', () => {
       component.onModalHidden({});
       expect(component.modalParameters.input).toBeNull();
     });
-  });
-
-  it('should display a title for the take off lists if takeoffLists$ has elements', async () => {
-    const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-    spyOnProperty(itemManagerFacade, "takeoffLists$").and.returnValue(of([{}, {}]));
-
-    const fixture = TestBed.createComponent(TakeoffListsComponent);
-    fixture.detectChanges();
-    fixture.whenStable();
-
-    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
-    expect(listComponent.title).toBeDefined();
-  });
-
-  it('should display the take off lists as a card view if takeoffLists$ has elements', () => {
-    const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-    spyOnProperty(itemManagerFacade, "takeoffLists$").and.returnValue(of([{}, {}]));
-    
-    const fixture = TestBed.createComponent(TakeoffListsComponent);
-    fixture.detectChanges();
-
-    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
-    expect(listComponent.gridStyle).toEqual('card');
-  });
-
-  it('should provide a list of takeoff lists', async () => {
-    const facadeStub = TestBed.inject(ItemManagerFacade);
-    spyOnProperty(facadeStub, 'takeoffLists$').and.returnValue(of([{ id: '1', name: 'list a' }]));
-
-    const fixture = TestBed.createComponent(TakeoffListsComponent);
-    fixture.detectChanges();
-    fixture.whenStable();
-
-    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
-
-    expect(listComponent.items).toEqual([{id:"12345", name: "test", industry: "electrical"}]);
-   // expect(listComponent.items).toEqual([{ id: '1', name: 'list a',  }]); reimplements when takeoffLists$ is reimplemented
-  });
-
-  it('should display the name of takeoff list items', async () => {
-    const facadeStub = TestBed.inject(ItemManagerFacade);
-    spyOnProperty(facadeStub, 'takeoffLists$').and.returnValue(of([{ id: '1', name: 'list a' }]));
-
-    const fixture = TestBed.createComponent(TakeoffListsComponent);
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
-
-    expect(listComponent.displayName).toEqual('name');
-  });
+  }); 
 
   it('should set the currently active area to be Takeoff Lists', () => {
     const itemManagerFacade = TestBed.inject(ItemManagerFacade);
