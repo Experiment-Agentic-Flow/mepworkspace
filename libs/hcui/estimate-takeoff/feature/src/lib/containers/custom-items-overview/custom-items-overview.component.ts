@@ -158,7 +158,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   onCustomItemSelected(rowEventObject) {
     this.isTakeoffItemSliderOpened = true;
     this.selectedCustomItem = rowEventObject;
-    this.selectedCustomItem.quantity = null;
+   // this.selectedCustomItem.quantity = null;
     this.selectedCustomItem.wbsMetadata = null;
     this.toggleManageWbsSlider(false);
   }
@@ -179,6 +179,18 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         this.priceLaborTotal = event;
         this.priceLaborTotal.price.totalPrice = item.totalPrice;
         this.priceLaborTotal.labor.totalLabor = item.totalLabor;
+
+      });
+  }
+
+  calculateTotalPriceLaborForSelectItem(event: PriceLaborQuantity) {
+    debugger;
+    this.priceAndLaborService
+      .calculateTotalPriceLabor(event.price.price, event.labor.labor, event.quantity, event.priceLaborUnit)
+      .subscribe((item) => {
+        this.selectedCustomItem.priceTotal =item.totalPrice;
+        this.selectedCustomItem.laborTotal =item.totalLabor;
+        this.selectedCustomItem ={...this.selectedCustomItem};
 
       });
   }
