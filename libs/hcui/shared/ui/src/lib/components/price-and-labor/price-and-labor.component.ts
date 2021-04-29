@@ -18,8 +18,6 @@ export class PriceAndLaborComponent implements OnInit {
   @Output() priceLaborQuantityEvent = new EventEmitter<PriceLaborQuantity>();
 
   priceLabor: PriceLaborQuantity;
-  totalPrice: number;
-  totalLabor: number;
 
   constructor() {}
 

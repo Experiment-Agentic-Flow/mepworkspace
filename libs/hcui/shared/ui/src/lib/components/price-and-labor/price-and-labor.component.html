@@ -19,13 +19,12 @@
           <td [ngClass]="{ 'editable-cell': isEditable }">
             <input
               value="{{
-                priceLabor.price.price | translocoDecimal: { minimumFractionDigits: 5, maximumFractionDigits: 5 }
+                priceLabor.price.price | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
               }}"
               [readonly]="!isEditable"
               (change)="onPriceChanged($event)"
               [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
               [attr.data-test-field]="'price'"
-              (blur)="onEndPriceEditing($event)"
             />
           </td>
           <td *ngIf="isPriceLaborUnitColumnVisible" [ngClass]="{ 'editable-cell': isEditable }">

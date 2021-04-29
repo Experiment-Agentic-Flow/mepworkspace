@@ -74,18 +74,10 @@
       >
       </mep-item-details>
 
-      <!-- <mep-pricing-labor
-        [currencySymbol]="currencySymbol$ | async"
-        [isEditable]="true"
-        [(priceLaborQuantity)]="priceLaborQuantity"
-        (priceLaborQuantity)="calculatePriceLaborTotal($event)"
-      >
-      </mep-pricing-labor> -->
-
       <mep-price-and-labor
         [priceLaborQuantity]="priceLaborQuantity"
         [currencySymbol]="currencySymbol$ | async"
-        (priceLaborQuantityEvent)="calculatePriceLaborTotal($event)"
+        (priceLaborQuantityEvent)="calculatePriceLabor($event)"
         [isEditable]="true"
       ></mep-price-and-labor>
     </form>

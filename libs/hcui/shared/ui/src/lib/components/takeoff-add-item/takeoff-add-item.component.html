@@ -73,7 +73,7 @@
         [isPriceLaborUnitColumnVisible]="!(estimateLineItem?.isAssembly)"
         [currencySymbol]="currencySymbol"
         [isTotalsCalculationsEnabled]="!(estimateLineItem?.isAssembly)"
-        (priceLaborQuantity)="calculatePriceLaborTotal($event)"
+        (priceLaborQuantityEvent)="calculatePriceLabor($event)"
         [isEditable]="false"
       ></mep-price-and-labor>
     </form>

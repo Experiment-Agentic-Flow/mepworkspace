@@ -30,6 +30,9 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Input() isFeatureBaseManageWBS$: Observable<boolean>;
   @Input() isManageWbsSliderOpened$: Observable<boolean>;
   @Input() userId: string = undefined;
+  @Input()  set priceLabor(value: PriceLaborQuantity) {
+    this.priceLaborQuantity =  {...value};
+  }
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
@@ -38,7 +41,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Output() measureTypeChanged = new EventEmitter();
   @Output() manageWbsOptionClicked = new EventEmitter();
   @Output() cancelManageWbs = new EventEmitter();
-  @Output() priceLaborTotalEvent = new EventEmitter<PriceLaborQuantity>();
+  @Output() priceLaborEvent = new EventEmitter<PriceLaborQuantity>();
 
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
@@ -58,7 +61,11 @@ export class TakeoffAddItemComponent implements OnChanges {
   }
 
   onQuantityEdited(quantity: number) {
+    const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
+    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
+
     this.estimateLineItemQuantityChanged.emit(quantity);
+    this.priceLaborEvent.emit( this.priceLaborQuantity);
   }
 
   onTakeoffItemSubmitted(quantity: number) {
@@ -99,10 +106,9 @@ export class TakeoffAddItemComponent implements OnChanges {
     return ContentViewType;
   }
 
-  calculatePriceLaborTotal(event){
-    debugger;
-    this.priceLaborTotalEvent.emit(event);
-  }
+  calculatePriceLabor(event){
+    this.priceLaborEvent.emit(event);
+    }
 
   private updateLaborAndPriceModel() {
     this.priceLaborQuantity = this.estimateLineItem
