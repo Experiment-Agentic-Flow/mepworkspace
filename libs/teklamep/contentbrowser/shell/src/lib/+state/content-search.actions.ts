@@ -1,5 +1,5 @@
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { createAction, union } from '@ngrx/store';
-import { SearchFilterCategory } from '../models/search-filter-category';
 
 export const updateSearchTerm = createAction('[Content Search] SEARCH_TERM_UPDATE', (payload: string) => ({ payload }));
 
