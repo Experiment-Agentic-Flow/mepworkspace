@@ -3,7 +3,7 @@
   color: white;
 }
 
-.main-container {
+#main-container {
   max-height: calc(100% - 42px);
 }
 
@@ -12,7 +12,7 @@
   color: blue;
 }
 
-.main-content {
+#main-content {
   background: green;
   color: white;
   overflow: auto;
