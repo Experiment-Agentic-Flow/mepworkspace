@@ -720,7 +720,8 @@
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
-      "commit": "Créer et valider"
+      "commit": "Créer et valider",
+      "itemIs": "L'article est basé sur"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
@@ -1513,10 +1514,10 @@
       "finalTotalMarkup": "Total final des suppléments et des taxes",
       "material": "Matériel",
       "labor": "Main d'œuvre",
-      "equipment": "de location",
-      "expenses": "généraux",
+      "equipment": "Matériel de location",
+      "expenses": "Frais généraux",
       "tax": "TVA",
-      "subTotal": "Sous-total",
+      "subtotal": "Sous-total",
       "overhead": "Frais généraux",
       "markup": "Supplément",
       "total": "Total",
@@ -1639,7 +1640,20 @@
     "directCostsPanel": {
       "panelTitleCreate": "Créer un coût",
       "cancelButton": "Annuler",
-      "createButton": "Créer"
+      "createButton": "Créer",
+      "category": "Catégorie",
+      "categoryPlaceholder": "Sélectionner une catégorie",
+      "categoryRequired": "La catégorie est requise",
+      "description": "Description",
+      "descriptionPlaceholder": "Entrer une description",
+      "descriptionRequired": "La description est requise",
+      "status": "Statut",
+      "pricing": "Prix",
+      "quantity": "Quantité",
+      "quantityPlaceholder": "Entrer une quantité",
+      "cost": "Coût",
+      "costPlaceholder": "Entrer un coût",
+      "total": "Total"
     },
     "categories": {
       "generalExpenses": "Frais généraux",
