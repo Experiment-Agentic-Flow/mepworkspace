@@ -404,7 +404,11 @@
       "tags": ["scope:hcui", "type:feature"]
     },
     "shared-drawings-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [ "scope:shared", "type:feature"]
+    },
+    "shared-drawings-data-access": {
+      "tags": [ "scope:shared", "type:data-access"
+      ]
     }
   }
 }
