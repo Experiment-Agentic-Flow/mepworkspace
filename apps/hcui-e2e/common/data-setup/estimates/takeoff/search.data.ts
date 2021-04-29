@@ -15,34 +15,33 @@ export const SearchItemUK = {
 };
 
 export const SearchItemCH = {
-  CatalogNumber: 'PB1010',
-  ItemDescription: 'Polypipe PB1010 90Deg 10mm Elbow&Sleeve',
-  Size: '4.5x25.5mm',
+  CatalogNumber: '10277886',
+  ItemDescription: 'Joint à lèvres en EPDM, pour tuyaux et pièces de formes PP-HM 500 mm',
   Quantity: '5.00',
-  Price: '5.55',
+  Price: '20.00',
   DiscountMultiplier: '1.000',
-  NetPrice: '5.55',
-  Labor: '0.170',
+  NetPrice: '20.00',
+  Labor: '0.000',
   PriceLaborUnit: '1',
-  TotalPrice: '27.75', //price * quantity
-  TotalLabor: '0.850',
+  TotalPrice: '100.00', //price * quantity
+  TotalLabor: '0.000',
   PriceTabPricePerLaborUnit: '1',
   LaborTabPricePerLaborUnit: '1'
 };
 
 export const SearchItemUSElectrical = {
   Keyword: 'elbow',
-  CatalogNumber: '2-1/2_45DEG_EMT',
-  ItemDescription: 'Elbow 45 Degree - EMT',
-  Size: '2-1/2',
+  CatalogNumber: '54C3',
+  ItemDescription: '4" Octagon Plaster Ring w/ Round Opening - Steel',
+  Size: '5/8" D',
   Quantity: '5.00',
-  Price: '5,054.00',
+  Price: '1,905.35',
   DiscountMultiplier: '1.000',
-  NetPrice: '5,054.00',
-  Labor: '50.000',
+  NetPrice: '1,905.35',
+  Labor: '10.000',
   PriceLaborUnit: '100',
-  TotalPrice: '252.70', //price * quantity
-  TotalLabor: '2.500',
+  TotalPrice: '95.27', //price * quantity
+  TotalLabor: '0.500',
   PriceTabPricePerLaborUnit: '100',
   LaborTabPricePerLaborUnit: '100'
 };
@@ -55,4 +54,3 @@ export const searchData = {
     "noResultsText": "No results found"
   },
 }
-

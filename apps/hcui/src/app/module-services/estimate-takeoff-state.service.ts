@@ -34,7 +34,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
   lastUsedNode$: Observable<WbsNode>;
-  isFeatureBaseManageWBS$: Observable<boolean>;
+  isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
 
   constructor(
@@ -82,7 +82,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
-    this.isFeatureBaseManageWBS$ = this.licenseFacade.featureBaseManageWBS$;
+    this.isBaseManageWbsEnabled$ = this.licenseFacade.featureBaseManageWBS$;
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
   }
 

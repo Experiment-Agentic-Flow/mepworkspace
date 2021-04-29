@@ -7,6 +7,7 @@
       <hcworkspace-ok-cancel-buttons
         [primaryButtonTextName]="t('place')"
         [secondaryButtonTextName]="t('close')"
+        [primaryButtonEnableState]="isPrimaryButtonEnabled"
         (primaryMethod)="placeItem()"
         (secondaryMethod)="closeWindow()"
         [boundObjectName]="boundObjectName"

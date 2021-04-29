@@ -1,7 +1,7 @@
 import { using } from 'jasmine-test-cases';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
+import { DirectCostsFacade, Status } from '@hcworkspace/hcui/direct-costs/data-access';
 import { of } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { DirectCostsComponent } from './direct-costs.component';
@@ -18,6 +18,7 @@ describe('DirectCostsComponent', () => {
   @Component({ selector: 'mep-direct-costs-panel', template: '' })
   class DirectCostsPanelStub {
     @Input() isPanelOpened = false;
+    @Input() selectedDirectCost;
   }
 
   beforeEach(async () => {
@@ -46,6 +47,35 @@ describe('DirectCostsComponent', () => {
       spyOn(directCostsFacadeStub, 'togglePanel');
       component.onToggleDirectCostsPanel(isPanelOpened);
       expect(directCostsFacadeStub.togglePanel).toHaveBeenCalledWith(true);
+    });
+
+    const testCases = [
+      {
+        action: 'set',
+        expected: {
+          id: '',
+          category: null,
+          description: '',
+          status: Status.NonApproved,
+          total: null,
+          quantity: null,
+          cost: null,
+          contractId: '',
+        },
+        panelState: 'opened',
+        panelOpened: true,
+      },
+      { action: 'not set', expected: undefined, panelState: 'closed', panelOpened: false },
+    ];
+
+    testCases.forEach((testData) => {
+      it(`should ${testData.action} the selectedDirectCost to empty values when the Direct Costs side panel is ${testData.panelState}`, () => {
+        const expectedSelectedDirectCost = testData.expected;
+
+        component.onToggleDirectCostsPanel(testData.panelOpened);
+
+        expect(component.selectedDirectCost).toEqual(expectedSelectedDirectCost);
+      });
     });
   });
 });

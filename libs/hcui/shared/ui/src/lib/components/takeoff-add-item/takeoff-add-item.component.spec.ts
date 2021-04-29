@@ -45,7 +45,7 @@ describe('TakeoffAddItemComponent', () => {
 
   const translocoPipeStub = <any>{ transform() {} };
 
-  const mockItemQuantityComponent = {
+  const mockItemQuantityComponent = <any>{
     clearQuantityInput() {},
   };
 
@@ -360,13 +360,5 @@ describe('TakeoffAddItemComponent', () => {
     component.onManageWbsClicked();
 
     expect(component.manageWbsOptionClicked.emit).toHaveBeenCalled();
-  });
-
-  it('should emit onCancelManageWbs on cancelManageWbs()', () => {
-    spyOn(component.cancelManageWbs, 'emit');
-
-    component.onCancelManageWbs();
-
-    expect(component.cancelManageWbs.emit).toHaveBeenCalled();
   });
 });

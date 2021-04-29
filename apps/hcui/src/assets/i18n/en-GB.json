@@ -1,5 +1,6 @@
 {
   "save": "Save",
+  "create": "Create",
   "cancel": "Cancel",
   "name": "Name",
   "edit": "Edit",
@@ -16,6 +17,11 @@
   "deleteButton": "Delete",
   "deleteItem": "Delete Item?",
   "warningDelete": "This will permanently delete the item",
+  "quitEdit": "Quit Editing?",
+  "quitCreate": "Quit Creating?",
+  "warningQuit": "Changes you made will not be saved",
+  "quit": "Quit",
+  "stay": "Stay",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -267,7 +273,9 @@
       "updatePricingTitle": "Update Prices",
       "view": "View",
       "showAllRows": "Show All Rows",
-      "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification"
+      "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification",
+      "itemsFilteredOn": "Items filtered on",
+      "clear": "Clear"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -656,7 +664,7 @@
     "discountMultiplierARequiredValue": "Discount multiplier is a required value",
     "netPrice": "Net price must be between 0.00 and 99999.00",
     "laborGreater": "Labour must be a value of 0.0 or greater",
-    "quantityMessage": "Quantity must be a number between 0.00 and 99999.00",
+    "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
     "assemblyQuantityMessage": "Quantity cannot be 0",
     "grid": {
       "catalogueNumber": "Catalogue Number",
@@ -698,17 +706,21 @@
       "takeoffItem": "Takeoff Item",
       "takeoffAssembly": "Takeoff Assembly",
       "assemblyDescription": "Assembly Description",
-      "assemblyDetails": "Assembly details",
+      "assemblyDetails": "Assembly Details",
       "assemblyItemDescription": "Item Description",
       "commit": "Commit",
       "cancel": "Cancel",
       "itemDescription": "Item Description",
       "size": "Size",
-      "catalogNumber": "Catalogue Number"
+      "catalogNumber": "Catalogue Number",
+      "noAssemblyItems": "No assembly items found",
+      "itemIs": "Item Is",
+      "assemblyIs": "Assembly Is"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
-      "commit": "Create and Commit"
+      "commit": "Create and Commit",
+      "itemIs": "Item Is"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
@@ -731,7 +743,7 @@
   "takeoff": {
     "countBased": "Count Based",
     "lengthBased": "Length Based",
-    "itemIs": "Item Is",
+    "assemblyIs": "Assembly Is",
     "addTakeoffButton": "Takeoff",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
@@ -807,12 +819,15 @@
     "breakdown": "Breakdown",
     "system": "System",
     "drawing": "Drawing",
+    "workBreakdown": "Work Breakdown",
     "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
+    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
     "removeBreakdown": "Remove Breakdown",
     "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
     "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
     "factorGrids": {
       "initialHours": "Initial Hours",
       "globalFactor": "Global Factor",
@@ -827,7 +842,11 @@
       "systemBreakdown": "System Breakdown",
       "systemFactor": "System Factor",
       "systemHours": "System Adj. Hours",
-      "totalSystemHours": "Total System Hours"
+      "totalSystemHours": "Total System Hours",
+      "wbsBreakdown": "Work Breakdown",
+      "wbsFactor": "Work Breakdown Factor",
+      "wbsHours": "Work Breakdown Adj. Hours",
+      "totalWbsHours": "Total Work Breakdown Hours"
     },
     "footer": {
       "unfactoredLaborHours": "Unfactored Labour Hours",
@@ -862,6 +881,8 @@
     "industryResetError": "An error occurred, please try again."
   },
   "itemManager": {
+    "namePlaceholder": "Enter name",
+    "industry": "Industry",
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
@@ -904,7 +925,7 @@
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Favourites Lists",
-    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
+    "takeoffListsDuplicateNameMessage": "Please enter a unique favourite list name.",
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
@@ -1449,7 +1470,28 @@
     "priceLaborValidationRangeMessage": "This value must be a number greater than 0"
   },
   "contracts": {
-    "grid": {
+    "overview": {
+      "contractsTitle": "Contracts",
+      "createNewContract":"Create Contract"
+    },
+    "contractsPanel": {
+      "createContractTitle": "Create Contract",
+      "contractId": "ID",
+      "name":"Name",
+      "description":"Description",
+      "status":"Status",
+      "contractIdPlaceholder":"Enter ID",
+      "contractNamePlaceholder":"Enter name",
+      "contractDescriptionPlaceholder":"Enter description",
+      "create":"Create",
+      "cancel":"Cancel"
+    },
+    "contractStatuses": {
+      "inProgress": "In Progress",
+      "onHold": "On Hold",
+      "complete": "Complete"
+    },
+    "list": {
       "id": "ID",
       "name": "Name",
       "description": "Description",
@@ -1557,6 +1599,24 @@
     "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   },
   "procurementLists": {
+    "grid": {
+      "itemType": "Item Type",
+      "catalogNumber": "Catalog Number",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "remainingQuantity": "Remaining Quantity",
+      "priceUnit": "Price Unit",
+      "estimatedPrice": "Estimated Price",
+      "estimatedQuantity": "Estimated Quantity",
+      "price": "Price",
+      "discount%": "Discount %",
+      "netPrice": "Net Price",
+      "procureQuantity": "Procure Quantity",
+      "orderedQuantity": "Ordered Quantity",
+      "supplier": "Supplier",
+      "manufacturer": "Manufacturer",
+      "notes": "Notes"
+    },
     "createProcurementListButton": "[Create Procurement List]",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
@@ -1568,7 +1628,42 @@
     "directCostsPanel": {
       "panelTitleCreate": "Create Cost",
       "cancelButton": "Cancel",
-      "createButton": "Create"
+      "createButton": "Create",
+      "category": "Category",
+      "categoryPlaceholder": "Select category",
+      "categoryRequired": "Category is required",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter description",
+      "descriptionRequired": "Description is required",
+      "status": "Status",
+      "pricing": "Pricing",
+      "quantity": "Quantity",
+      "quantityPlaceholder": "Enter quantity",
+      "cost": "Cost",
+      "costPlaceholder": "Enter cost",
+      "total": "Total"
+    },
+    "categories": {
+      "generalExpenses": "Overheads",
+      "labor": "Labour",
+      "material": "Material",
+      "rentalEquipment": "Prelims",
+      "subContractors": "Sub-contractors"
+    },
+    "statuses": {
+      "approved": "Approved",
+      "nonApproved": "Non approved"
+    },
+    "failedLoadDirectCosts": "Failed to load direct costs",
+    "grid": {
+      "category": "Category",
+      "description": "Description",
+      "status": "Status",
+      "creationDate": "Creation Date",
+      "approvedDate": "Approved Date",
+      "total": "Total",
+      "noData": "No data",
+      "noDataText": "There are no costs here! Click \"Create Cost\" to add your first cost to this list."
     }
   }
 }

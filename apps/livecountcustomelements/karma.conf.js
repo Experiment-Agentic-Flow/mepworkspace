@@ -8,9 +8,14 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: '../../testreports/livecountcustomelements',
+      outputFile: 'livecountcustomelements.xml'
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/apps/livecountcustomelements')
+      dir: join(__dirname, '../../testreports/livecountcustomelements/coverage')
     }
   });
 };

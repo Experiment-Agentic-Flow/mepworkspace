@@ -4,6 +4,7 @@ import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { ContentViewType } from '../../models/content-view-type';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
+import { ItemQuantityComponent } from '../item-quantity/item-quantity.component';
 
 @Component({
   selector: 'mep-takeoff-add-item',
@@ -11,7 +12,7 @@ import { Observable } from 'rxjs';
   styleUrls: ['./takeoff-add-item.component.scss'],
 })
 export class TakeoffAddItemComponent implements OnChanges {
-  @ViewChild('itemQuantity', { static: false }) itemQuantity;
+  @ViewChild('itemQuantity', { static: false }) itemQuantity: ItemQuantityComponent;
 
   @Input() estimateLineItem: EstimateLineItem;
   @Input() viewType: ContentViewType;
@@ -26,8 +27,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Input('panelTopPosition') public panelTopPosition: string = null;
   @Input() showBusy;
   @Input() selectedWbsNode: WbsNode;
-  @Input() isFeatureBaseManageWBS$: Observable<boolean>;
-  @Input() isManageWbsSliderOpened$: Observable<boolean>;
+  @Input() isBaseManageWbsEnabled$: Observable<boolean>;
   @Input() userId: string = undefined;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
@@ -36,7 +36,6 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Output() estimateLineItemQuantityChanged = new EventEmitter<number>();
   @Output() measureTypeChanged = new EventEmitter();
   @Output() manageWbsOptionClicked = new EventEmitter();
-  @Output() cancelManageWbs = new EventEmitter();
 
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
@@ -83,10 +82,6 @@ export class TakeoffAddItemComponent implements OnChanges {
 
   onManageWbsClicked() {
     this.manageWbsOptionClicked.emit();
-  }
-
-  onCancelManageWbs() {
-    this.cancelManageWbs.emit();
   }
 
   onMeasureTypeChanged($event) {

@@ -84,6 +84,7 @@ exports.config = {
   directConnect: true,
   baseUrl: baseTestUrl,
   framework: 'jasmine',
+  chromeDriver: '../../node_modules/webdriver-manager/selenium/chromedriver_89.0.4389.23.exe',
 
   SELENIUM_PROMISE_MANAGER: false,
 
