@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angu
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { ContractStatus } from './contract-status.model';
+import { Contract } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-contract-panel',
@@ -10,14 +11,15 @@ import { ContractStatus } from './contract-status.model';
 })
 export class ContractPanelComponent implements OnInit {
   @ViewChild('contractId') contractIdInput;
-  @Input() mode: 'add' | 'edit' = 'add'
+  @Input() mode: 'add' | 'edit' = 'add';
   @Input() opened: boolean;
   @Output() openedChange = new EventEmitter<boolean>();
+  @Output() public createContract = new EventEmitter<Contract>();
 
   contractForm: FormGroup;
   hasSubmit: boolean;
-  contractStatuses:{ value: ContractStatus, text: string }[] = [];
-  selectedStatus: ContractStatus
+  contractStatuses: { value: ContractStatus; text: string }[] = [];
+  selectedStatus: ContractStatus;
 
   get contractId() {
     return this.contractForm.get('contractId');
@@ -27,19 +29,24 @@ export class ContractPanelComponent implements OnInit {
     return this.contractId.errors?.required && (this.contractId.dirty || this.hasSubmit);
   }
 
-  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {
-  }
+  constructor(
+    private formBuilder: FormBuilder, 
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit(): void {
     const translatedStatuses = this.translocoService.translateObject('contracts.contractStatuses');
-    this.contractStatuses.push({ text: translatedStatuses[ContractStatus.InProgress], value: ContractStatus.InProgress });
+    this.contractStatuses.push({
+      text: translatedStatuses[ContractStatus.InProgress],
+      value: ContractStatus.InProgress,
+    });
     this.contractStatuses.push({ text: translatedStatuses[ContractStatus.OnHold], value: ContractStatus.OnHold });
     this.contractStatuses.push({ text: translatedStatuses[ContractStatus.Complete], value: ContractStatus.Complete });
     this.selectedStatus = ContractStatus.InProgress;
 
     this.contractForm = this.createContractFormGroup();
   }
- 
+
   onCancelClicked() {
     this.closePanel();
   }
@@ -56,9 +63,19 @@ export class ContractPanelComponent implements OnInit {
 
   onSubmit() {
     this.hasSubmit = true;
+    const contract: Contract = {
+      id: this.contractForm.get('contractId').value.trim(),
+      description: this.contractForm.get('contractDescription').value ? this.contractForm.get('contractDescription').value.trim() : '',
+      name: this.contractForm.get('contractName').value ? this.contractForm.get('contractName').value.trim() : '',
+      status: this.contractForm.get('contractStatus').value,
+      creationDate: null,
+    };
+
+    this.createContract.emit(contract);
+    this.closePanel();
   }
 
-  private createContractFormGroup() {
+  public createContractFormGroup() {
     return this.formBuilder.group({
       contractId: ['', [Validators.required, Validators.minLength(4)]],
       contractName: [],

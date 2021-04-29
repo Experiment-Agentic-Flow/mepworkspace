@@ -12,7 +12,7 @@ import * as ContractsActions from './contracts.actions';
 describe('ContractsFacade', () => {
   const initialState: ContractsState = {
     contracts: [],
-    contractsLoaded: false
+    contractsLoaded: false,
   };
 
   let store: MockStore<ContractsPartialState>;
@@ -23,9 +23,9 @@ describe('ContractsFacade', () => {
       providers: [
         ContractsFacade,
         provideMockStore({
-          initialState
-        })
-      ]
+          initialState,
+        }),
+      ],
     });
     store = TestBed.inject(Store) as MockStore<ContractsPartialState>;
   });
@@ -37,17 +37,17 @@ describe('ContractsFacade', () => {
         name: 'test 1',
         description: 'description 1',
         creationDate: new Date('02/01/2021'),
-        status: ContractStatus.InProgress
+        status: ContractStatus.InProgress,
       },
       {
         id: '2',
         name: 'test 2',
         description: 'description 2',
         creationDate: new Date('02/03/2021'),
-        status: ContractStatus.Done
-      }
+        status: ContractStatus.Done,
+      },
     ];
-    spyOn(store, 'select').and.callFake(selector => {
+    spyOn(store, 'select').and.callFake((selector) => {
       if (selector === contractsQuery.getContracts) {
         return of(dummyContracts);
       }
@@ -55,12 +55,12 @@ describe('ContractsFacade', () => {
     });
     const facade = new ContractsFacade(store);
     let contracts = [];
-    facade.contracts$.subscribe(receivedContracts => (contracts = receivedContracts));
+    facade.contracts$.subscribe((receivedContracts) => (contracts = receivedContracts));
     expect(contracts).toEqual(dummyContracts);
   });
 
   it('loadedContracts$ should return true if contracts are loaded', () => {
-    spyOn(store, 'select').and.callFake(selector => {
+    spyOn(store, 'select').and.callFake((selector) => {
       if (selector === contractsQuery.getLoadedContractsStatus) {
         return of(true);
       }
@@ -69,13 +69,13 @@ describe('ContractsFacade', () => {
     const facade = new ContractsFacade(store);
     let loadedContractsStatus;
     facade.loadedContractsStatus$.subscribe(
-      receivedLoadedContractsStatus => (loadedContractsStatus = receivedLoadedContractsStatus)
+      (receivedLoadedContractsStatus) => (loadedContractsStatus = receivedLoadedContractsStatus)
     );
     expect(loadedContractsStatus).toEqual(true);
   });
 
   it('loadedContracts$ should return false if contracts are not loaded', () => {
-    spyOn(store, 'select').and.callFake(selector => {
+    spyOn(store, 'select').and.callFake((selector) => {
       if (selector === contractsQuery.getLoadedContractsStatus) {
         return of(false);
       }
@@ -84,7 +84,7 @@ describe('ContractsFacade', () => {
     const facade = new ContractsFacade(store);
     let loadedContractsStatus;
     facade.loadedContractsStatus$.subscribe(
-      receivedLoadedContractsStatus => (loadedContractsStatus = receivedLoadedContractsStatus)
+      (receivedLoadedContractsStatus) => (loadedContractsStatus = receivedLoadedContractsStatus)
     );
     expect(loadedContractsStatus).toEqual(false);
   });
@@ -98,5 +98,22 @@ describe('ContractsFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(ContractsActions.loadContracts());
+  });
+
+  it('createContract$ should dispatch a create contract action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new ContractsFacade(store);
+    const contract: Contract = {
+      id: '01',
+      description: 'test description',
+      name: 'test name',
+      creationDate: null,
+      status: null,
+    };
+
+    facade.createContract(contract);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ContractsActions.createContract({ payload: contract }));
   });
 });

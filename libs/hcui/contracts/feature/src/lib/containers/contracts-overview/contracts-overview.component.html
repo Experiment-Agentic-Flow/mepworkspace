@@ -18,4 +18,4 @@
   </div>
 </div>
 
-<mep-contract-panel id="contractPanel" [(opened)]="isContractPanelOpened" mode="add"> </mep-contract-panel>
+<mep-contract-panel id="contractPanel" [(opened)]="isContractPanelOpened" (createContract)="onCreateContract($event)" mode="add"> </mep-contract-panel>
