@@ -67,4 +67,8 @@ export class ProcurementListComponent implements OnInit, OnDestroy {
   openAddItemsDialog() {
     this.raiseOrderVisible = true;
   }
+
+  closeAddItemsDialog(event) {
+    this.raiseOrderVisible = event;
+  }
 }

@@ -8,6 +8,7 @@
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
     [(visible)]="raiseOrderVisible"
+    (onHidden)="onCancelAddItems($event)"
   >
     <div *dxTemplate="let data of 'content'" class="fill-modal-space">
       <div class="row">
