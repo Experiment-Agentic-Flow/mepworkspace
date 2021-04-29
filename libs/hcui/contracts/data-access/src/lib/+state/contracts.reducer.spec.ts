@@ -42,7 +42,7 @@ describe('Contracts Reducer', () => {
   });
 
   it('LoadContractsFailure - should fail the load of contracts', () => {
-    const loadContractsFailureAction = createAction(ContractsActionTypes.ContractsError);
+    const loadContractsFailureAction = createAction(ContractsActionTypes.LoadContractsFailure);
 
     const newState = contractsReducer(initialState, loadContractsFailureAction());
     expect(newState).toEqual({ ...initialState, contractsLoaded: false });

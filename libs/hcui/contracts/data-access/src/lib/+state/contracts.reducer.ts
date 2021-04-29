@@ -25,7 +25,7 @@ const reducer = createReducer(
     contracts: action.payload,
     contractsLoaded: true
   })),
-  on(ContractsActions.contractsError, (state, action) => ({
+  on(ContractsActions.loadContractsFailure, (state, action) => ({
     ...state,
     contractsLoaded: false
   }))
