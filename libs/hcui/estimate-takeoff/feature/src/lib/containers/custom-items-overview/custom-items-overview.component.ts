@@ -173,7 +173,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   }
 
   calculatePriceLaborTotal(event: PriceLaborQuantity) {
-    debugger;
     this.priceAndLaborService
       .calculateTotalPriceLabor(event.price.price, event.labor.labor, event.quantity, event.priceLaborUnit)
       .subscribe((item) => {
@@ -182,8 +181,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         this.priceLaborTotal.labor.totalLabor = item.totalLabor;
 
       });
-
-    //this.priceLaborTotalEvent.emit(event);
   }
 
   ngOnDestroy(): void {

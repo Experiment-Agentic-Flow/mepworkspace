@@ -7,13 +7,17 @@ import { PriceLaborQuantity } from './../../models/price-labor-quantity';
   styleUrls: ['./price-and-labor.component.scss'],
 })
 export class PriceAndLaborComponent implements OnInit {
-  @Input() priceLaborQuantity: PriceLaborQuantity;
+  @Input()  set priceLaborQuantity(value: PriceLaborQuantity) {
+    this.priceLabor =  {...value};
+  }
+
   @Input() isPriceLaborUnitColumnVisible = true;
   @Input() currencySymbol: string;
   @Input() isTotalsCalculationsEnabled = true;
   @Input() isEditable = false;
   @Output() priceLaborQuantityEvent = new EventEmitter<PriceLaborQuantity>();
 
+  priceLabor: PriceLaborQuantity;
   totalPrice: number;
   totalLabor: number;
 
@@ -23,78 +27,48 @@ export class PriceAndLaborComponent implements OnInit {
     this.updatePriceLaborQuantity();
   }
 
-  ngOnChanges() {
-    this.updatePriceLaborQuantity();
-    this.setTotalPrice();
-    this.setTotalLabor();
-  }
 
-  setTotalPrice() {
-    if (!this.isTotalsCalculationsEnabled) {
-      this.totalPrice = this.priceLaborQuantity.price.totalPrice;
-    } else {
-      this.totalPrice = this.calculateTotal(
-        this.priceLaborQuantity.price.price,
-        this.priceLaborQuantity.quantity,
-        this.priceLaborQuantity.priceLaborUnit,
-        2
-      );
-    }
-    this.priceLaborQuantity.price.totalPrice = this.totalPrice;
-  }
 
-  setTotalLabor() {
-    if (!this.isTotalsCalculationsEnabled) {
-      this.totalLabor = this.priceLaborQuantity.labor.totalLabor;
-    } else {
-      this.totalLabor = this.calculateTotal(
-        this.priceLaborQuantity.labor.labor,
-        this.priceLaborQuantity.quantity,
-        this.priceLaborQuantity.priceLaborUnit,
-        3
-      );
-    }
-    this.priceLaborQuantity.labor.totalLabor = this.totalLabor;
-  }
   onPriceChanged(event) {
-    debugger;
     this.emitTotalPriceLaborEvent(
       event.target.value,
-      this.priceLaborQuantity.labor.labor,
-      this.priceLaborQuantity.quantity,
-      this.priceLaborQuantity.priceLaborUnit
+      this.priceLabor.labor.labor,
+      this.priceLabor.quantity,
+      this.priceLabor.priceLaborUnit
+    );
+  }
+  onLaborChanged(event) {
+    this.emitTotalPriceLaborEvent(
+      this.priceLabor.price.price,
+      event.target.value,
+      this.priceLabor.quantity,
+      this.priceLabor.priceLaborUnit
     );
   }
 
-  private calculateTotal(unit: number, quantity: number, priceLaborUnit: number, decimals: number): number {
-    return unit && priceLaborUnit ? this.roundToDecimals((unit * quantity) / priceLaborUnit, decimals) : 0;
+  onPriceLaborUnitChanged(event) {
+    this.emitTotalPriceLaborEvent(
+      this.priceLabor.price.price,
+      this.priceLabor.labor.labor,
+      this.priceLabor.quantity,
+      event.target.value
+    );
   }
 
   private emitTotalPriceLaborEvent(price: number, labor: number, quantity: number, priceLaborUnit: number) {
-    this.priceLaborQuantity.price.price = price;
-    this.priceLaborQuantity.labor.labor = labor;
-    this.priceLaborQuantity.quantity = quantity;
-    this.priceLaborQuantity.priceLaborUnit = priceLaborUnit;
-    debugger;
-    this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
-  }
-
-  // private  emitTotalLaborEvent(unit: number, quantity: number, priceLaborUnit: number){
-  //   this.priceLaborQuantity.labor.labor = unit;
-  //   this.priceLaborQuantity.quantity = quantity;
-  //   this.priceLaborQuantity.priceLaborUnit = priceLaborUnit;
-  //   debugger;
-  //   this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
-  // }
-
-  private roundToDecimals(value: number, decimals: number): number {
-    const p = Math.pow(10, decimals);
-    return Math.round(value * p) / p;
+    this.priceLabor.price.price = price;
+    this.priceLabor.labor.labor = labor;
+    this.priceLabor.quantity = quantity;
+    this.priceLabor.priceLaborUnit = priceLaborUnit;
+    this.priceLaborQuantityEvent.emit(this.priceLabor);
   }
 
   private updatePriceLaborQuantity() {
-    this.priceLaborQuantity.price.price = this.priceLaborQuantity.price.price || 0;
-    this.priceLaborQuantity.labor.labor = this.priceLaborQuantity.labor.labor || 0;
-    this.priceLaborQuantity.priceLaborUnit = this.priceLaborQuantity.priceLaborUnit || 0;
+
+    this.priceLabor.price.price = this.priceLabor.price.price || 0;
+    this.priceLabor.price.totalPrice = this.priceLabor.price.totalPrice || 0;
+    this.priceLabor.labor.labor = this.priceLabor.labor.labor || 0;
+    this.priceLabor.labor.totalLabor = this.priceLabor.labor.totalLabor || 0;
+    this.priceLabor.priceLaborUnit = this.priceLabor.priceLaborUnit || 0;
   }
 }
