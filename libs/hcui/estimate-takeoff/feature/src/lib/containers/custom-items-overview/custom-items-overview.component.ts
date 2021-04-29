@@ -172,7 +172,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.stateService.toggleManageWbsSlider(isOpened);
   }
 
-  calculatePriceLaborTotal(event: PriceLaborQuantity) {
+  calculateTotalPriceLabor(event: PriceLaborQuantity) {
     this.priceAndLaborService
       .calculateTotalPriceLabor(event.price.price, event.labor.labor, event.quantity, event.priceLaborUnit)
       .subscribe((item) => {

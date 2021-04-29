@@ -25,8 +25,8 @@
   (cancelManageWbs)="toggleManageWbsSlider(false)"
   [panelTopPosition]="'95px'"
   [panelHeight]="'calc(100% - 95px)'"
-  (priceLaborTotalEvent)="calculatePriceLaborTotal($event)"
-   [priceLaborTotal] ="priceLaborTotal"
+  (priceLaborEvent)="calculateTotalPriceLabor($event)"
+  [priceLabor] ="priceLaborTotal"
 ></mep-takeoff-add-custom-item>
 <mep-takeoff-add-item
   id="takeoffItemSlider"
@@ -45,6 +45,7 @@
   [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   (cancelManageWbs)="toggleManageWbsSlider(false)"
-  (priceLaborTotalEvent)="calculatePriceLaborTotal($event)"
+  (priceLaborEvent)="calculateTotalPriceLabor($event)"
+  [priceLabor] ="priceLaborTotal"
 
 ></mep-takeoff-add-item>

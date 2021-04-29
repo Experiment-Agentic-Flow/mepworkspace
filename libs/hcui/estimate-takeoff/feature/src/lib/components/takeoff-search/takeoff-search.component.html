@@ -20,5 +20,6 @@
     (cancelManageWbs)="toggleManageWbsSlider(false)"
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
     [userId]="userId"
+    (priceLaborEvent)="calculatePriceLaborTotal($event)"
   ></mep-takeoff-add-item>
 </div>

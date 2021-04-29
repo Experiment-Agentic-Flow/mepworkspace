@@ -50,11 +50,11 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       this.priceLaborQuantity.quantity = this._quantity || 0;
     }
   }
-  @Input()  set priceLaborTotal(value: PriceLaborQuantity) {
+  @Input()  set priceLabor(value: PriceLaborQuantity) {
     this.priceLaborQuantity =  {...value};
   }
 
-  @Output() priceLaborTotalEvent = new EventEmitter<PriceLaborQuantity>();
+  @Output() priceLaborEvent = new EventEmitter<PriceLaborQuantity>();
 
   _quantity;
   itemForm: FormGroup;
@@ -242,7 +242,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
     this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
     this.formUpdated.emit(this.mapToEstimateItem());
-    this.priceLaborTotalEvent.emit( this.priceLaborQuantity);
+    this.priceLaborEvent.emit( this.priceLaborQuantity);
   }
 
   public onFormChange(){
@@ -256,7 +256,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   onCancelManageWbs() {
     this.cancelManageWbs.emit();
   }
-  calculatePriceLaborTotal(event){
-    this.priceLaborTotalEvent.emit(event);
+  calculatePriceLabor(event){
+    this.priceLaborEvent.emit(event);
   }
 }
