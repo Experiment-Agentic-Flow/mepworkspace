@@ -5976,7 +5976,8 @@
             "main": "libs/shared/drawings/feature/src/test.ts",
             "tsConfig": "libs/shared/drawings/feature/tsconfig.spec.json",
             "karmaConfig": "libs/shared/drawings/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-drawings-feature"]
         }
       },
       "schematics": {
@@ -6011,9 +6012,7 @@
             "tsConfig": "libs/shared/drawings/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/drawings/data-access/karma.conf.js"
           },
-          "outputs": [
-            "testreports/shared-drawings-data-access"
-          ]
+          "outputs": ["testreports/shared-drawings-data-access"]
         }
       },
       "schematics": {
