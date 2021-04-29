@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { TakeoffListsComponent } from './takeoff-lists.component';
 import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -11,22 +11,46 @@ import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { StateService } from '../../application-services/state.service';
+import { FavouritesGridConfigFactory } from './configuration/favourites-grid-config-factory';
+import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 
-class MockItemManagerFacade {
-  addTakeoffList = undefined;
-  loadTakeoffLists = jasmine.createSpy('loadTakeoffLists');
-  setSelectedArea = jasmine.createSpy();
-  get takeoffLists$() {
-    return of();
-  }
-  setHeader(header: string) {}
-  setBreadcrumbs(breadcrumbs: string) {}
-}
+
 
 describe('TakeoffListsComponent', () => {
-  beforeEach(async(() => {
-    const itemManagerFacade = new MockItemManagerFacade();
+  let component: TakeoffListsComponent;
+  let fixture: ComponentFixture<TakeoffListsComponent>;
+  beforeEach(() => {
 
+    const favouritesGridFactoryStub = {
+      getGridOptions() {return {
+        editing: {
+          mode:""
+        },
+        scrolling: {
+          showScrollbar:"",
+          rowRenderingMode: "",
+          mode: ""
+        },
+        paging:{
+          pageSize: 0
+        },
+        remoteOperations: false,
+        wordWrapEnabled: true,
+        hoverStateEnabled: false
+
+      } }
+    }
+
+    const itemManagerFacadeStub = {
+      addTakeoffList: undefined,
+      loadTakeoffLists() {}, 
+      setSelectedArea() {},
+      takeoffLists$: of(<any>[]),
+      setHeader(header: string) {},
+      setBreadcrumbs(breadcrumbs: string) {}
+    
+    }
+   
     const itemManagerStateService = {
       companyIndustry$: of("Electrical")
     }
@@ -59,9 +83,10 @@ describe('TakeoffListsComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ItemManagerFacade, useValue: itemManagerFacade },
+        { provide: ItemManagerFacade, useValue: itemManagerFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => itemManagerStateService },
+        { provide: FavouritesGridConfigFactory, useFactory: () => favouritesGridFactoryStub },
         {
           provide: TRANSLOCO_LOADER,
           useFactory: () => {
@@ -73,32 +98,85 @@ describe('TakeoffListsComponent', () => {
           }
         }
       ]
-    }).compileComponents();
-  }));
+    });
+
+    fixture = TestBed.createComponent(TakeoffListsComponent);
+    component = fixture.componentInstance;
+  });
 
   beforeEach(() => {});
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(TakeoffListsComponent);
-    const component = fixture.componentInstance;
-
     expect(component).toBeTruthy();
   });
 
   describe('Constructor', () => {
     it('should set the companyIndustry', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
-      const component = fixture.componentInstance;
-  
       expect(component.companyIndustry).toBe("Electrical");
+    });
+
+    it('should set the currently active area to be Takeoff Lists', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      spyOn(itemManagerFacade,'setSelectedArea');
+
+      TestBed.createComponent(TakeoffListsComponent);
+      expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({
+        id: '',
+        isItemList: false,
+        type: AreaType.TakeoffLists
+      });
+    });
+
+    it('should call loadTakeoffLists', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      spyOn(itemManagerFacade,'loadTakeoffLists');
+
+      TestBed.createComponent(TakeoffListsComponent);
+      expect(itemManagerFacade.loadTakeoffLists).toHaveBeenCalled();
+    });
+
+    it('should set the gridoptions', () => {
+      const gridConfigFactory = TestBed.inject(FavouritesGridConfigFactory);
+      spyOn(gridConfigFactory,'getGridOptions').and.returnValue(<any>{
+        editing: {
+          mode:""
+        },
+        scrolling: {
+          showScrollbar:"",
+          rowRenderingMode: "",
+          mode: ""
+        },
+        paging:{
+          pageSize: 0
+        },
+        remoteOperations: false,
+        wordWrapEnabled: true,
+        hoverStateEnabled: false
+      });
+
+      TestBed.createComponent(TakeoffListsComponent);
+      expect(gridConfigFactory.getGridOptions).toHaveBeenCalled();
+      expect(component.gridOptions).toEqual(<any>{
+        editing: {
+          mode:'cell'
+        },
+        scrolling: {
+          showScrollbar:"onHover",
+          rowRenderingMode: "virtual",
+          mode: "virtual"
+        },
+        paging:{
+          pageSize: 100
+        },
+        remoteOperations: true,
+        wordWrapEnabled: false,
+        hoverStateEnabled: true
+      })
     });
   });
 
   describe('ngOnInit', () => {
-    it('Should create an array of industries', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
-      const component = fixture.componentInstance;
-  
+    it('Should create an array of industries', () => {    
       component.ngOnInit();
 
       expect(component.industryList).toEqual([
@@ -106,10 +184,63 @@ describe('TakeoffListsComponent', () => {
         { industry: "Electrical", localisedIndustry: "region.electrical" }
       ]);
     });
+
+    it('Should set hasFavourites to true if the favourites list is greater or equal to one', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.takeoffLists$ = of(<any>[{id: "12346", industry: "Electrical"}]);   
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      component.hasFavourites = false;
+
+      fixture.detectChanges();
+
+      expect(component.hasFavourites).toBe(true);
+    });
+
+    it('Should set hasFavourites to false if the favourites list is empty', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.takeoffLists$ = of(<any>[]);  
+
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      component.hasFavourites = true;
+
+     
+      fixture.detectChanges();
+      expect(component.hasFavourites).toBe(false);
+     
+    });
+
+    it('Should set hasFavourites to false if the favourites list is null', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.takeoffLists$ = of(null);  
+       
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      component.hasFavourites = true;
+
+     
+      fixture.detectChanges();
+      expect(component.hasFavourites).toBe(false);
+     
+    });
+
+    it('Should set gridOptions datasource to the takeoffLists and isDataLoaded to true', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.takeoffLists$ = of(<any>[{id: "12346", industry: "Electrical"}]);   
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      component.hasFavourites = false;
+
+      fixture.detectChanges();
+
+      expect(component.isDataLoaded).toBe(true);
+      expect(component.gridOptions.dataSource).toEqual(<any>[{id: "12346", industry: "region.electrical"}]);
+    });
   });
 
   describe('ngOnDestroy', () => {
-    it('Should set alive to false on destroy', () => {
+    it('Should set isAlive to false on destroy', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -121,8 +252,6 @@ describe('TakeoffListsComponent', () => {
 
   describe('Modal Submit Button', () => {
     it('should be disabled if there is no input or only empty/whitespace', () => {
-      const fixture = TestBed.createComponent(TakeoffListsComponent);
-      const component = fixture.componentInstance;
       const test1 = component.submitButtonIsEnabled(null);
       const test2 = component.submitButtonIsEnabled('');
       const test3 = component.submitButtonIsEnabled('  ');
@@ -232,17 +361,6 @@ describe('TakeoffListsComponent', () => {
       expect(component.modalParameters.input).toBeNull();
     });
   }); 
-
-  it('should set the currently active area to be Takeoff Lists', () => {
-    const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-
-    TestBed.createComponent(TakeoffListsComponent);
-    expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({
-      id: '',
-      isItemList: false,
-      type: AreaType.TakeoffLists
-    });
-  });
 
   describe('editItem', () => {
     it('should throw not implemented error', () => {

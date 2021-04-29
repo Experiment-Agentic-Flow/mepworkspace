@@ -67,12 +67,11 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
 
     //added delay to test busy spinner
     this.favouriteLists$.pipe(
-      takeWhile(() => this.isAlive),
-      delay(1000)).subscribe((list) => {
+      takeWhile(() => this.isAlive)).subscribe((list) => {
       this.hasFavourites =  list?.length > 0;
 
       //set the industry based on the localised value
-      list.forEach((item) => {
+      list?.forEach((item) => {
         item.industry = this.translocoService.translate(`region.${item.industry.toLowerCase()}`);        
       });
 
