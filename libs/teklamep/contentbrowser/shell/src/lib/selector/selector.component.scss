@@ -7,7 +7,7 @@
   box-sizing: border-box;
   background: $col_gray_light;
   grid-template-columns: 250px 1fr;
-  grid-template-rows: 50px 1fr;
+  grid-template-rows: 18px 1fr;
   grid-column-gap: 8px;
   grid-row-gap: 8px;
   grid-template-areas:
@@ -17,6 +17,13 @@
   .navbar-area {
     background: $col_gray_light;
     grid-area: navbar;
+    font-size: 12px;
+    position: relative;
+
+    .navbar-selector {
+      position: absolute;
+      bottom: 0;
+    }
   }
 
   .categories-area {
