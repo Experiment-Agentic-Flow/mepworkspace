@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FavouritesGridConfigFactory } from './favourites-grid-config-factory';
 import { FavouritesGridConfig } from './Favourites-grid.config';
