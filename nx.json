@@ -402,6 +402,9 @@
     },
     "hcui-wbs-feature": {
       "tags": ["scope:hcui", "type:feature"]
+    },
+    "shared-drawings-feature": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }
