@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
-import { DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
+import { DirectCost, DirectCostsFacade, Status } from '@hcworkspace/hcui/direct-costs/data-access';
 
 @Component({
   selector: 'mep-direct-costs',
@@ -9,6 +9,7 @@ import { DirectCostsFacade } from '@hcworkspace/hcui/direct-costs/data-access';
 })
 export class DirectCostsComponent implements OnInit {
   isPanelOpened$: Observable<boolean>;
+  selectedDirectCost: DirectCost;
 
   constructor(private directCostsFacade: DirectCostsFacade) {}
 
@@ -18,5 +19,18 @@ export class DirectCostsComponent implements OnInit {
 
   onToggleDirectCostsPanel(isPanelOpened: boolean) {
     this.directCostsFacade.togglePanel(isPanelOpened);
+
+    if (isPanelOpened) {
+      this.selectedDirectCost = {
+        id: '',
+        category: null,
+        description: '',
+        status: Status.NonApproved,
+        total: null,
+        quantity: null,
+        cost: null,
+        contractId: '',
+      };
+    }
   }
 }

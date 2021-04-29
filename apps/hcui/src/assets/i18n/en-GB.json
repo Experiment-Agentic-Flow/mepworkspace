@@ -719,7 +719,8 @@
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
-      "commit": "Create and Commit"
+      "commit": "Create and Commit",
+      "itemIs": "Item Is"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
@@ -879,9 +880,9 @@
     "industryResetSuccessfully": "Industry successfully reset",
     "industryResetError": "An error occurred, please try again."
   },
-  "itemManager": {   
+  "itemManager": {
     "namePlaceholder": "Enter name",
-    "industry": "Industry",   
+    "industry": "Industry",
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
@@ -1639,7 +1640,20 @@
     "directCostsPanel": {
       "panelTitleCreate": "Create Cost",
       "cancelButton": "Cancel",
-      "createButton": "Create"
+      "createButton": "Create",
+      "category": "Category",
+      "categoryPlaceholder": "Select category",
+      "categoryRequired": "Category is required",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter description",
+      "descriptionRequired": "Description is required",
+      "status": "Status",
+      "pricing": "Pricing",
+      "quantity": "Quantity",
+      "quantityPlaceholder": "Enter quantity",
+      "cost": "Cost",
+      "costPlaceholder": "Enter cost",
+      "total": "Total"
     },
     "categories": {
       "generalExpenses": "Overheads",
