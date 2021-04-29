@@ -39,7 +39,7 @@ import {
   CustomSizeData
 } from '@hcworkspace/hcui/picklist/data-access';
 import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/hcui/drawings/feature';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('TakeoffTicksheetComponent', () => {
   const mockAuditTrail: AuditTrailRecord[] = [

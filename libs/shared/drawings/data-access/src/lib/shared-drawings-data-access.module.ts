@@ -14,10 +14,10 @@ import { DrawingsEffects } from './+state/drawings.effects';
     EffectsModule.forFeature([DrawingsEffects]),
   ]
 })
-export class HcuiDrawingsDataAccessModule {
-  static forRoot(config: DrawingsDataAccessConfig): ModuleWithProviders<HcuiDrawingsDataAccessModule> {
+export class SharedDrawingsDataAccessModule {
+  static forRoot(config: DrawingsDataAccessConfig): ModuleWithProviders<SharedDrawingsDataAccessModule> {
     return {
-      ngModule: HcuiDrawingsDataAccessModule,
+      ngModule: SharedDrawingsDataAccessModule,
       providers: [{ provide: DrawingsDataAccessConfig, useValue: config }]
     };
   }
