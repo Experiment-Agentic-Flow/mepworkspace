@@ -143,8 +143,8 @@
       "@hcworkspace/teklamep/contentbrowser/util": ["libs/teklamep/contentbrowser/util/src/index.ts"],
       "@hcworkspace/teklamep/shared/entity-details": ["libs/teklamep/shared/entity-details/src/index.ts"],
       "@hcworkspace/teklamep/shared/entity-list": ["libs/teklamep/shared/entity-list/src/index.ts"],
-      "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"]
-      
+      "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"],
+      "@hcworkspace/shared/drawings/feature": ["libs/shared/drawings/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
