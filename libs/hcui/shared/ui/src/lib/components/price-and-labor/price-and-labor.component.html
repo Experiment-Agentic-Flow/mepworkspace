@@ -16,32 +16,34 @@
       </thead>
       <tbody>
         <tr>
-          <td>
+          <td [ngClass]="{ 'editable-cell': isEditable }">
             <input
               value="{{
-                priceLabor.price.price
-                  | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                priceLabor.price.price | translocoDecimal: { minimumFractionDigits: 5, maximumFractionDigits: 5 }
               }}"
               [readonly]="!isEditable"
               (change)="onPriceChanged($event)"
-              [ngClass]="{ 'read-only-cell': !isEditable }"
+              [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
               [attr.data-test-field]="'price'"
+              (blur)="onEndPriceEditing($event)"
             />
           </td>
-          <td *ngIf="isPriceLaborUnitColumnVisible">
+          <td *ngIf="isPriceLaborUnitColumnVisible" [ngClass]="{ 'editable-cell': isEditable }">
             <input
               value="{{ priceLabor.priceLaborUnit }}"
               [readonly]="!isEditable"
               (change)="onPriceLaborUnitChanged($event)"
-              [ngClass]="{ 'read-only-cell': !isEditable }"
+              [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
               [attr.data-test-field]="'priceLaborUnit'"
             />
           </td>
           <td>
             <input
-              value="{{ priceLabor.price.totalPrice | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}"
+              value="{{
+                priceLabor.price.totalPrice | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+              }}"
               readonly
-              class="read-only-cell"
+              class="read-only-input"
               [attr.data-test-field]="'totalPrice'"
             />
           </td>
@@ -66,32 +68,33 @@
       </thead>
       <tbody>
         <tr>
-          <td>
+          <td [ngClass]="{ 'editable-cell': isEditable }">
             <input
               value="{{
-                priceLabor.labor.labor
-                  | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
+                priceLabor.labor.labor | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
               }}"
               [readonly]="!isEditable"
               (change)="onLaborChanged($event)"
-              [ngClass]="{ 'read-only-cell': !isEditable }"
+              [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
               [attr.data-test-field]="'labor'"
             />
           </td>
-          <td *ngIf="isPriceLaborUnitColumnVisible">
+          <td *ngIf="isPriceLaborUnitColumnVisible" [ngClass]="{ 'editable-cell': isEditable }">
             <input
               value="{{ priceLabor.priceLaborUnit }}"
               [readonly]="!isEditable"
               (change)="onPriceLaborUnitChanged($event)"
-              [ngClass]="{ 'read-only-cell': !isEditable }"
+              [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
               [attr.data-test-field]="'priceLaborUnit'"
             />
           </td>
           <td>
             <input
-              value="{{ priceLabor.labor.totalLabor | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}"
+              value="{{
+                priceLabor.labor.totalLabor | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
+              }}"
               readonly
-              class="read-only-cell"
+              class="read-only-input"
               [attr.data-test-field]="'totalLabor'"
             />
           </td>
