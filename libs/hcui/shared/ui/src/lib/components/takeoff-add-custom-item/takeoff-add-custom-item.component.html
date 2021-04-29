@@ -19,10 +19,16 @@
   </ng-template>
   <ng-template #panelContent>
     <form autocomplete="off" [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()" (change)="onFormChange()">
-      <mep-item-catalog-description #itemCatalogDescription [form]="itemForm" [isFormSubmitted]="isFormSubmitted" (itemDescriptionChanged)="handleCustomItemDescriptionChanged($event)">
+      <mep-item-catalog-description
+        #itemCatalogDescription
+        [form]="itemForm"
+        [isFormSubmitted]="isFormSubmitted"
+        (itemDescriptionChanged)="handleCustomItemDescriptionChanged($event)"
+      >
       </mep-item-catalog-description>
       <div class="quantity-form-container">
-        <mep-item-quantity *ngIf="!forGraphicalTakeoff"
+        <mep-item-quantity
+          *ngIf="!forGraphicalTakeoff"
           [parentId]="'-takeoff-add-custom-item-nongraphical'"
           [submitButtonText]="t('commit')"
           [showCancelButton]="false"
@@ -30,7 +36,8 @@
           (quantitySubmitted)="onFormSubmit()"
           (measureTypeChanged)="onMeasureTypeChanged($event)"
         ></mep-item-quantity>
-        <mep-item-quantity *ngIf="forGraphicalTakeoff"
+        <mep-item-quantity
+          *ngIf="forGraphicalTakeoff"
           #itemQuantity
           [parentId]="'-takeoff-add-custom-item-graphical'"
           [submitButtonText]="t('commit')"
@@ -46,7 +53,15 @@
         ></mep-item-quantity>
       </div>
       <div class="wbs-form" *ngIf="featureWbs">
-        <mep-work-breakdown-selection *ngIf="featureWbs" #workBreakdownSelection [form]="itemForm" [items]="wbsNodes$ | async" [selectedItem]="selectedWbsNode" [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async" (onManageWbsOptionClicked)="onManageWbsClicked()">
+        <mep-work-breakdown-selection
+          *ngIf="featureWbs"
+          #workBreakdownSelection
+          [form]="itemForm"
+          [items]="wbsNodes$ | async"
+          [selectedItem]="selectedWbsNode"
+          [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async"
+          (onManageWbsOptionClicked)="onManageWbsClicked()"
+        >
         </mep-work-breakdown-selection>
       </div>
       <mep-item-details
@@ -58,21 +73,21 @@
         [showFieldAsDropdown]="false"
       >
       </mep-item-details>
+
       <!-- <mep-pricing-labor
         [currencySymbol]="currencySymbol$ | async"
-        [editable]="true"
+        [isEditable]="true"
         [(priceLaborQuantity)]="priceLaborQuantity"
         (priceLaborQuantity)="calculatePriceLaborTotal($event)"
       >
       </mep-pricing-labor> -->
 
       <mep-price-and-labor
-      [priceLaborQuantity]="priceLaborQuantity"
-      [currencySymbol]="currencySymbol$ | async"
-      (priceLaborQuantityEvent)="calculatePriceLaborTotal($event)"
-      [isEditable]="true"
-    ></mep-price-and-labor>
-
+        [priceLaborQuantity]="priceLaborQuantity"
+        [currencySymbol]="currencySymbol$ | async"
+        (priceLaborQuantityEvent)="calculatePriceLaborTotal($event)"
+        [isEditable]="true"
+      ></mep-price-and-labor>
     </form>
   </ng-template>
 </mep-slider-panel>

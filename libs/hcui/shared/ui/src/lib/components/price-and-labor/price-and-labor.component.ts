@@ -7,8 +7,8 @@ import { PriceLaborQuantity } from './../../models/price-labor-quantity';
   styleUrls: ['./price-and-labor.component.scss'],
 })
 export class PriceAndLaborComponent implements OnInit {
-  @Input()  set priceLaborQuantity(value: PriceLaborQuantity) {
-    this.priceLabor =  {...value};
+  @Input() set priceLaborQuantity(value: PriceLaborQuantity) {
+    this.priceLabor = { ...value };
   }
 
   @Input() isPriceLaborUnitColumnVisible = true;
@@ -26,9 +26,6 @@ export class PriceAndLaborComponent implements OnInit {
   ngOnInit() {
     this.updatePriceLaborQuantity();
   }
-
-
-
   onPriceChanged(event) {
     this.emitTotalPriceLaborEvent(
       event.target.value,
@@ -64,7 +61,6 @@ export class PriceAndLaborComponent implements OnInit {
   }
 
   private updatePriceLaborQuantity() {
-
     this.priceLabor.price.price = this.priceLabor.price.price || 0;
     this.priceLabor.price.totalPrice = this.priceLabor.price.totalPrice || 0;
     this.priceLabor.labor.labor = this.priceLabor.labor.labor || 0;
