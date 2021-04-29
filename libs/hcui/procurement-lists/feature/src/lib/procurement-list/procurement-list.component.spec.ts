@@ -9,12 +9,13 @@ import { Component, Input } from '@angular/core';
 import { ProcurementListsFacade } from '@hcworkspace/hcui/procurement-lists/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
+import { using } from 'jasmine-test-cases';
 
 describe('ProcurementListComponent', () => {
   let component: ProcurementListComponent;
   let fixture: ComponentFixture<ProcurementListComponent>;
   let procurementListsFacadeStub: ProcurementListsFacade;
- 
+
   const purchaseOrdersMock: PurchaseOrder[] = [
     {
       id: '111',
@@ -27,7 +28,7 @@ describe('ProcurementListComponent', () => {
       internalNotes: 'Notes',
       externalNotes: 'External Notes',
       contact: null,
-      site: null
+      site: null,
     },
     {
       id: '112',
@@ -40,10 +41,10 @@ describe('ProcurementListComponent', () => {
       internalNotes: 'Notes',
       externalNotes: 'External Notes',
       contact: null,
-      site: null
+      site: null,
     },
   ];
-  
+
   @Component({ selector: 'mep-procurement-lists-panel', template: '' })
   class ProcurementListsPanelStub {
     @Input() isPanelOpen;
@@ -77,7 +78,7 @@ describe('ProcurementListComponent', () => {
     },
     get purchaseOrders$() {
       return of(purchaseOrdersMock);
-    }
+    },
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
@@ -86,7 +87,12 @@ describe('ProcurementListComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ProcurementListComponent, ProcurementListsPanelStub, ProcurementListRaiseOrderStub, MockComponent(ProcurementListGridComponent)],
+      declarations: [
+        ProcurementListComponent,
+        ProcurementListsPanelStub,
+        ProcurementListRaiseOrderStub,
+        MockComponent(ProcurementListGridComponent),
+      ],
       imports: [TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -167,7 +173,7 @@ describe('ProcurementListComponent', () => {
   });
 
   it('should load draft purchase orders', () => {
-    spyOn(procurementListsFacadeStub,'loadPurchaseOrders');
+    spyOn(procurementListsFacadeStub, 'loadPurchaseOrders');
     const expectedPurchaseOrders = [
       {
         id: '111',
@@ -180,14 +186,14 @@ describe('ProcurementListComponent', () => {
         internalNotes: 'Notes',
         externalNotes: 'External Notes',
         contact: null,
-        site: null
-      }
+        site: null,
+      },
     ];
     const fixture = TestBed.createComponent(ProcurementListComponent);
     fixture.detectChanges();
 
     let filteredPurchaseOrders: PurchaseOrder[];
-    component.purchaseOrders$.subscribe(data => filteredPurchaseOrders = data);
+    component.purchaseOrders$.subscribe((data) => (filteredPurchaseOrders = data));
 
     expect(procurementListsFacadeStub.loadPurchaseOrders).toHaveBeenCalledTimes(1);
     expect(filteredPurchaseOrders).toEqual(expectedPurchaseOrders);
@@ -199,5 +205,13 @@ describe('ProcurementListComponent', () => {
     component.openAddItemsDialog();
 
     expect(component.raiseOrderVisible).toEqual(true);
+  });
+
+  using.cases(true, false).it('closeAddItemsDialog() should set raiseOrderVisible to value from event', (event) => {
+    expect(component.raiseOrderVisible).toEqual(false);
+
+    component.closeAddItemsDialog(event);
+
+    expect(component.raiseOrderVisible).toEqual(event);
   });
 });

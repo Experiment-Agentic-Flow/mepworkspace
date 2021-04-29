@@ -33,6 +33,6 @@
 <mep-procurement-list-raise-order
   [raiseOrderVisible]="raiseOrderVisible"
   [purchaseOrders]="purchaseOrders$ | async"
-  (closeDialog)="closeAddItemsDialog()"
+  (closeDialog)="closeAddItemsDialog($event)"
 >
 </mep-procurement-list-raise-order>
