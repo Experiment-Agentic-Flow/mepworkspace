@@ -1,4 +1,4 @@
-<!-- <div fxFlexFill fxLayout="column" [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100" *transloco="let t; read:'menu'">
+<div fxFlexFill fxLayout="column" [mepBusy]="showBusy$ | async" mepBusySize="large" *transloco="let t; read:'menu'">
   <div fxFlex="42px" fxLayoutAlign="start center">
     <mep-top-navigation (hamburgerButtonIsClicked)="hamburgerClickEventHandler($event)"></mep-top-navigation>
   </div>
@@ -7,59 +7,11 @@
     <div [fxFlex]="sidebarWidth">
       <mep-left-navigation></mep-left-navigation>
     </div>
-    <div fxFlex class="container-fluid h-100" id="main-content">
+    <div fxFlex id="main-content">
       <router-outlet></router-outlet>
     </div>
   </div>
 </div>
 
 <!--<mep-version></mep-version> -->
-<!--<hotkeys-cheatsheet></hotkeys-cheatsheet> -->
-
-<div class="content" fxLayout="column" fxFlexFill>
-  <div fxFlex="42px" class="header">
-    header
-  </div>
-  <div fxFlex fxFlexFill fxLayout="row" class="main-container">
-    <div fxFlex="229px" class="sidebar">
-      sidebar
-    </div>
-    <div fxFlex class="main-content">
-      <h1>main content</h1>
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed odio
-      lacus, vehicula vel ex sit amet, ullamcorper consectetur eros. Proin
-      ullamcorper a nisl quis rhoncus. Vestibulum ultrices fringilla sem, id
-      aliquam nulla congue a. Proin mi ligula, luctus sit amet dictum nec,
-      imperdiet et arcu. Sed sit amet arcu elit. Pellentesque et
-      sollicitudin leo. Proin id urna eleifend, malesuada tortor non, varius
-      nibh. Class aptent taciti sociosqu ad litora torquent per conubia
-      nostra, per inceptos himenaeos. Aliquam tincidunt a nisi tincidunt
-      auctor. Sed nec nisi nec nibh vestibulum feugiat ac quis lectus.
-      Pellentesque habitant morbi tristique senectus et netus et malesuada
-      fames ac turpis egestas. Pellentesque dolor leo, malesuada sed gravida
-      ac, pellentesque in sapien. Sed luctus sem et urna viverra vestibulum.
-      Class aptent taciti sociosqu ad litora torquent per conubia nostra,
-      per inceptos himenaeos. Praesent nunc felis, molestie a sagittis sit
-      amet, laoreet eget purus. Mauris sodales vel mauris vel pulvinar.
-      Etiam non metus magna. Mauris risus neque, luctus at nunc at, pulvinar
-      gravida sapien. Donec eget risus ac ex vulputate bibendum quis vel
-      mauris. Proin et erat interdum, lobortis libero eu, rutrum lacus.
-      Aenean vel ipsum in enim aliquet varius nec porttitor urna. Orci
-      varius natoque penatibus et magnis dis parturient montes, nascetur
-      ridiculus mus. Sed bibendum turpis ut purus varius mollis.
-      Pellentesque habitant morbi tristique senectus et netus et malesuada
-      fames ac turpis egestas. Maecenas posuere tellus ut mi congue, non
-      venenatis tortor scelerisque. Aliquam lobortis nulla nec volutpat
-      volutpat. Nam venenatis velit massa, vel porta sapien bibendum id.
-      Aenean imperdiet ante id aliquet luctus. Pellentesque nec cursus
-      nulla. Suspendisse eget tincidunt urna, vitae consequat massa. Cras
-      lacinia elit a dignissim commodo. Nulla at finibus nisl. Sed eget
-      lectus quis elit dignissim maximus. Sed sed justo congue, placerat
-      lorem ut, blandit leo. Vivamus massa est, aliquet a odio dictum,
-      congue posuere tellus. Vivamus vitae faucibus felis. Aenean maximus
-      massa nec mollis porta. Morbi placerat eleifend posuere. Mauris sit
-      amet placerat turpis, eget fermentum tortor.
-      <h2>end</h2>
-    </div>
-  </div>
-</div>
+<hotkeys-cheatsheet></hotkeys-cheatsheet>
