@@ -12,7 +12,7 @@ export class ProcurementListRaiseOrderComponent implements OnInit {
   openPurchaseOrder = false;
   totalItems = 0;
 
-  @Input() currentPurchaseOrder: { id: string; poNumber: any };
+  currentPurchaseOrder: { id: string; poNumber: any };
   @Input() raiseOrderVisible: boolean = false;
   @Input() purchaseOrders: PurchaseOrder[];
   @Output() public closeDialog = new EventEmitter<any>();
@@ -28,11 +28,11 @@ export class ProcurementListRaiseOrderComponent implements OnInit {
   ngOnInit(): void {}
 
   onCancelAddItems() {
-    this.raiseOrderVisible = false;
+    this.closeDialog.emit(false);
   }
 
   onAddItems() {
-    this.raiseOrderVisible = false;
+    this.closeDialog.emit(false)
   }
 
   searchPurchaseOrdersFn(term: string, item: any) {
