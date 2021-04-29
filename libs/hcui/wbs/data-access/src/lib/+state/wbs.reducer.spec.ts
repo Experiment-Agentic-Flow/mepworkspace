@@ -163,10 +163,11 @@ describe('Wbs Reducer', () => {
     expect(newState.customerTrees).toEqual(expectedCustomerTrees);
   });
 
-  it('checkForCustomerWbsForest action should clear customerForest and customerTrees', () => {
+  it('checkForCustomerWbsForest action should clear customerForest, customerTrees and additionalTreesToCreate', () => {
     const initialState: WbsState = <any>{
       customerForest: 'test',
       customerTrees: [<any>{ forestId: 'id', treeId: 'tree123' }],
+      additionalTreesToCreate: ['1234'],
     };
     const action = WbsActions.checkForCustomerWbsForest({ referenceTreeIdList: [] });
 
@@ -174,6 +175,7 @@ describe('Wbs Reducer', () => {
 
     expect(newState.customerForest).toBeNull();
     expect(newState.customerTrees).toEqual([]);
+    expect(newState.additionalTreesToCreate).toEqual([]);
   });
 
   it('setLastUsedNode action should set lastUsedNode in state', () => {

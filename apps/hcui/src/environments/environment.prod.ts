@@ -20,6 +20,9 @@ export const environment: IEnvironment = {
       <Product>{ sku: 'SUB-ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
       <Product>{ sku: 'SUB-ESTDEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
       <Product>{ sku: 'SUB-EST-ALL-D-NFR', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SUB-ESTMEP-PRO-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SUB-ABEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SUB-ACEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     ],
     trialproductSKUs: [
       <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -33,10 +36,12 @@ export const environment: IEnvironment = {
     authenticationURI : "https://services.trimbleplatform.com/authentications",
     authenticationURIv2 : "https://services.trimbleplatform.com/authentications/v2",
     closeoutURI : "https://services.trimbleplatform.com/closeouts",
+    connectEcomURI: "https://ecom.connect.trimble.com/v1/",
     consumerURI : "https://services.trimbleplatform.com/estimates/consumer",
     contactsURI: "https://services.trimbleplatform.com/contacts/contact",
     contractManagementAppURI: 'https://contractmanagement.trimble.com',
     contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
+    directCostURI: "https://services.trimbleplatform.com/directcosts",
     drawingConvertURI : "https://services.trimbleplatform.com/conversions",
     drawingScalesURI : "https://services.trimbleplatform.com/canvasutilities",
     drawingsURI : "https://services.trimbleplatform.com/drawings",
@@ -69,6 +74,6 @@ export const environment: IEnvironment = {
     topazAssemblyURI: "https://prod-topaz.trimbleplatform.net",
     topazURI: "https://prod-topaz.trimbleplatform.net/consumer/v3",
     trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
-    wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata'
+    wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
 };
 

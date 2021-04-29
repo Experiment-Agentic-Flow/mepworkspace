@@ -20,6 +20,9 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-ESTDEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-EST-ALL-D-NFR', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-ESTMEP-PRO-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-ABEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-ACEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -33,10 +36,12 @@ export const environment: IEnvironment = {
   authenticationURI: "https://stg-services.trimbleplatform.ninja/authentications",
   authenticationURIv2: "https://stg-services.trimbleplatform.ninja/authentications/v2",
   closeoutURI: "https://stg-services.trimbleplatform.ninja/closeouts",
+  connectEcomURI: "https://ecom.stage.connect.trimble.com/v1/",
   consumerURI: "https://stg-services.trimbleplatform.ninja/estimates/consumer",
   contactsURI: "https://stg-services.trimbleplatform.ninja/contacts/contact",
   contractManagementAppURI: "https://test.mep-jasper.com",
   contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
+  directCostURI: "https://stg-services.trimbleplatform.ninja/directcosts",
   drawingConvertURI: "https://stg-services.trimbleplatform.ninja/conversions",
   drawingScalesURI: "https://stg-services.trimbleplatform.ninja/canvasutilities",
   drawingsURI: "https://stg-services.trimbleplatform.ninja/drawings",
@@ -54,7 +59,7 @@ export const environment: IEnvironment = {
   luckinsURI: "https://stg-services.trimbleplatform.ninja/luckinsservice",
   luckinsURIv2: "https://stg-services.trimbleplatform.ninja/luckinsservice/v2",
   mcaaWebLemURI: "https://stg-services.trimbleplatform.ninja/mcaaweblems",
-  organizerURI: 'https://org-api.connect.trimble.com/v1/',
+  organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   picklistURI: "https://stg-services.trimbleplatform.ninja/estimates/picklist",
   pricingUpdateURI: "https://stg-services.trimbleplatform.ninja/priceupdates",
   procurementListsURI: "https://stg-services.trimbleplatform.ninja/procurementlistservice/procurementlist",
@@ -69,5 +74,5 @@ export const environment: IEnvironment = {
   topazAssemblyURI: "https://stg-topaz.mepdevelopment.net",
   topazURI: "https://stg-topaz.mepdevelopment.net/consumer/v3",
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja",
-  wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata'
+  wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
 };

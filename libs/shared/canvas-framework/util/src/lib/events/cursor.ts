@@ -1,20 +1,25 @@
-import ActiveCanvas from "../+state/active-canvas";
-import ActiveMode from "../+state/active-mode";
-import ActiveRun from "../+state/active-run";
-import ActiveTool from "../+state/active-tool";
-import Config from "../config/config";
-import Constants from "../config/constants";
-import CallbackHandler from "../core/callback-handler";
-import Selector from "../core/selector";
-import Utilities from "../core/utilities";
+import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
+import ActiveRun from '../+state/active-run';
+import ActiveTool from '../+state/active-tool';
+import Config from '../config/config';
+import Constants from '../config/constants';
+import CallbackHandler from '../core/callback-handler';
+import Selector from '../core/selector';
+import Utilities from '../core/utilities';
 
 export default class CursorEvents {
-
   static bindCursorEvents() {
-    
     // Right click context menu
-    fabric.util.addListener(document.getElementsByClassName("upper-canvas")[0] as HTMLElement, "contextmenu", function(event: any) {
-      if (ActiveMode.mode.name === Constants.MODES.pan || ActiveMode.mode.name === "Auto Count" || ActiveMode.mode.name.toLowerCase() === "reviewondrawing" || ActiveCanvas.locked) {
+    fabric.util.addListener(document.getElementsByClassName('upper-canvas')[0] as HTMLElement, 'contextmenu', function (
+      event: any
+    ) {
+      if (
+        ActiveMode.mode.name === Constants.MODES.pan ||
+        ActiveMode.mode.name === 'Auto Count' ||
+        ActiveMode.mode.name.toLowerCase() === 'reviewondrawing' ||
+        ActiveCanvas.locked
+      ) {
         event.preventDefault();
         return;
       }
@@ -37,12 +42,12 @@ export default class CursorEvents {
       object.clickPoint = clickPoint;
       event.preventDefault();
 
-      if(!activeRun && !Config.showStaticContextMenu){
+      if (!activeRun && !Config.showStaticContextMenu) {
         return;
       }
 
       if (!activeRun) {
-        ActiveCanvas.canvas.forEachObject(function(obj: any) {
+        ActiveCanvas.canvas.forEachObject(function (obj: any) {
           if (obj.containsPoint(clickPoint)) {
             objectFound = true;
             object = obj;
@@ -58,9 +63,8 @@ export default class CursorEvents {
           }
         });
 
-
         if (objectFound && object.evented) {
-          if (object.specialType === "textDecoration")
+          if (object.specialType === 'textDecoration')
             //no context menu for length indicators.
             return;
 
@@ -68,7 +72,7 @@ export default class CursorEvents {
             //no context menu if running in detached mode and object is linked
             return;
 
-          if (object.locked && object.type !== "rectangleWorkspace") return;
+          if (object.locked && object.type !== 'rectangleWorkspace') return;
 
           if (object.groupType) runType = object.groupType;
 
@@ -78,11 +82,11 @@ export default class CursorEvents {
             objects = Selector.getObjectGroup(object.groupId);
             for (var item in objects) {
               if (objects.hasOwnProperty(item)) {
-                objects[item].set("active", true);
+                objects[item].set('active', true);
               }
             }
           } else {
-            object.set("active", true);
+            object.set('active', true);
             objects.push(object);
           }
         }
@@ -95,47 +99,54 @@ export default class CursorEvents {
         activeRun: activeRun,
         runType: runType,
         runLength: runLength,
-        selObjectId: selObjectId
+        selObjectId: selObjectId,
       };
       ActiveCanvas.canvas.requestRenderAll();
-      CallbackHandler.invoke({ name: Constants.CALLBACK.openContextMenuCallBack, type: "notify", data: { contextInfo: contextInfo } });
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.openContextMenuCallBack,
+        type: 'notify',
+        data: { contextInfo: contextInfo },
+      });
       ActiveCanvas.contextOpen = true;
     });
 
-    //left click of object in review on drawing search results 
-    ActiveCanvas.canvas.on("mouse:down", function(event: any) {
-      if (ActiveMode.mode.name.toLowerCase() === "select" && event.e.which === 2) {
+    //left click of object in review on drawing search results
+    ActiveCanvas.canvas.on('mouse:down', function (event: any) {
+      if (ActiveMode.mode.name.toLowerCase() === 'select' && event.e.which === 2) {
         ActiveCanvas.canvas.selection = false;
       }
 
-      if (ActiveMode.mode.name.toLowerCase() === "reviewondrawing" && event.e.which === 1) {
+      if (ActiveMode.mode.name.toLowerCase() === 'reviewondrawing' && event.e.which === 1) {
         var color;
-        if (event.target && event.target.fill === "rgba(255,255,0,0.4)") {
+        if (event.target && event.target.fill === 'rgba(255,255,0,0.4)') {
           return;
         } else if (event.target.selected === true) {
-          color = "rgba(255,0,0,0.4)"; //red
+          color = 'rgba(255,0,0,0.4)'; //red
           event.target.selected = false;
         } else {
-          color = "rgba(0,255,0,0.4)"; //green
+          color = 'rgba(0,255,0,0.4)'; //green
           event.target.selected = true;
         }
-        
-        CallbackHandler.invoke({ name: Constants.CALLBACK.updateAnnotationReviewCallback, type: "notify", data: {target: event.target, color: color } });
+
+        CallbackHandler.invoke({
+          name: Constants.CALLBACK.updateAnnotationReviewCallback,
+          type: 'notify',
+          data: { target: event.target, color: color },
+        });
       }
     });
 
     //clears context or active selection on mouse up
-    ActiveCanvas.canvas.on("mouse:up", function(event: any) {
-      if (ActiveMode.mode.name.toLowerCase() === "select" && event.e.which === 2) {
-
+    ActiveCanvas.canvas.on('mouse:up', function (event: any) {
+      if (ActiveMode.mode.name.toLowerCase() === 'select' && event.e.which === 2) {
       }
 
       if (ActiveCanvas.contextOpen && !event.e.ctrlKey) {
-        CallbackHandler.invoke({ name: Constants.CALLBACK.closeContextMenuCallBack, type: "notify", data: {} });
+        CallbackHandler.invoke({ name: Constants.CALLBACK.closeContextMenuCallBack, type: 'notify', data: {} });
         ActiveCanvas.contextOpen = false;
         if (ActiveCanvas.activeSelectionGroupId) Utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
 
-        CallbackHandler.invoke({ name: Constants.CALLBACK.selectionClearedCallBack, type: "notify", data: {} });
+        CallbackHandler.invoke({ name: Constants.CALLBACK.selectionClearedCallBack, type: 'notify', data: {} });
       }
 
       if (ActiveCanvas.tempObjects.length > 0) {
@@ -146,12 +157,12 @@ export default class CursorEvents {
         }
         ActiveCanvas.tempObjects.length = 0;
 
-        CallbackHandler.invoke({ name: Constants.CALLBACK.selectionClearedCallBack, type: "notify", data: {} });
+        CallbackHandler.invoke({ name: Constants.CALLBACK.selectionClearedCallBack, type: 'notify', data: {} });
       }
     });
 
     //mouse over handler for displaying specific info of object, e.g. tooltips for the canvas
-    ActiveCanvas.canvas.on("mouse:over", function(e: any) {
+    ActiveCanvas.canvas.on('mouse:over', function (e: any) {
       if (!ActiveRun.inProgress) {
         var tooltipInfo = {};
 
@@ -166,17 +177,21 @@ export default class CursorEvents {
           tooltipInfo = {
             object: e.target,
             coords: coords,
-            display: true
+            display: true,
           };
         }
 
-        CallbackHandler.invoke({ name: Constants.CALLBACK.displayTooltipCallBack, type: "notify", data: { tooltipInfo: tooltipInfo } });
+        CallbackHandler.invoke({
+          name: Constants.CALLBACK.displayTooltipCallBack,
+          type: 'notify',
+          data: { tooltipInfo: tooltipInfo },
+        });
       }
     });
 
     //clear tooltips
-    ActiveCanvas.canvas.on("mouse:out", function(e) {
+    ActiveCanvas.canvas.on('mouse:out', function (e) {
       ActiveCanvas.mouseTarget = false;
     });
-  };
+  }
 }

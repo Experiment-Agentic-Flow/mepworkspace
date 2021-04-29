@@ -92,21 +92,6 @@ describe('CloseoutComponent', () => {
     resetFinalPricing() {},
     updateTotals() {},
     setCloseoutNavModel() {},
-    get laborTotals() {
-      return;
-    },
-    get equipment() {
-      return;
-    },
-    get generalExpenses() {
-      return;
-    },
-    get subContractors() {
-      return;
-    },
-    get laborfinalPricingTotals() {
-      return;
-    },
     get loadedFinalPricing$() {
       return of();
     },
@@ -125,26 +110,27 @@ describe('CloseoutComponent', () => {
     get closeoutNavModel$() {
       return of();
     },
+    get breakdown$() {
+      return of();
+    },
+    get subGroups$() {
+      return of()
+    }
   };
 
   const estimatesStub = <any>{
+    get allEstimates$() {
+      return of()
+    },
     get currency$() {
       return of();
     },
   };
 
-  const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
-    getActiveLang() {
-      return '';
-    },
-    config: {
-      availableLangs: ['en-GB', 'en-US'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false,
-    },
-    langChanges$: of(),
+  const closeoutStateService = <any>{
+    exportEstimate() {},
   };
+
   const aptrinsicStub = <any>{
     aptrinsicTrack(e, o) {},
 
@@ -173,7 +159,7 @@ describe('CloseoutComponent', () => {
     NewName: 'New Name',
   };
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     const activatedRoute: ActivatedRoute = <any>{};
 
     TestBed.configureTestingModule({
@@ -195,10 +181,10 @@ describe('CloseoutComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
-        { provide: CloseoutStateService },
+        { provide: CloseoutStateService, useFactory: () => closeoutStateService },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CloseoutComponent);
@@ -1042,23 +1028,92 @@ describe('CloseoutComponent', () => {
     });
   });
 
-  it('should log any errors in aptrinsicHandleLaborChange', () => {
-    let errorText = 'error!';
-    let testObj = {} as LaborPayloadModel;
-    let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
-    let iterateSpy = spyOn(component, 'iterate').and.throwError(errorText);
-    let consoleSpy = spyOn(console, 'error');
-    component.aptrinsicHandleLaborChange(testObj);
-    expect(iterateSpy).toHaveBeenCalled();
-    expect(aptrinsicSpy).not.toHaveBeenCalled();
-    expect(consoleSpy).toHaveBeenCalled();
+  describe('aptrinsicHandleLaborChange', () => {
+    it('should log any errors in aptrinsicHandleLaborChange', () => {
+      const aptrinsicService: any = TestBed.inject(AptrinsicService);
+      const aptrinsicSpy = spyOn(aptrinsicService, 'aptrinsicTrack');
+
+      const fixture = TestBed.createComponent(CloseoutComponent);
+      const component = fixture.componentInstance;
+      const iterateSpy = spyOn(component, 'iterate').and.throwError('error!');
+      const consoleSpy = spyOn(console, 'error');
+      fixture.detectChanges();
+
+      component.aptrinsicHandleLaborChange(<any>{});
+
+      expect(iterateSpy).toHaveBeenCalled();
+      expect(aptrinsicSpy).not.toHaveBeenCalled();
+      expect(consoleSpy).toHaveBeenCalled();
+    });
+
+    it('bothPopulated should remain false if labor.blended.fringe !== 0', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      spyOnProperty(closeoutFacade, 'labor$').and.returnValue(
+        of(<any>{
+          blended: {
+            cost: 0,
+            burden: 0,
+            fringe: 1,
+            total: 0,
+          },
+        })
+      );
+
+      const aptrinsicService: any = TestBed.inject(AptrinsicService);
+      const aptrinsicSpy = spyOn(aptrinsicService, 'aptrinsicTrack');
+      const testObj = <any>{ blended: { burden: 1, fringe: 0 }, rateType: 1, fringe: true };
+
+      const fixture = TestBed.createComponent(CloseoutComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.aptrinsicHandleLaborChange(testObj);
+
+      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
+
+      expect(component.key).toEqual('fringe');
+      expect(aptrinsicSpy).toHaveBeenCalled();
+      expect(args[1]['Are Both Populated']).toBe(false);
+    });
+
+    it('bothPopulated should remain false if labor.crewItemList[this.index].fringe !== 0', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+      spyOnProperty(closeoutFacade, 'labor$').and.returnValue(
+        of(<any>{
+          blended: {
+            cost: 0,
+            burden: 0,
+            fringe: 1,
+            total: 0,
+          },
+          crewItemList: [{ burden: 1, fringe: 1 }],
+        })
+      );
+
+      const aptrinsicService: any = TestBed.inject(AptrinsicService);
+      const aptrinsicSpy = spyOn(aptrinsicService, 'aptrinsicTrack');
+
+      const testObj = <any>{ crewItemList: [{ burden: 1, fringe: 0 }], rateType: 0, fringe: true, 0: true };
+
+      const fixture = TestBed.createComponent(CloseoutComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.aptrinsicHandleLaborChange(testObj);
+
+      const args = aptrinsicService.aptrinsicTrack.calls.argsFor(0);
+
+      expect(component.key).toEqual('fringe');
+      expect(aptrinsicSpy).toHaveBeenCalled();
+      expect(args[1]['Are Both Populated']).toBe(false);
+    });
   });
 
   it('should get the currency$ from EstimatesFacade and set the belonging currencySymbol$', () => {
     const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     const expectedCurrency = Currency.GBP;
     const expectedCurrencySymbol = '£';
-    const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+    jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
 
     spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
 
@@ -1133,6 +1188,24 @@ describe('CloseoutComponent', () => {
       const exportButton = fixture.debugElement.query(By.css('#exportButton'));
 
       expect(exportButton).toBeNull();
+    });
+
+    it('exportEstimate method from CloseoutStateService service should be called on exportButton button click', () => {
+      const closeoutFacade = TestBed.inject(CloseoutFacade);
+      const model = { startTab: 'final', subSection: null };
+      spyOnProperty(closeoutFacade, 'closeoutNavModel$').and.returnValue(of(model));
+
+      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
+      const spyOnExportEstimate = spyOn(closeoutStateService, 'exportEstimate');
+
+      const fixture = TestBed.createComponent(CloseoutComponent);
+      fixture.detectChanges();
+
+      const exportButton = fixture.debugElement.query(By.css('#exportButton')).nativeElement;
+      exportButton.click();
+
+      expect(exportButton).not.toBeNull();
+      expect(spyOnExportEstimate).toHaveBeenCalled();
     });
   });
 });

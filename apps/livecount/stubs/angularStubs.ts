@@ -1,7 +1,6 @@
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { HttpClient } from '@angular/common/http';
 
 export const routerStub: Router = <any>{
   navigate: jasmine.createSpy('Router.navigate'),

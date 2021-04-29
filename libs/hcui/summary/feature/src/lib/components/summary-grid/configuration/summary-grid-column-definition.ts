@@ -26,6 +26,16 @@ export class SummaryGridColumnDefinition {
     });
   }
 
+  get itemId(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'itemId',
+      sortIndex: 99, // make the itemId column the last to be sorted by to maintain row position in grid.
+      sortOrder: 'asc',
+      visible: false,
+      allowSorting: true
+    });
+  }
+
   get itemType(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'itemType',
@@ -88,7 +98,7 @@ export class SummaryGridColumnDefinition {
       dataField: 'quotes',
       caption: this.translocoService.translate('summary.grid.quoteRequest'),
       width: 200,
-      allowSorting: false,
+      allowFiltering: true,
     });
   }
 

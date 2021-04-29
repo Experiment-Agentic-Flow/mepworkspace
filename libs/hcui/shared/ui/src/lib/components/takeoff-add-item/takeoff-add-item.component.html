@@ -39,11 +39,14 @@
       </div>
 
       <div class="quantity-form-container">
-        <mep-item-quantity #itemQuantity
+        <mep-item-quantity
+          #itemQuantity
           [forceReadonly]="forceQuantityReadonly"
           [value]="estimateLineItem?.quantity"
           [measureType]="estimateLineItem?.measureType"
+          [measureTypeTitle]="t(estimateLineItem?.isAssembly ? 'assemblyIs' : 'itemIs')"
           [isMeasureTypeDisabled]="estimateLineItem?.isAssembly"
+          [parentId]="'-takeoff-add-item'"
           [submitButtonText]="t('commit')"
           [cancelButtonText]="t('cancel')"
           [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
@@ -55,7 +58,15 @@
         ></mep-item-quantity>
       </div>
 
-      <mep-work-breakdown-selection *ngIf="featureWbs" #workBreakdownSelection [form]="itemForm" [items]="wbsNodes" [selectedItem]="selectedWbsNode" [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async" (onManageWbsOptionClicked)="onManageWbsClicked()">
+      <mep-work-breakdown-selection
+        *ngIf="featureWbs"
+        #workBreakdownSelection
+        [form]="itemForm"
+        [items]="wbsNodes"
+        [selectedItem]="selectedWbsNode"
+        [isBaseManageWbsEnabled]="isBaseManageWbsEnabled$ | async"
+        (onManageWbsOptionClicked)="onManageWbsClicked()"
+      >
       </mep-work-breakdown-selection>
 
       <div class="assembly-details" *ngIf="estimateLineItem?.isAssembly">
@@ -66,21 +77,13 @@
         ></mep-assembly-details>
       </div>
 
-      <mep-pricing-labor #pricingLabor
-        [(priceLaborQuantity)]="priceLaborQuantity"
+      <mep-price-and-labor
+        [priceLaborQuantity]="priceLaborQuantity"
+        [isPriceLaborUnitColumnVisible]="!estimateLineItem?.isAssembly"
         [currencySymbol]="currencySymbol"
-        [showPriceLaborUnitColumn]="!(estimateLineItem?.isAssembly)"
-        [totalsCalculationsEnabled]="!(estimateLineItem?.isAssembly)"
-      ></mep-pricing-labor>
+        [isTotalsCalculationsEnabled]="!estimateLineItem?.isAssembly"
+        [isEditable]="false"
+      ></mep-price-and-labor>
     </form>
   </ng-template>
 </mep-slider-panel>
-<mep-manage-work-breakdowns
-  class="manage-work-breakdowns"
-  *ngIf="isFeatureBaseManageWBS$ | async"
-  [isSliderOpened]="isManageWbsSliderOpened$ | async"
-  [panelTopPosition]="panelTopPosition"
-  [panelHeight]="panelHeight"
-  [wbsNodes]="wbsNodes"
-  (cancelManageWbs)="onCancelManageWbs()"
-></mep-manage-work-breakdowns>

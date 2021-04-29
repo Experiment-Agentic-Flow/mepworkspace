@@ -8,28 +8,13 @@ module.exports = function(config) {
   const baseConfig = getKarmaConfig();
   config.set({
     ...baseConfig,
-
     junitReporter: {
       ...baseConfig.junitReporter,
-      suite: '',
-      useBrowserName: false,
-      nameFormatter: undefined,
-      classNameFormatter: undefined,
-      properties: {},
-      xmlVersion: null,
       outputDir: join(__dirname, '../../../../../testreports/teklamep-shared-utils-user-config'),
       outputFile: 'teklamep-shared-utils-user-config.xml'
     },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
-
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html'
-        }
-      },
       dir: join(__dirname, '../../../../../testreports/teklamep-shared-utils-user-config/coverage'),
       thresholds: {
         emitWarning: false,

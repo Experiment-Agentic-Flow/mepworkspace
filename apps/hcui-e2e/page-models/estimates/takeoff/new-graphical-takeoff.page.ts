@@ -18,11 +18,15 @@ export class NewGraphicalTakeoffPage {
     )
   );
   CircleShape = element(by.id('canvasToolCircle'));
-  CommitButton = element(by.id('submitQuantityForm'));
+  CommitButton = element(by.id('submitQuantityForm-takeoff-add-item'));
+  CreateAndCommitGraphicalButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-graphical'));
+  CreateAndCommitFullScreenButton = element(by.id('submitQuantityForm-takeoff-add-custom-item-nongraphical'));
   ContentSource = element(by.id('content-sources'));
   ContentSourceToSelect = element.all(by.css('[class="ng-option-label"]'));
   CustomItemButton = element(by.id('estimateTakeoffCustomItem'));
-  EnterQuantityTextbox = element(by.id('quantityInput'));
+  EnterQuantityTextbox = element(by.id('quantityInput-takeoff-add-item'));
+  EnterQuantityCustomItemGraphicalTextbox = element(by.id('quantityInput-takeoff-add-custom-item-graphical'));
+  EnterQuantityCustomItemFullScreenTextbox = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
   FirstRecordReturnedFromSearch = element(by.css('[data-test-row="0"]'));
   ItemToSelectInScaleDropdown = element.all(by.css('[class="ng-option-label"]'));
   ManufacturerFilteredNames = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
@@ -49,6 +53,14 @@ export class NewGraphicalTakeoffPage {
 
   public async ClickCommitButton() {
     await this.EventHandler.Click(this.CommitButton);
+  }
+
+  public async ClickCreateAndCommitGraphicalButton() {
+    await this.EventHandler.Click(this.CreateAndCommitGraphicalButton);
+  }
+
+  public async ClickCreateAndCommitFullScreenButton() {
+    await this.EventHandler.Click(this.CreateAndCommitFullScreenButton);
   }
 
   public async ClickContentSource() {
@@ -103,6 +115,14 @@ export class NewGraphicalTakeoffPage {
 
   public async EnterValueInEnterQuantityTextbox(value) {
     await this.EventHandler.sendKeys(value, this.EnterQuantityTextbox);
+  }
+
+  public async EnterValueInEnterQuantityCustomItemGraphicalTextbox(value) {
+    await this.EventHandler.sendKeys(value, this.EnterQuantityCustomItemGraphicalTextbox);
+  }
+
+  public async EnterValueInEnterQuantityCustomItemFullScreenTextbox(value) {
+    await this.EventHandler.sendKeys(value, this.EnterQuantityCustomItemFullScreenTextbox);
   }
 
   public async EnterValueInTypeHereToSearchTextbox(value) {

@@ -40,11 +40,12 @@ describe('Full screen takeoff , Price Update notification Tests', () => {
             await new EstimatesPage().clickOnEstimate(testEstimate.estimateName);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItemWith0Price0Labor);
             await new CreateCustomItemHelper().createAndTakeoffCustomItem(UKCustomItem1);
-            await new EstimateTakeoffPage().clickNextSummaryButton();
+            await new NavigationHelper().DirectlyTo(PagesResources.Summary);
         })
 
         it('should display correct missing price and labor notifications', async () => {
             await new SummaryPage().clickNotificationsToolbarIcon();
+            await browser.sleep(3000);
             expect(await new SummaryPage().getAllNotifications()).toEqual(['Pricing Update\n2 item(s) with an updated price\nView\nUpdate Prices',
                 'Missing Price\n1 item(s) without price\nView',
                 'Missing Labor\n2 item(s) without labor\nView']);
@@ -56,7 +57,7 @@ describe('Full screen takeoff , Price Update notification Tests', () => {
         })
 
         it('should display correct rows when rows with price update notification are filtered', async () => {
-            await browser.sleep(1000);
+            await browser.sleep(1500);
             expect(await new SummaryPage().gridUK.getAllCellValuesForRow(1)).toEqual(Object.values(UKPriceUpdateItem1WithIncorrectPrice).slice(0,15));
             expect(await new SummaryPage().gridUK.getAllCellValuesForRow(2)).toEqual(Object.values(UKPriceUpdateItem2WithIncorrectPrice).slice(0,15));
         })

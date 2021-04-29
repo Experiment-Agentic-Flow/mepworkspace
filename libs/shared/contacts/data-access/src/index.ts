@@ -1,5 +1,4 @@
 export * from './lib/shared-contacts-data-access.module';
-export * from './lib/models/contact';
 export * from './lib/contacts-resolver.service';
 export * from './lib/config/contactsConfig';
 export * from './lib/+state/contacts.facade';

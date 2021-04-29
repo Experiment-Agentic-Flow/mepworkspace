@@ -22,6 +22,7 @@ import {
   FilterSummaryPricingUpdateItems,
   FilterSummaryMissingPriceItems,
   FilterSummaryMissingLaborItems,
+  ClearNotificationsFilter,
 } from './summary.actions';
 import { MantaEmailRequestModel } from '../models/send-quote.model';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
@@ -129,5 +130,9 @@ export class SummaryFacade {
 
   filterSummaryMissingLaborItems(filterActive: boolean) {
     this.store.dispatch(new FilterSummaryMissingLaborItems(filterActive));
+  }
+
+  clearNotificationsFilter(){
+    this.store.dispatch(new ClearNotificationsFilter());
   }
 }

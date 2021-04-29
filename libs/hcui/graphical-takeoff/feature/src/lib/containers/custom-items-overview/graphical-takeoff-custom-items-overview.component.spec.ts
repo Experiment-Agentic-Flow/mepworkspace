@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync} from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateTakeoffConfig,
@@ -29,7 +29,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       return of();
     },
     estimateItemServiceLoadItems(datasource: DataSource, accessToken: string, requestOptions: RequestOptions) {},
-    featureWBS$: EMPTY,
     isEstimateItemCreated$: EMPTY,
     isEstimateItemError$: EMPTY,
     get isEUContent$() {
@@ -42,11 +41,11 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     selectedEstimateId$: EMPTY,
     updateCustomItemSpinnerSource() {},
     updateCustomItemSubmittedSource() {},
-    wbsLastCreatedNode$: EMPTY,
-    toggleManageWbsSlider() {},
     customerWbsNodes$: EMPTY,
-    isFeatureBaseManageWBS$: EMPTY,
-    isManageWbsSliderOpened$: EMPTY
+    lastUsedNode$: EMPTY,
+    isBaseManageWbsEnabled$: EMPTY,
+    isManageWbsSliderOpened$: EMPTY,
+    toggleManageWbsSlider() {},
   };
 
   const config: EstimateTakeoffConfig = <any>{
@@ -92,6 +91,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isSwissRegion$ = of();
     component.isEUContent$ = of();
     component.estimateIndustry$ = of();
+    component.selectedWbsNode$ = of();
     fixture.detectChanges();
   }));
 
@@ -172,11 +172,15 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     expect(loadItemsSpy).toHaveBeenCalledWith(dataSource, accessToken, expectedRequestOptions);
   });
 
-  it('should set wbsNodes$ with customerWbsNodes$ when featureWBS$ is true', () => {
+  it('should set wbsNodes$ and selectedWbsNode$ when featureWBS$ is true', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.customerWbsNodes$ = of(<WbsNode[]>[])
+
+    const wbsNode: WbsNode = {nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834'}
+    stateService.customerWbsNodes$ = of(<WbsNode[]>[wbsNode]);
+    stateService.lastUsedNode$ = of(wbsNode);
+
     //These are the inputs to the component
     component.selectedEstimateId$ = of('123');
     component.accessToken$ = of('1234567890');
@@ -186,14 +190,17 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     component.isCustomItemSubmitted$ = of();
     fixture.detectChanges();
 
-    const emit = [];
-    component.wbsNodes$.subscribe((result) => emit.push(result));
+    let wbsNodesResult = [];
+    let selectedNodeResult = [];
 
-    expect(emit[0]).toEqual(<WbsNode[]>[]);
+    component.wbsNodes$.subscribe((nodes) => wbsNodesResult.push(nodes));
+    component.selectedWbsNode$.subscribe((node) => selectedNodeResult.push(node));
+
+    expect(wbsNodesResult[0]).toEqual(<WbsNode[]>[wbsNode]);
+    expect(selectedNodeResult[0]).toEqual(wbsNode);
   });
 
-  it('should set wbsNodes$ to EMPTY when featureWBS$ is false', () => {
-
+  it('should set wbsNodes$ and selectedWbsNode$ to EMPTY when featureWBS$ is false', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffCustomItemsOverviewComponent);
     const component = fixture.componentInstance;
 
@@ -207,6 +214,7 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     fixture.detectChanges();
 
     expect(component.wbsNodes$).toBe(EMPTY);
+    expect(component.selectedWbsNode$).toBe(EMPTY);
   });
 
   it('should reload the grid, clear the form and stop the spinner only when a custom item is created', () => {
@@ -313,12 +321,13 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
       }
   );
 
-  it('should set the top position and height of add takeoff item slider panel', () => {
+  it('should set the top position and height of add takeoff item slider panel', (done) => {
     const takeoffAddCustomItemComponent = fixture.debugElement
       .query(By.directive(TakeoffAddCustomItemComponent))
       .injector.get(TakeoffAddCustomItemComponent);
 
     expect(takeoffAddCustomItemComponent.panelHeight).toEqual('calc(100% - 48px)');
     expect(takeoffAddCustomItemComponent.panelTopPosition).toEqual('48px');
+    done();
   });
 });

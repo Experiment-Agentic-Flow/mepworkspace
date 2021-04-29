@@ -1,4 +1,4 @@
-import { browser } from 'protractor/built';
+import { browser, by, ElementFinder } from 'protractor/built';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { CreateEstimatePage, CreateEstimateDataModel } from '../../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
@@ -9,6 +9,7 @@ import { NavigationHelper } from '../../helpers/common/navigation.helper';
 import { EstimateValidation } from '../../validation/estimates/estimate.validation';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
+import { EstimateTakeoffPage } from '../../../page-models/estimates/takeoff/estimate-takeoff.page';
 
 export class EstimatesHelper {
   constructor() {
@@ -17,6 +18,7 @@ export class EstimatesHelper {
     this.EstimateValidation = new EstimateValidation();
     this.NavigationHelper = new NavigationHelper();
     this.bowserWaitHelper = new BrowserWaitHelper();
+    this.EstimateTakeoffPage = new EstimateTakeoffPage();
   }
 
   CreateEstimatePage: CreateEstimatePage;
@@ -24,6 +26,9 @@ export class EstimatesHelper {
   EstimateValidation: EstimateValidation;
   NavigationHelper: NavigationHelper;
   bowserWaitHelper = new BrowserWaitHelper();
+  EstimateTakeoffPage = new EstimateTakeoffPage();
+
+  EstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
 
   public async CreateEstimateTest(
     isFirst: boolean,
@@ -171,7 +176,10 @@ export class EstimatesHelper {
     if (estimate.contentLanguage) {
       await this.CreateEstimatePage.selectContentLanguage(estimate.contentLanguage);
     }
-    //await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.bidDateTime);
+    
+    // Please let Rich Olson know why this was commented out - I have tests that need it
+    await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.bidDateTime);
+
     if (estimate.laborUnits) {
       await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();
       await this.CreateEstimatePage.selectLaborUnit(estimate.laborUnits);
@@ -182,5 +190,10 @@ export class EstimatesHelper {
 
     await new CreateEstimatePage().ClickCreateEstimateButton();
     await browser.sleep(2500);
+  }
+
+  async ClickOnEstimate(estimateName: string) {
+    await this.EstimateCardElement(estimateName).click();
+    await (new BrowserWaitHelper().BrowserWaitForElementToBeClickable(this.EstimateTakeoffPage.nextSummaryButton), 120000);
   }
 } // end EstimatesHelper

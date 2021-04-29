@@ -5,12 +5,26 @@ import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EffectsModule } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
-import { HttpClientModule } from '@angular/common/http';
-import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { translocoLoader, defaultsTranslocoConfig } from './module-configs/transloco.config';
 
 import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-authenticate-data-access.config';
+import { translocoLoader, defaultsTranslocoConfig } from './module-configs/transloco.config';
+import { mepLicenseConfig } from './module-configs/mep-license.config';
+import { estimatesConfig } from './module-configs/estimates.config';
+import { drawingsConfig } from './module-configs/drawings-data-access-config';
+
+import { EstimatesStateService } from './module-services/estimates-state.service';
+import { DrawingsStateService } from './module-services/drawings-state.service';
+import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
+
+import { NavigationService } from './services/navigation.service';
+
+import { MepfeatureModule } from '@hcworkspace/mepfeature';
+import { LoggerModule } from '@hcworkspace/logger';
+import { HttpinterceptService } from './services/httpintercept.service';
+import { NgSelectModule } from '@ng-select/ng-select';
+
 import { reducers, metaReducers } from './+state/app.reducer';
 import * as env from '../environments/environment';
 
@@ -18,12 +32,28 @@ import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { LoginEffects } from './+state/login/login.effects';
 import { NavHeaderComponent } from './nav-header/nav-header.component';
-import { CurentUserComponent } from './curent-user/curent-user.component'
+import { CurentUserComponent } from './curent-user/curent-user.component';
+
+// TODO: these libraries shared with hcui are not in a shared scope
+import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
+import { EstimatesGuard, HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
+import { HcuiDrawingsDataAccessModule } from '@hcworkspace/hcui/drawings/data-access';
+
+import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
+import {
+  DrawingsNavigationService,
+  StateService as DrawingsStateServiceInterface,
+} from '@hcworkspace/hcui/drawings/feature';
+import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/drawings/data-access';
+import { GainsightModule } from '@hcworkspace/gainsight';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
   imports: [
     CommonModule,
+    NgSelectModule,
     HttpClientModule,
     StoreModule.forRoot(reducers, {
       metaReducers,
@@ -31,11 +61,18 @@ import { CurentUserComponent } from './curent-user/curent-user.component'
         strictStateImmutability: false,
         strictActionImmutability: false,
         strictStateSerializability: false,
-        strictActionSerializability: false
-      }
+        strictActionSerializability: false,
+      },
     }),
     EffectsModule.forRoot([DataPersistence, LoginEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
+    HcuiEstimatesFeatureModule,
+    HcuiMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+    HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
+    HcuiDrawingsDataAccessModule.forRoot(drawingsConfig),
+    GainsightModule.forRoot({} as any), // TODO: add config
+    MepfeatureModule.forRoot({} as any), //TODO: add config
+    LoggerModule.forRoot({} as any), //TODO: add config
     TranslocoModule,
     AppRoutingModule,
     // intercept routes in store
@@ -44,12 +81,22 @@ import { CurentUserComponent } from './curent-user/curent-user.component'
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
   ],
   providers: [
+    EstimatesGuard,
+    translocoLoader,
     { provide: Window, useFactory: () => window },
     {
       provide: TRANSLOCO_CONFIG,
-      useValue: defaultsTranslocoConfig as TranslocoConfig
+      useValue: defaultsTranslocoConfig as TranslocoConfig,
     },
-    translocoLoader,
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpinterceptService,
+      multi: true,
+    },
+    { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
+    { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
+    { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
+    { provide: DrawingsNavigationService, useExisting: NavigationService },
   ],
   bootstrap: [AppComponent],
 })

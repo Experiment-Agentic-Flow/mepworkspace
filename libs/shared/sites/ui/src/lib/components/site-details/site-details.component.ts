@@ -1,7 +1,8 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Site, SitesFacade } from '@hcworkspace/shared/sites/data-access';
+import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
+import { Site } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest, Observable } from 'rxjs';
 import { custom } from 'devextreme/ui/dialog';
 import { CanComponentDeactivate } from '@hcworkspace/shared/ui';

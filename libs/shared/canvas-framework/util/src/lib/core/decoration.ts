@@ -1,13 +1,14 @@
-import { fabric } from "fabric";
+import { fabric } from 'fabric';
 import * as $ from 'jquery';
-import Config from "../config/config";
-import Calculate from "./calculate";
-import ActiveCanvas from "../+state/active-canvas";
+import Config from '../config/config';
+import Calculate from './calculate';
+import ActiveCanvas from '../+state/active-canvas';
+import Utilities from './utilities';
 
 /** object decorations
  * build object with Decorations.draw<OBJECT>
  * pass options to specify special formatting or other considerations
- * special type is determined by builder method called, might want to consolidate but figure we can use the draw<OBJECT> functions to specify 
+ * special type is determined by builder method called, might want to consolidate but figure we can use the draw<OBJECT> functions to specify
  * different objects in the future
  *      Decorations.
  *                  getDefaultOptions
@@ -20,18 +21,18 @@ import ActiveCanvas from "../+state/active-canvas";
  *                  attach (creates methods updateDecorations, showDecorations and removeDecorations on a canvas object)
  *                  updateDecorationText
  *                  getDecorationBindingPoint
-*/
+ */
 export default class Decoration {
   static getDefaultOptions() {
     var options = {
       fontSize: 16,
-      fontStyle: "bold",
+      fontStyle: 'bold',
       padding: 6,
-      backgroundColor: "#ffffff",
+      backgroundColor: '#ffffff',
       selectable: false,
-      specialType: "",
-      position: "top",
-      offset: 10
+      specialType: '',
+      position: 'top',
+      offset: 10,
     };
     return options;
   }
@@ -39,7 +40,7 @@ export default class Decoration {
   static drawText(text: string, options: any) {
     var properties = $.extend({}, Decoration.getDefaultOptions(), options);
 
-    properties.specialType = "textDecoration";
+    properties.specialType = 'textDecoration';
 
     var textDecoration = new fabric.Text(text, properties);
     return textDecoration;
@@ -48,7 +49,7 @@ export default class Decoration {
   static drawLengthText(text: string, options: any) {
     var properties = $.extend({}, Decoration.getDefaultOptions(), options);
 
-    properties.specialType = "lengthDecoration";
+    properties.specialType = 'lengthDecoration';
 
     var textDecoration = new fabric.Text(text, properties);
     return textDecoration;
@@ -56,9 +57,9 @@ export default class Decoration {
 
   static drawElevationText(value: number, uom: string, options: any) {
     var properties = $.extend({}, Decoration.getDefaultOptions(), options);
-    properties.specialType = "elevationDecoration";
-    properties.position = "top-right";
-    var sign = value > 0 ? "+" : "";
+    properties.specialType = 'elevationDecoration';
+    properties.position = 'top-right';
+    var sign = value > 0 ? '+' : '';
     var textDecoration = new fabric.Text(sign + value + uom, properties);
     return textDecoration;
   }
@@ -66,8 +67,8 @@ export default class Decoration {
   static drawAdderText(text: string, options: any) {
     var properties = $.extend({}, Decoration.getDefaultOptions(), options);
 
-    properties.specialType = "adderDecoration";
-    properties.position = "top-right";
+    properties.specialType = 'adderDecoration';
+    properties.position = 'top-right';
 
     var textDecoration = new fabric.Text(text, properties);
     return textDecoration;
@@ -76,11 +77,11 @@ export default class Decoration {
   static drawLink(text: string, options: any) {
     var properties = $.extend({}, Decoration.getDefaultOptions(), options);
 
-    properties.specialType = "linkDecoration";
+    properties.specialType = 'linkDecoration';
 
-    properties.fontFamily = "WebDings";
+    properties.fontFamily = 'WebDings';
     properties.fontSize = 20;
-    properties.fill = "#FFBE00";
+    properties.fill = '#FFBE00';
 
     var linkDecoration = new fabric.Text(text, properties);
     return linkDecoration;
@@ -100,37 +101,37 @@ export default class Decoration {
     x4 = x - radius * 1.5;
     y4 = y - radius * 1.5;
     crossPoint.line1 = new fabric.Line([x1, y1, x2, y2], {
-      fill: "rgba(15, 15, 15, 0.77)",
-      stroke: "rgba(15, 15, 15, 0.77)",
+      fill: 'rgba(15, 15, 15, 0.77)',
+      stroke: 'rgba(15, 15, 15, 0.77)',
       strokeDashArray: style,
       strokeWidth: 2,
-      originX: "center",
-      originY: "center",
+      originX: 'center',
+      originY: 'center',
       selectable: false,
       locked: true,
       isBehind: true,
-      specialType: "crossPoint",
-      position: "center"
-    } as any);  //todo remove nasty any by extending lineoptions
+      specialType: 'crossPoint',
+      position: 'center',
+    } as any); //todo remove nasty any by extending lineoptions
 
     crossPoint.line2 = new fabric.Line([x3, y3, x4, y4], {
-      fill: "rgba(15, 15, 15, 0.77)",
-      stroke: "rgba(15, 15, 15, 0.77)",
+      fill: 'rgba(15, 15, 15, 0.77)',
+      stroke: 'rgba(15, 15, 15, 0.77)',
       strokeDashArray: style,
       strokeWidth: 2,
-      originX: "center",
-      originY: "center",
+      originX: 'center',
+      originY: 'center',
       selectable: false,
       locked: true,
       isBehind: true,
-      specialType: "crossPoint",
-      position: "center"
+      specialType: 'crossPoint',
+      position: 'center',
     } as any); //todo remove nasty any by extending lineoptions
 
     return crossPoint;
   }
 
-  static attach(object: any, decoration: any, persist: boolean) {
+  static attach(object: any, decoration: any, persist = false) {
     object.decorations = object.decorations || [];
     object.persistDecorations = persist;
 
@@ -140,107 +141,103 @@ export default class Decoration {
       object.decorations.push(decoration);
     }
 
-    object.updateDecorations =
-      object.updateDecorations ||
-      function (updateText: boolean) {
-        object.decorations.forEach(function (decoration: any) {
-          if (Config.DRAWINGSCALE.scaleType !== "NoScale") {
-            var point = Decoration.getDecorationBindingPoint(object, decoration);
-            var text = updateText ? Decoration.updateDecorationText(object, decoration) : decoration.text;
+    object.updateDecorations ||= (updateText: boolean) => {
+      object.decorations.forEach((decoration: any) => {
+        if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+          const point = Decoration.getDecorationBindingPoint(object, decoration);
+          const text = updateText ? Decoration.updateDecorationText(object, decoration) : decoration.text;
 
-            decoration.set({ left: point.x, top: point.y, text: text });
+          decoration.set({ left: point.x, top: point.y, text });
+        }
+      });
+    };
+
+    object.showDecorations ||= (show: boolean, flattenCrossPoints: boolean) => {
+      object.decorations.forEach((decoration) => {
+        let showDecoration = show;
+        if (!object.visible) {
+          //if object is not visible we really shouldnt be showing the decoration
+          showDecoration = false;
+        } else if (decoration.persist && Config.showAdderAndElevation) {
+          showDecoration = true;
+        }
+
+        if (showDecoration) {
+          _showDecoration(decoration);
+        } else {
+          _hideDecoration(decoration);
+        }
+      });
+
+      delete object.visibleDecorations; // reset the value for visibleDecorations
+
+      function _showDecoration(decoration) {
+        if (decoration.isVisible) {
+          //do nothing
+          return;
+        }
+
+        const { counted, adder, elevation } = object;
+        if (counted || adder > 0 || elevation > 0 || decoration.persist) {
+          let visible = true;
+          if (decoration.specialType === 'adderDecoration' || decoration.specialType === 'elevationDecoration') {
+            visible = Boolean(Config.showAdderAndElevation || object.visibleDecorations);
           }
-        });
-      };
 
-    object.showDecorations =
-      object.showDecorations ||
-      function (show: boolean, flatten: boolean) {
-        object.decorations.forEach(function (decoration: any) {
-          if (!object.visible) {
-            //if object is not visible we really shouldnt be showing the decoration
-            ActiveCanvas.canvas.remove(decoration);
-            decoration.isVisible = decoration.visible = false;
-          } else if (show && decoration.isVisible) {
-            //do nothing
-          } else if (show && (object.counted || (object.adder && object.adder > 0) || (object.elevation && object.elevation > 0) || decoration.persist)) {
-            var visible = true;
+          decoration.visible = decoration.isVisible = visible;
+          decoration.hidden = !visible;
 
-            if (decoration.specialType === "adderDecoration" || decoration.specialType === "elevationDecoration") {
-              visible = Config.showAdderAndElevation || object.visibleDecorations === true; // object.visibleDecorations can be undefined and (false || undefined = undefined)
-            }
-
-            if (decoration.specialType === "crossPoint") {
-              // display always the crossPoint
-              visible = true;
-            }
-
-            decoration.visible = decoration.isVisible = visible;
-            decoration.hidden = !visible;
-            ActiveCanvas.canvas.add(decoration);
-
-            if (flatten && decoration.specialType === "crossPoint") {
-              decoration.sendToBack();
-            }
-          } else if (!show) {
-            if (decoration.specialType === "crossPoint") {
-              // display always the crossPoint
-              return;
-            }
-
-            if (decoration.persist) {
-              if (Config.showAdderAndElevation) {
-                if (!decoration.isVisible) {
-                  decoration.visible = decoration.isVisible = true;
-                  ActiveCanvas.canvas.add(decoration);
-
-                  if (flatten && decoration.specialType === "crossPoint") decoration.sendToBack();
-                }
-              } else {
-                decoration.isVisible = decoration.visible = false;
-                ActiveCanvas.canvas.remove(decoration);
-              }
-            } else {
-              decoration.isVisible = decoration.visible = false;
-              ActiveCanvas.canvas.remove(decoration);
-            }
+          if (decoration.visible) {
+            const canvas = object.canvas || ActiveCanvas.canvas;
+            canvas.add(decoration);
           }
-        });
 
-        object.visibleDecorations = false; // reset the value for visibleDecorations
-      };
+          if (flattenCrossPoints && decoration.specialType === 'crossPoint') {
+            decoration.sendToBack();
+          }
+        }
+      }
 
-    object.removeDecorations =
-      object.removeDecorations ||
-      function () {
-        object.decorations.forEach(function (decoration: any) {
-          ActiveCanvas.canvas.remove(decoration);
-        });
-        object.decorations.length = 0;
-      };
+      function _hideDecoration(decoration) {
+        if (decoration.specialType === 'crossPoint') {
+          // cannot hide cross point
+          return;
+        }
+
+        decoration.isVisible = decoration.visible = false;
+        Utilities.remove(decoration);
+      }
+    };
+
+    object.removeDecorations ||= () => {
+      object.decorations.forEach((decoration) => {
+        Utilities.remove(decoration);
+      });
+      object.decorations.length = 0;
+    };
   }
 
   //update object decoration according to type,
   static updateDecorationText(object: any, decoration: any) {
-    var text;
+    var text: string;
     switch (decoration.specialType) {
-      case "lengthDecoration":
+      case 'lengthDecoration':
         text = object.length + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object length
         break;
-      case "elevationDecoration":
+      case 'elevationDecoration':
         text = object.elevation + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object elevation
         break;
-      case "areaDecoration":
+      case 'areaDecoration':
         text = object.area + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object area
         break;
-      case "perimeterDecoration":
+      case 'perimeterDecoration':
         text = object.perimeter + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object perimeter
         break;
-      case "adderDecoration":
+      case 'adderDecoration':
         text = object.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object elevation
         break;
-      case "textDecoration":
-      case "linkDecoration":
+      case 'textDecoration':
+      case 'linkDecoration':
         text = decoration.text; //doesn't change
         break;
       default:
@@ -252,17 +249,29 @@ export default class Decoration {
   //gets the location to bind the decoration based on object type and decoration.position
   //TODO: handle decoration.offset; distance from object in pixels
   static getDecorationBindingPoint(object: any, decoration: any) {
-    var point;
+    var point: { x: number; y: number };
     switch (object.type) {
-      case "line":
+      case 'line':
         point = Calculate.lineCenterPoint(object.x1, object.y1, object.x2, object.y2);
         break;
-      case "circle":
-        point = Calculate.circleOffsetPoint(object.left, object.top, object.radius, decoration.offset, decoration.position);
+      case 'circle':
+        point = Calculate.circleOffsetPoint(
+          object.left,
+          object.top,
+          object.radius,
+          decoration.offset,
+          decoration.position
+        );
         break;
       default:
         //default circle binding location
-        point = Calculate.circleOffsetPoint(object.left, object.top, object.radius, decoration.offset, decoration.position);
+        point = Calculate.circleOffsetPoint(
+          object.left,
+          object.top,
+          object.radius,
+          decoration.offset,
+          decoration.position
+        );
         break;
     }
 
