@@ -2,7 +2,7 @@ import { Store } from 'node_modules/@ngrx/store';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { ViewComponent } from './view.component';
+import { EstimatesListComponent } from './estimates-list.component';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input, Pipe, PipeTransform, Directive } from '@angular/core';
@@ -45,8 +45,8 @@ class BusyStubDirective {
 }
 
 describe('ViewComponent', () => {
-  let component: ViewComponent;
-  let fixture: ComponentFixture<ViewComponent>;
+  let component: EstimatesListComponent;
+  let fixture: ComponentFixture<EstimatesListComponent>;
 
   beforeEach(async(() => {
 
@@ -116,7 +116,7 @@ describe('ViewComponent', () => {
         UiCommonModule,
         TranslocoTestingModule
       ],
-      declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent), BusyStubDirective, EditEstimateStatusComponentStub],
+      declarations: [EstimatesListComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent), BusyStubDirective, EditEstimateStatusComponentStub],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => storeStub },
@@ -129,7 +129,7 @@ describe('ViewComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ViewComponent);
+    fixture = TestBed.createComponent(EstimatesListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -145,7 +145,7 @@ describe('ViewComponent', () => {
       spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(false));
       spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
 
-      const testFixture = TestBed.createComponent(ViewComponent);
+      const testFixture = TestBed.createComponent(EstimatesListComponent);
       const subject = testFixture.componentInstance;
       testFixture.detectChanges();
 
@@ -201,7 +201,7 @@ describe('ViewComponent', () => {
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
 
     const estimate = <any>{ duplicate: true, originalId: '12', user: 'user' };
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -225,7 +225,7 @@ describe('ViewComponent', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -246,7 +246,7 @@ describe('ViewComponent', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const resetLastUserWbsNodeSpy = spyOn(stateService, 'resetLastUserWbsNode');
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -349,7 +349,7 @@ describe('ViewComponent', () => {
     service.estimateEditPopupVisibleStatus$ = of(true);
     const setItemSpy = spyOn(service, 'setEstimateEditPopupVisibleStatus');
 
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -443,7 +443,7 @@ describe('ViewComponent', () => {
     const featureScheduledItem = false
     spyOnProperty(stateService, 'featureScheduleItems$').and.returnValue(of(featureScheduledItem));
 
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -464,7 +464,7 @@ describe('ViewComponent', () => {
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
     const spyOnEditEstimate = spyOn(estimateFacade, 'editEstimateStatus');
 
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -483,7 +483,7 @@ describe('ViewComponent', () => {
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
     const spyOnEditEstimate = spyOn(estimateFacade, 'editEstimateStatus');
 
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -507,7 +507,7 @@ describe('ViewComponent', () => {
 
     const status: estimateStatus = 'Won';
 
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -526,7 +526,7 @@ describe('ViewComponent', () => {
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
     spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(false));
 
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -546,7 +546,7 @@ describe('ViewComponent', () => {
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
 
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -571,7 +571,7 @@ describe('ViewComponent', () => {
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate, <any>{ id: '112' }]));
     const spyOnTransferWonEstimate = spyOn(estimateFacade, 'transferWonEstimate');
 
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -593,7 +593,7 @@ describe('ViewComponent', () => {
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
 
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -608,7 +608,7 @@ describe('ViewComponent', () => {
   it('should set isCardClicked to true on openStatusDropDown', () => {
     const estimate = <any>{ status: 'Draft', id: '1234', isCardClicked: false };
 
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -625,7 +625,7 @@ describe('ViewComponent', () => {
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([<any>{ status: 'Won', isEstimateTransferred: false }, <any>{ status: 'Lost', isEstimateTransferred: false }]));
 
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -640,7 +640,7 @@ describe('ViewComponent', () => {
     const status = of(() => 'Won');
     spyOnProperty(estimateFacade, 'currentStatus$').and.returnValue(status);
 
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -655,7 +655,7 @@ describe('ViewComponent', () => {
   });
 
   it('should set isPopupCreated to false on onHidden', () => {
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -674,7 +674,7 @@ describe('ViewComponent', () => {
         { createdDate: new Date(2001, 1, 3) },
         { createdDate: new Date(2001, 1, 6) }]));
 
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
@@ -691,7 +691,7 @@ describe('ViewComponent', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigateByUrl');
 
-    fixture = TestBed.createComponent(ViewComponent);
+    fixture = TestBed.createComponent(EstimatesListComponent);
     component = fixture.componentInstance;
     component.editedEstimateId = '15555';
 
@@ -734,7 +734,7 @@ describe('ViewComponent', () => {
   });
 
   it('should delete estimate from estimate card list when an estimate is deleted', () => {
-    const testFixture = TestBed.createComponent(ViewComponent);
+    const testFixture = TestBed.createComponent(EstimatesListComponent);
     const component = testFixture.componentInstance;
     testFixture.detectChanges();
 
