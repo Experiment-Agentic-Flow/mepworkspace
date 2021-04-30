@@ -13,6 +13,7 @@ import { GroupingService } from '../../services/grouping.service';
 import { NotificationService } from '../../services/notification.service';
 import { SummaryNotificationsComponent } from '../summary-notifications/summary-notifications.component';
 import { SummaryToolbarComponent } from './summary-toolbar.component';
+import * as $ from 'jquery';
 
 describe('SummaryToolbarComponent', () => {
   beforeEach(
@@ -57,19 +58,6 @@ describe('SummaryToolbarComponent', () => {
 
     expect(component).toBeTruthy();
   });
-
-  it('should maintain the popup hidden state when closed', ()=> {
-    const fixture = TestBed.createComponent(SummaryToolbarComponent);
-    const component = fixture.componentInstance;
-    component.toolbarPopupVisible = true;
-  
-    fixture.detectChanges();
-
-    const popup = fixture.debugElement.query(By.directive(DxPopupComponent)).componentInstance as DxPopupComponent;
-    popup.onHidden.emit();
-
-    expect(component.toolbarPopupVisible).toBeFalsy();
-  })
 
   describe('grouping', () => {
     it('should update the group picker service with the currently selected grouping when the item groupings changed event is emitted', () => {
@@ -497,6 +485,40 @@ describe('SummaryToolbarComponent', () => {
       fixture.componentInstance.clearNotificationsFilter();
 
       expect(summaryFacade.clearNotificationsFilter).toHaveBeenCalled();
+    });
+  });
+
+  describe('closeOnOutsideClick', () => {
+    it('should not hide the popup when click toolbar icon again', () => {
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const targetElement = document.createElement('div');
+      spyOn($.fn, 'find')
+        .withArgs(targetElement)
+        .and.returnValue(<any>[document.createElement('div')]);
+
+      component.onToolbarButtonClicked(undefined, 'notificationsBtn');
+      const result = component.closeOnOutsideClick({ target: targetElement });
+
+      expect(result).toBeFalsy();
+    });
+
+    it('should hide the popup when click outside of the popup', () => {
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const targetElement = document.createElement('div');
+      spyOn($.fn, 'find')
+        .withArgs(targetElement)
+        .and.returnValue(<any>[]);
+
+      component.onToolbarButtonClicked(undefined, 'notificationsBtn');
+      const result = component.closeOnOutsideClick({ target: targetElement });
+
+      expect(result).toBeTruthy();
     });
   });
 });

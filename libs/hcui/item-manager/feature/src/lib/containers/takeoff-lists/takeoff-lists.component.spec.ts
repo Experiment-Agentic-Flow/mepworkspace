@@ -3,17 +3,17 @@ import { UniqueItemNameStubDirective } from '../../components/item-manager-modal
 import { TakeoffListsComponent } from './takeoff-lists.component';
 import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
+import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { StateService } from '../../application-services/state.service';
 import { FavouritesGridConfigFactory } from './configuration/favourites-grid-config-factory';
-import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-
+import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
 
 
 describe('TakeoffListsComponent', () => {
@@ -73,6 +73,14 @@ describe('TakeoffListsComponent', () => {
       langChanges$: of()
     };
 
+    const appSettingsStateServiceStub: AppSettingsStateService = <any>{
+      selectedCustomer$: of(<any>{ accountId: 'testId123' }),
+      isIndustryRequired$: of(true),
+      license$: of({
+        productSku: '' // Empty productSku should not restrict the region options at all
+      })
+    };
+
     TestBed.configureTestingModule({
       imports: [DxPopupModule, FormsModule, TranslocoTestingModule],
       declarations: [
@@ -87,6 +95,7 @@ describe('TakeoffListsComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => itemManagerStateService },
         { provide: FavouritesGridConfigFactory, useFactory: () => favouritesGridFactoryStub },
+        { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
         {
           provide: TRANSLOCO_LOADER,
           useFactory: () => {
@@ -304,6 +313,7 @@ describe('TakeoffListsComponent', () => {
       itemManagerService.addTakeoffList = () => {};
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
+      const inputData = { name: {value: "test"}, industry: {value: {industry: "Electrical"}} };
       component.modal = <any>{
         instance: {
           hide() {}
@@ -311,23 +321,43 @@ describe('TakeoffListsComponent', () => {
       };
 
       component.modal.instance.hide = jasmine.createSpy('hide');
-      component.modalCallback({});
+      component.modalCallback(inputData);
       expect(component.modal.instance.hide).toHaveBeenCalled();
     });
 
-    it('should request to create a new takeoff with the inputted takeoff list name', () => {
+    it('should create a FavoriteViewModel with the data returned from the modal', () => {
       const itemManagerService = TestBed.inject(ItemManagerFacade);
       itemManagerService.addTakeoffList = jasmine.createSpy('addTakeoffList');
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
+      const createSpy = spyOn(component, "createFavorite");
+      const inputData = { name: {value: "test"}, industry: {value: {industry: "Electrical"}} };
       component.modal = <any>{
         instance: {
           hide() {}
         }
       };
 
-      component.modalCallback({ input: 'takeoff-list-name' });
-      expect(itemManagerService.addTakeoffList).toHaveBeenCalledWith('takeoff-list-name');
+      component.modalCallback(inputData);
+      expect(createSpy).toHaveBeenCalledWith("test", "Electrical");
+    });
+
+    it('should call addTakeoffList with the data returned from the modal', () => {
+      const itemManagerService = TestBed.inject(ItemManagerFacade);
+      itemManagerService.addTakeoffList = jasmine.createSpy('addTakeoffList');
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      const inputData = { name: {value: "test"}, industry: {value: {industry: "Electrical"}} };
+      const favoriteViewModel = new FavoriteViewModel();
+      spyOn(component, "createFavorite").and.returnValue(favoriteViewModel);
+      component.modal = <any>{
+        instance: {
+          hide() {}
+        }
+      };
+
+      component.modalCallback(inputData);
+      expect(itemManagerService.addTakeoffList).toHaveBeenCalledWith(favoriteViewModel);
     });
   });
 

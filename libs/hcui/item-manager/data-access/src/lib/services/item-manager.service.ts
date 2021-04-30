@@ -2,10 +2,10 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ItemManagerConfig } from '../config/item-manager.config';
 import { catchError } from 'rxjs/operators';
-import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerObject, Discriminator, Origin, PartViewModel } from '../models/item-manager.model';
 import { Observable, of } from 'rxjs';
 import { CustomItemFormModel } from '../models/custom-item-form.model';
+import { FavoriteViewModel } from '../models/favorite.model';
 
 @Injectable( )
 export class ItemManagerService {
@@ -29,27 +29,11 @@ export class ItemManagerService {
     return this.httpClient.delete<string>(`${this.config.itemManagerFolderURI}/${folderId}`, { headers: { "No-Toast-On-Error" : "true" }});
   }
 
-  loadTakeoffLists(): Observable<TakeoffList[]> {
-    return of(<any>[
-      { 
-        id: "1234", 
-        name: "Neils favourite list but want to see if truncate will work, but its quite a large column so will need to write even more words", 
-        industry: "Electrical", 
-        createdBy: "Neil Clayton", 
-        lastModified: new Date("2021-04-23")
-      },
-      { 
-        id: "12345", 
-        name: "test", 
-        industry: "Mechanical", 
-        createdBy: "Neil Clayton", 
-        lastModified: new Date("2021-04-22")
-      },
-    ]);
-    // const url = `${this.config.itemManagerFolderURI}/takeofflists`;
-    // return this.httpClient.get<any>(url).pipe(
-    //   catchError(()=> of([]))
-    // );
+  loadTakeoffLists(): Observable<FavoriteViewModel[]> {
+    const url = `${this.config.itemManagerFolderURI}/takeofflists`;
+    return this.httpClient.get<any>(url).pipe(
+      catchError(()=> of([]))
+    );
   }
 
   loadItemList(listId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
@@ -57,14 +41,12 @@ export class ItemManagerService {
     return this.httpClient.get<ItemManagerObject>(url);
   }
 
-  saveTakeoffList(takeoffListName: string, region?: string): Observable<any> {
-    let takeOffListObject: ItemManagerObject = new ItemManagerObject(region);
-    takeOffListObject = {...takeOffListObject, name: takeoffListName, origin: Origin.TakeoffList, isItemList: true };
-    return this.httpClient.post<any>(this.config.itemManagerFolderURI, takeOffListObject);
+  saveTakeoffList(favorite: FavoriteViewModel): Observable<any> {
+    return this.httpClient.post<any>(this.config.favoriteURI, favorite);
   }
 
-  editTakeoffList(takeoffList: TakeoffList): Observable<TakeoffList> {
-    return this.httpClient.put<TakeoffList>(`${this.config.itemManagerFolderURI}/takeofflist`, takeoffList)
+  editTakeoffList(takeoffList: FavoriteViewModel): Observable<FavoriteViewModel> {
+    return this.httpClient.put<FavoriteViewModel>(`${this.config.itemManagerFolderURI}/takeofflist`, takeoffList)
   }
 
   createCustomItem(customItem: CustomItemFormModel): Observable<PartViewModel> {

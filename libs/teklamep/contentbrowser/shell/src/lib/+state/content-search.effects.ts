@@ -6,8 +6,8 @@ import * as ContentSearchActions from './content-search.actions';
 import { SearchProviderFacade } from './search-provider.facade';
 import { ContentSearchFacade } from './content-search.facade';
 import { PagedSearchParams } from '../models/search-params';
-import { SearchFilterCategory } from '../models/search-filter-category';
 import { ContentSearchProvider } from '../models/content-search-provider';
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchEffects {

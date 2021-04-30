@@ -4,12 +4,14 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable, of } from 'rxjs';
-import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { FavouritesGridConfigFactory } from './configuration/favourites-grid-config-factory';
 import { StateService } from '../../application-services/state.service';
-import { delay, takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
+import { Customer } from '@hcworkspace/hcui/mep-license/data-access';
+import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
+import { AppSettingsStateService } from '@hcworkspace/application-settings';
 
 @Component({
   selector: 'mep-takeoff-lists',
@@ -20,7 +22,8 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   @ViewChild('ItemManagerModal') modal: DxPopupComponent;
   
   companyIndustry = "";
-  favouriteLists$: Observable<TakeoffList[]>;
+  favouriteLists$: Observable<FavoriteViewModel[]>;
+  companyId = "";  
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
@@ -31,10 +34,11 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   isDataLoaded = false;
 
   constructor(
-    private translocoService: TranslocoService, 
+    private translocoService: TranslocoService,
     private itemManagerFacade: ItemManagerFacade,
     private favouritesGridConfigFactory: FavouritesGridConfigFactory,
-    private stateService: StateService
+    private stateService: StateService,
+    private appSettingsStateService: AppSettingsStateService,
     ) {
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
     this.itemManagerFacade.loadTakeoffLists();
@@ -46,6 +50,13 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.stateService.companyIndustry$.pipe(
       takeWhile(()=>this.isAlive))
       .subscribe((industry) => this.companyIndustry = industry);
+
+    this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
+      if (customer && customer.accountId) {
+        this.companyId = customer.accountId;
+      }
+    });
+
     this.populateNavItems();
     
     this.gridOptions = this.favouritesGridConfigFactory.getGridOptions();
@@ -101,8 +112,8 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       },
       industry:{
         label: this.translocoService.translate('itemManager.industry'),
-        value: { industry: this.companyIndustry, localisedIndustry: this.translocoService.translate('region.' + this.companyIndustry.toLowerCase()) }       
-      },     
+        value: { industry: this.companyIndustry, localisedIndustry: this.translocoService.translate('region.' + this.companyIndustry.toLowerCase()) }
+      },
       cancel: this.translocoService.translate('cancel'),
       submit: this.translocoService.translate('create'),
       submitButtonIsEnabled: this.submitButtonIsEnabled,
@@ -123,7 +134,8 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   }
 
   modalCallback(data) {
-    this.itemManagerFacade.addTakeoffList(data.input);
+    const favorite = this.createFavorite(data.name.value, data.industry.value.industry);
+    this.itemManagerFacade.addTakeoffList(favorite);
     this.modal.instance.hide();
   }
 
@@ -151,7 +163,15 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     return this.translocoService.translate('itemManager.takeoffLists');
   }
 
-  selectTakeOffList(takeOffList: TakeoffList) {
+  createFavorite(description, industry) {
+    const favorite = new FavoriteViewModel();
+    favorite.name = description;
+    favorite.industry = DiscriminatorIndustry[industry];
+    favorite.companyId = this.companyId;
+    return favorite;
+  }
+
+  selectTakeOffList(takeOffList: FavoriteViewModel) {
     this.itemManagerFacade.setSelectedItem(takeOffList ? takeOffList.id : undefined);
   }
 
