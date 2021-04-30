@@ -1,10 +1,6 @@
 import { of, BehaviorSubject } from 'rxjs';
 import { UniqueQuoteNameValidatorDirective } from './unique-quote-name.directive';
-import {
-  TakeoffSummaryModel,
-  PricedItem,
-  VendorQuote,
-} from '@hcworkspace/hcui/summary/data-access';
+import { TakeoffSummaryModel, PricedItem, VendorQuote } from '@hcworkspace/hcui/summary/data-access';
 import { fakeAsync, tick } from '@angular/core/testing';
 
 describe('UniqueQuoteNameValidatorDirective', () => {
@@ -149,11 +145,13 @@ describe('UniqueQuoteNameValidatorDirective', () => {
           selectedEstimate$: of(<any>{ version: 2 }),
         };
         const lineItemService = <any>{
-          quoteExists() { return of(false) },
+          quoteExists() {
+            return of(false);
+          },
         };
         const subject = new UniqueQuoteNameValidatorDirective(summaryFacade, stateService, lineItemService);
         let validationResult = { nonUniqueName: true };
-        subject.validate(<any>{ value: 'unique-name'}).subscribe(result => validationResult = result)
+        subject.validate(<any>{ value: 'unique-name' }).subscribe((result) => (validationResult = result));
         tick(501);
 
         expect(validationResult).toBeFalsy();
@@ -167,14 +165,34 @@ describe('UniqueQuoteNameValidatorDirective', () => {
           selectedEstimate$: of(<any>{ version: 2 }),
         };
         const lineItemService = <any>{
-          quoteExists() { return of(true) },
+          quoteExists() {
+            return of(true);
+          },
         };
         const subject = new UniqueQuoteNameValidatorDirective(summaryFacade, stateService, lineItemService);
         let validationResult = { nonUniqueName: false };
-        subject.validate(<any>{ value: 'unique-name'}).subscribe(result => validationResult = result)
+        subject.validate(<any>{ value: 'unique-name' }).subscribe((result) => (validationResult = result));
         tick(501);
         expect(validationResult.nonUniqueName).toBeTruthy();
       }));
+
+      it('should not check unique quote when quote name is empty/blank spaces', () => {
+        const summaryFacade = <any>{
+          summary$: of({}),
+        };
+        const stateService = <any>{
+          selectedEstimate$: of(<any>{ version: 2 }),
+        };
+        const lineItemService = <any>{
+          quoteExists: jasmine.createSpy('quoteExists'),
+        };
+
+        const subject = new UniqueQuoteNameValidatorDirective(summaryFacade, stateService, lineItemService);
+        let validationResult = { nonUniqueName: false };
+        subject.validate(<any>{ value: '     ' }).subscribe((result) => (validationResult = result));
+      
+        expect(lineItemService.quoteExists).not.toHaveBeenCalled();
+      });
 
       it('should delay validation until the user has finished typing for at least 0.5 seconds', fakeAsync(() => {
         const summaryFacade = <any>{
@@ -184,17 +202,17 @@ describe('UniqueQuoteNameValidatorDirective', () => {
           selectedEstimate$: of(<any>{ version: 2 }),
         };
         const lineItemService = <any>{
-          quoteExists() { return of(true) },
+          quoteExists() {
+            return of(true);
+          },
         };
 
         const subject = new UniqueQuoteNameValidatorDirective(summaryFacade, stateService, lineItemService);
         subject.subjectParam = {};
         const emits = [];
-        
+
         // Act
-        subject
-        .validate(<any>{ subject: 'Vendor Quote' })
-        .subscribe((value) => emits.push(value));
+        subject.validate(<any>{ value: 'Vendor Quote' }).subscribe((value) => emits.push(value));
         tick(250);
 
         // Assert
