@@ -1,4 +1,4 @@
-import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { Observable } from "rxjs";
