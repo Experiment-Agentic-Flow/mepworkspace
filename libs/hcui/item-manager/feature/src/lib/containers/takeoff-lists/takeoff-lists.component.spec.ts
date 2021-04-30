@@ -12,8 +12,8 @@ import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { StateService } from '../../application-services/state.service';
-import { FavouritesGridConfigFactory } from './configuration/favourites-grid-config-factory';
 import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
+import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 
 
 describe('TakeoffListsComponent', () => {
@@ -21,7 +21,7 @@ describe('TakeoffListsComponent', () => {
   let fixture: ComponentFixture<TakeoffListsComponent>;
   beforeEach(() => {
 
-    const favouritesGridFactoryStub = {
+    const favouritesGridConfigStub = {
       getGridOptions() {return {
         editing: {
           mode:""
@@ -94,7 +94,7 @@ describe('TakeoffListsComponent', () => {
         { provide: ItemManagerFacade, useValue: itemManagerFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => itemManagerStateService },
-        { provide: FavouritesGridConfigFactory, useFactory: () => favouritesGridFactoryStub },
+        { provide: FavouritesGridConfig, useFactory: () => favouritesGridConfigStub },
         { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
         {
           provide: TRANSLOCO_LOADER,
@@ -145,7 +145,7 @@ describe('TakeoffListsComponent', () => {
     });
 
     it('should set the gridoptions', () => {
-      const gridConfigFactory = TestBed.inject(FavouritesGridConfigFactory);
+      const gridConfigFactory = TestBed.inject(FavouritesGridConfig);
       spyOn(gridConfigFactory,'getGridOptions').and.returnValue(<any>{
         editing: {
           mode:""
