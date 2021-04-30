@@ -3,5 +3,6 @@ import { ItemLibraryDataAccessConfig } from "@hcworkspace/hcui/content-providers
 
 export const itemLibraryDataAccessConfig: ItemLibraryDataAccessConfig = {
   itemLibraryURI: environment.itemManagerPartURI,
-  itemManagerFolderURI: environment.itemManagerFolderURI
+  itemManagerFolderURI: environment.itemManagerFolderURI,
+  favoriteURI: environment.favoriteURI
 }
