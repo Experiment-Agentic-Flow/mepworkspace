@@ -18,7 +18,7 @@ class MockRouter { public navigate() { }; }
 @Component({ selector: 'mep-create', template: 'content' })
 class CreateEstimateStubComponent { }
 
-@Component({ selector: 'mep-view', template: 'content' })
+@Component({ selector: 'mep-estimates-list', template: 'content' })
 class ViewEstimatesStubComponent { @Input() allEstimatesCopy: Estimate[]; }
 
 describe('EstimatesComponent', () => {
