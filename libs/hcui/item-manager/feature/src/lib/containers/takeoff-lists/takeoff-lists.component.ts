@@ -6,12 +6,12 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable, of } from 'rxjs';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { FavouritesGridConfigFactory } from './configuration/favourites-grid-config-factory';
 import { StateService } from '../../application-services/state.service';
 import { take, takeWhile } from 'rxjs/operators';
 import { Customer } from '@hcworkspace/hcui/mep-license/data-access';
 import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
+import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 
 @Component({
   selector: 'mep-takeoff-lists',
@@ -36,7 +36,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   constructor(
     private translocoService: TranslocoService,
     private itemManagerFacade: ItemManagerFacade,
-    private favouritesGridConfigFactory: FavouritesGridConfigFactory,
+    private favouritesGridConfig: FavouritesGridConfig,
     private stateService: StateService,
     private appSettingsStateService: AppSettingsStateService,
     ) {
@@ -59,7 +59,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
 
     this.populateNavItems();
     
-    this.gridOptions = this.favouritesGridConfigFactory.getGridOptions();
+    this.gridOptions = this.favouritesGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = true;
@@ -71,12 +71,12 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   }
 
   ngOnInit() {
+    this.isDataLoaded = false;
     for (const industry in DiscriminatorIndustry) {
       const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
       this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
     }
 
-    //added delay to test busy spinner
     this.favouriteLists$.pipe(
       takeWhile(() => this.isAlive)).subscribe((list) => {
       this.hasFavourites =  list?.length > 0;

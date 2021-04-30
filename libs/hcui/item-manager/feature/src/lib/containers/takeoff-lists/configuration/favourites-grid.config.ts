@@ -17,12 +17,14 @@ export class FavouritesGridConfig {
     });
   }
 
+  public getGridOptions() {
+    return this.options;
+  }
+
   private getGridColumns() {
     return [
       this.columnDefinitions.name,
-      this.columnDefinitions.industry,
-      this.columnDefinitions.createdBy,
-      this.columnDefinitions.lastModified
+      this.columnDefinitions.industry,     
     ];
   }
 }

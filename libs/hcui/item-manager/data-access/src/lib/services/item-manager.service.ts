@@ -30,8 +30,7 @@ export class ItemManagerService {
   }
 
   loadTakeoffLists(): Observable<FavoriteViewModel[]> {
-    const url = `${this.config.itemManagerFolderURI}/takeofflists`;
-    return this.httpClient.get<any>(url).pipe(
+    return this.httpClient.get<any>(this.config.favoriteURI).pipe(
       catchError(()=> of([]))
     );
   }
