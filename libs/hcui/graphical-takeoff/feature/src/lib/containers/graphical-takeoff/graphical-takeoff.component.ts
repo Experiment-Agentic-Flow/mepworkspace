@@ -8,7 +8,7 @@ import {
   EstimateLineItemCreationConfig,
   WbsNode,
 } from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
