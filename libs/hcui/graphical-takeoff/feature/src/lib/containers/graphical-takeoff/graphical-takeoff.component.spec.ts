@@ -18,7 +18,8 @@ import {
   TakeoffViewModel,
   TOOL_CATEGORY,
   TOOL_TYPE,
-  WbsNode
+  WbsNode,
+  TakeoffMode
 } from '@hcworkspace/data-models/estimate-models';
 import {
   DxContextMenuDoubleComponent,
@@ -45,7 +46,6 @@ import { MockComponent } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, of, Subject, throwError } from 'rxjs';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { TakeoffMode } from '../../models/TakeoffMode';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
 describe('GraphicalTakeoffComponent', () => {
@@ -1451,40 +1451,15 @@ describe('GraphicalTakeoffComponent', () => {
         expect(onCancelFormSpy).toHaveBeenCalled();
       });
 
-      it('should call takeoffAddCustomItem.itemQuantity.clearQuantityInput() and takeoffAddItemComponent.itemQuantity.cancelForm() when command is cancelRun and takeoff mode is existing item', () => {
-        component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview = mockGraphicalTakeoffCustomItemsOverview;
-        component.takeoffAddItemComponent = <any>{ itemQuantity: { cancelForm: ()=>{} } };
-        const clearItemSpy = spyOn(component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity, 'clearQuantityInput');
-        const cancelSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'cancelForm');
-        component.takeoffMode = TakeoffMode.ExistingCustomItem;
-
-        component.processCommandRequest(COMMAND.cancelRun);
-
-        expect(clearItemSpy).toHaveBeenCalled();
-        expect(cancelSpy).toHaveBeenCalled();
-      });
-
-      it('should call takeoffAddItemComponent.itemQuantity.cancelForm() when command is cancelRun and takeoff mode is content search', () => {
+      using.cases(TakeoffMode.ExistingCustomItem, TakeoffMode.ContentSearch)
+      .it('should call takeoffAddItemComponent.itemQuantity.cancelForm() when command is cancelRun and takeoff mode is NOT new custom item', (takeoffMode) => {
         component.takeoffAddItemComponent = <any>{ itemQuantity: { cancelForm: ()=>{} } };
         const cancelSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'cancelForm');
-        component.takeoffMode = TakeoffMode.ContentSearch;
+        component.takeoffMode = takeoffMode;
 
         component.processCommandRequest(COMMAND.cancelRun);
 
         expect(cancelSpy).toHaveBeenCalled();
-      });
-
-      it('should do nothing when command is cancelRun and takeoff mode is null', () => {
-        component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview = mockGraphicalTakeoffCustomItemsOverview;
-        component.takeoffAddItemComponent = <any>{ itemQuantity: { cancelForm: ()=>{} } };
-        const clearItemSpy = spyOn(component.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity, 'clearQuantityInput');
-        const cancelSpy = spyOn(component.takeoffAddItemComponent.itemQuantity, 'cancelForm');
-        component.takeoffMode = null;
-
-        component.processCommandRequest(COMMAND.cancelRun);
-
-        expect(clearItemSpy).not.toHaveBeenCalled();
-        expect(cancelSpy).not.toHaveBeenCalled();
       });
 
       it('should call EndRun when command is endRun', () => {
@@ -1496,8 +1471,6 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(component.endRun).toHaveBeenCalled();
       });
-
-      
     });
 
     describe('clearActiveCommand', () => {
