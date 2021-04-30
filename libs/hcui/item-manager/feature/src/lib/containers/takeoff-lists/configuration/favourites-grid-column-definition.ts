@@ -22,4 +22,25 @@ export class FavouritesGridColumnDefinition {
     minWidth: 100,
     width:"50%"
   });
+  
+  //Havent decided if column should be in the grid yet these can be specified in favouritesGridConfig.getGridColumns()
+  createdBy = createColumnOptions({
+    dataField: 'createdBy',
+    caption: this.translocoService.translate('createdBy'),
+    cssClass: 'read-only-cell',
+    minWidth: 100,
+    width:"25%"
+  });
+
+  //Havent decided if column should be in the grid yet
+  lastModified = createColumnOptions({
+    dataField: 'lastModified',
+    dataType: 'date',
+    format: 'shortDate',
+    caption: this.translocoService.translate('lastModified'),
+    cssClass: 'read-only-cell',
+    minWidth: 100,
+    width:"25%",
+    sortOrder: "asc"
+  });
 }
