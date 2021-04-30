@@ -5,7 +5,6 @@ export * from './lib/components/drawing-list-item/drawing-list-item.component';
 export * from './lib/components/drawing-rotation/drawing-rotation.component';
 export * from './lib/components/drawing-scale/drawing-scale.component';
 export * from './lib/components/drawing-select/drawing-select.component';
-export * from './lib/components/file-upload/file-upload.component';
 export * from './lib/components/drawing-list/drawing-list.component';
 export * from './lib/components/drawing-list/drawing-list.model';
 export * from './lib/resolvers/drawings.resolver'

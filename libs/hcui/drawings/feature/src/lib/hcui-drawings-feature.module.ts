@@ -17,11 +17,11 @@ import { DrawingSelectComponent } from './components/drawing-select/drawing-sele
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
 import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
-import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }
@@ -48,16 +48,15 @@ export const drawingRoutes: Route[] = [
     DxTooltipModule,
     NgSelectModule,
     DxDataGridModule,
-    TranslocoModule
+    TranslocoModule,
+    SharedDrawingsFeatureModule
   ],
   declarations: [
     DrawingSelectComponent,
     DrawingScaleComponent,
     DrawingRotationComponent,
     DrawingListComponent,
-    FileUploadComponent,
     DrawingComponent,
-    FileUploadComponent,
     DrawingListComponent,
     DrawingSelectComponent,
     DrawingListItemComponent,
@@ -71,7 +70,6 @@ export const drawingRoutes: Route[] = [
     DrawingScaleComponent,
     DrawingRotationComponent,
     DrawingListComponent,
-    FileUploadComponent,
     DrawingSelectComponent
   ]
   
