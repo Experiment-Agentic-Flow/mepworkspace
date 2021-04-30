@@ -43,4 +43,13 @@ export class FavouritesGridColumnDefinition {
     width:"25%",
     sortOrder: "asc"
   });
+
+  //Havent decided if column should be in the grid yet
+  sortOrder = createColumnOptions({
+    dataField: 'sortOrder',
+    dataType: 'number',  
+    visible: false,
+    cssClass: 'read-only-cell',
+    sortOrder: "asc"
+  });
 }

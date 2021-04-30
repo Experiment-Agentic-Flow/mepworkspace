@@ -12,8 +12,8 @@ describe('FavouritesGridColumnDefinition', () => {
 
   describe('configure custom item columns', () => {
     const cases = [
-      {propertyName: 'name',  expected: { dataField: 'name', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "25%"  } },
-      {propertyName: 'industry', expected: { dataField: 'industry', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "25%"  }},
+      {propertyName: 'name',  expected: { dataField: 'name', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "50%"  } },
+      {propertyName: 'industry', expected: { dataField: 'industry', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "50%"  }},
       {propertyName: 'createdBy', expected: { dataField: 'createdBy', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "25%"  }},
       {
         propertyName: 'lastModified', 
@@ -26,6 +26,8 @@ describe('FavouritesGridColumnDefinition', () => {
           dataType: 'date',
           format: 'shortDate', 
         }},
+      {propertyName: 'sortOrder',  expected: { dataField: 'sortOrder', alignment: 'left', cssClass: 'read-only-cell', visible: false, sortOrder: 'asc' } },   
+    
     ];
     cases.forEach(testData => {
       it(`should provide the ${testData.propertyName} column`, () => {
