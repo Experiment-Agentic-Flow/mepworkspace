@@ -12,7 +12,7 @@ export class FavouritesGridColumnDefinition {
     caption: this.translocoService.translate('name'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"25%"    
+    width:"50%"    
   });
 
   industry = createColumnOptions({
@@ -20,25 +20,6 @@ export class FavouritesGridColumnDefinition {
     caption: this.translocoService.translate('itemManager.industry'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"25%"
-  });
-  
-  createdBy = createColumnOptions({
-    dataField: 'createdBy',
-    caption: this.translocoService.translate('createdBy'),
-    cssClass: 'read-only-cell',
-    minWidth: 100,
-    width:"25%"
-  });
-
-  lastModified = createColumnOptions({
-    dataField: 'lastModified',
-    dataType: 'date',
-    format: 'shortDate',
-    caption: this.translocoService.translate('lastModified'),
-    cssClass: 'read-only-cell',
-    minWidth: 100,
-    width:"25%",
-    sortOrder: "asc"
+    width:"50%"
   });
 }
