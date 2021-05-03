@@ -2,7 +2,8 @@ import { waitForAsync, ComponentFixture, fakeAsync, flush, TestBed } from '@angu
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolbarComponent } from '@hcworkspace/canvas';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingRotationComponent, HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
+import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
+import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
 import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { UiCommonModule } from "@hcworkspace/ui-common";
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
