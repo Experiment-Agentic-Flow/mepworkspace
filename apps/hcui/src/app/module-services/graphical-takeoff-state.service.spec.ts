@@ -18,7 +18,7 @@ import { EstimateLineItemService, EstimateTakeoffConfig, EstimateTakeoffFacade }
 import { ToastService } from '@hcworkspace/utils-common';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { EstimateItemHelper } from '../services/estimate-item-helper.service';
 
