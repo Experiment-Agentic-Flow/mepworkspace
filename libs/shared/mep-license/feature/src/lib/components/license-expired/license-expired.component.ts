@@ -1,5 +1,5 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { LicenseFacade, MepLicenseConfig, MepLicenseConfigService } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade, MepLicenseConfig, MepLicenseConfigService } from '@hcworkspace/shared/mep-license/data-access';
 
 @Component({
   selector: 'mep-license-expired',

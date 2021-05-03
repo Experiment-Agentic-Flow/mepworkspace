@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { filter, take, switchMap } from 'rxjs/operators';
-import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access'
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access'
 @Injectable({
   providedIn: 'root'
 })

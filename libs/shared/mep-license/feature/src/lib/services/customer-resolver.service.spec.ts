@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { CustomerResolverService } from './customer-resolver.service';
 import { EMPTY, of, Observable } from 'rxjs';
-import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('CustomerResolverService', () => {
   beforeEach(() => {
