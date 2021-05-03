@@ -141,7 +141,7 @@ export class GraphicalTakeoffEffects {
             if (error) {
               throw new Error('Estimate line item update failed');
             }
-            if (success) {
+            else {
               this.annotationsFacade.updateAnnotationGroup(action.annotationGroup);
               return true;
             }
@@ -155,7 +155,7 @@ export class GraphicalTakeoffEffects {
             if (error) {
               throw new Error('Annotation update failed');
             }
-            if (success) {
+            else {
               return true;
             }
           })
@@ -194,7 +194,7 @@ export class GraphicalTakeoffEffects {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'))
             throw new Error('Estimate line item deletion failed');
           }
-          else if (success) {
+          else {
             this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(action.estimateLineItemId);
             return true;
           }
@@ -209,7 +209,7 @@ export class GraphicalTakeoffEffects {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'))
             throw new Error('Annotation deletion failed');
           }
-          else if (success) {
+          else {
             return true;
           }
         })
@@ -218,20 +218,15 @@ export class GraphicalTakeoffEffects {
       //wait for isEstimateItemQuantityDeleted to complete, then isAnnotationGroupDeleted to complete and then emit the final value from the last observable i.e 'true'.
       return forkJoin([concat(estimateLineItemErrorOrSuccess$, annotationGroupErrorOrSuccess$)]).pipe(
         switchMap((success) => {
-          if(success) {
-            if (action.itemDescription) {
-              const description = action.itemDescription;
-              this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { description }), 'success');
-            }
-            else {
-              this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
-            }
-            this.estimateLineItemService.reloadItems();
-            return of(GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: action.estimateLineItemId }));
+          if (action.itemDescription) {
+            const description = action.itemDescription;
+            this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { description }), 'success');
           }
           else {
-            return of(GraphicalTakeoffActions.deleteTakeoffFailure({ message: "" }));
+            this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
           }
+          this.estimateLineItemService.reloadItems();
+          return of(GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: action.estimateLineItemId }));
         }),
         catchError(error => {
           return of(GraphicalTakeoffActions.deleteTakeoffFailure({ message: "" }));
