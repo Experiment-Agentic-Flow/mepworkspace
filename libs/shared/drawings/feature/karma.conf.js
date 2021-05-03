@@ -8,9 +8,23 @@ module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: '../../../../testreports/shared-drawings-feature',
+      outputFile: 'shared-drawings-feature.xml'
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../../coverage/libs/shared/drawings/feature'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 93,
+          branches: 75,
+          functions: 90,
+          lines: 93,
+        }
+      }
     },
   });
 };
