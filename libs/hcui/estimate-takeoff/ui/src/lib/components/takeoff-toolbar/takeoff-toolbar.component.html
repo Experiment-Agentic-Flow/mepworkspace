@@ -1,48 +1,50 @@
 <div class="takeoff-toolbar-container" *transloco="let t; read: 'ticksheet'">
   <dx-toolbar class="takeoff-dx-toolbar">
+    <dxi-item [template]="'auditTrailTemplate'" location="before"></dxi-item>
     <dxi-item [template]="'quickTakeoffTemplate'" location="before" *ngIf="false" id="quickTakeoffBtn"></dxi-item>
     <dxi-item [template]="'searchTemplate'" location="before"></dxi-item>
     <dxi-item [template]="'customItemTemplate'" location="before"></dxi-item>
-    <dxi-item [template]="'auditTrailTemplate'" location="after"></dxi-item>
     <dxi-item *ngIf="showNextButton" [template]="'nextButtonTemplate'" location="after"></dxi-item>
 
     <div *dxTemplate="let data of 'quickTakeoffTemplate'">
-      <a id="quickTakeoff" class="btn btn-light trimble-icon-anchor" [class.disabled]="_isAddTakeoffDisabled"
+      <a id="quickTakeoff" class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button" [class.disabled]="_isAddTakeoffDisabled"
          (click)="quickTakeOffClicked.emit()">
         <i class="ticons ticons-star_border"></i>
       </a>
     </div>
 
     <div *dxTemplate="let data of 'searchTemplate'">
-      <a id="estimateTakeoffSearch" class="btn btn-light trimble-icon-anchor" [class.disabled]="_isAddTakeoffDisabled"
+      <a id="estimateTakeoffSearch" class="btn btn-light trimble-icon-anchor toolbar-button" [class.disabled]="_isAddTakeoffDisabled"
          (click)="searchClicked.emit()">
-        <i class="ticons ticons-search"></i>
+         <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/icon-library.svg"></svg-icon>
+         <span class="custom-item-icon-text toolbar-tab-text"> {{ t('library') }}</span>
       </a>
     </div>
 
     <div *dxTemplate="let data of 'customItemTemplate'">
       <a id="estimateTakeoffCustomItem"
-        class="btn btn-light trimble-icon-anchor" [class.disabled]="_isAddTakeoffDisabled"
+        class="btn btn-light trimble-icon-anchor toolbar-button" [class.disabled]="_isAddTakeoffDisabled"
        (click)="addCustomItemClicked.emit()">
-        <svg-icon class="svg-icon-toolbar" src="/assets/images/icon-add-custom-item.svg"></svg-icon>
+       <i class="ticons ticons-add toolbar-icon"></i>
+        <span class="custom-item-icon-text toolbar-tab-text"> {{ t('customItemText') }}</span>
       </a>
     </div>
 
     <div *dxTemplate="let data of 'auditTrailTemplate'">
       <a
         id="estimateTakeoffAuditTrail"
-        class="btn btn-light trimble-icon-anchor"
+        class="btn btn-light trimble-icon-anchor toolbar-button"
         [class.disabled]="_isAddTakeoffDisabled"
         (click)="auditTrailClicked.emit()">
-        <i class="ticons ticons-history small-icon"></i>
-        <span class="audit-trail-icon-text"> {{ t('auditTrail') }}</span></a>
+        <i class="ticons ticons-history toolbar-icon"></i>
+        <span class="audit-trail-icon-text toolbar-tab-text"> {{ t('auditTrail') }}</span></a>
     </div>
 
     <div *dxTemplate="let data of 'nextButtonTemplate'">
       <div class="next-button">
         <button class="btn btn-primary"
-          id="nextButton" 
-          data-test="button-next" 
+          id="nextButton"
+          data-test="button-next"
           [routerLink]="nextButtonRouterLink">
           {{nextButtonText}}
         </button>
