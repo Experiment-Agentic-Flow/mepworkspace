@@ -1,5 +1,7 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 
 @Component({
   selector: 'mep-item-quantity',
@@ -12,7 +14,9 @@ export class ItemQuantityComponent implements OnInit {
   @ViewChild('quantityInput') quantityInput: ElementRef;
 
   @Input() set value(value: number) {
-    if (value === 0) return;
+    // HON-9107 Graphical takeoff with existing custom item: allow set/emit quantity for add-takeoff form (existing item) but not add-custom-item (new item) 
+    const isIncorrectTakeoffForm = ( this.takeoffMode === TakeoffMode.ExistingCustomItem && this.parentId !== TakeoffIdentifier.AddItem );
+    if (value === 0 || isIncorrectTakeoffForm) return;
     this.quantityNumericRepresentation = value;
     this.quantity?.setValue(value);
   }
@@ -20,12 +24,13 @@ export class ItemQuantityComponent implements OnInit {
   @Input() submitButtonText: string;
   @Input() cancelButtonText: string;
   @Input() measureTypeTitle: string;
-  @Input() parentId: string;
+  @Input() parentId: TakeoffIdentifier;
   @Input() forceReadonly = false;
   @Input() measureTypeDisabled = false;
   @Input() showCancelButton = true;
   @Input() alwaysShowClearButton = false;
   @Input() measureType = null;
+  @Input() takeoffMode: TakeoffMode;
 
   @Output() quantitySubmitted = new EventEmitter();
   @Output() quantityEdited = new EventEmitter();

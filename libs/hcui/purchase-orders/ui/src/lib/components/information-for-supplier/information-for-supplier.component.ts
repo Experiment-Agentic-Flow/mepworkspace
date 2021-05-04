@@ -14,6 +14,9 @@ export class InformationForSupplierComponent implements OnInit {
   @Input() form: FormGroup;
   @Input() sites: Site[];
   @Input() contacts$: Observable<Contact[]>;
+  @Input() selectedContact: Contact;
+  @Input() selectedSite: Site;
+
 
   constructor(private translocoService: TranslocoService) {}
 
