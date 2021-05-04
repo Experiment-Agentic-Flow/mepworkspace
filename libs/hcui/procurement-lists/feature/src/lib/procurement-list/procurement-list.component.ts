@@ -46,9 +46,8 @@ export class ProcurementListComponent implements OnInit, OnDestroy {
       });
 
     this.procurementListsFacade.loadPurchaseOrders();
-    this.purchaseOrders$ = this.stateService.purchaseOrders$;
-    this.purchaseOrders$ = this.purchaseOrders$.pipe(
-      map((purchaseOrders) => purchaseOrders.filter((purchaseOrder) => purchaseOrder.status == 'draft'))
+    this.purchaseOrders$ = this.stateService.purchaseOrders$.pipe(
+      map((purchaseOrders) => purchaseOrders.filter((purchaseOrder) => purchaseOrder.status === 'draft'))
     );
   }
 
