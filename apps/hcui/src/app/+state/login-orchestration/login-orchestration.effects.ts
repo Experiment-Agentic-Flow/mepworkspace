@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType, USER_PROVIDED_EFFECTS } from '@ngrx/effects';
+import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -83,16 +83,22 @@ export class LoginOrchestrationEffects {
     private appSettingsFacade: ApplicationSettingsFacade,
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade
-  ) {}
+  ) { }
 
   @Effect({ dispatch: false })
   loggedOut$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
     switchMapTo(this.mepAuthenticateFacade.isAuthenticated$),
     filter((authenticated) => !authenticated),
-    tap(() => {
-      this.mcaaFacade.clearMcaaToken();
-      this.router.navigate(['externalRedirect', { externalUrl: this.mepCredentialService.logoutUrl }]);
+    withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+    tap(([_, sessionToken]) => {
+      const url = this.mepCredentialService.logoutUrl + '&id_token_hint=' + sessionToken?.idToken;
+      console.log('sessionToken =', sessionToken); //!!!
+      console.log('url =', url); //!!!
+      setTimeout(() => {//!!!
+        this.mcaaFacade.clearMcaaToken();
+        this.router.navigate(['externalRedirect', { externalUrl: url }]);
+      }, 10000);
     })
   );
 
@@ -351,7 +357,7 @@ export class LoginOrchestrationEffects {
           family_name: 'unknown',
         };
       }
-      
+
       userFields.id = sessionToken.uuid;
       userFields.email = sessionToken.email;
       userFields.lastName = userDetails.family_name ?? userDetails['http://wso2.org/claims/lastname'];

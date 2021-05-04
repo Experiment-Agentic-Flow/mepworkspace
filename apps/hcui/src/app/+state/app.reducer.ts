@@ -81,7 +81,17 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 export function clearState(reducer) {
   return function (state, action) {
     if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
+      console.log('app.reducer.clearState() : Old state...'); //!!!
+      console.dir({ ...state }); //!!!
       state = undefined;
+      //!!!IS THIS THE CORRECT APPROACH TO PRESERVING THE idToken? ...
+    /*state = {
+        mepauthenticate: {
+          token: {
+            idToken: state?.mepauthenticate?.token?.idToken
+          }
+        }
+      } */
     }
     return reducer(state, action);
   };
