@@ -172,7 +172,7 @@ describe('ProcurementListComponent', () => {
     expect(result[0]).toEqual(expectedIsPanelOpen);
   });
 
-  it('should load draft purchase orders', () => {
+  it('should load purchase orders with status draft', () => {
     spyOn(procurementListsFacadeStub, 'loadPurchaseOrders');
     const expectedPurchaseOrders = [
       {

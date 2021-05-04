@@ -13,13 +13,12 @@ export class ProcurementListRaiseOrderComponent implements OnInit {
   @Input() totalItems = 0;
 
   currentPurchaseOrder: { id: string; poNumber: any };
-  @Input() raiseOrderVisible: boolean = false;
+  @Input() raiseOrderVisible = false;
   @Input() purchaseOrders: PurchaseOrder[];
 
   @Output() public addPurchaseOrder = new EventEmitter<PurchaseOrder>();
   @Output() public purchaseOrderChanged = new EventEmitter<any>();
 
-  @Output() public openDialog = new EventEmitter<boolean>();
   @Output() public closeDialog = new EventEmitter<boolean>();
 
   constructor() {}

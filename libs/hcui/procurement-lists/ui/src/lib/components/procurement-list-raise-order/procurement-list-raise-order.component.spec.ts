@@ -55,7 +55,6 @@ describe('ProcurementListRaiseOrderComponent', () => {
     component.onSelectionChanged(purcheseOrder);
 
     expect(spyPurchaseOrderChanged).toHaveBeenCalledWith(purcheseOrder.id);
-
     expect(component.currentPurchaseOrder).toEqual(purcheseOrder);
   });
 
