@@ -22,6 +22,7 @@ import {
   MepCredentialService,
   MepAuthenticateActionTypes,
   GetSession,
+  LogoutSuccess,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
@@ -83,22 +84,16 @@ export class LoginOrchestrationEffects {
     private appSettingsFacade: ApplicationSettingsFacade,
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade
-  ) { }
+  ) {}
 
   @Effect({ dispatch: false })
   loggedOut$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
-    switchMapTo(this.mepAuthenticateFacade.isAuthenticated$),
-    filter((authenticated) => !authenticated),
-    withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
-    tap(([_, sessionToken]) => {
-      const url = this.mepCredentialService.logoutUrl + '&id_token_hint=' + sessionToken?.idToken;
-      console.log('sessionToken =', sessionToken); //!!!
-      console.log('url =', url); //!!!
-      setTimeout(() => {//!!!
-        this.mcaaFacade.clearMcaaToken();
-        this.router.navigate(['externalRedirect', { externalUrl: url }]);
-      }, 10000);
+    withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
+    filter(([_, authenticated]) => !authenticated),
+    tap(([action, _]) => {
+      this.mcaaFacade.clearMcaaToken();
+      this.router.navigate(['externalRedirect', { externalUrl: this.mepCredentialService.logoutUrl + '&id_token_hint=' + (action as LogoutSuccess).payload.idToken }]);
     })
   );
 
