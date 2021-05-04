@@ -48,6 +48,7 @@ export const environment: IEnvironment = {
   drawingsURI: "https://services.trimbleplatform.com/drawings",
   estimateLineItemURI: "https://services.trimbleplatform.com/estimatelineitem",
   estimateURI: "https://services.trimbleplatform.com/estimates/estimate",
+  favoriteURI: "https://services.trimbleplatform.com/inventories/favorite",
   featureFlagURI: "https://services.trimbleplatform.com/featureflags",
   ipServiceURI: "https://api.ipify.org?format=json",
   itemManagerFolderURI: "https://services.trimbleplatform.com/inventories/folder",
@@ -77,4 +78,3 @@ export const environment: IEnvironment = {
   trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
   wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
 };
-

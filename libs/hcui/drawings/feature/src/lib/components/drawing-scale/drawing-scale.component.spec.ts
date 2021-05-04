@@ -3,7 +3,7 @@ import { DrawingScaleComponent } from './drawing-scale.component';
 import { DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
-import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';

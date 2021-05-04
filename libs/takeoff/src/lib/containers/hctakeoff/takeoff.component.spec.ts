@@ -50,9 +50,10 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { By } from '@angular/platform-browser';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
-import { DrawingListComponent, DrawingListItemComponent, DrawingRotationComponent, DrawingScaleComponent,
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingListComponent, DrawingListItemComponent, DrawingScaleComponent,
   DrawingSelectComponent, FileUploadComponent } from '@hcworkspace/hcui/drawings/feature';;
+import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';;
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 

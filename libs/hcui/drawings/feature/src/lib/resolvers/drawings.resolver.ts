@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 import { of, throwError, merge, zip, combineLatest, race } from 'rxjs';
-import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/shared/drawings/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { mapTo, switchMapTo, filter, switchMap, take, map } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
