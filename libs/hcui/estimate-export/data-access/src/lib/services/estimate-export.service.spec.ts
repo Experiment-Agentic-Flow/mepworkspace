@@ -18,7 +18,7 @@ import { using } from 'jasmine-test-cases';
 import { Worksheet, Workbook } from 'exceljs';
 import { StateService } from '../aplication-services/state.service';
 import { of } from 'rxjs';
-import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { BomSheetTemplate, DrawingsSheetTemplate } from '../models/estimate-export-sheet.model';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';

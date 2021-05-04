@@ -1,4 +1,4 @@
-export * from './lib/hcui-drawings-data-access.module';
+export * from './lib/shared-drawings-data-access.module';
 export * from './lib/+state/drawings.facade';
 export * from './lib/+state/drawings.reducer';
 export * from './lib/+state/drawings.selectors';

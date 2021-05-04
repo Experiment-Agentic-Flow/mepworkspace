@@ -1,9 +1,21 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Catalog, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { ItemQuantityComponent, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
+
+import {
+  ItemQuantityComponent,
+  PriceLaborQuantity,
+  sizeValidator,
+  TakeoffIdentifier,
+} from '@hcworkspace/hcui/shared/ui';
+import {
+  Catalog,
+  DiscriminatorIndustry,
+  EstimateLineItem,
+  WbsNode,
+  TakeoffMode,
+} from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',
@@ -39,6 +51,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() panelTopPosition: string = null;
   @Input() selectedWbsNode: WbsNode;
   @Input() isBaseManageWbsEnabled$: Observable<boolean>;
+  @Input() takeoffMode: TakeoffMode;
 
   @Input() forGraphicalTakeoff: boolean = false;
   @Input() set quantity(value: number) {
@@ -51,7 +64,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   itemForm: FormGroup;
   isFormSubmitted: boolean;
   priceLaborQuantity: PriceLaborQuantity;
-
+  takeoffIdentifier = TakeoffIdentifier;
   alive = true;
 
   constructor(private formBuilder: FormBuilder) {}
@@ -97,14 +110,14 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         itemType: '',
         manufacturer: '',
         material: '',
-        measureType:'count',
+        measureType: 'count',
       },
       { validators: sizeValidator }
     );
   }
 
   onMeasureTypeChanged(measureType: string) {
-    this.itemForm.get('measureType').setValue(measureType)
+    this.itemForm.get('measureType').setValue(measureType);
     this.formUpdated.emit(this.mapToEstimateItem());
     this.measureTypeChanged.emit(measureType);
   }
@@ -127,7 +140,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         this.selectedWbsNode = selectedNode;
       }
       this.formSubmitEvent.emit({ estimateItem, node: selectedNode });
-
     }
   }
 
@@ -142,7 +154,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       itemType,
       manufacturer,
       material,
-      measureType } = this.itemForm.value;
+      measureType,
+    } = this.itemForm.value;
 
     const sizesDisplayValue = this.formatSizes(sizeOne, sizeTwo, sizeThree);
 
@@ -151,7 +164,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       price: { price, totalPrice: priceTotal },
       priceLaborUnit,
       quantity,
-      priceLaborUnitDisplayValue } = this.priceLaborQuantity;
+      priceLaborUnitDisplayValue,
+    } = this.priceLaborQuantity;
 
     const discountMultiplier = 1.0;
 
@@ -178,7 +192,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       unitPrice: price,
       quantity: quantity,
       wbsMetadata: {},
-      isAssembly: false
+      isAssembly: false,
     };
   }
 
@@ -235,12 +249,11 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.formUpdated.emit(this.mapToEstimateItem());
   }
 
-  public onFormChange(){
+  public onFormChange() {
     this.formUpdated.emit(this.mapToEstimateItem());
   }
 
   onManageWbsClicked() {
     this.manageWbsOptionClicked.emit();
   }
-
 }
