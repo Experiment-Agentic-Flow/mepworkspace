@@ -4,18 +4,13 @@ import { CommonModule } from '@angular/common';
 import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
 import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
 import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @NgModule({
-  imports: [CommonModule],
-  declarations: [
-    AssemblyDetailsComponent,
-    TakeoffAddCustomItemComponent,
-    TakeoffAddItemComponent
-  ],
-  exports: [
-    AssemblyDetailsComponent,
-    TakeoffAddCustomItemComponent,
-    TakeoffAddItemComponent
-  ]
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule.init(), HcuiSharedUiModule],
+  declarations: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent],
+  exports: [AssemblyDetailsComponent, TakeoffAddCustomItemComponent, TakeoffAddItemComponent],
 })
 export class HcuiTakeoffUiModule {}

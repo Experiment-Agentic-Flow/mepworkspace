@@ -90,7 +90,9 @@ import { PriceAndLaborComponent } from './components/price-and-labor/price-and-l
     ColorSelectorComponent,
     MEPCellNotificationDirective,
     ScrollIntoViewDirective,
-    AutoFocusDirective
+    AutoFocusDirective,
+    PriceAndLaborComponent,
+    AccordionComponent
   ],
 })
 export class HcuiSharedUiModule {}
