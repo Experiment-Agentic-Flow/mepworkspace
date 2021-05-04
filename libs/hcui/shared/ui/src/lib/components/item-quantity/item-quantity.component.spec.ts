@@ -7,6 +7,8 @@ import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { MeasureTypeComponent } from '../measure-type/measure-type.component';
+import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 
 describe('ItemQuantityComponent', () => {
   let component: ItemQuantityComponent;
@@ -52,6 +54,32 @@ describe('ItemQuantityComponent', () => {
 
     expect(component.quantityNumericRepresentation).toBe(1.0);
   });
+
+  it('should set value if takeoff mode is "existing item" and parent form is "add item"', () => {
+    component.parentId = TakeoffIdentifier.AddItem;
+    component.takeoffMode = TakeoffMode.ExistingCustomItem;
+    const setSpy = spyOn(component.quantity ,'setValue');
+    component.quantityNumericRepresentation = 0;
+
+    component.value = 1;
+
+    expect(component.quantityNumericRepresentation).toBe(1.0);
+    expect(setSpy).toHaveBeenCalled();
+  });
+
+
+  it('should not set value if takeoff mode is "existing item" and the parent form is not "add item"', () => {
+    component.parentId = TakeoffIdentifier.AddCustomItemGraphical;
+    component.takeoffMode = TakeoffMode.ExistingCustomItem;
+    const setSpy = spyOn(component.quantity ,'setValue');
+    component.quantityNumericRepresentation = 0;
+
+    component.value = 1;
+
+    expect(component.quantityNumericRepresentation).toBe(0);
+    expect(setSpy).not.toHaveBeenCalled();
+  });
+
 
   it('should set quantityNumericRepresentation upon setting value even if quantity is falsy', () => {
     component.quantityNumericRepresentation = 0;
@@ -238,7 +266,7 @@ describe('ItemQuantityComponent', () => {
 
   it('quantity field should be blank and does not have any default values', () => {
     component.ngOnInit();
-    component.parentId = '';
+    component.parentId = null;
     fixture.detectChanges();
 
     const quantityInput = fixture.debugElement.query(By.css('#quantityInput'))
