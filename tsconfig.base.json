@@ -97,7 +97,6 @@
       ],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"],
-      "@hcworkspace/hcui/drawings/data-access": ["libs/hcui/drawings/data-access/src/index.ts"],
       "@hcworkspace/hcui/drawings/feature": ["libs/hcui/drawings/feature/src/index.ts"],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
       "@hcworkspace/hcui/graphical-takeoff/feature": ["libs/hcui/graphical-takeoff/feature/src/index.ts"],
@@ -144,7 +143,9 @@
       "@hcworkspace/teklamep/shared/entity-details": ["libs/teklamep/shared/entity-details/src/index.ts"],
       "@hcworkspace/teklamep/shared/entity-list": ["libs/teklamep/shared/entity-list/src/index.ts"],
       "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/ui": ["libs/hcui/takeoff/ui/src/index.ts"]
+      "@hcworkspace/hcui/takeoff/ui": ["libs/hcui/takeoff/ui/src/index.ts"],
+      "@hcworkspace/shared/drawings/feature": ["libs/shared/drawings/feature/src/index.ts"],
+      "@hcworkspace/shared/drawings/data-access": ["libs/shared/drawings/data-access/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

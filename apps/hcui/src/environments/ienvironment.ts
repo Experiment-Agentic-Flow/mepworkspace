@@ -31,6 +31,7 @@ export interface IEnvironment {
     readonly drawingsURI: string;
     readonly estimateLineItemURI: string;
     readonly estimateURI: string;
+    readonly favoriteURI: string;
     readonly featureFlagURI: string;
     readonly ipServiceURI: string;
     readonly itemManagerFolderURI: string;
@@ -95,6 +96,7 @@ export class IEnvironmentTest implements IEnvironment {
     drawingsURI = null;
     estimateLineItemURI = null;
     estimateURI = null;
+    favoriteURI = null;
     featureFlagURI = null;
     ipServiceURI = null;
     itemManagerFolderURI = null;

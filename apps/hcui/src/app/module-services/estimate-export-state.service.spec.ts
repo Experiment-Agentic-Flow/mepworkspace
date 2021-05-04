@@ -1,7 +1,7 @@
 import { EstimateExportStateService } from './estimate-export-state.service';
 import { TestBed } from '@angular/core/testing';
 import { CloseoutFacade, CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
-import { Drawing, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EMPTY, of } from 'rxjs';
 import { EstimateLineItemSummaryService, SummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
