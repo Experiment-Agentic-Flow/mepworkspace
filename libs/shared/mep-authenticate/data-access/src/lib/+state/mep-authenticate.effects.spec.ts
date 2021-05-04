@@ -55,23 +55,24 @@ describe('MepAuthenticateEffects', () => {
   };
 
   const aptrinsicStub = <any>{
-    aptrinsicIdentify() {},
+    aptrinsicIdentify() { },
   };
 
   beforeEach(() => {
     const mepCredentialServiceStub = <any>{
-      logout() {},
-      isSessionValid() {},
-      loginAuthViaTpass() {},
+      logout() { },
+      isSessionValid() { },
+      loginAuthViaTpass() { },
     };
 
     const router: Router = <any>{
-      navigate() {},
+      navigate() { },
     };
 
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
       validAuthentication$: of(),
-      setToken() {},
+      setToken() { },
+      sessionToken$: of({}),
     };
 
     TestBed.configureTestingModule({

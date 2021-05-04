@@ -18,6 +18,7 @@ import {
   LoginIsValid,
   SetToken,
 } from './mep-authenticate.actions';
+import { SessionToken } from '../models/session-token.model';
 
 @Injectable({
   providedIn: 'root',
@@ -28,7 +29,7 @@ export class MepAuthenticateEffects {
     private dataPersistence: DataPersistence<MepAuthenticateState>,
     private mepCredentialService: MepCredentialService,
     private mepAuthenticateFacade: MepAuthenticateFacade
-  ) {}
+  ) { }
 
   @Effect()
   authLogout$ = this.actions$.pipe(

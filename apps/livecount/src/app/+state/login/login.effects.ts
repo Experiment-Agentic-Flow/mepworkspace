@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { LogoutSuccess, MepAuthenticateActionTypes, MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, Effect, ofType } from '@ngrx/effects';
-import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
+import { map, mergeMap, tap } from 'rxjs/operators';
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import {
