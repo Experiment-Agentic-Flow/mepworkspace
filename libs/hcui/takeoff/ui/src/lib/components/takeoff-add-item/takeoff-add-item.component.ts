@@ -1,9 +1,13 @@
 import { Component, Input, OnChanges, Output, EventEmitter, ViewChild } from '@angular/core';
 import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import {
+  ContentViewType,
+  ItemQuantityComponent,
+  PriceLaborQuantity,
+  TakeoffIdentifier,
+} from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-takeoff-add-item',
