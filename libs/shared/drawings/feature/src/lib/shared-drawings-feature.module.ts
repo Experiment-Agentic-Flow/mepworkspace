@@ -7,7 +7,20 @@ import { DrawingRotationComponent } from './components/drawing-rotation/drawing-
 import { FormsModule } from '@angular/forms';
   
 @NgModule({
-  imports: [CommonModule,TranslocoModule,FormsModule,DxLoadIndicatorModule,DxTemplateModule,DxPopupModule, DxScrollViewModule,DxListModule,DxSelectBoxModule,DxButtonModule, DxTextBoxModule,DxTooltipModule],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    FormsModule,
+    DxLoadIndicatorModule,
+    DxTemplateModule,
+    DxPopupModule,
+    DxScrollViewModule,
+    DxListModule,
+    DxSelectBoxModule,
+    DxButtonModule, 
+    DxTextBoxModule,
+    DxTooltipModule
+  ],
   declarations: [DrawingScaleComponent,DrawingRotationComponent],
   exports:[DrawingScaleComponent,DrawingRotationComponent]
 
