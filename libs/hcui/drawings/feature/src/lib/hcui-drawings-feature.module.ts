@@ -15,7 +15,6 @@ import { ManageDrawingsComponent } from './components/manage-drawings/manage-dra
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
-import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
 import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 
@@ -54,21 +53,18 @@ export const drawingRoutes: Route[] = [
   declarations: [
     DrawingSelectComponent,
     DrawingScaleComponent,
-    DrawingRotationComponent,
     DrawingListComponent,
     DrawingComponent,
     DrawingListComponent,
     DrawingSelectComponent,
     DrawingListItemComponent,
     DrawingScaleComponent,
-    DrawingRotationComponent,
     UniqueDrawingNameValidatorDirective,
     ManageDrawingsComponent
   ],
   exports: [
     DrawingSelectComponent,
     DrawingScaleComponent,
-    DrawingRotationComponent,
     DrawingListComponent,
     DrawingSelectComponent
   ]

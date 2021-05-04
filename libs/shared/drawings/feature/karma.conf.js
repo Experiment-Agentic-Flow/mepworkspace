@@ -17,12 +17,12 @@ module.exports = function (config) {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../../testreports/shared-drawings-feature/coverage'),
       thresholds: {
-        emitWarning: false,
+        emitWarning: true,
         global: {
-          statements: 93,
+          functions: 85,
+          statements: 85,
           branches: 75,
-          functions: 90,
-          lines: 93,
+          lines: 85
         }
       }
     },
