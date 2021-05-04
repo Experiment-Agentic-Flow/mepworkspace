@@ -35,7 +35,8 @@ export class MepAuthenticateEffects {
     ofType(MepAuthenticateActionTypes.LOG_OUT),
     switchMap((action: Logout) => this.mepCredentialService.logout(action.payload)),
     filter((success) => success === true),
-    mergeMap(() => [new ClearToken(), new LogoutSuccess()])
+    withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+    mergeMap(([_, sessionToken]) => [new ClearToken(), new LogoutSuccess(sessionToken)])
   );
 
   @Effect()

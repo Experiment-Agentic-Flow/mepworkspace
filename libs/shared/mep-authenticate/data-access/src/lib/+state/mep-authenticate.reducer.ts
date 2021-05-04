@@ -30,15 +30,7 @@ export function mepAuthenticateReducer(
     }
 
     case MepAuthenticateActions.MepAuthenticateActionTypes.CLEAR_TOKEN: {
-    //return mepAuthenticateInitialState;
-      //!!!MY ATTEMPT AT PRESERVING THE idToken (BUT UNFORTUNATELY STATE IS CLEARED BY app.reducer.ts) ...
-      console.log('CLEAR_TOKEN() : Old state...'); //!!!
-      console.dir({ ...state }); //!!!
-      const result = mepAuthenticateInitialState;
-      result.token = <any>{ idToken: state?.token?.idToken };
-      console.log('CLEAR_TOKEN() : New state...'); //!!!
-      console.dir({ ...state }); //!!!
-      return result;
+      return mepAuthenticateInitialState;
     }
 
     case MepAuthenticateActions.MepAuthenticateActionTypes.SessionAcquired: {

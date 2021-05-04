@@ -30,7 +30,7 @@ export class Logout implements Action {
 
 export class LogoutSuccess implements Action {
   readonly type = MepAuthenticateActionTypes.LOG_OUT_SUCCESS;
-  constructor() {}
+  constructor(public payload: SessionToken) {}
 }
 
 export class GetSession implements Action {
