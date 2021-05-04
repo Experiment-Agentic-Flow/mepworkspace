@@ -52,7 +52,7 @@ import {
   CreateJobItemModel,
   PricingViewModel
 } from '@hcworkspace/hcui/picklist/data-access';
-import { DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',

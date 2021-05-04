@@ -41,6 +41,7 @@ import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 
 export const takeoffRoutes: Route[] = [{ path: '', component: TakeoffComponent, canActivate: [MepAuthenticateGuard] }];
 
@@ -76,7 +77,8 @@ export const ticksheetRoutes: Route[] = [
     TranslocoModule,
     FeatureToggleModule,
     TranslocoLocaleModule.init(),
-    HcuiContentProvidersFeatureModule
+    HcuiContentProvidersFeatureModule,
+    SharedDrawingsFeatureModule
   ],
   declarations: [
     ContentSearchDialogComponent,
