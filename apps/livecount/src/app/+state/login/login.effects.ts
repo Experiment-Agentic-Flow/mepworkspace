@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateActionTypes, MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, Effect, ofType } from '@ngrx/effects';
-import { map, mergeMap, tap } from 'rxjs/operators';
+import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import {
@@ -22,14 +22,16 @@ export class LoginEffects {
     private actions$: Actions,
     private window$: Window,
     private router: Router,
-    private mepCredentialService: MepCredentialService
-  ) {}
+    private mepCredentialService: MepCredentialService,
+    private mepAuthenticateFacade: MepAuthenticateFacade
+  ) { }
 
   @Effect({ dispatch: false })
   loggedOut$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
-    tap(() => {
-      this.window$.location.href = this.mepCredentialService.logoutUrl;
+    withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+    tap(([_, sessionToken]) => {
+      this.window$.location.href = this.mepCredentialService.logoutUrl + '&id_token_hint=' + sessionToken?.idToken;
     })
   );
 
