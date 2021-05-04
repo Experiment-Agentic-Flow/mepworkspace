@@ -250,9 +250,6 @@
     "hcui-closeout-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
-    "hcui-drawings-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
-    },
     "hcui-drawings-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
@@ -402,6 +399,13 @@
     },
     "hcui-wbs-feature": {
       "tags": ["scope:hcui", "type:feature"]
+    },
+    "shared-drawings-feature": {
+      "tags": [ "scope:shared", "type:feature"]
+    },
+    "shared-drawings-data-access": {
+      "tags": [ "scope:shared", "type:data-access"
+      ]
     }
   }
 }
