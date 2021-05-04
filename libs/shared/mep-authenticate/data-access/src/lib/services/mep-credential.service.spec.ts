@@ -25,7 +25,7 @@ describe('MepCredentialService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const credService = TestBed.inject(MepCredentialService);
 
-      credService.loginAuthViaTpass('code', 'product').subscribe((_) => {});
+      credService.loginAuthViaTpass('code', 'product').subscribe((_) => { });
 
       const req = httpTestingController.expectOne('http://service/authorizations/authentication/code/product');
       expect(req.request.method).toEqual('POST');
@@ -41,7 +41,7 @@ describe('MepCredentialService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const credService = TestBed.inject(MepCredentialService);
 
-      credService.loginAuthViaTpass('code', 'product').subscribe((_) => {});
+      credService.loginAuthViaTpass('code', 'product').subscribe((_) => { });
 
       const req = httpTestingController
         .expectOne('http://service/authorizations/authentication/code/product')
@@ -53,24 +53,24 @@ describe('MepCredentialService', () => {
   describe('is the session valid', () => {
     it('should check session', () => {
       const configStub = TestBed.inject(MepAuthenticateDataAccessConfig);
-      configStub.authenticationURI = 'http://service/authorizations';
+      configStub.authorizationURI = 'http://service/authorizations';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const credService = TestBed.inject(MepCredentialService);
 
-      credService.isSessionValid().subscribe((_) => {});
+      credService.isSessionValid().subscribe((_) => { });
       const req = httpTestingController.expectOne('http://service/authorizations/session');
       expect(req.request.method).toEqual('GET');
     });
 
     it('should error on session check', () => {
       const configStub = TestBed.inject(MepAuthenticateDataAccessConfig);
-      configStub.authenticationURI = 'http://service/authorizations';
+      configStub.authorizationURI = 'http://service/authorizations';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const credService = TestBed.inject(MepCredentialService);
 
-      credService.isSessionValid().subscribe((_) => {});
+      credService.isSessionValid().subscribe((_) => { });
       const req = httpTestingController
         .expectOne('http://service/authorizations/session')
         .error(new ErrorEvent('network error'));
@@ -86,7 +86,7 @@ describe('MepCredentialService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const credService = TestBed.inject(MepCredentialService);
 
-      credService.logout('foobar').subscribe((_) => {});
+      credService.logout('foobar').subscribe((_) => { });
       const req = httpTestingController.expectOne('http://service/authorizations/authentication/foobar');
       expect(req.request.method).toEqual('DELETE');
     });
@@ -100,7 +100,7 @@ describe('MepCredentialService', () => {
 
       const mockErrorResponse = { status: 400, statusText: 'Bad Request' };
 
-      credService.logout('foobar').subscribe((_) => {});
+      credService.logout('foobar').subscribe((_) => { });
       const req = httpTestingController
         .expectOne('http://service/authorizations/authentication/foobar')
         .error(new ErrorEvent('network error'));
