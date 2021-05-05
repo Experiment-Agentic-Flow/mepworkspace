@@ -89,7 +89,7 @@ describe('GraphicalTakeoffEffects', () => {
       ],
     });
 
-    effects = TestBed.get(GraphicalTakeoffEffects);
+    effects = TestBed.inject(GraphicalTakeoffEffects);
   });
 
   it('should be created', () => {
