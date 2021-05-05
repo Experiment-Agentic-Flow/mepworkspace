@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Action, createReducer, on } from '@ngrx/store';
-import { SearchFilterCategory } from '../models/search-filter-category';
 import * as ContentBrowserActions from './content-browser.actions';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
@@ -47,7 +47,7 @@ const treeViewReducer = createReducer(
       }
       const lastSelectedId = state.selectedFilterKeys[state.selectedFilterKeys.length - 1];
       updateFilterWithsubcategories(state.filterCategories, selectionElementChildren, lastSelectedId);
-      return state;
+      return {...state};
     }
   ),
   on(

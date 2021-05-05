@@ -7,6 +7,7 @@ import { Store } from '@ngrx/store';
 import * as ContentBrowserActions from '../+state/content-browser.actions';
 import { TreeViewState } from './content-browser.reducer';
 import { contentBrowserSelectors } from '../+state/content-browser.selectors';
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 
 @Injectable({ providedIn: 'root' })
 export class ContentBrowserFacade {
@@ -19,9 +20,15 @@ export class ContentBrowserFacade {
     this.treeViewStore.dispatch(ContentBrowserActions.updateSelectedFilters({ selection }));
   }
 
-  updateFiltersCategories(selection: any[]) {
+  updateFiltersCategories(selection: SearchFilterCategory[]) {
     this.treeViewStore.dispatch(
-      ContentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: selection })
+      ContentBrowserActions.loadFilterCategoriesSuccess({
+        selectionElementChildren: selection
+      })
     );
+  }
+
+  loadManufacturersAndCategories(): void {
+    this.treeViewStore.dispatch(ContentBrowserActions.loadManufacturersAndCategories());
   }
 }

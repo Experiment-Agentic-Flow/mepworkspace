@@ -1,8 +1,8 @@
 import { SearchParams, PagedSearchParams } from './search-params';
 import { Observable } from 'rxjs';
 import { PagedSearchResults } from './paged-search-results';
-import { SearchFilterCategory } from './search-filter-category';
 import { SearchResults } from './search-results';
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 
 export interface ContentSearchAdapter {
   paginationMode: 'client' | 'server';

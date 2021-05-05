@@ -15,8 +15,8 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { TranslocoService } from '@ngneat/transloco';
-import { Scale } from '@hcworkspace/hcui/drawings/data-access';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({
   selector: 'mep-drawing-scale',
