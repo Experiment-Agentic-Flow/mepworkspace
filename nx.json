@@ -402,13 +402,13 @@
     },
     "shared-mep-license-data-access": {
       "tags": [
-        "scope:hcui",
+        "scope:shared",
         "type:data-access"
       ]
     },
     "shared-mep-license-feature": {
       "tags": [
-        "scope:hcui",
+        "scope:shared",
         "type:feature"
       ]
     }
