@@ -10,7 +10,8 @@ import {
   TakeoffMode
 } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
+import { DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
+import {  FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
@@ -299,7 +300,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive),
-      filter((selectedItem) => !!selectedItem?.itemId)
+      filter((selectedItem) => !!selectedItem)
     )
     .subscribe((selectedItem) => {
       // Data coming from state should be treated as an immutable object, meaning we will have a new reference when

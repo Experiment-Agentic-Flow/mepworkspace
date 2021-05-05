@@ -8,7 +8,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
 import { take, takeWhile } from 'rxjs/operators';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
-import { Customer } from '@hcworkspace/hcui/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
 
 @Component({

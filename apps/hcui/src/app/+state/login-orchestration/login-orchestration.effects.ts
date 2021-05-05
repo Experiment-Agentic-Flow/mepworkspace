@@ -40,7 +40,7 @@ import {
   NewCustomerSelection,
   RequestInitialFeatureFlags,
   RequestTrial,
-} from '@hcworkspace/hcui/mep-license/data-access';
+} from '@hcworkspace/shared/mep-license/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import { OrchestrationFacade } from '../orchestration.facade';
 import * as OrchestrationActions from '../orchestration.actions';

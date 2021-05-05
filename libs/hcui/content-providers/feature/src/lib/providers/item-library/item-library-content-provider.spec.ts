@@ -4,7 +4,7 @@ import { ItemLibrarySearchAdapter, ItemLibrarySearchService } from '@hcworkspace
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ItemLibraryContentProvider } from './item-library-content-provider';
 import { scopeName } from '../../transloco.scope';
 
