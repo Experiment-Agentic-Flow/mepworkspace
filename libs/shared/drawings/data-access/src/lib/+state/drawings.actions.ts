@@ -27,6 +27,7 @@ export enum DrawingsActionTypes {
   EditDrawingOrderError = '[Drawings] Edit Drawing Order Error',
   EditDrawingRotation = '[Drawings] Edit Drawing Rotation',
   EditDrawingRotationError = '[Drawings] Revert Drawing Scale Rotation',
+  SelectDrawingIds = '[Drawings] Select Multiple Drawing Ids',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadDrawingScales = '[Drawing Scales] Load Scales',
@@ -205,6 +206,11 @@ export class SelectUnitOfMeasurement implements Action {
   constructor(public scaleId: string) {}
 }
 
+export class SelectDrawingIds implements Action {
+  readonly type = DrawingsActionTypes.SelectDrawingIds;
+  constructor(public drawingIds: string[]) {}
+}
+
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
@@ -217,7 +223,7 @@ export type DrawingsAction =
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded
   | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement
-  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError;
+  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -230,6 +236,7 @@ export const fromDrawingsActions = {
   DrawingsLoadError,
 
   SelectDrawing,
+  SelectDrawingIds,
   ClearSelectedDrawing,
 
   DeleteDrawing,

@@ -29,10 +29,16 @@ export class DrawingListComponent implements OnInit {
   hasImageLoaded = false;
   allowReordering$: Observable<boolean>;
   @Input() isNewGraphicalTakeoff: boolean;
+  
+  @Input() enableMultipleSelection: boolean;
+  selectionModeValue: string = 'none';
+  selectedDrawingIds: string[];
 
   constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService, private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
+    this.selectionModeValue = this.enableMultipleSelection ? 'multiple' : 'none';
+
     const isConverting$ = this.allDrawings$.pipe(
       switchMap(drawings => of(drawings.findIndex(x => x.isConverting) >= 0))
     );
@@ -53,6 +59,7 @@ export class DrawingListComponent implements OnInit {
 
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
+        key: 'id',
         data: this.drawingModels,
       }),
       sort: [
@@ -136,6 +143,10 @@ export class DrawingListComponent implements OnInit {
 
     this.drawingsFacade.editDrawingOrder(e.itemData.id, parseFloat(newOrder.toFixed(10)), e.itemData.order);
   }
+  
+  onSelectionChanged(e) {    
+    this.drawingsFacade.setSelectedDrawingIds(this.selectedDrawingIds);
+  }
 
   async deleteDrawing(drawing: DrawingListModel) {
     this.showBusy$.next(true);
@@ -162,8 +173,8 @@ export class DrawingListComponent implements OnInit {
 
       this.deleteClicked.emit();
 
-      if (await confirmDelete) { 
-        this.drawingsFacade.deleteDrawing(drawing.id); 
+      if (await confirmDelete) {
+        this.drawingsFacade.deleteDrawing(drawing.id);
       }
     }
   }

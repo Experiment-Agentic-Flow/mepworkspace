@@ -14,7 +14,8 @@ import {
   DeleteDrawing,
   EditDrawingOrder,
   SaveCalibratedDrawingScale,
-  EditDrawingRotation
+  EditDrawingRotation,
+  SelectDrawingIds
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
@@ -64,6 +65,8 @@ export class DrawingsFacade {
       return conversions ? conversions.filter(drawing => drawing.estimateId === estId) : []
     })
   );
+  
+  selectedDrawingIds$ = this.store.select(drawingsQuery.getSelectedDrawingIds);
 
   loadAll(estimateId) {
     this.store.dispatch(new LoadDrawings(estimateId));
@@ -115,6 +118,10 @@ export class DrawingsFacade {
 
   saveCalibratedDrawingScale(calibratedScale: Scale) {
     this.store.dispatch(new SaveCalibratedDrawingScale(calibratedScale));
+  }
+
+  setSelectedDrawingIds(drawingIds: string[]) {
+    this.store.dispatch(new SelectDrawingIds(drawingIds));
   }
 
 }

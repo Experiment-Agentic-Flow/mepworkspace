@@ -38,7 +38,7 @@ describe('DrawingListComponent', () => {
     class DrawingListItemStubDirective {
         @Input() drawing: DrawingListModel;
         @Input() isEditing: boolean;
-        @Input() index: number;
+        @Input() index: number;        
         @Output() previewDrawing = new EventEmitter<DrawingListModel>();
         @Output() beginEditClick = new EventEmitter<DrawingListModel>();
         @Output() cancelEditClick = new EventEmitter<DrawingListModel>();
@@ -59,7 +59,9 @@ describe('DrawingListComponent', () => {
         const drawingsFacadeStub = <any>{
             deleteDrawing(drawingId: string) { },
             editDrawingName: () => { },
-            editDrawingOrder: () => { }
+            editDrawingOrder: () => { },
+            selectedDrawingIds: () => { },
+            setSelectedDrawingIds(drawingIds: string[]) { }
         };
 
         TestBed.configureTestingModule({
@@ -205,8 +207,8 @@ describe('DrawingListComponent', () => {
             flush();
 
             expect(alertSpy).toHaveBeenCalledWith(
-              translocoService.translate('drawings.cannotDeleteMessage'),
-              translocoService.translate('drawings.removeDrawing'));
+                translocoService.translate('drawings.cannotDeleteMessage'),
+                translocoService.translate('drawings.removeDrawing'));
 
             expect(translocoSpy).toHaveBeenCalledTimes(4);
         }));
@@ -679,4 +681,60 @@ describe('DrawingListComponent', () => {
             expect(editDrawingSpy).not.toHaveBeenCalled();
         });
     });
+
+    describe('multi selection', () => {
+        it('should enable multi selection', () => {
+            //Arrange
+            subject.drawings = <any>[
+                { id: 'drawing-id-a', name: 'drawing-a' },
+                { id: 'drawing-id-b', name: 'drawing-b' }
+            ]
+            subject.enableMultipleSelection = true;
+            // Act
+            
+            subject.ngOnInit();            
+            fixture.detectChanges();
+
+            const dxListStub = fixture.debugElement
+                .queryAll(By.directive(DxListTestDoubleComponent))
+                .map(e => e.injector.get(DxListTestDoubleComponent))[0];
+
+            // Assert
+            expect(dxListStub.selectionMode).toEqual('multiple');
+        });
+
+        it('should not enable multi selection', () => {
+            //Arrange
+            subject.drawings = <any>[
+                { id: 'drawing-id-a', name: 'drawing-a' },
+                { id: 'drawing-id-b', name: 'drawing-b' }
+            ]
+            subject.enableMultipleSelection = false;           
+
+            // Act
+            subject.ngOnInit();            
+            fixture.detectChanges();
+
+            const dxListStub = fixture.debugElement
+                .queryAll(By.directive(DxListTestDoubleComponent))
+                .map(e => e.injector.get(DxListTestDoubleComponent))[0];
+
+            // Assert
+            expect(dxListStub.selectionMode).toEqual('none');
+        });
+
+        it('should call dispatch setSelectedDrawingIds when onSelectionChanged event fired', () => {
+            // Arrange
+            subject.ngOnInit();
+            subject.selectedDrawingIds = ["drawing-id-1","drawing-id-2"];
+            const drawingsFacade = TestBed.inject(DrawingsFacade);
+            const setSelectedDrawingIdsSpy = spyOn(drawingsFacade, 'setSelectedDrawingIds');
+            
+            // Act
+            subject.onSelectionChanged(<any>{});
+            
+            // Assert
+            expect(setSelectedDrawingIdsSpy).toHaveBeenCalledWith(["drawing-id-1","drawing-id-2"]);
+        });
+    })
 });
