@@ -23,9 +23,9 @@ describe('AssemblyItemsGridDefinition', () => {
         },
       },
       {
-        column: 'size',
+        column: 'sizeString',
         expected: {
-          dataField: 'size',
+          dataField: 'sizeString',
           alignment: 'left',
           allowEditing: false,
           allowResizing: false,
