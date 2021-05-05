@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 import { FormsModule} from '@angular/forms';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
 import { MockComponent } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';

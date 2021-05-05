@@ -6,7 +6,7 @@ import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
 import { DrawingListModel } from './drawing-list.model';
 import * as dialog from 'devextreme/ui/dialog';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { StateService } from '../../application-services/state.service';
 import { of, ReplaySubject } from 'rxjs';
@@ -306,7 +306,7 @@ describe('DrawingListComponent', () => {
 
     // xdescribe: HON-5771 HON-6781 "allowItemReordering" deprecated in DevExtreme v20.2
     // Removed because drawing list functionality is migrating to new takeoff (and re-ordering drawings has been broken for some time)
-    xdescribe('re-ordering', () => {
+    describe('re-ordering', () => {
 
         it('should be disabled when editing a drawing', () => {
 
@@ -341,7 +341,7 @@ describe('DrawingListComponent', () => {
             expect(dxListStub.allowItemReordering).toBeFalsy();
         });
 
-        it('should be enabled when editing a drawing is cancelled', fakeAsync(() => {
+        xit('should be enabled when editing a drawing is cancelled', fakeAsync(() => {
             //Arrange
             const drawing = <any>{ name: 'editing' };
             subject.drawings = [drawing];
@@ -363,7 +363,7 @@ describe('DrawingListComponent', () => {
             expect(dxListStub.allowItemReordering).toBeTruthy();
         }));
 
-        it('should be enabled when editing a drawing is accepted', fakeAsync(() => {
+        xit('should be enabled when editing a drawing is accepted', fakeAsync(() => {
             // Arrange
             const drawing = <any>{ name: 'editing' };
             subject.drawings = [drawing];
@@ -384,7 +384,7 @@ describe('DrawingListComponent', () => {
             expect(dxListStub.allowItemReordering).toBeTruthy();
         }));
 
-        it('should remain disabled while there are drawings currently being converted', fakeAsync(() => {
+        xit('should remain disabled while there are drawings currently being converted', fakeAsync(() => {
 
             // Arrange
 
