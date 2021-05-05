@@ -27,7 +27,7 @@ import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { MockComponent } from 'ng-mocks';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {

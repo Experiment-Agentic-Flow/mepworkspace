@@ -17,10 +17,10 @@ import { MepLicenseConfig } from './config/mep-license.config';
     EffectsModule.forFeature([LicenseEffects]),
   ],
 })
-export class HcuiMepLicenseDataAccessModule {
-  static forRoot(config: MepLicenseConfig): ModuleWithProviders<HcuiMepLicenseDataAccessModule> {
+export class SharedMepLicenseDataAccessModule {
+  static forRoot(config: MepLicenseConfig): ModuleWithProviders<SharedMepLicenseDataAccessModule> {
     return {
-      ngModule: HcuiMepLicenseDataAccessModule,
+      ngModule: SharedMepLicenseDataAccessModule,
       providers: [{ provide: MepLicenseConfigService, useValue: config }]
     };
   }

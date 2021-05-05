@@ -1,6 +1,6 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { LicenseFacade, MepLicenseConfig, MepLicenseConfigService } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade, MepLicenseConfig, MepLicenseConfigService } from '@hcworkspace/shared/mep-license/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { LicenseExpiredComponent } from './license-expired.component';

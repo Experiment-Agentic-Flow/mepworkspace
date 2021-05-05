@@ -335,12 +335,6 @@
     "shared-mep-authenticate-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },
-    "hcui-mep-license-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
-    },
-    "hcui-mep-license-feature": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
     "hcui-content-providers-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
@@ -408,6 +402,12 @@
     },
     "shared-drawings-data-access": {
       "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-mep-license-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-mep-license-feature": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }
