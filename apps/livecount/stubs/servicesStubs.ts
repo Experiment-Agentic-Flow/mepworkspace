@@ -8,6 +8,7 @@ export const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
   logout: jasmine.createSpy('MepAuthenticateFacade.logout'),
   userName$: of<string>('user name'),
   isAuthenticated$: of<boolean>(true),
+  token$: of('some-auth-token'),
 };
 
 export const mepCredentialServiceStub: MepCredentialService = <any>{
