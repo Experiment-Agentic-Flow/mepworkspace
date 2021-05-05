@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeWhile, filter, first } from 'rxjs/operators';
-import { Customer, CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { Customer, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Component({
   selector: 'mep-mep-customer',

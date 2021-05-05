@@ -8,7 +8,7 @@ import {
   ItemLibrarySearchAdapter,
   ItemLibrarySearchService,
 } from '@hcworkspace/hcui/content-providers/item-library/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { StateService } from '../../application-services/state.service';
 import { scopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
