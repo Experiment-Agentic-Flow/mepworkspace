@@ -17,7 +17,8 @@ export interface DrawingsState {
   loaded: boolean; // has the Drawings list been loaded
   scalesLoaded: boolean;
   uomsLoaded: boolean;
-  error?: any; // last none error (if any)
+  error?: any; // last none error (if any);
+  selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
 }
 
 export const initialState: DrawingsState = {
@@ -27,7 +28,8 @@ export const initialState: DrawingsState = {
   scales: [],
   uoms: [],
   scalesLoaded: false,
-  uomsLoaded: false
+  uomsLoaded: false,
+  selectedDrawingIds: []
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -62,7 +64,8 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.LoadDrawings: {
       state = {
         ...state,
-        selectedDrawingScaleId: null
+        selectedDrawingScaleId: null,
+        selectedDrawingIds: []
       };
       break;
     }
@@ -192,6 +195,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         ...state,
         uoms: action.payload,
         scalesLoaded: true
+      };
+      break;
+    }    
+    case DrawingsActionTypes.SelectDrawingIds: {
+      state = {
+        ...state,
+        selectedDrawingIds: action.drawingIds
       };
       break;
     }
