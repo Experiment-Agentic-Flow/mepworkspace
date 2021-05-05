@@ -8,35 +8,35 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngn
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TopazDataAccessConfig } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { using } from 'jasmine-test-cases';
+import { WbsConfig } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('HttpinterceptService', () => {
-  
-  const config: TopazDataAccessConfig = <any>{topazURI: "testTopaz"};
+  const topazConfig: TopazDataAccessConfig = <any>{ topazURI: 'testTopaz' };
+  const wbsConfig: WbsConfig = <any>{ organizerURI: 'org.connect', connectEcomURI: 'ecom.connect' };
 
   beforeEach(() => {
-    const logsFacade: LogsFacade = <any> {
-      saveLog: () => {}
-    }
-    const mepAuthenticateFacade: MepAuthenticateFacade = <any> {
-      token$: of()
-    }
-    const licenseFacade: LicenseFacade = <any> {
-      license$: of()
-    }
-    
+    const logsFacade: LogsFacade = <any>{
+      saveLog: () => {},
+    };
+    const mepAuthenticateFacade: MepAuthenticateFacade = <any>{
+      token$: of(),
+    };
+    const licenseFacade: LicenseFacade = <any>{
+      license$: of(),
+    };
+
     TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
-        HttpinterceptService, 
-        { provide: TopazDataAccessConfig, useFactory: () => config },
+        HttpinterceptService,
+        { provide: TopazDataAccessConfig, useFactory: () => topazConfig },
+        { provide: WbsConfig, useFactory: () => wbsConfig },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade},
-        { provide: LogsFacade, useFactory: () => logsFacade}
-      
-      ]
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
+        { provide: LogsFacade, useFactory: () => logsFacade },
+      ],
     });
   });
 
@@ -52,11 +52,14 @@ describe('HttpinterceptService', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(null);
 
-    const nextHandlerStub = { handle: ()=>{} };
+    const nextHandlerStub = { handle: () => {} };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
-    const fakeRequest = <any>{ 
-      clone(request) { return ({...request}); } 
+    const fakeRequest = <any>{
+      clone(request) {
+        return { ...request };
+      },
+      url: 'testURI',
     };
 
     let translation = TestBed.inject(TranslocoService);
@@ -64,44 +67,64 @@ describe('HttpinterceptService', () => {
     activeLangSpyOn.and.returnValue('fr-CH');
 
     const subject = TestBed.inject(HttpinterceptService);
-    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
-    
-    expect(nextHandlerStub.handle).toHaveBeenCalledWith(jasmine.objectContaining({
-      setHeaders: { 
-        Authorization: 'auth-token', 
-        'Accept-Language': 'fr-CH' }
-    }));
+    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+      () => {},
+      () => {}
+    );
+
+    expect(nextHandlerStub.handle).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        setHeaders: {
+          Authorization: 'auth-token',
+          'Accept-Language': 'fr-CH',
+        },
+      })
+    );
   });
 
-  it('should include add Bearer in authentication credentials for all http requests that start with the current topaz uri in the PersistConfig', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.token$ = of('test-token');   
+  using
+    .cases(['testTopaz'], ['ecom.connect'], ['org.connect'])
+    .it(
+      'should include Bearer in the authentication credentials for all http requests that starts with topaz, organizer or ecom connect URI',
+      (url) => {
+        const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+        mepAuthenticateFacade.token$ = of('test-token');
 
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.license$ = of(null);
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.license$ = of(null);
 
-    const nextHandlerStub = { handle: ()=>{} };
-    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+        const nextHandlerStub = { handle: () => {} };
+        nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
-    const fakeRequest = <any>{ 
-      clone(request) { return ({...request}); } 
-    };
+        const fakeRequest = <any>{
+          clone(request) {
+            return { ...request };
+          },
+        };
 
-    fakeRequest.url = "testTopaz"
+        fakeRequest.url = url;
 
-    let translation = TestBed.inject(TranslocoService);
-    let activeLangSpyOn = spyOn(translation, 'getActiveLang');
-    activeLangSpyOn.and.returnValue('en-us');
+        let translation = TestBed.inject(TranslocoService);
+        let activeLangSpyOn = spyOn(translation, 'getActiveLang');
+        const activeLanguage = 'en-US';
+        activeLangSpyOn.and.returnValue(activeLanguage);
 
-    const subject = TestBed.inject(HttpinterceptService);
-    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
-    
-    expect(nextHandlerStub.handle).toHaveBeenCalledWith(jasmine.objectContaining({
-      setHeaders: { 
-        Authorization: 'Bearer test-token', 
-        'Accept-Language': 'en-us' }
-    }));
-  });
+        const subject = TestBed.inject(HttpinterceptService);
+        subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+          () => {},
+          () => {}
+        );
+
+        expect(nextHandlerStub.handle).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            setHeaders: {
+              Authorization: 'Bearer test-token',
+              'Accept-Language': activeLanguage,
+            },
+          })
+        );
+      }
+    );
 
   it('should include license credentials for all http requests when present', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
@@ -110,10 +133,13 @@ describe('HttpinterceptService', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(<any>{ id: 'license-id' });
 
-    const nextHandlerStub = { handle: ()=>{} };
+    const nextHandlerStub = { handle: () => {} };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
-    const fakeRequest = <any>{ 
-      clone(request) { return ({...request}); } 
+    const fakeRequest = <any>{
+      clone(request) {
+        return { ...request };
+      },
+      url: 'testURI',
     };
 
     let translation = TestBed.inject(TranslocoService);
@@ -121,48 +147,108 @@ describe('HttpinterceptService', () => {
     activeLangSpyOn.and.returnValue('de-CH');
 
     const subject = TestBed.inject(HttpinterceptService);
-    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
+    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+      () => {},
+      () => {}
+    );
 
-    expect(nextHandlerStub.handle).toHaveBeenCalledWith(jasmine.objectContaining({
-      setHeaders: { 
-        ['x-licenseid']: 'license-id', 
-        Authorization: 'auth-token',
-        'Accept-Language': 'de-CH'
-      } 
-    }));
+    expect(nextHandlerStub.handle).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        setHeaders: {
+          ['x-licenseid']: 'license-id',
+          Authorization: 'auth-token',
+          'Accept-Language': 'de-CH',
+        },
+      })
+    );
   });
-  
 
   it('should NOT log authentication http request failures', () => {
-
     const logsFacade = TestBed.inject(LogsFacade);
-    const logSpy = spyOn(logsFacade, 'saveLog')
-    
-    const nextHandlerStub = { handle: ()=>{} };
-    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+    const logSpy = spyOn(logsFacade, 'saveLog');
 
-    const fakeRequest = <any>{ 
-      clone(request) { return ({...request}); } 
+    const nextHandlerStub = { handle: () => {} };
+    nextHandlerStub.handle = jasmine
+      .createSpy('handle')
+      .and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+
+    const fakeRequest = <any>{
+      clone(request) {
+        return { ...request };
+      },
+      url: 'testURI',
     };
 
     const subject = TestBed.inject(HttpinterceptService);
-    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
+    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+      () => {},
+      () => {}
+    );
 
     expect(logSpy).not.toHaveBeenCalled();
-    
   });
 
   it('should log all non authentication related http request failures', () => {
-
     const logsFacade = TestBed.inject(LogsFacade);
-    const logSpy = spyOn(logsFacade, 'saveLog')
-    
-    const nextHandlerStub = { handle: ()=>{} };
-    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(throwError(new HttpErrorResponse({ status: 500 })));
+    const logSpy = spyOn(logsFacade, 'saveLog');
+
+    const nextHandlerStub = { handle: () => {} };
+    nextHandlerStub.handle = jasmine
+      .createSpy('handle')
+      .and.returnValue(throwError(new HttpErrorResponse({ status: 500 })));
+
+    const fakeRequest = <any>{
+      clone(request) {
+        return { ...request };
+      },
+      url: 'testURI',
+    };
 
     const subject = TestBed.inject(HttpinterceptService);
-    subject.intercept(<any>{ clone() {}}, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
+    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+      () => {},
+      () => {}
+    );
 
     expect(logSpy).toHaveBeenCalled();
   });
+
+  using
+    .cases(['ecom.connect'], ['org.connect'])
+    .it('should not include license credentials for http requests that have organizer or ecom connect URI ', (url) => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.token$ = of('auth-token');
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.license$ = of(<any>{ id: 'license-id' });
+
+      const nextHandlerStub = { handle: () => {} };
+      nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+      const fakeRequest = <any>{
+        clone(request) {
+          return { ...request };
+        },
+        url: url,
+      };
+
+      let translation = TestBed.inject(TranslocoService);
+      let activeLangSpyOn = spyOn(translation, 'getActiveLang');
+      const activeLanguage = 'de-CH';
+      activeLangSpyOn.and.returnValue(activeLanguage);
+
+      const subject = TestBed.inject(HttpinterceptService);
+      subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+        () => {},
+        () => {}
+      );
+
+      expect(nextHandlerStub.handle).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          setHeaders: {
+            Authorization: 'Bearer auth-token',
+            'Accept-Language': activeLanguage,
+          },
+        })
+      );
+    });
 });

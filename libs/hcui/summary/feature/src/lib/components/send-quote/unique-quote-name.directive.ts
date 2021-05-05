@@ -1,6 +1,6 @@
 import { AsyncValidator, AbstractControl, NG_ASYNC_VALIDATORS } from '@angular/forms';
 import { Injectable, Directive, forwardRef, Input, OnDestroy } from '@angular/core';
-import { delay, map, switchMap, takeWhile } from 'rxjs/operators';
+import { delay, filter, map, switchMap, takeWhile } from 'rxjs/operators';
 import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '../../application-services/state.service';
@@ -26,7 +26,7 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDest
   alreadyExists: string = null;
   pricedItems;
   estimate: Estimate;
-  
+
   constructor(
     private summaryFacade: SummaryFacade,
     stateService: StateService,
@@ -44,11 +44,12 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDest
     // NEW way, using API
     if (this.estimate.version >= 2) {
       return of({ nonUniqueName: true }).pipe(
+        filter(() => !!control.value?.trim()),
         delay(500),
         switchMap((validationFailureResult) => {
-          return this.lineItemSummaryService.isQuoteNameUnique(this.estimate.id, control.value).pipe(
-            map(isNameUnique => isNameUnique ? null : validationFailureResult)
-          );
+          return this.lineItemSummaryService
+            .quoteExists(this.estimate.id, control.value)
+            .pipe(map((quoteExists) => (quoteExists ? validationFailureResult : null)));
         })
       );
     } else {

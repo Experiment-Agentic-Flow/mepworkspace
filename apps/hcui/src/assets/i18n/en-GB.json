@@ -712,11 +712,15 @@
       "cancel": "Cancel",
       "itemDescription": "Item Description",
       "size": "Size",
-      "catalogNumber": "Catalogue Number"
+      "catalogNumber": "Catalogue Number",
+      "noAssemblyItems": "No assembly items found",
+      "itemIs": "Item Is",
+      "assemblyIs": "Assembly Is"
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
-      "commit": "Create and Commit"
+      "commit": "Create and Commit",
+      "itemIs": "Item Is"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
@@ -739,7 +743,7 @@
   "takeoff": {
     "countBased": "Count Based",
     "lengthBased": "Length Based",
-    "itemIs": "Item Is",
+    "assemblyIs": "Assembly Is",
     "addTakeoffButton": "Takeoff",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
@@ -815,12 +819,15 @@
     "breakdown": "Breakdown",
     "system": "System",
     "drawing": "Drawing",
+    "workBreakdown": "Work Breakdown",
     "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
+    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
     "removeBreakdown": "Remove Breakdown",
     "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
     "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
     "factorGrids": {
       "initialHours": "Initial Hours",
       "globalFactor": "Global Factor",
@@ -835,7 +842,11 @@
       "systemBreakdown": "System Breakdown",
       "systemFactor": "System Factor",
       "systemHours": "System Adj. Hours",
-      "totalSystemHours": "Total System Hours"
+      "totalSystemHours": "Total System Hours",
+      "wbsBreakdown": "Work Breakdown",
+      "wbsFactor": "Work Breakdown Factor",
+      "wbsHours": "Work Breakdown Adj. Hours",
+      "totalWbsHours": "Total Work Breakdown Hours"
     },
     "footer": {
       "unfactoredLaborHours": "Unfactored Labour Hours",
@@ -869,9 +880,9 @@
     "industryResetSuccessfully": "Industry successfully reset",
     "industryResetError": "An error occurred, please try again."
   },
-  "itemManager": {   
+  "itemManager": {
     "namePlaceholder": "Enter name",
-    "industry": "Industry",   
+    "industry": "Industry",
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
@@ -1588,7 +1599,7 @@
     "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   },
   "procurementLists": {
-    "grid":{
+    "grid": {
       "itemType": "Item Type",
       "catalogNumber": "Catalog Number",
       "itemDescription": "Item Description",
@@ -1617,7 +1628,42 @@
     "directCostsPanel": {
       "panelTitleCreate": "Create Cost",
       "cancelButton": "Cancel",
-      "createButton": "Create"
+      "createButton": "Create",
+      "category": "Category",
+      "categoryPlaceholder": "Select category",
+      "categoryRequired": "Category is required",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter description",
+      "descriptionRequired": "Description is required",
+      "status": "Status",
+      "pricing": "Pricing",
+      "quantity": "Quantity",
+      "quantityPlaceholder": "Enter quantity",
+      "cost": "Cost",
+      "costPlaceholder": "Enter cost",
+      "total": "Total"
+    },
+    "categories": {
+      "generalExpenses": "Overheads",
+      "labor": "Labour",
+      "material": "Material",
+      "rentalEquipment": "Prelims",
+      "subContractors": "Sub-contractors"
+    },
+    "statuses": {
+      "approved": "Approved",
+      "nonApproved": "Non approved"
+    },
+    "failedLoadDirectCosts": "Failed to load direct costs",
+    "grid": {
+      "category": "Category",
+      "description": "Description",
+      "status": "Status",
+      "creationDate": "Creation Date",
+      "approvedDate": "Approved Date",
+      "total": "Total",
+      "noData": "No data",
+      "noDataText": "There are no costs here! Click \"Create Cost\" to add your first cost to this list."
     }
   }
 }

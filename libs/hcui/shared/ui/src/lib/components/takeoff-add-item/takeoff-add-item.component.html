@@ -44,8 +44,10 @@
           [forceReadonly]="forceQuantityReadonly"
           [value]="estimateLineItem?.quantity"
           [measureType]="estimateLineItem?.measureType"
+          [measureTypeTitle]="t(estimateLineItem?.isAssembly ? 'assemblyIs' : 'itemIs')"
           [isMeasureTypeDisabled]="estimateLineItem?.isAssembly"
-          [parentId]="'-takeoff-add-item'"
+          [parentId]="takeoffIdentifier.AddItem"
+          [takeoffMode]="takeoffMode"
           [submitButtonText]="t('commit')"
           [cancelButtonText]="t('cancel')"
           [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
@@ -78,9 +80,9 @@
 
       <mep-price-and-labor
         [priceLaborQuantity]="priceLaborQuantity"
-        [isPriceLaborUnitColumnVisible]="!(estimateLineItem?.isAssembly)"
+        [isPriceLaborUnitColumnVisible]="!estimateLineItem?.isAssembly"
         [currencySymbol]="currencySymbol"
-        [isTotalsCalculationsEnabled]="!(estimateLineItem?.isAssembly)"
+        [isTotalsCalculationsEnabled]="!estimateLineItem?.isAssembly"
         [isEditable]="false"
       ></mep-price-and-labor>
     </form>
