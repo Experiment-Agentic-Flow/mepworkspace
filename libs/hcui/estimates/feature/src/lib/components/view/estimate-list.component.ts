@@ -22,11 +22,11 @@ import isValid from 'date-fns/isValid';
 type dateFnsType = { isValid: Function; parseJSON: Function; compareDesc: Function };
 
 @Component({
-  selector: 'mep-estimates-list',
-  templateUrl: './estimates-list.component.html',
-  styleUrls: ['./estimates-list.component.scss'],
+  selector: 'mep-estimate-list',
+  templateUrl: './estimate-list.component.html',
+  styleUrls: ['./estimate-list.component.scss'],
 })
-export class EstimatesListComponent implements OnInit, OnDestroy {
+export class EstimateListComponent implements OnInit, OnDestroy {
   dateFns: dateFnsType = { isValid, parseJSON, compareDesc };
 
   searchTerm = '';
