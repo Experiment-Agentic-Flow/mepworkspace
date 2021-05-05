@@ -37,12 +37,6 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     }).calculateCellValue = (data) => {
       return data.quantity * (data.assemblyQuantity || 0);
     };
-     this.gridOptions.columns.find((column)=> {
-       return column.dataField === this.columnDefinitions.size.dataField;
-     })
-       
-
-
   }
 
   ngOnInit() {
@@ -67,6 +61,6 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   }
 
   private getGridColumns() {
-    return [this.columnDefinitions.itemDescription, this.columnDefinitions.size, this.columnDefinitions.quantity, this.columnDefinitions.total];
+    return [this.columnDefinitions.itemDescription, this.columnDefinitions.sizeString, this.columnDefinitions.quantity, this.columnDefinitions.total];
   }
 }

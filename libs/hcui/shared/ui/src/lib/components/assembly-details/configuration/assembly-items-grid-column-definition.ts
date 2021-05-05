@@ -6,7 +6,7 @@ import { createColumnOptions } from '../../mep-grid/options/column-options';
   providedIn: 'root',
 })
 export class AssemblyItemsGridDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
 
   itemDescription = createColumnOptions({
     alignment: 'left',
@@ -17,11 +17,11 @@ export class AssemblyItemsGridDefinition {
     width: '60%',
   });
 
-  size = createColumnOptions({
+  sizeString = createColumnOptions({
     alignment: 'left',
     allowEditing: false,
     allowResizing: false,
-    dataField: 'size',
+    dataField: 'sizeString',
     caption: this.translocoService.translate('estimateTakeoff.addItem.size'),
     width: '20%',
   });

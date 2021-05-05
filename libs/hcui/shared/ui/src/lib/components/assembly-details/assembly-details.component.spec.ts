@@ -14,7 +14,7 @@ describe('AssemblyDetailsComponent', () => {
 
   const assemblyItemsGridConfigurationStub = <AssemblyItemsGridDefinition>{
     itemDescription: { dataField: 'itemDescription' },
-    size: { dataField: 'size'},
+    sizeString: { dataField: 'sizeString' },
     quantity: { dataField: 'quantity' },
     total: { dataField: 'total' },
   };
@@ -60,7 +60,7 @@ describe('AssemblyDetailsComponent', () => {
     expect(component.gridOptions.columns).toBeTruthy();
     expect(component.gridOptions.columns.length).toBe(4);
     expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
-    expect(component.gridOptions.columns[1].dataField).toEqual('size');
+    expect(component.gridOptions.columns[1].dataField).toEqual('sizeString');
     expect(component.gridOptions.columns[2].dataField).toEqual('quantity');
     expect(component.gridOptions.columns[3].dataField).toEqual('total');
   });
