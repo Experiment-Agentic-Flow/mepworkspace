@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { take } from 'rxjs/operators';
 
 @Component({

@@ -4,7 +4,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable } from "rxjs";
 import { map, filter } from "rxjs/operators";
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
-import { LicenseFacade } from "@hcworkspace/hcui/mep-license/data-access";
+import { LicenseFacade } from "@hcworkspace/shared/mep-license/data-access";
 
 @Injectable({ providedIn: 'root' })
 export class ScheduleItemsStateService extends StateService {
