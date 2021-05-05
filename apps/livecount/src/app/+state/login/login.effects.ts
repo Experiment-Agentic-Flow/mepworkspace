@@ -29,7 +29,9 @@ export class LoginEffects {
   loggedOut$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
     tap((action: LogoutSuccess) => {
-      this.window$.location.href = this.mepCredentialService.logoutUrl + '&id_token_hint=' + action.payload.idToken;
+      this.window$.location.href = this.mepCredentialService.logoutUrl +
+        '&id_token_hint=' + action.payload.idToken +
+        '&post_logout_redirect_uri=' + this.mepCredentialService.redirectUrl
     })
   );
 
