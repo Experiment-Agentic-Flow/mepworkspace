@@ -17,6 +17,15 @@ export class AssemblyItemsGridDefinition {
     width: '60%',
   });
 
+  size = createColumnOptions({
+    alignment: 'left',
+    allowEditing: false,
+    allowResizing: false,
+    dataField: 'size',
+    caption: this.translocoService.translate('estimateTakeoff.addItem.size'),
+    width: '20%',
+  });
+
   quantity = createColumnOptions({
     alignment: 'right',
     allowEditing: false,

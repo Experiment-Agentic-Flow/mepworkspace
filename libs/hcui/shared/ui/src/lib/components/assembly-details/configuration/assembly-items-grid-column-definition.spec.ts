@@ -23,6 +23,16 @@ describe('AssemblyItemsGridDefinition', () => {
         },
       },
       {
+        column: 'size',
+        expected: {
+          dataField: 'size',
+          alignment: 'left',
+          allowEditing: false,
+          allowResizing: false,
+          width: '20%',
+        },
+      },
+      {
         column: 'quantity',
         expected: {
           dataField: 'quantity',
