@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ContentProviderFactory } from './content-provider.factory';
 import { of } from 'rxjs';
 import { Catalog, ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import {
   AssembliesContentProvider,

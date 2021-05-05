@@ -13,7 +13,7 @@ import {
   MepCustomerComponent,
   CustomerResolverService,
   LicenseExpiredComponent,
-} from '@hcworkspace/hcui/mep-license/feature';
+} from '@hcworkspace/shared/mep-license/feature';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService, TakeoffGuard } from '@hcworkspace/takeoff';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feature';
 import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';
