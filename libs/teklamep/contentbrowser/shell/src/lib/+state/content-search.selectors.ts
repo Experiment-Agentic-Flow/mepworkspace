@@ -1,7 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { CONTENTSEARCH_FEATURE_KEY, ContentSearchState } from './content-search.reducer';
-import { SearchFilterCategory } from '../models/search-filter-category';
 import { __core_private_testing_placeholder__ } from '@angular/core/testing';
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 
 const getfeatureState = createFeatureSelector<ContentSearchState>(CONTENTSEARCH_FEATURE_KEY);
 

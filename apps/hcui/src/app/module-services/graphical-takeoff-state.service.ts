@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import {
   EstimateLineItemService,
   EstimateTakeoffFacade,
