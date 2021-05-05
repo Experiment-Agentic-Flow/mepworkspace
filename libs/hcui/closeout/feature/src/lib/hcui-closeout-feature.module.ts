@@ -44,6 +44,7 @@ import { BreakdrawingComponent } from './components/breakdrawing/breakdrawing.co
 import { DirectlaborComponent } from './components/directlabor/directlabor.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { BreakWorkBreakdownStructureComponent } from './components/break-work-breakdown-structure/break-work-breakdown-structure.component';
 
 export const closeoutRoutes: Route[] = [
   { path: '', component: CloseoutComponent, canActivate: [MepAuthenticateGuard] }
@@ -105,7 +106,8 @@ export const closeoutRoutes: Route[] = [
     BreaksystemComponent,
     BreakdrawingComponent,
     DirectlaborComponent,
-    SignedDecimalPipe
+    SignedDecimalPipe,
+    BreakWorkBreakdownStructureComponent
   ]
 })
 

@@ -1,3 +1,4 @@
+import { DirectCostsStateService } from './module-services/direct-costs-state.service';
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -120,10 +121,10 @@ import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/u
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
-import { HcuiDrawingsDataAccessModule } from '@hcworkspace/hcui/drawings/data-access';
+import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingsNavigationService } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui/drawings/feature';
-import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/drawings/data-access';
+import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
@@ -161,6 +162,7 @@ import { TopNavigationComponent } from './top-navigation/top-navigation.componen
 import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
 import { HcuiDirectCostsDataAccessModule } from '@hcworkspace/hcui/direct-costs/data-access';
 import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/feature';
+import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/hcui/direct-costs/feature';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent, NewLayoutComponent, WrapperAppComponent, TopNavigationComponent, LeftNavigationComponent],
@@ -220,6 +222,11 @@ import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/fea
       provide: WbsStateServiceInterface,
       useExisting: WbsStateApiService
     },
+    {
+      provide: DirectCostsStateServiceInterface,
+      useExisting: DirectCostsStateService
+    },
+
     OrchestrationFacade
   ],
   imports: [
@@ -233,7 +240,7 @@ import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/fea
     HcuiEstimatesFeatureModule,
     TakeoffModule,
     HcuiTakeoffDataAccessModule.forRoot(takeoffConfig),
-    HcuiDrawingsDataAccessModule.forRoot(drawingsConfig),
+    SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule,

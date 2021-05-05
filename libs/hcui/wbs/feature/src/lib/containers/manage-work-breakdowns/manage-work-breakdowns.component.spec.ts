@@ -3,7 +3,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ManageWorkBreakdownsComponent } from './manage-work-breakdowns.component';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
 
 describe('ManageWorkBreakdownsComponent', () => {
@@ -11,7 +11,7 @@ describe('ManageWorkBreakdownsComponent', () => {
   let fixture: ComponentFixture<ManageWorkBreakdownsComponent>;
 
   const wbsFacadeStub = <any>{
-    customerWbsNodes$: EMPTY,
+    customerWbsNodes$: of([]),
     toggleManageWbsSlider() {}
   };
 
@@ -123,12 +123,12 @@ describe('ManageWorkBreakdownsComponent', () => {
     expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'editButtonsTemplate' });
   });
 
-  it('should set wbsNodes on ngOnInit', () => {
+  it('should set wbsNodes on updateDataSource', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
 
     const wbsNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
     wbsFacade.customerWbsNodes$ = of(<WbsNode[]>[wbsNode]);
-    component.ngOnInit();
+    component.updateDataSource();
 
     expect(component.wbsNodes).toEqual(<WbsNode[]>[wbsNode]);
   });

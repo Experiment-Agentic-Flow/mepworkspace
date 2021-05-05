@@ -14,7 +14,7 @@ import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, 
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LoadFinalPricing, CreateFinalPricingPayloadModel, UpdateTotals,
   UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel,
   UpdateSubContractorsPricingModel, LoadBreakdown, CreateBreakdownPayloadModel, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel,
-  UpdateDrawingsBreakdownsModel, ApiErrorCloseout } from './closeout.actions';
+  UpdateDrawingsBreakdownsModel, ApiErrorCloseout, UpdateWbsBreakdownsModel } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 import { CloseoutService } from '../services/closeout.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -289,4 +289,10 @@ describe('CloseoutFacade', () => {
     }
   });
 
+  it('updateWbsBreakdowns() should dispatch UpdateWbsBreakdownsModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.updateWbsBreakdowns(mock);
+    expect(spy).toHaveBeenCalledWith(new UpdateWbsBreakdownsModel(mock));
+  });
 });
