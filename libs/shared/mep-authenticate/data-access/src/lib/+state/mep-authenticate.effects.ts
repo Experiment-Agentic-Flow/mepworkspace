@@ -18,7 +18,6 @@ import {
   LoginIsValid,
   SetToken,
 } from './mep-authenticate.actions';
-import { SessionToken } from '../models/session-token.model';
 
 @Injectable({
   providedIn: 'root',
