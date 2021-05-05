@@ -17,7 +17,7 @@ import { IPADDRESS_FEATURE_KEY } from '@hcworkspace/ipaddress';
 import { ITEMMANAGER_FEATURE_KEY } from '@hcworkspace/hcui/item-manager/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/terms-of-service/data-access';
 import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
-import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/mep-license/data-access';
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license/data-access';
 import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/annotations/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { DIRECT_COSTS_FEATURE_KEY } from '@hcworkspace/hcui/direct-costs/data-access';
