@@ -23,6 +23,14 @@
     .navbar-selector {
       position: absolute;
       bottom: 0;
+      height: 16px;
+
+      ::ng-deep.breadcrumb-separator .ticons-chevron_right {
+        &::before {
+          font-size: 20px;
+          color: $col_gray_8;
+        }
+      }
     }
   }
 
@@ -32,23 +40,38 @@
     flex-direction: column;
 
     .treeview-area {
-      background-color: $col_gray_half;
+      background-color: $col_white;
       flex: auto;
 
       ::ng-deep.category-filter{
-        background-color: $col_white;
+        background-color: $col_gray_half;
         height: 32px;
         padding-top: 7px;
         padding-bottom: 7px;
         padding-left: 8px;
 
+        &:not(.expanded-filter) {
+          background-color: $col_white;
+
+          #category-search-view .category-header .category-text{
+            font-size: 12px !important;
+            font-weight: 400;
+          }
+        }
+
         #category-search-view .category-header .category-text{
           font-size: 12px !important;
-          font-weight: 400;
+          font-weight: 700;
         }
 
         ::ng-deep.category-divider{
           border-top: none !important;
+        }
+
+        .category-children {
+          overflow-y: visible;
+          font-size: 12px;
+          padding-left: 0px;
         }
       }
     }
