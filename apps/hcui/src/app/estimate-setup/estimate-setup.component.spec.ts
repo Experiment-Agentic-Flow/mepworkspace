@@ -12,7 +12,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access'
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access'
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 

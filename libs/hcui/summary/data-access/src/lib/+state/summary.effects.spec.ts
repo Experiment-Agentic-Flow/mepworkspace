@@ -39,7 +39,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 // !! Dev Note: Dependencies on other data-access libs should be avoided where possible as this usually points to an unwanted coupling.
 // In this instance the summary API currently has hard depedencies on the estimate and drawing models and cannot be avoided.
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Drawing, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryNotification } from '../models/summary-notification-model';

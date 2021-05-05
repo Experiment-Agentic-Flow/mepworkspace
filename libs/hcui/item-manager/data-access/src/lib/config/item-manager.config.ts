@@ -4,4 +4,5 @@ import { Injectable } from "@angular/core";
 export class ItemManagerConfig {
   itemManagerFolderURI: string;
   itemManagerPartURI: string;
+  favoriteURI: string;
 }
