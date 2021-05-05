@@ -26,7 +26,7 @@ export class ItemQuantityComponent implements OnInit {
   @Input() measureTypeTitle: string;
   @Input() parentId: TakeoffIdentifier;
   @Input() forceReadonly = false;
-  @Input() isMeasureTypeDisabled = false;
+  @Input() measureTypeDisabled = false;
   @Input() showCancelButton = true;
   @Input() alwaysShowClearButton = false;
   @Input() measureType = null;
@@ -46,8 +46,8 @@ export class ItemQuantityComponent implements OnInit {
     });
   }
 
-  onMeasureTypeChanged($event) {
-    this.measureTypeChanged.emit($event);
+  onMeasureTypeChanged(measureType) {
+    this.measureTypeChanged.emit(measureType);
   }
 
   onFormSubmit() {
