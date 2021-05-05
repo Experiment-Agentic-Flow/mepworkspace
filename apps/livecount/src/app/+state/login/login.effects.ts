@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { LogoutSuccess, MepAuthenticateActionTypes, MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LogoutSuccess, MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, Effect, ofType } from '@ngrx/effects';
 import { map, mergeMap, tap } from 'rxjs/operators';
 
@@ -23,7 +23,6 @@ export class LoginEffects {
     private window$: Window,
     private router: Router,
     private mepCredentialService: MepCredentialService,
-    private mepAuthenticateFacade: MepAuthenticateFacade
   ) { }
 
   @Effect({ dispatch: false })
