@@ -1,5 +1,4 @@
 import { catchError } from 'rxjs/operators';
-import { LogsFacade } from '@hcworkspace/logger';
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
@@ -11,7 +10,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 export class HttpInterceptService implements HttpInterceptor {
   private token: string;
 
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private logsFacade: LogsFacade) {
+  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {
     this.mepAuthenticateFacade.token$.pipe().subscribe((data) => {
       this.token = data;
     });
@@ -28,15 +27,6 @@ export class HttpInterceptService implements HttpInterceptor {
       });
     }
 
-    return next.handle(finalRequest).pipe(
-      catchError((err) => {
-        if (!(err instanceof HttpErrorResponse && err.status === 401)) {
-          if (!request.headers || !request.headers.has('No-Toast-On-Error')) {
-            this.logsFacade.saveLog(err.message, 'error');
-          }
-        }
-        return throwError(err);
-      })
-    );
+    return next.handle(finalRequest);
   }
 }
