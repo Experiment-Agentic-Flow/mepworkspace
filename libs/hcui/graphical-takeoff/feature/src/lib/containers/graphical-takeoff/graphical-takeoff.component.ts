@@ -300,7 +300,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive),
-      filter((selectedItem) => !!selectedItem?.itemId)
+      filter((selectedItem) => !!selectedItem)
     )
     .subscribe((selectedItem) => {
       // Data coming from state should be treated as an immutable object, meaning we will have a new reference when
