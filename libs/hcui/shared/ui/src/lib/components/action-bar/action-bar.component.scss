@@ -48,15 +48,24 @@
 .action-bar-button {
   min-width: 105px; // using min width to force width when breadcrumbs set to 100% width
   height: 32px;
-  margin: 0 4px;
   font-family: $primary-font;
   line-height: 17px;
   text-align: center;
   align-self: center;
-  &:last-of-type {
-    margin: 0 8px 0 4px;
-  }
+  
 }
+
+.actionButton{
+  position: inherit;  
+  min-width: 20px;
+}
+
+#actionButtons{
+  float:left;
+  margin-top: 5px;
+  margin-right: 13px;
+}
+
 
 #itemMgrAddNewDropDown {
   &:lang(de) {
@@ -64,20 +73,18 @@
   }
 }
 
+#create-div{
+  float:right;
+}
+
 #createButton {
   &:lang(de), &:lang(fr) {
     min-width: 132px;
   }
+  
 }
 
-#editButton {
-  &:lang(de) {
-    min-width: 152px;
-  }
-  &:lang(fr) {
-    min-width: 142px;
-  }
-}
+
 
 .item-manager-content {
   display: flex;
