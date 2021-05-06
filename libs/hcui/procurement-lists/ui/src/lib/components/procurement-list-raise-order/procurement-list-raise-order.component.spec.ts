@@ -43,7 +43,7 @@ describe('ProcurementListRaiseOrderComponent', () => {
       }
     );
 
-  it('onSelectionChanged should emit selected purchase Order', () => {
+  it('onSelectionChanged should set current purchase Order', () => {
     const purchaseOrder: PurchaseOrder = {
       id: '111',
       poNumber: '1234',
@@ -57,11 +57,9 @@ describe('ProcurementListRaiseOrderComponent', () => {
       contact: null,
       site: null,
     };
-    const spyPurchaseOrderChanged = spyOn(component.purchaseOrderChanged, 'emit');
 
     component.onSelectionChanged(purchaseOrder);
 
-    expect(spyPurchaseOrderChanged).toHaveBeenCalledWith(purchaseOrder.id);
     expect(component.currentPurchaseOrder).toEqual(purchaseOrder);
   });
 
@@ -100,10 +98,12 @@ describe('ProcurementListRaiseOrderComponent', () => {
 
   it('onCancelAddItems() should emit an event which indicates closing of the procurement lists dialog', () => {
     spyOn(component.closeDialog, 'emit');
+    const contactsPanelComponent = jasmine.createSpyObj('NgSelectComponent', ['handleClearClick']);
+    component.purchaseOrderNgSelect = contactsPanelComponent;
 
     component.onCancelAddItems();
 
-    expect(component.closeDialog.emit).toHaveBeenCalledWith(false);
+    expect(component.closeDialog.emit).toHaveBeenCalledWith({ dialogVisible: false, openPurchaseorder: false });
   });
 
   it('onAddItems() should emit an event which indicates closing of the procurement lists dialog', () => {
