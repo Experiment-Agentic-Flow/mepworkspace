@@ -41,6 +41,7 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
             await new SummaryPage().clickNotificationsToolbarIcon();
             expect(await new SummaryPage().getAllNotifications()).toEqual(jasmine.arrayContaining(['Missing Price\n1 item(s) without price\nView',
                 'Missing Labor\n1 item(s) without labor\nView']));
+            await new SummaryPage().clickNotificationsToolbarIcon();
         })
 
         it('should display correct number of rows when rows with missing labor are filtered', async () => {
@@ -85,6 +86,7 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
             await new SummaryPage().clickNotificationsToolbarIcon();
             expect(await new SummaryPage().getAllNotifications()).toEqual(jasmine.arrayContaining(['Missing Price\n1 item(s) without price\nView',
                 'Missing Labor\n1 item(s) without labor\nView']));
+            await new SummaryPage().clickNotificationsToolbarIcon();
         })
 
         it('should display correct number of rows when rows with missing labor are filtered', async () => {
@@ -131,6 +133,7 @@ describe('Full screen takeoff , Custom Item, missing labor and summary tests', (
             await new SummaryPage().clickNotificationsToolbarIcon();
             expect(await new SummaryPage().getAllNotifications()).toEqual(jasmine.arrayContaining(['Missing Price\n1 item(s) without price\nView',
                 'Missing Labor\n1 item(s) without labor\nView']));
+            await new SummaryPage().clickNotificationsToolbarIcon();
         })
 
         it('should display correct number of rows when rows with missing labor are filtered', async () => {
