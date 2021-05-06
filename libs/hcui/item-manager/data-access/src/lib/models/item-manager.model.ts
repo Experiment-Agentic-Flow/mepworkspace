@@ -1,4 +1,4 @@
-import { QuantityIs } from "@hcworkspace/data-models/estimate-models";
+import { DiscriminatorIndustry, QuantityIs } from "@hcworkspace/data-models/estimate-models";
 
 export interface IItemManagerObject {
   id: string; //unique
@@ -19,6 +19,13 @@ export enum Origin {
 export enum Discriminator {
   US = 'US',
   UK = 'UK'
+}
+
+export enum FavoriteSource {
+  Assemblies = 'Assemblies',
+  Topaz = 'Topaz',
+  Luckins = 'Luckins',
+  MyContent = 'MyContent'
 }
 
 

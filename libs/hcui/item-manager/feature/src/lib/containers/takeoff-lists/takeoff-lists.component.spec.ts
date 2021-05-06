@@ -3,13 +3,17 @@ import { UniqueItemNameStubDirective } from '../../components/item-manager-modal
 import { TakeoffListsComponent } from './takeoff-lists.component';
 import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
+import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
+import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
 
 class MockItemManagerFacade {
   addTakeoffList = undefined;
@@ -25,6 +29,10 @@ class MockItemManagerFacade {
 describe('TakeoffListsComponent', () => {
   beforeEach(async(() => {
     const itemManagerFacade = new MockItemManagerFacade();
+
+    const itemManagerStateService = {
+      companyIndustry$: of("Electrical")
+    }
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() {
@@ -44,6 +52,14 @@ describe('TakeoffListsComponent', () => {
       langChanges$: of()
     };
 
+    const appSettingsStateServiceStub: AppSettingsStateService = <any>{
+      selectedCustomer$: of(<any>{ accountId: 'testId123' }),
+      isIndustryRequired$: of(true),
+      license$: of({
+        productSku: '' // Empty productSku should not restrict the region options at all
+      })
+    };
+
     TestBed.configureTestingModule({
       imports: [DxPopupModule, FormsModule, TranslocoTestingModule],
       declarations: [
@@ -56,6 +72,8 @@ describe('TakeoffListsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ItemManagerFacade, useValue: itemManagerFacade },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: ItemManagerStateService, useFactory: () => itemManagerStateService },
+        { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
         {
           provide: TRANSLOCO_LOADER,
           useFactory: () => {
@@ -77,6 +95,40 @@ describe('TakeoffListsComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();
+  });
+
+  describe('Constructor', () => {
+    it('should set the companyIndustry', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+
+      expect(component.companyIndustry).toBe("Electrical");
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('Should create an array of industries', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+
+      component.ngOnInit();
+
+      expect(component.industryList).toEqual([
+        { industry: "Mechanical", localisedIndustry: "region.mechanical" },
+        { industry: "Electrical", localisedIndustry: "region.electrical" }
+      ]);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('Should set alive to false on destroy', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      component.alive = true;
+
+      component.ngOnDestroy();
+      expect(component.alive).toBe(false);
+    });
   });
 
   describe('Modal Submit Button', () => {
@@ -109,17 +161,23 @@ describe('TakeoffListsComponent', () => {
     it('should set the modal parameters', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
+      component.companyIndustry = "Electrical";
 
       component.addItem('');
 
       expect(component.modalParameters.action).toEqual('create');
       expect(component.modalParameters.type).toEqual('');
-      expect(component.modalParameters.title).toEqual('itemManager.addNewTakeoffList');
-      expect(component.modalParameters.label).toEqual('itemManager.takeoffListName');
-      expect(component.modalParameters.placeholder).toEqual('itemManager.takeoffListName');
+      expect(component.modalParameters.title).toEqual('itemManager.createList');
+      expect(component.modalParameters.name.label).toEqual('name');
+      expect(component.modalParameters.name.placeholder).toEqual('itemManager.namePlaceholder');
+      expect(component.modalParameters.name.value).toEqual('');
+      expect(component.modalParameters.industry.label).toEqual('itemManager.industry');
+      expect(component.modalParameters.industry.value).toEqual({ industry: "Electrical", localisedIndustry: 'region.electrical' });
       expect(component.modalParameters.cancel).toEqual('cancel');
-      expect(component.modalParameters.submit).toEqual('itemManager.addTakeoffList');
+      expect(component.modalParameters.submit).toEqual('create');
       expect(component.modalParameters.sender).toEqual(component);
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.takeoffListsDuplicateNameMessage');
+      expect(component.modalParameters.list$).toEqual(component.takeoffLists$); //Needs to be changed when takeoffLists$ is reimplemented
     });
   });
 
@@ -129,6 +187,7 @@ describe('TakeoffListsComponent', () => {
       itemManagerService.addTakeoffList = () => {};
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
+      const inputData = { name: {value: "test"}, industry: {value: {industry: "Electrical"}} };
       component.modal = <any>{
         instance: {
           hide() {}
@@ -136,23 +195,43 @@ describe('TakeoffListsComponent', () => {
       };
 
       component.modal.instance.hide = jasmine.createSpy('hide');
-      component.modalCallback({});
+      component.modalCallback(inputData);
       expect(component.modal.instance.hide).toHaveBeenCalled();
     });
 
-    it('should request to create a new takeoff with the inputted takeoff list name', () => {
+    it('should create a FavoriteViewModel with the data returned from the modal', () => {
       const itemManagerService = TestBed.inject(ItemManagerFacade);
       itemManagerService.addTakeoffList = jasmine.createSpy('addTakeoffList');
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
+      const createSpy = spyOn(component, "createFavorite");
+      const inputData = { name: {value: "test"}, industry: {value: {industry: "Electrical"}} };
       component.modal = <any>{
         instance: {
           hide() {}
         }
       };
 
-      component.modalCallback({ input: 'takeoff-list-name' });
-      expect(itemManagerService.addTakeoffList).toHaveBeenCalledWith('takeoff-list-name');
+      component.modalCallback(inputData);
+      expect(createSpy).toHaveBeenCalledWith("test", "Electrical");
+    });
+
+    it('should call addTakeoffList with the data returned from the modal', () => {
+      const itemManagerService = TestBed.inject(ItemManagerFacade);
+      itemManagerService.addTakeoffList = jasmine.createSpy('addTakeoffList');
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      const inputData = { name: {value: "test"}, industry: {value: {industry: "Electrical"}} };
+      const favoriteViewModel = new FavoriteViewModel();
+      spyOn(component, "createFavorite").and.returnValue(favoriteViewModel);
+      component.modal = <any>{
+        instance: {
+          hide() {}
+        }
+      };
+
+      component.modalCallback(inputData);
+      expect(itemManagerService.addTakeoffList).toHaveBeenCalledWith(favoriteViewModel);
     });
   });
 
@@ -202,7 +281,7 @@ describe('TakeoffListsComponent', () => {
   it('should display the take off lists as a card view if takeoffLists$ has elements', () => {
     const itemManagerFacade = TestBed.inject(ItemManagerFacade);
     spyOnProperty(itemManagerFacade, "takeoffLists$").and.returnValue(of([{}, {}]));
-    
+
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
 
@@ -220,7 +299,8 @@ describe('TakeoffListsComponent', () => {
 
     const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
 
-    expect(listComponent.items).toEqual([{ id: '1', name: 'list a' }]);
+    expect(listComponent.items).toEqual([{id:"12345", name: "test", industry: "Electrical"}]);
+   // expect(listComponent.items).toEqual([{ id: '1', name: 'list a',  }]); reimplements when takeoffLists$ is reimplemented
   });
 
   it('should display the name of takeoff list items', async () => {

@@ -98,7 +98,7 @@ export class SummaryGridColumnDefinition {
       dataField: 'quotes',
       caption: this.translocoService.translate('summary.grid.quoteRequest'),
       width: 200,
-      allowSorting: false,
+      allowFiltering: true,
     });
   }
 

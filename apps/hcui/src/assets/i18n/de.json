@@ -1,5 +1,6 @@
 {
   "save": "Speichern",
+  "create": "Erstellen",
   "cancel": "Abbrechen",
   "name": "Name",
   "edit": "Bearbeiten",
@@ -713,11 +714,15 @@
       "cancel": "Abbrechen",
       "itemDescription": "Artikel Bezeichnung",
       "size": "Abmessung",
-      "catalogNumber": "Katalognummer"
+      "catalogNumber": "Katalognummer",
+      "noAssemblyItems": "Keine Baugruppenelemente gefunden",
+      "itemIs": "Artikel ist",
+      "assemblyIs": "Baugruppe ist"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
-      "commit": "Erstellen und festlegen"
+      "commit": "Erstellen und festlegen",
+      "itemIs": "Artikel ist"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
@@ -739,7 +744,6 @@
   "takeoff": {
     "countBased": "Anzahl",
     "lengthBased": "Länge",
-    "itemIs": "Artikel ist",
     "addTakeoffButton": "Hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
@@ -815,12 +819,15 @@
     "breakdown": "Gruppe",
     "system": "System",
     "drawing": "Zeichnung",
+    "workBreakdown": "Gliederung",
     "select": "Wählen",
     "removeSystemBreakdown": "Systemgruppe löschen?",
     "removeDrawingBreakdown": "Zeichnungsgruppe löschen?",
+    "removeWbsBreakdown": "Remove Work Breakdown Structure Breakdown?",
     "removeBreakdown": "Gruppe löschen",
     "removingYourSystem": "Durch das löschen Ihres Systemgruppe werden alle Faktor-Änderungen gelöscht die Sie in dieser Gruppe vorgenommen haben.",
     "removingYourDrawing": "Wenn Sie Ihre Zeichnungsgruppe löschen, werden alle Faktor-Änderungen gelöscht die Sie in dieser Gruppe vorgenommen haben.",
+    "removingYourWbs": "Removing your work breakdown structure breakdown will clear out any factoring changes you have made with that breakdown.",
     "factorGrids": {
       "initialHours": "Geplante Std",
       "globalFactor": "Gesamtheitlicher Faktor",
@@ -835,7 +842,11 @@
       "systemBreakdown": "Systemgruppe",
       "systemFactor": "Gruppenfaktor",
       "systemHours": "Angepasste Std",
-      "totalSystemHours": "Gesamtstunden"
+      "totalSystemHours": "Gesamtstunden",
+      "wbsBreakdown": "Work Breakdown",
+      "wbsFactor": "Work Breakdown Factor",
+      "wbsHours": "Work Breakdown Adj. Hours",
+      "totalWbsHours": "Total Work Breakdown Hours"
     },
     "footer": {
       "unfactoredLaborHours": "Nicht verrechnete Arbeitsstunden",
@@ -870,6 +881,8 @@
     "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "itemManager": {
+    "namePlaceholder": "Name eingeben",
+    "industry": "Branche",
     "addTakeofflistError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
@@ -912,7 +925,7 @@
     "takeoffListName": "Name der Artikelliste",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "takeoffLists": "Favoritenlisten",
-    "takeoffListsDuplicateNameMessage": "Die Artikelliste ist bereits vorhanden. Bitte geben Sie einen neuen Namen ein.",
+    "takeoffListsDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
@@ -1166,7 +1179,7 @@
   "workBreakdownStructure": {
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
-      "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]",
+      "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
       "manageWorkBreakdownOption": "Gliederungen verwalten"
     },
     "workBreakdownData": {
@@ -1458,7 +1471,7 @@
   },
   "contracts": {
     "overview": {
-      "contractsTitle": "[Aufträge]",
+      "contractsTitle": "Aufträge",
       "createNewContract":"Auftrag erstellen"
     },
     "contractsPanel": {
@@ -1502,9 +1515,9 @@
       "material": "Material",
       "labor": "Arbeit",
       "equipment": "Mietausrüstung",
-      "expenses": "Kosten",
+      "expenses": "Allgemeine Kosten",
       "tax": "MWST",
-      "subTotal": "Zwischensumme",
+      "subtotal": "Zwischensumme",
       "overhead": "Gemeinkosten",
       "markup": "Zuschlag",
       "total": "Total",
@@ -1586,7 +1599,7 @@
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
   },
   "procurementLists": {
-    "grid":{
+    "grid": {
       "itemType": "Artikeltyp",
       "catalogNumber": "Katalognummer",
       "itemDescription": "Artikelbeschreibung",
@@ -1615,7 +1628,42 @@
     "directCostsPanel": {
       "panelTitleCreate": "Kosten erstellen",
       "cancelButton": "Abbrechen",
-      "createButton": "Erstellen"
+      "createButton": "Erstellen",
+      "category": "Kategorie",
+      "categoryPlaceholder": "Kategorie auswählen",
+      "categoryRequired": "Die Kategorie ist erforderlich",
+      "description": "Bezeichnung",
+      "descriptionPlaceholder": "Bezeichnung eingeben",
+      "descriptionRequired": "Die Bezeichnung ist erforderlich",
+      "status": "Status",
+      "pricing": "Preisgestaltung",
+      "quantity": "Menge",
+      "quantityPlaceholder": "Menge eingeben",
+      "cost": "Kosten",
+      "costPlaceholder": "Kosten eingeben",
+      "total": "Total"
+    },
+    "categories": {
+      "generalExpenses": "Allgemeine Kosten",
+      "labor": "Arbeit",
+      "material": "Material",
+      "rentalEquipment": "Mietausrüstung",
+      "subContractors": "Subunternehmer"
+    },
+    "statuses": {
+      "approved": "Angenommen",
+      "nonApproved": "Nicht angenommen"
+    },
+    "failedLoadDirectCosts": "Fehler beim Laden der Liste der Einzelkosten",
+    "grid": {
+      "category": "Kategorie",
+      "description": "Bezeichnung",
+      "status": "Status",
+      "creationDate": "Erstellungsdatum",
+      "approvedDate": "Annahmedatum",
+      "total": "Total",
+      "noData": "Keine Daten",
+      "noDataText": "Hier gibt es keine Kosten! Tippen Sie auf „Kosten erstellen“, um Ihre ersten Kosten in diese Liste einzutragen."
     }
   }
 }

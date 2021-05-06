@@ -1,4 +1,4 @@
-import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { Observable } from "rxjs";
@@ -30,7 +30,7 @@ export abstract class StateService {
   abstract isEstimateItemCreated$: Observable<any>;
   abstract isEstimateItemError$: Observable<any>;
   abstract isEUContent$: Observable<boolean>;
-  abstract isFeatureBaseManageWBS$: Observable<boolean>;
+  abstract isBaseManageWbsEnabled$: Observable<boolean>;
   abstract isManageWbsSliderOpened$: Observable<boolean>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract selectedDrawing$: any;

@@ -22,6 +22,8 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { GraphicalTakeoffCustomItemsOverviewComponent } from './containers/custom-items-overview/graphical-takeoff-custom-items-overview.component'
+import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -51,7 +53,9 @@ export const graphicalTakeoffRoutes: Route[] = [
     DxPopupModule,
     DxScrollViewModule,
     UtilsCommonModule,
-    DxContextMenuModule
+    DxContextMenuModule,
+    HcuiWbsFeatureModule,
+    SharedDrawingsFeatureModule
   ],
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent, CanvasToolbarComponent, DrawingTabComponent, CalibrateDrawingPaneComponent, GraphicalTakeoffCustomItemsOverviewComponent]
 })

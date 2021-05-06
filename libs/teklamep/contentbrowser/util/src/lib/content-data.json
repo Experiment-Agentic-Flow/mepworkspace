@@ -4,9 +4,9 @@
     "manufacturer": "Belimo",
     "category": "pipe",
     "componentGroup": "Pipes",
-    "productClass": "",
-    "productType": "",
-    "productName": ""
+    "productClass": "Pipe2",
+    "productType": "Pipe2",
+    "productName": "Welded pipe 2"
   },
   {
     "stabiGUID": "2",

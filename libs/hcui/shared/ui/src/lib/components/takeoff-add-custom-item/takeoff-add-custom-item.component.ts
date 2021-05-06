@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Catalog, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, DiscriminatorIndustry, EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
+import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 import { sizeValidator } from '../../validators/size-validator';
 import { ItemQuantityComponent } from '../item-quantity/item-quantity.component';
 
@@ -23,7 +24,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Output() itemDescriptionChanged = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter();
   @Output() manageWbsOptionClicked = new EventEmitter();
-  @Output() cancelManageWbs = new EventEmitter();
 
   @Input() isFormSubmitted$: Observable<boolean>;
   @Input() isSpinnerVisible$: Observable<boolean>;
@@ -40,8 +40,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() selectedWbsNode: WbsNode;
-  @Input() isFeatureBaseManageWBS$: Observable<boolean>;
-  @Input() isManageWbsSliderOpened$: Observable<boolean>;
+  @Input() isBaseManageWbsEnabled$: Observable<boolean>;
+  @Input() takeoffMode: TakeoffMode;
 
   @Input() forGraphicalTakeoff: boolean = false;
   @Input() set quantity(value: number) {
@@ -60,7 +60,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   itemForm: FormGroup;
   isFormSubmitted: boolean;
   priceLaborQuantity: PriceLaborQuantity;
-
+  takeoffIdentifier = TakeoffIdentifier;
   alive = true;
 
   constructor(private formBuilder: FormBuilder) {}
@@ -253,9 +253,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.manageWbsOptionClicked.emit();
   }
 
-  onCancelManageWbs() {
-    this.cancelManageWbs.emit();
-  }
   calculatePriceLabor(event){
     this.priceLaborEvent.emit(event);
   }

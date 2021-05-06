@@ -14,12 +14,17 @@
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
     (formCanceled)="onCancelForm()"
     [showBusy]="isAddTakeoffBusy"
-    [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
-    [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
+    [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
     (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
-    (cancelManageWbs)="toggleManageWbsSlider(false)"
     (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
     [userId]="userId"
     (priceLaborEvent)="calculatePriceLaborTotal($event)"
   ></mep-takeoff-add-item>
+  <mep-manage-work-breakdowns
+    class="manage-work-breakdowns"
+    *ngIf="isBaseManageWbsEnabled$ | async"
+    [isSliderOpened]="isManageWbsSliderOpened$ | async"
+    [panelTopPosition]="'95px'"
+    [panelHeight]="'calc(100% - 95px)'"
+  ></mep-manage-work-breakdowns>
 </div>

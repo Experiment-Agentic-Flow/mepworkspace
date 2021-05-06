@@ -44,8 +44,10 @@
           [forceReadonly]="forceQuantityReadonly"
           [value]="estimateLineItem?.quantity"
           [measureType]="estimateLineItem?.measureType"
-          [isMeasureTypeDisabled]="estimateLineItem?.isAssembly"
-          [parentId]="'-takeoff-add-item'"
+          [measureTypeTitle]="t(estimateLineItem?.isAssembly ? 'assemblyIs' : 'itemIs')"
+          [measureTypeDisabled]="estimateLineItem?.isAssembly"
+          [parentId]="takeoffIdentifier.AddItem"
+          [takeoffMode]="takeoffMode"
           [submitButtonText]="t('commit')"
           [cancelButtonText]="t('cancel')"
           [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
@@ -57,7 +59,15 @@
         ></mep-item-quantity>
       </div>
 
-      <mep-work-breakdown-selection *ngIf="featureWbs" #workBreakdownSelection [form]="itemForm" [items]="wbsNodes" [selectedItem]="selectedWbsNode" [isFeatureBaseManageWBS]="isFeatureBaseManageWBS$ | async" (onManageWbsOptionClicked)="onManageWbsClicked()">
+      <mep-work-breakdown-selection
+        *ngIf="featureWbs"
+        #workBreakdownSelection
+        [form]="itemForm"
+        [items]="wbsNodes"
+        [selectedItem]="selectedWbsNode"
+        [isBaseManageWbsEnabled]="isBaseManageWbsEnabled$ | async"
+        (onManageWbsOptionClicked)="onManageWbsClicked()"
+      >
       </mep-work-breakdown-selection>
 
       <div class="assembly-details" *ngIf="estimateLineItem?.isAssembly">
@@ -70,7 +80,7 @@
 
       <mep-price-and-labor
         [priceLaborQuantity]="priceLaborQuantity"
-        [isPriceLaborUnitColumnVisible]="!(estimateLineItem?.isAssembly)"
+        [isPriceLaborUnitColumnVisible]="!estimateLineItem?.isAssembly"
         [currencySymbol]="currencySymbol"
         [isTotalsCalculationsEnabled]="!(estimateLineItem?.isAssembly)"
         (priceLaborQuantityEvent)="calculatePriceLabor($event)"
@@ -79,12 +89,3 @@
     </form>
   </ng-template>
 </mep-slider-panel>
-<mep-manage-work-breakdowns
-  class="manage-work-breakdowns"
-  *ngIf="isFeatureBaseManageWBS$ | async"
-  [isSliderOpened]="isManageWbsSliderOpened$ | async"
-  [panelTopPosition]="panelTopPosition"
-  [panelHeight]="panelHeight"
-  [wbsNodes]="wbsNodes"
-  (cancelManageWbs)="onCancelManageWbs()"
-></mep-manage-work-breakdowns>

@@ -1,5 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild } from '@angular/core';
-import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
 import DataSource from 'devextreme/data/data_source';
@@ -21,14 +21,14 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   isAlive = true;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
-  isFeatureBaseManageWBS$: Observable<boolean>;
-  isManageWbsSliderOpened$: Observable<boolean>;
+  isBaseManageWbsEnabled$: Observable<boolean>;
   selectedEstimateId: string;
   viewType$ = this.stateService.contentViewType$;
   isTakeoffItemSliderOpened = false;
   isCustomFormSubmitted = false;
   isCustomFormCleared = false;
 
+  @Input() takeoffMode: TakeoffMode;
   @Input() shouldDeselectRow: BehaviorSubject<boolean>;
   @Input() customItemQuantity;
   @Input() forceQuantityReadonly;
@@ -98,8 +98,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
         }
       });
 
-    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
-    this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
+    this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
