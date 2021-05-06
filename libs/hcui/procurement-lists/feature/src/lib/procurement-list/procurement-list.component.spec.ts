@@ -9,7 +9,6 @@ import { Component, Input } from '@angular/core';
 import { ProcurementListsFacade } from '@hcworkspace/hcui/procurement-lists/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
-import { using } from 'jasmine-test-cases';
 
 describe('ProcurementListComponent', () => {
   let component: ProcurementListComponent;
@@ -52,7 +51,6 @@ describe('ProcurementListComponent', () => {
 
   @Component({ selector: 'mep-procurement-list-raise-order', template: '' })
   class ProcurementListRaiseOrderStub {
-    @Input() currentPurchaseOrder;
     @Input() raiseOrderVisible;
     @Input() purchaseOrders;
   }
@@ -199,19 +197,27 @@ describe('ProcurementListComponent', () => {
     expect(filteredPurchaseOrders).toEqual(expectedPurchaseOrders);
   });
 
-  it('openAddItemsDialog() should set raiseOrderVisible to true', () => {
-    expect(component.raiseOrderVisible).toEqual(false);
+  it('openAddItemsDialog() should set addPurchaseOrderDialogVisible to true', () => {
+    component.addPurchaseOrderDialogVisible = false;
 
     component.openAddItemsDialog();
 
-    expect(component.raiseOrderVisible).toEqual(true);
+    expect(component.addPurchaseOrderDialogVisible).toEqual(true);
   });
 
-  using.cases(true, false).it('closeAddItemsDialog() should set raiseOrderVisible to value from event', (event) => {
-    expect(component.raiseOrderVisible).toEqual(false);
+  it('closeAddItemsDialog() should set addPurchaseOrderDialogVisible to true from event', () => {
+    component.addPurchaseOrderDialogVisible = false;
 
-    component.closeAddItemsDialog(event);
+    component.closeAddItemsDialog(true);
 
-    expect(component.raiseOrderVisible).toEqual(event);
+    expect(component.addPurchaseOrderDialogVisible).toEqual(true);
+  });
+
+  it('closeAddItemsDialog() should set addPurchaseOrderDialogVisible to false from event', () => {
+    component.addPurchaseOrderDialogVisible = true;
+
+    component.closeAddItemsDialog(false);
+
+    expect(component.addPurchaseOrderDialogVisible).toEqual(false);
   });
 });
