@@ -12,6 +12,8 @@ import { PriceLaborUnitCellTemplateComponent } from './components/templates/pric
 import { windowProvider, WindowToken } from './window';
 import { WorkBreakdownCellTemplateComponent } from './components/templates/work-breakdown-cell-template.component';
 import { QuantityCellTemplateComponent } from './components/templates/quantity-cell-template.component';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule } from '@angular/forms';
 
 @NgModule({
   imports: [
@@ -24,7 +26,9 @@ import { QuantityCellTemplateComponent } from './components/templates/quantity-c
     TranslocoModule,
     TranslocoLocaleModule.init(),
     AngularSvgIconModule,
-    NgbTooltipModule
+    NgbTooltipModule,
+    NgSelectModule,
+    FormsModule
   ],
   declarations: [
     TakeoffToolbarComponent,
