@@ -13,11 +13,10 @@ import {
 import { AnnotationGroup, AnnotationsFacade, AnnotationsService, Annotation } from '@hcworkspace/shared/annotations/data-access';
 
 import { map, mapTo, retry, switchMap, take } from 'rxjs/operators';
-import { combineLatest } from 'rxjs';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { concat, forkJoin, of, throwError } from 'rxjs';
+import { combineLatest, concat, forkJoin, of, throwError } from 'rxjs';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { ToolsService } from '@hcworkspace/canvas';
 
@@ -181,57 +180,59 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.deleteTakeoff),
       switchMap((action) => {
-      const { isEstimateItemDeleted$, isEstimateItemError$ } = this.estimateTakeoffFacade;
-      const { isAnnotationGroupDeleted$, isAnnotationGroupError$ } = this.annotationsFacade;
+        const isEstimateItemDeleted$ = this.estimateTakeoffFacade.isEstimateItemDeleted$;
+        const isEstimateItemError$ = this.estimateTakeoffFacade.isEstimateItemError$;
+        const isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
+        const isAnnotationGroupError$ = this.annotationsFacade.isAnnotationGroupError$;
 
-      this.estimateTakeoffFacade.deleteEstimateLineItem(action.estimateLineItemId);
+        this.estimateTakeoffFacade.deleteEstimateLineItem(action.estimateLineItemId);
 
-      const estimateLineItemErrorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemDeleted$]).pipe(
-        filter(([error, success]) => error || success),
-        take(1),
-        map(([error, success])=> {
-          if (error) {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'))
-            throw new Error('Estimate line item deletion failed');
-          }
-          else {
-            this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(action.estimateLineItemId);
-            return true;
-          }
+        const estimateLineItemErrorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemDeleted$]).pipe(
+          filter(([error, success]) => error || success),
+          take(1),
+          map(([error, success])=> {
+            if (error) {
+              this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'))
+              throw new Error('Estimate line item deletion failed');
+            }
+            else {
+              this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(action.estimateLineItemId);
+              return true;
+            }
+          })
+        );
+
+        const annotationGroupErrorOrSuccess$ = combineLatest([isAnnotationGroupError$, isAnnotationGroupDeleted$]).pipe(
+          filter(([error, success]) => error || success),
+          take(1),
+          tap(([error, success])=> {
+            if (error) {
+              this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'))
+              throw new Error('Annotation deletion failed');
+            }
+            else {
+              return true;
+            }
+          })
+        );
+
+        //wait for isEstimateItemQuantityDeleted to complete, then isAnnotationGroupDeleted to complete and then emit the final value from the last observable i.e 'true'.
+        return forkJoin([concat(estimateLineItemErrorOrSuccess$, annotationGroupErrorOrSuccess$)]).pipe(
+          switchMap((success) => {
+            if (action.itemDescription) {
+              const itemDescription = action.itemDescription;
+              this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
+            }
+            else {
+              this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
+            }
+
+            return of(GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: action.estimateLineItemId }));
+          }),
+          catchError(error => {
+            return of(GraphicalTakeoffActions.deleteTakeoffFailure({ message: "" }));
+          }));
         })
-      );
-
-      const annotationGroupErrorOrSuccess$ = combineLatest([isAnnotationGroupError$, isAnnotationGroupDeleted$]).pipe(
-        filter(([error, success]) => error || success),
-        take(1),
-        tap(([error, success])=> {
-          if (error) {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'))
-            throw new Error('Annotation deletion failed');
-          }
-          else {
-            return true;
-          }
-        })
-      );
-
-      //wait for isEstimateItemQuantityDeleted to complete, then isAnnotationGroupDeleted to complete and then emit the final value from the last observable i.e 'true'.
-      return forkJoin([concat(estimateLineItemErrorOrSuccess$, annotationGroupErrorOrSuccess$)]).pipe(
-        switchMap((success) => {
-          if (action.itemDescription) {
-            const description = action.itemDescription;
-            this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { description }), 'success');
-          }
-          else {
-            this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
-          }
-          this.estimateLineItemService.reloadItems();
-          return of(GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: action.estimateLineItemId }));
-        }),
-        catchError(error => {
-          return of(GraphicalTakeoffActions.deleteTakeoffFailure({ message: "" }));
-        }));
-      })
     )
   );
 
