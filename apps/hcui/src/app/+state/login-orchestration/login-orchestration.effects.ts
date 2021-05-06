@@ -44,7 +44,7 @@ import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import { OrchestrationFacade } from '../orchestration.facade';
 import * as OrchestrationActions from '../orchestration.actions';
 import jwt_decode from 'jwt-decode';
-import * as _ from 'lodash';
+import { cloneDeep } from 'lodash';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
@@ -291,7 +291,7 @@ export class LoginOrchestrationEffects {
     ofType(WbsActions.createCustomerForestWbsSuccess),
     withLatestFrom(this.appSettingsFacade.companySettings$),
     map(([action, companySettings]) => {
-      const companySettingsToUpdate = _.cloneDeep(companySettings);
+      const companySettingsToUpdate = cloneDeep(companySettings);
       companySettingsToUpdate.estimationSettings = {
         wbsForestId: action.wbsTreeResponse.forestId,
       };
@@ -304,7 +304,7 @@ export class LoginOrchestrationEffects {
     ofType(WbsActions.updateWbsForestAndTrees),
     withLatestFrom(this.appSettingsFacade.companySettings$),
     map(([action, companySettings]) => {
-      const companySettingsToUpdate = _.cloneDeep(companySettings);
+      const companySettingsToUpdate = cloneDeep(companySettings);
       companySettingsToUpdate.estimationSettings = {
         wbsForestId: action.forestId,
       };
