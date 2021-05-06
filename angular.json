@@ -4938,70 +4938,6 @@
         }
       }
     },
-    "hcui-mep-license-data-access": {
-      "projectType": "library",
-      "root": "libs/hcui/mep-license/data-access",
-      "sourceRoot": "libs/hcui/mep-license/data-access/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/hcui/mep-license/data-access/tsconfig.lib.json",
-              "libs/hcui/mep-license/data-access/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/mep-license/data-access/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/mep-license/data-access/src/test.ts",
-            "tsConfig": "libs/hcui/mep-license/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/mep-license/data-access/karma.conf.js"
-          },
-          "outputs": ["testreports/hcui-mep-license-data-access"]
-        }
-      },
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
-    "hcui-mep-license-feature": {
-      "projectType": "library",
-      "root": "libs/hcui/mep-license/feature",
-      "sourceRoot": "libs/hcui/mep-license/feature/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/hcui/mep-license/feature/tsconfig.lib.json",
-              "libs/hcui/mep-license/feature/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/mep-license/feature/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/mep-license/feature/src/test.ts",
-            "tsConfig": "libs/hcui/mep-license/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/mep-license/feature/karma.conf.js"
-          },
-          "outputs": ["testreports/hcui-mep-license-feature"]
-        }
-      },
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
     "hcui-content-providers-feature": {
       "projectType": "library",
       "root": "libs/hcui/content-providers/feature",
@@ -6017,6 +5953,80 @@
       },
       "schematics": {
         "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-mep-license-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/mep-license/data-access",
+      "sourceRoot": "libs/shared/mep-license/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/mep-license/data-access/tsconfig.lib.json",
+              "libs/shared/mep-license/data-access/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/shared/mep-license/data-access/**/*"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/mep-license/data-access/src/test.ts",
+            "tsConfig": "libs/shared/mep-license/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/mep-license/data-access/karma.conf.js"
+          },
+          "outputs": [
+            "testreports/hcui-mep-license-data-access"
+          ]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-mep-license-feature": {
+      "projectType": "library",
+      "root": "libs/shared/mep-license/feature",
+      "sourceRoot": "libs/shared/mep-license/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/mep-license/feature/tsconfig.lib.json",
+              "libs/shared/mep-license/feature/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/shared/mep-license/feature/**/*"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/mep-license/feature/src/test.ts",
+            "tsConfig": "libs/shared/mep-license/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/mep-license/feature/karma.conf.js"
+          },
+          "outputs": [
+            "testreports/hcui-mep-license-feature"
+          ]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
           "style": "scss"
         }
       }

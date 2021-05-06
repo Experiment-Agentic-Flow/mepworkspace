@@ -4,7 +4,6 @@ import { custom } from 'devextreme/ui/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, BehaviorSubject } from 'rxjs';
-import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile, take, withLatestFrom, map } from 'rxjs/operators';
@@ -23,11 +22,11 @@ import isValid from 'date-fns/isValid';
 type dateFnsType = { isValid: Function; parseJSON: Function; compareDesc: Function };
 
 @Component({
-  selector: 'mep-view',
-  templateUrl: './view.component.html',
-  styleUrls: ['./view.component.scss'],
+  selector: 'mep-estimate-list',
+  templateUrl: './estimate-list.component.html',
+  styleUrls: ['./estimate-list.component.scss'],
 })
-export class ViewComponent implements OnInit, OnDestroy {
+export class EstimateListComponent implements OnInit, OnDestroy {
   dateFns: dateFnsType = { isValid, parseJSON, compareDesc };
 
   searchTerm = '';
