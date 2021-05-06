@@ -5,11 +5,11 @@ export const environment: IEnvironment = {
   production: false,
   type: "dev",
   showToasts: true,
-  tpassUrl: "https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mepworkspace_v4test&response_type=code&redirect_uri=",
+  tpassUrl: "https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_local&response_type=code&redirect_uri=",
   redirectUrl: "http://localhost:4200/login",
   clientIdQ: "&client_id=",
-  consumerKey: "b7ab80a4-58cc-4b9b-b253-82c91fe8f446",
-  productId: "e1214852-d60c-4be0-9e09-caed08192408",
+  consumerKey: "29a1e17f-dd66-40f4-84fe-0cd4b9aed1ab",
+  productId: "3a7124ae-532e-4403-b9be-4943c90ffce5",
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
@@ -44,9 +44,6 @@ export const environment: IEnvironment = {
   get authenticationURI() {
     return "https://dev-services.trimbleplatform.ninja/authentications/v3";
     //return "http://localhost:5000/authentications";
-  },
-  get authenticationURIv2() {
-    return "https://dev-services.trimbleplatform.ninja/authentications/v2";
   },
   get authorizationURI() {
     return "https://dev-services.trimbleplatform.ninja/authorizations";

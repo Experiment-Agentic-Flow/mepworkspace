@@ -52,7 +52,7 @@ describe('LoginEffects', () => {
     actions$ = hot('a', { a: new LogoutSuccess(<any>{}) });
 
     effects.loggedOut$.subscribe(() => {
-      expect(windowStub.location.href).toBe(mepCredentialServiceStub.logoutUrl + '&id_token_hint=undefined');
+      expect(windowStub.location.href).toBe(mepCredentialServiceStub.logoutUrl + '&id_token_hint=undefined&post_logout_redirect_uri=undefined');
     });
   });
 

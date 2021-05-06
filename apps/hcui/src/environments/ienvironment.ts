@@ -18,7 +18,6 @@ export interface IEnvironment {
     readonly annotationsURI: string;
     readonly applicationSettingsURI: string;
     readonly authenticationURI: string;
-    readonly authenticationURIv2: string;
     readonly authorizationURI: string;
     readonly closeoutURI: string;
     readonly connectEcomURI: string;
@@ -84,7 +83,6 @@ export class IEnvironmentTest implements IEnvironment {
     annotationsURI = null;
     applicationSettingsURI = null;
     authenticationURI = null;
-    authenticationURIv2 = null;
     authorizationURI = null;
     closeoutURI = null;
     connectEcomURI = null;
@@ -127,5 +125,4 @@ export class IEnvironmentTest implements IEnvironment {
     topazURI = null;
     trimbleEcom = null;
     wbsReferenceDataURI = null;
-
 }
