@@ -1,4 +1,4 @@
-export * from './lib/hcui-mep-license-data-access.module';
+export * from './lib/shared-mep-license-data-access.module';
 
 export * from './lib/config/mep-license.config';
 export * from './lib/config/mep-license-config-service'

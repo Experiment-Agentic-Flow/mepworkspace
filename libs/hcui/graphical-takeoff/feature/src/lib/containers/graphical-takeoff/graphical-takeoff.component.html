@@ -215,6 +215,7 @@
     [isEUContent$]="this.stateService.isEUContent$"
     [estimateIndustry$]="this.stateService.estimateIndustry$"
     [shouldDeselectRow]="shouldDeselectCustomItemRow"
+    [takeoffMode]="takeoffMode"
 
     (close)="closeActiveBottomPanel()"
     (customItemChanged)="handleCustomItemChanged($event)"
@@ -242,6 +243,7 @@
   [panelHeight]="'calc(100% - 48px)'"
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
+  [takeoffMode]="takeoffMode"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"

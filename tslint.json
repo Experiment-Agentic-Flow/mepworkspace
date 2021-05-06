@@ -75,11 +75,11 @@
           },
           {
             "sourceTag": "type:ui",
-            "onlyDependOnLibsWithTags": ["type:ui", "type:util"]
+            "onlyDependOnLibsWithTags": ["type:ui", "type:util", "type:model"]
           },
           {
             "sourceTag": "type:data-access",
-            "onlyDependOnLibsWithTags": ["type:data-access", "type:util"]
+            "onlyDependOnLibsWithTags": ["type:data-access", "type:util", "type:model"]
           },
           {
             "sourceTag": "type:util",
