@@ -48,7 +48,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
     this.stateService.companyIndustry$.pipe(
-      takeWhile(()=>this.isAlive))
+      takeWhile(() => this.isAlive))
       .subscribe((industry) => this.companyIndustry = industry);
 
     this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
@@ -58,20 +58,20 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     });
 
     this.populateNavItems();
-    
+    this.configureGridOptions();
+  }
+
+  private configureGridOptions(){
     this.gridOptions = this.favouritesGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = true;
-    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
-    this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
   }
 
   ngOnInit() {
-    this.isDataLoaded = false;
     for (const industry in DiscriminatorIndustry) {
       const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
       this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });

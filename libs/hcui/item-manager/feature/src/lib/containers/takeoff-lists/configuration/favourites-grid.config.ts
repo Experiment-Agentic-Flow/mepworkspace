@@ -22,10 +22,8 @@ export class FavouritesGridConfig {
   }
 
   private getGridColumns() {
-    return [
-      this.columnDefinitions.name,
-      this.columnDefinitions.industry,
-      this.columnDefinitions.sortOrder     
-    ];
+    const { name, industry, sortOrder } = this.columnDefinitions;
+    return [name, industry, sortOrder];
+    
   }
 }
