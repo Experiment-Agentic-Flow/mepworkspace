@@ -1,23 +1,10 @@
 @import 'theme.scss';
 
-.contracts-container {
+.contracts-overview-container {
   height: 100%;
+  margin: 0px -24px;
 }
 
-#contractsTitle {
-  line-height: 27px;
-  margin-top: 16px;
-  color: $col_trimble_gray;
-}
-
-.contracts-header-space {
-  padding-left: 16px;
-}
-
-:host ::ng-deep #createNewContract {
-  .btn-primary {
-    width: 111px;
-    height: 32px;
-    padding: 5px 0px 5px 0px;
-  }
+#contractsActionBar {
+  background-color: white;
 }

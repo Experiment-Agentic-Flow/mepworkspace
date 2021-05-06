@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import {EstimateLineItem, WbsNode} from '@hcworkspace/data-models/estimate-models';
+import {EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
@@ -28,6 +28,7 @@ export class TakeoffBottomPanelComponent implements OnInit {
   @Input() isPanelOpen = true;
   @Input() customItemQuantity = 0;
   @Input() forceQuantityReadonly;
+  @Input() takeoffMode: TakeoffMode;
 
   @Input() selectedEstimateId$;
   @Input() accessToken$;

@@ -32,7 +32,7 @@ import { hot, cold } from '@nrwl/angular/testing';
 import { DataPersistence } from '@nrwl/angular';
 import { UserSettingsService } from '../services/user-settings.service';
 import { provideMockStore } from '@ngrx/store/testing';
-import { Customer } from '@hcworkspace/hcui/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { ApplicationSettingsFacade } from './application-settings.facade';
 import { AppSettingsStateService } from '../application-services/state.service';
 

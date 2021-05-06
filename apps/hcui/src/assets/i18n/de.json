@@ -1179,7 +1179,7 @@
   "workBreakdownStructure": {
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
-      "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]",
+      "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
       "manageWorkBreakdownOption": "Gliederungen verwalten"
     },
     "workBreakdownData": {
