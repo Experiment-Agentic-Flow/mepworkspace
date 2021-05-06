@@ -435,6 +435,9 @@ describe('LoginOrchestrationEffects', () => {
 
   describe('updateSettingsWithCustomerWbsForest$', () => {
     it('should dispatch SaveCompanyWbsForest', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ estimationSettings: null });
+
       const treeResponse: WbsTreeResponse = <any>{
         id: '1234',
         forestId: 'testForestId',
@@ -442,9 +445,7 @@ describe('LoginOrchestrationEffects', () => {
       const estimationSettings: EstimationSettings = {
         wbsForestId: 'testForestId',
       };
-      const companySettings: CompanySettings = <any>{ estimationSettings: estimationSettings };
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{});
+      const expectedCompanySettings: CompanySettings = <any>{ estimationSettings: estimationSettings };
 
       actions$ = hot('a', {
         a: WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: treeResponse, additionalTreesToCreate: [] }),
@@ -454,7 +455,40 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(subject.updateSettingsWithCustomerWbsForest$).toBeObservable(
         hot('a', {
-          a: new SaveCompanyWbsForest(companySettings),
+          a: new SaveCompanyWbsForest(expectedCompanySettings),
+        })
+      );
+    });
+  });
+
+  describe('updateWbsForestAndAdditionalTrees$', () => {
+    it('should dispatch SaveCompanyWbsForest', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ estimationSettings: null });
+
+      const forestId = 'testForestId';
+      const existingTree: WbsTreeResponse = <any>{
+        id: '1234',
+        forestId: forestId,
+      };
+      const estimationSettings: EstimationSettings = {
+        wbsForestId: forestId,
+      };
+      const expectedCompanySettings: CompanySettings = <any>{ estimationSettings: estimationSettings };
+
+      actions$ = hot('a', {
+        a: WbsActions.updateWbsForestAndTrees({
+          forestId: forestId,
+          additionalTreeIdList: [],
+          existingTrees: [existingTree],
+        }),
+      });
+
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.updateWbsForestAndAdditionalTrees$).toBeObservable(
+        hot('a', {
+          a: new SaveCompanyWbsForest(expectedCompanySettings),
         })
       );
     });
