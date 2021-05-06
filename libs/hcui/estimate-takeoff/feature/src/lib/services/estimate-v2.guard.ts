@@ -3,7 +3,7 @@ import { CanActivate, ActivatedRouteSnapshot, UrlTree, Router } from '@angular/r
 import { combineLatest, Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 @Injectable({
   providedIn: 'root',

@@ -1,7 +1,17 @@
 @import 'theme.scss';
 
-#createDirectCost {
-  float: right;
-  margin-right: -16px;
-  margin-top: 10px;
+#directCostsContainer {
+  margin-left: -23px;
+  margin-right: -23px;
+
+  #createDirectCost {
+    float: right;
+    margin-top: 10px;
+    margin-right: 10px;
+  }
+
+  #directCostsContainerGrid {
+    height: 94vh;
+    padding-top: 55px;
+  }
 }

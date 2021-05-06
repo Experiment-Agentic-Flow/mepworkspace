@@ -5,6 +5,7 @@ import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
 import { ActiveArea, ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
 import { CustomItemFormModel } from '../models/custom-item-form.model';
+import { FavoriteViewModel } from '../models/favorite.model';
 
 @Injectable()
 export class ItemManagerFacade {
@@ -30,12 +31,9 @@ export class ItemManagerFacade {
   itemTypesList$ = this.store.pipe(select(itemManagerQuery.getItemTypesList));
   manufacturersList$ = this.store.pipe(select(itemManagerQuery.getManufacturersList));
   selectedPartName$ = this.store.pipe(select(itemManagerQuery.getSelectedPartName));
+  takeoffLists$ = this.store.pipe(select(itemManagerQuery.getTakeoffLists));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
-
-  public get takeoffLists$() {
-    return this.store.pipe(select(itemManagerQuery.getTakeoffLists));
-  }
 
   loadFolder(parentId, origin, region) {
     this.store.dispatch(ItemManagerActions.loadFolder(parentId, origin, region));
@@ -81,8 +79,8 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.setHeader(header));
   }
 
-  addTakeoffList(takeoffList: string) {
-    this.store.dispatch(ItemManagerActions.addTakeoffList(takeoffList));
+  addTakeoffList(favorite: FavoriteViewModel) {
+    this.store.dispatch(ItemManagerActions.addTakeoffList(favorite));
   }
 
   openCreateCustomItemModal() {

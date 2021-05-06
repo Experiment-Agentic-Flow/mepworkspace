@@ -26,7 +26,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
-  isFeatureBaseManageWBS$: Observable<boolean>;
+  isBaseManageWbsEnabled$: Observable<boolean>;
   isManageWbsSliderOpened$: Observable<boolean>;
   userId: string = undefined;
 
@@ -38,7 +38,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private priceAndLaborService: PriceAndLaborService
   ) {
-    this.isFeatureBaseManageWBS$ = this.stateService.isFeatureBaseManageWBS$;
+    this.isBaseManageWbsEnabled$ = this.stateService.isBaseManageWbsEnabled$;
     this.isManageWbsSliderOpened$ = this.stateService.isManageWbsSliderOpened$;
 }
 
@@ -70,10 +70,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
     this.selectedEstimateLineItem$
       .pipe(
         takeWhile(() => this.alive),
-        /*HON-8259 As we show spinner removed condition in html.
-        As per this change quantity measure type by default its auto selecting count in which
-        assigning measure type in selected item eventhough not selected any item search results */
-        filter((selectedItem) => !!selectedItem?.itemId)
+        filter((selectedItem) => !!selectedItem)
       )
       .subscribe((selectedItem) => {
         if (selectedItem) {

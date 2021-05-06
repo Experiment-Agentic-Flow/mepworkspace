@@ -1,7 +1,8 @@
 import { Component, Input, OnChanges, Output, EventEmitter, ViewChild } from '@angular/core';
-import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { ContentViewType } from '../../models/content-view-type';
+import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { ItemQuantityComponent } from '../item-quantity/item-quantity.component';
@@ -22,13 +23,13 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() featureWbs: boolean;
   @Input() wbsNodes: WbsNode[];
+  @Input() takeoffMode: TakeoffMode;
 
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
   @Input() showBusy;
   @Input() selectedWbsNode: WbsNode;
-  @Input() isFeatureBaseManageWBS$: Observable<boolean>;
-  @Input() isManageWbsSliderOpened$: Observable<boolean>;
+  @Input() isBaseManageWbsEnabled$: Observable<boolean>;
   @Input() userId: string = undefined;
   @Input()  set priceLabor(value: PriceLaborQuantity) {
     this.priceLaborQuantity =  {...value};
@@ -40,11 +41,11 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Output() estimateLineItemQuantityChanged = new EventEmitter<number>();
   @Output() measureTypeChanged = new EventEmitter();
   @Output() manageWbsOptionClicked = new EventEmitter();
-  @Output() cancelManageWbs = new EventEmitter();
   @Output() priceLaborEvent = new EventEmitter<PriceLaborQuantity>();
 
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
+  takeoffIdentifier = TakeoffIdentifier;
 
   constructor(private formBuilder: FormBuilder) {}
 
@@ -92,10 +93,6 @@ export class TakeoffAddItemComponent implements OnChanges {
 
   onManageWbsClicked() {
     this.manageWbsOptionClicked.emit();
-  }
-
-  onCancelManageWbs() {
-    this.cancelManageWbs.emit();
   }
 
   onMeasureTypeChanged($event) {

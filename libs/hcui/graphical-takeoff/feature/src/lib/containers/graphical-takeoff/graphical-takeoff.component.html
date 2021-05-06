@@ -215,6 +215,7 @@
   [isEUContent$]="this.stateService.isEUContent$"
   [estimateIndustry$]="this.stateService.estimateIndustry$"
   [shouldDeselectRow]="shouldDeselectCustomItemRow"
+  [takeoffMode]="takeoffMode"
 
   (close)="closeActiveBottomPanel()"
   (customItemChanged)="handleCustomItemChanged($event)"
@@ -241,13 +242,20 @@
   [panelHeight]="'calc(100% - 48px)'"
   [wbsNodes]="wbsNodes$ | async"
   [featureWbs]="featureWbs"
+  [takeoffMode]="takeoffMode"
   (measureTypeChanged)="onMeasureTypeChanged($event)"
   (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
   (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
   (estimateLineItemSubmitted)="handleEstimateLineItemFormSubmitted($event)"
-  [isFeatureBaseManageWBS$]="isFeatureBaseManageWBS$"
-  [isManageWbsSliderOpened$]="isManageWbsSliderOpened$"
+  [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
-  (cancelManageWbs)="toggleManageWbsSlider(false)"
   [userId]="userId"
-  ></mep-takeoff-add-item>
+></mep-takeoff-add-item>
+
+<mep-manage-work-breakdowns
+  class="manage-work-breakdowns"
+  *ngIf="isBaseManageWbsEnabled$ | async"
+  [isSliderOpened]="isManageWbsSliderOpened$ | async"
+  [panelTopPosition]="'48px'"
+  [panelHeight]="'calc(100% - 48px)'"
+></mep-manage-work-breakdowns>

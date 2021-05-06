@@ -1,6 +1,6 @@
 import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -196,14 +196,14 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(expected);
   });
 
-  it('should set isFeatureBaseManageWBS$ with the isFeatureBaseManageWBS$ from LicenseFacade', () => {
+  it('should set isBaseManageWbsEnabled$ with the isBaseManageWbsEnabled$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     const expected = true;
     spyOnProperty(licenseFacade, 'featureBaseManageWBS$').and.returnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
-    service.isFeatureBaseManageWBS$.subscribe((res) => result.push(res));
+    service.isBaseManageWbsEnabled$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
   });

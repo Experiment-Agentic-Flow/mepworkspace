@@ -7,16 +7,24 @@ import { EffectsModule } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+
+import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-authenticate-data-access.config';
 import { translocoLoader, defaultsTranslocoConfig } from './module-configs/transloco.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { estimatesConfig } from './module-configs/estimates.config';
+import { drawingsConfig } from './module-configs/drawings-data-access-config';
+
 import { EstimatesStateService } from './module-services/estimates-state.service';
+import { DrawingsStateService } from './module-services/drawings-state.service';
+import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
+
+import { NavigationService } from './services/navigation.service';
+
 import { MepfeatureModule } from '@hcworkspace/mepfeature';
 import { LoggerModule } from '@hcworkspace/logger';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NgSelectModule } from '@ng-select/ng-select';
 
-import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-authenticate-data-access.config';
 import { reducers, metaReducers } from './+state/app.reducer';
 import * as env from '../environments/environment';
 
@@ -29,10 +37,17 @@ import { CurentUserComponent } from './curent-user/curent-user.component';
 // TODO: these libraries shared with hcui are not in a shared scope
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
-import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
+import { EstimatesGuard, HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
+import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
+import {
+  DrawingsNavigationService,
+  StateService as DrawingsStateServiceInterface,
+} from '@hcworkspace/hcui/drawings/feature';
+import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
+import { GainsightModule } from '@hcworkspace/gainsight';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -52,8 +67,10 @@ import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcu
     EffectsModule.forRoot([DataPersistence, LoginEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
-    HcuiMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
+    SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
+    GainsightModule.forRoot({} as any), // TODO: add config
     MepfeatureModule.forRoot({} as any), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config
     TranslocoModule,
@@ -64,19 +81,22 @@ import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcu
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
   ],
   providers: [
+    EstimatesGuard,
+    translocoLoader,
     { provide: Window, useFactory: () => window },
     {
       provide: TRANSLOCO_CONFIG,
       useValue: defaultsTranslocoConfig as TranslocoConfig,
     },
-    translocoLoader,
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpinterceptService,
       multi: true,
     },
-
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
+    { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
+    { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
+    { provide: DrawingsNavigationService, useExisting: NavigationService },
   ],
   bootstrap: [AppComponent],
 })

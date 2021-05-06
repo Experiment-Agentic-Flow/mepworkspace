@@ -1,3 +1,4 @@
+import { DirectCost } from './../models/direct-cost';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as DirectCostsActions from './direct-costs.actions';
 
@@ -5,6 +6,8 @@ export const DIRECT_COSTS_FEATURE_KEY = 'directCosts';
 
 export interface DirectCostsState {
   isPanelOpened: boolean;
+  directCostsList: DirectCost[];
+  hasLoadedDirectCosts: boolean;
 }
 
 export interface DirectCostsPartialState {
@@ -13,6 +16,8 @@ export interface DirectCostsPartialState {
 
 export const initialState: DirectCostsState = {
   isPanelOpened: false,
+  directCostsList: [],
+  hasLoadedDirectCosts: false,
 };
 
 export const directCostsReducer = createReducer(
@@ -20,6 +25,16 @@ export const directCostsReducer = createReducer(
   on(DirectCostsActions.togglePanel, (state, action) => ({
     ...state,
     isPanelOpened: action.opened,
+  })),
+  on(DirectCostsActions.loadDirectCostsSuccess, (state, action) => ({
+    ...state,
+    directCostsList: action.payload,
+    hasLoadedDirectCosts: true,
+  })),
+  on(DirectCostsActions.loadDirectCostsFailure, (state, action) => ({
+    ...state,
+    directCosts: [],
+    hasLoadedDirectCosts: false,
   }))
 );
 
