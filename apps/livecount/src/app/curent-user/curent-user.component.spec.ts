@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 

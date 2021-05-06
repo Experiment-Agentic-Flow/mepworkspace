@@ -61,6 +61,6 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   }
 
   private getGridColumns() {
-    return [this.columnDefinitions.itemDescription, this.columnDefinitions.quantity, this.columnDefinitions.total];
+    return [this.columnDefinitions.itemDescription, this.columnDefinitions.sizeString, this.columnDefinitions.quantity, this.columnDefinitions.total];
   }
 }

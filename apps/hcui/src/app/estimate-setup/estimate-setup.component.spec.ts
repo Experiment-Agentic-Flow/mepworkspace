@@ -13,7 +13,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access'
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 
 @Component({ template: '' })

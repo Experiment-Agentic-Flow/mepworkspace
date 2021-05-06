@@ -1,7 +1,8 @@
 import { Component, Input, OnChanges, Output, EventEmitter, ViewChild } from '@angular/core';
-import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, TakeoffMode, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { ContentViewType } from '../../models/content-view-type';
+import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { ItemQuantityComponent } from '../item-quantity/item-quantity.component';
@@ -22,6 +23,7 @@ export class TakeoffAddItemComponent implements OnChanges {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() featureWbs: boolean;
   @Input() wbsNodes: WbsNode[];
+  @Input() takeoffMode: TakeoffMode;
 
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
@@ -39,6 +41,7 @@ export class TakeoffAddItemComponent implements OnChanges {
 
   priceLaborQuantity: PriceLaborQuantity;
   itemForm: FormGroup;
+  takeoffIdentifier = TakeoffIdentifier;
 
   constructor(private formBuilder: FormBuilder) {}
 
