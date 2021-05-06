@@ -2,11 +2,11 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angu
 import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-  selector: 'mep-procurement-list-raise-order',
-  templateUrl: './procurement-list-raise-order.component.html',
-  styleUrls: ['./procurement-list-raise-order.component.scss'],
+  selector: 'mep-add-purchase-orders-items',
+  templateUrl: './add-purchase-orders-items.component.html',
+  styleUrls: ['./add-purchase-orders-items.component.scss'],
 })
-export class ProcurementListRaiseOrderComponent implements OnInit {
+export class AddPurchaseOrdersItemsComponent implements OnInit {
   @Input() isOpenPurchaseOrder = false;
   @Input() totalItems = 0;
 

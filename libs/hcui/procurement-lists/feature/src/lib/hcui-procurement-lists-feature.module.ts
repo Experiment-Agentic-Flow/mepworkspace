@@ -1,7 +1,7 @@
 import { ProcurementListGridComponent } from './procurement-list-grid/procurement-list-grid.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { ProcurementListsFacade } from '@hcworkspace/hcui/procurement-lists/data-access';
-import { ProcurementListRaiseOrderComponent } from '@hcworkspace/hcui/procurement-lists/ui';
+import { AddPurchaseOrdersItemsComponent } from '@hcworkspace/hcui/procurement-lists/ui';
 import { Route } from '@angular/router';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { NgModule } from '@angular/core';
@@ -37,7 +37,7 @@ export const procurementListRoutes: Route[] = [
     ProcurementListsPanelComponent,
     ProcurementListComponent,
     ProcurementListGridComponent,
-    ProcurementListRaiseOrderComponent,
+    AddPurchaseOrdersItemsComponent,
   ],
   providers: [ProcurementListsFacade],
 })

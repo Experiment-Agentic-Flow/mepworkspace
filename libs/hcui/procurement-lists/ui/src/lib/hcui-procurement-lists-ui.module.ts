@@ -14,7 +14,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PriceLaborUnitCellTemplateComponent } from './components/templates/price-labor-unit-cell-template.component';
-import { ProcurementListRaiseOrderComponent } from './components/procurement-list-raise-order/procurement-list-raise-order.component';
+import { AddPurchaseOrdersItemsComponent } from './components/add-purchase-orders-items/add-purchase-orders-items.component';
 
 @NgModule({
   imports: [
@@ -34,12 +34,12 @@ import { ProcurementListRaiseOrderComponent } from './components/procurement-lis
   declarations: [
     DiscountMultiplierCellTemplateComponent,
     PriceLaborUnitCellTemplateComponent,
-    ProcurementListRaiseOrderComponent,
+    AddPurchaseOrdersItemsComponent,
   ],
   exports: [
     DiscountMultiplierCellTemplateComponent,
     PriceLaborUnitCellTemplateComponent,
-    ProcurementListRaiseOrderComponent,
+    AddPurchaseOrdersItemsComponent,
   ],
 })
 export class HcuiProcurementListsUiModule {}

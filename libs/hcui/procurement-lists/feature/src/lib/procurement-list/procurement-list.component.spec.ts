@@ -88,8 +88,8 @@ describe('ProcurementListComponent', () => {
     @Input() isPanelOpen;
   }
 
-  @Component({ selector: 'mep-procurement-list-raise-order', template: '' })
-  class ProcurementListRaiseOrderStub {
+  @Component({ selector: 'mep-add-purchase-orders-items', template: '' })
+  class AddPurchaseOrdersItemsStub {
     @Input() raiseOrderVisible;
     @Input() purchaseOrders;
   }
@@ -127,7 +127,7 @@ describe('ProcurementListComponent', () => {
       declarations: [
         ProcurementListComponent,
         ProcurementListsPanelStub,
-        ProcurementListRaiseOrderStub,
+        AddPurchaseOrdersItemsStub,
         MockComponent(ProcurementListGridComponent),
       ],
       imports: [TranslocoTestingModule],

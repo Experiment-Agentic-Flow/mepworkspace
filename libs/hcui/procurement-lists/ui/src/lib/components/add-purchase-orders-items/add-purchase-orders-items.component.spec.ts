@@ -4,22 +4,22 @@ import { using } from 'jasmine-test-cases';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 
-import { ProcurementListRaiseOrderComponent } from './procurement-list-raise-order.component';
+import { AddPurchaseOrdersItemsComponent } from './add-purchase-orders-items.component';
 
-describe('ProcurementListRaiseOrderComponent', () => {
-  let component: ProcurementListRaiseOrderComponent;
-  let fixture: ComponentFixture<ProcurementListRaiseOrderComponent>;
+describe('AddPurchaseOrdersItemsComponent', () => {
+  let component: AddPurchaseOrdersItemsComponent;
+  let fixture: ComponentFixture<AddPurchaseOrdersItemsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ProcurementListRaiseOrderComponent],
+      declarations: [AddPurchaseOrdersItemsComponent],
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ProcurementListRaiseOrderComponent);
+    fixture = TestBed.createComponent(AddPurchaseOrdersItemsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
