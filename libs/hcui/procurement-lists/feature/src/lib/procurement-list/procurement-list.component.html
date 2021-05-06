@@ -30,7 +30,7 @@
   </mep-procurement-lists-panel>
 </div>
 
-<mep-procurement-list-raise-order
+<mep-add-purchase-orders-items
   [dialogVisible]="addPurchaseOrderDialogVisible"
   [isOpenPurchaseOrder]="isOpenPurchaseOrder"
   [purchaseOrders]="purchaseOrders$ | async"
@@ -38,4 +38,4 @@
   (closeDialog)="closeAddItemsDialog($event)"
   (addPurchaseOrder)="addToExistingPurchaseOrder($event)"
 >
-</mep-procurement-list-raise-order>
+</mep-add-purchase-orders-items>
