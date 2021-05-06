@@ -70,7 +70,7 @@ export class AssembliesContentProvider implements ContentProvider {
       itemDescription: component.productName,
       itemType: component.productClass,
       manufacturerName: component.manufacturerName,
-      size: component.componentName,
+      size: this.determineSize(component.componentName),
       catalogNumber: component.catalogNumber,
       quantity: component.quantity,
       materialName: component.material,
@@ -130,6 +130,10 @@ export class AssembliesContentProvider implements ContentProvider {
     }
     
     return priceUoMQuantity;
+  }
+
+  private determineSize(componentName: string): string {
+    return (componentName && componentName !== "NULL" ) ? componentName : "No Size";
   }
 
   private getSearchColumnDefinitions(): GridColumn[] {
