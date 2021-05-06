@@ -1,0 +1,13 @@
+
+<div id="edit-div" *ngIf="showEdit">
+    <button id="editButton" class="toolbar-button t-input-icon t-input-icon-new ticons ticons-edit"  (click)="onEditClicked($event)"></button>
+</div>
+
+<div id="delete-div" *ngIf="showDelete">
+    <button id="deleteButton" class="toolbar-button t-input-icon t-input-icon-new ticons ticons-delete" (click)="onEditClicked($event)"></button>
+</div>
+<div id="create-div" *ngIf="showCreate">
+    <button class="btn btn-primary action-bar-button" id="createButton" type="button" data-toggle="dropdown" data-dismiss="selected" lang={{browserLang}}>
+        {{ createButtonText }}
+    </button>
+</div>

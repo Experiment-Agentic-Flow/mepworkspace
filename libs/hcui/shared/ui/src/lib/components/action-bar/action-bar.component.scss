@@ -1,0 +1,115 @@
+@import '../../../styles.scss';
+
+::ng-deep .item-manager-navigation-bar .nav-settings .settings-icon-holder {
+  height: 48px;
+  width: 48px;
+  margin-top: 0;
+  margin-right: -8px;
+}
+
+.item-manager {
+  height: calc(100% - 56px);
+  width: 100%;
+  position: fixed;
+  top: 48px;
+  left: 0;
+  background-color: $col_white;
+}
+
+.item-manager-action-bar {
+  height: 56px;
+  border-bottom: 1px solid $col_gray_2;
+  width: 100%;
+  display: flex;
+}
+
+#itemMgrAddNewDropDownMenu {
+  width: 105px;
+  min-width: 105px;
+  border-radius: 0;
+  padding: 4px 0;
+  margin: 4px 0;
+
+  box-shadow: 0 0 4px rgba(54, 53, 69, 0.4);
+
+  &:lang(de) {
+    min-width: 150px;
+  }
+
+  & .dropdown-item {
+    font-size: 12px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    padding-left: 16px;
+  }
+}
+
+.action-bar-button {
+  min-width: 105px; // using min width to force width when breadcrumbs set to 100% width
+  height: 32px;
+  margin: 0 4px;
+  font-family: $primary-font;
+  line-height: 17px;
+  text-align: center;
+  align-self: center;
+  &:last-of-type {
+    margin: 0 8px 0 4px;
+  }
+}
+
+#itemMgrAddNewDropDown {
+  &:lang(de) {
+    min-width: 150px;
+  }
+}
+
+#createButton {
+  &:lang(de), &:lang(fr) {
+    min-width: 132px;
+  }
+}
+
+#editButton {
+  &:lang(de) {
+    min-width: 152px;
+  }
+  &:lang(fr) {
+    min-width: 142px;
+  }
+}
+
+.item-manager-content {
+  display: flex;
+  width: 100%;
+  height: calc(100% - 56px);
+}
+
+.nav-sidebar {
+  width: 175px;
+  border-right: 1px solid $col_gray_2;
+  height: 100%;
+}
+
+.nav-pane {
+  width: 100%;
+  flex: 10;
+  overflow-y: auto;
+}
+
+.breadcrumbs {
+  width: 100%;
+  padding: 15px;
+  font-size: 14px;
+}
+
+.item-header {
+  top: 0;
+  width: 100%;
+  text-align: center;
+  font-weight: bold;
+  font-size: 20px;
+  padding-top: 14px;
+  position: absolute;
+  z-index: -1;
+}

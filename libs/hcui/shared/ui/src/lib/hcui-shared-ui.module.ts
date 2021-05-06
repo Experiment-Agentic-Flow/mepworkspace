@@ -35,6 +35,7 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-in
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { AccordionComponent } from './components/accordion/accordion.component';
 import { PriceAndLaborComponent } from './components/price-and-labor/price-and-labor.component';
+import { ActionBarComponent } from './components/action-bar/action-bar.component';
 
 @NgModule({
   imports: [
@@ -80,6 +81,7 @@ import { PriceAndLaborComponent } from './components/price-and-labor/price-and-l
     AutoFocusDirective,
     AccordionComponent,
     PriceAndLaborComponent,
+    ActionBarComponent,
   ],
 
   exports: [
@@ -99,7 +101,8 @@ import { PriceAndLaborComponent } from './components/price-and-labor/price-and-l
     AssemblyDetailsComponent,
     MEPCellNotificationDirective,
     ScrollIntoViewDirective,
-    AutoFocusDirective
+    AutoFocusDirective,
+    ActionBarComponent
   ],
 })
 export class HcuiSharedUiModule {}
