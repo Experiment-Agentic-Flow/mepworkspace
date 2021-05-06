@@ -14,7 +14,7 @@ export class AssemblyItemsGridDefinition {
     allowResizing: false,
     dataField: 'itemDescription',
     caption: this.translocoService.translate('estimateTakeoff.addItem.assemblyItemDescription'),
-    width: '60%',
+    width: '40%',
   });
 
   sizeString = createColumnOptions({
