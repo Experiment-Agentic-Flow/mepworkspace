@@ -14,13 +14,12 @@ import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-i
 import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
-import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
-import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }
@@ -47,27 +46,22 @@ export const drawingRoutes: Route[] = [
     DxTooltipModule,
     NgSelectModule,
     DxDataGridModule,
-    TranslocoModule
+    TranslocoModule,
+    SharedDrawingsFeatureModule
   ],
   declarations: [
     DrawingSelectComponent,
-    DrawingScaleComponent,
     DrawingListComponent,
-    FileUploadComponent,
     DrawingComponent,
-    FileUploadComponent,
     DrawingListComponent,
     DrawingSelectComponent,
     DrawingListItemComponent,
-    DrawingScaleComponent,
-    UniqueDrawingNameValidatorDirective,
+   UniqueDrawingNameValidatorDirective,
     ManageDrawingsComponent
   ],
   exports: [
     DrawingSelectComponent,
-    DrawingScaleComponent,
     DrawingListComponent,
-    FileUploadComponent,
     DrawingSelectComponent
   ]
   

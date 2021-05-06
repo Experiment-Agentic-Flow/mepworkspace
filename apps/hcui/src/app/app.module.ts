@@ -159,7 +159,7 @@ import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/es
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
-import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
@@ -290,7 +290,7 @@ import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/h
     }),
     EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects]),
     GainsightModule.forRoot(gainsightConfig),
-    HcuiMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     EstimateModelsModule,

@@ -1,6 +1,6 @@
 import { Component, HostListener, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
-import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { filter, map, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { NavigationService } from '../services/navigation.service';

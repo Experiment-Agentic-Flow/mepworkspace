@@ -45,7 +45,7 @@
           [value]="estimateLineItem?.quantity"
           [measureType]="estimateLineItem?.measureType"
           [measureTypeTitle]="t(estimateLineItem?.isAssembly ? 'assemblyIs' : 'itemIs')"
-          [isMeasureTypeDisabled]="estimateLineItem?.isAssembly"
+          [measureTypeDisabled]="estimateLineItem?.isAssembly"
           [parentId]="takeoffIdentifier.AddItem"
           [takeoffMode]="takeoffMode"
           [submitButtonText]="t('commit')"

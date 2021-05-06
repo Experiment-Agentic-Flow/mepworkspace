@@ -21,4 +21,4 @@ import { LicenseExpiredComponent } from './components/license-expired/license-ex
   ],
   exports: [MepCustomerComponent,  LicenseExpiredComponent]
 })
-export class HcuiMepLicenseFeatureModule {}
+export class SharedMepLicenseFeatureModule {}
