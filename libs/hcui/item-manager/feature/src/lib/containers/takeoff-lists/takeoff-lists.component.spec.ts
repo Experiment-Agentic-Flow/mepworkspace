@@ -171,8 +171,8 @@ describe('TakeoffListsComponent', () => {
         },
         scrolling: {
           showScrollbar:"onHover",
-          rowRenderingMode: "virtual",
-          mode: "virtual"
+          rowRenderingMode: "",
+          mode: ""
         },
         paging:{
           pageSize: 100
