@@ -12,8 +12,8 @@ export interface SignalRConnectionInfo {
 export class AzureSignalRService {
 
   private readonly _httpClient: HttpClient;
-  //private readonly _baseUrl: string = "https://mepapimanagement.azure-api.net/conversionserverless";
-  private readonly _baseUrl: string = "https://dev-mepplatform.azure-api.net/conversionserverless"
+ // private readonly _baseUrl: string = "http://localhost:7073/api/RequestConnection";
+  private readonly _baseUrl: string = "https://dev-mepplatform.azure-api.net/conversionserverless/negotiate"
   public hubConnection: HubConnection;
   pages: Subject<string> = new Subject<string>();
   pagesDone: Subject<string> = new Subject<string>();
@@ -53,7 +53,8 @@ export class AzureSignalRService {
   }
 
   private getConnectionInfo(): Promise<SignalRConnectionInfo> {
-    let requestUrl = `${this._baseUrl}/negotiate`;
+    let requestUrl = `${this._baseUrl}`;
+
     return this._httpClient.get<SignalRConnectionInfo>(requestUrl).toPromise<SignalRConnectionInfo>();
   }
 
