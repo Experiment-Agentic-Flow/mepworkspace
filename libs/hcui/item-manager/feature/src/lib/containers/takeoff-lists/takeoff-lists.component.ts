@@ -8,7 +8,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
 import { take, takeWhile } from 'rxjs/operators';
-import { Customer } from '@hcworkspace/hcui/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { FavoriteViewModel } from 'libs/hcui/item-manager/data-access/src/lib/models/favorite.model';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';

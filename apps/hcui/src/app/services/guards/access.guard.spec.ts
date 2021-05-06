@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { AccessGuard } from './access.guard';
 import { EMPTY, Observable, of } from 'rxjs';
 import { Router, UrlTree } from '@angular/router';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';

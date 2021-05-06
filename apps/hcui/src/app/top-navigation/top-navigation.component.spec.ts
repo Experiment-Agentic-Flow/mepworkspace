@@ -7,7 +7,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationSettingsConfig, ApplicationSettingsFacade, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Store } from '@ngrx/store';

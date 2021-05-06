@@ -1,4 +1,4 @@
-import { Drawing, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Injectable } from '@angular/core';
 import { CloseoutFacade, CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-export/data-access';

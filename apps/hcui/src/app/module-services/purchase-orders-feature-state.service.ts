@@ -6,7 +6,7 @@ import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Site, Contact } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/purchase-orders/feature';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class PurchaseOrdersFeatureStateService extends StateService {

@@ -2,7 +2,7 @@ import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-mod
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { filter, take } from 'rxjs/operators';
 
 @Injectable({
