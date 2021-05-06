@@ -1,4 +1,4 @@
-import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 export class DrawingListModel {
   constructor(public drawing: Drawing) { 

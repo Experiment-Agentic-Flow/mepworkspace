@@ -3,7 +3,7 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DrawingListModel } from './drawing-list.model';
 import { custom, alert } from 'devextreme/ui/dialog';
-import { DrawingsFacade, Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { Observable, of, combineLatest, BehaviorSubject } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
