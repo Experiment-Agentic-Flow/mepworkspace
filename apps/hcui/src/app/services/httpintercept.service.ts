@@ -6,7 +6,7 @@ import { Observable, throwError } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { TopazDataAccessConfig } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LicenseFacade, TrimbleLicense } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade, TrimbleLicense } from '@hcworkspace/shared/mep-license/data-access';
 import { WbsConfig } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({

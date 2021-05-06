@@ -5,9 +5,9 @@ import {
   FileUploadedEvent,
   FileUploadErrorEvent,
   FileUploadInvalidEvent,
-} from '../../components/file-upload/file-upload.component';
+} from '@hcworkspace/shared/drawings/feature';
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
-import { DrawingsDataAccessConfig, DrawingsFacade, Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsDataAccessConfig, DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { StateService } from '../../application-services/state.service';
 
 import { AptrinsicService } from '@hcworkspace/gainsight';
