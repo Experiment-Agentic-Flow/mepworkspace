@@ -3,7 +3,7 @@ import { Observable } from 'rxjs';
 import { ApplicationSettingsFacade, AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DiscriminatorIndustry, Region, RegionLanguage} from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
-import { Customer, CustomerFacade, LicenseFacade, TrimbleLicense } from '@hcworkspace/hcui/mep-license/data-access'
+import { Customer, CustomerFacade, LicenseFacade, TrimbleLicense } from '@hcworkspace/shared/mep-license/data-access'
 
 @Injectable({
   providedIn: 'root'
