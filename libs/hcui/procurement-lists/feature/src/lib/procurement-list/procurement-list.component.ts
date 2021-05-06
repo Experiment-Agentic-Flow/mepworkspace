@@ -15,10 +15,12 @@ import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 export class ProcurementListComponent implements OnInit, OnDestroy {
   isAlive = true;
   procurementListItems: DataSource;
-  raiseOrderVisible = false;
+  addPurchaseOrderDialogVisible = false;
 
   isPanelOpen$: Observable<boolean>;
   purchaseOrders$: Observable<PurchaseOrder[]>;
+  isOpenPurchaseOrder = false;
+  totalItems = 0;
 
   constructor(
     private stateService: StateService,
@@ -45,9 +47,22 @@ export class ProcurementListComponent implements OnInit, OnDestroy {
         );
       });
 
+    this.preparePurchaseOrders();
+  }
+
+  private preparePurchaseOrders() {
     this.procurementListsFacade.loadPurchaseOrders();
     this.purchaseOrders$ = this.stateService.purchaseOrders$.pipe(
-      map((purchaseOrders) => purchaseOrders.filter((purchaseOrder) => purchaseOrder.status === 'draft'))
+      // Filter only draft purchase orders
+      map((purchaseOrders) => purchaseOrders.filter((purchaseOrder) => purchaseOrder.status === 'draft')),
+      // Sort purchase orders
+      map((purchaseOrders) =>
+        purchaseOrders.sort((a: PurchaseOrder, b: PurchaseOrder) => {
+          if (a.poNumber < b.poNumber) return -1;
+          if (a.poNumber > b.poNumber) return 1;
+          return 0;
+        })
+      )
     );
   }
 
@@ -64,10 +79,17 @@ export class ProcurementListComponent implements OnInit, OnDestroy {
   }
 
   openAddItemsDialog() {
-    this.raiseOrderVisible = true;
+    this.isOpenPurchaseOrder = false;
+    this.addPurchaseOrderDialogVisible = true;
   }
 
   closeAddItemsDialog(event) {
-    this.raiseOrderVisible = event;
+    this.addPurchaseOrderDialogVisible = event.dialogVisible;
+    this.isOpenPurchaseOrder = event.openPurchaseOrder;
+  }
+
+  addToExistingPurchaseOrder(event) {
+    this.isOpenPurchaseOrder = event.openPurchaseOrder;
+    // const purchaseOrder = event.purchaseOrder;
   }
 }

@@ -31,8 +31,11 @@
 </div>
 
 <mep-procurement-list-raise-order
-  [raiseOrderVisible]="raiseOrderVisible"
+  [dialogVisible]="addPurchaseOrderDialogVisible"
+  [isOpenPurchaseOrder]="isOpenPurchaseOrder"
   [purchaseOrders]="purchaseOrders$ | async"
+  [totalItems]="totalItems"
   (closeDialog)="closeAddItemsDialog($event)"
+  (addPurchaseOrder)="addToExistingPurchaseOrder($event)"
 >
 </mep-procurement-list-raise-order>

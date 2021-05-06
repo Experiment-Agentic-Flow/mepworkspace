@@ -2,6 +2,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { using } from 'jasmine-test-cases';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 
 import { ProcurementListRaiseOrderComponent } from './procurement-list-raise-order.component';
 
@@ -31,8 +32,7 @@ describe('ProcurementListRaiseOrderComponent', () => {
     .cases(
       ['ike', { id: '', poNumber: 'Mike' }, true],
       ['aln', { id: '', poNumber: 'Mike' }, false],
-      ['mik', { id: '', poNumber: 'Mike' }, true],
-      ['xyz', { id: '', poNumber: 'Mike' }, false]
+      ['mik', { id: '', poNumber: 'Mike' }, true]
     )
     .it(
       'searchPurchaseOrdersFn should match searched name within the existing purchase order',
@@ -44,18 +44,25 @@ describe('ProcurementListRaiseOrderComponent', () => {
     );
 
   it('onSelectionChanged should emit selected purchase Order', () => {
-    const purcheseOrder = {
-      id: '123',
-      poNumber: 'Mike',
-      status: 'Ralph',
-      description: 'mike.ralph@trimble.com Trimble',
+    const purchaseOrder: PurchaseOrder = {
+      id: '111',
+      poNumber: '1234',
+      status: 'draft',
+      supplier: 'Supplier',
+      description: 'Description of the Purchase Order',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+      externalNotes: 'External Notes',
+      contact: null,
+      site: null,
     };
     const spyPurchaseOrderChanged = spyOn(component.purchaseOrderChanged, 'emit');
 
-    component.onSelectionChanged(purcheseOrder);
+    component.onSelectionChanged(purchaseOrder);
 
-    expect(spyPurchaseOrderChanged).toHaveBeenCalledWith(purcheseOrder.id);
-    expect(component.currentPurchaseOrder).toEqual(purcheseOrder);
+    expect(spyPurchaseOrderChanged).toHaveBeenCalledWith(purchaseOrder.id);
+    expect(component.currentPurchaseOrder).toEqual(purchaseOrder);
   });
 
   it('should reset selected purchase order when search term is empty', () => {
@@ -70,7 +77,19 @@ describe('ProcurementListRaiseOrderComponent', () => {
   });
 
   it('should not reset selected purchase order when search term is not empty', () => {
-    const selectedPurchaseOrder = { id: 'RO', poNumber: 'Style Romania' };
+    const selectedPurchaseOrder: PurchaseOrder = {
+      id: '111',
+      poNumber: 'Style Romania',
+      status: 'draft',
+      supplier: 'Supplier',
+      description: 'Description of the Purchase Order',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+      externalNotes: 'External Notes',
+      contact: null,
+      site: null,
+    };
     const searchTerm = { term: 'Rom' };
     component.currentPurchaseOrder = selectedPurchaseOrder;
 

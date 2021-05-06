@@ -1,5 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
@@ -8,39 +7,46 @@ import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
   styleUrls: ['./procurement-list-raise-order.component.scss'],
 })
 export class ProcurementListRaiseOrderComponent implements OnInit {
-  isPanelOpen$: Observable<boolean>;
-  openPurchaseOrder = false;
+  @Input() isOpenPurchaseOrder = false;
   @Input() totalItems = 0;
 
-  currentPurchaseOrder: { id: string; poNumber: any };
-  @Input() raiseOrderVisible = false;
+  currentPurchaseOrder: PurchaseOrder;
+  @Input() dialogVisible = false;
   @Input() purchaseOrders: PurchaseOrder[];
 
-  @Output() public addPurchaseOrder = new EventEmitter<PurchaseOrder>();
+  @Output() public addPurchaseOrder = new EventEmitter<any>();
   @Output() public purchaseOrderChanged = new EventEmitter<any>();
 
-  @Output() public closeDialog = new EventEmitter<boolean>();
+  @Output() public closeDialog = new EventEmitter<any>();
+
+  @ViewChild('chosepurchaseorders') public purchaseOrderNgSelect;
 
   constructor() {}
 
   ngOnInit(): void {}
 
   onCancelAddItems() {
-    this.closeDialog.emit(false);
+    this.isOpenPurchaseOrder = false;
+    this.currentPurchaseOrder = null;
+    this.purchaseOrderNgSelect.handleClearClick();
+    this.closeDialog.emit({ dialogVisible: false, openPurchaseorder: false });
   }
 
   onAddItems() {
+    this.addPurchaseOrder.emit({
+      openPurchaseOrder: this.isOpenPurchaseOrder,
+      purchaseOrder: this.currentPurchaseOrder,
+    });
     this.closeDialog.emit(false);
   }
 
   searchPurchaseOrdersFn(term: string, item: any) {
     term = term.toLocaleLowerCase();
-    const translatedName: string = item.poNumber.toLocaleLowerCase();
-    return translatedName.indexOf(term) > -1;
+    const lowerCasePoNumber: string = item.poNumber.toLocaleLowerCase();
+    return lowerCasePoNumber.indexOf(term) > -1;
   }
 
   onSelectionChanged(event) {
-    this.purchaseOrderChanged.emit(event.id);
     this.currentPurchaseOrder = event;
   }
 
