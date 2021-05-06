@@ -15,7 +15,7 @@ module.exports = function(config) {
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/hcui-mep-license-feature/coverage'),
+      dir: join(__dirname, '../../../../testreports/shared-mep-license-data-access/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
