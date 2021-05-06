@@ -531,6 +531,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
         this.isNoDrawing = this.activeDrawing.isDigitalDrawing === false;
         this.stateService.loadAllScales();
+
+        // Manage bottom panel for uploaded drawings
+        if(!this.isNoDrawing && selectedDrawing.scaleId && selectedDrawing.scaleId == "Not Set") {
+          this.closeActiveBottomPanel();
+          this.activeBottomPanel = null;
+        }
       }
     });
   }
