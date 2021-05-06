@@ -250,6 +250,7 @@
   [isBaseManageWbsEnabled$]="isBaseManageWbsEnabled$"
   (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
   [userId]="userId"
+  (priceLaborEvent)="calculatePriceLaborTotal($event)"
 ></mep-takeoff-add-item>
 
 <mep-manage-work-breakdowns

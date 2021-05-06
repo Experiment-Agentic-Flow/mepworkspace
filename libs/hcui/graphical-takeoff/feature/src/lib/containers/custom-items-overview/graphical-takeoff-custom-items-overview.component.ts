@@ -7,7 +7,8 @@ import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
-import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { PriceLaborQuantity, TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { PriceAndLaborService } from 'libs/hcui/estimate-takeoff/data-access/src/lib/services/price-and-labor.service';
 
 @Component({
   selector: 'mep-graphical-takeoff-custom-items-overview',
@@ -27,6 +28,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   isTakeoffItemSliderOpened = false;
   isCustomFormSubmitted = false;
   isCustomFormCleared = false;
+  priceLaborTotal: PriceLaborQuantity;
 
   @Input() takeoffMode: TakeoffMode;
   @Input() shouldDeselectRow: BehaviorSubject<boolean>;
@@ -51,7 +53,7 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
   @Output() customItemMeasureTypeChanged = new EventEmitter<any>();
   @Output() customItemSelected = new EventEmitter<EstimateLineItem>();
 
-  constructor(private stateService: StateService) {}
+  constructor(private stateService: StateService, private priceAndLaborService: PriceAndLaborService) {}
 
   ngOnInit() {
     combineLatest([this.selectedEstimateId$, this.accessToken$])
@@ -139,5 +141,15 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit {
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
+  }
+
+  calculateTotalPriceLabor(event: PriceLaborQuantity) {
+    this.priceAndLaborService
+      .calculateTotalPriceLabor(event.price.price, event.labor.labor, event.quantity, event.priceLaborUnit)
+      .subscribe((item) => {
+        this.priceLaborTotal = event;
+        this.priceLaborTotal.price.totalPrice = item.totalPrice;
+        this.priceLaborTotal.labor.totalLabor = item.totalLabor;
+      });
   }
 }
