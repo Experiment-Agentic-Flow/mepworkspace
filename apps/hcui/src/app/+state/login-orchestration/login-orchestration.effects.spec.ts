@@ -27,7 +27,7 @@ import {
   CustomerFacade,
   ClearCustomerState,
   ClearLicenseState,
-} from '@hcworkspace/hcui/mep-license/data-access';
+} from '@hcworkspace/shared/mep-license/data-access';
 import {
   ClearCompanySettings,
   LoadCompanySettings,
