@@ -1632,6 +1632,8 @@
       "category": "Catégorie",
       "categoryPlaceholder": "Sélectionner une catégorie",
       "categoryRequired": "La catégorie est requise",
+      "quantityRequired": "La quantité est requise",
+      "costRequired": "Le coût est requise",
       "description": "Description",
       "descriptionPlaceholder": "Entrer une description",
       "descriptionRequired": "La description est requise",

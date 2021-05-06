@@ -85,6 +85,10 @@
     }
   }
 
+  .number-box.invalid {
+    border-bottom: 2px solid $col_red;
+  }
+
   .ng-select.ng-invalid .ng-select-container {
     border-bottom: 2px solid $col_red;
   }
