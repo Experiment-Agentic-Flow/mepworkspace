@@ -70,6 +70,11 @@
   }
 }
 
+#editButton{
+  position: inherit;  
+  min-width: 20px;
+}
+
 #btnCreateCustomItem {
   min-width: 145px;
   &:lang(fr) {
@@ -81,6 +86,7 @@
 }
 
 #editNameButton {
+ 
   &:lang(de) {
     min-width: 152px;
   }
@@ -108,18 +114,22 @@
 }
 
 .breadcrumbs {
-  width: 100%;
+  width: 80%;
   padding: 15px;
   font-size: 14px;
 }
 
 .item-header {
   top: 0;
-  width: 100%;
+  width: 80%;
   text-align: center;
   font-weight: bold;
   font-size: 20px;
   padding-top: 14px;
   position: absolute;
   z-index: -1;
+}
+
+#actionBar{
+  float: right;
 }
