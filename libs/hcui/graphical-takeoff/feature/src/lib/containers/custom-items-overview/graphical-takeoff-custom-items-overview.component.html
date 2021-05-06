@@ -30,4 +30,6 @@
     [quantity]="customItemQuantity"
     [forGraphicalTakeoff]="true"
     [takeoffMode]="takeoffMode"
+    (priceLaborEvent)="calculateTotalPriceLabor($event)"
+    [priceLabor] ="priceLaborTotal"
 ></mep-takeoff-add-custom-item>

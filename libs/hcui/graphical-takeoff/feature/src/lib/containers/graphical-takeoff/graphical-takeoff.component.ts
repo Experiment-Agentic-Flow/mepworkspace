@@ -26,7 +26,8 @@ import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawin
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import * as _ from 'lodash';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { PriceLaborQuantity, TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { PriceAndLaborService } from 'libs/hcui/estimate-takeoff/data-access/src/lib/services/price-and-labor.service';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -190,7 +191,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toolsService: ToolsService,
     public stateService: StateService,
     private translocoService: TranslocoService,
-    private contentSearchService: ContentSearchService
+    private contentSearchService: ContentSearchService,
+    private priceAndLaborService: PriceAndLaborService
   ) {
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools('pro', false);
@@ -1098,5 +1100,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   toggleManageWbsSlider(isOpened: boolean) {
     this.stateService.toggleManageWbsSlider(isOpened);
+  }
+
+  calculatePriceLaborTotal(event: PriceLaborQuantity) {
+    this.priceAndLaborService
+      .calculateTotalPriceLabor(event.price.price, event.labor.labor, event.quantity, event.priceLaborUnit)
+      .subscribe((item) => {
+        this.estimateLineItem.priceTotal =item.totalPrice;
+        this.estimateLineItem.laborTotal =item.totalLabor;
+        this.estimateLineItem ={...this.estimateLineItem};
+      });
   }
 }
