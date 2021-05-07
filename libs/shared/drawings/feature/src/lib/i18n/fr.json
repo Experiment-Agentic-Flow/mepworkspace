@@ -1,0 +1,40 @@
+{
+  "save": "Enregistrer",
+  "create": "Créer",
+  "cancel": "Annuler",
+  "drawings": {
+    "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
+    "browseFiles": "Parcourer les fichiers",
+    "searchByDrawingName": "Chercher par nom de dessin",
+    "uploaded": "Téléchargé"
+  },
+  "takeoff": {
+    "uploadNewDrawing": "Télécharger un nouveau dessin",
+    "drawingScaleMessage": "Vous devez définir l'échelle de votre dessin avant de",
+    "canBeginTakeoff": "pouvoir commencer le sélection",
+    "annotateOnDrawingMessage": "Vous pouvez annoter sur le dessin à tout moment, sans avoir besoin de définir l'échelle",
+    "customDrawingNotification": "Cliquez pour dessiner sur le dessin. Entrez la dimension de la longueur connue.",
+    "footer": {
+      "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
+      "rotateLeft": "Rotation à gauche",
+      "rotateRight": "Rotation à droite"
+    },
+    "drawingPopup": {
+      "uploadYourDrawings": "Télécharger vos dessins",
+      "addDrawing": "Ajouter un dessin",
+      "drawingName": "Nom du dessin",
+      "drawingCode": "Code",
+      "drawingNameRequired": "Le nom du dessin est requis",
+      "deleteDrawing": "Supprimer le dessin",
+      "noDrawing": "Aucun dessin"
+    },
+    "drawingScale": {
+      "chooseAScale": "Choisir une échelle",
+      "setScale": "Configurer l'échelle",
+      "or": "- OU -",
+      "drawScale": "Dessiner une échelle",
+      "dimension": "Dimension",
+      "unitOfMeasurement": "Unité de mesure"
+    }
+  }
+}
