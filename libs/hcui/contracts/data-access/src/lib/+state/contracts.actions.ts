@@ -1,5 +1,5 @@
+import { Contract } from '@hcworkspace/data-models/estimate-models';
 import { createAction, props } from '@ngrx/store';
-import { Contract } from '../models/contract';
 
 export enum ContractsActionTypes {
   LoadContracts = '[Contracts] Load Contracts',

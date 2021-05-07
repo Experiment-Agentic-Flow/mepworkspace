@@ -3,9 +3,9 @@ import { Store } from '@ngrx/store';
 import { ContractsPartialState } from './contracts.reducer';
 import { contractsQuery } from './contracts.selectors';
 import * as ContractsActions from './contracts.actions';
-import { Contract } from '../models/contract';
+import { Contract } from '@hcworkspace/data-models/estimate-models';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ContractsFacade {
   constructor(private store: Store<ContractsPartialState>) {}
 
