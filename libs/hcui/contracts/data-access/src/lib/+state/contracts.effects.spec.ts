@@ -1,150 +1,148 @@
 import { TestBed } from '@angular/core/testing';
-import { Observable, of } from 'rxjs';
-import { ContractsEffects } from './contracts.effects';
+
+import { ReplaySubject, of, throwError } from 'rxjs';
+
+import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ContractsService } from '../services/contracts.service';
-import { ContractsFacade } from './contracts.facade';
-import { Contract } from '../models/contract';
-import { ContractStatus } from '../models/contract-status';
+
+import { ContractsEffects } from './contracts.effects';
 import * as ContractsActions from './contracts.actions';
-import { hot, cold } from '@nrwl/angular/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { ContractsService } from '../services/contracts.service';
+
+import { MockService } from 'ng-mocks';
 import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
-describe('ContractsEffects', () => {
-  let actions$: Observable<any>;
-  let effects: ContractsEffects;
-  let contractsService: jasmine.SpyObj<ContractsService>;
-
-  const contractsFacadeStub = <any>{
-    get contracts$() {
-      return of([]);
-    },
-  };
-
-  const toastServiceStub = <any>{
-    error(message: string) {},
-  };
-
+describe('Content Search Effects', () => {
+  let actions$: ReplaySubject<any>;
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
+    const initialState = {
+      contracts: {},
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         ContractsEffects,
         provideMockActions(() => actions$),
-        {
-          provide: ContractsService,
-          useValue: {
-            getContracts: jasmine.createSpy(),
-            createContract: jasmine.createSpy(),
-          },
-        },
-        { provide: ContractsFacade, useFactory: () => contractsFacadeStub },
-        { provide: ToastService, useFactory: () => toastServiceStub },
+        provideMockStore({ initialState }),
+        { provide: ContractsService, useFactory: () => MockService(ContractsService) },
+        { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
     });
   });
 
   describe('loadContracts$', () => {
-    it('should dispatch an action which contains a list of contracts as payload when the service returns an observable of contracts', () => {
-      effects = TestBed.inject(ContractsEffects);
-      contractsService = TestBed.inject(ContractsService) as jasmine.SpyObj<ContractsService>;
-      const dummyContracts: Contract[] = [
+    it('should load contracts', () => {
+      const contractsService = TestBed.inject(ContractsService);
+      const contracts = [
         {
           id: '1',
-          name: 'test 1',
-          description: 'description 1',
-          creationDate: new Date('02/01/2021'),
-          status: ContractStatus.InProgress,
         },
         {
           id: '2',
-          name: 'test 2',
-          description: 'description 2',
-          creationDate: new Date('02/03/2021'),
-          status: ContractStatus.Done,
         },
       ];
+      spyOn(contractsService, 'getContracts').and.returnValue(of(<any>contracts));
+      const subject = TestBed.inject(ContractsEffects);
+      const emits = [];
+      subject.loadContracts$.subscribe(
+        (result) => {
+          emits.push(result);
+        },
+        () => {}
+      );
 
-      const action = ContractsActions.loadContracts();
-      const outcome = ContractsActions.loadContractsSuccess({ payload: dummyContracts });
+      // Act
+      actions$.next(ContractsActions.loadContracts());
 
-      actions$ = hot('-a', { a: action });
-      const response = cold('-a|', { a: dummyContracts });
-      contractsService.getContracts.and.returnValue(response);
-
-      const expected = cold('--b', { b: outcome });
-      expect(effects.loadContracts$).toBeObservable(expected);
+      // Assert
+      expect(emits[0]).toEqual(ContractsActions.loadContractsSuccess({ payload: <any>contracts }));
     });
 
-    it('should dispatch a load contracts failure action when the service returns an error and notify the user', () => {
-      effects = TestBed.inject(ContractsEffects);
-      contractsService = TestBed.inject(ContractsService) as jasmine.SpyObj<ContractsService>;
-      const error = 'Network communication error';
-      const action = ContractsActions.loadContracts();
-      const outcome = ContractsActions.loadContractsFailure();
-
-      actions$ = hot('-a', { a: action });
-      const response = cold('-#|', {}, error);
-      contractsService.getContracts.and.returnValue(response);
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
-
+    it('should catch an error while loading contracts', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = spyOn(translocoService, 'translate');
+      spyOn(translocoService, 'translate')
+        .withArgs('contracts.failedLoadContracts')
+        .and.returnValue('failedLoadContracts');
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      const contractsService = TestBed.inject(ContractsService);
+      spyOn(contractsService, 'getContracts').and.returnValues(throwError('Error'));
+      const subject = TestBed.inject(ContractsEffects);
+      const emits = [];
+      subject.loadContracts$.subscribe(
+        (result) => {
+          emits.push(result);
+        },
+        () => {}
+      );
 
-      const expected = cold('--b', { b: outcome });
-      expect(effects.loadContracts$).toBeObservable(expected);
-      expect(toastSpy).toHaveBeenCalledTimes(1);
-      expect(translocoSpy).toHaveBeenCalledTimes(1);
+      // Act
+      actions$.next(ContractsActions.loadContracts());
+
+      // Assert
+      expect(emits[0]).toEqual(ContractsActions.loadContractsFailure());
+      expect(toastService.error).toHaveBeenCalledWith('failedLoadContracts');
     });
   });
 
   describe('createContract$', () => {
-    it('should dispatch a create contract success action when service returns observable of contract', () => {
-      effects = TestBed.inject(ContractsEffects);
-      const contractsService = TestBed.inject(ContractsService) as jasmine.SpyObj<ContractsService>;
+    it('should create contracts', () => {
+      const contractsService = TestBed.inject(ContractsService);
+      const contract = [
+        {
+          id: '1',
+        },
+      ];
+      spyOn(contractsService, 'createContract')
+        .withArgs(contract)
+        .and.returnValue(of(<any>contract));
+      const subject = TestBed.inject(ContractsEffects);
+      const emits = [];
+      subject.createContract$.subscribe(
+        (result) => {
+          emits.push(result);
+        },
+        () => {}
+      );
 
-      const contract: Contract = {
-        id: '01',
-        description: 'test description',
-        name: 'test name',
-        creationDate: null,
-        status: null,
-      };
-      const action = ContractsActions.createContract({ payload: contract });
-      const outcome = ContractsActions.createContractSuccess({ payload: contract });
-      actions$ = hot('-a', { a: action });
-      const response = cold('-a|', { a: contract });
-      const expected = cold('--b', { b: outcome });
+      // Act
+      actions$.next(ContractsActions.createContract({ payload: <any>contract }));
 
-      contractsService.createContract.and.returnValue(response);
-
-      expect(effects.createContract$).toBeObservable(expected);
-      expect(contractsService.createContract).toHaveBeenCalledTimes(1);
+      // Assert
+      expect(emits[0]).toEqual(ContractsActions.createContractSuccess({ payload: <any>contract }));
     });
 
-    it('should dispatch a create contract failure action when service returns an error', () => {
-      effects = TestBed.inject(ContractsEffects);
-      const contractsService = TestBed.inject(ContractsService) as jasmine.SpyObj<ContractsService>;
-      const contract: Contract = {
-        id: '01',
-        description: 'test description',
-        name: 'test name',
-        creationDate: null,
-        status: null,
-      };
+    it('should catch an error while creating contracts', () => {
+      const contract = [
+        {
+          id: '1',
+        },
+      ];
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('contracts.failedCreateContract')
+        .and.returnValue('failedCreateContract');
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      const contractsService = TestBed.inject(ContractsService);
+      spyOn(contractsService, 'createContract').withArgs(contract).and.returnValues(throwError('Error'));
+      const subject = TestBed.inject(ContractsEffects);
+      const emits = [];
+      subject.createContract$.subscribe(
+        (result) => {
+          emits.push(result);
+        },
+        () => {}
+      );
 
-      const error = 'Network communication error';
-      
-      contractsService.createContract.and.returnValue(cold('-#|', {}, error));
-
-      actions$ = hot('-a', { a: ContractsActions.createContract({ payload: contract }) });
-      const expected = cold('--b', { b: ContractsActions.createContractFailure() });
-
-      expect(effects.createContract$).toBeObservable(expected);
-      expect(contractsService.createContract).toHaveBeenCalledTimes(1);
+      // Act
+      actions$.next(ContractsActions.createContract({ payload: <any>contract }));
+      // Assert
+      expect(emits[0]).toEqual(ContractsActions.createContractFailure());
+      expect(toastService.error).toHaveBeenCalledWith('failedCreateContract');
     });
   });
 });

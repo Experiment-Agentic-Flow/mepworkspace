@@ -1,8 +1,8 @@
+import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
 import { createAction, props } from '@ngrx/store';
-import { Contract } from '../models/contract';
-import { ContractStatus } from '../models/contract-status';
-import { ContractsActionTypes, createContractFailure, createContractSuccess } from './contracts.actions';
+import { ContractsActionTypes } from './contracts.actions';
 import { contractsReducer, ContractsState } from './contracts.reducer';
+import * as ContractsActions from './contracts.actions';
 
 describe('Contracts Reducer', () => {
   let initialState: ContractsState;
@@ -22,15 +22,15 @@ describe('Contracts Reducer', () => {
         id: '1',
         name: 'test 1',
         description: 'description 1',
-        creationDate: new Date('02/01/2021'),
+        createdDate: new Date('02/01/2021'),
         status: ContractStatus.InProgress,
       },
       {
         id: '2',
         name: 'test 2',
         description: 'description 2',
-        creationDate: new Date('02/03/2021'),
-        status: ContractStatus.Done,
+        createdDate: new Date('02/03/2021'),
+        status: ContractStatus.Complete,
       },
     ];
     const loadContractsSuccessAction = createAction(
@@ -65,7 +65,7 @@ describe('Contracts Reducer', () => {
       name: 'test',
       description: 'test',
       status: ContractStatus.InProgress,
-      creationDate: null,
+      createdDate: undefined,
     };
     const createContractSuccessAction = createAction(
       ContractsActionTypes.CreateContractSuccess,
@@ -116,5 +116,43 @@ describe('Contracts Reducer', () => {
     const newState = contractsReducer(initialState, closePanelAction);
 
     expect(newState).toEqual({ ...initialState, isPanelOpen: false });
+  });
+
+  describe('CreateContractSuccess', () => {
+    it('should include newly created contract to list of contracts', () => {
+      const contracts = [
+        {
+          id: '1',
+          description: 'Description 1',
+          name: 'Name 1',
+          createdDate: new Date(),
+          status: ContractStatus.InProgress,
+        },
+        {
+          id: '2',
+          description: 'Description 2',
+          name: 'Name 2',
+          createdDate: new Date(),
+          status: ContractStatus.Complete,
+        },
+      ];
+      const contractsState: ContractsState = {
+        contracts,
+        contractsLoaded: true,
+        isBusy: true,
+        isPanelOpen: true,
+      };
+      const newContract = {
+        id: '3',
+        description: 'Description 3',
+        name: 'Name 3',
+        createdDate: new Date(),
+        status: ContractStatus.OnHold,
+      };
+
+      const result = contractsReducer(contractsState, ContractsActions.createContractSuccess({ payload: newContract }));
+
+      expect(result.contracts).toEqual([...contracts, newContract]);
+    });
   });
 });
