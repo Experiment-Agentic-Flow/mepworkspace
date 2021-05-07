@@ -1498,7 +1498,8 @@
       "creationDate": "Erstellungsdatum",
       "status": "Status"
     },
-    "failedLoadContracts": "Fehler beim Laden der Aufträge"
+    "failedLoadContracts": "Fehler beim Laden der Aufträge",
+    "failedCreateContract": "Fehler beim Speichern des Auftrags"
   },
   "estimateExport": {
     "finalPricing": {
