@@ -41,6 +41,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
             await new SummaryPage().clickNotificationsToolbarIcon();
             expect(await new SummaryPage().getAllNotifications()).toEqual(jasmine.arrayContaining(['Missing Price\n1 item(s) without price\nView',
                 'Missing Labor\n1 item(s) without labor\nView']));
+            await new SummaryPage().clickNotificationsToolbarIcon();
         })
 
         it('should display correct number of rows when rows with missing price are filtered', async () => {
@@ -86,6 +87,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
             await new SummaryPage().clickNotificationsToolbarIcon();
             expect(await new SummaryPage().getAllNotifications()).toEqual(jasmine.arrayContaining(['Missing Price\n1 item(s) without price\nView',
                 'Missing Labor\n1 item(s) without labor\nView']));
+            await new SummaryPage().clickNotificationsToolbarIcon();
         })
 
         it('should display correct number of rows when rows with missing price are filtered', async () => {
@@ -131,6 +133,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
             await new SummaryPage().clickNotificationsToolbarIcon();
             expect(await new SummaryPage().getAllNotifications()).toEqual(jasmine.arrayContaining(['Missing Price\n1 item(s) without price\nView',
                 'Missing Labor\n1 item(s) without labor\nView']));
+            await new SummaryPage().clickNotificationsToolbarIcon();
         })
 
         it('should display correct number of rows when rows with missing price are filtered', async () => {
@@ -140,7 +143,7 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
 
         it('should display correct rows rows with missing price are filtered', async () => {
             await browser.sleep(1000);
-            expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(1)).toEqual(Object.values(USCustomItemWith0Price).slice(0,15));
+            expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(1)).toEqual(Object.values(USCustomItemWith0Price).slice(0, 15));
         })
 
         it('should display correct number of rows when filter is removed', async () => {
@@ -150,8 +153,8 @@ describe('Full screen takeoff , Custom Item, missing price and summary tests', (
 
         it('should display correct rows when filter is removed', async () => {
             await browser.sleep(2000);
-            expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(1)).toEqual(Object.values(USCustomItemWith0Labor).slice(0,15));
-            expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(2)).toEqual(Object.values(USCustomItemWith0Price).slice(0,15));
+            expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(1)).toEqual(Object.values(USCustomItemWith0Labor).slice(0, 15));
+            expect(await new SummaryPage().gridUSElectrical.getAllCellValuesForRow(2)).toEqual(Object.values(USCustomItemWith0Price).slice(0, 15));
         })
 
         afterAll(async () => {

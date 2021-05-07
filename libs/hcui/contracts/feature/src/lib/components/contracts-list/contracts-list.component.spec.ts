@@ -3,10 +3,11 @@ import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MEPGridOptionsDirective } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/configuration/mep-grid-options.directive';
 import { ContractsListColumnDefinition } from './configuration/contracts-list-column-definition';
 import { ContractsListComponent } from './contracts-list.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
+import { ContractsDataAccessConfig } from '@hcworkspace/hcui/contracts/data-access';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('ContractsListComponent', () => {
   beforeEach(
@@ -30,9 +31,12 @@ describe('ContractsListComponent', () => {
       };
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), HttpClientTestingModule],
         declarations: [ContractsListComponent, MockComponent(MEPGridComponent)],
-        providers: [{ provide: ContractsListColumnDefinition, useFactory: () => contractsListColumnDefinitionStub }],
+        providers: [
+          { provide: ContractsListColumnDefinition, useFactory: () => contractsListColumnDefinitionStub },
+          { provide: ContractsDataAccessConfig, useValue: {} },
+        ],
       });
     })
   );
