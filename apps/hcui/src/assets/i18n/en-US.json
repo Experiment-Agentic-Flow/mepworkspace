@@ -1498,7 +1498,8 @@
       "creationDate": "Creation Date",
       "status": "Status"
     },
-    "failedLoadContracts": "Failed to load contracts"
+    "failedLoadContracts": "Failed to load contracts",
+    "failedCreateContract": "Failed to save the contract"
   },
   "estimateExport": {
     "finalPricing": {

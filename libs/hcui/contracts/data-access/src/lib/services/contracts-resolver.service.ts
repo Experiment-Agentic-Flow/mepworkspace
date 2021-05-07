@@ -18,7 +18,7 @@ export class ContractsResolverService implements Resolve<boolean> {
     );
 
     const error$ = this.actions$.pipe(
-      ofType(ContractsActionTypes.ContractsError),
+      ofType(ContractsActionTypes.LoadContractsFailure),
       switchMap(error => throwError(error))
     );
 
