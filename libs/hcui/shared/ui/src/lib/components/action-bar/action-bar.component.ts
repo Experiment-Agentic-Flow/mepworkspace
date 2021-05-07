@@ -9,8 +9,8 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
 export class ActionBarComponent implements OnInit {
 
   browserLang: string;
-
-  @Input() showEdit: boolean;
+  defaultVisible = false;
+  @Input() itemSelected: boolean;
   @Input() showDelete: boolean;
   @Input() showCreate: boolean;
   @Input() createButtonText: string;
@@ -26,5 +26,11 @@ export class ActionBarComponent implements OnInit {
   onItemClicked(e){   
     this.actionItemClicked.emit(e);
   }
+
+  onToolTipShowing(e) {
+    console.log(e);
+  }
+
+
 
 }

@@ -1,12 +1,17 @@
-<dx-toolbar [height]="toolbarHeight">    
-    <dxi-item *ngIf="showDelete" location="after" >
+<dx-toolbar [height]="toolbarHeight" [hint]="test"
+    [hoverStateEnabled]="true">    
+    <dxi-item location="after" >
         <div *dxTemplate >
-            <button *ngIf="showDelete" id="deleteButton" class="t-input-icon t-input-icon-new ticons ticons-delete action-icon" (click)="onItemClicked('delete')"></button>
+            <button id="deleteButton" 
+                [ngClass]="{'btn-disabled' : !itemSelected}" 
+                class="t-input-icon t-input-icon-new ticons ticons-delete action-icon" 
+                (click)="onItemClicked('delete')">
+            </button>
         </div>
     </dxi-item>
-    <dxi-item *ngIf="showEdit" location="after" >
+    <dxi-item location="after" >
         <div *dxTemplate >
-            <button  id="editButton" class="t-input-icon t-input-icon-new ticons ticons-edit action-icon" (click)="onItemClicked('edit')"></button>
+            <button  id="editButton" [ngClass]="{'btn-disabled' : !itemSelected}" class="t-input-icon t-input-icon-new ticons ticons-edit action-icon" (click)="onItemClicked('edit')"></button>
         </div>
     </dxi-item>
     <dxi-item *ngIf="showCreate" location="after" >
@@ -17,3 +22,24 @@
         </div>
     </dxi-item>
 </dx-toolbar>
+
+<dx-tooltip   
+    [elementAttr]="{ id: 'elementId', class: 'tooltip' }"
+    target="#editButton"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend">
+    <div *dxTemplate="let data of 'content'" class="tooltip">
+        <p >Edit Item</p>
+    </div>
+</dx-tooltip>
+
+<dx-tooltip   
+    [color]="gray"
+    [elementAttr]="{ id: 'elementId', class: 'tooltip' }" 
+    target="#deleteButton"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend">
+    <div *dxTemplate="let data of 'content'">
+        <p>Delete Item</p>
+    </div>
+</dx-tooltip>
