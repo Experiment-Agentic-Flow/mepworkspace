@@ -1,17 +1,17 @@
 <dx-toolbar [height]="toolbarHeight">    
     <dxi-item *ngIf="showDelete" location="after" >
         <div *dxTemplate >
-            <button *ngIf="showDelete" id="deleteButton" class="t-input-icon t-input-icon-new ticons ticons-delete actionButton" (click)="onItemClicked('delete')"></button>
+            <button *ngIf="showDelete" id="deleteButton" class="t-input-icon t-input-icon-new ticons ticons-delete action-icon" (click)="onItemClicked('delete')"></button>
         </div>
     </dxi-item>
     <dxi-item *ngIf="showEdit" location="after" >
         <div *dxTemplate >
-            <button  id="editButton" class="t-input-icon t-input-icon-new ticons ticons-edit actionButton" (click)="onItemClicked('edit')"></button>
+            <button  id="editButton" class="t-input-icon t-input-icon-new ticons ticons-edit action-icon" (click)="onItemClicked('edit')"></button>
         </div>
     </dxi-item>
     <dxi-item *ngIf="showCreate" location="after" >
         <div *dxTemplate >
-            <button class="btn btn-primary action-bar-button" id="createButton" type="button" data-dismiss="selected" lang={{browserLang}} (click)="onItemClicked('create')">
+            <button class="btn btn-primary action-button" id="createButton" type="button" data-dismiss="selected" lang={{browserLang}} (click)="onItemClicked('create')">
                 {{ createButtonText }}
             </button>
         </div>
