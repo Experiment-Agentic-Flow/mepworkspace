@@ -189,7 +189,7 @@ describe('drawing feature transloco scope', () => {
 
     it('Should not override value when UK translation called', async () => {
       SharedDrawingsFeatureModule.overrideTranslations({
-        'en-GB': {
+        'en-US': {
           takeoff: {
             uploadNewDrawing: 'No results found spec'
           }
