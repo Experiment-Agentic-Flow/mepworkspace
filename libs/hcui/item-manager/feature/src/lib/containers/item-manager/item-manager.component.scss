@@ -70,11 +70,6 @@
   }
 }
 
-#editButton{
-  position: inherit;  
-  min-width: 20px;
-}
-
 #btnCreateCustomItem {
   min-width: 145px;
   &:lang(fr) {
@@ -86,7 +81,6 @@
 }
 
 #editNameButton {
- 
   &:lang(de) {
     min-width: 152px;
   }
@@ -130,7 +124,7 @@
   z-index: -1;
 }
 
-#actionBar{
+#actionToolBar{
   float: right;
   width:15%;
   margin-right: 8px;
