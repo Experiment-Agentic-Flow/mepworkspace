@@ -162,8 +162,10 @@ import { TopNavigationComponent } from './top-navigation/top-navigation.componen
 import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
 import { HcuiDirectCostsDataAccessModule } from '@hcworkspace/hcui/direct-costs/data-access';
 import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/feature';
+import { HcuiGraphicalTakeoffDataAccessModule } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/hcui/direct-costs/feature';
 import { contractsConfig } from './module-configs/contracts-data-access-config';
+
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent, NewLayoutComponent, WrapperAppComponent, TopNavigationComponent, LeftNavigationComponent],
@@ -298,6 +300,7 @@ import { contractsConfig } from './module-configs/contracts-data-access-config';
     HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
     HcuiMcaaFeatureModule,
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
+    HcuiGraphicalTakeoffDataAccessModule,
     HcuiEstimateExportDataAccessModule,
     HcuiContractsFeatureModule,
     HcuiContractsDataAccessModule.forRoot(contractsConfig),
