@@ -6,11 +6,14 @@ import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { OrganizerClient } from './organizer.client';
 import * as TC from 'trimble-connect-sdk';
 import {
+  ChangeNodeRequest,
   CreateNodeRequest,
   CreateTreeRequest,
   ListNodesResponse,
   ListTreesResponse,
   NodeResponse,
+  OrgChangesetRequest,
+  OrgChangesetResponseInline,
 } from 'trimble-connect-sdk';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
@@ -28,6 +31,32 @@ export class WbsOrganizerService {
     private translocoService: TranslocoService,
     private httpClient: HttpClient
   ) {}
+
+  bulkUpdateNodes(
+    wbsNodes: WbsNode[],
+    forestId: string,
+    treeId: string
+  ): Observable<TC.ServiceResponse<OrgChangesetResponseInline>> {
+    const changeNodeRequestList: ChangeNodeRequest[] = [];
+
+    wbsNodes.forEach((node) => {
+      const changeNode: ChangeNodeRequest = {
+        id: node.id,
+        deleted: node.deleted,
+        name: node.nodeName,
+      };
+      changeNodeRequestList.push(changeNode);
+    });
+
+    const changesetRequest: OrgChangesetRequest = {
+      nodes: changeNodeRequestList,
+    };
+
+    const changesetResult = this.organizerClient.changeset(forestId, treeId, changesetRequest) as Promise<
+      TC.ServiceResponse<OrgChangesetResponseInline>
+    >;
+    return from(changesetResult);
+  }
 
   createCustomerForest(
     forestId: string,

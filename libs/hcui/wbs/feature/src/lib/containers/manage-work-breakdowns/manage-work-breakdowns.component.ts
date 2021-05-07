@@ -1,18 +1,19 @@
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { Component, Input, OnInit, OnChanges, ViewChild } from '@angular/core';
+import { combineLatest, Observable } from 'rxjs';
+import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { Component, Input, OnInit, OnChanges, ViewChild, OnDestroy } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { BehaviorSubject } from 'rxjs';
 import { createColumnOptions, createGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { take } from 'rxjs/operators';
+import { map, switchMap, take, takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-manage-work-breakdowns',
   templateUrl: './manage-work-breakdowns.component.html',
   styleUrls: ['./manage-work-breakdowns.component.scss'],
 })
-export class ManageWorkBreakdownsComponent implements OnInit, OnChanges {
+export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isSliderOpened: boolean;
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
@@ -28,15 +29,21 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges {
     columns: [this.tagName],
   });
 
+  customerForestId: string;
+  isAlive = true;
+  isManageUpdateInProgress$: Observable<boolean>;
   dataSource: DataSource;
   selectedItemKeys: string[] = [];
   nodesToBeDeleted: WbsNode[] = [];
+  regionIndustryReferenceTreeId: string;
   wbsNodes: WbsNode[];
 
   private isEnableDeleteButtonSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isEnableDeleteButton$ = this.isEnableDeleteButtonSource.asObservable();
 
-  constructor(private wbsFacade: WbsFacade) {}
+  constructor(private wbsFacade: WbsFacade, private wbsStateService: WbsStateService) {
+    this.isManageUpdateInProgress$ = this.wbsFacade.isManageUpdateInProgress$;
+  }
 
   ngOnInit() {
     this.updateDataSource();
@@ -45,6 +52,23 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges {
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onRowRemoved = () => this.onRowRemoved();
+
+    this.wbsFacade.customerForestId$.pipe(take(1)).subscribe((customerForestId) => {
+      this.customerForestId = customerForestId;
+    });
+
+    combineLatest([this.wbsStateService.estimateRegion$, this.wbsStateService.estimateIndustry$])
+      .pipe(
+        switchMap(([region, industry]) => {
+          return this.wbsFacade
+            .getWbsReferenceData(region, industry, 'Work Breakdown')
+            .pipe(map((referenceTree) => referenceTree?.treeId));
+        })
+      )
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((treeId) => {
+        this.regionIndustryReferenceTreeId = treeId;
+      });
   }
 
   ngOnChanges() {
@@ -52,6 +76,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges {
   }
 
   onCancel() {
+    this.resetListNodes();
     this.wbsFacade.toggleManageWbsSlider(false);
   }
 
@@ -84,10 +109,9 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges {
     }
   }
 
-  // Temporary work until real Save will be implemented
   onSave() {
-    console.log("Deleted nodes: ");
-    console.log(this.nodesToBeDeleted);
+    this.wbsFacade.bulkUpdateNodes(this.nodesToBeDeleted, this.customerForestId, this.regionIndustryReferenceTreeId);
+    this.resetListNodes();
   }
 
   onRowRemoved() {
@@ -100,9 +124,19 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges {
 
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
     const selectedNode: WbsNode = selectedRowsData[0];
+    selectedNode.deleted = true;
     this.nodesToBeDeleted.push(selectedNode);
 
     dxGridInstance.deleteRow(selectedRowIndex);
     this.selectedItemKeys = [];
+  }
+
+  private resetListNodes() {
+    this.nodesToBeDeleted = [];
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
+    this.wbsFacade.toggleManageWbsSlider(false);
   }
 }

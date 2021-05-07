@@ -363,6 +363,38 @@ export class WbsEffects {
     )
   );
 
+  bulkUpdateNodes$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.bulkUpdateNodes),
+      exhaustMap((action) => {
+        return this.organizerService.bulkUpdateNodes(action.nodes, action.forestId, action.treeId).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              const resultNodes: WbsNode[] = [];
+              result.data.nodes.forEach((node) => {
+                const nodeResult = <WbsNode>{
+                  id: node.id,
+                  forestId: node.forestId,
+                  treeId: node.treeId,
+                  nodeName: node.name,
+                  deleted: node.deleted,
+                };
+                resultNodes.push(nodeResult);
+              });
+              return WbsActions.bulkUpdateNodesSuccess({ nodes: resultNodes });
+            } else {
+              throw new Error(`Update Wbs tags request failed! ${result.response.status} ${result.response.statusText}`);
+            }
+          }),
+          catchError((error) => {
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return of(WbsActions.wbsError());
+          })
+        );
+      })
+    )
+  );
+
   wbsSetupError$ = createEffect(
     () =>
       this.actions$.pipe(
