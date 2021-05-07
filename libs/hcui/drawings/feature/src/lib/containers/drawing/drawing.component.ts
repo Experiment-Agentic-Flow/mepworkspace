@@ -4,14 +4,13 @@ import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import {
   FileUploadedEvent,
   FileUploadErrorEvent,
-  FileUploadInvalidEvent,
+  FileUploadInvalidEvent
 } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
-import { DrawingsDataAccessConfig, DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsDataAccessConfig, DrawingsFacade, Drawing, UploadRequest } from '@hcworkspace/shared/drawings/data-access';
 import { StateService } from '../../application-services/state.service';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { Router } from '@angular/router';
-import { UploadRequest } from '@hcworkspace/shared/drawings/data-access/';
 
 @Component({
   selector: 'mep-drawing',
