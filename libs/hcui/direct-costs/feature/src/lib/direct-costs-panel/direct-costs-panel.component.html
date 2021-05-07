@@ -67,7 +67,7 @@
             <div class="form-item">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="currentStatus.key === 'Approved'"
+                [class.theme-input-required-asterisk]="currentStatus.key === status.Approved"
                 >{{ t('quantity') }}</label
               >
               <dx-number-box
@@ -88,7 +88,7 @@
             </div>
 
             <div class="form-item">
-              <label class="theme-input-label" [class.theme-input-required-asterisk]="currentStatus.key === 'Approved'"
+              <label class="theme-input-label" [class.theme-input-required-asterisk]="currentStatus.key === status.Approved"
                 >{{ t('cost') }} ({{ currencySymbol }})</label
               >
               <dx-number-box
