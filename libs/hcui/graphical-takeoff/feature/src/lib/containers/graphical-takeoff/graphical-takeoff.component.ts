@@ -26,7 +26,7 @@ import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawin
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import * as _ from 'lodash';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 
 @Component({
   selector: 'mep-graphical-takeoff',
