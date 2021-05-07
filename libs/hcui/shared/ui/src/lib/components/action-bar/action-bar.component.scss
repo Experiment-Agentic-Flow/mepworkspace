@@ -33,15 +33,23 @@
 }
 
 
-.tooltip{ 
-  background-color: gray;
-  color: white; 
-  
-}
+ 
+ 
+::ng-deep .dx-overlay-content{  
+  background-color: $col_trimble_gray  !important;
+  color: $col_white !important;
+  padding: 0px !important;
+  font-size: 12px !important; 
+  font-weight: 600 !important;
+}  
 
-.dx-tooltip-wrapper  {  
-  background-color: rgb(255, 255, 145);  
-} 
+
+
+::ng-deep .dx-tooltip-wrapper.dx-popover-wrapper .dx-popover-arrow:after {  
+  background-color: $col_trimble_gray  !important;
+}  
+
+
 
 
 
