@@ -4,7 +4,7 @@ import { map } from "rxjs/operators";
 import { DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
 import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
 import { ContentViewType } from "@hcworkspace/hcui/shared/ui";
-import { LicenseFacade } from "@hcworkspace/hcui/mep-license/data-access";
+import { LicenseFacade } from "@hcworkspace/shared/mep-license/data-access";
 
 
 @Injectable({ providedIn: 'root' })

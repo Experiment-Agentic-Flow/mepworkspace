@@ -1,4 +1,4 @@
-import { SearchFilterCategory } from "./search-filter-category";
+import { SearchFilterCategory } from "@hcworkspace/teklamep/contentbrowser/util";
 
 export interface SearchParams {
   searchTerm: string;

@@ -9,8 +9,9 @@ import {
   WbsNode,
   TakeoffMode
 } from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/hcui/drawings/data-access';
-import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
+import {  FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
@@ -25,7 +26,7 @@ import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawin
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import * as _ from 'lodash';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -299,7 +300,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive),
-      filter((selectedItem) => !!selectedItem?.itemId)
+      filter((selectedItem) => !!selectedItem)
     )
     .subscribe((selectedItem) => {
       // Data coming from state should be treated as an immutable object, meaning we will have a new reference when
@@ -530,6 +531,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
         this.isNoDrawing = this.activeDrawing.isDigitalDrawing === false;
         this.stateService.loadAllScales();
+
+        // Manage bottom panel for uploaded drawings
+        if(!this.isNoDrawing && selectedDrawing.scaleId && selectedDrawing.scaleId == "Not Set") {
+          this.closeActiveBottomPanel();
+          this.activeBottomPanel = null;
+        }
       }
     });
   }

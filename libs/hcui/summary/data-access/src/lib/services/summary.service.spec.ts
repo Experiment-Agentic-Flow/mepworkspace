@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { SummaryService } from './summary.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TakeoffSummary, TakeoffSummaryModel } from '../models/takeoff-summary.model';
-import { DrawingViewModel } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingViewModel } from '@hcworkspace/shared/drawings/data-access';
 import { SummaryDataAccessConfig } from '../config/summary.config';
 
 describe('Summary Service', () => {
