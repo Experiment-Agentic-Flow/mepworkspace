@@ -69,7 +69,7 @@ export class DirectCostsPanelComponent implements OnInit {
       return null;
     }
 
-    if (formControl.parent.get('status').value === 'Approved') {
+    if (formControl.parent.get('status').value === Status.Approved) {
       return Validators.required(formControl);
     }
 
@@ -147,7 +147,11 @@ export class DirectCostsPanelComponent implements OnInit {
     this.cost = event.value;
     this.calculateTotal();
   }
-  
+
+  public get status(): typeof Status {
+    return Status;
+  }
+
   public get showWarningForRequiredCost() {
     return this.directCostsForm.get('cost').invalid && this.isFormSubmitted;
   }

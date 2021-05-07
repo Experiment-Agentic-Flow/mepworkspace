@@ -68,6 +68,16 @@ describe('DirectCostsPanelComponent', () => {
     expect(closeDirectCostsPanelSpy).toHaveBeenCalledWith('close');
   });
 
+  describe('Getters', () => {
+    it('shoud return the correct status value from the enum', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.status.Approved).toEqual(Status.Approved);
+    });
+  });
+
   describe('onSubmit', () => {
     it('should set isFormSubmitted to true when submit button is pressed', () => {
       fixture = TestBed.createComponent(DirectCostsPanelComponent);
@@ -171,7 +181,7 @@ describe('DirectCostsPanelComponent', () => {
           component = fixture.componentInstance;
           fixture.detectChanges();
           component.directCostsForm.controls['quantity'].setValue(quantity);
-          const newStatus = { key: 'Approved', name: 'Approved' };
+          const newStatus = { key: Status.Approved, name: 'Approved' };
 
           component.onStatusChanged(newStatus);
           component.isFormSubmitted = true;
@@ -190,7 +200,7 @@ describe('DirectCostsPanelComponent', () => {
           component = fixture.componentInstance;
           fixture.detectChanges();
           component.directCostsForm.controls['cost'].setValue(cost);
-          const newStatus = { key: 'Approved', name: 'Approved' };
+          const newStatus = { key: Status.Approved, name: 'Approved' };
 
           component.onStatusChanged(newStatus);
           component.isFormSubmitted = true;
@@ -209,7 +219,7 @@ describe('DirectCostsPanelComponent', () => {
           component = fixture.componentInstance;
           fixture.detectChanges();
           component.directCostsForm.controls['quantity'].setValue(quantity);
-          const newStatus = { key: 'NonApproved', name: 'Non approved' };
+          const newStatus = { key: Status.NonApproved, name: 'Non approved' };
 
           component.onStatusChanged(newStatus);
           component.isFormSubmitted = true;
@@ -228,7 +238,7 @@ describe('DirectCostsPanelComponent', () => {
           component = fixture.componentInstance;
           fixture.detectChanges();
           component.directCostsForm.controls['cost'].setValue(cost);
-          const newStatus = { key: 'NonApproved', name: 'Non approved' };
+          const newStatus = { key: Status.NonApproved, name: 'Non approved' };
 
           component.onStatusChanged(newStatus);
           component.isFormSubmitted = true;
@@ -268,7 +278,7 @@ describe('DirectCostsPanelComponent', () => {
       fixture = TestBed.createComponent(DirectCostsPanelComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      const newStatus = { key: 'NonApproved', name: 'Non approved' };
+      const newStatus = { key: Status.NonApproved, name: 'Non approved' };
 
       component.onStatusChanged(newStatus);
 
