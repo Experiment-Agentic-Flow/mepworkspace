@@ -7,13 +7,14 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 })
 export class DrawingListActionsComponent implements OnInit {
 
+  scaleValue: string;
   @Output() cancelDrawingListPanel = new EventEmitter<boolean>();
-
+  
   constructor() { }
 
   ngOnInit(): void {
   }
-  
+
   closeActionPanel(){
     this.cancelDrawingListPanel.emit(false);
   }

@@ -8,17 +8,17 @@
                 <i class='ticons ticons-delete action-icons'></i> Delete
             </div>
             <div class="panel-actions">
-                <ng-select items="" placeholder="Select Scale">
+                <ng-select items="" placeholder="Select Scale" [disabled]="true" [(ngModel)]="scaleValue">
                 </ng-select>
             </div>
             <div class="panel-actions">
                 <i class="ticons ticons-subdirectory_arrow_right action-icons"></i> Set
             </div>
             <div class="panel-actions">
-                <dx-check-box [value]="false"></dx-check-box> <span class="m-left">Select all</span>
+                <dx-check-box [value]="false" [disabled]="true"></dx-check-box> <span class="m-left">Select all</span>
             </div>
             <div class="panel-actions">
-                <dx-check-box [value]="false"></dx-check-box> <span class="m-left">Select all with annotations</span>
+                <dx-check-box [value]="false" [disabled]="true"></dx-check-box> <span class="m-left">Select all with annotations</span>
             </div>
             <div class="panel-actions cancel-btn">
                 <dx-button class="cancel-btn-content" itemtype="button" text="Cancel" type="default"
