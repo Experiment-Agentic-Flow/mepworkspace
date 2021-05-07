@@ -18,8 +18,13 @@ export class WbsFacade {
   additionalTreesToCreate$ = this.store.select(wbsQuery.getAdditionalTreesToCreate);
   lastUsedNode$ = this.store.select(wbsQuery.getLastUsedNode);
   isManageWbsSliderOpened$ = this.store.select(wbsQuery.getIsManageWbsSliderOpened);
+  isManageUpdateInProgress$ = this.store.select(wbsQuery.getIsManageUpdateInProgress);
 
   constructor(private store: Store<WbsPartialState>) {}
+
+  bulkUpdateNodes(wbsNodes: WbsNode[], forestId: string, treeId: string) {
+    this.store.dispatch(WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId }));
+  }
 
   getWbsReferenceData(region: string, industry: string, treeName: string): Observable<WbsReferenceData> {
     return this.store.select(wbsQuery.getWbsByRegionIndustryName, {
