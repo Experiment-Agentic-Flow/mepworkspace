@@ -518,7 +518,6 @@ describe('GraphicalTakeoffEffects', () => {
       annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{ id: '1', annotations: [] });
 
       spyOn(estimateTakeoffFacade, 'deleteEstimateLineItem');
-      spyOn(estimateLineItemService, 'reloadItems');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
 
       estimateTakeoffFacade.isEstimateItemError$ = of(false);
@@ -543,7 +542,6 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(estimateTakeoffFacade.deleteEstimateLineItem).toHaveBeenCalled();
       expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalled();
-      expect(estimateLineItemService.reloadItems).toHaveBeenCalled();
     });
 
     it('should toast a success message when the line item has been deleted and the Item description is not null', () => {
