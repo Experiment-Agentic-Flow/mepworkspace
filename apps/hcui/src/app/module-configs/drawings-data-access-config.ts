@@ -1,4 +1,4 @@
-import { DrawingsDataAccessConfig } from "@hcworkspace/hcui/drawings/data-access";
+import { DrawingsDataAccessConfig } from "@hcworkspace/shared/drawings/data-access";
 import { environment } from "../../environments/environment";
 
 export const drawingsConfig: DrawingsDataAccessConfig = {

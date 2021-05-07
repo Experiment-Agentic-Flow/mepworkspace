@@ -2,8 +2,8 @@ import { Component, OnInit, OnDestroy, Output, EventEmitter, Input } from '@angu
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { DrawingsFacade, Drawing, DrawingsDataAccessConfig } from '@hcworkspace/hcui/drawings/data-access';
-import { FileUploadedEvent, FileUploadErrorEvent } from '../file-upload/file-upload.component';
+import { DrawingsFacade, Drawing, DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
+import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 
 @Component({
   selector: 'mep-drawing-select',

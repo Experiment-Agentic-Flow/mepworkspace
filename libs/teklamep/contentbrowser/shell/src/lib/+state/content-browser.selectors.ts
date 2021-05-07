@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { SearchFilterCategory } from '../models/search-filter-category';
 import { TreeViewState } from './content-browser.reducer';
 
 // TREE VIEW SECTION

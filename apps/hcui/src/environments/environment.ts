@@ -96,6 +96,10 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
     //return "http://localhost:50012/estimates/estimate";
   },
+  get favoriteURI() {
+    return "https://dev-services.trimbleplatform.ninja/inventories/favorite";
+    // return "http://localhost:5025/inventories/favorite";
+  },
   get featureFlagURI() {
     return "https://dev-services.trimbleplatform.ninja/featureflags";
    // return "http://localhost:29798/featureflags"; 
