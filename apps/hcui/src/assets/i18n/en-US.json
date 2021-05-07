@@ -769,6 +769,7 @@
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
+      "polygon": "Polygon",
       "rectangle": "Rectangle",
       "circle": "Circle",
       "arrow": "Arrow",
