@@ -166,11 +166,11 @@ describe('DirectCostsPanelComponent', () => {
       .cases([''], [null], [undefined])
       .it(
         'should show warning when quantity is empty, null or undefined and status value is Approved and submit button is pressed',
-        (description) => {
+        (quantity) => {
           fixture = TestBed.createComponent(DirectCostsPanelComponent);
           component = fixture.componentInstance;
           fixture.detectChanges();
-          component.directCostsForm.controls['quantity'].setValue(description);
+          component.directCostsForm.controls['quantity'].setValue(quantity);
           const newStatus = { key: 'Approved', name: 'Approved' };
 
           component.onStatusChanged(newStatus);
@@ -185,11 +185,11 @@ describe('DirectCostsPanelComponent', () => {
       .cases([''], [null], [undefined])
       .it(
         'should show warning when cost is empty, null or undefined and status value is Approved and submit button is pressed',
-        (description) => {
+        (cost) => {
           fixture = TestBed.createComponent(DirectCostsPanelComponent);
           component = fixture.componentInstance;
           fixture.detectChanges();
-          component.directCostsForm.controls['cost'].setValue(description);
+          component.directCostsForm.controls['cost'].setValue(cost);
           const newStatus = { key: 'Approved', name: 'Approved' };
 
           component.onStatusChanged(newStatus);
@@ -204,11 +204,11 @@ describe('DirectCostsPanelComponent', () => {
       .cases([''], [null], [undefined])
       .it(
         'should not show warning when quantity is empty, null or undefined and status value is Non Approved and submit button is pressed',
-        (description) => {
+        (quantity) => {
           fixture = TestBed.createComponent(DirectCostsPanelComponent);
           component = fixture.componentInstance;
           fixture.detectChanges();
-          component.directCostsForm.controls['quantity'].setValue(description);
+          component.directCostsForm.controls['quantity'].setValue(quantity);
           const newStatus = { key: 'NonApproved', name: 'Non approved' };
 
           component.onStatusChanged(newStatus);
@@ -223,11 +223,11 @@ describe('DirectCostsPanelComponent', () => {
       .cases([''], [null], [undefined])
       .it(
         'should not show warning when cost is empty, null or undefined and status value is Non Approved and submit button is pressed',
-        (description) => {
+        (cost) => {
           fixture = TestBed.createComponent(DirectCostsPanelComponent);
           component = fixture.componentInstance;
           fixture.detectChanges();
-          component.directCostsForm.controls['cost'].setValue(description);
+          component.directCostsForm.controls['cost'].setValue(cost);
           const newStatus = { key: 'NonApproved', name: 'Non approved' };
 
           component.onStatusChanged(newStatus);
