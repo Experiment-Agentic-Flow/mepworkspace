@@ -2,6 +2,15 @@
 
 #workbreakdown-template {
   margin: -8px;
+
+  ::ng-deep .ng-dropdown-panel.ng-select-bottom {
+    left: auto !important;
+  }
+
+  ::ng-deep .ng-dropdown-panel .scroll-host {
+    overflow: hidden;
+  }
+
   .wbs-tag-wrapper {
     padding-top: 3px;
     display: flex;

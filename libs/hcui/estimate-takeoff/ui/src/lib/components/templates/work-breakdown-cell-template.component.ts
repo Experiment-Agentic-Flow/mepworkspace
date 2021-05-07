@@ -3,50 +3,13 @@ import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { take, takeWhile } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Component({
-  template: `
-    <div
-      id="workbreakdown-template"
-      *dxTemplate="let cell of 'workBreakdownTemplate'"
-      [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField"
-    >
-      <div class="workBreakdownSection" *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">
-        <ng-select
-          #workBreakdownSelection
-          class="wbs-select"
-          [items]="wbsNodes"
-          bindLabel="nodeName"
-          [placeholder]="t('workBreakdownPlaceholder')"
-          [addTag]="onCreateNewWbs"
-          addTagText=""
-          [selectOnTab]="true"
-          [clearable]="false"
-          (change)="onNodeChange($event)"
-          [(ngModel)]="cell.data.workBreakdown1"
-          [appendTo]="'#workbreakdown-template'"
-        >
-          <ng-template ng-label-tmp let-item="item" let-clear="clear">
-            <div class="wbs-tag">
-              <div class="wbs-tag-wrapper">
-                <div class="ng-value-label text-truncate" class="wbsDisplayValue">
-                  {{ item.nodeName }}
-                  <span (click)="clear(item)" aria-hidden="true"><i class="ticons ticons-clear"></i></span>
-                </div>
-              </div>
-            </div>
-          </ng-template>
-        </ng-select>
-      </div>
-    </div>
-  `,
+  templateUrl: './work-breakdown-cell-template.component.html',
   styleUrls: ['./work-breakdown-cell-template.component.scss'],
 })
-export class WorkBreakdownCellTemplateComponent
-  extends BaseCellTemplateComponent
-  implements OnInit, OnDestroy {
+export class WorkBreakdownCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
   wbsNodes: WbsNode[];
@@ -56,7 +19,8 @@ export class WorkBreakdownCellTemplateComponent
   constructor(private licenseFacade: LicenseFacade, private wbsFacade: WbsFacade) {
     super();
   }
-  ngOnInit(): void {    this.licenseFacade.featureWBS$.pipe(take(1)).subscribe((featureWbs) => {
+  ngOnInit(): void {
+    this.licenseFacade.featureWBS$.pipe(take(1)).subscribe((featureWbs) => {
       this.featureWbs = featureWbs;
     });
     this.wbsFacade.customerWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((customerWbsNodes) => {
