@@ -1,12 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyDetail, AssemblySearchAdapter, AssemblySearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import {
+  AssemblyDetail,
+  AssemblySearchAdapter,
+  AssemblySearchService,
+} from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
 import { AssembliesContentProvider } from './assemblies-content-provider';
-
 
 describe('AssembliesContentProvider', () => {
   beforeEach(() => {
@@ -87,7 +90,7 @@ describe('AssembliesContentProvider', () => {
 
       searchAdapter.cachedSearchResults = [assemblyDetails];
       const subject = TestBed.inject(AssembliesContentProvider);
-      
+
       const emits = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
@@ -112,18 +115,18 @@ describe('AssembliesContentProvider', () => {
             itemId: '99',
             traser: {
               uom: 'E',
-              column3Price: 10
+              column3Price: 10,
             },
             accubid: {
-              uom: 'C' // this variance will cause the traser.column3Price to be updated
-            }
+              uom: 'C', // this variance will cause the traser.column3Price to be updated
+            },
           },
         ],
       };
 
       searchAdapter.cachedSearchResults = [assemblyDetails];
       const subject = TestBed.inject(AssembliesContentProvider);
-      
+
       const emits = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
@@ -150,7 +153,7 @@ describe('AssembliesContentProvider', () => {
 
       const emits = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
-      
+
       expect(searchService.searchAssembly).toHaveBeenCalled();
       expect(emits[0]).toEqual(
         jasmine.objectContaining({
@@ -167,8 +170,8 @@ describe('AssembliesContentProvider', () => {
       searchAdapter.cachedSearchResults = [];
 
       const searchService = TestBed.inject(AssemblySearchService);
-      searchService.searchAssembly = jasmine.createSpy('searchAssembly').and.returnValue(of(
-        {
+      searchService.searchAssembly = jasmine.createSpy('searchAssembly').and.returnValue(
+        of({
           assemblyId: '42336',
           name: '100A 480V SERVICE',
           components: [
@@ -177,8 +180,8 @@ describe('AssembliesContentProvider', () => {
               itemId: '99',
             },
           ],
-        }
-      ));
+        })
+      );
       const subject = TestBed.inject(AssembliesContentProvider);
 
       const emits = [];
@@ -247,6 +250,68 @@ describe('AssembliesContentProvider', () => {
       );
     });
 
+    describe('Assembly components size mapping', () => {
+      it('should have no size for an assembly component if component name is undefined', () => {
+        const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+        searchAdapter.cachedSearchResults = [];
+
+        const subject = TestBed.inject(AssembliesContentProvider);
+        const assemblySearchService = TestBed.inject(AssemblySearchService);
+        const assemblyDetails: AssemblyDetail = {
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          components: <any>[
+            {
+              componentName: undefined,
+            },
+          ],
+        };
+
+        spyOn(assemblySearchService, 'searchAssembly').withArgs('42336').and.returnValue(of(assemblyDetails));
+
+        const emits: ContentItem[] = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+        expect(emits[0].children).toEqual(
+          jasmine.arrayContaining([
+            jasmine.objectContaining({
+              size: 'No Size',
+            }),
+          ])
+        );
+      });
+
+      it('should have no size for an assembly component if component name is "NULL"', () => {
+        const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+        searchAdapter.cachedSearchResults = [];
+
+        const subject = TestBed.inject(AssembliesContentProvider);
+        const assemblySearchService = TestBed.inject(AssemblySearchService);
+        const assemblyDetails: AssemblyDetail = {
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          components: <any>[
+            {
+              componentName: 'NULL',
+            },
+          ],
+        };
+
+        spyOn(assemblySearchService, 'searchAssembly').withArgs('42336').and.returnValue(of(assemblyDetails));
+
+        const emits: ContentItem[] = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+        expect(emits[0].children).toEqual(
+          jasmine.arrayContaining([
+            jasmine.objectContaining({
+              size: 'No Size',
+            }),
+          ])
+        );
+      });
+    });
+
     describe('Assembly components price and labor information mapping', () => {
       [
         { component: { traser: { uom: 'E' } }, expected: { priceLaborUnit: 1 } },
@@ -282,7 +347,7 @@ describe('AssembliesContentProvider', () => {
         it(`should map the priceLaborUnit for the selected assembly child component`, () => {
           const searchAdapter = TestBed.inject(AssemblySearchAdapter);
           searchAdapter.cachedSearchResults = [];
-          
+
           const assemblySearchService = TestBed.inject(AssemblySearchService);
           const assemblyDetails: AssemblyDetail = {
             assemblyId: '42336',

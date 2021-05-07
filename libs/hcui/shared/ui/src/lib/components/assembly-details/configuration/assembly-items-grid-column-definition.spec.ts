@@ -19,7 +19,17 @@ describe('AssemblyItemsGridDefinition', () => {
           alignment: 'left',
           allowEditing: false,
           allowResizing: false,
-          width: '60%',
+          width: '40%',
+        },
+      },
+      {
+        column: 'sizeString',
+        expected: {
+          dataField: 'sizeString',
+          alignment: 'left',
+          allowEditing: false,
+          allowResizing: false,
+          width: '20%',
         },
       },
       {
