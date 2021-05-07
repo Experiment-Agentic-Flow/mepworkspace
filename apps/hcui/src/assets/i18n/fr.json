@@ -626,8 +626,8 @@
       "cancelSearch": "Annuler"
     },
     "auditTrail": "Liste d'articles",
-    "library": "Library",
-    "customItemText": "Custom Items"
+    "library": "Bibliothèque",
+    "customItemText": "Articles personnalisés"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
