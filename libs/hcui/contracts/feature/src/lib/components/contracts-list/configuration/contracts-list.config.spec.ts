@@ -13,7 +13,7 @@ describe('ContractsListConfig', () => {
   });
 
   it('should provide the right columns for the Contracts List', () => {
-    const dataFields = ['id', 'name', 'description', 'createdDate', 'status'];
+    const dataFields = ['contractId', 'name', 'description', 'createdDate', 'status'];
 
     const config = TestBed.inject(ContractsListConfig);
 

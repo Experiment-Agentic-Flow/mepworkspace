@@ -10,9 +10,9 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 export class ContractsListColumnDefinition {
   constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
-  get id(): MEPColumnOptions {
+  get contractId(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'id',
+      dataField: 'contractId',
       caption: this.translocoService.translate('contracts.list.id'),
       width: '15%',
     });
