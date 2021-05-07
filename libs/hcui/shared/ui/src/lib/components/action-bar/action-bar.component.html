@@ -1,14 +1,25 @@
-<div id="actionBar">
-    <div id="actionButtons">
-        <button *ngIf="showDelete" id="deleteButton" class="t-input-icon t-input-icon-new ticons ticons-delete actionButton" (click)="onEditClicked($event)"></button>
-        <button *ngIf="showEdit" id="editButton" class="t-input-icon t-input-icon-new ticons ticons-edit actionButton"  (click)="onEditClicked($event)"></button>
-    </div>
+<dx-toolbar [height]="toolbarHeight"
+    (onItemClick)="onItemClicked(event$)"
+>
     
-
-    <div id="create-div" *ngIf="showCreate"> 
-        <button class="btn btn-primary action-bar-button" id="createButton" type="button" data-toggle="dropdown" data-dismiss="selected" lang={{browserLang}}>
-            {{ createButtonText }}
-        </button>
-    </div> 
-</div>
-
+    <dxi-item *ngIf="showDelete"
+        (onClick)="test(event$)">
+        <div *dxTemplate >
+            <button *ngIf="showDelete" id="deleteButton" class="t-input-icon t-input-icon-new ticons ticons-delete actionButton" (click)="onEditClicked($event)"></button>
+        </div>
+    </dxi-item>
+    <dxi-item *ngIf="showEdit">
+        <div *dxTemplate >
+            <button  id="editButton" class="t-input-icon t-input-icon-new ticons ticons-edit actionButton"  (click)="onEditClicked($event)"></button>
+        </div>
+    </dxi-item>
+    <dxi-item *ngIf="showCreate"
+    location="after" >
+        <div *dxTemplate >
+            <button class="btn btn-primary action-bar-button" id="createButton" type="button" data-toggle="dropdown" data-dismiss="selected" lang={{browserLang}}>
+                {{ createButtonText }}
+            </button>
+        </div>
+    </dxi-item>
+  
+</dx-toolbar>
