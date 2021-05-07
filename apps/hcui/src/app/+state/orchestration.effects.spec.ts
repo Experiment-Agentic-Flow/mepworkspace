@@ -4,7 +4,7 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { hot, getTestScheduler, cold } from 'jasmine-marbles';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import {
   EstimateSelected,
   EstimateCreated,
@@ -30,7 +30,7 @@ import {
   ApplyPricingUpdateSuccess,
   LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/summary/data-access';
-import { DrawingsFacade, SelectDrawing } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';

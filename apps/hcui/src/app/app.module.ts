@@ -121,10 +121,10 @@ import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/u
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
-import { HcuiDrawingsDataAccessModule } from '@hcworkspace/hcui/drawings/data-access';
+import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingsNavigationService } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui/drawings/feature';
-import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/drawings/data-access';
+import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
@@ -150,7 +150,7 @@ import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/es
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access'
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
-import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
@@ -163,6 +163,7 @@ import { LeftNavigationComponent } from './left-navigation/left-navigation.compo
 import { HcuiDirectCostsDataAccessModule } from '@hcworkspace/hcui/direct-costs/data-access';
 import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/feature';
 import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/hcui/direct-costs/feature';
+import { contractsConfig } from './module-configs/contracts-data-access-config';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent, NewLayoutComponent, WrapperAppComponent, TopNavigationComponent, LeftNavigationComponent],
@@ -240,7 +241,7 @@ import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/h
     HcuiEstimatesFeatureModule,
     TakeoffModule,
     HcuiTakeoffDataAccessModule.forRoot(takeoffConfig),
-    HcuiDrawingsDataAccessModule.forRoot(drawingsConfig),
+    SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule,
@@ -272,7 +273,7 @@ import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/h
     }),
     EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects]),
     GainsightModule.forRoot(gainsightConfig),
-    HcuiMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     EstimateModelsModule,
@@ -299,7 +300,7 @@ import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/h
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
     HcuiEstimateExportDataAccessModule,
     HcuiContractsFeatureModule,
-    HcuiContractsDataAccessModule,
+    HcuiContractsDataAccessModule.forRoot(contractsConfig),
     HcuiDirectCostsDataAccessModule.forRoot(directCostsConfig),
     HcuiDirectCostsFeatureModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),

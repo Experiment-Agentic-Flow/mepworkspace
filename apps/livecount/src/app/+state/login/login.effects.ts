@@ -12,7 +12,7 @@ import {
   CustomerSelected,
   LicenseActionTypes,
   NewCustomerSelection,
-} from '@hcworkspace/hcui/mep-license/data-access';
+} from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
 import { EstimatesActionTypes } from '@hcworkspace/hcui/estimates/data-access';
 

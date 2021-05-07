@@ -14,8 +14,8 @@ import { ManageDrawingsComponent } from '../manage-drawings/manage-drawings.comp
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { take } from 'rxjs/operators';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { FileUploadComponent, FileUploadedEvent, FileUploadErrorEvent } from '../file-upload/file-upload.component';
-import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { FileUploadComponent, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
+import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListComponent } from '../../..';
 
 @Directive({

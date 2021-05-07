@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { InstructionsService } from './instructions.service';
 import { of } from 'rxjs';
 import { TakeoffFacade } from '../../../../hcui/takeoff/data-access/src/lib/+state/takeoff.facade';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('InstructionsService', () => {
   let takeoffFacadeStub: TakeoffFacade;

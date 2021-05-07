@@ -5,9 +5,10 @@ import { ItemLibraryDataAccessConfig, ItemLibrarySearchService } from "@hcworksp
 import { of } from "rxjs";
 
 describe('ItemLibrarySearchAdapter', () => {
-  const config: ItemLibraryDataAccessConfig = { 
+  const config: ItemLibraryDataAccessConfig = {
     itemLibraryURI: "http://Test-ItemLibrary",
-    itemManagerFolderURI:  "http://Test-ItemLibrary/folders"
+    itemManagerFolderURI:  "http://Test-ItemLibrary/folders",
+    favoriteURI: "http://Test-Favorite"
   };
   const itemLibrarySearchServiceStub = <ItemLibrarySearchService>{
     search(searchWords: string,currentFolderId: string ) { },
@@ -44,13 +45,13 @@ describe('ItemLibrarySearchAdapter', () => {
     it('should set the filterKey to the value of the last filter in the list then perform a keyword search', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
       mockItemLibrarySearchService.search = jasmine.createSpy('search').and.returnValue(of([{ description: 'Test item' }]));
-        
+
       const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
       // Act
       const emits = [];
       subject
-        .runSearchQuery({ 
+        .runSearchQuery({
           searchTerm: 'search-term',
           filters: <any>[{filterKey: "test1"},{filterKey: "test2"}]
       })
@@ -65,13 +66,13 @@ describe('ItemLibrarySearchAdapter', () => {
     it('should set the filterKey to null if filters is null then perform a keyword search', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
       mockItemLibrarySearchService.search = jasmine.createSpy('search').and.returnValue(of([{ description: 'Test item' }]));
-        
+
       const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
       // Act
       const emits = [];
       subject
-        .runSearchQuery({ 
+        .runSearchQuery({
           searchTerm: 'search-term'
       })
         .subscribe(results => emits.push(results));
@@ -85,13 +86,13 @@ describe('ItemLibrarySearchAdapter', () => {
     it('should set the filterKey to null if filters length is 0 then perform a keyword search', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
       mockItemLibrarySearchService.search = jasmine.createSpy('search').and.returnValue(of([{ description: 'Test item' }]));
-        
+
       const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
       // Act
       const emits = [];
       subject
-        .runSearchQuery({ 
+        .runSearchQuery({
           searchTerm: 'search-term',
           filters: []
       })
@@ -102,19 +103,19 @@ describe('ItemLibrarySearchAdapter', () => {
       expect(emits[0]).toEqual({data: [{ description: 'Test item' }]});
 
     });
-    
+
   });
 
   describe('loadFilterCategories', () => {
     it('should call getchildfolders with no argument and return child folders', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
       mockItemLibrarySearchService.getChildFolders = jasmine.createSpy('getChildFolders')
-      .and.returnValue(of([{ 
+      .and.returnValue(of([{
         name: 'Test folder',
         id: "12345",
         isItemList: false
       }]));
-        
+
       const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
       // Act
@@ -127,18 +128,18 @@ describe('ItemLibrarySearchAdapter', () => {
       expect(mockItemLibrarySearchService.getChildFolders).toHaveBeenCalledWith()
       expect(emits[0][0].filterKey).toEqual("12345");
       expect(emits[0][0].filterHeading).toEqual("Test folder");
-      expect(emits[0][0].hasChildren).toEqual(true); 
+      expect(emits[0][0].hasChildren).toEqual(true);
     });
 
     it('should set hasChildren to false if returned folder is an itemlist', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
       mockItemLibrarySearchService.getChildFolders = jasmine.createSpy('getChildFolders')
-      .and.returnValue(of([{ 
+      .and.returnValue(of([{
         name: 'Test folder',
         id: "12345",
         isItemList: true
       }]));
-        
+
       const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
       // Act
@@ -151,7 +152,7 @@ describe('ItemLibrarySearchAdapter', () => {
       expect(mockItemLibrarySearchService.getChildFolders).toHaveBeenCalledWith()
       expect(emits[0][0].filterKey).toEqual("12345");
       expect(emits[0][0].filterHeading).toEqual("Test folder");
-      expect(emits[0][0].hasChildren).toEqual(false); 
+      expect(emits[0][0].hasChildren).toEqual(false);
     });
   });
 
@@ -159,12 +160,12 @@ describe('ItemLibrarySearchAdapter', () => {
     it('should call getchildfolders with the filterKey parameter and return child folders', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
       mockItemLibrarySearchService.getChildFolders = jasmine.createSpy('getChildFolders')
-      .and.returnValue(of([{ 
+      .and.returnValue(of([{
         name: 'Test folder',
         id: "12345",
         isItemList: false
       }]));
-        
+
       const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
       // Act
@@ -176,18 +177,18 @@ describe('ItemLibrarySearchAdapter', () => {
       expect(mockItemLibrarySearchService.getChildFolders).toHaveBeenCalledWith("45678");
       expect(emits[0][0].filterKey).toEqual("12345");
       expect(emits[0][0].filterHeading).toEqual("Test folder");
-      expect(emits[0][0].hasChildren).toEqual(true); 
+      expect(emits[0][0].hasChildren).toEqual(true);
     });
 
     it('should set hasChildren to false if returned folder is an itemlist', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
       mockItemLibrarySearchService.getChildFolders = jasmine.createSpy('getChildFolders')
-      .and.returnValue(of([{ 
+      .and.returnValue(of([{
         name: 'Test folder',
         id: "12345",
         isItemList: true
       }]));
-        
+
       const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
       // Act
@@ -199,7 +200,7 @@ describe('ItemLibrarySearchAdapter', () => {
       expect(mockItemLibrarySearchService.getChildFolders).toHaveBeenCalledWith("45678");
       expect(emits[0][0].filterKey).toEqual("12345");
       expect(emits[0][0].filterHeading).toEqual("Test folder");
-      expect(emits[0][0].hasChildren).toEqual(false); 
+      expect(emits[0][0].hasChildren).toEqual(false);
     });
   });
 });

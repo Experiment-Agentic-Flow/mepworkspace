@@ -1,5 +1,5 @@
 import { combineLatest } from 'rxjs';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, UrlTree, Router } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';

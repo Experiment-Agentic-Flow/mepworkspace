@@ -7,7 +7,7 @@ import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
-import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 
 @Component({
   selector: 'mep-graphical-takeoff-custom-items-overview',

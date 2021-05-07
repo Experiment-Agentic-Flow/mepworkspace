@@ -48,7 +48,8 @@ export class CreateAndAddTakeoffItemPage {
     itemDescriptionInputBox = element(by.id('txtItemDescription'));
     descriptionClearButton = element(by.id('txtItemDescriptionClearBtn'));
     catalogNumberInputBox = element(by.id('txtCatalogNumber'));
-    quantityInputBox = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
+    quantity = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
+    quantityInputBox = this.quantity.element(by.css('input[class="dx-texteditor-input"]'));
     takeoffItemQuantityInputBox = element(by.id('quantityInput-takeoff-add-item'));
     quantityClearButton = element(by.id('customItemSidePanel')).element(by.id('quantityInputClearBtn'));
     takeoffitemquantityClearButton = element(by.id('addTakeoffItemSlider')).element(by.id('quantityInputClearBtn'));
@@ -96,7 +97,10 @@ export class CreateAndAddTakeoffItemPage {
     }
 
     async enterQuantity(quantity: string): Promise<void> {
-        await this.eventHandler.sendKeys(quantity, this.quantityInputBox);
+        await this.quantity.click();
+        await this.quantityInputBox.clear();
+        await this.quantityInputBox.sendKeys(quantity);
+       // await this.eventHandler.sendKeys(quantity, this.quantityInputBox);
     }
 
     async enterTakeOffItemQuantity(quantity: string): Promise<void> {

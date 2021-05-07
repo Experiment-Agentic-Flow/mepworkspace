@@ -1,6 +1,6 @@
 import * as ContentSearchActions from './content-search.actions';
-import { SearchFilterCategory } from '../models/search-filter-category';
 import { ContentSearchProvider } from '../models/content-search-provider';
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 
 export const CONTENTSEARCH_FEATURE_KEY = 'contentSearch';
 

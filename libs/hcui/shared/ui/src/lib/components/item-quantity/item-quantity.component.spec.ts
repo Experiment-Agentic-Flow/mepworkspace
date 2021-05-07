@@ -1,21 +1,14 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 
 import { ItemQuantityComponent } from './item-quantity.component';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
+import { MeasureTypeComponent } from '../measure-type/measure-type.component';
 import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';
-
-@Component({ selector: 'mep-measure-type', template: '' })
-class MockMeasureTypeComponent {
-  @Input() selectedMeasureType: any;
-  @Input() title: any;
-  @Input() isDisabled: any;
-  @Output() measureTypeChanged: EventEmitter<any> = new EventEmitter<any>();
-}
 
 describe('ItemQuantityComponent', () => {
   let component: ItemQuantityComponent;
@@ -27,7 +20,7 @@ describe('ItemQuantityComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
-        declarations: [ItemQuantityComponent, MockMeasureTypeComponent],
+        declarations: [ItemQuantityComponent, MockComponent(MeasureTypeComponent)],
         providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }

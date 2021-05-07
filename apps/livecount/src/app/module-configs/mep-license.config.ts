@@ -1,5 +1,5 @@
 import { environment } from "../../environments/environment";
-import { MepLicenseConfig } from '@hcworkspace/hcui/mep-license/data-access';
+import { MepLicenseConfig } from '@hcworkspace/shared/mep-license/data-access';
 
 export const mepLicenseConfig: MepLicenseConfig = {
   productSKUs: environment.productSKUs,
