@@ -32,7 +32,7 @@ import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateTakeoffConfig, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
-import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffAddItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { LoggerConfig, LoggerService, LogsFacade } from '@hcworkspace/logger';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
@@ -1774,6 +1774,84 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.loadAllScales).toHaveBeenCalled();
 
       expect(component.activeDrawing.id).toEqual('mockDrawingId2');
+    });
+
+    it('should call clearActiveBottomPanel and set activeBottomPanel to null, when drawingsFacade emits new uploaded selectedDrawing$ with no scale set', () => {
+      const stateService = TestBed.inject(StateService);
+
+      const newDrawing = <any>{
+        id: 'mockDrawingId2',
+        name: 'MockSVGDrawing2',
+        scaleId: "Not Set",
+        isDigitalDrawing: true
+      };
+
+      stateService.selectedDrawing$ = of(newDrawing);
+
+      // Now create component
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      component.activeBottomPanel = 'auditTrail';
+      spyOn(component, 'closeActiveBottomPanel');
+
+      fixture.detectChanges();
+
+      expect(component.closeActiveBottomPanel).toHaveBeenCalled();
+
+      expect(component.activeBottomPanel).toBeNull();
+    });
+
+    it('should NOT call clearActiveBottomPanel or set activeBottomPanel to null, when drawingsFacade emits new uploaded selectedDrawing$ with a scale set', () => {
+      const stateService = TestBed.inject(StateService);
+
+      const newDrawing = <any>{
+        id: 'mockDrawingId2',
+        name: 'MockSVGDrawing2',
+        scaleId: "asdfasdfasdfasdf",
+        isDigitalDrawing: true
+      };
+
+      stateService.selectedDrawing$ = of(newDrawing);
+
+      // Now create component
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      component.activeBottomPanel = 'auditTrail';
+      spyOn(component, 'closeActiveBottomPanel');
+
+      fixture.detectChanges();
+
+      expect(component.closeActiveBottomPanel).not.toHaveBeenCalled();
+
+      expect(component.activeBottomPanel).toEqual('auditTrail');
+    });
+
+    it('should NOT call clearActiveBottomPanel or set activeBottomPanel to null, when drawingsFacade emits no drawing on selectedDrawing$', () => {
+      const stateService = TestBed.inject(StateService);
+
+      const newDrawing = <any>{
+        id: 'mockDrawingId2',
+        name: 'MockSVGDrawing2',
+        scaleId: "asdfasdfasdfasdf",
+        isDigitalDrawing: false
+      };
+
+      stateService.selectedDrawing$ = of(newDrawing);
+
+      // Now create component
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      component.activeBottomPanel = 'auditTrail';
+      spyOn(component, 'closeActiveBottomPanel');
+
+      fixture.detectChanges();
+
+      expect(component.closeActiveBottomPanel).not.toHaveBeenCalled();
+
+      expect(component.activeBottomPanel).toEqual('auditTrail');
     });
 
     it('should call stateService selectDrawing with first drawing if no drawing selected', () => {

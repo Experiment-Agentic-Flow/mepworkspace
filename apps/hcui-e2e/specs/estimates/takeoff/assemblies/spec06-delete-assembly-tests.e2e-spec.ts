@@ -47,9 +47,12 @@ describe('Full screen takeoff, Delete assemblies tests', () => {
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.TradeService, 'BH-502', '10.00');
 
             await new EstimateTakeoffPage().clickAuditTrailButton();
+            await browser.sleep(1500);
 
             await new AuditTrailPage().deleteItem(3);
+            await browser.sleep(1500);
             await new AuditTrailPage().deleteItem(2);
+            await browser.sleep(1500);
         })
 
         it('should display correct number of rows in audit trail grid after assembly is deleted', async () => {
