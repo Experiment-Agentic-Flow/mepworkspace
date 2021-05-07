@@ -55,8 +55,8 @@ export class DirectCostsPanelComponent implements OnInit {
       category: [null, Validators.required],
       description: ['', Validators.required],
       status: '',
-      quantity: [null, [this.conditionallyRequiredValidator]],
-      cost: [null, [this.conditionallyRequiredValidator]],
+      quantity: [null, this.conditionallyRequiredValidator],
+      cost: [null, this.conditionallyRequiredValidator],
       total: null,
     });
 
