@@ -15,7 +15,8 @@ import {
   EditDrawingOrder,
   SaveCalibratedDrawingScale,
   EditDrawingRotation,
-  SelectDrawingIds
+  SelectDrawingIds,
+  ClearSelectedDrawingIds
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
@@ -122,6 +123,10 @@ export class DrawingsFacade {
 
   setSelectedDrawingIds(drawingIds: string[]) {
     this.store.dispatch(new SelectDrawingIds(drawingIds));
+  }
+
+  clearSelectedDrawingIds() {
+    this.store.dispatch(new ClearSelectedDrawingIds());
   }
 
 }
