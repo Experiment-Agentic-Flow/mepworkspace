@@ -149,7 +149,7 @@ describe('LoginOrchestrationEffects', () => {
 
       subject.loggedOut$.subscribe(() => {
         expect(mcaaFacade.clearMcaaToken).toHaveBeenCalled();
-        expect(routerSpy).toHaveBeenCalledWith(['externalRedirect', { externalUrl: 'logout-url&id_token_hint=undefined' }]);
+        expect(routerSpy).toHaveBeenCalledWith(['externalRedirect', { externalUrl: 'logout-url&id_token_hint=undefined&post_logout_redirect_uri=undefined' }]);
         done();
       });
       getTestScheduler().flush();
