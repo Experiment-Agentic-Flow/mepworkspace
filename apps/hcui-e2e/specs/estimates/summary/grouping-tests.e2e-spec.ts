@@ -97,8 +97,8 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
 
     })
 
-    describe('UK Company - Full screen takeoff, Custom Item, missing price and summary tests', () => {
-        const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'Gro', 'MissingLaborNotificationId');
+    describe('UK Company - Full screen takeoff, Summary and grouping items tests', () => {
+        const testEstimate = new NameHandler().generateUniqueName(estimateUK, 'GroupingSummaryTests', 'GroupingSummaryTests');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers)
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UKCompany);
@@ -168,7 +168,7 @@ describe('Full screen takeoff , Summary and grouping items tests', () => {
         })
     })
 
-    describe('US Electrical Company - Full screen takeoff, Custom Item, missing price and summary tests', () => {
+    describe('US Electrical Company - Full screen takeoff, Summary and grouping items tests', () => {
         const testEstimate = new NameHandler().generateUniqueName(estimateUS, 'GroupingSummaryTests', 'GroupingSummaryTests');
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers)
