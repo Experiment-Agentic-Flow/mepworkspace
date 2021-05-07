@@ -37,16 +37,16 @@ import { CurentUserComponent } from './curent-user/curent-user.component';
 // TODO: these libraries shared with hcui are not in a shared scope
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimatesGuard, HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
-import { HcuiDrawingsDataAccessModule } from '@hcworkspace/hcui/drawings/data-access';
+import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import {
   DrawingsNavigationService,
   StateService as DrawingsStateServiceInterface,
 } from '@hcworkspace/hcui/drawings/feature';
-import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/drawings/data-access';
+import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
 import { GainsightModule } from '@hcworkspace/gainsight';
 
 @NgModule({
@@ -67,9 +67,9 @@ import { GainsightModule } from '@hcworkspace/gainsight';
     EffectsModule.forRoot([DataPersistence, LoginEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
-    HcuiMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
-    HcuiDrawingsDataAccessModule.forRoot(drawingsConfig),
+    SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     GainsightModule.forRoot({} as any), // TODO: add config
     MepfeatureModule.forRoot({} as any), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config

@@ -2,7 +2,11 @@
   <dx-toolbar class="summary-toolbar" [height]="32">
     <dxi-item [template]="'itemsGroupingTemplate'" location="before"> </dxi-item>
     <dxi-item [template]="'notificationsTemplate'" location="before" [visible]="showNotifications$ | async"></dxi-item>
-    <dxi-item [template]="'notificationsFilterAppliedTemplate'" location="before" [visible]="showNotificationsFilteredLabel$ | async"></dxi-item>
+    <dxi-item
+      [template]="'notificationsFilterAppliedTemplate'"
+      location="before"
+      [visible]="showNotificationsFilteredLabel$ | async"
+    ></dxi-item>
 
     <div *dxTemplate="let data of 'itemsGroupingTemplate'" id="itemGroupingBtn">
       <button
@@ -28,24 +32,26 @@
 
     <div *dxTemplate="let data of 'notificationsFilterAppliedTemplate'" id="notificationsFilterAppliedLabel">
       <span class="notifications-filter-applied">
-        {{ 'newSummary.notifications.itemsFilteredOn' | transloco }} '{{ notificationFilteredLabel$ | async }}' <a id="clearFilteredNotification" href="javascript:;" (click)="clearNotificationsFilter()">{{ 'newSummary.notifications.clear' | transloco }}</a>
+        {{ 'newSummary.notifications.itemsFilteredOn' | transloco }} '{{ notificationFilteredLabel$ | async }}'
+        <a id="clearFilteredNotification" href="javascript:;" (click)="clearNotificationsFilter()">{{
+          'newSummary.notifications.clear' | transloco
+        }}</a>
       </span>
     </div>
   </dx-toolbar>
 
-  <dx-popup 
+  <dx-popup
     #toolbarPopup
     [width]="'auto'"
     [height]="'auto'"
     [showTitle]="false"
     [dragEnabled]="false"
     [shading]="false"
-    [closeOnOutsideClick]="true"
+    [closeOnOutsideClick]="closeOnOutsideClick"
     [showCloseButton]="false"
-    [visible]="toolbarPopupVisible"
+    [(visible)]="toolbarPopupVisible"
     (onShown)="onShown($event)"
     (onContentReady)="onContentReady($event)"
-    (onHidden)="onHidden($event)"
   >
     <dxo-position my="top left" at="left bottom" [of]="activeToolbarPopupTarget"></dxo-position>
     <ng-container [ngSwitch]="activeToolbarButton">

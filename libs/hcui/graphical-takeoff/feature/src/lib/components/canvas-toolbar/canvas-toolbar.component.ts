@@ -7,7 +7,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({
   selector: 'mep-canvas-toolbar',

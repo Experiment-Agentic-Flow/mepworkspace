@@ -2,8 +2,8 @@ import { ContentProviderFactory } from './../services/factories/content-provider
 import { EMPTY } from 'rxjs';
 import { TakeoffStateService } from './takeoff-state.service';
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access'
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access'
 import { of } from 'rxjs';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { HideSystemsService } from '../services/hide-systems.service';

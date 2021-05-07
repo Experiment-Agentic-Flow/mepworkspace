@@ -721,7 +721,8 @@
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
-      "commit": "Erstellen und festlegen"
+      "commit": "Erstellen und festlegen",
+      "itemIs": "Artikel ist"
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
@@ -881,7 +882,7 @@
   },
   "itemManager": {
     "namePlaceholder": "Name eingeben",
-    "industry": "Branche",    
+    "industry": "Branche",
     "addTakeofflistError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
@@ -1178,7 +1179,7 @@
   "workBreakdownStructure": {
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
-      "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]",
+      "workBreakdownPlaceholder": "Filtern oder neue Kennzeichnung hinzufügen",
       "manageWorkBreakdownOption": "Gliederungen verwalten"
     },
     "workBreakdownData": {
@@ -1514,9 +1515,9 @@
       "material": "Material",
       "labor": "Arbeit",
       "equipment": "Mietausrüstung",
-      "expenses": "Kosten",
+      "expenses": "Allgemeine Kosten",
       "tax": "MWST",
-      "subTotal": "Zwischensumme",
+      "subtotal": "Zwischensumme",
       "overhead": "Gemeinkosten",
       "markup": "Zuschlag",
       "total": "Total",
@@ -1627,7 +1628,20 @@
     "directCostsPanel": {
       "panelTitleCreate": "Kosten erstellen",
       "cancelButton": "Abbrechen",
-      "createButton": "Erstellen"
+      "createButton": "Erstellen",
+      "category": "Kategorie",
+      "categoryPlaceholder": "Kategorie auswählen",
+      "categoryRequired": "Die Kategorie ist erforderlich",
+      "description": "Bezeichnung",
+      "descriptionPlaceholder": "Bezeichnung eingeben",
+      "descriptionRequired": "Die Bezeichnung ist erforderlich",
+      "status": "Status",
+      "pricing": "Preisgestaltung",
+      "quantity": "Menge",
+      "quantityPlaceholder": "Menge eingeben",
+      "cost": "Kosten",
+      "costPlaceholder": "Kosten eingeben",
+      "total": "Total"
     },
     "categories": {
       "generalExpenses": "Allgemeine Kosten",
