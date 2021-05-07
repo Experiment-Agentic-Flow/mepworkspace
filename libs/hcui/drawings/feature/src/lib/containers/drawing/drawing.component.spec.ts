@@ -10,7 +10,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { LoggerConfig, LogsFacade } from '@hcworkspace/logger';
 import { Router, Routes } from '@angular/router';
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
-import { DrawingsFacade, Drawing, DrawingsDataAccessConfig } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade, Drawing, DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
 import { StateService } from '../../application-services/state.service';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 

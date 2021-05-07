@@ -2,9 +2,9 @@ import { Injectable } from "@angular/core";
 import { Observable, combineLatest } from "rxjs";
 import { map } from "rxjs/operators";
 import { TranslocoService } from "@ngneat/transloco";
-import { LicenseFacade } from "@hcworkspace/hcui/mep-license/data-access";
+import { LicenseFacade } from "@hcworkspace/shared/mep-license/data-access";
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { HideSystemsService } from './hide-systems.service';
 
 @Injectable({ providedIn: 'root' })

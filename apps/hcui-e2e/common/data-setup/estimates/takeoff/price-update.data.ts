@@ -1,4 +1,4 @@
-export const UKPriceUpdateItem1WithIncorrectPrice = 
+export const UKPriceUpdateItem1WithIncorrectPrice =
 {
     ItemType: 'Bend',
     CatalogNumber: 'ACONLED/FBEND',
@@ -45,8 +45,10 @@ export const UKPriceUpdateItem2WithIncorrectPrice = {
     measureType: "length",
     sizeString: "200mm",
     priceLaborUnitDisplayValue: '1',
+    wbsMetadata: {},
+    workBreakdown1: null
 }
-export const UKPriceUpdateItem1WithUpdatedPrice = 
+export const UKPriceUpdateItem1WithUpdatedPrice =
 {
     ItemType: 'Bend',
     CatalogNumber: 'ACONLED/FBEND',
@@ -69,6 +71,8 @@ export const UKPriceUpdateItem1WithUpdatedPrice =
     measureType: "count",
     SizeString: "200mm",
     PriceLaborUnitDisplayValue: '1',
+    wbsMetadata: {},
+    workBreakdown1: null
 }
 
 export const UKPriceUpdateItem2WithUpdatedPrice = {
@@ -93,4 +97,6 @@ export const UKPriceUpdateItem2WithUpdatedPrice = {
     measureType: "length",
     sizeString: "200mm",
     priceLaborUnitDisplayValue: '1',
+    wbsMetadata: {},
+    workBreakdown1: null
 }

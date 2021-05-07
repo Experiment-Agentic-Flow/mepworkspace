@@ -3,9 +3,10 @@ import { SelectionGroupingModel } from '@hcworkspace/shared/ui';
 import { NotificationService } from '../../services/notification.service';
 import { combineLatest, Observable } from 'rxjs';
 import { GroupingService } from '../../services/grouping.service';
-import { map, takeWhile, tap } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import * as $ from 'jquery';
 @Component({
   selector: 'mep-summary-toolbar',
   templateUrl: './summary-toolbar.component.html',
@@ -82,10 +83,6 @@ export class SummaryToolbarComponent implements OnInit {
   onShown(event) {
     setTimeout((_) => event.component.repaint()); // Immediately redraw popup in order to resize to contents
   }
-  
-  onHidden(event){
-    this.toolbarPopupVisible = false;
-  }
 
   onContentReady(e) {
     // Unable to remove padding without use of ng-deep so having to force it here to keep change local to component
@@ -96,4 +93,8 @@ export class SummaryToolbarComponent implements OnInit {
   clearNotificationsFilter() {
     this.summaryFacade.clearNotificationsFilter();
   }
+
+  closeOnOutsideClick = (event: { target: HTMLElement }) => {
+    return !($(this.activeToolbarPopupTarget).find(event.target).length > 0);
+  };
 }

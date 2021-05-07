@@ -1,93 +1,151 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import { Injectable } from '@angular/core';
-import { of } from 'rxjs';
-import * as data from './content-data.json';
+import { Inject, Injectable } from '@angular/core';
+import { Guid } from 'guid-typescript';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { SearchFilterCategory } from './models/search-filter-category';
 
 @Injectable()
 export class ContentDataService {
-  dataList = data['default'];
   readonly category = 'category';
   readonly manufacturer = 'manufacturer';
+  readonly httpOptions = {
+    headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      Authorization: UserConfig.AccessToken,
+    }),
+  };
 
-  constructor() {}
+  constructor(
+    private readonly httpClient: HttpClient,
+    @Inject('topazV3ConsumerUrl') private topazV3ConsumerUrl: string
+  ) {}
 
-  getData() {
-    return this.dataList;
+  async getData() {
+    const dataList: any = await this.httpClient
+      .get(this.topazV3ConsumerUrl + 'Components?SearchText=stabi&api-version=3.1', this.httpOptions)
+      .toPromise<any>().then((data)=>data.items);
+    return dataList;
   }
 
-  getAllManufacturers() {
-    return this.getData().map((data) => {
-      return data.manufacturer;
-    });
+  async getInitialData() {
+    const mockedFilterCategories: SearchFilterCategory[] = [
+      {
+        filterKey: 'manufacturers',
+        filterHeading: 'manufacturer',
+        filterValue: 'manufacturers',
+        hasChildren: true,
+        id: 'manufacturer_id',
+        children: await this.getAllManufacturers(),
+      },
+      {
+        filterKey: 'categories',
+        filterHeading: 'category',
+        filterValue: 'categories',
+        hasChildren: true,
+        id: 'category_id',
+        children: await this.getAllCategories(),
+      },
+    ];
+    return mockedFilterCategories;
   }
 
-  getAllCategories() {
-    return this.getData().map((data) => {
-      return data.category;
-    });
+  async getAllManufacturers() {
+    return this.convertToFilterCategory(
+      await this.getData().then((data) =>
+        data.map((data) => {
+          return data.manufacturerName;
+        })
+      ),
+      true
+    );
   }
 
-  getManufacturerOrCategoryFilteredList(categoryOrManufacturer: string, filterValue: string) {
-    return of(
-      this.getFilteredDataByManufacturerOrCategory(categoryOrManufacturer, filterValue).map(
+  async getAllCategories() {
+    return this.convertToFilterCategory(
+      await this.getData().then((data) =>
+        data.map((data) => {
+          return data.componentGroup;
+        })
+      ),
+      true
+    );
+  }
+
+  async getManufacturerOrCategoryFilteredList(headingsList: string[]): Promise<SearchFilterCategory[]> {
+    const categoryOrManufacturer = headingsList[0];
+    const filterValue = headingsList[1];
+    // return of(
+    //   this.getFilteredDataByManufacturerOrCategory(categoryOrManufacturer, filterValue).map(
+    //     (data) => data.componentGroup
+    //   )
+    // );
+    return this.convertToFilterCategory(
+      (await this.getFilteredDataByManufacturerOrCategory(categoryOrManufacturer, filterValue)).map(
         (data) => data.componentGroup
-      )
-    );
+      ),
+      true
+    )
   }
 
-  getComponentGroupFilteredList(
-    categoryOrManufacturer: string,
-    manufacturerOrCategoryParam: string,
-    componentGroup: string
-  ) {
-    return of(
-      this.getFilteredDataByComponentGroup(categoryOrManufacturer, manufacturerOrCategoryParam, componentGroup).map(
-        (data) => data.productClass
-      )
-    );
+  async getComponentGroupFilteredList(headingsList: string[]): Promise<SearchFilterCategory[]> {
+    const categoryOrManufacturer = headingsList[0];
+    const manufacturerOrCategoryParam = headingsList[1];
+    const componentGroup = headingsList[2];
+
+    return this.convertToFilterCategory(
+      (await this.getFilteredDataByComponentGroup(
+        categoryOrManufacturer,
+        manufacturerOrCategoryParam,
+        componentGroup
+      )).map((data) => data.productClass),
+      true
+    )
   }
 
-  getProductClassFilteredList(
-    categoryOrManufacturer: string,
-    manufacturerOrCategoryParam: string,
-    componentGroupParam: string,
-    productClass: string
-  ) {
-    return of(
-      this.getFilteredDataByProductClass(
+  async getProductClassFilteredList(headingsList: string[]): Promise<SearchFilterCategory[]> {
+    const categoryOrManufacturer = headingsList[0];
+    const manufacturerOrCategoryParam = headingsList[1];
+    const componentGroupParam = headingsList[2];
+    const productClass = headingsList[3];
+
+    return this.convertToFilterCategory(
+      await this.getFilteredDataByProductClass(
         categoryOrManufacturer,
         manufacturerOrCategoryParam,
         componentGroupParam,
         productClass
-      ).map((data) => data.productType)
-    );
+      ).then((data) => data.map((data) => data.productType)),
+      false
+    )
   }
 
-  getFilteredDataByProductType(
-    categoryOrManufacturer: string,
-    manufacturerOrCategoryParam: string,
-    componentGroupParam: string,
-    productClassParam: string,
-    productType: string
-  ) {
-    return of(
-      this.getFilteredDataByProductClass(
+  async getFilteredDataByProductType(headingsList: string[]): Promise<SearchFilterCategory[]> {
+    const categoryOrManufacturer = headingsList[0];
+    const manufacturerOrCategoryParam = headingsList[1];
+    const componentGroupParam = headingsList[2];
+    const productClassParam = headingsList[3];
+    const productType = headingsList[4];
+
+    return this.convertToFilterCategory(
+      await this.getFilteredDataByProductClass(
         categoryOrManufacturer,
         manufacturerOrCategoryParam,
         componentGroupParam,
         productClassParam
-      ).filter((data) => data.productType === productType)
+      ).then((data) => data.filter((data) => data.productType === productType)),
+      false
     );
   }
 
   private getFilteredDataByManufacturerOrCategory(categoryOrManufacturer: string, filterValue: string) {
     if (categoryOrManufacturer === this.category) {
-      return this.getData().filter((data) => data.category === filterValue);
+      return this.getData().then((data) => data.filter((data) => data.componentGroup === filterValue));   //TODO: check if filtering is correct
     }
     if (categoryOrManufacturer === this.manufacturer) {
-      return this.getData().filter((data) => data.manufacturer === filterValue);
+      return this.getData().then((data) => data.filter((data) => data.manufacturerName === filterValue));
     }
   }
 
@@ -96,9 +154,10 @@ export class ContentDataService {
     manufacturerOrCategoryParam: string,
     componentGroup: string
   ) {
-    return this.getFilteredDataByManufacturerOrCategory(categoryOrManufacturer, manufacturerOrCategoryParam).filter(
-      (data) => data.componentGroup === componentGroup
-    );
+    return this.getFilteredDataByManufacturerOrCategory(
+      categoryOrManufacturer,
+      manufacturerOrCategoryParam
+    ).then((data) => data.filter((data) => data.componentGroup === componentGroup));
   }
 
   private getFilteredDataByProductClass(
@@ -111,6 +170,20 @@ export class ContentDataService {
       categoryOrManufacturer,
       manufacturerOrCategoryParam,
       componentGroupParam
-    ).filter((data) => data.productClass === productClass);
+    ).then((data) => data.filter((data) => data.productClass === productClass));
+  }
+
+  private convertToFilterCategory(dataList: string[], hasChildren: boolean): SearchFilterCategory[] {
+    dataList = [...new Set(dataList)];
+    return dataList.map((value) => {
+      const filterCategory: SearchFilterCategory = {
+        filterHeading: value,
+        filterKey: value,
+        hasChildren: hasChildren,
+        filterValue: value,
+        id: Guid.create().toString(),
+      };
+      return filterCategory;
+    });
   }
 }

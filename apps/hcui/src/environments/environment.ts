@@ -70,7 +70,7 @@ export const environment: IEnvironment = {
     return "https://dev-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api";
   },
   get directCostURI() {
-    return "https://dev-services.trimbleplatform.ninja/directcost";
+    return "https://dev-services.trimbleplatform.ninja/directcosts";
     //return "http://localhost:50649/directcosts";
   },
   get drawingConvertURI() {
@@ -91,6 +91,10 @@ export const environment: IEnvironment = {
   get estimateURI() {
     return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
     //return "http://localhost:50012/estimates/estimate";
+  },
+  get favoriteURI() {
+    return "https://dev-services.trimbleplatform.ninja/inventories/favorite";
+    // return "http://localhost:5025/inventories/favorite";
   },
   get featureFlagURI() {
     return "https://dev-services.trimbleplatform.ninja/featureflags";
