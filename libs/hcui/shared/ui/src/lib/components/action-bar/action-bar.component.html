@@ -24,22 +24,21 @@
 </dx-toolbar>
 
 <dx-tooltip   
-    [elementAttr]="{ id: 'elementId', class: 'tooltip' }"
     target="#editButton"
     showEvent="dxhoverstart"
-    hideEvent="dxhoverend">
-    <div *dxTemplate="let data of 'content'" class="tooltip">
-        <p >Edit Item</p>
+    hideEvent="dxhoverend"
+    >
+    <div *dxTemplate="let data of 'content'" >
+        <span>Edit Item</span>
     </div>
 </dx-tooltip>
 
-<dx-tooltip   
-    [color]="gray"
-    [elementAttr]="{ id: 'elementId', class: 'tooltip' }" 
+<dx-tooltip 
     target="#deleteButton"
     showEvent="dxhoverstart"
-    hideEvent="dxhoverend">
+    hideEvent="dxhoverend" 
+    >
     <div *dxTemplate="let data of 'content'">
-        <p>Delete Item</p>
+        <span>Delete Item</span>
     </div>
 </dx-tooltip>
