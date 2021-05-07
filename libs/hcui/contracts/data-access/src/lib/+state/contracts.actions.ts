@@ -8,6 +8,8 @@ export enum ContractsActionTypes {
   CreateContract = '[Contracts] Create Contract',
   CreateContractSuccess = '[Contracts] Create Contract Success',
   CreateContractFailure = '[Contracts] Create Contract Failure',
+  OpenPanel = '[Contracts] Open Panel',
+  ClosePanel = '[Contracts] Close Panel'
 }
 
 export const loadContracts = createAction(ContractsActionTypes.LoadContracts);
@@ -30,4 +32,9 @@ export const createContractSuccess = createAction(
 );
 
 export const createContractFailure = createAction(ContractsActionTypes.CreateContractFailure);
+
+export const openPanel = createAction(ContractsActionTypes.OpenPanel);
+export const closePanel = createAction(ContractsActionTypes.ClosePanel);
+
+
 

@@ -43,6 +43,20 @@ describe('ContractPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should show a medium spinner when configured as busy', () => {
+    const fixture = TestBed.createComponent(ContractPanelComponent);
+    const component = fixture.componentInstance;
+    component.showBusy = true;
+
+    fixture.detectChanges();
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+
+    expect(sliderPanel.showMepBusy).toBeTruthy();
+    expect(sliderPanel.mepBusySize).toEqual('medium');
+  });
+
   describe('Panel Open', () => {
     it('should show the panel when the input binding is updated to be opened', () => {
       const fixture = TestBed.createComponent(ContractPanelComponent);
@@ -90,7 +104,7 @@ describe('ContractPanelComponent', () => {
       const fixture = TestBed.createComponent(ContractPanelComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.openedChange.emit = jasmine.createSpy('emit');
+      component.panelClosed.emit = jasmine.createSpy('emit');
 
       // Act
       fixture.debugElement.query(By.css('#cancelContract')).nativeElement.click();
@@ -101,14 +115,14 @@ describe('ContractPanelComponent', () => {
 
       expect(sliderPanel.isOpen).toBeFalsy();
       expect(component.opened).toBeFalsy();
-      expect(component.openedChange.emit).toHaveBeenCalled();
+      expect(component.panelClosed.emit).toHaveBeenCalled();
     });
 
     it('should close the panel when the X button is clicked', () => {
       const fixture = TestBed.createComponent(ContractPanelComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.openedChange.emit = jasmine.createSpy('emit');
+      component.panelClosed.emit = jasmine.createSpy('emit');
 
       // Act
       fixture.debugElement.query(By.css('#cancelContract')).nativeElement.click();
@@ -120,7 +134,7 @@ describe('ContractPanelComponent', () => {
 
       expect(sliderPanel.isOpen).toBeFalsy();
       expect(component.opened).toBeFalsy();
-      expect(component.openedChange.emit).toHaveBeenCalled();
+      expect(component.panelClosed.emit).toHaveBeenCalled();
     });
   });
 
@@ -364,12 +378,9 @@ describe('ContractPanelComponent', () => {
       fixture = TestBed.createComponent(ContractPanelComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      spyOn(component.openedChange, 'emit');
-      fixture.detectChanges();
-
       component.onSubmit();
 
-      expect(component.openedChange.emit).toHaveBeenCalledWith(false);
+      expect(component.opened).toBeFalsy();
     });
   });
 });

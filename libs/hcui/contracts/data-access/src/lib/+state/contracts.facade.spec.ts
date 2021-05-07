@@ -13,6 +13,8 @@ describe('ContractsFacade', () => {
   const initialState: ContractsState = {
     contracts: [],
     contractsLoaded: false,
+    isBusy: false,
+    isPanelOpen: false,
   };
 
   let store: MockStore<ContractsPartialState>;
@@ -115,5 +117,25 @@ describe('ContractsFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(ContractsActions.createContract({ payload: contract }));
+  });
+
+  it('openPanel() shoud dispatch a open panel action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new ContractsFacade(store);
+
+    facade.openPanel();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ContractsActions.openPanel());
+  });
+
+  it('closePanel() shoud dispatch a close panel action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new ContractsFacade(store);
+
+    facade.closePanel();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ContractsActions.closePanel());
   });
 });

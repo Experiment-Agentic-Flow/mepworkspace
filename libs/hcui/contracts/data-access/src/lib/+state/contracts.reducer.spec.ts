@@ -1,7 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { Contract } from '../models/contract';
 import { ContractStatus } from '../models/contract-status';
-import { ContractsActionTypes } from './contracts.actions';
+import { ContractsActionTypes, createContractFailure, createContractSuccess } from './contracts.actions';
 import { contractsReducer, ContractsState } from './contracts.reducer';
 
 describe('Contracts Reducer', () => {
@@ -10,7 +10,9 @@ describe('Contracts Reducer', () => {
   beforeEach(() => {
     initialState = {
       contracts: [],
-      contractsLoaded: false
+      contractsLoaded: false,
+      isBusy: false,
+      isPanelOpen: false,
     };
   });
 
@@ -21,15 +23,15 @@ describe('Contracts Reducer', () => {
         name: 'test 1',
         description: 'description 1',
         creationDate: new Date('02/01/2021'),
-        status: ContractStatus.InProgress
+        status: ContractStatus.InProgress,
       },
       {
         id: '2',
         name: 'test 2',
         description: 'description 2',
         creationDate: new Date('02/03/2021'),
-        status: ContractStatus.Done
-      }
+        status: ContractStatus.Done,
+      },
     ];
     const loadContractsSuccessAction = createAction(
       ContractsActionTypes.LoadContractsSuccess,
@@ -46,5 +48,73 @@ describe('Contracts Reducer', () => {
 
     const newState = contractsReducer(initialState, loadContractsFailureAction());
     expect(newState).toEqual({ ...initialState, contractsLoaded: false });
+  });
+
+  it('SaveContract - should update status to busy and panel status to open', () => {
+    const createContractAction = createAction(ContractsActionTypes.CreateContract);
+
+    const newState = contractsReducer(initialState, createContractAction);
+
+    expect(newState).toEqual({ ...initialState, isBusy: true });
+  });
+
+  it('SaveContractSuccess - should update Contracts list when the Contract has been successfully created', () => {
+    initialState.isBusy = true;
+    const contract: Contract = {
+      id: 'id',
+      name: 'test',
+      description: 'test',
+      status: ContractStatus.InProgress,
+      creationDate: null,
+    };
+    const createContractSuccessAction = createAction(
+      ContractsActionTypes.CreateContractSuccess,
+      props<{ payload: Contract }>()
+    );
+    const updatedContractsList = [...initialState.contracts, contract];
+
+    const newState = contractsReducer(initialState, createContractSuccessAction({ payload: contract }));
+
+    expect(newState).toEqual({
+      ...initialState,
+      contracts: updatedContractsList,
+      isBusy: false,
+      isPanelOpen: false,
+    });
+  });
+
+  it('SaveContractFailure - should put the busy status on false', () => {
+    initialState.isBusy = true;
+    const createContractFailureAction = createAction(ContractsActionTypes.CreateContractFailure);
+
+    const newState = contractsReducer(initialState, createContractFailureAction);
+
+    expect(newState).toEqual({ ...initialState, isBusy: false, isPanelOpen: true });
+  });
+
+  it('SaveContractFailure - should update panel status to open', () => {
+    const createContactFailureAction = createAction(ContractsActionTypes.CreateContractFailure);
+
+    const newState = contractsReducer(initialState, createContactFailureAction);
+
+    expect(newState).toEqual({ ...initialState, isBusy: false, isPanelOpen: true });
+  });
+
+  it('OpenPanel - should put the panel status on true', () => {
+    initialState.isPanelOpen = false;
+    const openPanelAction = createAction(ContractsActionTypes.OpenPanel);
+
+    const newState = contractsReducer(initialState, openPanelAction);
+
+    expect(newState).toEqual({ ...initialState, isPanelOpen: true });
+  });
+
+  it('ClosePanel - should put the panel status on false', () => {
+    initialState.isPanelOpen = true;
+    const closePanelAction = createAction(ContractsActionTypes.ClosePanel);
+
+    const newState = contractsReducer(initialState, closePanelAction);
+
+    expect(newState).toEqual({ ...initialState, isPanelOpen: false });
   });
 });
