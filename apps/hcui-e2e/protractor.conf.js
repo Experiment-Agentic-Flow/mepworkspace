@@ -37,7 +37,10 @@ switch (process.env.TEST_ENV) {
 
 exports.config = {
   allScriptsTimeout: 90000,
-  specs: [],
+  specs: [
+    './specs/**/summary/*.e2e-spec.ts',
+    './specs/**/assemblies/*.e2e-spec.ts'
+  ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
