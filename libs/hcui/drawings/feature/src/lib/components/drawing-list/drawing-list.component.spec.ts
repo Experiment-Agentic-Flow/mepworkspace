@@ -61,7 +61,8 @@ describe('DrawingListComponent', () => {
             editDrawingName: () => { },
             editDrawingOrder: () => { },
             selectedDrawingIds: () => { },
-            setSelectedDrawingIds(drawingIds: string[]) { }
+            setSelectedDrawingIds(drawingIds: string[]) { },
+            selectedDrawingIds$: of()
         };
 
         TestBed.configureTestingModule({
@@ -735,6 +736,19 @@ describe('DrawingListComponent', () => {
             
             // Assert
             expect(setSelectedDrawingIdsSpy).toHaveBeenCalledWith(["drawing-id-1","drawing-id-2"]);
+        });
+        it('should set setSelectedDrawingIds to empty when onSelectionChanged event fired', () => {
+            // Arrange
+            subject.ngOnInit();
+            subject.selectedDrawingIds = [];
+            const drawingsFacade = TestBed.inject(DrawingsFacade);
+            const setSelectedDrawingIdsSpy = spyOn(drawingsFacade, 'setSelectedDrawingIds');
+            
+            // Act
+            subject.onSelectionChanged(<any>{});
+            
+            // Assert
+            expect(setSelectedDrawingIdsSpy).toHaveBeenCalledWith([]);
         });
     })
 });

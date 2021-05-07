@@ -1,5 +1,5 @@
 import { DrawingsFacade } from './drawings.facade';
-import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale, SelectDrawingIds } from './drawings.actions';
+import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale, SelectDrawingIds, ClearSelectedDrawingIds } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
 import { of, EMPTY } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
@@ -300,6 +300,18 @@ describe('DrawingsFacade', () => {
       subject.setSelectedDrawingIds(['drawing-id-1', 'drawing-id-2']);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectDrawingIds(['drawing-id-1', 'drawing-id-2']));
+    });
+    
+    describe('clearSelectedDrawingIds', () => {
+      it('should dispatch a clearSelectedDrawingIds action', () => {
+        const mockStore = TestBed.inject(Store);
+        mockStore.dispatch = jasmine.createSpy('dispatch');
+        const subject = TestBed.inject(DrawingsFacade);
+  
+        subject.clearSelectedDrawingIds();
+  
+        expect(mockStore.dispatch).toHaveBeenCalledWith(new ClearSelectedDrawingIds());
+      });
     });
 
     it('should provide all drawing Ids', () => {

@@ -82,7 +82,10 @@
 </div>
 
 <div class="footer">
-  <div class="next-button">
+  <div class="drawing-list-actions" *ngIf="canShowDrawingActionPanel$ | async">
+    <mep-drawing-list-actions  (cancelDrawingListPanel)="oncancelDrawingListPanel($event)"></mep-drawing-list-actions>
+  </div>
+  <div class="next-button" [ngStyle]="{'margin-left':(canShowDrawingActionPanel$ | async) === true ? 'initial' : 'auto' }">
     <dx-button
       *ngIf="scheduleItemsFeatureFlag$ | async; else notScheduleItemsFeatureFlag"
       text="{{ 'drawings.scheduleItems' | transloco }}"

@@ -205,6 +205,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+    case DrawingsActionTypes.ClearSelectedDrawingIds: {
+      state = {
+        ...state,
+         selectedDrawingScaleId: null,
+        selectedDrawingIds: []
+      };
+      break;
+    }
   }
   return state;
 }
