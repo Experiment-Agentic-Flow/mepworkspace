@@ -97,6 +97,20 @@ export class ItemManagerComponent implements OnInit {
   ngAfterViewInit(): void {
   }
 
+  onActionItemClicked(action: string){
+    switch(action){
+      case "create":{
+        this.addNewClicked();
+      }
+      case "edit":{
+        //add edit method
+      }
+      case "delete":{
+        //add delete method
+      }
+    }
+  }
+
   onActivate(componentReference) {
     this.activeComponent = componentReference;
   }

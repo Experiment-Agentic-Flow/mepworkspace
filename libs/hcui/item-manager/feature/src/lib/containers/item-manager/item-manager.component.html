@@ -7,25 +7,10 @@
     </div>
 
     <div class="item-header">
-
       {{selectedFilter}} {{(header$ | async)== selectedFilter ? "" : header$ | async}}
- 
-
     </div>
 
-    <mep-action-bar
-      id="actionBar"
-      [showDelete]="selectedItemId$ | async"
-      [showEdit]="selectedItemId$ | async"
-      [showCreate]="showCreateListButton$ | async"
-      [createButtonText]="t('createList')"
-      [toolbarHeight]="55"
-  >
-
-  </mep-action-bar>
-
-
-    <!-- <ng-container *ngIf="this.isItemListUrl()">
+    <ng-container *ngIf="this.isItemListUrl()">
       <button 
         *ngIf="!(selectedItemId$ | async) || sidePanelOpen" 
         id="btnCreateCustomItem" 
@@ -38,34 +23,44 @@
         {{ t('createItem') }}
       </button>
       <button *ngIf="(selectedItemId$ | async) && !sidePanelOpen" id="deleteButton" class="t-button delete-button action-bar-button" (click)="deleteButtonClick()">{{t('delete')}}</button>
-    </ng-container> -->
-
-    <ng-container>
-     
-    
-  </ng-container>
+    </ng-container>
 
     <!-- <ng-container *ngIf="!this.isItemListUrl()">
-      <button id="editButton" class="t-input-icon t-input-icon-new ticons ticons-edit" (click)="editButtonClick()" lang={{browserLang}}></button>
+      <button *ngIf="selectedItemId$ | async" id="editNameButton" class="t-button secondary-color action-bar-button" (click)="editButtonClick()" lang={{browserLang}}>{{t('editName')}}</button>
       <button *ngIf="selectedItemId$ | async" id="deleteButton" class="t-button delete-button action-bar-button" (click)="deleteButtonClick()">{{t('delete')}}</button>
-    </ng-container> -->
+    </ng-container>
 
-    <!-- <ng-container *ngIf="(showCreateListButton$ | async)">
+    <ng-container *ngIf="(showCreateListButton$ | async)">
       <button class="btn btn-primary action-bar-button" id="createListButton" type="button" (click)="addNewClicked()" data-dismiss="selected" lang={{browserLang}}>
         {{ t('createList') }}
       </button>
     </ng-container> -->
+
+    <mep-action-bar
+    id="actionBar"
+    [showDelete]="selectedItemId$ | async"
+    [showEdit]="selectedItemId$ | async"
+    [showCreate]="showCreateListButton$ | async"
+    [createButtonText]="t('createList')"
+    [toolbarHeight]="55"
+    (actionItemClicked)="onActionItemClicked($event)"
+>
+
+</mep-action-bar>
 
     <ng-container class="dropdown" *ngIf="(showAddNewButtonWithDropDown$ | async) === true">
       <button class="btn btn-primary action-bar-button" id="itemMgrAddNewDropDown" type="button" data-toggle="dropdown" data-dismiss="selected" lang={{browserLang}}>
         {{ t('addNew') }}
       </button>
 
-      <!-- <div id="itemMgrAddNewDropDownMenu" class="dropdown-menu" lang={{browserLang}}>
+      <div id="itemMgrAddNewDropDownMenu" class="dropdown-menu" lang={{browserLang}}>
         <a id="addNewFolderOption" class="dropdown-item" (click)="addNewClicked('folder')">{{t('folder')}}</a>
         <a id="addNewItemListOption" class="dropdown-item" (click)="addNewClicked('itemList')">{{t('itemList')}}</a>
-      
-      </div> -->
+        <!-- leaving this for eventual accubid/import menu items -->
+        <!-- <div class="dropdown-divider"></div> -->
+        <!-- <a class="dropdown-item" routerLink="/mycontent">Library from Accubid</a> -->
+        <!-- <a class="dropdown-item" routerLink="/mycontent">Import from Excel</a> -->
+      </div>
     </ng-container>
   </div>
 

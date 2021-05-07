@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import notify from 'devextreme/ui/notify';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-action-bar',
@@ -8,22 +8,23 @@ import notify from 'devextreme/ui/notify';
 })
 export class ActionBarComponent implements OnInit {
 
+  browserLang: string;
+
   @Input() showEdit: boolean;
   @Input() showDelete: boolean;
   @Input() showCreate: boolean;
   @Input() createButtonText: string;
   @Input() toolbarHeight: string;
-  @Output() itemClicked = new EventEmitter();
-
+  @Output() actionItemClicked: EventEmitter<any> = new EventEmitter();
 
   constructor() { }
 
   ngOnInit(): void {
+    this.browserLang = getBrowserCultureLang();
   }
 
-  onItemClicked(e){
-    console.log(e);
-    this.itemClicked.emit();
+  onItemClicked(e){   
+    this.actionItemClicked.emit(e);
   }
 
 }
