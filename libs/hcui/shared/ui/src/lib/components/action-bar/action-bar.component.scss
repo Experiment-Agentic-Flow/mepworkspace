@@ -14,6 +14,7 @@
   position: inherit;  
   min-width: 20px;
   font-size: 18px;
+  margin-right: 8px;
 }
 
 #createButton {
@@ -26,7 +27,21 @@
   height:inherit !important;
 }
 
+.btn-disabled{
+  pointer-events: none;
+  color: $col_gray_2;
+}
 
+
+.tooltip{ 
+  background-color: gray;
+  color: white; 
+  
+}
+
+.dx-tooltip-wrapper  {  
+  background-color: rgb(255, 255, 145);  
+} 
 
 
 

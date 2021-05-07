@@ -25,10 +25,9 @@
       <button *ngIf="(selectedItemId$ | async) && !sidePanelOpen" id="deleteButton" class="t-button delete-button action-bar-button" (click)="deleteButtonClick()">{{t('delete')}}</button>
     </ng-container>
 
-    <mep-action-bar
+    <mep-action-bar *ngIf="showCreateListButton$ | async"
       id="actionToolBar"
-      [showDelete]="selectedItemId$ | async"
-      [showEdit]="selectedItemId$ | async"
+      [itemSelected]="selectedItemId$ | async"      
       [showCreate]="showCreateListButton$ | async"
       [createButtonText]="t('createList')"
       [toolbarHeight]="55"
