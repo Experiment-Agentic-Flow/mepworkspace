@@ -29,7 +29,7 @@ import { TakeoffSummaryModel } from '../models/takeoff-summary.model';
 import { TranslocoService } from '@ngneat/transloco';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ToastService } from '@hcworkspace/utils-common';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';

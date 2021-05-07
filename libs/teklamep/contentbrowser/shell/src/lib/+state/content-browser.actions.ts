@@ -2,8 +2,23 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { createAction, props } from '@ngrx/store';
-import { SearchFilterCategory } from '../models/search-filter-category';
+
+export const loadManufacturersAndCategories = createAction('[TreeView] LOAD_ALL_MANUFACTURERS_AND_CATEGORIES');
+
+export const loadManufacturerOrCategoryFilteredList = createAction(
+  '[TreeView] LOAD_MANUFACTURER_OR_CATEGORY_FILTERED_LIST',
+  props<{
+    categoryOrManufacturer: string;
+    filterValue: string;
+    componentGroup: string;
+    productClass: string;
+    productType: string;
+  }>()
+);
+
+export const loadDataByLevel = createAction('[TreeView] LOAD_DATA_BY_LEVEL');
 
 export const updateSelectedFilters = createAction(
   '[TreeView] UPDATE_SELECTED_FILTER_CATEGORIES',

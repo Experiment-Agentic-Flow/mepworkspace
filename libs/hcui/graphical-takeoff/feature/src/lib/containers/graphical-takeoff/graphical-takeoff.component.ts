@@ -7,9 +7,11 @@ import {
   EstimateLineItem,
   EstimateLineItemCreationConfig,
   WbsNode,
+  TakeoffMode
 } from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/hcui/drawings/data-access';
-import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
+import {  FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
@@ -22,7 +24,6 @@ import { distinctUntilChanged, filter, map, take, takeWhile } from 'rxjs/operato
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
-import { TakeoffMode } from '../../models/TakeoffMode';
 import * as _ from 'lodash';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
@@ -299,7 +300,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive),
-      filter((selectedItem) => !!selectedItem?.itemId)
+      filter((selectedItem) => !!selectedItem)
     )
     .subscribe((selectedItem) => {
       // Data coming from state should be treated as an immutable object, meaning we will have a new reference when
@@ -452,13 +453,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.clearQuantityInput();
           this.onCancelForm();
         }
-        if (this.takeoffMode === TakeoffMode.ExistingCustomItem) {
-          // During add item takeoff quantity values have been populating/lingering in the add custom item form
-          this.takeoffBottomPanel.graphicalTakeoffCustomItemsOverview.takeoffAddCustomItem.itemQuantity.clearQuantityInput();
-          this.takeoffAddItemComponent.itemQuantity.cancelForm();
-        }
-        if (this.takeoffMode === TakeoffMode.ContentSearch) {
-          // Resets values in add takeoff form then emits + calls onCancelForm()
+        else {
+          // Resets values in add takeoff form which then emits + calls onCancelForm()
           this.takeoffAddItemComponent.itemQuantity.cancelForm();
         }
         break;
@@ -535,6 +531,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
         this.isNoDrawing = this.activeDrawing.isDigitalDrawing === false;
         this.stateService.loadAllScales();
+
+        // Manage bottom panel for uploaded drawings
+        if(!this.isNoDrawing && selectedDrawing.scaleId && selectedDrawing.scaleId == "Not Set") {
+          this.closeActiveBottomPanel();
+          this.activeBottomPanel = null;
+        }
       }
     });
   }

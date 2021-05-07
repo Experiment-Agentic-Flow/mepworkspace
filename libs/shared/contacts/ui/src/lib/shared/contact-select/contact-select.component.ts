@@ -18,6 +18,12 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   @Input() allowMultipleSelection = false;
   @Input() addTag = false;
   @Input() placeholder = '';
+  @Input() set selectedContact(contact: Contact) {
+    this.contactSelectForm?.reset();
+    if (contact && Object.keys(contact).length !== 0) {
+      this.contactSelectForm?.get('selectedContactsFormControl')?.setValue([contact]);
+    }
+  }
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
   contactSelectForm: FormGroup;
@@ -99,11 +105,11 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
     const firstContactKey = [first.firstName, first.lastName, first.company].join(' ').trim();
     const secondContactKey = [second.firstName, second.lastName, second.company].join(' ').trim();
 
-    if(firstContactKey.toLocaleLowerCase() < secondContactKey.toLocaleLowerCase()) {
+    if (firstContactKey.toLocaleLowerCase() < secondContactKey.toLocaleLowerCase()) {
       return -1;
     }
-    
-    if(firstContactKey.toLocaleLowerCase() > secondContactKey.toLocaleLowerCase()) {
+
+    if (firstContactKey.toLocaleLowerCase() > secondContactKey.toLocaleLowerCase()) {
       return 1;
     }
 
@@ -126,7 +132,8 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   onSelectionChanged(event) {
     //for single selection the change event will be emited onAdd.
     //check allowMultipleSelection to avoid emit twice the same event
-    if (this.allowMultipleSelection) {
+    //check event lenght to emit empty when clearing selection
+    if (this.allowMultipleSelection || !event.length) {
       this.selectedContactsChange.emit(event);
     }
   }
