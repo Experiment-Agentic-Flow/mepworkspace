@@ -5,7 +5,7 @@ import { DrawingListModel } from './drawing-list.model';
 import { custom, alert } from 'devextreme/ui/dialog';
 import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { Observable, of, combineLatest, BehaviorSubject } from 'rxjs';
-import { map, switchMap, take, takeWhile } from 'rxjs/operators';
+import { switchMap, take, takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 
