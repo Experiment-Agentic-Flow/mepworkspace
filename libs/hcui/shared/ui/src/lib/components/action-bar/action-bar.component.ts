@@ -1,4 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import notify from 'devextreme/ui/notify';
 
 @Component({
   selector: 'mep-action-bar',
@@ -11,11 +12,18 @@ export class ActionBarComponent implements OnInit {
   @Input() showDelete: boolean;
   @Input() showCreate: boolean;
   @Input() createButtonText: string;
+  @Input() toolbarHeight: string;
+  @Output() itemClicked = new EventEmitter();
 
 
   constructor() { }
 
   ngOnInit(): void {
+  }
+
+  onItemClicked(e){
+    console.log(e);
+    this.itemClicked.emit();
   }
 
 }

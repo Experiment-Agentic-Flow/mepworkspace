@@ -58,6 +58,7 @@
 .actionButton{
   position: inherit;  
   min-width: 20px;
+  font-size: 18px;
 }
 
 #actionButtons{
@@ -84,7 +85,9 @@
   
 }
 
-
+::ng-deep .dx-toolbar .dx-toolbar-items-container{
+  height:inherit !important;
+}
 
 .item-manager-content {
   display: flex;
