@@ -4,7 +4,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from 
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
+import { AnnotationObjectInfo, CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import {
   AuditTrailRecord,
   CANVAS_CALLBACK,
@@ -130,13 +130,17 @@ describe('GraphicalTakeoffComponent', () => {
     }
   }
 
+  let annotationObjectInfo : Partial<AnnotationObjectInfo>;
+
   beforeEach(
     waitForAsync(() => {
+      annotationObjectInfo = {};
+
       const toolsServiceStub = <any>{
         buildSimpleCommand: () => { },
         buildAddTakeoffCommand: () => { },
         buildDeleteTakeoffCommand: () => { },
-        getCanvasTools: (licenseType, detached) => {
+        getCanvasTools: () => {
           const tools: Array<CanvasCommand> = [
             // View Tools
             {
@@ -432,6 +436,7 @@ describe('GraphicalTakeoffComponent', () => {
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
           { provide: ToolsService, useFactory: () => toolsServiceStub },
           { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
           { provide: StateService, useFactory: () => stateServiceStub },
@@ -2746,11 +2751,11 @@ describe('GraphicalTakeoffComponent', () => {
       expect(saveSpy).not.toHaveBeenCalled();
     });
 
-    using.cases('rectangle','circle','arrow','stickyNote')
-    .it('should save a non-takeoff annotation by checking the group type, building an annotation group, and calling saveNonTakeoffAnnotations', (shapeName) => {
+    it('should save a non-takeoff annotation by building an annotation group, and calling saveNonTakeoffAnnotations', () => {
+      annotationObjectInfo.isTakeoffType = () => false;
       const stateService = TestBed.inject(StateService);
       const saveSpy = spyOn(stateService, 'saveNonTakeoffAnnotations');
-      const mockObject = <any>{ groupType: shapeName, groupId: "a1", id: "foo42" };
+      const mockObject = <any>{ groupType: 'shapeName', groupId: "a1", id: "foo42" };
       const mockCanvasObjects = [mockObject, { ...mockObject, id: "foo43" }];
       const fakeEvent = { action: "save", data: { objects: mockCanvasObjects , options: {runEnded: false, isNew: false}} };
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -2776,11 +2781,11 @@ describe('GraphicalTakeoffComponent', () => {
       expect(extractSpy).toHaveBeenCalledWith(mockCanvasObjects, false);
     });
 
-    using.cases(['asdf'], null)
-    .it('should NOT save a non-takeoff annotation by if the group type does not match a proper shape or tool name', (shapeName) => {
+    it('should NOT save a takeoff annotation', () => {
+      annotationObjectInfo.isTakeoffType = () => true;
       const stateService = TestBed.inject(StateService);
       const saveSpy = spyOn(stateService, 'saveNonTakeoffAnnotations');
-      const mockObject = <any>{ groupType: shapeName, groupId: "a1", id: "foo42" };
+      const mockObject = <any>{ groupType: 'shapeName', groupId: "a1", id: "foo42" };
       const mockCanvasObjects = [mockObject, { ...mockObject, id: "foo43" }];
       const fakeEvent = { action: "save", data: { objects: mockCanvasObjects , options: {runEnded: true, isNew: false}} };
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -2794,6 +2799,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should call updateAnnotationGroup if runEnded is false and isNew is false', () => {
+      annotationObjectInfo.isTakeoffType = () => true;
       const mockObject = <any>{ groupType: "connected-line", groupId: "a1", id: "foo42" };
       const mockCanvasObjects = [mockObject, { ...mockObject, id: "foo43" }];
       const fakeEvent = { action: "save", data: { objects: mockCanvasObjects , options: {runEnded: false, isNew: false}} };

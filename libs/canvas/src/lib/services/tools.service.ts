@@ -6,13 +6,18 @@ import {
   CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY,
   CANVAS_OBJECT_GROUP_TYPE, KEY_BINDING_ACTION
 } from '@hcworkspace/data-models/estimate-models';
+import { take } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ToolsService {
+  private newCanvasFramework = false;
 
-  constructor(private translocoService: TranslocoService) { }
+  constructor(stateService: StateService, private translocoService: TranslocoService) {
+    stateService.newCanvasFramework$.pipe(take(1)).subscribe((x) => (this.newCanvasFramework = x));
+  }
 
   buildCommand(request: CanvasCommandRequest): Observable<CanvasCommand> {
     let command = null;
@@ -67,12 +72,6 @@ export class ToolsService {
     };
     return command;
   }
-
-  // getAllTools(): Observable<CanvasCommand[]> {
-  //   return this.httpClient.get<CanvasCommand[]>(this.env.toolsURI).pipe(
-  //     catchError(this.handleError('getAllTools', []))
-  //   );
-  // }
 
   buildAddTakeoffCommand(data) {
     const styleArgs = this.createStyleArgs(data);
@@ -170,23 +169,9 @@ export class ToolsService {
     return [CANVAS_OBJECT_GROUP_TYPE.pointGroup, CANVAS_OBJECT_GROUP_TYPE.dimensionLine];
   }
 
-  // TODO Move this to the API
-  // tool format is below
-  // TOOL_TYPE and COMMAND are in common/constants.js
-  // toggles have extra props, see below showShadows
-  // mode has extra prop (default)
-  // {
-  //    id: 1,
-  //    type: TOOL_TYPE.annotation,
-  //    command: COMMAND.drawAnnotation,
-  //    name: "Select Polygon Area",
-  //    tool: { name: "connectedPolygon", selectMode: true },
-  //    cssIcon: null,
-  //    svgIcon: "/img/icon-select-area.svg",
-  //    enabled: true,
-  //    hotkey: null,
-  //    order: 1
-  // }
+  /**
+   * @returns tools for **old** graphical takeoff
+   */
   getTools(licenseType, detached) {
     let tools: Array<CanvasCommand> = [
       // View Tools
@@ -340,21 +325,6 @@ export class ToolsService {
       //   hotkey: KEY_BINDING_ACTION.length,
       //   order: 10,
       //   takeoff: true
-      // },
-      // {
-      //   // Polygon Annotation Tool
-      //   id: '10',
-      //   type: TOOL_TYPE.annotation,
-      //   command: COMMAND.drawAnnotation,
-      //   category: TOOL_CATEGORY.annotations,
-      //   name: 'Polygon',
-      //   tool: { name: 'connectedPolygon' },
-      //   cssIcon: 'fas fa-draw-polygon', // "fa fa-map-o",
-      //   svgIcon: null, // '/img/polygon.svg',
-      //   enabled: false,
-      //   active: false,
-      //   hotkey: KEY_BINDING_ACTION.polygon,
-      //   order: 13
       // },
       {
         // Rectangle Annotation Tool
@@ -596,8 +566,10 @@ export class ToolsService {
     return tools;
   }
 
-  //To be used within the new graphical takeoff
-  getCanvasTools(licenseType, detached) {
+  /**
+   * @returns tools for **new** graphical takeoff
+   */
+  getCanvasTools() {
     let tools: Array<CanvasCommand> = [
       // View Tools
       {
@@ -796,10 +768,21 @@ export class ToolsService {
       },
     ];
 
-    if (detached) {
-      // need to remove takeoff Tools that require a signalR connection
-      tools = tools.filter(function (obj) {
-        return obj.takeoff !== true;
+    if (this.newCanvasFramework) {
+      tools.push({
+        // Polygon Annotation Tool
+        id: 'canvasToolPolygon',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.polygon'),
+        tool: { name: CANVAS_OBJECT_GROUP_TYPE.connectedPolygon },
+        cssIcon: 'fas fa-draw-polygon',
+        enabled: true,
+        active: false,
+        hotkey: KEY_BINDING_ACTION.polygon,
+        order: 13, // TODO: order is not used
       });
     }
 

@@ -27,6 +27,8 @@ import { HotkeyModule } from 'angular2-hotkeys';
 import { DrawingsStateService } from './module-services/drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
+import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
+import { CanvasStateService } from './module-services/canvas-state.service';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { StateService as PurchaseOrdersStateServiceInterface } from '@hcworkspace/hcui/purchase-orders/feature';
@@ -225,6 +227,10 @@ import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/h
     {
       provide: DirectCostsStateServiceInterface,
       useExisting: DirectCostsStateService
+    },
+    {
+      provide: CanvasStateServiceInterface,
+      useExisting: CanvasStateService,
     },
 
     OrchestrationFacade
