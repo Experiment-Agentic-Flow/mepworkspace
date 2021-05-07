@@ -6,7 +6,6 @@ import { ContractStatus } from '../models/contract-status';
 import { ContractsService } from './contracts.service';
 
 describe('ContactsService', () => {
-  let injector: TestBed;
   const uri = 'http://contractsUri';
   const config: ContractsDataAccessConfig = <any>{};
 

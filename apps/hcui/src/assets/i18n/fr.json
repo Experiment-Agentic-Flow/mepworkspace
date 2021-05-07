@@ -1498,7 +1498,8 @@
       "creationDate": "Date de création",
       "status": "Statut"
     },
-    "failedLoadContracts": "Erreur lors du chargement des contrats"
+    "failedLoadContracts": "Erreur lors du chargement des contrats",
+    "failedCreateContract": "Erreur lors de l'enregistrement du contrat"
   },
   "estimateExport": {
     "finalPricing": {
