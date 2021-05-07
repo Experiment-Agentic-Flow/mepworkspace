@@ -6048,7 +6048,7 @@
             "karmaConfig": "libs/shared/mep-license/feature/karma.conf.js"
           },
           "outputs": [
-            "testreports/hcui-mep-license-feature"
+            "testreports/shared-mep-license-feature"
           ]
         }
       },
