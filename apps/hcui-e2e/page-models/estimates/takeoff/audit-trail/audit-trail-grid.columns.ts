@@ -45,8 +45,8 @@ export const AuditTrailGridSwissColumns: AuditTrailGridColumns = {
 export const AuditTrailGridUKColumns: AuditTrailGridColumns = {
     CatalogNumber: 'catalogNumber',
     ItemDescription: 'itemDescription',
-    WorkBreakdown: 'workBreakdown1',
     Size: 'sizeString',
+    WorkBreakdown: 'workBreakdown1',
     Quantity: 'quantity',
     Price: 'unitPrice',
     DiscountMultiplier: 'discountMultiplier',
@@ -60,8 +60,8 @@ export const AuditTrailGridUKColumns: AuditTrailGridColumns = {
 export const AuditTrailGridUSElectricalColumns: AuditTrailGridColumns = {
     CatalogNumber: 'catalogNumber',
     ItemDescription: 'itemDescription',
-    WorkBreakdown: 'workBreakdown1',
     Size: 'sizeString',
+    WorkBreakdown: 'workBreakdown1',
     Quantity: 'quantity',
     Price: 'unitPrice',
     DiscountMultiplier: 'discountMultiplier',
