@@ -7,9 +7,9 @@ export const AuditTrailTest1Data = {
 }
 
 export const AuditTrailTest2Data={
-    AuditTrailTestItem1UK: ['ABC123', 'CustomItem1', '', '1x2x3', '7.00', '10.00', '1.000', '10.00', '2.000', '1', '70.00', '14.000'],
+    AuditTrailTestItem1UK: ['ABC123', 'CustomItem1', '1x2x3', '', '7.00', '10.00', '1.000', '10.00', '2.000', '1', '70.00', '14.000'],
     AuditTrailTestItem1Swiss: ['ABC123', 'SwissCustomItem1', '', '7.00', '10.00', '1.000', '10.00', '2.000', '1', '70.00', '14.000'],
-    AuditTrailTestItem1US: ['ABC123', 'CustomItem1', '', '1x2x3', '7.00', '10.00', '1.000', '10.00', '2.000', '1', '70.00', '14.000'],
+    AuditTrailTestItem1US: ['ABC123', 'CustomItem1', '1x2x3', '', '7.00', '10.00', '1.000', '10.00', '2.000', '1', '70.00', '14.000'],
     AuditTrailTestItem2: ['ABC123', 'CustomItem1', '1x2x3', '10.00', '10.00', '3.000', '30.00', '2.000', '1', '300.00', '20.000'],
     AuditTrailTestItem3: ['ABC123', 'CustomItem1', '1x2x3', '5.00', '10.00', '3.000', '30.00', '2.000', '1', '150.00', '10.000'],
     AuditTrailTestItem4: ['ABC123', 'CustomItem1', '1x2x3', '10.00', '10.00', '5.000', '50.00', '2.000', '1', '500.00', '20.000'],

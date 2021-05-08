@@ -114,6 +114,7 @@
   "CustomItemSizeThreeUpdated": "11",
   "CustomItemSizeUpdated": "6x8x11",
   "CustomItemEmptySize": "",
+  "CustomItemEmptyWorkBreakdown": "",
   "CustomItemMaterialInitial": "Custom Material Initial",
   "CustomItemMaterialUpdated": "Custom Material Updated",
   "CustomItemMItemTypeInitial": "Custom Item Type Initial",
