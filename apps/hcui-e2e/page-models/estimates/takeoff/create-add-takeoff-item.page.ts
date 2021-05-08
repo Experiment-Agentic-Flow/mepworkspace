@@ -50,7 +50,8 @@ export class CreateAndAddTakeoffItemPage {
     catalogNumberInputBox = element(by.id('txtCatalogNumber'));
     quantity = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
     quantityInputBox = this.quantity.element(by.css('input[class="dx-texteditor-input"]'));
-    takeoffItemQuantityInputBox = element(by.id('quantityInput-takeoff-add-item'));
+    takeoffItemQuantity = element(by.id('quantityInput-takeoff-add-item'));
+    takeoffItemQuantityInputBox = this.takeoffItemQuantity.element(by.css('input[class="dx-texteditor-input"]'));
     quantityClearButton = element(by.id('customItemSidePanel')).element(by.id('quantityInputClearBtn'));
     takeoffitemquantityClearButton = element(by.id('addTakeoffItemSlider')).element(by.id('quantityInputClearBtn'));
     itemIsDropDown = element(by.id('customItemSidePanel')).element(by.id('measureTypeSelect'));
