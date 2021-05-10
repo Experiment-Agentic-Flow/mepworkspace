@@ -27,7 +27,7 @@ import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access'
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 import { MockComponent } from 'ng-mocks';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
-import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { StateService } from '../../application-services/state.service';
 import { FormBuilder } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { NoItemsComponent } from '../no-items/no-items.component';
@@ -169,7 +169,7 @@ describe('ItemManagerListComponent', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub},
         { provide: ActivatedRoute, useValue: activatedRouteMock },
-        { provide: ItemManagerStateService, useValue: itemManagerStateServiceStub }
+        { provide: StateService, useValue: itemManagerStateServiceStub }
       ]
     })
     .compileComponents();

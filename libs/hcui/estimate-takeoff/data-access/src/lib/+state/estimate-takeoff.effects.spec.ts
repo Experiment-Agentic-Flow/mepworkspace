@@ -21,7 +21,8 @@ describe('EstimateTakeoffEffects', () => {
       createEstimateLineItem() { },
       deleteEstimateLineItem() { },
       calculateAssemblyPriceLabor() {return of()},
-      updateEstimateLineItemQuantity(){return of()}
+      updateEstimateLineItemQuantity(){return of()},
+      reloadItems() {}
     };
 
     let toastServiceStub: ToastService = <any>{
@@ -218,6 +219,22 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       expect(createToastSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteEstimateLineItemSuccess$', () => {
+    it('should call reloadItems() method and dispatch deleteEstimateLineItemReloadSuccess()', () => {
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = spyOn(estimateItemService, 'reloadItems');
+
+      actions$.next(EstimateTakeoffActions.deleteEstimateLineItemSuccess());
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.deleteEstimateLineItemSuccess$.subscribe(action => emits.push(action));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteEstimateLineItemReloadSuccess());
+      expect(serviceSpy).toHaveBeenCalled();
     });
   });
 
