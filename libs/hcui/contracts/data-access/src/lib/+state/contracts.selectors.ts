@@ -10,8 +10,19 @@ const getLoadedContractsStatus = createSelector(
   getContractsState,
   state => state.contractsLoaded
 );
+const getStatus = createSelector(
+  getContractsState,
+  state => state.isBusy
+);
+const getStatusPanel = createSelector(
+  getContractsState,
+  state => state.isPanelOpen
+);
+
 
 export const contractsQuery = {
   getContracts,
-  getLoadedContractsStatus
+  getLoadedContractsStatus,
+  getStatusPanel,
+  getStatus,
 };
