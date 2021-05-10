@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ContractPanelComponent } from './contract-panel.component';
 import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
@@ -8,6 +8,8 @@ import { MockComponent } from 'ng-mocks';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ContractStatus } from './contract-status.model';
+import { Contract } from '@hcworkspace/data-models/estimate-models';
+
 @Component({
   selector: 'mep-slider-panel',
   template: ` <ng-container>
@@ -23,6 +25,9 @@ export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent
 }
 
 describe('ContractPanelComponent', () => {
+  let component: ContractPanelComponent;
+  let fixture: ComponentFixture<ContractPanelComponent>;
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ReactiveFormsModule, TranslocoTestingModule],
@@ -38,18 +43,32 @@ describe('ContractPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Panel Open' , () => {
+  it('should show a medium spinner when configured as busy', () => {
+    const fixture = TestBed.createComponent(ContractPanelComponent);
+    const component = fixture.componentInstance;
+    component.showBusy = true;
+
+    fixture.detectChanges();
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+
+    expect(sliderPanel.showMepBusy).toBeTruthy();
+    expect(sliderPanel.mepBusySize).toEqual('medium');
+  });
+
+  describe('Panel Open', () => {
     it('should show the panel when the input binding is updated to be opened', () => {
       const fixture = TestBed.createComponent(ContractPanelComponent);
       fixture.componentInstance.opened = false;
       fixture.detectChanges();
-  
+
       fixture.componentInstance.opened = true;
       fixture.detectChanges();
-  
+
       const sliderPanel = fixture.debugElement.query(By.directive(SliderPanelComponent))
         .componentInstance as SliderPanelComponent;
-  
+
       expect(sliderPanel.isOpen).toBeTruthy();
     });
 
@@ -58,26 +77,26 @@ describe('ContractPanelComponent', () => {
       const component = fixture.componentInstance;
       component.hasSubmit = true;
       fixture.detectChanges();
-      
+
       // Act
       component.onSliderOpened();
 
       expect(fixture.componentInstance.hasSubmit).toBeFalsy();
     });
   });
-  
+
   describe('Panel Close', () => {
     it('should close the panel when the input binding is updated to be closed', () => {
       const fixture = TestBed.createComponent(ContractPanelComponent);
       fixture.componentInstance.opened = true;
       fixture.detectChanges();
-  
+
       fixture.componentInstance.opened = false;
       fixture.detectChanges();
-  
+
       const sliderPanel = fixture.debugElement.query(By.directive(SliderPanelComponent))
         .componentInstance as SliderPanelComponent;
-  
+
       expect(sliderPanel.isOpen).toBe(false);
     });
 
@@ -85,7 +104,7 @@ describe('ContractPanelComponent', () => {
       const fixture = TestBed.createComponent(ContractPanelComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.openedChange.emit = jasmine.createSpy('emit');
+      component.panelClosed.emit = jasmine.createSpy('emit');
 
       // Act
       fixture.debugElement.query(By.css('#cancelContract')).nativeElement.click();
@@ -93,17 +112,17 @@ describe('ContractPanelComponent', () => {
 
       const sliderPanel = fixture.debugElement.query(By.directive(SliderPanelComponent))
         .componentInstance as SliderPanelComponent;
-      
+
       expect(sliderPanel.isOpen).toBeFalsy();
       expect(component.opened).toBeFalsy();
-      expect(component.openedChange.emit).toHaveBeenCalled();
+      expect(component.panelClosed.emit).toHaveBeenCalled();
     });
 
     it('should close the panel when the X button is clicked', () => {
       const fixture = TestBed.createComponent(ContractPanelComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.openedChange.emit = jasmine.createSpy('emit');
+      component.panelClosed.emit = jasmine.createSpy('emit');
 
       // Act
       fixture.debugElement.query(By.css('#cancelContract')).nativeElement.click();
@@ -112,12 +131,12 @@ describe('ContractPanelComponent', () => {
       const sliderPanel = fixture.debugElement.query(By.directive(SliderPanelComponent))
         .componentInstance as SliderPanelComponent;
       sliderPanel.close.emit();
-      
+
       expect(sliderPanel.isOpen).toBeFalsy();
       expect(component.opened).toBeFalsy();
-      expect(component.openedChange.emit).toHaveBeenCalled();
+      expect(component.panelClosed.emit).toHaveBeenCalled();
     });
-  })
+  });
 
   describe('Contract Form: General', () => {
     describe('Contract ID', () => {
@@ -125,17 +144,17 @@ describe('ContractPanelComponent', () => {
         const fixture = TestBed.createComponent(ContractPanelComponent);
         fixture.detectChanges();
         const contractId = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
-  
+
         expect(contractId.placeholder).toEqual('en.contracts.contractsPanel.contractIdPlaceholder');
       });
     });
-  
+
     describe('Contract Name', () => {
       it('should display placeholder text when empty', () => {
         const fixture = TestBed.createComponent(ContractPanelComponent);
         fixture.detectChanges();
         const contractName = fixture.debugElement.query(By.css('#contractName')).nativeElement as HTMLInputElement;
-  
+
         expect(contractName.placeholder).toEqual('en.contracts.contractsPanel.contractNamePlaceholder');
       });
     });
@@ -184,7 +203,7 @@ describe('ContractPanelComponent', () => {
       });
     });
   });
- 
+
   describe('Contract Form: Add', () => {
     it('should display the "create contracts" title', () => {
       const fixture = TestBed.createComponent(ContractPanelComponent);
@@ -210,7 +229,7 @@ describe('ContractPanelComponent', () => {
       it('should be focused when the panel is opened', () => {
         const fixture = TestBed.createComponent(ContractPanelComponent);
         fixture.detectChanges();
-        
+
         const contractId = fixture.debugElement.query(By.css('#contractId'));
         contractId.nativeElement.focus = jasmine.createSpy('focus');
 
@@ -313,6 +332,55 @@ describe('ContractPanelComponent', () => {
         expect(fixture.componentInstance.selectedStatus).toEqual(ContractStatus.InProgress);
         expect(fixture.componentInstance.contractForm.get('contractStatus').value).toEqual(ContractStatus.InProgress);
       });
+    });
+  });
+
+  describe('On Submit', () => {
+    it('should emit createContract event when Create button is pressed ', () => {
+      const fixture = TestBed.createComponent(ContractPanelComponent);
+      const component = fixture.componentInstance;
+      component.opened = true;
+
+      fixture.detectChanges();
+
+      const contract: Contract = {
+        id: 'testId',
+        description: 'testDescription',
+        name: 'testName',
+        creationDate: null,
+        status: <any>ContractStatus.Complete,
+      };
+
+      const contractIdInput = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
+      contractIdInput.value = contract.id;
+      contractIdInput.dispatchEvent(new Event('input'));
+
+      const contractDescriptionInput = fixture.debugElement.query(By.css('#contractDescription'))
+        .nativeElement as HTMLTextAreaElement;
+      contractDescriptionInput.value = contract.description;
+      contractDescriptionInput.dispatchEvent(new Event('input'));
+
+      const contractNameInput = fixture.debugElement.query(By.css('#contractName')).nativeElement as HTMLInputElement;
+      contractNameInput.value = contract.name;
+      contractNameInput.dispatchEvent(new Event('input'));
+
+      component.selectedStatus = ContractStatus.Complete;
+      fixture.detectChanges();
+
+      spyOn(component.createContract, 'emit');
+      component.onSubmit();
+
+      expect(component.createContract.emit).toHaveBeenCalledWith(contract);
+      expect(component.createContract.emit).toHaveBeenCalledTimes(1);
+    });
+
+    it('should close the slider when the form is submitted', () => {
+      fixture = TestBed.createComponent(ContractPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.onSubmit();
+
+      expect(component.opened).toBeFalsy();
     });
   });
 });

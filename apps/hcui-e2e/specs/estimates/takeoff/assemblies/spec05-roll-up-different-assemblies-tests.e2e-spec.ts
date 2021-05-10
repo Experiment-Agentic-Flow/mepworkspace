@@ -37,6 +37,7 @@ describe('Full screen takeoff, Roll up common items from different assemblies te
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new NavigationHelper().DirectlyTo(PagesResources.EstimateTakeoff);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel Strut 4 x Beam Clamp + Bolt + Washer', '10.00');
+            await browser.sleep(2500);
             await new TakeoffHelper().takeoffSearchedItem(ContentSourceResources.Assemblies, 'Steel 4 x Beam Clamp + Bolt + Washer', '2.00');
         })
 
@@ -47,8 +48,9 @@ describe('Full screen takeoff, Roll up common items from different assemblies te
         })
 
         it('should display correct items in audit trail grid', async () => {
-            expect(await new AuditTrailPage().gridUSElectrical.getAllCellValuesForRow(1)).toEqual(AuditTrailTest1Data.AuditTrailGridItem4);
+            await browser.sleep(1000);
             expect(await new AuditTrailPage().gridUSElectrical.getAllCellValuesForRow(2)).toEqual(AuditTrailTest1Data.AuditTrailGridItem1);
+            expect(await new AuditTrailPage().gridUSElectrical.getAllCellValuesForRow(1)).toEqual(AuditTrailTest1Data.AuditTrailGridItem4);
         })
 
         it('should display correct number of items in summary grid', async () => {

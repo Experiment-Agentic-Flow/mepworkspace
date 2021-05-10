@@ -1,15 +1,20 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { Contract } from '../models/contract';
+import { HttpClient } from '@angular/common/http';
+import { ContractsDataAccessConfig } from '../config/contracts.config';
 import { ContractStatus } from '../models/contract-status';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ContractsService {
   mockedContracts: Contract[];
 
-  constructor() {
+  constructor(
+    private contractsConfig: ContractsDataAccessConfig, 
+    private httpClient: HttpClient
+  ) {
     this.mockedContracts = [
       {
         id: '1',
@@ -34,9 +39,13 @@ export class ContractsService {
         status: ContractStatus.DoneArchived
       }
     ];
-  }
+  }    
 
   getContracts(): Observable<Contract[]> {
     return of(this.mockedContracts);
+  }
+
+  createContract(contract: Contract): Observable<Contract> {
+    return this.httpClient.post<Contract>(`${this.contractsConfig.contractsURI}/contracts`, contract);
   }
 }

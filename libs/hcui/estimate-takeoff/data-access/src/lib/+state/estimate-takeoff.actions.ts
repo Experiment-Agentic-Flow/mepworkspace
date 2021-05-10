@@ -73,6 +73,10 @@ export const deleteEstimateLineItemSuccess = createAction(
   '[EstimateTakeoff] Delete EstimateLineItem Success'
 );
 
+export const deleteEstimateLineItemReloadSuccess = createAction(
+  '[EstimateTakeoff] Delete EstimateLineItem Reload Success'
+);
+
 const estimateTakeoffActions = union({
   setActivateTakeoff,
   toggleAddTakeoffItemSlider,
@@ -89,7 +93,8 @@ const estimateTakeoffActions = union({
   updateEstimateLineItemQuantity,
   updateEstimateLineItemQuantitySuccess,
   deleteEstimateLineItem,
-  deleteEstimateLineItemSuccess
+  deleteEstimateLineItemSuccess,
+  deleteEstimateLineItemReloadSuccess
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

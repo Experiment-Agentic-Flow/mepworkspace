@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ContractsActions from './contracts.actions';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { catchError, concatMap, exhaustMap, map, switchMap } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -25,7 +25,22 @@ export class ContractsEffects {
           map((contracts: Contract[]) => ContractsActions.loadContractsSuccess({ payload: contracts })),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('contracts.failedLoadContracts'));
-            return of(ContractsActions.contractsError());
+            return of(ContractsActions.loadContractsFailure());
+          })
+        );
+      })
+    )
+  );
+
+  createContract$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContractsActions.createContract),
+      exhaustMap((action) => {
+        return this.contractsService.createContract(action.payload).pipe(
+          map((createdContract: Contract) => ContractsActions.createContractSuccess({ payload: createdContract })),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('contracts.failedCreateContract'));
+            return of(ContractsActions.createContractFailure());
           })
         );
       })

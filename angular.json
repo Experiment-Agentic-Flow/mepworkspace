@@ -954,7 +954,7 @@
             "scripts": [],
             "assets": []
           },
-          "outputs":["testreports/livecountcustomelements"]
+          "outputs": ["testreports/livecountcustomelements"]
         }
       }
     },
@@ -5464,10 +5464,7 @@
               "apps/livecount/src/styles.scss"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies": [
-              "devextreme",
-              "flat"
-            ]
+            "allowedCommonJsDependencies": ["devextreme", "flat"]
           },
           "configurations": {
             "dev": {
@@ -5595,7 +5592,7 @@
             "scripts": [],
             "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"]
           },
-          "outputs":["testreports/livecount"]
+          "outputs": ["testreports/livecount"]
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -5878,7 +5875,37 @@
             "main": "libs/hcui/wbs/feature/src/test.ts",
             "tsConfig": "libs/hcui/wbs/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/wbs/feature/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-wbs-feature"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-takeoff-ui": {
+      "projectType": "library",
+      "root": "libs/hcui/takeoff/ui",
+      "sourceRoot": "libs/hcui/takeoff/ui/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/hcui/takeoff/ui/tsconfig.lib.json", "libs/hcui/takeoff/ui/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hcui/takeoff/ui/**/*"]
           }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/takeoff/ui/src/test.ts",
+            "tsConfig": "libs/hcui/takeoff/ui/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/takeoff/ui/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-takeoff-ui"]
         }
       },
       "schematics": {
@@ -5984,7 +6011,7 @@
             "karmaConfig": "libs/shared/mep-license/data-access/karma.conf.js"
           },
           "outputs": [
-            "testreports/hcui-mep-license-data-access"
+            "testreports/shared-mep-license-data-access"
           ]
         }
       },
@@ -6021,7 +6048,7 @@
             "karmaConfig": "libs/shared/mep-license/feature/karma.conf.js"
           },
           "outputs": [
-            "testreports/hcui-mep-license-feature"
+            "testreports/shared-mep-license-feature"
           ]
         }
       },
