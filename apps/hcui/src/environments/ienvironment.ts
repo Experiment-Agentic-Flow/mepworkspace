@@ -25,6 +25,7 @@ export interface IEnvironment {
     readonly contactsURI: string;
     readonly contractManagementAppURI: string;
     readonly contractManagementURI: string;
+    readonly contractsURI: string;
     readonly directCostURI: string;
     readonly drawingConvertURI: string;
     readonly drawingScalesURI: string;
@@ -91,6 +92,7 @@ export class IEnvironmentTest implements IEnvironment {
     contactsURI = null;
     contractManagementAppURI = null;
     contractManagementURI = null;
+    contractsURI = null;
     directCostURI = null;
     drawingConvertURI = null;
     drawingScalesURI = null;

@@ -26,6 +26,7 @@ export interface DrawingsState {
   //Conversion Serverless PoC
   pendingConversions: UploadRequestResponse[],
   conversionResults: ConversionResult[];
+  selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
 }
 
 export const initialState: DrawingsState = {
@@ -39,7 +40,8 @@ export const initialState: DrawingsState = {
 
   //Conversion Serverless PoC
   pendingConversions: null,
-  conversionResults: null
+  conversionResults: null,
+  selectedDrawingIds: []
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -74,7 +76,8 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.LoadDrawings: {
       state = {
         ...state,
-        selectedDrawingScaleId: null
+        selectedDrawingScaleId: null,
+        selectedDrawingIds: []
       };
       break;
     }
@@ -204,6 +207,21 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         ...state,
         uoms: action.payload,
         scalesLoaded: true
+      };
+      break;
+    }    
+    case DrawingsActionTypes.SelectDrawingIds: {
+      state = {
+        ...state,
+        selectedDrawingIds: action.drawingIds
+      };
+      break;
+    }
+    case DrawingsActionTypes.ClearSelectedDrawingIds: {
+      state = {
+        ...state,
+         selectedDrawingScaleId: null,
+        selectedDrawingIds: []
       };
       break;
     }
