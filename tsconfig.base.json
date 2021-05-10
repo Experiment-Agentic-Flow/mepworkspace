@@ -83,7 +83,6 @@
       "@hcworkspace/teklamep/systemmanager/util": ["libs/teklamep/systemmanager/util/src/index.ts"],
       "@hcworkspace/hcui/picklist/data-access": ["libs/hcui/picklist/data-access/src/index.ts"],
       "@hcworkspace/hcui/picklist/feature": ["libs/hcui/picklist/feature/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/data-access": ["libs/hcui/takeoff/data-access/src/index.ts"],
       "@hcworkspace/hcui/item-manager/data-access": ["libs/hcui/item-manager/data-access/src/index.ts"],
       "@hcworkspace/hcui/item-manager/feature": ["libs/hcui/item-manager/feature/src/index.ts"],
       "@hcworkspace/hcui/summary/feature": ["libs/hcui/summary/feature/src/index.ts"],
@@ -145,7 +144,8 @@
       "@hcworkspace/shared/drawings/feature": ["libs/shared/drawings/feature/src/index.ts"],
       "@hcworkspace/shared/drawings/data-access": ["libs/shared/drawings/data-access/src/index.ts"],
       "@hcworkspace/shared/mep-license/data-access": ["libs/shared/mep-license/data-access/src/index.ts"],
-      "@hcworkspace/shared/mep-license/feature": ["libs/shared/mep-license/feature/src/index.ts"]
+      "@hcworkspace/shared/mep-license/feature": ["libs/shared/mep-license/feature/src/index.ts"],
+      "@hcworkspace/hcui/old-takeoff/data-access": ["libs/hcui/old-takeoff/data-access/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
