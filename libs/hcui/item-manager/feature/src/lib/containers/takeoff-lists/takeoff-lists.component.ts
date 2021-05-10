@@ -5,7 +5,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable, of } from 'rxjs';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
 import { take, takeWhile } from 'rxjs/operators';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
@@ -20,6 +20,7 @@ import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 })
 export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
   @ViewChild('ItemManagerModal') modal: DxPopupComponent;
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   
   companyIndustry = "";
   favouriteLists$: Observable<FavoriteViewModel[]>;
@@ -171,12 +172,18 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     return favorite;
   }
 
-  selectTakeOffList(takeOffList: FavoriteViewModel) {
-    this.itemManagerFacade.setSelectedItem(takeOffList ? takeOffList.id : undefined);
+  onFavouriteListSelected(takeOffList: FavoriteViewModel[]) {
+    if(takeOffList?.length > 0){
+      this.itemManagerFacade.setSelectedItem(takeOffList[0].id);      
+    }
+    else {
+      this.clearSelectedItem()
+    }
   }
 
   clearSelectedItem(): void {
     this.itemManagerFacade.setSelectedItem(undefined);
+    this.mepGrid.dxGrid.instance.deselectAll();
   }
 
   ngOnDestroy(): void {
