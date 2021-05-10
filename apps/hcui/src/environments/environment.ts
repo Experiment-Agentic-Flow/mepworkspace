@@ -70,8 +70,8 @@ export const environment: IEnvironment = {
     return "https://dev-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api";
   },
   get contractsURI() {
-    //return "https://dev-services.trimbleplatform.ninja/contracts";
-    return "http://localhost:50292/contracts";
+    return "https://dev-services.trimbleplatform.ninja/contracts";
+    //return "http://localhost:50292/contracts";
   },
   get directCostURI() {
     return "https://dev-services.trimbleplatform.ninja/directcosts";

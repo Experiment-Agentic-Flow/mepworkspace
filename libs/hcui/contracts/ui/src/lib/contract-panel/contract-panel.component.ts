@@ -33,6 +33,14 @@ export class ContractPanelComponent implements OnInit {
     return this.contractId.errors?.required && (this.contractId.dirty || this.hasSubmit);
   }
 
+  get hasDuplicateContractId() {
+    return this.contractId.errors?.duplicateId;
+  }
+
+  get hasContractIdErrors() {
+    return this.hasContractIdFailedRequiredValidation || this.hasDuplicateContractId;
+  }
+
   constructor(
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
@@ -104,12 +112,11 @@ export class ContractPanelComponent implements OnInit {
   }
 
   customUniqueIdValidator(control: AbstractControl) {
-    return of({ nonUniqueId: true }).pipe(
+    return of({ duplicateId: true }).pipe(
       filter(() => !!control.value?.trim()),
       delay(500),
       switchMap((validationFailureResult) => {
-        return this.contractsService
-          .contractExists(control.value)
+        return this.contractsService.contractExists(control.value)
           .pipe(map((contractExists) => (contractExists ? validationFailureResult : null)));
       })
     );
