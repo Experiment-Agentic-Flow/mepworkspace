@@ -96,7 +96,7 @@ export class LoginOrchestrationEffects {
       this.mcaaFacade.clearMcaaToken();
       this.router.navigate(['externalRedirect', {
         externalUrl: this.mepCredentialService.logoutUrl +
-          '&id_token_hint=' + (action as LogoutSuccess).payload.idToken +
+          '?id_token_hint=' + (action as LogoutSuccess).payload.idToken +
           '&post_logout_redirect_uri=' + this.mepCredentialService.redirectUrl
       }]);
     })

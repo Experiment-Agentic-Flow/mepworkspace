@@ -57,7 +57,7 @@ export const environment: IEnvironment = {
   licenseURIv2: 'https://dev-services.trimbleplatform.ninja/licenses/v2',
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   loggerURI: '',
-  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin',
+  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   luckinsURI: 'https://dev-services.trimbleplatform.ninja/luckinsservice',
   luckinsURIv2: 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2',
   mcaaWebLemURI: 'https://dev-services.trimbleplatform.ninja/mcaaweblems',
