@@ -75,9 +75,9 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      /*expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
-      );*/
+      );
       expect(await _createAndAddTakeoffItemPage.manufacturerInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.Manufacturer
       );
@@ -168,9 +168,9 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      /*expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
-      );*/
+      );
     });
 
     it('verify entered input value is not retained when navigated to search and comes back to custom-item page', async () => {
@@ -184,9 +184,9 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      /*expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
-      );*/
+      );
     });
 
     it('verify existing custom item in the grid can be added to the audit trail', async () => {
@@ -283,9 +283,9 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      /*expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
-      );*/
+      );
       expect(await _createAndAddTakeoffItemPage.sizeOneInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.SizeOne
       );
@@ -393,9 +393,9 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      /*expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
-      );*/
+      );
     });
 
     it('verify entered input value is not retained when navigated to search and comes back to custom-item page', async () => {
@@ -409,9 +409,9 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      /*expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
-      );*/
+      );
     });
 
     it('verify existing custom item in the grid can be added to the audit trail', async () => {
@@ -512,9 +512,9 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      /*expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
-      );*/
+      );
       expect(await _createAndAddTakeoffItemPage.sizeOneInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.SizeOne
       );
@@ -622,9 +622,9 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      /*expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
-      );*/
+      );
     });
 
     it('verify entered input value is not retained when navigated to search and comes back to custom-item page', async () => {
@@ -638,9 +638,9 @@ describe('Custom item in full screen takeoff', () => {
       expect(await _createAndAddTakeoffItemPage.catalogNumberInputBox.getAttribute('placeholder')).toEqual(
         placeHolderTexts.CatalogNumber
       );
-      /*expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
+      expect(await _createAndAddTakeoffItemPage.quantityInputBoxPlaceholder.getAttribute('data-dx_placeholder')).toEqual(
         placeHolderTexts.Quantity
-      );*/
+      );
     });
 
     it('verify existing custom item in the grid can be added to the audit trail', async () => {
