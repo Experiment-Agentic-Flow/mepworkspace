@@ -1,8 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { ContractStatus } from './contract-status.model';
 import { Contract } from '@hcworkspace/data-models/estimate-models';
+import { of } from 'rxjs';
+import { delay, filter, map, switchMap } from 'rxjs/operators';
+import { ContractsService } from '@hcworkspace/hcui/contracts/data-access';
 
 @Component({
   selector: 'mep-contract-panel',
@@ -30,7 +33,11 @@ export class ContractPanelComponent implements OnInit {
     return this.contractId.errors?.required && (this.contractId.dirty || this.hasSubmit);
   }
 
-  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
+  constructor(
+    private formBuilder: FormBuilder,
+    private translocoService: TranslocoService,
+    private contractsService: ContractsService
+  ) { }
 
   ngOnInit(): void {
     const translatedStatuses = this.translocoService.translateObject('contracts.contractStatuses');
@@ -81,7 +88,11 @@ export class ContractPanelComponent implements OnInit {
 
   private createContractFormGroup() {
     return this.formBuilder.group({
-      contractId: ['', [Validators.required, Validators.minLength(4)]],
+      contractId: [
+        '',
+        [Validators.required, Validators.minLength(4)],
+        this.customUniqueIdValidator.bind(this),
+      ],
       contractName: [],
       contractDescription: [],
       contractStatus: [this.selectedStatus, []],
@@ -90,5 +101,17 @@ export class ContractPanelComponent implements OnInit {
 
   private closePanel() {
     this.panelClosed.emit(false);
+  }
+
+  customUniqueIdValidator(control: AbstractControl) {
+    return of({ nonUniqueId: true }).pipe(
+      filter(() => !!control.value?.trim()),
+      delay(500),
+      switchMap((validationFailureResult) => {
+        return this.contractsService
+          .contractExists(control.value)
+          .pipe(map((contractExists) => (contractExists ? validationFailureResult : null)));
+      })
+    );
   }
 }

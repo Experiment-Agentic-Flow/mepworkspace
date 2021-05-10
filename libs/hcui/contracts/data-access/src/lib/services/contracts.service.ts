@@ -4,6 +4,7 @@ import { Contract } from '../models/contract';
 import { HttpClient } from '@angular/common/http';
 import { ContractsDataAccessConfig } from '../config/contracts.config';
 import { ContractStatus } from '../models/contract-status';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -47,5 +48,13 @@ export class ContractsService {
 
   createContract(contract: Contract): Observable<Contract> {
     return this.httpClient.post<Contract>(`${this.contractsConfig.contractsURI}/contracts`, contract);
+  }
+
+  contractExists(contractId: string): Observable<boolean> {
+    return this.httpClient
+      .get<boolean>(
+        this.contractsConfig.contractsURI + '/contracts/contractExists?contractId=' + encodeURIComponent(contractId)
+      )
+      .pipe(map((contractExists) => contractExists));
   }
 }
