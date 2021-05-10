@@ -66,9 +66,9 @@ import {
 } from '@hcworkspace/hcui/takeoff/data-access';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { HcuiItemManagerDataAccessModule } from '@hcworkspace/hcui/item-manager/data-access';
-import { HcuiItemManagerFeatureModule, StateService as ItemManagerStateServiceInterface } from '@hcworkspace/hcui/item-manager/feature';
+import {
   HcuiItemManagerFeatureModule,
-  ItemManagerStateService as ItemManagerStateServiceInterface,
+  StateService as ItemManagerStateServiceInterface,
 } from '@hcworkspace/hcui/item-manager/feature';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import { EstimatesStateService } from './module-services/estimates-state.service';
@@ -174,7 +174,6 @@ import { HcuiDirectCostsFeatureModule } from '@hcworkspace/hcui/direct-costs/fea
 import { HcuiGraphicalTakeoffDataAccessModule } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService as DirectCostsStateServiceInterface } from '@hcworkspace/hcui/direct-costs/feature';
 import { contractsConfig } from './module-configs/contracts-data-access-config';
-
 
 @NgModule({
   declarations: [
