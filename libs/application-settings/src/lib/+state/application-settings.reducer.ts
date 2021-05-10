@@ -27,7 +27,8 @@ export function applicationSettingsReducer(
 ): ApplicationSettingsState {
   switch (action.type) {
     case AppSettingsActionTypes.CompanySettingsSaved:
-    case AppSettingsActionTypes.CompanySettingsLoaded: {
+    case AppSettingsActionTypes.CompanySettingsLoaded:
+    case AppSettingsActionTypes.SaveCompanyWbsForestSuccess: {
       state = {
         ...state,
         companySettings: action.payload,
@@ -38,7 +39,8 @@ export function applicationSettingsReducer(
 
     case AppSettingsActionTypes.LoadCompanySettings:
     case AppSettingsActionTypes.BuildCompanySettings:
-    case AppSettingsActionTypes.SaveCompanySettings: {
+    case AppSettingsActionTypes.SaveCompanySettings:
+    case AppSettingsActionTypes.SaveCompanyWbsForest: {
       state = {
         ...state,
         isCompanySettingsPending: true
