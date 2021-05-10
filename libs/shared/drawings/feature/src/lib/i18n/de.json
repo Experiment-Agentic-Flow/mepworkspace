@@ -35,7 +35,8 @@
       "setScale": "Masstab setzen",
       "or": "- ODER -",
       "drawScale": "Manuelle Masstabs-Eingabe",
-      "dimension": "Abmessung"
+      "dimension": "Abmessung",
+      "unitOfMeasurement": "Masseinheit"
     }
   }
 }
