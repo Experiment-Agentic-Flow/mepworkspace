@@ -70,9 +70,8 @@ describe('LoginOrchestrationEffects', () => {
     };
 
     const mepCredentialService = {
-      get logoutUrl() {
-        return '';
-      },
+      get logoutUrl() { return ''; },
+      get redirectUrl() { return ''; },
       loginAuthViaTpass() { },
     };
 
@@ -140,6 +139,7 @@ describe('LoginOrchestrationEffects', () => {
 
       const credentialsServiceStub = TestBed.inject(MepCredentialService);
       spyOnProperty(credentialsServiceStub, 'logoutUrl').and.returnValue('logout-url');
+      spyOnProperty(credentialsServiceStub, 'redirectUrl').and.returnValue('redirect_uri');
 
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
@@ -149,7 +149,7 @@ describe('LoginOrchestrationEffects', () => {
 
       subject.loggedOut$.subscribe(() => {
         expect(mcaaFacade.clearMcaaToken).toHaveBeenCalled();
-        expect(routerSpy).toHaveBeenCalledWith(['externalRedirect', { externalUrl: 'logout-url&id_token_hint=undefined&post_logout_redirect_uri=undefined' }]);
+        expect(routerSpy).toHaveBeenCalledWith(['externalRedirect', { externalUrl: 'logout-url?id_token_hint=undefined&post_logout_redirect_uri=redirect_uri' }]);
         done();
       });
       getTestScheduler().flush();

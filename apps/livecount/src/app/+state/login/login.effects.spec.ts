@@ -50,9 +50,11 @@ describe('LoginEffects', () => {
     windowStub.location.href = 'current_location';
 
     actions$ = hot('a', { a: new LogoutSuccess(<any>{}) });
+    const credentialsServiceStub = TestBed.inject(MepCredentialService);
+    spyOnProperty(credentialsServiceStub, 'redirectUrl').and.returnValue('redirect_uri');
 
     effects.loggedOut$.subscribe(() => {
-      expect(windowStub.location.href).toBe(mepCredentialServiceStub.logoutUrl + '&id_token_hint=undefined&post_logout_redirect_uri=undefined');
+      expect(windowStub.location.href).toBe(mepCredentialServiceStub.logoutUrl + '?id_token_hint=undefined&post_logout_redirect_uri=redirect_uri');
     });
   });
 

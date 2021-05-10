@@ -129,7 +129,7 @@ export const environment: IEnvironment = {
     return "";
   },
   get logoutUrl() {
-    return "https://stage.id.trimblecloud.com/oauth/logout?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin";
+    return "https://stage.id.trimblecloud.com/oauth/logout";
   },
   get luckinsURI() {
     return "https://dev-services.trimbleplatform.ninja/luckinsservice";
