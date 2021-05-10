@@ -60,7 +60,7 @@
       .left {
         margin-left: 0;
         display: block;
-        flex-grow: 4;
+        flex-grow: 1;
         .dx-checkbox {
           padding-top: 8px;
           &.dx-checkbox-checked .dx-checkbox-icon {
@@ -79,6 +79,7 @@
       }
       .right {
         margin-right: 0;
+        flex-grow: 2;
       }
       button {
         margin-left: 8px;
