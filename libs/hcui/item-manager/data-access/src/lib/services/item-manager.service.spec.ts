@@ -118,20 +118,20 @@ describe('ItemManagerService', () => {
   describe('Load Takeoff Lists', () => {
     it('should emit the Takeoff Lists when successfully fetched from API endpoint', () => {
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
-      config.itemManagerFolderURI = 'http://itemmanager.service';
+      config.favoriteURI = 'http://itemmanager.service/favorite';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ItemManagerService = TestBed.inject(ItemManagerService);
 
       subject.loadTakeoffLists().subscribe();
 
-      const req = httpTestingController.expectOne('http://itemmanager.service/takeofflists');
+      const req = httpTestingController.expectOne('http://itemmanager.service/favorite');
       expect(req.request.method).toEqual('GET');
     });
 
     it('should emit empty list when error fetching from API endpoint', () => {
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
-      config.itemManagerFolderURI = 'http://itemmanager.service';
+      config.favoriteURI = 'http://itemmanager.service/favorite';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ItemManagerService = TestBed.inject(ItemManagerService);
@@ -139,7 +139,7 @@ describe('ItemManagerService', () => {
       let result = null;
 
       subject.loadTakeoffLists().subscribe(res => result = res);
-      const req = httpTestingController.expectOne('http://itemmanager.service/takeofflists').error(new ErrorEvent(""));
+      const req = httpTestingController.expectOne('http://itemmanager.service/favorite').error(new ErrorEvent(""));
 
       expect(result).toEqual([]);
     });
