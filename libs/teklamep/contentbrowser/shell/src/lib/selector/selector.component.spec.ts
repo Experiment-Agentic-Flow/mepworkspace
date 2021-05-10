@@ -12,7 +12,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { using } from 'jasmine-test-cases';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 
-fdescribe('SelectorComponent', () => {
+describe('SelectorComponent', () => {
   let component: SelectorComponent;
   let fixture: ComponentFixture<SelectorComponent>;
   let contentBrowserFacade: ContentBrowserFacade;
@@ -107,8 +107,8 @@ fdescribe('SelectorComponent', () => {
 
   const mockedState = {
     Error: {
-      error: null,
-      warning: null
+      error: undefined,
+      warning: undefined
     },
     TreeView: {
       isLoadingFilters: false,
