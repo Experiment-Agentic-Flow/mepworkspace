@@ -2,9 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ManageWorkBreakdownsComponent } from './manage-work-breakdowns.component';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { of } from 'rxjs';
+import { DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { using } from 'jasmine-test-cases';
 
 describe('ManageWorkBreakdownsComponent', () => {
   let component: ManageWorkBreakdownsComponent;
@@ -20,8 +21,12 @@ describe('ManageWorkBreakdownsComponent', () => {
   };
 
   const wbsStateService = <any>{
-    estimateRegion$: of(),
-    estimateIndustry$: of()
+    get estimateRegion$() {
+      return EMPTY;
+    },
+    get estimateIndustry$() {
+      return EMPTY;
+    }
   }
 
   beforeEach(() => {
@@ -154,7 +159,7 @@ describe('ManageWorkBreakdownsComponent', () => {
     fixture.detectChanges();
 
     component.gridOptions.onSelectionChanged(options);
-    
+
     let isEnableDeleteButtonResult = false;
     component.isEnableDeleteButton$
       .pipe(take(1))
@@ -171,7 +176,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       fixture.detectChanges();
 
       component.gridOptions.onSelectionChanged(options);
-      
+
       let isEnableDeleteButtonResult = false;
       component.isEnableDeleteButton$
         .pipe(take(1))
@@ -189,4 +194,21 @@ describe('ManageWorkBreakdownsComponent', () => {
 
     expect(bulkUpdateNodesSpy).toHaveBeenCalled();
   });
+
+  using
+    .cases([{ treeId: 'treeId' }, 'treeId'], [undefined, undefined])
+    .it('ngOnInit() should set regionIndustryReferenceTreeId', (wbsReferenceData, expectedResult) => {
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+
+      spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
+      spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
+
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.regionIndustryReferenceTreeId).toEqual(expectedResult);
+    });
 });
