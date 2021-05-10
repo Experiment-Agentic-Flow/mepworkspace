@@ -11,15 +11,17 @@ describe('ManageWorkBreakdownsComponent', () => {
   let fixture: ComponentFixture<ManageWorkBreakdownsComponent>;
 
   const wbsFacadeStub = <any>{
-    customerWbsNodes$: of([]),
-    toggleManageWbsSlider() {},
     customerForestId$: of(''),
-    getWbsReferenceData() {}
+    customerWbsNodes$: of([]),
+    isManageUpdateInProgress$: of(false),
+    getWbsReferenceData() {},
+    toggleManageWbsSlider() {},
+    bulkUpdateNodes() {}
   };
 
   const wbsStateService = <any>{
-    estimateRegion$: of('UK'),
-    estimateIndustry$: of('Electrical')
+    estimateRegion$: of(),
+    estimateIndustry$: of()
   }
 
   beforeEach(() => {
@@ -177,5 +179,14 @@ describe('ManageWorkBreakdownsComponent', () => {
 
       expect(isEnableDeleteButtonResult).toBeFalsy();
     });
+  });
+
+  it('onSave() should call bulkUpdateNodes() method', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
+
+    component.onSave();
+
+    expect(bulkUpdateNodesSpy).toHaveBeenCalled();
   });
 });
