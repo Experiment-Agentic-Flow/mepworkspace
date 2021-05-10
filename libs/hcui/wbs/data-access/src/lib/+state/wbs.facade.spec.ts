@@ -6,6 +6,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { WbsPartialState, WbsState } from './wbs.reducer';
 import { EMPTY, of } from 'rxjs';
 import * as WbsActions from './wbs.actions';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
@@ -17,7 +18,8 @@ describe('WbsFacade', () => {
     nodesLoaded: false,
     additionalTreesToCreate: [],
     lastUsedNode: <any>{},
-    isManageWbsSliderOpened: false
+    isManageWbsSliderOpened: false,
+    isManageUpdateInProgress: false
   };
 
   let store: MockStore<WbsPartialState>;
@@ -223,5 +225,41 @@ describe('WbsFacade', () => {
     const emits = [];
     subject.isManageWbsSliderOpened$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual(true);
+  });
+
+  it('should return the update status of the manage wbs slider', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getIsManageUpdateInProgress) {
+        return of(true);
+      }
+
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(WbsFacade);
+
+    const emits = [];
+    subject.isManageUpdateInProgress$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('bulkUpdateNodes() should dispatch an bulkUpdateNodes() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(WbsFacade);
+
+    const wbsNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'testNodeName',
+      },
+    ];
+    const treeId = 'testTreeId';
+    const forestId = 'testForestId';
+    subject.bulkUpdateNodes(wbsNodes, forestId, treeId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId }));
   });
 });
