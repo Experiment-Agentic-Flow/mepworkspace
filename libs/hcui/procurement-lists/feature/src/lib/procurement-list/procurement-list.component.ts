@@ -90,6 +90,5 @@ export class ProcurementListComponent implements OnInit, OnDestroy {
 
   addToExistingPurchaseOrder(event) {
     this.isOpenPurchaseOrder = event.openPurchaseOrder;
-    // const purchaseOrder = event.purchaseOrder;
   }
 }
