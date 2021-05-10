@@ -19,7 +19,7 @@ export class AddPurchaseOrdersItemsComponent implements OnInit {
 
   @Output() public closeDialog = new EventEmitter<any>();
 
-  @ViewChild('chosepurchaseorders') public purchaseOrderNgSelect;
+  @ViewChild('chosePurchaseOrdersChild') public purchaseOrderNgSelect;
 
   constructor() {}
 
