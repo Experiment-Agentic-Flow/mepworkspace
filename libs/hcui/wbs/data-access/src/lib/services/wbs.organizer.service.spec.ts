@@ -56,7 +56,7 @@ describe('WbsOrganizerService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('createCustomerForest should call createTree() using "forestId_environmentType" as forestName', () => {
+  it('createCustomerForest should call createTreeWithRetry() using "forestId_environmentType" as forestName', () => {
     const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
     const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
     const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
@@ -70,7 +70,7 @@ describe('WbsOrganizerService', () => {
       response: {},
     };
 
-    const serviceSpy = spyOn(service, 'createTree').and.returnValue(from(Promise.resolve(resultResponse)));
+    const serviceSpy = spyOn(service, 'createTreeWithRetry').and.returnValue(from(Promise.resolve(resultResponse)));
     const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
     service.createCustomerForest(WBS_FOREST, '3', 'accounIdClaim').subscribe((serviceResponse) => {
