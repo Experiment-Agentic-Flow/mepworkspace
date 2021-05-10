@@ -54,8 +54,17 @@ export class SummaryPage {
   footerLaborTotal = this.footerRow.all(by.css('div[class$="overall-total"]')).last();
   updatePricesButton = element(by.cssContainingText('.theme-button-primary', 'Update Prices'));
   itemsGroupingButton = browser.element(by.id('itemGroupingBtn'));
+  notifications = browser.element(by.tagName('mep-summary-notifications')).element(by.css('div[class="notifications-container"]'))
   getNotificationFilterPopUp(popUp: NotificationsFilterPopup): ElementFinder { return browser.element(by.cssContainingText('a', '' + popUp)) }
 
+  async isNotificationPopUpDisplayed(): Promise<boolean> {
+    return await this.notifications.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+  
   async clickItemsGroupingButton(): Promise<void> {
     await new EventHandler().Click(this.itemsGroupingButton);
   }

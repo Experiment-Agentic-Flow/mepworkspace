@@ -18,7 +18,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { using } from 'jasmine-test-cases';
 import { MepAuthenticateFacade, mepAuthenticateQuery, MepAuthenticateState, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Component({ template: '' })
 class FakeComponent { }

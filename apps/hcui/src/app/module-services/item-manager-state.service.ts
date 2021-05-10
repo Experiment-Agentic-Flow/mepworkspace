@@ -1,19 +1,21 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ItemManagerStateService } from '@hcworkspace/hcui/item-manager/feature';
-
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { DiscriminatorIndustry} from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '@hcworkspace/hcui/item-manager/feature';
 @Injectable({
   providedIn: 'root'
 })
-export class ItemManagerApiService extends ItemManagerStateService {
+export class ItemManagerStateService extends StateService {
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
 
-  constructor(private licenseFacade: LicenseFacade, private applicationSettingsFacade: ApplicationSettingsFacade) {
+  constructor(
+    private licenseFacade: LicenseFacade, 
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+  ) {
     super();
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
