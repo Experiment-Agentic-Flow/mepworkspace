@@ -10,12 +10,12 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/hcui-mep-license-feature',
-      outputFile: 'hcui-mep-license-feature.xml'
+      outputDir: '../../../../testreports/shared-mep-license-feature',
+      outputFile: 'shared-mep-license-feature.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/hcui-mep-license-feature/coverage'),
+      dir: join(__dirname, '../../../../testreports/shared-mep-license-feature/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

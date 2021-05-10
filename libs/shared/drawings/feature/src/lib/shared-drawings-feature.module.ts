@@ -1,12 +1,15 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
-import { TranslocoModule,TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { DxFileUploaderModule, DxLoadIndicatorModule, DxTemplateModule, DxPopupModule, DxScrollViewModule, DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, } from 'devextreme-angular';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { DxFileUploaderModule, DxLoadIndicatorModule, DxTemplateModule, DxPopupModule, DxScrollViewModule, DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule, } from 'devextreme-angular';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
 import { FormsModule } from '@angular/forms';
+import { DrawingListActionsComponent } from './components/drawing-list-actions/drawing-list-actions.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+
   
 @NgModule({
   imports: [
@@ -22,10 +25,13 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     DxButtonModule, 
     DxTextBoxModule,
     DxTooltipModule,
-    DxFileUploaderModule
+    DxFileUploaderModule,
+    DxCheckBoxModule,
+    DxButtonModule,
+    NgSelectModule
   ],
-  declarations: [DrawingScaleComponent,DrawingRotationComponent, FileUploadComponent],
-  exports:[DrawingScaleComponent,DrawingRotationComponent, FileUploadComponent],
+  declarations: [DrawingScaleComponent,DrawingRotationComponent, FileUploadComponent,DrawingListActionsComponent],
+  exports:[DrawingScaleComponent,DrawingRotationComponent, FileUploadComponent,DrawingListActionsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -36,6 +42,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
       multi: true
     }
   ]
+ 
 
 })
 export class SharedDrawingsFeatureModule {
