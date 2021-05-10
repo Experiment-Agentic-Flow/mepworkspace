@@ -690,7 +690,7 @@ describe('DrawingListComponent', () => {
                 { id: 'drawing-id-a', name: 'drawing-a' },
                 { id: 'drawing-id-b', name: 'drawing-b' }
             ]
-            subject.enableMultipleSelection = true;
+            subject.enableMultiSelection = true;
             // Act
             
             subject.ngOnInit();            
@@ -710,7 +710,7 @@ describe('DrawingListComponent', () => {
                 { id: 'drawing-id-a', name: 'drawing-a' },
                 { id: 'drawing-id-b', name: 'drawing-b' }
             ]
-            subject.enableMultipleSelection = false;           
+            subject.enableMultiSelection = false;           
 
             // Act
             subject.ngOnInit();            
