@@ -117,4 +117,16 @@ describe('Wbs Actions', () => {
   it('should return toggleManageWbsSlider action', () => {
     expect(fromWbs.toggleManageWbsSlider({ isOpened: false }).type).toBe('[Wbs] Toggle Manage WBS Slider');
   });
+
+  it('should return checkAndCreateCustomerWbsForest action', () => {
+    expect(fromWbs.checkAndCreateCustomerWbsForest({ customerId: '1234', referenceTreeIdList: [] }).type).toBe(
+      '[Wbs] Check And Create Customer Wbs Forest'
+    );
+  });
+
+  it('should return updateWbsForestAndTrees action', () => {
+    expect(
+      fromWbs.updateWbsForestAndTrees({ forestId: '1234_testId', additionalTreeIdList: [], existingTrees: [] }).type
+    ).toBe('[Wbs] Update Wbs Forest And Trees');
+  });
 });
