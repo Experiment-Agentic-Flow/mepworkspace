@@ -1,14 +1,16 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ContractPanelComponent } from './contract-panel.component';
 import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ContractStatus } from './contract-status.model';
 import { Contract } from '@hcworkspace/data-models/estimate-models';
+import { ContractsService } from '@hcworkspace/hcui/contracts/data-access';
+import { EMPTY, of } from 'rxjs';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -27,11 +29,19 @@ export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent
 describe('ContractPanelComponent', () => {
   let component: ContractPanelComponent;
   let fixture: ComponentFixture<ContractPanelComponent>;
+  let contractsService: jasmine.SpyObj<ContractsService>;
 
   beforeEach(async () => {
+    const contractsServiceStub = MockService(ContractsService, {
+      contractExists: () => EMPTY,
+    });
+
     await TestBed.configureTestingModule({
       imports: [ReactiveFormsModule, TranslocoTestingModule],
       declarations: [ContractPanelComponent, SliderPanelMockComponent, MockComponent(NgSelectComponent)],
+      providers: [
+        { provide: ContractsService, useFactory: () => contractsServiceStub },
+      ],
     }).compileComponents();
   });
 
@@ -261,6 +271,7 @@ describe('ContractPanelComponent', () => {
         const requiredLabel = fixture.debugElement.query(By.css('#contractIdRequired'))
           .nativeElement as HTMLLabelElement;
 
+        // Assert
         expect(contractId.classList.contains('ng-invalid')).toBeTruthy();
         expect(requiredLabel).toBeDefined();
       });
@@ -301,6 +312,53 @@ describe('ContractPanelComponent', () => {
         expect(contractId.classList.contains('ng-invalid')).toBeFalsy();
         expect(requiredLabel).toBeFalsy();
       });
+
+      it('should display duplicate Id validation state when a duplicate Id is entered and the form is submitted', fakeAsync(() => {
+        const fixture = TestBed.createComponent(ContractPanelComponent);
+        fixture.detectChanges();
+        const submitContract = fixture.debugElement.query(By.css('#submitContract')).nativeElement as HTMLButtonElement;
+        const contractId = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
+
+        contractsService = TestBed.inject(ContractsService) as jasmine.SpyObj<ContractsService>;
+        spyOn(contractsService, 'contractExists').and.returnValue(of(true));
+
+        // Act
+        contractId.value = 'contract-id';
+        contractId.dispatchEvent(new Event('input'));
+        submitContract.click();
+        tick(501);
+        fixture.detectChanges();
+
+        // Assert
+        const contractIdInput = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
+        const duplicateIdLabel = fixture.debugElement.query(By.css('#duplicateContractId')).nativeElement as HTMLLabelElement;
+
+        expect(contractIdInput.classList.contains('ng-invalid')).toBeTruthy();
+        expect(duplicateIdLabel).toBeDefined();
+      }));
+
+      it('should NOT display duplicate Id validation state when a unique Id is entered and the form is submitted', fakeAsync(() => {
+        const fixture = TestBed.createComponent(ContractPanelComponent);
+        fixture.detectChanges();
+        const submitContract = fixture.debugElement.query(By.css('#submitContract')).nativeElement as HTMLButtonElement;
+        const contractId = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
+
+        contractsService = TestBed.inject(ContractsService) as jasmine.SpyObj<ContractsService>;
+        spyOn(contractsService, 'contractExists').and.returnValue(of(false));
+
+        // Act
+        contractId.value = 'contract-id';
+        contractId.dispatchEvent(new Event('input'));
+        submitContract.click();
+        tick(501);
+        fixture.detectChanges();
+
+        // Assert
+        const duplicateIdLabel = fixture.debugElement.query(By.css('#duplicateContractId'));
+
+        expect(contractId.classList.contains('ng-invalid')).toBeFalsy();
+        expect(duplicateIdLabel).toBeFalsy();
+      }));
     });
 
     describe('Contract Name', () => {
