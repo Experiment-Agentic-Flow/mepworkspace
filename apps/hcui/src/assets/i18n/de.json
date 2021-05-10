@@ -1635,7 +1635,7 @@
       "addButton": "Hinzufügen",
       "cancelButton": "Abbrechen",
       "noItemError": "Bitte wählen Sie eine Bestellung aus",
-      "noItemFound": "[No purchase order found]"
+      "noItemFound": "Keine Bestellungen gefunden"
     }
   },
   "directCosts": {

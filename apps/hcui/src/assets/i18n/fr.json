@@ -1635,7 +1635,7 @@
       "addButton": "Ajouter",
       "cancelButton": "Annuler",
       "noItemError": "Veuillez sélectionner un bon de commande",
-      "noItemFound": "[No purchase order found]"
+      "noItemFound": "Aucun bon de commande trouvé"
     }
   },
   "directCosts": {
