@@ -93,10 +93,20 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     });
   }
 
-  onToolbarItemClicked(e){
-    console.log(e);
-
+  onToolbarItemClicked(action: string){
+    switch(action){
+      case "create":{
+        this.addItem();
+      }
+      case "edit":{
+        //add edit method
+      }
+      case "delete":{
+        //add delete method
+      }
+    }
   }
+
   submitButtonIsEnabled(input: string) {
     if (!input) {
       return false;
@@ -104,7 +114,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     return input.trim().length > 0;
   }
 
-  addItem(itemType) {
+  addItem(itemType?) {
     this.modalParameters = null;
 
     this.modalParameters = {
