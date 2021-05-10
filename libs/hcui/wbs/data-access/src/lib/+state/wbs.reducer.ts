@@ -107,6 +107,12 @@ export const reducer = createReducer(
   on(WbsActions.toggleManageWbsSlider, (state, action) => ({
     ...state,
     isManageWbsSliderOpened: action.isOpened
+  })),
+  on(WbsActions.updateWbsForestAndTrees, (state, action) => ({
+    ...state,
+    customerForest: action.forestId,
+    customerTrees: [...state.customerTrees, ...action.existingTrees],
+    additionalTreesToCreate: [...state.additionalTreesToCreate, ...action.additionalTreeIdList]
   }))
 );
 
