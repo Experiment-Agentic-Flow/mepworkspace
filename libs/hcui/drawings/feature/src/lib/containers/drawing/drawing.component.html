@@ -26,9 +26,7 @@
               [mepBusy]="loadDrawingsBusy$ | async"
               mepBusySize="large"
               mepBusyPosition="top"
-              (deleteClicked)="onDeleteDrawing()"
-              [enableMultiSelection]="enableMultiSelection$ | async"
-              [enableReordering]="enableReordering$ | async"              
+              (deleteClicked)="onDeleteDrawing()"           
               [isNewGraphicalTakeoff]="false"
             >
             </mep-drawings-list>
