@@ -42,7 +42,7 @@ describe('ContentBrowserFacade', () => {
   });
 
   it('updateSelectedFilters', () => {
-    let selection: any;
+    const selection: any = null;
 
     spyOn(store as any, 'dispatch').and.callFake(() => {});
     facade.updateSelectedFilters(selection);
@@ -50,7 +50,7 @@ describe('ContentBrowserFacade', () => {
   });
 
   it('updateFiltersCategories', () => {
-    let selectionElementChildren: SearchFilterCategory[];
+    const selectionElementChildren: SearchFilterCategory[] = null;
 
     spyOn(store as any, 'dispatch').and.callFake(() => {});
     facade.updateFiltersCategories(selectionElementChildren);
