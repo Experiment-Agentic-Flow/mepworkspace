@@ -110,6 +110,12 @@ export const reducer = createReducer(
     ...state,
     isManageWbsSliderOpened: action.isOpened
   })),
+  on(WbsActions.updateWbsForestAndTrees, (state, action) => ({
+    ...state,
+    customerForest: action.forestId,
+    customerTrees: [...state.customerTrees, ...action.existingTrees],
+    additionalTreesToCreate: [...state.additionalTreesToCreate, ...action.additionalTreeIdList]
+  })),
   on(WbsActions.bulkUpdateNodes, (state) => ({
     ...state,
     isManageUpdateInProgress: true
@@ -126,7 +132,7 @@ export const reducer = createReducer(
       isManageWbsSliderOpened: false,
       isManageUpdateInProgress: false
     };
-  }),
+  })
 );
 
 export function wbsReducer(state: WbsState | undefined, action: Action) {

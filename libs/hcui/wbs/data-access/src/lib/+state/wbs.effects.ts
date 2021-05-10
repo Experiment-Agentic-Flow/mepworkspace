@@ -2,7 +2,7 @@ import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsFacade } from './wbs.facade';
 import { map, switchMap, tap, catchError, take, exhaustMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, of, zip } from 'rxjs';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { WbsOrganizerService } from '../services/wbs.organizer.service';
 import * as WbsActions from './wbs.actions';
@@ -14,6 +14,7 @@ import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { ServiceResponse } from 'trimble-connect-sdk';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
+import { WbsConfig } from '../config/wbsConfig';
 
 @Injectable()
 export class WbsEffects {
@@ -28,7 +29,8 @@ export class WbsEffects {
     private router: Router,
     private wbsFacade: WbsFacade,
     private wbsStateService: WbsStateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    @Inject(WbsConfig) private wbsConfig: WbsConfig
   ) {}
 
   checkForCustomerWbsForest$ = createEffect(() =>
@@ -37,7 +39,7 @@ export class WbsEffects {
       withLatestFrom(this.wbsStateService.companySettings$),
       map(([action, companySettings]) => {
         if (companySettings.estimationSettings?.wbsForestId == null) {
-          return WbsActions.createCustomerWbsForest({
+          return WbsActions.checkAndCreateCustomerWbsForest({
             customerId: companySettings.tenant,
             referenceTreeIdList: action.referenceTreeIdList,
           });
@@ -47,6 +49,43 @@ export class WbsEffects {
             referenceTreeIdList: action.referenceTreeIdList,
           });
         }
+      })
+    )
+  );
+
+  checkAndCreateCustomerWbsForest$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.checkAndCreateCustomerWbsForest),
+      switchMap((action) => {
+        const customerForestId = `${this.WBS_CUSTOMER_KEY}_${action.customerId}_${this.wbsConfig.environmentType}`;
+        return this.organizerService.listTrees(customerForestId).pipe(
+          map((result) => {
+            if (result.data.items.length > 0) {
+              const treesToCreate = [];
+              action.referenceTreeIdList.forEach((treeId) => {
+                if (result.data.items.find((tree) => tree.id === treeId) == null) {
+                  treesToCreate.push(treeId);
+                }
+              });
+              const existingTrees = result.data.items.map((tree) => {
+                const wbsTree = <WbsTreeResponse>tree;
+                wbsTree.forestId = customerForestId;
+                return wbsTree;
+              });
+
+              return WbsActions.updateWbsForestAndTrees({
+                forestId: customerForestId,
+                additionalTreeIdList: treesToCreate,
+                existingTrees: existingTrees,
+              });
+            }
+
+            return WbsActions.createCustomerWbsForest({
+              customerId: action.customerId,
+              referenceTreeIdList: action.referenceTreeIdList,
+            });
+          })
+        );
       })
     )
   );
@@ -83,16 +122,24 @@ export class WbsEffects {
                 });
               }
             }),
-            catchError((error) =>
-              of(
+            catchError((error) => {
+              if (error.retry === true) {
+                return of(
+                  WbsActions.checkAndCreateCustomerWbsForest({
+                    customerId: action.customerId,
+                    referenceTreeIdList: action.referenceTreeIdList,
+                  })
+                );
+              }
+              return of(
                 WbsActions.wbsSetupError({
                   message: this.translocoService.translate(
                     'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailed'
                   ),
                   error,
                 })
-              )
-            )
+              );
+            })
           );
       })
     )
