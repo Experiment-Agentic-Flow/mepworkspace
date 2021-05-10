@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ManageWorkBreakdownsComponent } from './manage-work-breakdowns.component';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -12,8 +12,15 @@ describe('ManageWorkBreakdownsComponent', () => {
 
   const wbsFacadeStub = <any>{
     customerWbsNodes$: of([]),
-    toggleManageWbsSlider() {}
+    toggleManageWbsSlider() {},
+    customerForestId$: of(''),
+    getWbsReferenceData() {}
   };
+
+  const wbsStateService = <any>{
+    estimateRegion$: of('UK'),
+    estimateIndustry$: of('Electrical')
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -22,6 +29,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: WbsStateService, useFactory: () => wbsStateService}
       ],
     })
     .compileComponents();

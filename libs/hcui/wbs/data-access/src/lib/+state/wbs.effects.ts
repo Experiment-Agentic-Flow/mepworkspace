@@ -383,7 +383,7 @@ export class WbsEffects {
               });
               return WbsActions.bulkUpdateNodesSuccess({ nodes: resultNodes });
             } else {
-              throw new Error(`Update Wbs tags request failed! ${result.response.status} ${result.response.statusText}`);
+              throw new Error(`Failed to update Work Breakdown data ${result.response.status} ${result.response.statusText}`);
             }
           }),
           catchError((error) => {
