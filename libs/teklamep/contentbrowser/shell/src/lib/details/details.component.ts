@@ -16,8 +16,6 @@ import { Subject } from 'rxjs';
   styleUrls: ['./details.component.scss'],
 })
 export class DetailsComponent implements OnInit {
-  entityDetailsLabel = 'Label';
-  entityDetailsNoSelectionText = 'Please select something';
   resetEntityListSubject = new Subject<any>();
   currentError: any;
 
