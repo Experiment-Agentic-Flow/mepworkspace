@@ -814,21 +814,21 @@ describe('WbsEffects', () => {
     it('should return bulkUpdateNodesSuccess action when result response is OK', () => {
       const wbsNodes: WbsNode[] = [
         <any>{
-        forestId: 'forestId',
-        treeId: 'treeId',
-        id: 'nodeId',
-        nodeName: 'nodeName',
-        deleted: true
-      }];
+          forestId: 'forestId',
+          treeId: 'treeId',
+          id: 'nodeId',
+          nodeName: 'nodeName',
+          deleted: true
+        }];
 
       const nodes: NodeResponse[] = [
         <any>{
-        forestId: 'forestId',
-        treeId: 'treeId',
-        id: 'nodeId',
-        nodeName: 'nodeName',
-        deleted: true
-      }];
+          forestId: 'forestId',
+          treeId: 'treeId',
+          id: 'nodeId',
+          name: 'nodeName',
+          deleted: true
+        }];
 
       const serviceResponse: TC.ServiceResponse<OrgChangesetResponseInline> = <any>{
         data: { nodes: nodes },
@@ -870,7 +870,9 @@ describe('WbsEffects', () => {
       actions$ = hot('a', { a: WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: 'forestId', treeId: 'treeId' }) });
 
       const fakeError = `Failed to update Work Breakdown data ${serviceResponse.response.status} ${serviceResponse.response.statusText}`;
-
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+      
       effects = TestBed.inject(WbsEffects);
 
       expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
