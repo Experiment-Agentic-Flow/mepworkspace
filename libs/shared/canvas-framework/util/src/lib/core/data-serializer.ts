@@ -93,7 +93,17 @@ export default class DataSerializer {
    * @param options isNew, unCount, notify, context, recalcOrdinal, runEnded.
    * returns new object with rawShape in json format
    */
-  static saveObjects(objectsToSave: any, options: SaveOptions) {
+  static saveObjects(objectsToSave: any[], options: SaveOptions) {
+    const defaultOptions: SaveOptions = {
+      isNew: false,
+      unCount: false,
+      notify: false,
+      context: null,
+      recalcOrdinal: false,
+      runEnded: false,
+    };
+    options = Object.assign(defaultOptions, options);
+
     var objects = [];
     var groupCount = Utilities.getObjectGroupCounts(objectsToSave);
     for (var obj in objectsToSave) {
@@ -323,7 +333,7 @@ interface SaveOptions {
   isNew?: boolean;
   unCount?: boolean;
   notify?: boolean;
-  context?: boolean;
+  context?: any;
   recalcOrdinal?: boolean;
   runEnded?: boolean;
 }

@@ -81,6 +81,14 @@ export default class ActiveCanvas {
     selectable: false,
   });
 
+  static polygonLengthText = new fabric.Text('', {
+    fontSize: 16,
+    fontStyle: 'bold' as any,
+    padding: 6,
+    backgroundColor: '#ffffff',
+    selectable: false,
+  });
+
   static circleLengthText = new fabric.Text('', {
     fontSize: 16,
     fontStyle: 'bold' as any,
