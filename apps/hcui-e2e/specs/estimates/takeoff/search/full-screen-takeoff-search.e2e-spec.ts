@@ -33,6 +33,7 @@ describe('Full screen takeoff, Search', () => {
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UK_Company);
+            await browser.sleep(2500);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickNextBeginTakeoffButton();
         });
@@ -110,6 +111,7 @@ describe('Full screen takeoff, Search', () => {
                 SearchItemUK.CatalogNumber,
                 SearchItemUK.ItemDescription,
                 SearchItemUK.Size,
+                SearchItemUK.WorkBreakdown,
                 SearchItemUK.Quantity,
                 SearchItemUK.Price,
                 SearchItemUK.DiscountMultiplier,
@@ -158,6 +160,7 @@ describe('Full screen takeoff, Search', () => {
                 CustomItemListsResources.EmptyCustomItemCatalogNumber,
                 CustomItemListsResources.ItemDescription,
                 CustomItemListsResources.CustomItemEmptySize,
+                CustomItemListsResources.CustomItemEmptyWorkBreakdown,
                 CustomItemListsResources.Quantity_1,
                 CustomItemListsResources.Price,
                 CustomItemListsResources.DiscountMultiplier,
@@ -179,6 +182,7 @@ describe('Full screen takeoff, Search', () => {
         beforeAll(async () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.Swiss_Company);
+            await browser.sleep(2500);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickNextBeginTakeoffButton();
         });
@@ -256,6 +260,7 @@ describe('Full screen takeoff, Search', () => {
             expect(cellValuesForRow).toEqual([
                 SearchItemCH.CatalogNumber,
                 SearchItemCH.ItemDescription,
+                SearchItemCH.WorkBreakdown,
                 SearchItemCH.Quantity,
                 SearchItemCH.Price,
                 SearchItemCH.DiscountMultiplier,
@@ -303,6 +308,7 @@ describe('Full screen takeoff, Search', () => {
             expect(cellValuesForRow).toEqual([
                 CustomItemListsResources.EmptyCustomItemCatalogNumber,
                 CustomItemListsResources.ItemDescription,
+                CustomItemListsResources.CustomItemEmptyWorkBreakdown,
                 CustomItemListsResources.Quantity_1,
                 CustomItemListsResources.Price,
                 CustomItemListsResources.DiscountMultiplier,
@@ -325,6 +331,7 @@ describe('Full screen takeoff, Search', () => {
             await new NavigationHelper().DirectlyTo(PagesResources.Customers);
             await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.US_Company);
             await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Electrical);
+            await browser.sleep(2500);
             await new EstimatesHelper().createNewEstimate(testEstimate);
             await new DrawingsPage().ClickNextBeginTakeoffButton();
         });
@@ -403,6 +410,7 @@ describe('Full screen takeoff, Search', () => {
                 SearchItemUSElectrical.CatalogNumber,
                 SearchItemUSElectrical.ItemDescription,
                 SearchItemUSElectrical.Size,
+                SearchItemUSElectrical.WorkBreakdown,
                 SearchItemUSElectrical.Quantity,
                 SearchItemUSElectrical.Price,
                 SearchItemUSElectrical.DiscountMultiplier,
@@ -451,6 +459,7 @@ describe('Full screen takeoff, Search', () => {
                 CustomItemListsResources.EmptyCustomItemCatalogNumber,
                 CustomItemListsResources.ItemDescription,
                 CustomItemListsResources.CustomItemEmptySize,
+                CustomItemListsResources.CustomItemEmptyWorkBreakdown,
                 CustomItemListsResources.Quantity_1,
                 CustomItemListsResources.Price,
                 CustomItemListsResources.DiscountMultiplier,
