@@ -1,11 +1,11 @@
-import { Component, Input, OnInit, EventEmitter, Output } from '@angular/core';
+import { Component, Input, OnInit, EventEmitter, Output, OnDestroy } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DrawingListModel } from './drawing-list.model';
 import { custom, alert } from 'devextreme/ui/dialog';
 import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { Observable, of, combineLatest, BehaviorSubject } from 'rxjs';
-import { switchMap, take } from 'rxjs/operators';
+import { switchMap, take, takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 
@@ -15,24 +15,31 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./drawing-list.component.scss'],
 })
 
-export class DrawingListComponent implements OnInit {
+export class DrawingListComponent implements OnInit, OnDestroy {
 
-  @Output() deleteClicked = new EventEmitter<void>();
-  showBusy$ = new BehaviorSubject(false);
-  currentlyEditingDrawing$: BehaviorSubject<DrawingListModel> = new BehaviorSubject(null);
-  private allDrawings$: BehaviorSubject<DrawingListModel[]> = new BehaviorSubject(null);
-  private originalDrawingName: string;
-  drawingModels: DrawingListModel[] = [];
-
-  drawingsDataSource: DataSource;
-  currentlyPreviewingDrawing: DrawingListModel;
-  hasImageLoaded = false;
+  alive = true;
   allowReordering$: Observable<boolean>;
+  private allDrawings$: BehaviorSubject<DrawingListModel[]> = new BehaviorSubject(null);
+  currentlyEditingDrawing$: BehaviorSubject<DrawingListModel> = new BehaviorSubject(null);
+  currentlyPreviewingDrawing: DrawingListModel;
+  drawingModels: DrawingListModel[] = [];
+  drawingsDataSource: DataSource;
+  hasImageLoaded = false;
+  private originalDrawingName: string;
+  
+  selectionModeValue: string = 'none';
+  selectedDrawingIds: string[];
+  showBusy$ = new BehaviorSubject(false);
+
+  @Input() enableMultipleSelection: boolean;
   @Input() isNewGraphicalTakeoff: boolean;
+  @Output() deleteClicked = new EventEmitter<void>();
 
   constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService, private translocoService: TranslocoService) { }
-
+  
   ngOnInit(): void {
+    this.selectionModeValue = this.enableMultipleSelection ? 'multiple' : 'none';
+    this.drawingsFacade.selectedDrawingIds$.pipe(takeWhile(_=> this.alive)).subscribe(ids => this.selectedDrawingIds = ids);
     const isConverting$ = this.allDrawings$.pipe(
       switchMap(drawings => of(drawings.findIndex(x => x.isConverting) >= 0))
     );
@@ -53,6 +60,7 @@ export class DrawingListComponent implements OnInit {
 
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
+        key: 'id',
         data: this.drawingModels,
       }),
       sort: [
@@ -136,6 +144,10 @@ export class DrawingListComponent implements OnInit {
 
     this.drawingsFacade.editDrawingOrder(e.itemData.id, parseFloat(newOrder.toFixed(10)), e.itemData.order);
   }
+  
+  onSelectionChanged(e) { 
+    this.drawingsFacade.setSelectedDrawingIds(this.selectedDrawingIds);
+  }
 
   async deleteDrawing(drawing: DrawingListModel) {
     this.showBusy$.next(true);
@@ -162,9 +174,13 @@ export class DrawingListComponent implements OnInit {
 
       this.deleteClicked.emit();
 
-      if (await confirmDelete) { 
-        this.drawingsFacade.deleteDrawing(drawing.id); 
+      if (await confirmDelete) {
+        this.drawingsFacade.deleteDrawing(drawing.id);
       }
     }
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 }

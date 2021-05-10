@@ -18,7 +18,9 @@ import {
   UploadDrawing,
   RequestUploadDrawing,
   QueryUploadedDrawings,
-  RequestUploadDrawingBatch
+  RequestUploadDrawingBatch,
+  SelectDrawingIds,
+  ClearSelectedDrawingIds
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
@@ -69,6 +71,8 @@ export class DrawingsFacade {
       return conversions ? conversions.filter(drawing => drawing.estimateId === estId) : []
     })
   );
+  
+  selectedDrawingIds$ = this.store.select(drawingsQuery.getSelectedDrawingIds);
 
   //Conversion Serverless PoC
   pendingConversions$ = this.store.select(drawingsQuery.getPendingConversions);
@@ -139,4 +143,12 @@ export class DrawingsFacade {
   queryDrawings(conversionId: string, estimateId: string) {
     this.store.dispatch(new QueryUploadedDrawings(conversionId, estimateId));
   }
+  setSelectedDrawingIds(drawingIds: string[]) {
+    this.store.dispatch(new SelectDrawingIds(drawingIds));
+  }
+
+  clearSelectedDrawingIds() {
+    this.store.dispatch(new ClearSelectedDrawingIds());
+  }
+
 }

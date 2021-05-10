@@ -92,6 +92,7 @@ const getAllUoMs = createSelector(getDrawingsState, getLoadedUoMs, (state: Drawi
   return isLoaded ? state.uoms : [];
 });
 
+const getSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingIds);
 
 
 //Conversion Serverless PoC
@@ -124,6 +125,7 @@ export const drawingsQuery = {
 
   //Conversion Serverless PoC
   getPendingConversions,
-  getConversionResults
+  getConversionResults,
 
+  getSelectedDrawingIds,
 };

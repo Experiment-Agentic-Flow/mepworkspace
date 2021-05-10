@@ -31,6 +31,8 @@ export enum DrawingsActionTypes {
   EditDrawingOrderError = '[Drawings] Edit Drawing Order Error',
   EditDrawingRotation = '[Drawings] Edit Drawing Rotation',
   EditDrawingRotationError = '[Drawings] Revert Drawing Scale Rotation',
+  SelectDrawingIds = '[Drawings] Select Multiple Drawing Ids',
+  ClearSelectedDrawingIds = '[Drawings] Clear Selected Drawing Ids',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadDrawingScales = '[Drawing Scales] Load Scales',
@@ -278,6 +280,15 @@ export class QueryUploadedDrawingsSuccess implements Action {
   constructor(public drawingUploadStatus: Page[]) { }
 }
 
+export class SelectDrawingIds implements Action {
+  readonly type = DrawingsActionTypes.SelectDrawingIds;
+  constructor(public drawingIds: string[]) {}
+}
+
+export class ClearSelectedDrawingIds implements Action {
+  readonly type = DrawingsActionTypes.ClearSelectedDrawingIds;
+  constructor() {}
+}
 
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
@@ -296,7 +307,8 @@ export type DrawingsAction =
   | RequestUploadDrawingBatch | RequestUploadDrawingBatchError
   | RequestUploadDrawing | RequestUploadDrawingError
   | UploadDrawing | UploadDrawingError | UploadDrawingSuccess
-  | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess;
+  | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess
+  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -309,6 +321,7 @@ export const fromDrawingsActions = {
   DrawingsLoadError,
 
   SelectDrawing,
+  SelectDrawingIds,
   ClearSelectedDrawing,
 
   DeleteDrawing,

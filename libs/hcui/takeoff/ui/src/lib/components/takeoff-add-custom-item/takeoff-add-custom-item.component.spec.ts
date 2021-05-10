@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Catalog, EstimateLineItem, ItemMeasureType, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { MockComponent } from 'ng-mocks';
 import { of} from 'rxjs';
-import { SliderPanelComponent } from '../slider-panel/slider-panel.component';
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
 
 describe('TakeoffAddCustomItemComponent', () => {
