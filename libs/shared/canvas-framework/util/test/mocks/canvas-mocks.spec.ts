@@ -149,11 +149,44 @@ export default class CanvasMocks {
     canvas.fire(Constants.EVENTS.cancelRun, isExternal);
   }
 
-  static fireKeyDownDelete(canvas: fabric.Canvas) {
+  static fireObjectModified(canvas, object) {
+    const event = {
+      target: object,
+    };
+
+    canvas.fire('object:modified', event);
+  }
+
+  static fireObjectMoving(canvas, object) {
+    const event = {
+      target: object,
+    };
+
+    canvas.fire('object:moving', event);
+  }
+
+  static fireKeyUpDelete(canvas: fabric.Canvas, options = undefined) {
     const event = {
       which: Constants.KEY_CODES.Delete,
     };
+    Object.assign(event, options);
 
-    canvas.fire('key:down', event);
+    canvas.fire('key:up', event);
+  }
+
+  static fireSelectionCreated(canvas, object) {
+    const event = {
+      target: object,
+      e: {
+        offsetX: object.left,
+        offsetY: object.top,
+      },
+    };
+
+    canvas.fire('selection:created', event);
+  }
+
+  static fireSelectionCleared(canvas) {
+    canvas.fire('selection:cleared', {});
   }
 }

@@ -1,10 +1,15 @@
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
+import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/helpers/annotation/annotationsHelper.spec';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
+import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
+import Selector from '../core/selector';
+import Utilities from '../core/utilities';
 import ObjectEvents from './object';
 
 describe('ObjectEvents', () => {
@@ -13,39 +18,419 @@ describe('ObjectEvents', () => {
     ObjectEvents.bindObjectEvents();
   });
 
+  let spyResults;
   beforeEach(() => {
+    spyResults = {
+      Selector: {
+        getObjectGroup: [],
+      },
+    };
+
+    spyOn(Calculate, 'polygonArea');
+    spyOn(Calculate, 'polygonPerimeter');
+
     spyOn(CallbackHandler, 'invoke');
 
     spyOn(DataSerializer, 'deleteObject');
+    spyOn(DataSerializer, 'saveObjects');
+
+    spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
+
+    spyOn(Utilities, 'deselectObjectsByGroup');
+    spyOn(Utilities, 'selectObjectsByGroup');
   });
 
-  describe('key:up events', function () {
+  describe('key:up events', () => {
     describe('Delete', () => {
-      it('should notify but not delete, if notifyOnDelete is true', () => {
-        const obj = AnnotationsHelper.generateAnnotationObject();
-        (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj]);
-
-        ActiveCanvas.notifyOnDelete = true;
-        CanvasMocks.fireKeyDownDelete(ActiveCanvas.canvas);
-
-        expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-          name: Constants.CALLBACK.deleteAnnotationCallBack,
-          type: 'notify',
-          data: obj,
+      describe('if notifyOnDelete is true', () => {
+        beforeEach(() => {
+          ActiveCanvas.notifyOnDelete = true;
         });
-        expect(DataSerializer.deleteObject).not.toHaveBeenCalled();
+
+        it('should do nothing if there are no active objects', () => {
+          (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => []);
+
+          CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas);
+
+          expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+          expect(DataSerializer.deleteObject).not.toHaveBeenCalled();
+        });
+
+        it('should notify but not delete, if notifyOnDelete is true', () => {
+          const obj = AnnotationsHelper.generateAnnotationObject();
+          (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj]);
+
+          CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas);
+
+          expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+            name: Constants.CALLBACK.deleteAnnotationCallBack,
+            type: 'notify',
+            data: obj,
+          });
+          expect(DataSerializer.deleteObject).not.toHaveBeenCalled();
+        });
       });
 
-      it('should NOT notify and just delete, if notifyOnDelete is false', () => {
-        const obj = AnnotationsHelper.generateAnnotationObject();
-        (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj]);
+      describe('if notifyOnDelete is false', () => {
+        beforeEach(() => {
+          ActiveCanvas.notifyOnDelete = false;
+        });
 
-        ActiveCanvas.notifyOnDelete = false;
-        CanvasMocks.fireKeyDownDelete(ActiveCanvas.canvas);
+        it('should do nothing if there are no active objects', () => {
+          (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => []);
 
-        expect(CallbackHandler.invoke).not.toHaveBeenCalled();
-        expect(DataSerializer.deleteObject).toHaveBeenCalledWith(obj, jasmine.anything());
+          CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas);
+
+          expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+          expect(DataSerializer.deleteObject).not.toHaveBeenCalled();
+        });
+
+        it('should NOT notify and just delete, if notifyOnDelete is false', () => {
+          const obj = AnnotationsHelper.generateAnnotationObject();
+          (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj]);
+
+          CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas);
+
+          expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+          expect(DataSerializer.deleteObject).toHaveBeenCalledWith(obj, jasmine.anything());
+        });
+
+        it('should NOT delete polygonWorkspaceCircle, if Shift key is NOT pressed', () => {
+          (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
+            { groupType: 'polygonWorkspaceCircle', type: 'polygonWorkspaceCircle' },
+          ]);
+          CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas);
+
+          expect(DataSerializer.deleteObject).not.toHaveBeenCalled();
+        });
+
+        it('should NOT delete polygonCircle, if Shift key is NOT pressed', () => {
+          (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
+            { groupType: 'polygonCircle', type: 'polygonCircle' },
+          ]);
+          CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas);
+
+          expect(DataSerializer.deleteObject).not.toHaveBeenCalled();
+        });
+
+        [
+          {
+            groupType: 'polygonWorkspaceCircle',
+            type: 'polygonWorkspaceCircle',
+            polygon: { groupType: 'polygonWorkspace', type: 'polygonWorkspace' },
+          },
+          {
+            groupType: 'polygonCircle',
+            type: 'polygonCircle',
+            polygon: { groupType: 'connectedPolygon', type: 'polygon' },
+          },
+        ].forEach((object) => {
+          it(`should delete ${object.groupType} if Shift key is pressed`, () => {
+            (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [object]);
+            CanvasMocks.fireKeyUpDelete(ActiveCanvas.canvas, { shiftKey: true });
+
+            expect(DataSerializer.deleteObject).toHaveBeenCalledWith(object.polygon, {
+              removeGroup: true,
+              hardDelete: true,
+            });
+          });
+        });
       });
+    });
+  });
+
+  describe('object:modified events', () => {
+    beforeEach(() => {
+      ActiveMode.mode = {} as any;
+      ActiveCanvas.processEvent = {} as any;
+    });
+
+    describe('checkGroupType/checkType', () => {
+      ['connectedPolygon', 'dimensionLine', 'pointGroup', 'highlighterLine', 'arrow', 'searchResults'].forEach(
+        (testCase) => {
+          it(`should call saveObjects if object groupType is ${testCase} with notify`, () => {
+            const eventTarget = AnnotationsHelper.generateAnnotationObject({
+              groupId: 'test-group-id',
+              groupType: testCase,
+            });
+            spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
+
+            CanvasMocks.fireObjectModified(ActiveCanvas.canvas, eventTarget);
+            expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: false });
+          });
+        }
+      );
+
+      ['connectedLine'].forEach((testCase) => {
+        it(`should call saveObjects if object groupType is ${testCase} with notify`, () => {
+          const eventTarget = AnnotationsHelper.generateAnnotationObject({
+            groupId: 'test-group-id',
+            groupType: testCase,
+          });
+          spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
+
+          CanvasMocks.fireObjectModified(ActiveCanvas.canvas, eventTarget);
+          expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: true });
+        });
+      });
+
+      ['polygonWorkspaceCircle', 'polygonCircle'].forEach((testCase) => {
+        it(`should call saveObject if object type is ${testCase}`, () => {
+          const eventTarget = {
+            type: testCase,
+            id: 'test-circle-id',
+            groupId: 'test-circle-group-id',
+            polygon: {
+              id: 'test-id',
+              groupId: 'test-group-id',
+            },
+            canvas: {},
+          };
+          spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
+
+          CanvasMocks.fireObjectModified(ActiveCanvas.canvas, eventTarget);
+          expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { notify: false });
+        });
+      });
+    });
+  });
+
+  describe('selection:created events', () => {
+    beforeEach(() => {
+      ActiveCanvas.processEvent = { select: true } as any;
+    });
+
+    [
+      // TODO: { groupType: 'highlighterLine', type: 'circle', expected: false },
+      { groupType: 'polygonWorkspaceCircle', type: 'polygonWorkspaceCircle', expected: false },
+      { groupType: 'polygonCircle', type: 'polygonCircle', expected: false },
+
+      { groupType: 'searchBox', type: 'rectangle', expected: true },
+      { groupType: 'arrow', type: 'line', expected: true },
+      { groupType: 'arrow', type: 'circle', expected: true },
+      { groupType: 'arrow', type: 'triangle', expected: true },
+      { groupType: 'calibrationLine', type: 'circle', expected: true },
+      { groupType: 'calibrationLine', type: 'line', expected: true },
+      { groupType: 'connectedPolygon', type: 'polyVertex', expected: true },
+      { groupType: 'connectedPolygon', type: 'polygon', expected: true },
+      { groupType: 'circle', type: 'circle', expected: true },
+      { groupType: 'dimensionLine', type: 'amorphousVertex', expected: true },
+      { groupType: 'dimensionLine', type: 'line', expected: true },
+      { groupType: 'highlighter', type: 'path', expected: true },
+      { groupType: 'highlighterLine', type: 'line', expected: true },
+      { groupType: 'linkedView', type: 'group', expected: true },
+      { groupType: 'rectangleWorkspace', type: 'rectangle', expected: true },
+      { groupType: 'polygonWorkspace', type: 'polygonWorkspace', expected: true },
+      { groupType: 'stickyNote', type: 'stickyNote', expected: true },
+      { groupType: 'connectedLine', type: 'circle', expected: true },
+      { groupType: 'connectedLine', type: 'line', expected: true },
+      { groupType: 'rectangle', type: 'rect', expected: true },
+      { groupType: 'searchResults', type: 'circle', expected: true },
+      { groupType: 'pointGroup', type: 'circle', expected: true },
+      { groupType: 'legend', type: 'group', expected: true },
+    ].forEach((testCase) => {
+      it(`should${testCase.expected ? ' ' : ' not'} call selectObjectsByGroup for groupType: ${
+        testCase.groupType
+      } and type: ${testCase.type}`, () => {
+        ActiveTool.tool = { name: '' } as any;
+        ActiveCanvas.groupMode = true;
+
+        const object = {
+          groupType: testCase.groupType,
+          type: testCase.type,
+          groupId: 'testGroupId',
+        };
+
+        CanvasMocks.fireSelectionCreated(ActiveCanvas.canvas, object);
+
+        if (testCase.expected) {
+          expect(Utilities.selectObjectsByGroup).toHaveBeenCalled();
+        } else {
+          expect(Utilities.selectObjectsByGroup).not.toHaveBeenCalled();
+        }
+
+        if (testCase.groupType === 'polygonWorkspaceCircle' || testCase.groupType === 'polygonCircle') {
+          expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+        } else {
+          expect(CallbackHandler.invoke).toHaveBeenCalledWith(
+            jasmine.objectContaining({ name: Constants.CALLBACK.objectsSelectedCallBack })
+          );
+        }
+      });
+    });
+
+    it('should create circles for each point of connectedPolygon and add its on canvas ', () => {
+      const polygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
+
+      CanvasMocks.fireSelectionCreated(ActiveCanvas.canvas, polygon);
+
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
+
+      const addedCirclesOnCanvas = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((obj) => obj.args[0]);
+      expect(addedCirclesOnCanvas.length).toEqual(polygon.points.length);
+
+      addedCirclesOnCanvas.forEach((circle, index) => {
+        expect(circle.polygon).toBe(polygon);
+        expect(circle.type).toEqual('polygonCircle');
+        expect(circle.groupType).toEqual('polygonCircle');
+        expect(circle.left).toEqual(polygon.points[index].x);
+        expect(circle.top).toEqual(polygon.points[index].y);
+        expect(circle.originX).toEqual('center');
+        expect(circle.originY).toEqual('center');
+        expect(circle.radius).toEqual(5);
+        expect(circle.objectCaching).toEqual(false);
+        expect(circle.hasBorders).toEqual(false);
+        expect(circle.hasControls).toEqual(false);
+      });
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      // set active object the first point of polygon workspace
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(addedCirclesOnCanvas[0]);
+    });
+  });
+
+  describe('selection:cleared events', () => {
+    beforeEach(() => {
+      ActiveCanvas.processEvent = { select: true } as any;
+    });
+
+    it('should delete circles of connectedPolygon', () => {
+      // build circles of connectedPolygon
+      const polygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
+
+      CanvasMocks.fireSelectionCreated(ActiveCanvas.canvas, polygon);
+
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
+
+      const addedCirclesOnCanvas = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((obj) => obj.args[0]);
+      CanvasMocks.fireSelectionCleared(ActiveCanvas.canvas);
+
+      expect(ActiveCanvas.canvas.remove).toHaveBeenCalled();
+
+      const deletedCirclesFromCanvas = (ActiveCanvas.canvas.remove as jasmine.Spy).calls
+        .all()
+        .filter((obj) => obj.args[0] && obj.args[0].type === 'polygonCircle')
+        .map((obj) => obj.args[0]);
+
+      expect(deletedCirclesFromCanvas.length).toEqual(addedCirclesOnCanvas.length);
+
+      deletedCirclesFromCanvas.forEach((circle, index) => {
+        expect(circle).toBe(addedCirclesOnCanvas[index]);
+      });
+
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(
+        jasmine.objectContaining({ name: Constants.CALLBACK.selectionClearedCallBack })
+      );
+    });
+  });
+
+  describe('object:moving events', () => {
+    beforeEach(() => {
+      ActiveCanvas.processEvent = { moving: true } as any;
+      ActiveTool.tool = { name: '' } as any;
+    });
+
+    describe('polygon', () => {
+      let connectedPolygon,
+        connectedPolygonCircle,
+        initialConnectedPolygonPoints,
+        movePoint = { x: 850, y: 750 };
+
+      beforeEach(() => {
+        connectedPolygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
+        initialConnectedPolygonPoints = connectedPolygon.points.map((p) => Object.assign({}, p));
+
+        connectedPolygonCircle = {
+          type: 'polygonCircle',
+          getCenterPoint: () => movePoint,
+          name: 3,
+          polygon: connectedPolygon,
+          canvas: {},
+        };
+
+        spyOn(connectedPolygon, 'initialize');
+        spyOn(connectedPolygon, '_calcDimensions').and.callFake(() => ({ left: movePoint.x, top: movePoint.y }));
+      });
+
+      it('should set coordonates of connectedPolygon when the last point is moved', () => {
+        CanvasMocks.fireObjectMoving(ActiveCanvas.canvas, connectedPolygonCircle);
+
+        expect(connectedPolygon.points[connectedPolygonCircle.name].x).toEqual(movePoint.x);
+        expect(connectedPolygon.points[connectedPolygonCircle.name].y).toEqual(movePoint.y);
+
+        expect(connectedPolygon.setCoords).toHaveBeenCalled();
+        expect(connectedPolygon.initialize).toHaveBeenCalledWith(connectedPolygon.points, {
+          detailScaleMultiplier: 'detailScaleMultiplierTest',
+          workspaceId: 'workspaceIdTest',
+        });
+
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      });
+
+      it('should set coordonates of connectedPolygon when move it', () => {
+        const initialLeft = connectedPolygon.left;
+        const initialTop = connectedPolygon.top;
+
+        CanvasMocks.fireObjectMoving(ActiveCanvas.canvas, connectedPolygon);
+        const diffX = initialLeft - movePoint.x;
+        const diffY = initialTop - movePoint.y;
+
+        connectedPolygon.points.forEach((point, index) => {
+          expect(point.x).toBe(initialConnectedPolygonPoints[index].x + diffX);
+          expect(point.y).toBe(initialConnectedPolygonPoints[index].y + diffY);
+        });
+
+        expect(connectedPolygon.setCoords).toHaveBeenCalled();
+        expect(connectedPolygon.initialize).toHaveBeenCalledWith(connectedPolygon.points, {
+          detailScaleMultiplier: 'detailScaleMultiplierTest',
+          workspaceId: 'workspaceIdTest',
+        });
+        expect(connectedPolygon._calcDimensions).toHaveBeenCalled();
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('mouse:down events', () => {
+    let connectedPolygon;
+
+    beforeEach(() => {
+      ActiveTool.tool = { name: '' } as any;
+
+      connectedPolygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
+    });
+
+    it('should build circles for connectedPolygon', () => {
+      CanvasMocks.fireMouseDown(ActiveCanvas.canvas, {}, { target: connectedPolygon });
+
+      expect((ActiveCanvas.canvas.add as jasmine.Spy).calls.count()).toEqual(connectedPolygon.points.length);
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+
+      const firstCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[0].args[0];
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
+    });
+
+    it('should NOT build circles for connectedPolygon', () => {
+      connectedPolygon.selectable = false;
+      CanvasMocks.fireMouseDown(ActiveCanvas.canvas, {}, { target: connectedPolygon });
+
+      expect((ActiveCanvas.canvas.add as jasmine.Spy).calls.count()).toEqual(0);
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+    });
+
+    it('should setActiveObject the first circle of connectedPolygon', () => {
+      // build circles of connectedPolygon
+      CanvasMocks.fireMouseDown(ActiveCanvas.canvas, {}, { target: connectedPolygon });
+
+      // click again on connectedPolygon
+      CanvasMocks.fireMouseDown(ActiveCanvas.canvas, {}, { target: connectedPolygon });
+
+      expect((ActiveCanvas.canvas.add as jasmine.Spy).calls.count()).toEqual(connectedPolygon.points.length);
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+
+      const firstCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[0].args[0];
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
     });
   });
 });

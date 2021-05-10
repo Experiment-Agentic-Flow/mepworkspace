@@ -40,7 +40,7 @@ describe('Active Canvas', () => {
       backgroundColor: '#ffffff',
       selectable: false,
     }).forEach(([styleKey, styleValue]) => {
-      ['polygonAreaText', 'circleLengthText', 'circleAreaText', 'rectangleLengthText', 'rectangleAreaText'].forEach(
+      ['polygonAreaText', 'polygonLengthText', 'circleLengthText', 'circleAreaText', 'rectangleLengthText', 'rectangleAreaText'].forEach(
         (textObjectName) => {
           it(`${textObjectName} should have ${styleKey} = ${styleValue}`, () => {
             expect(ActiveCanvas[textObjectName][styleKey]).toEqual(styleValue);
