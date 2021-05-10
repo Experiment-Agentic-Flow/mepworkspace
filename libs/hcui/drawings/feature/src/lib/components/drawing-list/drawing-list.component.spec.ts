@@ -38,7 +38,7 @@ describe('DrawingListComponent', () => {
     class DrawingListItemStubDirective {
         @Input() drawing: DrawingListModel;
         @Input() isEditing: boolean;
-        @Input() index: number;        
+        @Input() index: number;
         @Output() previewDrawing = new EventEmitter<DrawingListModel>();
         @Output() beginEditClick = new EventEmitter<DrawingListModel>();
         @Output() cancelEditClick = new EventEmitter<DrawingListModel>();
@@ -65,6 +65,12 @@ describe('DrawingListComponent', () => {
             selectedDrawingIds$: of()
         };
 
+        const stateServiceStub = {
+            canDeleteDrawing: () => of(false),
+            enableMultiSelection$: of(true),
+            enableReordering$: of(true)
+        };
+
         TestBed.configureTestingModule({
             imports: [HttpClientTestingModule, CommonModule, DevextremeTestDoublesModule, TranslocoTestingModule],
             declarations: [
@@ -75,9 +81,10 @@ describe('DrawingListComponent', () => {
                 BusyStubDirective
             ],
             providers: [
+                
                 { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
                 { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-                { provide: StateService, useValue: { canDeleteDrawing() { return of(); } } }
+                { provide: StateService, useFactory: () => stateServiceStub },
             ]
         }).compileComponents();
     }));
@@ -690,10 +697,12 @@ describe('DrawingListComponent', () => {
                 { id: 'drawing-id-a', name: 'drawing-a' },
                 { id: 'drawing-id-b', name: 'drawing-b' }
             ]
-            subject.enableMultiSelection = true;
+            const stateService = TestBed.inject(StateService);
+            stateService.enableMultiSelection$ = of(true);
+
             // Act
-            
-            subject.ngOnInit();            
+
+            subject.ngOnInit();
             fixture.detectChanges();
 
             const dxListStub = fixture.debugElement
@@ -706,14 +715,16 @@ describe('DrawingListComponent', () => {
 
         it('should not enable multi selection', () => {
             //Arrange
+            const stateService = TestBed.inject(StateService);
+            stateService.enableMultiSelection$ = of(false);
+
             subject.drawings = <any>[
                 { id: 'drawing-id-a', name: 'drawing-a' },
                 { id: 'drawing-id-b', name: 'drawing-b' }
             ]
-            subject.enableMultiSelection = false;           
 
             // Act
-            subject.ngOnInit();            
+            subject.ngOnInit();
             fixture.detectChanges();
 
             const dxListStub = fixture.debugElement
@@ -727,15 +738,15 @@ describe('DrawingListComponent', () => {
         it('should call dispatch setSelectedDrawingIds when onSelectionChanged event fired', () => {
             // Arrange
             subject.ngOnInit();
-            subject.selectedDrawingIds = ["drawing-id-1","drawing-id-2"];
+            subject.selectedDrawingIds = ["drawing-id-1", "drawing-id-2"];
             const drawingsFacade = TestBed.inject(DrawingsFacade);
             const setSelectedDrawingIdsSpy = spyOn(drawingsFacade, 'setSelectedDrawingIds');
-            
+
             // Act
             subject.onSelectionChanged(<any>{});
-            
+
             // Assert
-            expect(setSelectedDrawingIdsSpy).toHaveBeenCalledWith(["drawing-id-1","drawing-id-2"]);
+            expect(setSelectedDrawingIdsSpy).toHaveBeenCalledWith(["drawing-id-1", "drawing-id-2"]);
         });
         it('should set setSelectedDrawingIds to empty when onSelectionChanged event fired', () => {
             // Arrange
@@ -743,10 +754,10 @@ describe('DrawingListComponent', () => {
             subject.selectedDrawingIds = [];
             const drawingsFacade = TestBed.inject(DrawingsFacade);
             const setSelectedDrawingIdsSpy = spyOn(drawingsFacade, 'setSelectedDrawingIds');
-            
+
             // Act
             subject.onSelectionChanged(<any>{});
-            
+
             // Assert
             expect(setSelectedDrawingIdsSpy).toHaveBeenCalledWith([]);
         });
