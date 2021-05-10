@@ -9,6 +9,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
@@ -17,6 +18,10 @@ describe('EstimateTakeoffComponent', () => {
   beforeEach(async(() => {
     const estimateTakeoffFacadeStub = {
       isAddTakeoffItemSliderOpened$: of(false)
+    };
+
+    const licenseFacadeStub = <any> {
+      featureTakeoffListMgmt$: of(true)
     };
 
     TestBed.configureTestingModule({
@@ -29,7 +34,8 @@ describe('EstimateTakeoffComponent', () => {
       ],
       declarations: [EstimateTakeoffComponent],
       providers: [
-        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub }
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -75,6 +81,14 @@ describe('EstimateTakeoffComponent', () => {
       component.onTakeoffToolbarAuditTrail();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/audit-trail');
+    });
+    it('should navigate to /estimate-takeoff/quick on onTakeoffToolbarQuickTakeoff call', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
+
+      component.onTakeOffToolbarQuickTakeoff();
+
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/quick');
     });
   });
 });
