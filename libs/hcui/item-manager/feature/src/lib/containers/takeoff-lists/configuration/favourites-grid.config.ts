@@ -1,6 +1,7 @@
 import { FavouritesGridColumnDefinition } from './favourites-grid-column-definition';
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { createToolbarOptions } from 'libs/hcui/shared/ui/src/lib/components/mep-grid/options/toolbar-options';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -13,7 +14,14 @@ export class FavouritesGridConfig {
 
   constructor(private columnDefinitions: FavouritesGridColumnDefinition) {
     this.options = createGridOptions({
-      columns: this.getGridColumns()
+      columns: this.getGridColumns(),
+      toolbar: createToolbarOptions({
+        showCreate: true,
+        showDelete: true,
+        showEdit: true,
+        createButtonText: "test",
+        visible: true
+      })
     });
   }
 
