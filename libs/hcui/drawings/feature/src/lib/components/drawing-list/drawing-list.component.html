@@ -22,6 +22,12 @@
       [noDataText]=""
       [searchEnabled]="true"
       [pageLoadMode]="scrollBottom"
+      
+      [selectionMode] = "selectionModeValue"  
+      [showSelectionControls]="true"  
+      [(selectedItemKeys)]="selectedDrawingIds"
+      (onSelectionChanged)="onSelectionChanged($event)"
+
       class="full-row-reorder"
       searchExpr="name">
 

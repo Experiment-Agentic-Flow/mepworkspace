@@ -1,15 +1,29 @@
-<div class="contracts-container" *transloco="let t; read: 'contracts.overview'">
-  <div class="row contracts-header-space">
-    <h1 id="contractsTitle">{{ t('contractsTitle') }}</h1>
+<div class="row no-gutters contracts-overview-container" *transloco="let t; read: 'contracts.overview'">
+  <div class="col">
+    <!-- Contracts Action Bar -->
+    <!-- This action bar will replace by generic action bar component -->
+    <div class="row no-gutters p-2" id="contractsActionBar">
+      <div class="col text-right">
+        <button id="createNewContract" class="theme-button-primary" (click)="createContract()">
+          {{ t('createNewContract') }}
+        </button>
+      </div>
+    </div>
+
+    <div class="row no-gutters">
+      <div class="col">
+        <mep-contracts-list></mep-contracts-list>
+      </div>
+    </div>
   </div>
-
-  <div class="row contracts-header-space">
-    <button id="createNewContract" class="theme-button-primary" (click)="createContract()">
-      {{ t('createNewContract') }}
-    </button>
-  </div>
-
-  <mep-contracts-list></mep-contracts-list>
-
-  <mep-contract-panel id="contractPanel" [(opened)]="isContractPanelOpened" mode="add"> </mep-contract-panel>
 </div>
+
+<mep-contract-panel 
+  id="contractPanel" 
+  (createContract)="onCreateContract($event)" 
+  [showBusy]="isSpinnerVisible$ | async" 
+  [opened]="isPanelOpen$ | async"  
+  (panelClosed)="onPanelClosed()"
+  mode="add"
+  >
+</mep-contract-panel>

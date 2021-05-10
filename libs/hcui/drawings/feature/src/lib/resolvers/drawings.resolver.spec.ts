@@ -3,7 +3,7 @@ import { DrawingsResolver } from './drawings.resolver';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { EMPTY, Observable } from 'rxjs';
 import { hot } from 'jasmine-marbles';
-import { DrawingsFacade, DrawingsLoaded, DrawingsLoadError, DrawingScalesLoaded } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade, DrawingsLoaded, DrawingsLoadError, DrawingScalesLoaded } from '@hcworkspace/shared/drawings/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StateService } from '../application-services/state.service';
 
