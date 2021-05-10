@@ -38,12 +38,15 @@
               placeholder="{{ t('contractIdPlaceholder') }}"
               clearButton
             />
-            <label
+            <div
               id="contractIdRequired"
               class="theme-input-error-message"
-              *ngIf="hasContractIdFailedRequiredValidation"
-              >Contract ID is required</label
-            >
+              *ngIf="hasContractIdFailedRequiredValidation">
+              {{ t('idIsRequired') }}
+            </div>
+            <div *ngIf="!contractId.errors?.required && contractId.errors?.nonUniqueId">
+              {{t('pleaseEnterUniqueId')}}
+            </div>
           </div>
 
           <!-- Name -->

@@ -1484,7 +1484,9 @@
       "contractNamePlaceholder":"Entrer un nom",
       "contractDescriptionPlaceholder":"Entrer une description",
       "create":"Créer",
-      "cancel":"Annuler"
+      "cancel":"Annuler",
+      "idIsRequired": "L'ID est requis",
+      "pleaseEnterUniqueId": "Veuillez entrer un ID unique"
     },
     "contractStatuses": {
       "inProgress": "En cours",
