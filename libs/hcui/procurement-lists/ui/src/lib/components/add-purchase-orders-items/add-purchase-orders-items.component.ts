@@ -7,6 +7,7 @@ import { PurchaseOrder } from '@hcworkspace/data-models/estimate-models';
   styleUrls: ['./add-purchase-orders-items.component.scss'],
 })
 export class AddPurchaseOrdersItemsComponent implements OnInit {
+  showWarningUnselectedPurchaseOrder = false;
   @Input() isOpenPurchaseOrder = false;
   @Input() totalItems = 0;
 
@@ -26,6 +27,7 @@ export class AddPurchaseOrdersItemsComponent implements OnInit {
   ngOnInit(): void {}
 
   onCancelAddItems() {
+    this.showWarningUnselectedPurchaseOrder = false;
     this.isOpenPurchaseOrder = false;
     this.currentPurchaseOrder = null;
     this.purchaseOrderNgSelect.handleClearClick();
@@ -33,11 +35,15 @@ export class AddPurchaseOrdersItemsComponent implements OnInit {
   }
 
   onAddItems() {
-    this.addPurchaseOrder.emit({
-      openPurchaseOrder: this.isOpenPurchaseOrder,
-      purchaseOrder: this.currentPurchaseOrder,
-    });
-    this.closeDialog.emit(false);
+    if (this.currentPurchaseOrder) {
+      this.addPurchaseOrder.emit({
+        openPurchaseOrder: this.isOpenPurchaseOrder,
+        purchaseOrder: this.currentPurchaseOrder,
+      });
+      this.closeDialog.emit(false);
+    } else {
+      this.showWarningUnselectedPurchaseOrder = true;
+    }
   }
 
   searchPurchaseOrdersFn(term: string, item: any) {
@@ -47,6 +53,7 @@ export class AddPurchaseOrdersItemsComponent implements OnInit {
   }
 
   onSelectionChanged(event) {
+    this.showWarningUnselectedPurchaseOrder = false;
     this.currentPurchaseOrder = event;
   }
 

@@ -40,6 +40,9 @@
               </div>
             </ng-template>
           </ng-select>
+          <div class="theme-input-error-message" *ngIf="showWarningUnselectedPurchaseOrder">
+            {{ t('noItemError') }}
+          </div>
         </div>
       </div>
 
