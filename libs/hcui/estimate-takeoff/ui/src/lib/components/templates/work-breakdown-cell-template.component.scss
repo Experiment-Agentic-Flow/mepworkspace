@@ -1,23 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 #workbreakdown-template {
-  margin: -8px;
-
-  ::ng-deep .ng-dropdown-panel.ng-select-bottom {
-    left: auto !important;
-  }
-
-  ::ng-deep .ng-dropdown-panel .scroll-host {
-    overflow: hidden;
-  }
-
-  .wbs-tag-wrapper {
-    padding-top: 3px;
-    display: flex;
-    height: 21px;
-    align-items: center;
-  }
-
   .wbs-tag {
     height: 24px;
     border-radius: 12px;
@@ -40,26 +23,6 @@
       &:before {
         vertical-align: middle;
       }
-    }
-  }
-}
-
-.workBreakdownSection {
-  ::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder {
-    font-style: italic;
-    color: $col_gray_5;
-  }
-
-  ::ng-deep .ng-select .ng-select-container .ng-value-container {
-    padding-left: 8px;
-
-    .ng-input {
-      position: absolute;
-      height: 21px;
-    }
-
-    .ng-value {
-      z-index: 1;
     }
   }
 }

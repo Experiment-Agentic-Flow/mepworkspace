@@ -9,11 +9,12 @@ import { Observable } from 'rxjs';
   styleUrls: ['./work-breakdown-selection.component.scss']
 })
 export class WorkBreakdownSelectionComponent implements OnInit, OnChanges {
-  @Input() form: FormGroup;
+  @Input() form: FormGroup = null;
   @Input() items: WbsNode[];
   @Input() isBaseManageWbsEnabled = false;
 
   @Input() selectedItem: WbsNode;
+  @Input() showHeader = true;
   @Output() onManageWbsOptionClicked = new EventEmitter();
 
   constructor() {}
