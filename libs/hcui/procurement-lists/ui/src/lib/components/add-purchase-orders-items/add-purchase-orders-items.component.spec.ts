@@ -106,8 +106,30 @@ describe('AddPurchaseOrdersItemsComponent', () => {
     expect(component.closeDialog.emit).toHaveBeenCalledWith({ dialogVisible: false, openPurchaseorder: false });
   });
 
+  it('onAddItems() should display a warning in the procurement lists dialog when not select an purchase order', () => {
+    component.currentPurchaseOrder = null;
+    component.onAddItems();
+
+    expect(component.showWarningUnselectedPurchaseOrder).toBeTruthy();
+  });
+
   it('onAddItems() should emit an event which indicates closing of the procurement lists dialog', () => {
     spyOn(component.closeDialog, 'emit');
+    const selectedPurchaseOrder: PurchaseOrder = {
+      id: '111',
+      poNumber: 'Style Romania',
+      status: 'draft',
+      supplier: 'Supplier',
+      description: 'Description of the Purchase Order',
+      dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+      creationDate: new Date('2021-01-25T08:28:18.000Z'),
+      internalNotes: 'Notes',
+      externalNotes: 'External Notes',
+      contact: null,
+      site: null,
+    };
+
+    component.currentPurchaseOrder = selectedPurchaseOrder;
 
     component.onAddItems();
 
