@@ -14,6 +14,7 @@ import { WorkBreakdownCellTemplateComponent } from './components/templates/work-
 import { QuantityCellTemplateComponent } from './components/templates/quantity-cell-template.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 
 @NgModule({
   imports: [
@@ -28,7 +29,8 @@ import { FormsModule } from '@angular/forms';
     AngularSvgIconModule,
     NgbTooltipModule,
     NgSelectModule,
-    FormsModule
+    FormsModule,
+    HcuiSharedUiModule
   ],
   declarations: [
     TakeoffToolbarComponent,

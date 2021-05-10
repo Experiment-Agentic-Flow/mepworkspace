@@ -4,6 +4,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcu
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { take, takeWhile } from 'rxjs/operators';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { FormBuilder, FormGroup } from '@angular/forms';
 
 @Component({
   templateUrl: './work-breakdown-cell-template.component.html',
@@ -15,8 +16,9 @@ export class WorkBreakdownCellTemplateComponent extends BaseCellTemplateComponen
   wbsNodes: WbsNode[];
   featureWbs: boolean;
   isAlive = true;
+  itemForm: FormGroup;
 
-  constructor(private licenseFacade: LicenseFacade, private wbsFacade: WbsFacade) {
+  constructor(private formBuilder: FormBuilder, private licenseFacade: LicenseFacade, private wbsFacade: WbsFacade) {
     super();
   }
   ngOnInit(): void {
@@ -25,6 +27,10 @@ export class WorkBreakdownCellTemplateComponent extends BaseCellTemplateComponen
     });
     this.wbsFacade.customerWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((customerWbsNodes) => {
       this.wbsNodes = customerWbsNodes;
+    });
+
+    this.itemForm = this.formBuilder.group({
+      workBreakdown: '',
     });
   }
   ngOnDestroy() {
