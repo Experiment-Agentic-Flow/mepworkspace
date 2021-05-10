@@ -1,0 +1,55 @@
+import { Injectable } from '@angular/core';
+import { createColumnOptions } from '@hcworkspace/hcui/shared/ui';
+import { TranslocoService } from '@ngneat/transloco';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class FavouritesGridColumnDefinition {
+  constructor(private translocoService: TranslocoService) {}
+  name = createColumnOptions({
+    dataField: 'name',
+    caption: this.translocoService.translate('name'),
+    cssClass: 'read-only-cell',
+    minWidth: 100,
+    width:"50%"    
+  });
+
+  industry = createColumnOptions({
+    dataField: 'industry',
+    caption: this.translocoService.translate('itemManager.industry'),
+    cssClass: 'read-only-cell',
+    minWidth: 100,
+    width:"50%"
+  });
+  
+  //Havent decided if column should be in the grid yet these can be specified in favouritesGridConfig.getGridColumns()
+  createdBy = createColumnOptions({
+    dataField: 'createdBy',
+    caption: this.translocoService.translate('createdBy'),
+    cssClass: 'read-only-cell',
+    minWidth: 100,
+    width:"25%"
+  });
+
+  //Havent decided if column should be in the grid yet
+  lastModified = createColumnOptions({
+    dataField: 'lastModified',
+    dataType: 'date',
+    format: 'shortDate',
+    caption: this.translocoService.translate('lastModified'),
+    cssClass: 'read-only-cell',
+    minWidth: 100,
+    width:"25%",
+    sortOrder: "asc"
+  });
+
+  //Havent decided if column should be in the grid yet
+  sortOrder = createColumnOptions({
+    dataField: 'sortOrder',
+    dataType: 'number',  
+    visible: false,
+    cssClass: 'read-only-cell',
+    sortOrder: "asc"
+  });
+}

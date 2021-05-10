@@ -45,6 +45,11 @@ describe('DrawingComponent', () => {
     @Input() drawings: Drawing[];
   }
 
+  @Component({ selector: 'mep-drawing-list-actions', template: '' })
+  class DrawingListActionsComponent {
+    @Input() drawings: Drawing[];
+  }
+
   @Component({
     // tslint:disable-next-line:component-selector
     selector: 'dx-button',
@@ -102,7 +107,9 @@ describe('DrawingComponent', () => {
           useValue: {
             loaded$: of(),
             allDrawings$: of(),
-            convertingDrawings$: of()
+            convertingDrawings$: of(),
+            selectedDrawingIds$: of(),
+            clearSelectedDrawingIds: () => { return of()}
           }
         },
         //these are referenced in MepFeatureService which inject MepFeatureConfigService
@@ -123,7 +130,8 @@ describe('DrawingComponent', () => {
         DrawingListStubComponent,
         DxButtonStubComponent,
         NgBusyStubDirective,
-        RouterLinkDirectiveStub
+        RouterLinkDirectiveStub,
+        DrawingListActionsComponent
       ],
       imports: [RouterTestingModule.withRoutes(routes), HttpClientTestingModule, TranslocoTestingModule]
     })
@@ -481,4 +489,25 @@ describe('DrawingComponent', () => {
       expect(stub.navigatedTo).toEqual(['/ticksheet']);
     }));
   });
+
+  describe('Cancel Drawing-List-Actions', () => {
+     it('selectedDrawingIds$ should return true if there are selected drawing ids', () => {
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.selectedDrawingIds$ =  <any>of(['abc-1234']);
+      const testFixture = TestBed.createComponent(DrawingComponent);
+      testFixture.detectChanges();
+      const component = testFixture.componentInstance;
+      const emissions = [];
+      component.canShowDrawingActionPanel$.subscribe(v => emissions.push(v));
+      expect(emissions[0]).toEqual(true);
+    });
+
+    it('should call oncancelDrawingListPanel', () => {
+      const fixture = TestBed.createComponent(DrawingComponent);
+      fixture.detectChanges();
+      fixture.componentInstance.oncancelDrawingListPanel();
+      expect( fixture.componentInstance.oncancelDrawingListPanel).toBeTruthy();
+    });
+  });
+
 });

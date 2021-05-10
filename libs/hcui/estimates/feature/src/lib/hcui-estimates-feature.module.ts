@@ -14,7 +14,7 @@ import {
   DxDropDownButtonModule,
   DxRadioGroupModule
 } from 'devextreme-angular';
-import { ViewComponent } from './components/view/view.component';
+import { EstimateListComponent } from './components/view/estimate-list.component';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -66,7 +66,7 @@ export const estimatesRoutes: Route[] = [
   declarations: [
     EstimatesComponent,
     CreateComponent,
-    ViewComponent,
+    EstimateListComponent,
     NewestimateComponent,
     StartsWithPipe,
     ContainsPipe,
