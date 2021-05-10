@@ -51,6 +51,8 @@ export class DrawingComponent implements OnInit, OnDestroy {
   uploadingDrawings$ = new BehaviorSubject<number>(0);
 
   showContinueWithoutDrawings$: Observable<boolean>;
+  enableMultiSelection$: Observable<boolean>;
+  enableReordering$: Observable<boolean>;
 
   hasUploadedFile = false;
 
@@ -63,6 +65,9 @@ export class DrawingComponent implements OnInit, OnDestroy {
     private router: Router
     ) {
     this.hideSystems$ = navService.hideSystems$;
+    this.enableMultiSelection$ = stateService.enableMultiSelection$;
+    this.enableReordering$ = stateService.enableReordering$;
+    
     this.takeoffLink$ = navService.menuItems$.pipe(
       map((items) => items.filter((i) => i.link === '/takeoff' || i.link === '/ticksheet').map((i) => i.link))
     );
