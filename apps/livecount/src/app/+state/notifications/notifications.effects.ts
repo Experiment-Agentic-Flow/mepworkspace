@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Actions, Effect, ofType } from '@ngrx/effects';
-import { createAction } from '@ngrx/store';
 import { map, switchMap, mergeMap, catchError } from 'rxjs/operators';
 import { combineLatest, of } from 'rxjs';
+
+import { environment } from '../../../environments/environment';
 
 import {
   mergeMapHubToAction,
@@ -55,9 +56,10 @@ export class NotificationEffects {
   sendEvent$ = this.actions$.pipe(
     ofType(''), // TODO : create a custom action
     mergeMap(({ params }) => {
-      const hub = findHub('NotificationHub');
+      const hubName = environment.notificationsSettings.notificationsHubName;
+      const hub = findHub(hubName);
       if (!hub) {
-        return of(hubNotFound({ hubName: 'NotificationHub' }));
+        return of(hubNotFound({ hubName }));
       }
 
       // TODO : send event to the hub

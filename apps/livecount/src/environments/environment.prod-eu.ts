@@ -23,5 +23,8 @@ export const environment: IEnvironment = {
   drawingsURI: '', //TODO
   drawingConvertURI: '',
   drawingScalesURI: '',
-  notificationsURI: '',
+  notificationsSettings: { 
+    notificationsURI: '',
+    notificationsHubName: 'NotificationsHub'
+  },
 };

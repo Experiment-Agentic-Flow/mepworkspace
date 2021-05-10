@@ -11,9 +11,6 @@ import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 
 import { signalrReducer } from 'ngrx-signalr';
 
-// TODO: create notifications facade and actions
-export const notificationReducerKey: string = 'notificationReducerKey';
-
 export interface AppState { 
   notificationReducerKey: any;
 }
