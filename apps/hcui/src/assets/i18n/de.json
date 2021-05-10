@@ -627,7 +627,9 @@
       "title": "Mal sehen, ob dieser Artikel bereits vorhanden ist",
       "cancelSearch": "Abbrechen"
     },
-    "auditTrail": "Stückliste"
+    "auditTrail": "Stückliste",
+    "library": "Bibliothek",
+    "customItemText": "Benutzerdefinierte Artikel"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
