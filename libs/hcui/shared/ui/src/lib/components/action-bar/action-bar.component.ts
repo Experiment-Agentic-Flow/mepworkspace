@@ -11,6 +11,7 @@ export class ActionBarComponent implements OnInit {
   browserLang: string;
   defaultVisible = false;
   @Input() itemSelected: boolean;
+  @Input() showEdit: boolean;
   @Input() showDelete: boolean;
   @Input() showCreate: boolean;
   @Input() createButtonText: string;

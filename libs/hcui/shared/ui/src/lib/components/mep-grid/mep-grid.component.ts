@@ -42,6 +42,8 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   _groupByColumns: string[] = [];
   private customCellTemplateComponents = [];
   isGroupingApplied = false;
+  rowSelected = false;
+
 
   constructor(private componentFactoryResolver: ComponentFactoryResolver) {}
 
@@ -127,6 +129,10 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
     if (event?.selectedRowKeys?.length) {
       this.selectedRowEvent.emit(event.selectedRowsData);
+      this.rowSelected = true
+    }
+    else{
+      this.rowSelected = false;
     }
   }
 
@@ -138,4 +144,18 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       );
     });
   }
+
+  onToolbarPreparing(e) {
+    if(this.gridOptions?.toolbar?.visible){
+      e.toolbarOptions.items.unshift({
+          location: 'after',
+          template: 'actionToolbar'
+      })
+    }
+  }
+
+  onToolbarItemClicked(e){
+    this.gridOptions.toolbar.toolbarItemClicked(e);
+  }
+
 }
