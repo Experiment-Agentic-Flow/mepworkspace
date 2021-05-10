@@ -43,13 +43,12 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   private customCellTemplateComponents = [];
   isGroupingApplied = false;
 
-  constructor(private componentFactoryResolver: ComponentFactoryResolver) {}
+  constructor(private componentFactoryResolver: ComponentFactoryResolver) { }
 
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
 
-    // Decide if a space is needed between the currency symbol and the value
-    if (this.gridOptions.currencySymbol && this.gridOptions.currencySymbol.length > 1) {
+    if (this.gridOptions.currencySymbol && this.gridOptions.currencySymbol === 'CHF') {
       this.gridOptions.currencySymbol = this.gridOptions.currencySymbol + ' ';
     }
 

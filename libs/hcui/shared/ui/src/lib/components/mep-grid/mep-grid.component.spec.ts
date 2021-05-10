@@ -5,7 +5,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
 import { CommonCellTemplatesComponent } from './templates/common/common-cell-templates.component';
-import { CommonModule } from '@angular/common';
+import { CommonModule, getLocaleCurrencySymbol } from '@angular/common';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPGridOptionsDirective } from './configuration/mep-grid-options.directive';
 import { By } from '@angular/platform-browser';
@@ -17,6 +17,7 @@ import {
   MEPExtensionMethods,
 } from './extensions/extension-methods';
 import { using } from 'jasmine-test-cases';
+import { Currency } from '@hcworkspace/utils-common';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -44,7 +45,7 @@ class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
     </mep-grid>
   `,
 })
-class GridWrapperComponent {}
+class GridWrapperComponent { }
 
 describe('MEPGridComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -297,7 +298,7 @@ describe('MEPGridComponent', () => {
         extensionMethods: createExtensionMethods(),
       };
       fixture.detectChanges();
-      
+
       component.dxGrid = undefined;
       component.groupByColumns = ['itemType'];
       fixture.detectChanges();
@@ -351,6 +352,17 @@ describe('MEPGridComponent', () => {
 
       expect(options.summary.totalItems[0].cssClass).toEqual('custom-class overall-total');
     });
+
+    it('should display space between the swiss currency symbol and value', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const componet = fixture.componentInstance;
+      componet.gridOptions = { columns: [], currencySymbol: 'CHF' } as any;
+
+      fixture.detectChanges();
+
+      expect(componet.gridOptions.currencySymbol).toEqual('CHF ');
+
+    })
   });
 
   it('should emit when onSelectionChanged is called ', () => {
