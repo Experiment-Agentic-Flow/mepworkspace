@@ -1,0 +1,34 @@
+import { Observable } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
+import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
+import { GraphicalTakeoffPartialState } from './graphical-takeoff.reducer';
+import * as GraphicalTakeoffSelectors from './graphical-takeoff.selectors';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/data-access';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class GraphicalTakeoffFacade {
+
+  constructor(private store: Store<GraphicalTakeoffPartialState>) {}
+
+  saveAnnotationsSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsSuccess);
+  saveAnnotationsFailure$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsFailure);
+
+  saveAnnotations() {
+      this.store.dispatch(GraphicalTakeoffActions.saveAnnotations());
+  }
+
+  updateScale(drawingId: string, scaleMultiplierRatio: number) {
+    this.store.dispatch(GraphicalTakeoffActions.updateScale({ drawingId: drawingId, scaleMultiplierRatio: scaleMultiplierRatio }));
+  }
+
+  updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number) {
+      this.store.dispatch(GraphicalTakeoffActions.updateAnnotationGroup({ annotationGroup: annotationGroup, quantity: quantity }));
+  }
+
+  deleteTakeoff(estimateLineItemId: string, itemDescription: string) {
+      this.store.dispatch(GraphicalTakeoffActions.deleteTakeoff({ estimateLineItemId: estimateLineItemId, itemDescription: itemDescription }));
+  }
+}

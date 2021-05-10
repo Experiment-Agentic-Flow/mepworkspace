@@ -1,4 +1,4 @@
-import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing, LoadDrawings, EffectsInit, EditDrawingOrder, EditDrawingOrderError, ConvertDrawingError, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingRotationError, EditDrawingScale, EditDrawingScaleError, DrawingScalesLoaded, SelectDrawingScale, SetCalibratedDrawingScale, CalibratedScaleSaved, UnitsOfMeasurementLoaded } from './drawings.actions';
+import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing, LoadDrawings, EffectsInit, EditDrawingOrder, EditDrawingOrderError, ConvertDrawingError, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingRotationError, EditDrawingScale, EditDrawingScaleError, DrawingScalesLoaded, SelectDrawingScale, SetCalibratedDrawingScale, CalibratedScaleSaved, UnitsOfMeasurementLoaded, SelectDrawingIds, ClearSelectedDrawingIds } from './drawings.actions';
 import {
   DrawingsState,
   initialState,
@@ -146,6 +146,7 @@ describe('Drawings Reducer', () => {
       const state = { selectedDrawingScaleId: 'abc' };
       const result = drawingsReducer(<any>state, new LoadDrawings('estimate-id'));
       expect(result.selectedDrawingScaleId).toBeFalsy();
+      expect(result.selectedDrawingIds).toEqual([]);
     });
 
     it('SelectDrawing - should set the selectedId and clear selectedDrawingScaleId', () => {
@@ -279,6 +280,21 @@ describe('Drawings Reducer', () => {
       expect(result.uoms.length).toBe(2);
       expect(result.scalesLoaded).toBe(true);
     });
+
+    it('SelectDrawingIds - should set the selectedDrawingIds', () => {
+      const drawingIds: string[] = ['drawing-id-1', 'drawing-id-2'];
+      const action = new SelectDrawingIds(drawingIds);
+      const result: DrawingsState = drawingsReducer(initialState, action);
+
+      expect(result.selectedDrawingIds.length).toBe(2);      
+    });
+  });
+
+  it('ClearSelectedDrawingIds - should clear the selected drawing Ids and clear selectedDrawingScaleId', () => {
+    const state = { selectedDrawingIds: 'abc', selectedDrawingScaleId: 'abc'};
+    const result = drawingsReducer(<any>state, new ClearSelectedDrawingIds());
+    expect(result.selectedDrawingScaleId).toBeFalsy();
+    expect(result.selectedId).toBeFalsy();
   });
 
   describe('unknown action', () => {

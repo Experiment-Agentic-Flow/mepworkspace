@@ -68,7 +68,8 @@ describe('Drawings Selectors', () => {
         uoms: [
           createUoMs('r2d2'),
           createUoMs('c3p0'),
-        ]
+        ],
+        selectedDrawingIds: []
       }
     };
   });
@@ -116,6 +117,23 @@ describe('Drawings Selectors', () => {
 
       expect(result).toBe(true);
     });
+
+    describe('selectedDrawingIds Selectors', () => {
+      it("getSelectedDrawingIds() should return the current 'selectedDrawingIds' values", () => {
+        const result = drawingsQuery.getSelectedDrawingIds(storeState);
+  
+        expect(result).toEqual([]);
+      });
+  
+      it("getSelectedDrawingIds() should return the updated 'selectedDrawingIds' values", () => {
+        storeState.drawings.selectedDrawingIds = ['drawing-1', 'drawing2'];
+        const results = drawingsQuery.getSelectedDrawingIds(storeState);
+  
+        expect(results.length).toEqual(2);
+      });
+
+    });
+    
 
     it("getConvertingDrawings() should return the converting list", () => {
       const results = drawingsQuery.getConvertingDrawings(storeState);
