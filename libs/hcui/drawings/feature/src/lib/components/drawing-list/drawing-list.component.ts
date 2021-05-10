@@ -38,7 +38,7 @@ export class DrawingListComponent implements OnInit, OnDestroy {
   
   ngOnInit(): void {    
     this.drawingsFacade.selectedDrawingIds$.pipe(takeWhile(_ => this.alive)).subscribe(ids => this.selectedDrawingIds = ids);
-    this.stateService.enableMultiSelection$.pipe(takeWhile(_ => this.alive)).subscribe(value => this.selectionModeValue =value ? 'multiple' : 'none' );
+    this.stateService.enableMultiSelection$.pipe(takeWhile(_ => this.alive)).subscribe(value => this.selectionModeValue = value ? 'multiple' : 'none' );
 
     const isConverting$ = this.allDrawings$.pipe(
       switchMap(drawings => of(drawings.findIndex(x => x.isConverting) >= 0))
