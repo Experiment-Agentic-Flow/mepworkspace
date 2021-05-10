@@ -2,6 +2,7 @@
   <mep-grid *ngIf="hasFavourites; else showNoItems"
     id="takeoffGrid"
     [gridOptions]="gridOptions"    
+    (selectedRowEvent)="onFavouriteListSelected($event)"
   ></mep-grid>
 
   <ng-template #showNoItems >
