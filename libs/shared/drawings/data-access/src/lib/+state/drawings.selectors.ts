@@ -92,6 +92,7 @@ const getAllUoMs = createSelector(getDrawingsState, getLoadedUoMs, (state: Drawi
   return isLoaded ? state.uoms : [];
 });
 
+const getSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingIds);
 
 export const drawingsQuery = {
   getDrawingsLoaded,
@@ -110,5 +111,6 @@ export const drawingsQuery = {
   getSuggestedScale,
   getAllUoMs,
   getIsDigitalDrawing,
-  getLoadedUoMs
+  getLoadedUoMs,
+  getSelectedDrawingIds,
 };

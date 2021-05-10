@@ -7,11 +7,15 @@ export const CONTRACTS_FEATURE_KEY = 'contracts';
 export interface ContractsState {
   contracts: Contract[];
   contractsLoaded: boolean;
+  isBusy: boolean;
+  isPanelOpen: boolean;
 }
 
 export const initialContractsState: ContractsState = {
   contracts: [],
-  contractsLoaded: false
+  contractsLoaded: false,
+  isBusy: false,
+  isPanelOpen: false,
 };
 
 export interface ContractsPartialState {
@@ -23,11 +27,37 @@ const reducer = createReducer(
   on(ContractsActions.loadContractsSuccess, (state, action) => ({
     ...state,
     contracts: action.payload,
-    contractsLoaded: true
+    contractsLoaded: true,
   })),
-  on(ContractsActions.contractsError, (state, action) => ({
+  on(ContractsActions.loadContractsFailure, (state, action) => ({
     ...state,
-    contractsLoaded: false
+    contractsLoaded: false,
+  })),
+  on(ContractsActions.createContract, (state) => ({
+    ...state,
+    isBusy: true,
+  })),
+  on(ContractsActions.createContractSuccess, (state, action) => {
+    let updatedContracts = [...state.contracts, action.payload];
+    return {
+      ...state,
+      contracts: updatedContracts,
+      isBusy: false,
+      isPanelOpen: false,
+    };
+  }),
+  on(ContractsActions.createContractFailure, (state) => ({
+    ...state,
+    isBusy: false,
+    isPanelOpen: true,
+  })),
+  on(ContractsActions.openPanel, (state) => ({
+    ...state,
+    isPanelOpen: true,
+  })),
+  on(ContractsActions.closePanel, (state) => ({
+    ...state,
+    isPanelOpen: false,
   }))
 );
 

@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
+import { createColumnOptions } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { createColumnOptions } from '../../mep-grid/options/column-options';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyItemsGridDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
 
   itemDescription = createColumnOptions({
     alignment: 'left',
@@ -14,7 +14,16 @@ export class AssemblyItemsGridDefinition {
     allowResizing: false,
     dataField: 'itemDescription',
     caption: this.translocoService.translate('estimateTakeoff.addItem.assemblyItemDescription'),
-    width: '60%',
+    width: '40%',
+  });
+
+  sizeString = createColumnOptions({
+    alignment: 'left',
+    allowEditing: false,
+    allowResizing: false,
+    dataField: 'sizeString',
+    caption: this.translocoService.translate('estimateTakeoff.addItem.size'),
+    width: '20%',
   });
 
   quantity = createColumnOptions({
