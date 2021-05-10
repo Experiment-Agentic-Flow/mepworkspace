@@ -6,13 +6,16 @@ import { DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimat
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { using } from 'jasmine-test-cases';
+import { WbsReferenceData } from 'libs/hcui/wbs/data-access/src/lib/models/wbsReferenceData';
 
 describe('ManageWorkBreakdownsComponent', () => {
   let component: ManageWorkBreakdownsComponent;
   let fixture: ComponentFixture<ManageWorkBreakdownsComponent>;
 
   const wbsFacadeStub = <any>{
-    customerForestId$: of(''),
+    get customerForestId$() {
+      return EMPTY;
+    },
     customerWbsNodes$: of([]),
     isManageUpdateInProgress$: of(false),
     getWbsReferenceData() {},
@@ -188,11 +191,34 @@ describe('ManageWorkBreakdownsComponent', () => {
 
   it('onSave() should call bulkUpdateNodes() method', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
+    const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes'); 
+    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerId'));
+    
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'estimateRegion$').and.returnValue(of('UK'));
+    spyOnProperty(wbsStateService, 'estimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
+    const wbsReferenceData: WbsReferenceData = <any> {
+      treeId: 'regionIndustryReferenceTreeId'
+    }
+    spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
 
+    const nodes: WbsNode[] = [
+      <WbsNode>{
+        forestId: 'forestId',
+        treeId: 'treeId',
+        id: 'nodeId',
+        nodeName: 'nodeName',
+      }
+    ];
+
+    const fixture = TestBed.createComponent(ManageWorkBreakdownsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.nodesToBeDeleted = nodes;
     component.onSave();
 
-    expect(bulkUpdateNodesSpy).toHaveBeenCalled();
+    expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(nodes, 'customerId', 'regionIndustryReferenceTreeId');
   });
 
   using
