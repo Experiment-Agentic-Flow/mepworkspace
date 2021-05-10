@@ -383,7 +383,15 @@ export class WbsEffects {
               });
               return WbsActions.bulkUpdateNodesSuccess({ nodes: resultNodes });
             } else {
-              throw new Error(`Failed to update Work Breakdown data ${result.response.status} ${result.response.statusText}`);
+              const resultStatus = result.response.status;
+              const resultStatusText = result.response.statusText;
+
+              throw new Error(
+                this.translocoService.translate(
+                  'workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed',
+                  { resultStatus: resultStatus, resultStatusText: resultStatusText }
+                )
+              );
             }
           }),
           catchError((error) => {
