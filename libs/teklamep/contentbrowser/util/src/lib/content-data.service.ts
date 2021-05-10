@@ -141,8 +141,6 @@ export class ContentDataService {
   }
 
   private getFilteredDataByManufacturerOrCategory(categoryOrManufacturer: string, filterValue: string) {
-    console.log(categoryOrManufacturer);
-    console.log(filterValue);
     if (categoryOrManufacturer === this.category) {
       return this.getData().then((data) => data.filter((data) => data.componentGroup === filterValue));   //TODO: check if filtering is correct
     }
