@@ -85,6 +85,10 @@
     border: 2px solid $col_trimble_blue_light;
   }
 
+  td.invalid-cell:focus-within {
+    border: 2px solid $col_red;
+  }
+
   input.editable-input:focus {
     background-color: $col_white;
   }
@@ -99,5 +103,15 @@
   /* Hide input arrows for Firefox */
   input[type='number'] {
     -moz-appearance: textfield;
+  }
+
+  .error-message {
+    font-size: 10px;
+    color: $col_white;
+    font-weight: 600;
+    background-color: $col_red;
+    letter-spacing: 0.005em;
+    padding: 4px;
+    display: inline-block;
   }
 }

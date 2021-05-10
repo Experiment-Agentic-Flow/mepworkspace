@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ElementRef } from '@angular/core';
 import { PriceLaborQuantity } from './../../models/price-labor-quantity';
 
 @Component({
@@ -7,6 +7,7 @@ import { PriceLaborQuantity } from './../../models/price-labor-quantity';
   styleUrls: ['./price-and-labor.component.scss'],
 })
 export class PriceAndLaborComponent implements OnInit {
+  @ViewChild('priceCell') priceCell: ElementRef;
   @Input() set priceLaborQuantity(value: PriceLaborQuantity) {
     this.priceLabor = { ...value };
   }
@@ -18,27 +19,43 @@ export class PriceAndLaborComponent implements OnInit {
   @Output() priceLaborQuantityEvent = new EventEmitter<PriceLaborQuantity>();
 
   priceLabor: PriceLaborQuantity;
+  isPriceValid = true;
+  isLaborValid = true;
+  isPriceLaborUnitValid = true;
 
   constructor() {}
 
   ngOnInit() {
     this.updatePriceLaborQuantity();
   }
+
   onPriceChanged(event) {
-    this.emitTotalPriceLaborEvent(
-      event.target.value,
-      this.priceLabor.labor.labor,
-      this.priceLabor.quantity,
-      this.priceLabor.priceLaborUnit
-    );
+    if (event.target.value < 0 || event.target.value > 99999) {
+      this.isPriceValid = false;
+      this.priceCell.nativeElement.focus();
+    } else {
+      this.isPriceValid = true;
+      this.emitTotalPriceLaborEvent(
+        event.target.value,
+        this.priceLabor.labor.labor,
+        this.priceLabor.quantity,
+        this.priceLabor.priceLaborUnit
+      );
+    }
   }
+
   onLaborChanged(event) {
-    this.emitTotalPriceLaborEvent(
-      this.priceLabor.price.price,
-      event.target.value,
-      this.priceLabor.quantity,
-      this.priceLabor.priceLaborUnit
-    );
+    if (event.target.value < 0) {
+      this.isLaborValid = false;
+    } else {
+      this.isLaborValid = true;
+      this.emitTotalPriceLaborEvent(
+        this.priceLabor.price.price,
+        event.target.value,
+        this.priceLabor.quantity,
+        this.priceLabor.priceLaborUnit
+      );
+    }
   }
 
   onPriceLaborUnitChanged(event) {
@@ -64,5 +81,11 @@ export class PriceAndLaborComponent implements OnInit {
     this.priceLabor.labor.labor = this.priceLabor.labor.labor || 0;
     this.priceLabor.labor.totalLabor = this.priceLabor.labor.totalLabor || 0;
     this.priceLabor.priceLaborUnit = this.priceLabor.priceLaborUnit || 0;
+  }
+
+  onEndPriceEditing() {
+    if (!this.isPriceValid) {
+      this.priceCell.nativeElement.focus();
+    }
   }
 }

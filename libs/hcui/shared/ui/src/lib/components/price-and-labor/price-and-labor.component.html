@@ -16,16 +16,26 @@
       </thead>
       <tbody>
         <tr>
-          <td [ngClass]="{ 'editable-cell': isEditable }">
+          <td [ngClass]="{ 'editable-cell': isEditable, 'invalid-cell': !isPriceValid }">
             <input
-              value="{{
-                priceLabor.price.price | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-              }}"
+              #priceCell
+              [readonly]="!isEditable"
+              [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
+              [ngModel]="priceLabor.price.price | numberFormat: 2:2"
+              (ngModelChange)="priceLabor.price.price = $event"
+              [ngModelOptions]="{ updateOn: 'blur' }"
+            />
+            <!-- <input
+              value="{{ priceLabor.price.price }}"
               [readonly]="!isEditable"
               (change)="onPriceChanged($event)"
               [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
               [attr.data-test-field]="'price'"
-            />
+              type="number"
+              (focusout)="onEndPriceEditing()"
+              inputmode="decimal"
+              ngInputNumberI18n=".2-2"
+            /> -->
           </td>
           <td *ngIf="isPriceLaborUnitColumnVisible" [ngClass]="{ 'editable-cell': isEditable }">
             <input
@@ -49,6 +59,9 @@
         </tr>
       </tbody>
     </table>
+    <div *ngIf="!isPriceValid" class="error-message">
+      {{ t('priceValidationRangeMessage') }}
+    </div>
   </div>
 
   <div class="takeoff-price-and-labor-grid">
@@ -67,7 +80,7 @@
       </thead>
       <tbody>
         <tr>
-          <td [ngClass]="{ 'editable-cell': isEditable }">
+          <td [ngClass]="{ 'editable-cell': isEditable, 'invalid-cell': !isLaborValid }">
             <input
               value="{{
                 priceLabor.labor.labor | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
@@ -100,5 +113,8 @@
         </tr>
       </tbody>
     </table>
+    <div *ngIf="!isLaborValid" class="error-message">
+      {{ t('laborValidationRangeMessage') }}
+    </div>
   </div>
 </div>

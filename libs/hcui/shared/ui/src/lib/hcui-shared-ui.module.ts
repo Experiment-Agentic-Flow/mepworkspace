@@ -35,6 +35,8 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-in
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { AccordionComponent } from './components/accordion/accordion.component';
 import { PriceAndLaborComponent } from './components/price-and-labor/price-and-labor.component';
+import { NumberFormatPipe } from './pipes/number-format/number-format.pipe';
+import { NumericInputModule, NUMERIC_INPUT_LOCALE } from '@ng-dl/numeric-input';
 
 @NgModule({
   imports: [
@@ -54,6 +56,7 @@ import { PriceAndLaborComponent } from './components/price-and-labor/price-and-l
     UtilsCommonModule,
     FormsModule,
     SharedUiModule,
+    NumericInputModule,
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
@@ -80,6 +83,7 @@ import { PriceAndLaborComponent } from './components/price-and-labor/price-and-l
     AutoFocusDirective,
     AccordionComponent,
     PriceAndLaborComponent,
+    NumberFormatPipe,
   ],
 
   exports: [
@@ -99,7 +103,9 @@ import { PriceAndLaborComponent } from './components/price-and-labor/price-and-l
     AssemblyDetailsComponent,
     MEPCellNotificationDirective,
     ScrollIntoViewDirective,
-    AutoFocusDirective
+    AutoFocusDirective,
+    NumberFormatPipe,
   ],
+  providers: [NumberFormatPipe],
 })
 export class HcuiSharedUiModule {}
