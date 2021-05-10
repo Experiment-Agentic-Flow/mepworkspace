@@ -76,7 +76,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   }
 
   onCancel() {
-    this.resetListNodes();
+    this.resetNodesList();
     this.wbsFacade.toggleManageWbsSlider(false);
   }
 
@@ -111,7 +111,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
 
   onSave() {
     this.wbsFacade.bulkUpdateNodes(this.nodesToBeDeleted, this.customerForestId, this.regionIndustryReferenceTreeId);
-    this.resetListNodes();
+    this.resetNodesList();
   }
 
   onRowRemoved() {
@@ -131,7 +131,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.selectedItemKeys = [];
   }
 
-  private resetListNodes() {
+  private resetNodesList() {
     this.nodesToBeDeleted = [];
   }
 
