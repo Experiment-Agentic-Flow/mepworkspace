@@ -50,6 +50,7 @@ import {
 } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/drawings/data-access';
 import { GainsightModule } from '@hcworkspace/gainsight';
+import { NotificationsFacade } from './+state/notifications/notifications.facade';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -99,6 +100,7 @@ import { GainsightModule } from '@hcworkspace/gainsight';
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
+    NotificationsFacade
   ],
   bootstrap: [AppComponent],
 })

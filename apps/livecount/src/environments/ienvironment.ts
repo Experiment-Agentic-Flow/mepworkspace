@@ -18,7 +18,10 @@ export interface IEnvironment {
   readonly drawingsURI: string;
   readonly drawingConvertURI: string;
   readonly drawingScalesURI: string;
-  readonly notificationsURI: string;
+  readonly notificationsSettings: {
+    notificationsURI: string,
+    notificationsHubName: string
+  };
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -41,5 +44,5 @@ export class IEnvironmentTest implements IEnvironment {
   drawingsURI = null;
   drawingConvertURI = null;
   drawingScalesURI = null;
-  notificationsURI = null;
+  notificationsSettings = null;
 }
