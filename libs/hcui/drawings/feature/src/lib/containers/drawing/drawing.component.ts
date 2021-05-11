@@ -1,13 +1,13 @@
 import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
-import { map, take, takeWhile } from 'rxjs/operators';
-import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
+import { map, switchMap, take, takeWhile } from 'rxjs/operators';
+import { Observable, combineLatest, BehaviorSubject, of } from 'rxjs';
 import {
   FileUploadedEvent,
   FileUploadErrorEvent,
   FileUploadInvalidEvent,
-} from '../../components/file-upload/file-upload.component';
+} from '@hcworkspace/shared/drawings/feature';
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
-import { DrawingsDataAccessConfig, DrawingsFacade, Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsDataAccessConfig, DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { StateService } from '../../application-services/state.service';
 
 import { AptrinsicService } from '@hcworkspace/gainsight';
@@ -28,7 +28,7 @@ export class DrawingComponent implements OnInit, OnDestroy {
   hideSystems$: Observable<boolean>;
   takeoffLink$: Observable<string[]>;
   takeoffLink: string;
-
+  canShowDrawingActionPanel$ = this.drawingsFacade.selectedDrawingIds$.pipe(switchMap( ids => of ( ids.length >0 )));
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
   }
@@ -43,7 +43,7 @@ export class DrawingComponent implements OnInit, OnDestroy {
   get uploadUrl() {
     return `${this.config.drawingsConvertURI}/convert`;
   }
-
+ 
   loadDrawingsBusy$: Observable<boolean>;
 
   scheduleItemsFeatureFlag$: Observable<boolean>;
@@ -139,4 +139,9 @@ export class DrawingComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive))
     .subscribe((urls) => this.takeoffLink = urls[0]);
   }
+
+  oncancelDrawingListPanel() {
+    this.drawingsFacade.clearSelectedDrawingIds();
+  }
+  
 }

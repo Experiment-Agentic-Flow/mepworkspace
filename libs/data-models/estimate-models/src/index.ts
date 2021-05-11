@@ -26,6 +26,8 @@ export * from './lib/models/quantity-is';
 export * from './lib/models/estimate-takeoff/estimate-line-item';
 export * from './lib/models/estimate-takeoff/estimate-line-item-creation-config';
 
+export * from './lib/models/graphical-takeoff/takeoff-mode';
+
 export * from './lib/models/wbs/wbs-metadata';
 export * from './lib/models/content/content-provider';
 export * from './lib/models/content/content-item.model';
@@ -34,5 +36,7 @@ export * from './lib/models/estimate-takeoff/assembly-component';
 export * from './lib/models/wbs/wbs-node';
 
 export * from './lib/models/contract-management/contacts/contact';
+export * from './lib/models/contract-management/contracts/contract';
+export * from './lib/models/contract-management/contracts/contract-status';
 export * from './lib/models/contract-management/sites/site';
 export * from './lib/models/contract-management/purchase-orders/purchase-order';

@@ -24,6 +24,7 @@ export class SeedDataHelper {
         dueDate: '2021-05-01T09:54:00.000Z',
         estimateid: `${estimateId}`,
         estimatorName: 'qa.solihull qa.solihull',
+        industry: 'Mechanical',
         laborUnits: 'UK Labour',
         measurementSystem: 'Metric (centimeters, meters)',
         name: `${name}`,
