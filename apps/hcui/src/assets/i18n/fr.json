@@ -1604,6 +1604,7 @@
     "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
   },
   "procurementLists": {
+    "title": "[Procurement List]",
     "grid": {
       "itemType": "Type d'élément",
       "catalogNumber": "Référence catalogue",
@@ -1623,9 +1624,20 @@
       "notes": "Notes"
     },
     "createProcurementListButton": "[Create Procurement List]",
+    "raiseOrderButton": "Passer la commande",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Annuler"
+    },
+    "procurementDialog": {
+      "title": "Ajouter au bon de commande existant",
+      "description": "Ajouter {{totalItems}} article(s) au bon de commande sélectionné ci-dessous",
+      "placeholder": "Taper pour filtrer",
+      "openPurchaseOrder": "Ouvrir le bon de commande",
+      "addButton": "Ajouter",
+      "cancelButton": "Annuler",
+      "noItemError": "Veuillez sélectionner un bon de commande",
+      "noItemFound": "Aucun bon de commande trouvé"
     }
   },
   "directCosts": {

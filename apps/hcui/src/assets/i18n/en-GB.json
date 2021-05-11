@@ -1604,6 +1604,7 @@
     "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   },
   "procurementLists": {
+    "title": "[Procurement List]",
     "grid": {
       "itemType": "Item Type",
       "catalogNumber": "Catalog Number",
@@ -1623,9 +1624,20 @@
       "notes": "Notes"
     },
     "createProcurementListButton": "[Create Procurement List]",
+    "raiseOrderButton": "Raise Order",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Cancel"
+    },
+    "procurementDialog": {
+      "title": "Add To Existing Purchase Order",
+      "description": "Add {{totalItems}} item(s) to a purchase order selected below",
+      "placeholder": "Type to filter",
+      "openPurchaseOrder": "Open purchase order",
+      "addButton": "Add",
+      "cancelButton": "Cancel",
+      "noItemError": "Please select a purchase order",
+      "noItemFound": "No purchase order found"
     }
   },
   "directCosts": {
