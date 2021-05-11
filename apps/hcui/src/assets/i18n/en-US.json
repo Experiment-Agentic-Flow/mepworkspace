@@ -627,7 +627,9 @@
       "title": "Let's see if this item already exists",
       "cancelSearch": "Cancel"
     },
-    "auditTrail": "Audit Trail"
+    "auditTrail": "Audit Trail",
+    "library": "Library",
+    "customItemText": "Custom Items"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
@@ -1635,6 +1637,8 @@
       "category": "Category",
       "categoryPlaceholder": "Select category",
       "categoryRequired": "Category is required",
+      "quantityRequired": "Quantity is required",
+      "costRequired": "Cost is required",
       "description": "Description",
       "descriptionPlaceholder": "Enter description",
       "descriptionRequired": "Description is required",

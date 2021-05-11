@@ -11,6 +11,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 
 @Injectable({ providedIn: 'root' })
 export class DrawingsStateService extends StateService {
+  enableMultiSelection$: Observable<boolean> = of(true);
+  enableReordering$: Observable<boolean> = of(true);
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   featureFlags$: Observable<any>;
   featureScheduleItems$: Observable<boolean>;
