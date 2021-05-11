@@ -1,4 +1,8 @@
 {
+  "productDetailLabel": "Selected Series",
+  "productListLabel": "Available series",
+  "breadcrumbsChoose": "Choose a category or manufacturer to start",
+  "toOverview": "Back to Overview",
   "draw": "Draw",
   "place": "Place",
   "edit": "Edit",
@@ -9,6 +13,7 @@
   "close": "Close",
   "discard": "Discard",
   "filters": {
+    "label": "Filters",
     "discipline": "Discipline",
     "fittings": "Fittings",
     "productline": "Product line",

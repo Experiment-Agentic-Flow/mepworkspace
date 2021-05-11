@@ -9,8 +9,8 @@ import { SearchFilterCategory } from './models/search-filter-category';
 
 @Injectable()
 export class ContentDataService {
-  readonly category = 'category';
-  readonly manufacturer = 'manufacturer';
+  readonly category = 'Category';
+  readonly manufacturer = 'Manufacturer';
   readonly httpOptions = {
     headers: new HttpHeaders({
       'Content-Type': 'application/json',
@@ -34,7 +34,7 @@ export class ContentDataService {
     const mockedFilterCategories: SearchFilterCategory[] = [
       {
         filterKey: 'manufacturers',
-        filterHeading: 'manufacturer',
+        filterHeading: 'Manufacturer',
         filterValue: 'manufacturers',
         hasChildren: true,
         id: 'manufacturer_id',
@@ -42,7 +42,7 @@ export class ContentDataService {
       },
       {
         filterKey: 'categories',
-        filterHeading: 'category',
+        filterHeading: 'Category',
         filterValue: 'categories',
         hasChildren: true,
         id: 'category_id',
