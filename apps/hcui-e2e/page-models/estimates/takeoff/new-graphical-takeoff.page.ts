@@ -1,6 +1,9 @@
-import { browser, by, element } from 'protractor/built';
+import { browser, by, element, protractor } from 'protractor/built';
 import { EventHandler } from '../../../common/handlers/event-handler';
 import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
+
+
+
 
 export class NewGraphicalTakeoffPage {
   constructor() {
@@ -38,6 +41,8 @@ export class NewGraphicalTakeoffPage {
   SearchIcon = element(by.id('estimateTakeoffSearch'));
   TakeoffButton = element(by.id('add-search-item'));
   TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
+
+  RightMenuCommitItem = element(by.id('commitRunMenuItem'))
 
   public async ClickArrowShape() {
     await this.EventHandler.Click(this.ArrowShape);
@@ -101,6 +106,10 @@ export class NewGraphicalTakeoffPage {
     await this.EventHandler.Click(this.RectangleShape);
   }
 
+  public async ClickRighClickCommitItem() {
+  await this.EventHandler.Click(this.RightMenuCommitItem);
+  }
+
   public async ClickSearchButton() {
     await this.EventHandler.Click(this.SearchButton);
   }
@@ -144,4 +153,5 @@ export class NewGraphicalTakeoffPage {
   public async WaitForBusySpinnerInSearchToDisappear(timeout) {
     await new BrowserWaitHelper().BrowserWaitUntilInvisibilityOf(this.BusySpinnerInSearch, timeout);
   }
+ 
 } // end NewGraphicalTakeoffPage
