@@ -28,6 +28,14 @@ $table-border-style: 1px solid $col_gray_1;
   font-size: 16px;
 }
 
+html,
+body {
+  color: $trimble_gray;
+  background-color: $honey_bg;
+  font-family: $primary-font;
+  font-size: $font-size-regular;
+}
+
 input {
   font-family: $primary-font;
   font-size: $font-size-small;
@@ -51,6 +59,7 @@ input {
 }
 
 .footer {
+  position: fixed;
   bottom: 0;
   left: 0;
   z-index: 1500;
@@ -657,13 +666,3 @@ div.dx-template-wrapper[data-test-field='total'] {
   }
 }
 
-html,
-body {
-  color: $trimble_gray;
-  background-color: $honey_bg;
-  font-family: $primary-font;
-  font-size: $font-size-regular;
-  margin: 0;
-  padding: 0;
-  height: 100%;
-}
