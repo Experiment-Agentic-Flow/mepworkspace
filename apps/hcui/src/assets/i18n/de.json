@@ -1637,6 +1637,8 @@
       "category": "Kategorie",
       "categoryPlaceholder": "Kategorie auswählen",
       "categoryRequired": "Die Kategorie ist erforderlich",
+      "quantityRequired": "Die Menge ist erforderlich",
+      "costRequired": "Die Kosten erforderlich",
       "description": "Bezeichnung",
       "descriptionPlaceholder": "Bezeichnung eingeben",
       "descriptionRequired": "Die Bezeichnung ist erforderlich",

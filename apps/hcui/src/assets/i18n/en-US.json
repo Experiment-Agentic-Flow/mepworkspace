@@ -1637,6 +1637,8 @@
       "category": "Category",
       "categoryPlaceholder": "Select category",
       "categoryRequired": "Category is required",
+      "quantityRequired": "Quantity is required",
+      "costRequired": "Cost is required",
       "description": "Description",
       "descriptionPlaceholder": "Enter description",
       "descriptionRequired": "Description is required",
