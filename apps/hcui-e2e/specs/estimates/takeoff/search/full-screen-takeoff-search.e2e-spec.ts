@@ -121,12 +121,12 @@ describe('Full screen takeoff, Search', () => {
         });
 
         it('should commit a custom item list to audit trail', async () => {
-            await new HeaderPage().ClickUserSettings();
-            await new HeaderPage().ClickItemManagerLink();
-            await browser.sleep(1000);
+            await browser.sleep(2000);
+            await new ItemManagerHelper().NavigateToMyContent();
+            await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.UK_Company,
-                CustomItemListsResources.ItemDescription,
+                CustomItemListsResources.CustomItemDescription1,
                 CustomItemListsResources.Price,
                 CustomItemListsResources.Labor,
                 CustomItemListsResources.PriceLaborUnit,
@@ -136,26 +136,29 @@ describe('Full screen takeoff, Search', () => {
                 CustomItemListsResources.Material,
                 CustomItemListsResources.ItemType,
                 CustomItemListsResources.Manufacturer,
-                CustomItemListsResources.LengthBased
+                CustomItemListsResources.LengthBased,
+                CustomItemListsResources.CustomItemList2,
+                CustomItemListsResources.CustomItemCatalogNumberInitial,
             );
+
             await browser.sleep(1000);
             await new NavigationHelper().DirectlyTo(PagesResources.Estimates)
             await browser.sleep(3000);
             await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
-            await browser.sleep(1000);
+            await browser.sleep(2000);
 
             await new SearchPage().ClickContentSourcesDropdownArrow();
             await browser.sleep(1000);
             await new SearchPage().ClickItemLibraryContent();
             await browser.sleep(1000);
-            await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItemUK.Quantity);
+            await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.CustomItemDescription1, 1, SearchItemUK.Quantity);
             await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed();
             await browser.sleep(2000);
             await new EstimateTakeoffPage().clickAuditTrailButton();
             const cellValuesForRow = await new AuditTrailPage().gridUK.getAllCellValuesForRow(1);
             expect(cellValuesForRow).toEqual([
-                CustomItemListsResources.EmptyCustomItemCatalogNumber,
-                CustomItemListsResources.ItemDescription,
+                CustomItemListsResources.CustomItemCatalogNumberInitial,
+                CustomItemListsResources.CustomItemDescription1,
                 CustomItemListsResources.CustomItemEmptySize,
                 CustomItemListsResources.Quantity_1,
                 CustomItemListsResources.Price,
@@ -169,6 +172,7 @@ describe('Full screen takeoff, Search', () => {
         });
 
         afterAll(async () => {
+            await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
             await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
@@ -266,12 +270,12 @@ describe('Full screen takeoff, Search', () => {
         });
 
         it('should commit a custom item list to audit trail', async () => {
-            await new HeaderPage().ClickUserSettings();
-            await new HeaderPage().ClickItemManagerLink();
-            await browser.sleep(1000);
+            await browser.sleep(2000);
+            await new ItemManagerHelper().NavigateToMyContent();
+            await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.Swiss_Company,
-                CustomItemListsResources.ItemDescription,
+                CustomItemListsResources.CustomItemDescription1,
                 CustomItemListsResources.Price,
                 CustomItemListsResources.Labor,
                 CustomItemListsResources.PriceLaborUnit,
@@ -281,26 +285,28 @@ describe('Full screen takeoff, Search', () => {
                 CustomItemListsResources.Material,
                 CustomItemListsResources.ItemType,
                 CustomItemListsResources.Manufacturer,
-                CustomItemListsResources.LengthBased
+                CustomItemListsResources.LengthBased,
+                CustomItemListsResources.CustomItemList2,
+                CustomItemListsResources.CustomItemCatalogNumberInitial,
             );
             await browser.sleep(1000);
             await new NavigationHelper().DirectlyTo(PagesResources.Estimates)
             await browser.sleep(3000);
             await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
-            await browser.sleep(1000);
+            await browser.sleep(2000);
 
             await new SearchPage().ClickContentSourcesDropdownArrow();
             await browser.sleep(1000);
             await new SearchPage().ClickItemLibraryContent();
             await browser.sleep(1000);
-            await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItemCH.Quantity);
+            await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.CustomItemDescription1, 1, SearchItemCH.Quantity);
             await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed();
             await browser.sleep(2000);
             await new EstimateTakeoffPage().clickAuditTrailButton();
             const cellValuesForRow = await new AuditTrailPage().gridSwiss.getAllCellValuesForRow(1);
             expect(cellValuesForRow).toEqual([
-                CustomItemListsResources.EmptyCustomItemCatalogNumber,
-                CustomItemListsResources.ItemDescription,
+                CustomItemListsResources.CustomItemCatalogNumberInitial,
+                CustomItemListsResources.CustomItemDescription1,
                 CustomItemListsResources.Quantity_1,
                 CustomItemListsResources.Price,
                 CustomItemListsResources.DiscountMultiplier,
@@ -313,6 +319,7 @@ describe('Full screen takeoff, Search', () => {
         });
 
         afterAll(async () => {
+            await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
             await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
@@ -412,12 +419,12 @@ describe('Full screen takeoff, Search', () => {
         });
 
         it('should commit a custom item list to audit trail', async () => {
-            await new HeaderPage().ClickUserSettings();
-            await new HeaderPage().ClickItemManagerLink();
-            await browser.sleep(1000);
+            await browser.sleep(2000);
+            await new ItemManagerHelper().NavigateToMyContent();
+            await new ItemManagerHelper().CreateItemList(CustomItemListsResources.CustomItemList2);
             await new ItemManagerHelper().CreateCustomItem(
                 CompanySettingsResources.US_Company,
-                CustomItemListsResources.ItemDescription,
+                CustomItemListsResources.CustomItemDescription1,
                 CustomItemListsResources.Price,
                 CustomItemListsResources.Labor,
                 CustomItemListsResources.PriceLaborUnit,
@@ -427,26 +434,28 @@ describe('Full screen takeoff, Search', () => {
                 CustomItemListsResources.Material,
                 CustomItemListsResources.ItemType,
                 CustomItemListsResources.Manufacturer,
-                CustomItemListsResources.LengthBased
+                CustomItemListsResources.LengthBased,
+                CustomItemListsResources.CustomItemList2,
+                CustomItemListsResources.CustomItemCatalogNumberInitial,
             );
             await browser.sleep(1000);
             await new NavigationHelper().DirectlyTo(PagesResources.Estimates)
             await browser.sleep(3000);
             await new EstimatesHelper().ClickOnEstimate(testEstimate.estimateName);
-            await browser.sleep(1000);
+            await browser.sleep(2000);
 
             await new SearchPage().ClickContentSourcesDropdownArrow();
             await browser.sleep(1000);
             await new SearchPage().ClickItemLibraryContentThrid();
             await browser.sleep(1000);
-            await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.ItemDescription, 1, SearchItemUSElectrical.Quantity);
+            await new SearchItemHelper().SearchAndAddTakeoffItem(CustomItemListsResources.CustomItemDescription1, 1, SearchItemUSElectrical.Quantity);
             await new TakeoffItemSliderPage().CheckThatCommitButtonIsNotDisplayed();
             await browser.sleep(2000);
             await new EstimateTakeoffPage().clickAuditTrailButton();
             const cellValuesForRow = await new AuditTrailPage().gridUSElectrical.getAllCellValuesForRow(1);
             expect(cellValuesForRow).toEqual([
-                CustomItemListsResources.EmptyCustomItemCatalogNumber,
-                CustomItemListsResources.ItemDescription,
+                CustomItemListsResources.CustomItemCatalogNumberInitial,
+                CustomItemListsResources.CustomItemDescription1,
                 CustomItemListsResources.CustomItemEmptySize,
                 CustomItemListsResources.Quantity_1,
                 CustomItemListsResources.Price,
@@ -461,6 +470,7 @@ describe('Full screen takeoff, Search', () => {
 
         afterAll(async () => {
             //await new CompanySettingsHelper().selectIndustry(CompanySettingsResources.Mechanical);
+            await new ItemManagerHelper().DeleteItemListDisplayed(CustomItemListsResources.CustomItemList2);
             await new EstimatesHelper().DeleteEstimate(testEstimate.estimateName);
         });
     });
