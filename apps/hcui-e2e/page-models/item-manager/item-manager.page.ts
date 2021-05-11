@@ -112,6 +112,27 @@ export class ItemManagerPage {
     await this.EventHandler.Click(this.FirstItemListDisplayed);
   }
 
+  public async SelectItemListDisplayed(itemListName) {
+    const countOfAllItemsFound = await this.EventHandler.CountOfElements(this.AllItemListDisplayed);
+    await browser.sleep(1000);
+    for (let i = 0; i < countOfAllItemsFound; i++) {
+      const itemFound = await this.EventHandler.GetElementText(this.AllItemListDisplayed, i);
+      if (itemFound === itemListName) {
+        await browser
+          .actions()
+          .mouseMove(this.AllItemListDisplayed.get(i))
+          .perform()
+          .then(async function(x) {
+            await browser
+              .actions()
+              .click(protractor.Button.LEFT)
+              .perform();
+          });
+        break;
+      }
+    }
+  }
+
   public async DoubleClickFirstItemListDisplayed() {
     await browser
       .actions()
