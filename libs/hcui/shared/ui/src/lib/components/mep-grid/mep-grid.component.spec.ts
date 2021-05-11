@@ -352,17 +352,6 @@ describe('MEPGridComponent', () => {
 
       expect(options.summary.totalItems[0].cssClass).toEqual('custom-class overall-total');
     });
-
-    it('should display space between the swiss currency symbol and value', () => {
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      const componet = fixture.componentInstance;
-      componet.gridOptions = { columns: [], currencySymbol: 'CHF' } as any;
-
-      fixture.detectChanges();
-
-      expect(componet.gridOptions.currencySymbol).toEqual('CHF ');
-
-    })
   });
 
   it('should emit when onSelectionChanged is called ', () => {
