@@ -3,7 +3,7 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { Catalog, DiscriminatorIndustry, EstimateLineItem, WbsNode, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { PriceLaborQuantity } from '../../models/price-labor-quantity';
+import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 import { sizeValidator } from '../../validators/size-validator';
 import { ItemQuantityComponent } from '../item-quantity/item-quantity.component';
@@ -254,7 +254,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.manageWbsOptionClicked.emit();
   }
 
-  calculatePriceLabor(event){
+  calculatePriceLabor(event: PriceLaborQuantity){
     this.priceLaborEvent.emit(event);
   }
 }

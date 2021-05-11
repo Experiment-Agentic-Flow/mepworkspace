@@ -17,25 +17,25 @@
       <tbody>
         <tr>
           <td [ngClass]="{ 'editable-cell': isEditable, 'invalid-cell': !isPriceValid }">
-            <input
+            <!-- <input
               #priceCell
               [readonly]="!isEditable"
               [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
               [ngModel]="priceLabor.price.price | numberFormat: 2:2"
               (ngModelChange)="priceLabor.price.price = $event"
               [ngModelOptions]="{ updateOn: 'blur' }"
-            />
-            <!-- <input
-              value="{{ priceLabor.price.price }}"
+              dlNumericInput
+            /> -->
+            <input
+              value="{{
+                priceLabor.price.price | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+              }}"
               [readonly]="!isEditable"
               (change)="onPriceChanged($event)"
               [ngClass]="isEditable ? 'editable-input' : 'read-only-input'"
               [attr.data-test-field]="'price'"
-              type="number"
-              (focusout)="onEndPriceEditing()"
-              inputmode="decimal"
-              ngInputNumberI18n=".2-2"
-            /> -->
+              dlNumericInput
+            />
           </td>
           <td *ngIf="isPriceLaborUnitColumnVisible" [ngClass]="{ 'editable-cell': isEditable }">
             <input
