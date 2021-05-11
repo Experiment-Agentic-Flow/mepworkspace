@@ -44,7 +44,7 @@ describe('Wbs Selectors', () => {
         additionalTreesToCreate: [],
         lastUsedNode: <any>{ nodeName: 'testNode' },
         isManageWbsSliderOpened: false,
-        isManageUpdateInProgress: false
+        isWbsUpdateInProgress: false
       },
     };
   });
@@ -162,10 +162,10 @@ describe('Wbs Selectors', () => {
     expect(result).toBe(true);
   });
 
-  it("getIsManageUpdateInProgress() should return the current 'isManageUpdateInProgress' status", () => {
-    const storeState = { workBreakdownStructures: { isManageUpdateInProgress: true } };
+  it("getIsWbsUpdateInProgress() should return the current 'isWbsUpdateInProgress' status", () => {
+    const storeState = { workBreakdownStructures: { isWbsUpdateInProgress: true } };
 
-    const result = wbsQuery.getIsManageUpdateInProgress(storeState);
+    const result = wbsQuery.getIsWbsUpdateInProgress(storeState);
 
     expect(result).toBe(true);
   });

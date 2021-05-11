@@ -920,7 +920,7 @@ describe('WbsEffects', () => {
   describe('bulkUpdateNodes$', () => {
     it('should return bulkUpdateNodesSuccess action when result response is OK', () => {
       const wbsNodes: WbsNode[] = [
-        <any>{
+        {
           forestId: 'forestId',
           treeId: 'treeId',
           id: 'nodeId',
@@ -956,11 +956,11 @@ describe('WbsEffects', () => {
 
     it('should throw an Error when service response is not OK', () => {
       const wbsNodes: WbsNode[] = [
-        <any>{
+        {
         forestId: 'forestId',
         treeId: 'treeId',
         id: 'nodeId',
-        name: 'nodeName',
+        nodeName: 'nodeName',
         deleted: true
       }];
 

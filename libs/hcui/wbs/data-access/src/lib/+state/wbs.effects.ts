@@ -417,8 +417,7 @@ export class WbsEffects {
         return this.organizerService.bulkUpdateNodes(action.nodes, action.forestId, action.treeId).pipe(
           map((result) => {
             if (result.response.ok) {
-              const resultNodes: WbsNode[] = [];
-              result.data.nodes.forEach((node) => {
+              const resultNodes: WbsNode[] = result.data.nodes.map((node) => {
                 const nodeResult = <WbsNode>{
                   id: node.id,
                   forestId: node.forestId,
@@ -426,7 +425,7 @@ export class WbsEffects {
                   nodeName: node.name,
                   deleted: node.deleted,
                 };
-                resultNodes.push(nodeResult);
+                return nodeResult;
               });
               return WbsActions.bulkUpdateNodesSuccess({ nodes: resultNodes });
             } else {
@@ -434,10 +433,10 @@ export class WbsEffects {
               const resultStatusText = result.response.statusText;
 
               throw new Error(
-                this.translocoService.translate(
-                  'workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed',
-                  { resultStatus: resultStatus, resultStatusText: resultStatusText }
-                )
+                this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
+                  resultStatus: resultStatus,
+                  resultStatusText: resultStatusText
+                })
               );
             }
           }),

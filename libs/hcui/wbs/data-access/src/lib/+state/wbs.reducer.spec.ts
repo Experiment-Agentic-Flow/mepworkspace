@@ -248,7 +248,7 @@ describe('Wbs Reducer', () => {
     const action = WbsActions.bulkUpdateNodes({nodes: nodes, forestId: 'testForestId', treeId: 'testTreeId'});
     const newState = wbsReducer(initialState, action);
 
-    expect(newState.isManageUpdateInProgress).toEqual(true);
+    expect(newState.isWbsUpdateInProgress).toEqual(true);
   });
 
   it('bulkUpdateNodesSuccess action should set nodes, isManageWbsSliderOpened to false and isManageWbsSliderOpened to false in state ', () => {
@@ -290,6 +290,6 @@ describe('Wbs Reducer', () => {
 
     expect(newState.nodes).toEqual(expectedNodes);
     expect(newState.isManageWbsSliderOpened).toEqual(false);
-    expect(newState.isManageUpdateInProgress).toEqual(false);
+    expect(newState.isWbsUpdateInProgress).toEqual(false);
   });
 });
