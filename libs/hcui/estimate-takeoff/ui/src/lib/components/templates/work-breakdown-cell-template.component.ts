@@ -1,9 +1,9 @@
+import { FormControl, FormGroup } from '@angular/forms';
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { take, takeWhile } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   templateUrl: './work-breakdown-cell-template.component.html',
@@ -15,21 +15,27 @@ export class WorkBreakdownCellTemplateComponent extends BaseCellTemplateComponen
   wbsNodes: WbsNode[];
   featureWbs: boolean;
   isAlive = true;
+  itemForm: FormGroup;
 
-  constructor(private licenseFacade: LicenseFacade, private wbsFacade: WbsFacade) {
+  constructor(private wbsFacade: WbsFacade) {
     super();
   }
 
   ngOnInit(): void {
-    this.licenseFacade.featureWBS$.pipe(take(1)).subscribe((featureWbs) => {
-      this.featureWbs = featureWbs;
-    });
     this.wbsFacade.customerWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((customerWbsNodes) => {
       this.wbsNodes = customerWbsNodes;
+    });
+    this.itemForm = new FormGroup({
+      workBreakdown: new FormControl(''),
     });
   }
 
   ngOnDestroy() {
     this.isAlive = false;
+  }
+
+  setSelectedItem(nodeName: string) {
+    const selectedNode = this.wbsNodes.find((item) => item.nodeName === nodeName);
+    return selectedNode;
   }
 }

@@ -1,28 +1,23 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-#workbreakdown-template {
-  .wbs-tag {
-    height: 24px;
-    border-radius: 12px;
-    font-size: $font-size-small;
-    padding-left: 5px;
-    padding-right: 5px;
-    margin-top: auto;
-    margin-bottom: auto;
-    cursor: pointer;
-    background-color: $col_gray_1;
-    color: $col_black;
+#workbreakdown-template ::ng-deep .workBreakdownSection {
+  margin-left: -8px;
+  margin-right: -8px;
 
-    & i.ticons-clear {
-      height: 16px;
-      width: 16px;
-      &:hover {
-        color: $col_blue;
-      }
+  .form-group {
+    margin: 0;
+  }
 
-      &:before {
-        vertical-align: middle;
-      }
-    }
+  .ng-dropdown-panel.ng-select-bottom {
+    left: auto !important;
+    top: auto !important;
+    position: fixed;
+    min-width: 200px;
+    max-width: 230px;
+  }
+
+  .ng-dropdown-panel .ng-dropdown-panel-items .ng-option,
+  .wbsDisplayValue {
+    line-height: 21px;
   }
 }
