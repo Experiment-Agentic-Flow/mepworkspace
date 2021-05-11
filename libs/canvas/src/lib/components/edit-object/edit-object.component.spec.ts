@@ -12,6 +12,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE, CanvasObject } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToolsService } from '../../services/tools.service';
+import { AnnotationObjectInfo } from '../../services/annotation.object.info';
 
 describe('EditObjectComponent', () => {
   let component: EditObjectComponent;
@@ -67,10 +68,13 @@ describe('EditObjectComponent', () => {
     strokeWidth: 7
   };
 
+  const annotationObjectInfo: Partial<AnnotationObjectInfo> = {
+    isTakeoffType: () => false,
+  };
+
   const toolsService: Partial<ToolsService> =  {
     buildSimpleCommand: () => undefined,
     getStyleEditableObjectTypes: () => [],
-    getTakeoffObjectTypes: () => [],
     getTextEditableObjectTypes: () => [],
   };
 
@@ -84,6 +88,7 @@ describe('EditObjectComponent', () => {
       ],
       imports: [DxColorBoxModule, FormsModule, DxTextBoxModule, DxSelectBoxModule, HttpClientModule, TranslocoTestingModule],
       providers:[
+        { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: ToolsService, useFactory: () => toolsService },
       ]
     }).compileComponents();
@@ -124,7 +129,7 @@ describe('EditObjectComponent', () => {
     });
   
     it('should parse a takeoff editable object and show the takeoff editor', () => {
-      spyOn(toolsService, 'getTakeoffObjectTypes').and.callFake(() => [mockConnectedLine.groupType]);
+      spyOn(annotationObjectInfo, 'isTakeoffType').and.callFake(() => true);
 
       component.parseObject(mockConnectedLine);
 
