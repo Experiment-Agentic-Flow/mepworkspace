@@ -11,6 +11,7 @@ import { ContentViewType, TakeoffAddItemComponent } from '@hcworkspace/hcui/shar
 import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { using } from 'jasmine-test-cases';
+import { PriceAndLaborService } from 'libs/hcui/estimate-takeoff/data-access/src/lib/services/price-and-labor.service';
 
 describe('TakeoffSearchComponent', () => {
   const estimateLineItem: EstimateLineItem = {
@@ -84,6 +85,10 @@ describe('TakeoffSearchComponent', () => {
     createEstimateLineItemFromCatalog() { },
   };
 
+  const priceAndLaborServiceStub = <any>{
+    calculateTotalPriceLabor() { },
+  };
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HcuiEstimateTakeoffUiModule.forRoot(), TranslocoTestingModule],
@@ -97,7 +102,8 @@ describe('TakeoffSearchComponent', () => {
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
         { provide: StateService, useFactory: () => estimateTakeoffStateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: PriceAndLaborService, useFactory: ()=> priceAndLaborServiceStub }
       ],
     }).compileComponents();
   }));
@@ -457,4 +463,8 @@ describe('TakeoffSearchComponent', () => {
       expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(isOpened);
       }
   );
+
+  // describe('Calculate Price Labor Total',()=>{
+  //   it("should call ")
+  // });
 });

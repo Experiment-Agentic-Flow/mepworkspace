@@ -5,6 +5,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { MockComponent } from 'ng-mocks';
 import { of} from 'rxjs';
+import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { SliderPanelComponent } from '../slider-panel/slider-panel.component';
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
 
@@ -681,5 +682,26 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.onManageWbsClicked();
 
     expect(component.manageWbsOptionClicked.emit).toHaveBeenCalled();
+  });
+
+  it('should emit priceLaborEvent on calculatePriceLabor()', () => {
+    spyOn(component.priceLaborEvent, 'emit');
+    const event: PriceLaborQuantity = { price: { price: 20 }, labor: { labor: 23 }, quantity: 3, priceLaborUnit: 2 };
+
+    component.calculatePriceLabor(event);
+
+    expect(component.priceLaborEvent.emit).toHaveBeenCalledWith(event);
+  });
+
+  it('should set value for priceLaborQuantity', () => {
+    const priceLabor: PriceLaborQuantity = {
+      price: { price: 100 },
+      labor: { labor: 23 },
+      quantity: 15,
+      priceLaborUnit: 5,
+    };
+    component.priceLaborQuantity = { price: { price: 20 }, labor: { labor: 23 }, quantity: 3, priceLaborUnit: 2 };
+    component.priceLabor = priceLabor;
+    expect(component.priceLaborQuantity).toEqual(priceLabor);
   });
 });

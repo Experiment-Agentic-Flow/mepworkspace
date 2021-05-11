@@ -103,7 +103,7 @@ export class TakeoffAddItemComponent implements OnChanges {
     return ContentViewType;
   }
 
-  calculatePriceLabor(event){
+  calculatePriceLabor(event: PriceLaborQuantity){
     this.priceLaborEvent.emit(event);
     }
 

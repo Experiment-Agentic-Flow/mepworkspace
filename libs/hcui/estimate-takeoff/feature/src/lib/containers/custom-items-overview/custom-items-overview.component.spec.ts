@@ -18,6 +18,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
+import { PriceAndLaborService } from 'libs/hcui/estimate-takeoff/data-access/src/lib/services/price-and-labor.service';
 
 describe('CustomItemsOverviewComponent', () => {
   const stateService: StateService = <any>{
@@ -62,6 +63,10 @@ describe('CustomItemsOverviewComponent', () => {
     error(message: string) {},
   };
 
+  const priceAndLaborServiceStub = <any>{
+    calculateTotalPriceLabor() { },
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -78,6 +83,7 @@ describe('CustomItemsOverviewComponent', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: PriceAndLaborService, useFactory: ()=> priceAndLaborServiceStub }
       ],
     }).compileComponents();
   });
