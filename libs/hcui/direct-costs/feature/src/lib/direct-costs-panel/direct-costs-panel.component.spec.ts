@@ -68,6 +68,16 @@ describe('DirectCostsPanelComponent', () => {
     expect(closeDirectCostsPanelSpy).toHaveBeenCalledWith('close');
   });
 
+  describe('Getters', () => {
+    it('shoud return the correct status value from the enum', () => {
+      fixture = TestBed.createComponent(DirectCostsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.status.Approved).toEqual(Status.Approved);
+    });
+  });
+
   describe('onSubmit', () => {
     it('should set isFormSubmitted to true when submit button is pressed', () => {
       fixture = TestBed.createComponent(DirectCostsPanelComponent);
@@ -161,6 +171,82 @@ describe('DirectCostsPanelComponent', () => {
           expect(component.showWarningForRequiredDescription).toBe(true);
         }
       );
+
+    using
+      .cases([''], [null], [undefined])
+      .it(
+        'should show warning when quantity is empty, null or undefined and status value is Approved and submit button is pressed',
+        (quantity) => {
+          fixture = TestBed.createComponent(DirectCostsPanelComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
+          component.directCostsForm.controls['quantity'].setValue(quantity);
+          const newStatus = { key: Status.Approved, name: 'Approved' };
+
+          component.onStatusChanged(newStatus);
+          component.isFormSubmitted = true;
+
+          expect(component.directCostsForm.controls['quantity'].invalid).toBe(true);
+          expect(component.showWarningForRequiredQuantity).toBe(true);
+        }
+      );
+
+    using
+      .cases([''], [null], [undefined])
+      .it(
+        'should show warning when cost is empty, null or undefined and status value is Approved and submit button is pressed',
+        (cost) => {
+          fixture = TestBed.createComponent(DirectCostsPanelComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
+          component.directCostsForm.controls['cost'].setValue(cost);
+          const newStatus = { key: Status.Approved, name: 'Approved' };
+
+          component.onStatusChanged(newStatus);
+          component.isFormSubmitted = true;
+
+          expect(component.directCostsForm.controls['cost'].invalid).toBe(true);
+          expect(component.showWarningForRequiredCost).toBe(true);
+        }
+      );
+
+    using
+      .cases([''], [null], [undefined])
+      .it(
+        'should not show warning when quantity is empty, null or undefined and status value is Non Approved and submit button is pressed',
+        (quantity) => {
+          fixture = TestBed.createComponent(DirectCostsPanelComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
+          component.directCostsForm.controls['quantity'].setValue(quantity);
+          const newStatus = { key: Status.NonApproved, name: 'Non approved' };
+
+          component.onStatusChanged(newStatus);
+          component.isFormSubmitted = true;
+
+          expect(component.directCostsForm.controls['quantity'].invalid).toBe(false);
+          expect(component.showWarningForRequiredQuantity).toBe(false);
+        }
+      );
+
+    using
+      .cases([''], [null], [undefined])
+      .it(
+        'should not show warning when cost is empty, null or undefined and status value is Non Approved and submit button is pressed',
+        (cost) => {
+          fixture = TestBed.createComponent(DirectCostsPanelComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
+          component.directCostsForm.controls['cost'].setValue(cost);
+          const newStatus = { key: Status.NonApproved, name: 'Non approved' };
+
+          component.onStatusChanged(newStatus);
+          component.isFormSubmitted = true;
+
+          expect(component.directCostsForm.controls['cost'].invalid).toBe(false);
+          expect(component.showWarningForRequiredCost).toBe(false);
+        }
+      );
   });
 
   describe('Direct Costs form values changes', () => {
@@ -192,7 +278,7 @@ describe('DirectCostsPanelComponent', () => {
       fixture = TestBed.createComponent(DirectCostsPanelComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      const newStatus = { key: 'NonApproved', name: 'Non approved' };
+      const newStatus = { key: Status.NonApproved, name: 'Non approved' };
 
       component.onStatusChanged(newStatus);
 

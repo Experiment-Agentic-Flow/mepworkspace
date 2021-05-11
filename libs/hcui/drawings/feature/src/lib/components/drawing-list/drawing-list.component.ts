@@ -27,27 +27,27 @@ export class DrawingListComponent implements OnInit, OnDestroy {
   hasImageLoaded = false;
   private originalDrawingName: string;
   
-  selectionModeValue: string = 'none';
+  selectionModeValue = 'none';
   selectedDrawingIds: string[];
   showBusy$ = new BehaviorSubject(false);
-
-  @Input() enableMultipleSelection: boolean;
+  
   @Input() isNewGraphicalTakeoff: boolean;
   @Output() deleteClicked = new EventEmitter<void>();
 
   constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService, private translocoService: TranslocoService) { }
   
-  ngOnInit(): void {
-    this.selectionModeValue = this.enableMultipleSelection ? 'multiple' : 'none';
-    this.drawingsFacade.selectedDrawingIds$.pipe(takeWhile(_=> this.alive)).subscribe(ids => this.selectedDrawingIds = ids);
+  ngOnInit(): void {    
+    this.drawingsFacade.selectedDrawingIds$.pipe(takeWhile(_ => this.alive)).subscribe(ids => this.selectedDrawingIds = ids);
+    this.stateService.enableMultiSelection$.pipe(takeWhile(_ => this.alive)).subscribe(value => this.selectionModeValue = value ? 'multiple' : 'none' );
+
     const isConverting$ = this.allDrawings$.pipe(
       switchMap(drawings => of(drawings.findIndex(x => x.isConverting) >= 0))
     );
 
     // This code doesn't run: HON-5771 HON-6781 "allowItemReordering" deprecated in DevExtreme v20.2
     // Removed because drawing list functionality is migrating to new takeoff (and re-ordering drawings has been broken for some time)
-    this.allowReordering$ = combineLatest([isConverting$, this.currentlyEditingDrawing$]).pipe(
-      switchMap(([isConverting, editingDrawing]) => of(!isConverting && !editingDrawing))
+    this.allowReordering$ = combineLatest([isConverting$, this.currentlyEditingDrawing$, this.stateService.enableReordering$]).pipe(
+      switchMap(([isConverting, editingDrawing, enableReordering]) => of(!isConverting && !editingDrawing && enableReordering))
     );
   }
 
@@ -145,7 +145,7 @@ export class DrawingListComponent implements OnInit, OnDestroy {
     this.drawingsFacade.editDrawingOrder(e.itemData.id, parseFloat(newOrder.toFixed(10)), e.itemData.order);
   }
   
-  onSelectionChanged(e) { 
+  onSelectionChanged(e) {    
     this.drawingsFacade.setSelectedDrawingIds(this.selectedDrawingIds);
   }
 

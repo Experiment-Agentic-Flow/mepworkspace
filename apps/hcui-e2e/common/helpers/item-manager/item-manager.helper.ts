@@ -311,6 +311,18 @@ export class ItemManagerHelper {
     await browser.sleep(1000);
   }
 
+  public async DeleteItemListDisplayed(itemListName) {
+    await browser.sleep(1000);
+    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await browser.sleep(1000);
+    await this.ItemManagerPage.SelectItemListDisplayed(itemListName);
+    await browser.sleep(1000);
+    await this.ItemManagerPage.ClickDeleteButton();
+    await browser.sleep(1000);
+    await this.ItemManagerPage.ClickDeleteButtonPopup();
+    await browser.sleep(1000);
+  }
+
   public async DeleteAllItemListsDisplayed() {
     await browser.sleep(1000);
     await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);

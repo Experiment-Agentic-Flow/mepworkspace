@@ -1,9 +1,8 @@
-import { getTestBed, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ContractsDataAccessConfig } from '../config/contracts.config';
-import { Contract } from '../models/contract';
-import { ContractStatus } from '../models/contract-status';
 import { ContractsService } from './contracts.service';
+import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
 
 describe('ContactsService', () => {
   const uri = 'http://contractsUri';
@@ -17,53 +16,45 @@ describe('ContactsService', () => {
     config.contractsURI = uri;
   });
 
-  describe('get contracts', () => {
-    it('should return an Observable<Contract[]>', () => {
-      const dummyContracts: Contract[] = [
+  describe('Load Contract', () => {
+    it('should load contract', () => {
+      const contracts: Contract[] = [
         {
-          id: '1',
-          name: 'Test1',
-          description:
-            'Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1. Description for Test1.',
-          creationDate: new Date('01.02.2020'),
+          id: '111',
+          description: 'test description 1',
+          name: 'test name 1',
+          createdDate: null,
           status: ContractStatus.InProgress,
         },
         {
-          id: '2',
-          name: 'Test2',
-          description: 'Description for Test2.',
-          creationDate: new Date('03.02.2021'),
-          status: ContractStatus.Done,
-        },
-        {
-          id: '3',
-          name: 'Test3',
-          description: 'Description for Test3.',
-          creationDate: new Date('03.02.2020'),
-          status: ContractStatus.DoneArchived,
+          id: '222',
+          description: 'test description 2',
+          name: 'test name 2',
+          createdDate: null,
+          status: ContractStatus.Complete,
         },
       ];
-
       const contractsService: ContractsService = TestBed.inject(ContractsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      let emits = [];
-      contractsService.getContracts().subscribe((data) => {
-        emits = data;
-      });
+      let returnedContracts;
+      contractsService.getContracts().subscribe((data) => (returnedContracts = data));
 
-      expect(emits.length).toBe(3);
-      expect(emits).toEqual(dummyContracts);
+      const createContract = httpTestingController.expectOne(`${uri}/contracts`);
+      createContract.flush(contracts);
+      expect(returnedContracts).toEqual(contracts);
+      httpTestingController.verify();
     });
   });
 
-  describe('create contract', () => {
-    it('should return an Observable<Contract>', () => {
+  describe('Create Contract', () => {
+    it('should create contract', () => {
       const contract: Contract = {
         id: '111',
         description: 'test description',
         name: 'test name',
-        creationDate: null,
-        status: null
+        createdDate: null,
+        status: null,
       };
       const contractsService: ContractsService = TestBed.inject(ContractsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

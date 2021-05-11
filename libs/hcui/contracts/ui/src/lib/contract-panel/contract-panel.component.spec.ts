@@ -7,10 +7,9 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { ContractStatus } from './contract-status.model';
-import { Contract } from '@hcworkspace/data-models/estimate-models';
 import { ContractsService } from '@hcworkspace/hcui/contracts/data-access';
 import { EMPTY, of } from 'rxjs';
+import { Contract, ContractStatus } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -405,7 +404,7 @@ describe('ContractPanelComponent', () => {
         id: 'testId',
         description: 'testDescription',
         name: 'testName',
-        creationDate: null,
+        createdDate: undefined,
         status: <any>ContractStatus.Complete,
       };
 
