@@ -136,7 +136,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     overflow: 'visible'
   };
   shouldDeselectCustomItemRow = new BehaviorSubject(false);
-  showQuickTakeoff$ = this.licenseFacade.featureTakeoffListMgmt$.pipe( 
+  showQuickTakeoff$ = this.stateService.featureTakeoffListMgmt$.pipe( 
     takeWhile(_ => this.alive) 
   );
   styles = null;
@@ -196,9 +196,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     private translocoService: TranslocoService,
     private contentSearchService: ContentSearchService,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
-    private licenseFacade: LicenseFacade
-  ) {
+    private graphicalTakeoffFacade: GraphicalTakeoffFacade) {
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools('pro', false);
     this.activeDrawing$ = this.stateService.selectedDrawing$.pipe(
