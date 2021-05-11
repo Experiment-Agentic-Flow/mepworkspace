@@ -401,7 +401,8 @@ describe('ContractPanelComponent', () => {
       fixture.detectChanges();
 
       const contract: Contract = {
-        id: 'testId',
+        id: undefined,
+        contractId: 'testId',
         description: 'testDescription',
         name: 'testName',
         createdDate: undefined,
@@ -409,7 +410,7 @@ describe('ContractPanelComponent', () => {
       };
 
       const contractIdInput = fixture.debugElement.query(By.css('#contractId')).nativeElement as HTMLInputElement;
-      contractIdInput.value = contract.id;
+      contractIdInput.value = contract.contractId;
       contractIdInput.dispatchEvent(new Event('input'));
 
       const contractDescriptionInput = fixture.debugElement.query(By.css('#contractDescription'))
