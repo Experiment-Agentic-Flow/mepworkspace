@@ -1,5 +1,5 @@
+import { Contract } from '@hcworkspace/data-models/estimate-models';
 import { Action, createReducer, on } from '@ngrx/store';
-import { Contract } from '../models/contract';
 import * as ContractsActions from './contracts.actions';
 
 export const CONTRACTS_FEATURE_KEY = 'contracts';
