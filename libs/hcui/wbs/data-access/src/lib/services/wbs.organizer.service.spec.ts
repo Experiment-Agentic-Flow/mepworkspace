@@ -499,22 +499,24 @@ describe('WbsOrganizerService', () => {
     const treeId = 'testtreeId';
 
     const wbsNodes: WbsNode[] = [
-      <any>{
-      forestId: 'forestId',
-      treeId: 'treeId',
-      id: 'nodeId',
-      nodeName: 'Level 1',
-      deleted: true
-    }];
+      {
+        forestId: 'forestId',
+        treeId: 'treeId',
+        id: 'nodeId',
+        nodeName: 'Level 1',
+        deleted: true
+      }
+    ];
 
     const nodes: NodeResponse[] = [
       <any>{
-      forestId: 'forestId',
-      treeId: 'treeId',
-      id: 'nodeId',
-      nodeName: 'Level 1',
-      deleted: true
-    }];
+        forestId: 'forestId',
+        treeId: 'treeId',
+        id: 'nodeId',
+        nodeName: 'Level 1',
+        deleted: true
+      }
+    ];
    
     const expectedServiceResponse: TC.ServiceResponse<OrgChangesetResponseInline> = <any>{
       data: { nodes: nodes },

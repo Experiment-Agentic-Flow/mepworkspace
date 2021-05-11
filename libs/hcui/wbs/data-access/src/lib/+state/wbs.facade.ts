@@ -18,7 +18,7 @@ export class WbsFacade {
   additionalTreesToCreate$ = this.store.select(wbsQuery.getAdditionalTreesToCreate);
   lastUsedNode$ = this.store.select(wbsQuery.getLastUsedNode);
   isManageWbsSliderOpened$ = this.store.select(wbsQuery.getIsManageWbsSliderOpened);
-  isManageUpdateInProgress$ = this.store.select(wbsQuery.getIsManageUpdateInProgress);
+  isWbsUpdateInProgress$ = this.store.select(wbsQuery.getIsWbsUpdateInProgress);
 
   constructor(private store: Store<WbsPartialState>) {}
 

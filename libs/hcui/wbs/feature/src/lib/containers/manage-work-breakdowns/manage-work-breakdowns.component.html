@@ -9,7 +9,7 @@
   [panelTopPosition]="panelTopPosition"
   [panelWidth]="382"
   [showCloseBtn]="true"
-  [showMepBusy]="isManageUpdateInProgress$ | async"
+  [showMepBusy]="isWbsUpdateInProgress$ | async"
   (close)="onCancel()"
 >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">

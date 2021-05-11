@@ -1,12 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ManageWorkBreakdownsComponent } from './manage-work-breakdowns.component';
-import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade, WbsReferenceData, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { using } from 'jasmine-test-cases';
-import { WbsReferenceData } from 'libs/hcui/wbs/data-access/src/lib/models/wbsReferenceData';
 
 describe('ManageWorkBreakdownsComponent', () => {
   let component: ManageWorkBreakdownsComponent;
@@ -17,7 +16,7 @@ describe('ManageWorkBreakdownsComponent', () => {
       return EMPTY;
     },
     customerWbsNodes$: of([]),
-    isManageUpdateInProgress$: of(false),
+    isWbsUpdateInProgress$: of(false),
     getWbsReferenceData() {},
     toggleManageWbsSlider() {},
     bulkUpdateNodes() {}

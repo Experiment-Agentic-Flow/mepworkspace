@@ -37,15 +37,13 @@ export class WbsOrganizerService {
     forestId: string,
     treeId: string
   ): Observable<TC.ServiceResponse<OrgChangesetResponseInline>> {
-    const changeNodeRequestList: ChangeNodeRequest[] = [];
-
-    wbsNodes.forEach((node) => {
+    const changeNodeRequestList: ChangeNodeRequest[] = wbsNodes.map((node) => {
       const changeNode: ChangeNodeRequest = {
         id: node.id,
         deleted: node.deleted,
         name: node.nodeName,
       };
-      changeNodeRequestList.push(changeNode);
+      return changeNode;
     });
 
     const changesetRequest: OrgChangesetRequest = {

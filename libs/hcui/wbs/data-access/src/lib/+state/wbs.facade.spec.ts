@@ -19,7 +19,7 @@ describe('WbsFacade', () => {
     additionalTreesToCreate: [],
     lastUsedNode: <any>{},
     isManageWbsSliderOpened: false,
-    isManageUpdateInProgress: false
+    isWbsUpdateInProgress: false
   };
 
   let store: MockStore<WbsPartialState>;
@@ -230,7 +230,7 @@ describe('WbsFacade', () => {
   it('should return the update status of the manage wbs slider', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === wbsQuery.getIsManageUpdateInProgress) {
+      if (selector === wbsQuery.getIsWbsUpdateInProgress) {
         return of(true);
       }
 
@@ -240,7 +240,7 @@ describe('WbsFacade', () => {
     const subject = TestBed.inject(WbsFacade);
 
     const emits = [];
-    subject.isManageUpdateInProgress$.subscribe((result) => emits.push(result));
+    subject.isWbsUpdateInProgress$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual(true);
   });
 

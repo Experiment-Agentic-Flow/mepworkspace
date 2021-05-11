@@ -7,6 +7,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import { BehaviorSubject } from 'rxjs';
 import { createColumnOptions, createGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { map, switchMap, take, takeWhile } from 'rxjs/operators';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'mep-manage-work-breakdowns',
@@ -31,7 +32,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
 
   customerForestId: string;
   isAlive = true;
-  isManageUpdateInProgress$: Observable<boolean>;
+  isWbsUpdateInProgress$: Observable<boolean>;
   dataSource: DataSource;
   selectedItemKeys: string[] = [];
   nodesToBeDeleted: WbsNode[] = [];
@@ -42,7 +43,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   isEnableDeleteButton$ = this.isEnableDeleteButtonSource.asObservable();
 
   constructor(private wbsFacade: WbsFacade, private wbsStateService: WbsStateService) {
-    this.isManageUpdateInProgress$ = this.wbsFacade.isManageUpdateInProgress$;
+    this.isWbsUpdateInProgress$ = this.wbsFacade.isWbsUpdateInProgress$;
   }
 
   ngOnInit() {
@@ -82,7 +83,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
 
   updateDataSource() {
     this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
-      this.wbsNodes = customerWbsNodes;
+      this.wbsNodes = cloneDeep(customerWbsNodes);
     });
 
     this.dataSource = new DataSource({
