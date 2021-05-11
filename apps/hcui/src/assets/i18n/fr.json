@@ -627,7 +627,9 @@
       "title": "Voyons si cet élément existe déjà",
       "cancelSearch": "Annuler"
     },
-    "auditTrail": "Liste d'articles"
+    "auditTrail": "Liste d'articles",
+    "library": "Bibliothèque",
+    "customItemText": "Articles personnalisés"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -1635,6 +1637,8 @@
       "category": "Catégorie",
       "categoryPlaceholder": "Sélectionner une catégorie",
       "categoryRequired": "La catégorie est requise",
+      "quantityRequired": "La quantité est requise",
+      "costRequired": "Le coût est requise",
       "description": "Description",
       "descriptionPlaceholder": "Entrer une description",
       "descriptionRequired": "La description est requise",
