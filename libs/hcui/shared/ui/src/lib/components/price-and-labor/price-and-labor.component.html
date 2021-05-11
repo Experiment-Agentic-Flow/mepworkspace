@@ -60,6 +60,7 @@
                 readonly
                 class="read-only-input"
                 [attr.data-test-field]="'totalPrice'"
+                tabindex="-1"
               />
             </td>
           </tr>
@@ -68,7 +69,7 @@
       <div *ngIf="price.invalid && price.errors && (price.dirty || price.touched)" class="error-message">
         {{ t('priceValidationRangeMessage') }}
       </div>
-      <div *ngIf="priceUnit.invalid && priceUnit.errors && (priceUnit.dirty || priceUnit.touched)" class="error-message">
+      <div *ngIf="priceUnit.invalid && priceUnit.errors && (priceUnit.dirty || priceUnit.touched)" class="error-message invalid-price-labor-unit">
         {{ t('priceLaborValidationRangeMessage') }}
       </div>
     </div>
@@ -132,6 +133,7 @@
                 readonly
                 class="read-only-input"
                 [attr.data-test-field]="'totalLabor'"
+                tabindex="-1"
               />
             </td>
           </tr>
@@ -140,7 +142,7 @@
       <div *ngIf="labor.invalid && labor.errors && (labor.dirty || labor.touched)" class="error-message">
         {{ t('laborValidationRangeMessage') }}
       </div>
-      <div *ngIf="laborUnit.invalid && laborUnit.errors && (laborUnit.dirty || laborUnit.touched)" class="error-message">
+      <div *ngIf="laborUnit.invalid && laborUnit.errors && (laborUnit.dirty || laborUnit.touched)" class="error-message invalid-price-labor-unit">
         {{ t('priceLaborValidationRangeMessage') }}
       </div>
     </div>
