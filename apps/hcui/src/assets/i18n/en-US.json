@@ -22,6 +22,8 @@
   "warningQuit": "Changes you made will not be saved",
   "quit": "Quit",
   "stay": "Stay",
+  "createdBy": "Created By",
+  "lastModified": "Last Modified",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -625,7 +627,9 @@
       "title": "Let's see if this item already exists",
       "cancelSearch": "Cancel"
     },
-    "auditTrail": "Audit Trail"
+    "auditTrail": "Audit Trail",
+    "library": "Library",
+    "customItemText": "Custom Items"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
@@ -1498,7 +1502,8 @@
       "creationDate": "Creation Date",
       "status": "Status"
     },
-    "failedLoadContracts": "Failed to load contracts"
+    "failedLoadContracts": "Failed to load contracts",
+    "failedCreateContract": "Failed to save the contract"
   },
   "estimateExport": {
     "finalPricing": {
@@ -1599,6 +1604,7 @@
     "failedDeletePurchaseOrder": "Failed to delete the purchase order"
   },
   "procurementLists": {
+    "title": "[Procurement List]",
     "grid": {
       "itemType": "Item Type",
       "catalogNumber": "Catalog Number",
@@ -1618,9 +1624,20 @@
       "notes": "Notes"
     },
     "createProcurementListButton": "[Create Procurement List]",
+    "raiseOrderButton": "Raise Order",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Cancel"
+    },
+    "procurementDialog": {
+      "title": "Add To Existing Purchase Order",
+      "description": "Add {{totalItems}} item(s) to a purchase order selected below",
+      "placeholder": "Type to filter",
+      "openPurchaseOrder": "Open purchase order",
+      "addButton": "Add",
+      "cancelButton": "Cancel",
+      "noItemError": "Please select a purchase order",
+      "noItemFound": "No purchase order found"
     }
   },
   "directCosts": {
@@ -1632,6 +1649,8 @@
       "category": "Category",
       "categoryPlaceholder": "Select category",
       "categoryRequired": "Category is required",
+      "quantityRequired": "Quantity is required",
+      "costRequired": "Cost is required",
       "description": "Description",
       "descriptionPlaceholder": "Enter description",
       "descriptionRequired": "Description is required",

@@ -1,0 +1,89 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.flex-space-between {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 6px;
+  background-color: $col_white;
+
+  .left {
+    display: flex;
+    justify-content: flex-start;
+    margin-left: 5px;
+  }
+  .right {
+    display: flex;
+    justify-content: flex-end;
+  }
+  button {
+    font-size: 14px;
+  }
+}
+
+::ng-deep .purchase-orders-select {
+  width: 468px;
+  margin-top: 16px;
+  margin-bottom: 16px;
+  z-index: 10040;
+  &.ng-dropdown-panel {
+    z-index: 10050;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto;
+  }
+  .ng-select-container {
+    z-index: 10050;
+  }
+}
+
+::ng-deep .raise-order-popup .dx-overlay-content {
+  .dx-popup-title {
+    &.dx-toolbar {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .dx-toolbar-label {
+      font-size: 18px;
+    }
+  }
+  .dx-popup-content {
+    padding: 0 16px;
+    font-size: 14px;
+    .row {
+      margin-left: 0;
+      margin-right: 0;
+    }
+
+    .procurement-lists-dialog-footer {
+      @extend .flex-space-between;
+      min-height: 33px;
+      .left {
+        margin-left: 0;
+        display: block;
+        flex-grow: 1;
+        .dx-checkbox {
+          padding-top: 8px;
+          &.dx-checkbox-checked .dx-checkbox-icon {
+            &::before {
+              width: 6px;
+              margin-top: -3px;
+              margin-left: -3px;
+            }
+            font: 6px/6px DXIcons;
+          }
+          .dx-checkbox-icon {
+            width: 10px;
+            height: 10px;
+          }
+        }
+      }
+      .right {
+        margin-right: 0;
+        flex-grow: 2;
+      }
+      button {
+        margin-left: 8px;
+      }
+    }
+  }
+}

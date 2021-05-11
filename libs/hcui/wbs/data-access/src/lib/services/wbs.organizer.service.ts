@@ -40,7 +40,7 @@ export class WbsOrganizerService {
     forestId = `${forestId}_${this.wbsConfig.environmentType}`;
     const treeName = 'Work Breakdown';
 
-    return this.createTree(forestId, treeId, treeName, accountPolicyClaim);
+    return this.createTreeWithRetry(forestId, treeId, treeName, accountPolicyClaim);
   }
 
   //creates a tree using the account claim policy set with customer id in order to allow read/write operations only for users who are part of that customer

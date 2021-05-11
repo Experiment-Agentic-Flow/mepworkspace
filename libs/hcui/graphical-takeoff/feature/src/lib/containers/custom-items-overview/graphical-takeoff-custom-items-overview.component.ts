@@ -7,8 +7,9 @@ import { BehaviorSubject, combineLatest, EMPTY, Observable} from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
-import { PriceLaborQuantity, TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { PriceAndLaborService } from 'libs/hcui/estimate-takeoff/data-access/src/lib/services/price-and-labor.service';
+import { TakeoffAddCustomItemComponent } from '@hcworkspace/hcui/takeoff/ui';
 
 @Component({
   selector: 'mep-graphical-takeoff-custom-items-overview',

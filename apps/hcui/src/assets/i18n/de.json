@@ -22,6 +22,8 @@
   "warningQuit": "Vorgenommene Änderungen werden nicht gespeichert",
   "quit": "Beenden",
   "stay": "Bleiben",
+  "createdBy": "Created By",
+  "lastModified": "Last Modified",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -625,7 +627,9 @@
       "title": "Mal sehen, ob dieser Artikel bereits vorhanden ist",
       "cancelSearch": "Abbrechen"
     },
-    "auditTrail": "Stückliste"
+    "auditTrail": "Stückliste",
+    "library": "Bibliothek",
+    "customItemText": "Benutzerdefinierte Artikel"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
@@ -1498,7 +1502,8 @@
       "creationDate": "Erstellungsdatum",
       "status": "Status"
     },
-    "failedLoadContracts": "Fehler beim Laden der Aufträge"
+    "failedLoadContracts": "Fehler beim Laden der Aufträge",
+    "failedCreateContract": "Fehler beim Speichern des Auftrags"
   },
   "estimateExport": {
     "finalPricing": {
@@ -1599,6 +1604,7 @@
     "failedDeletePurchaseOrder": "Bestellung konnte nicht gelöscht werden"
   },
   "procurementLists": {
+    "title": "[Procurement List]",
     "grid": {
       "itemType": "Artikeltyp",
       "catalogNumber": "Katalognummer",
@@ -1618,9 +1624,20 @@
       "notes": "Anmerkungen"
     },
     "createProcurementListButton": "[Create Procurement List]",
+    "raiseOrderButton": "Bestellung auslösen",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Abbrechen"
+    },
+    "procurementDialog": {
+      "title": "Zu vorhandener Bestellung hinzufügen",
+      "description": "{{totalItems}} Artikel zu einer unten ausgewählten Bestellung hinzufügen",
+      "placeholder": "Filterbegriff eingeben",
+      "openPurchaseOrder": "Bestellung öffnen",
+      "addButton": "Hinzufügen",
+      "cancelButton": "Abbrechen",
+      "noItemError": "Bitte wählen Sie eine Bestellung aus",
+      "noItemFound": "Keine Bestellungen gefunden"
     }
   },
   "directCosts": {
@@ -1632,6 +1649,8 @@
       "category": "Kategorie",
       "categoryPlaceholder": "Kategorie auswählen",
       "categoryRequired": "Die Kategorie ist erforderlich",
+      "quantityRequired": "Die Menge ist erforderlich",
+      "costRequired": "Die Kosten erforderlich",
       "description": "Bezeichnung",
       "descriptionPlaceholder": "Bezeichnung eingeben",
       "descriptionRequired": "Die Bezeichnung ist erforderlich",
