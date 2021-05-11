@@ -141,10 +141,6 @@ export class ToolsService {
     return args;
   }
 
-  public getTakeoffObjectTypes() {
-    return [CANVAS_OBJECT_GROUP_TYPE.connectedLine, CANVAS_OBJECT_GROUP_TYPE.pointGroup];
-  }
-
   public getStyleEditableObjectTypes() {
     return [
       CANVAS_OBJECT_GROUP_TYPE.arrowLine,
