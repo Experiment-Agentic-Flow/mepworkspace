@@ -6,6 +6,7 @@
       (auditTrailClicked)="onTakeoffToolbarAuditTrail()"
       [showNextButton]="true"
       [nextButtonText]="'estimateTakeoff.footer.nextSummary' | transloco"
+      [nextButtonRouterLink]="'/summary'"
       [isAddTakeoffDisabled]="(isSliderOpened$ | async)"
     ></mep-takeoff-toolbar>
   </div>
