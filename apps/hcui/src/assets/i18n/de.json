@@ -22,6 +22,8 @@
   "warningQuit": "Vorgenommene Änderungen werden nicht gespeichert",
   "quit": "Beenden",
   "stay": "Bleiben",
+  "createdBy": "Created By",
+  "lastModified": "Last Modified",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -625,7 +627,9 @@
       "title": "Mal sehen, ob dieser Artikel bereits vorhanden ist",
       "cancelSearch": "Abbrechen"
     },
-    "auditTrail": "Stückliste"
+    "auditTrail": "Stückliste",
+    "library": "Bibliothek",
+    "customItemText": "Benutzerdefinierte Artikel"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
@@ -1498,7 +1502,8 @@
       "creationDate": "Erstellungsdatum",
       "status": "Status"
     },
-    "failedLoadContracts": "Fehler beim Laden der Aufträge"
+    "failedLoadContracts": "Fehler beim Laden der Aufträge",
+    "failedCreateContract": "Fehler beim Speichern des Auftrags"
   },
   "estimateExport": {
     "finalPricing": {

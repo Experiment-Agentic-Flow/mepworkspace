@@ -4,7 +4,12 @@ import { Contract } from '../models/contract';
 export enum ContractsActionTypes {
   LoadContracts = '[Contracts] Load Contracts',
   LoadContractsSuccess = '[Contracts] Load Contracts Success',
-  ContractsError = '[Contracts] Error'
+  LoadContractsFailure = '[Contracts] Load Contracts Failure',
+  CreateContract = '[Contracts] Create Contract',
+  CreateContractSuccess = '[Contracts] Create Contract Success',
+  CreateContractFailure = '[Contracts] Create Contract Failure',
+  OpenPanel = '[Contracts] Open Panel',
+  ClosePanel = '[Contracts] Close Panel'
 }
 
 export const loadContracts = createAction(ContractsActionTypes.LoadContracts);
@@ -14,4 +19,22 @@ export const loadContractsSuccess = createAction(
   props<{ payload: Contract[] }>()
 );
 
-export const contractsError = createAction(ContractsActionTypes.ContractsError);
+export const loadContractsFailure = createAction(ContractsActionTypes.LoadContractsFailure);
+
+export const createContract = createAction(
+  ContractsActionTypes.CreateContract,
+  props<{ payload: Contract }>()
+);
+
+export const createContractSuccess = createAction(
+  ContractsActionTypes.CreateContractSuccess,
+  props<{ payload: Contract }>()
+);
+
+export const createContractFailure = createAction(ContractsActionTypes.CreateContractFailure);
+
+export const openPanel = createAction(ContractsActionTypes.OpenPanel);
+export const closePanel = createAction(ContractsActionTypes.ClosePanel);
+
+
+
