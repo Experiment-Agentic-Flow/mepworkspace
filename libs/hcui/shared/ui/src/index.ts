@@ -14,10 +14,8 @@ export * from './lib/components/mep-estimate-footer/mep-estimate-footer.componen
 export * from './lib/components/messages/notification-card/notification-card.component';
 export * from './lib/components/mep-grid/templates/common/base-cell-template.component';
 export * from './lib/components/mep-grid/extensions/extension-methods';
-export * from './lib/components/takeoff-add-item/takeoff-add-item.component';
 export * from './lib/components/slider-panel/slider-panel.component';
 export * from './lib/components/color-selector/color-selector.component';
-export * from './lib/components/takeoff-add-custom-item/takeoff-add-custom-item.component';
 export * from './lib/components/mep-grid/validation-rules/async-rule';
 export * from './lib/components/mep-grid/validation-rules/compare-rule';
 export * from './lib/components/mep-grid/validation-rules/custom-rule';
@@ -31,3 +29,4 @@ export * from './lib/components/mep-grid/options/mep-cell-notification-options';
 export * from './lib/directives/auto-focus/auto-focus.directive';
 export * from './lib/directives/scroll-into-view/scroll-into-view.directive';
 export * from './lib/components/accordion/accordion.component';
+export * from './lib/models/takeoff-identifier';
