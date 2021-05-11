@@ -55,7 +55,7 @@ describe('New graphical takeoff for count based takeoff', () => {
     // xit('should create new graphical takeoff to draw count based items for United States Mechanical company', async () => {
     // });
 
-    it('should create new graphical takeoff to draw count based items for United States Electrical copmany', async () => {
+    it('should create new graphical takeoff to draw count based items for United States Electrical copmany using commit button', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
@@ -87,6 +87,40 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('121.57');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('2.400');
     });
+
+    it('should create new graphical takeoff to draw count based items for United States Electrical copmany using right click commit', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
+        _estimate,
+        DrawingsResources.WCO,
+        BranchWiringResources.OneEighthScale,
+        BranchWiringResources.Part2IH7S21,
+        xArray,
+        yArray,
+        BranchWiringResources.TradeService,
+        null,
+        true
+      );
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('2IH7S2-1');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(
+        'Device Box 2-Gang 7-Hub 2@Top+2@Bottom+Back+2@Sides - Diecast Aluminum Gray'
+      );
+      expect(await _auditTrailPage.ReturnSizeText(2)).toBe('2" D x 1/2"');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('3,039.20');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('3,039.20');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('60.000');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('121.57');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('2.400');
+    });
   });
 
   describe('New graphical takeoff to draw count based items for Canada companies', () => {
@@ -94,7 +128,7 @@ describe('New graphical takeoff for count based takeoff', () => {
     // xit('should create new graphical takeoff to draw count based items for Canada Mechanical company', async () => {
     // });
 
-    it('should create new graphical takeoff to draw count based items for Canada Electrical copmany', async () => {
+    it('should create new graphical takeoff to draw count based items for Canada Electrical copmany using commit button', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
@@ -126,16 +160,50 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('121.57');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('2.400');
     });
+
+    it('should create new graphical takeoff to draw count based items for Canada Electrical copmany using right click commit', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
+        _estimate,
+        DrawingsResources.WCO,
+        BranchWiringResources.OneEighthScale,
+        BranchWiringResources.Part2IH7S21,
+        xArray,
+        yArray,
+        BranchWiringResources.TradeService,
+        null,
+        true
+      );
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('2IH7S2-1');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(
+        'Device Box 2-Gang 7-Hub 2@Top+2@Bottom+Back+2@Sides - Diecast Aluminum Gray'
+      );
+      expect(await _auditTrailPage.ReturnSizeText(2)).toBe('2" D x 1/2"');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('3,039.20');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('3,039.20');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('60.000');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('100');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('121.57');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('2.400');
+    });
   });
 
   describe('New graphical takeoff to draw count based items for United Kingdom companies', () => {
-    it('should create new graphical takeoff to draw count based items for United Kingdom Mechanical company', async () => {
+    it('should create new graphical takeoff to draw count based items for United Kingdom Mechanical company using commit button ', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyMechanical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1cm : 10cm',
+        '1 : 10',
         'PB1010',
         xArray,
         yArray,
@@ -160,13 +228,45 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.680');
     });
 
-    it('should create new graphical takeoff to draw count based items for United Kingdom Electrical copmany', async () => {
+    it('should create new graphical takeoff to draw count based items for United Kingdom Mechanical company using right click commit', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyMechanical);
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
+        _estimate,
+        DrawingsResources.WCO,
+        '1 : 10',
+        'PB1010',
+        xArray,
+        yArray,
+        'Luckins',
+        CompanySettingsResources.UnitedKingdomCompanyMechanical,
+        true
+      );
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('PB1010');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Polypipe PB1010 90Deg 10mm Elbow&Sleeve');
+      expect(await _auditTrailPage.ReturnSizeText(2)).toBe('10mm');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('5.88');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('5.88');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.170');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('23.52');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.680');
+    });
+
+    it('should create new graphical takeoff to draw count based items for United Kingdom Electrical copmany using commit button', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyElectrical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1cm : 10cm',
+        '1 : 10',
         'PB1010',
         xArray,
         yArray,
@@ -190,17 +290,49 @@ describe('New graphical takeoff for count based takeoff', () => {
       expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('23.52');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.680');
     });
+
+    it('should create new graphical takeoff to draw count based items for United Kingdom Electrical copmany using right click commit', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyElectrical);
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
+        _estimate,
+        DrawingsResources.WCO,
+        '1 : 10',
+        'PB1010',
+        xArray,
+        yArray,
+        'Luckins',
+        CompanySettingsResources.UnitedKingdomCompanyElectrical,
+        true
+      );
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('PB1010');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Polypipe PB1010 90Deg 10mm Elbow&Sleeve');
+      expect(await _auditTrailPage.ReturnSizeText(2)).toBe('10mm');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('5.88');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('5.88');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.170');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('23.52');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.680');
+    });
   });
 
   describe('New graphical takeoff to draw count based items for Switzerland companies', () => {
-    it('should create new graphical takeoff to draw count based items for Switzerland Mechanical company', async () => {
+    it('should create new graphical takeoff to draw count based items for Switzerland Mechanical company using commit button', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyMechanical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1cm : 10cm',
-        'PB1010',
+        '1 : 10',
+        '10138977',
         xArray,
         yArray,
         'IGH',
@@ -211,26 +343,57 @@ describe('New graphical takeoff for count based takeoff', () => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('PB1010');
-      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Polypipe PB1010 90Deg 10mm Elbow&Sleeve');
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('5.88');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('5.88');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.170');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.000');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('23.52');
-      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.680');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
     });
 
-    it('should create new graphical takeoff to draw count based items for Switzerland Electrical copmany', async () => {
+    it('should create new graphical takeoff to draw count based items for Switzerland Mechanical company using right click commit', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyMechanical);
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
+        _estimate,
+        DrawingsResources.WCO,
+        '1 : 10',
+        '10138977',
+        xArray,
+        yArray,
+        'IGH',
+        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        true
+      );
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
+    });
+
+    it('should create new graphical takeoff to draw count based items for Switzerland Electrical copmany using commit button', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyElectrical);
       await _itemManagerHelper.Cleanup();
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
-        '1cm : 10cm',
-        'PB1010',
+        '1 : 10',
+        '10138977',
         xArray,
         yArray,
         'IGH',
@@ -241,16 +404,47 @@ describe('New graphical takeoff for count based takeoff', () => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('PB1010');
-      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Polypipe PB1010 90Deg 10mm Elbow&Sleeve');
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('5.88');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('5.88');
-      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.170');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.000');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('23.52');
-      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.680');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
+    });
+
+    it('should create new graphical takeoff to draw count based items for Switzerland Electrical copmany using right click commit', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.SwitzerlandCompanyElectrical);
+      await _itemManagerHelper.Cleanup();
+      await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
+        _estimate,
+        DrawingsResources.WCO,
+        '1 : 10',
+        '10138977',
+        xArray,
+        yArray,
+        'IGH',
+        CompanySettingsResources.SwitzerlandCompanyElectrical,
+        true
+      );
+
+      await browser.takeScreenshot().then((png) => {
+        _screenshotHandler.writeScreenShot(png);
+      });
+
+      expect(await _auditTrailPage.ReturnCatalogNumberText(0)).toBe('10138977');
+      expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Pfeifenkopfschlüssel mit Bohrung 9 mm');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('8.10');
+      expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.000');
+      expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('32.40');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.000');
     });
   });
 });
