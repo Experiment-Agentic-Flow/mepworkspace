@@ -1,3 +1,4 @@
+import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
 import ActiveMode from '../+state/active-mode';
@@ -23,7 +24,7 @@ export default class ObjectEvents {
     ActiveCanvas.canvas.on('selection:created', onObjectSelected);
     ActiveCanvas.canvas.on('mouse:down', onMouseDown);
 
-    let notifyToEstimating: boolean = null;
+    let notifyToEstimating = false;
 
     function onNewObjectAdded(object: any) {
       DataSerializer.saveObject(object, { isNew: true, unCount: false, notify: true, context: null });
@@ -48,9 +49,9 @@ export default class ObjectEvents {
       objects.forEach((obj) => onObjectModified(obj, objectsToSave));
 
       if (!args.skipSave && objectsToSave.size > 0) {
-        DataSerializer.saveObjects([...objectsToSave], { notify: Boolean(notifyToEstimating) });
+        DataSerializer.saveObjects([...objectsToSave], { notify: notifyToEstimating });
       }
-      notifyToEstimating = null;
+      notifyToEstimating = false;
     }
 
     function onObjectModified(object, objectsToSave: Set<any>) {
@@ -66,7 +67,7 @@ export default class ObjectEvents {
 
       if (object.type === 'rect' || object.type === 'rectangleWorkspace') {
         object.resizeToScale();
-        var newDimensions = Calculate.rectanglePerimeterAndArea(
+        const newDimensions = Calculate.rectanglePerimeterAndArea(
           object.width,
           object.height,
           object.detailScaleMultiplier
@@ -165,239 +166,281 @@ export default class ObjectEvents {
     }
 
     function onObjectAdded(e: any) {
-      if (ActiveCanvas.processEvent.added) {
-        Utilities.setObjectSelectionBehavior(e.target);
+      if (!ActiveCanvas.processEvent.added) {
+        return;
+      }
 
-        if (e.target.apprentice !== undefined) {
-          if (e.target.apprentice === true) {
+      Utilities.setObjectSelectionBehavior(e.target);
+
+      if (e.target.apprentice !== undefined) {
+        if (e.target.apprentice === true) {
+          Utilities.setObjectSpecialStyle(e.target);
+        }
+      }
+
+      if (e.target.counted !== undefined) {
+        //these are decorative annotations, not takeoff, so they'll never be counted
+        if (e.target.type !== 'stickyNote' && e.target.type !== 'path') {
+          if (e.target.counted === false) {
             Utilities.setObjectSpecialStyle(e.target);
           }
         }
+      }
 
-        if (e.target.counted !== undefined) {
-          //these are decorative annotations, not takeoff, so they'll never be counted
-          if (e.target.type !== 'stickyNote' && e.target.type !== 'path') {
-            if (e.target.counted === false) {
-              Utilities.setObjectSpecialStyle(e.target);
-            }
-          }
-        }
-
-        // first pass user annotation restrictions if user ids don't match the annotation or the user is not an admin disable all interaction
-        if (e.target.userId !== undefined) {
-          if (e.target.userId !== ActiveUser.user.id && ActiveUser.user.admin !== true) {
-            e.target.selectable = false;
-            e.target.disableUpdate = true;
-          }
+      // first pass user annotation restrictions if user ids don't match the annotation or the user is not an admin disable all interaction
+      if (e.target.userId !== undefined) {
+        if (e.target.userId !== ActiveUser.user.id && ActiveUser.user.admin !== true) {
+          e.target.selectable = false;
+          e.target.disableUpdate = true;
         }
       }
     }
 
     function onObjectSelected(e: any) {
-      var selObject = e.target;
-      var clickPoint;
+      const selObject = e.target;
       if (!selObject.type) {
         //nothing selected or group selection created
         return;
       }
 
-      if (selObject.groupType === 'polygonWorkspaceCircle' && selObject.type === 'polygonWorkspaceCircle') {
-        return;
-      }
-
-      if (selObject.groupType === 'polygonCircle' && selObject.type === 'polygonCircle') {
+      if (isCircleOfPolygon(selObject)) {
         return;
       }
 
       clearObjectsToRemove();
 
-      if (ActiveCanvas.activeSelectionGroupId && ActiveCanvas.activeSelectionGroupId !== selObject.groupId)
+      if (ActiveCanvas.activeSelectionGroupId && ActiveCanvas.activeSelectionGroupId !== selObject.groupId) {
         Utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
-      else if (ActiveCanvas.activeSelectionGroupId === selObject.groupId) {
+      } else if (ActiveCanvas.activeSelectionGroupId === selObject.groupId) {
         return;
       }
 
-      var toggleCount = false;
-      if (ActiveCanvas.processEvent.select) {
-        if (ActiveMode.mode.name === Constants.MODES.pan || ActiveMode.mode.name === 'Auto Count') {
-          return;
-        }
-        if (e.e !== undefined) {
-          if (
-            ActiveKeys.keys.active &&
-            Config.keybindings['uncount'] &&
-            ActiveKeys.keys.active.toUpperCase() === Config.keybindings['uncount'].toUpperCase()
-          ) {
-            toggleCount = true;
-          }
-        }
+      if (
+        !ActiveCanvas.processEvent.select ||
+        ActiveMode.mode.name === Constants.MODES.pan ||
+        ActiveMode.mode.name === 'Auto Count'
+      ) {
+        return;
+      }
 
-        if (selObject.type === 'text') {
-          return;
-        }
-
-        if (selObject.oCoords) {
-          var x = (selObject.oCoords.tl.x + selObject.oCoords.tr.x) / 2;
-          var y = selObject.oCoords.tl.y;
-          clickPoint = new fabric.Point(x, y);
-        } else {
-          clickPoint = new fabric.Point(e.e.offsetX, e.e.offsetY);
-        }
-
+      let toggleCount = false;
+      if (e.e !== undefined) {
         if (
-          selObject.type === 'polygonWorkspace' ||
-          selObject.groupType === 'areaAnnotation' ||
-          selObject.groupType === 'connectedPolygon'
+          ActiveKeys.keys.active &&
+          Config.keybindings['uncount'] &&
+          ActiveKeys.keys.active.toUpperCase() === Config.keybindings['uncount'].toUpperCase()
         ) {
-          buildPolygonCircles(selObject);
+          toggleCount = true;
+        }
+      }
 
-          if (selObject.groupType === 'areaAnnotation' || selObject.groupType === 'connectedPolygon') {
-            Calculate.polygonArea(selObject);
-            Calculate.polygonPerimeter(selObject);
+      if (selObject.type === 'text') {
+        return;
+      }
+
+      let clickPoint: fabric.Point;
+      if (selObject.oCoords) {
+        const x = (selObject.oCoords.tl.x + selObject.oCoords.tr.x) / 2;
+        const y = selObject.oCoords.tl.y;
+        clickPoint = new fabric.Point(x, y);
+      } else {
+        clickPoint = new fabric.Point(e.e.offsetX, e.e.offsetY);
+      }
+
+      if (
+        selObject.type === 'polygonWorkspace' ||
+        selObject.groupType === 'areaAnnotation' ||
+        selObject.groupType === 'connectedPolygon'
+      ) {
+        buildPolygonCircles(selObject);
+
+        if (selObject.groupType === 'areaAnnotation' || selObject.groupType === 'connectedPolygon') {
+          Calculate.polygonArea(selObject);
+          Calculate.polygonPerimeter(selObject);
+        }
+      }
+
+      if (ActiveTool.tool.name === '') {
+        if (toggleCount) {
+          selObject.counted = !selObject.counted;
+          Utilities.setObjectSpecialStyle(selObject);
+          DataSerializer.saveGroupByObject(selObject, {
+            isNew: false,
+            unCount: false,
+            notify: true,
+            context: null,
+            runEnded: false,
+          });
+        }
+        let group = null;
+        if (ActiveCanvas.groupMode === true) {
+          let groupId = '';
+          if (selObject.groupId === undefined) {
+            if (selObject._objects && selObject._objects.length > 0) {
+              groupId = selObject._objects[0].groupId;
+            }
+          } else {
+            groupId = selObject.groupId;
           }
+
+          group = Utilities.selectObjectsByGroup(groupId);
         }
 
-        if (ActiveTool.tool.name === '') {
-          if (toggleCount) {
-            selObject.counted = !selObject.counted;
-            Utilities.setObjectSpecialStyle(selObject);
-            DataSerializer.saveGroupByObject(selObject, {
-              isNew: false,
-              unCount: false,
-              notify: true,
-              context: null,
-              runEnded: false,
-            });
-          }
-          var group = null;
-          if (ActiveCanvas.groupMode === true) {
-            var groupId = '';
-            if (selObject.groupId === undefined) {
-              if (selObject._objects && selObject._objects.length > 0) {
-                groupId = selObject._objects[0].groupId;
-              }
-            } else {
-              groupId = selObject.groupId;
-            }
-
-            group = Utilities.selectObjectsByGroup(groupId);
-          }
-
-          if (group) {
-            CallbackHandler.invoke({
-              name: Constants.CALLBACK.objectsSelectedCallBack,
-              type: 'notify',
-              data: { group: group, targetObject: selObject, isExternal: false, clickPoint: clickPoint },
-            });
-          } else {
-            CallbackHandler.invoke({
-              name: Constants.CALLBACK.objectsSelectedCallBack,
-              type: 'notify',
-              data: { group: [selObject], targetObject: selObject, isExternal: false, clickPoint: clickPoint },
-            });
-          }
+        if (group) {
+          CallbackHandler.invoke({
+            name: Constants.CALLBACK.objectsSelectedCallBack,
+            type: 'notify',
+            data: { group, targetObject: selObject, isExternal: false, clickPoint },
+          });
+        } else {
+          CallbackHandler.invoke({
+            name: Constants.CALLBACK.objectsSelectedCallBack,
+            type: 'notify',
+            data: { group: [selObject], targetObject: selObject, isExternal: false, clickPoint },
+          });
         }
       }
     }
 
     function selectionCleared(e: any) {
-      if (ActiveCanvas.processEvent.select) {
-        clearObjectsToRemove();
-
-        if (ActiveCanvas.activeSelectionGroupId) Utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
-
-        ActiveCanvas.canvas.remove(ActiveCanvas.polygonAreaText);
-        ActiveCanvas.canvas.remove(ActiveCanvas.polygonLengthText);
-
-        CallbackHandler.invoke({ name: Constants.CALLBACK.selectionClearedCallBack, type: 'notify', data: {} });
+      if (!ActiveCanvas.processEvent.select) {
+        return;
       }
+
+      clearObjectsToRemove();
+
+      if (ActiveCanvas.activeSelectionGroupId) Utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
+
+      ActiveCanvas.canvas.remove(ActiveCanvas.polygonAreaText);
+      ActiveCanvas.canvas.remove(ActiveCanvas.polygonLengthText);
+
+      CallbackHandler.invoke({ name: Constants.CALLBACK.selectionClearedCallBack, type: 'notify', data: {} });
     }
 
     function onObjectMoving(e: any) {
-      if (ActiveCanvas.processEvent.moving) {
-        if (
-          ActiveMode.mode.name === Constants.MODES.pan ||
-          ActiveMode.mode.name === 'Auto Count' ||
-          ActiveTool.tool.name !== ''
-        ) {
-          return;
+      if (
+        !ActiveCanvas.processEvent.moving ||
+        ActiveMode.mode.name === Constants.MODES.pan ||
+        ActiveMode.mode.name === 'Auto Count' ||
+        ActiveTool.tool.name !== ''
+      ) {
+        return;
+      }
+
+      ActiveCanvas.processEvent.added = false;
+
+      ActiveCanvas.canvas.remove(ActiveCanvas.polygonAreaText);
+      ActiveCanvas.canvas.remove(ActiveCanvas.polygonLengthText);
+
+      const p = e.target;
+
+      if (p.line1 && p.line1.decorations) {
+        p.line1.showDecorations(false);
+      }
+
+      if (p.line2 && p.line2.decorations) {
+        p.line2.showDecorations(false);
+      }
+
+      if (p.decorations) {
+        p.showDecorations(false);
+      }
+
+      const abs = { left: p.left, top: p.top }; //TODO: annotationObjectInfo.getAbsoluteCoords(p);
+
+      switch (p.type) {
+        case 'circle': {
+          if (p.decorations) {
+            p.updateDecorations();
+            p.showDecorations(true);
+          }
+          if (p.connections) {
+            p.updateConnections();
+          }
+          if (p.arrow !== undefined && p.line2 !== undefined) {
+            const angle = Calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
+            p.arrow.angle = angle + 90;
+          }
+          break;
         }
-        ActiveCanvas.processEvent.added = false;
-
-        ActiveCanvas.canvas.remove(ActiveCanvas.polygonAreaText);
-        ActiveCanvas.canvas.remove(ActiveCanvas.polygonLengthText);
-
-        var p = e.target;
-
-        if (p.line1 && p.line1.decorations) {
-          p.line1.showDecorations(false);
+        case 'triangle': {
+          if (p.connections) {
+            p.updateConnections();
+          }
+          break;
         }
-
-        if (p.line2 && p.line2.decorations) {
-          p.line2.showDecorations(false);
+        case 'amorphousVertex': {
+          if (p.connections) {
+            p.updateConnections();
+          }
+          break;
         }
+        case 'polyVertex': {
+          p.setPointCoordinates(p.left, p.top);
+          //search p.polygon and find the coords that match the polyvertex, update them in polygon.points
+          p.polygon.points[p.relatedPolyPoint].x = abs.left;
+          p.polygon.points[p.relatedPolyPoint].y = abs.top;
+          p.polygon.setCoords();
+          p.polygon.initialize(p.polygon.points);
+          p.polygon.top += p.polygon.height / 2;
+          p.polygon.left += p.polygon.width / 2;
 
-        if (p.decorations) {
-          p.showDecorations(false);
+          Calculate.polygonPerimeter(p.polygon);
+          Calculate.polygonArea(p.polygon);
+          break;
         }
+        case 'polygonWorkspaceCircle': {
+          const centerCircle = p.getCenterPoint();
 
-        const abs = { left: p.left, top: p.top }; //TODO: annotationObjectInfo.getAbsoluteCoords(p);
+          p.polygon.points[p.name].x = centerCircle.x;
+          p.polygon.points[p.name].y = centerCircle.y;
 
-        switch (p.type) {
-          case 'circle': {
-            if (p.decorations) {
-              p.updateDecorations();
-              p.showDecorations(true);
-            }
-            if (p.connections) {
-              p.updateConnections();
-            }
-            if (p.arrow !== undefined && p.line2 !== undefined) {
-              const angle = Calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
-              p.arrow.angle = angle + 90;
-            }
-            break;
-          }
-          case 'triangle': {
-            if (p.connections) {
-              p.updateConnections();
-            }
-            break;
-          }
-          case 'amorphousVertex': {
-            if (p.connections) {
-              p.updateConnections();
-            }
-            break;
-          }
-          case 'polyVertex': {
-            p.setPointCoordinates(p.left, p.top);
-            //search p.polygon and find the coords that match the polyvertex, update them in polygon.points
-            p.polygon.points[p.relatedPolyPoint].x = abs.left;
-            p.polygon.points[p.relatedPolyPoint].y = abs.top;
-            p.polygon.setCoords();
-            p.polygon.initialize(p.polygon.points);
-            p.polygon.top += p.polygon.height / 2;
-            p.polygon.left += p.polygon.width / 2;
+          const properties = ['label', 'fontSize', 'fontFamily', 'fontWeight'];
+          p.polygon.initialize(p.polygon.points, getObjectProperties(p.polygon, properties));
+          p.polygon.setCoords();
 
-            Calculate.polygonPerimeter(p.polygon);
-            Calculate.polygonArea(p.polygon);
-            break;
-          }
-          case 'polygonWorkspaceCircle': {
-            const centerCircle = p.getCenterPoint();
+          ActiveCanvas.canvas.requestRenderAll();
+          break;
+        }
+        case 'polygonWorkspace': {
+          clearObjectsToRemove();
 
-            p.polygon.points[p.name].x = centerCircle.x;
-            p.polygon.points[p.name].y = centerCircle.y;
+          const calcDim = p._calcDimensions();
 
-            const properties = ['label', 'fontSize', 'fontFamily', 'fontWeight'];
-            p.polygon.initialize(p.polygon.points, getObjectProperties(p.polygon, properties));
-            p.polygon.setCoords();
+          const diffX = p.left - calcDim.left;
+          const diffY = p.top - calcDim.top;
 
-            ActiveCanvas.canvas.requestRenderAll();
-            break;
-          }
-          case 'polygonWorkspace': {
+          p.points.forEach((point) => {
+            point.x += diffX;
+            point.y += diffY;
+          });
+
+          p.setCoords();
+
+          const properties = ['label', 'fontSize', 'fontFamily', 'fontWeight'];
+          p.initialize(p.points, getObjectProperties(p, properties));
+
+          ActiveCanvas.canvas.requestRenderAll();
+          break;
+        }
+        case 'polygonCircle': {
+          const centerCircle = p.getCenterPoint();
+
+          p.polygon.points[p.name].x = centerCircle.x;
+          p.polygon.points[p.name].y = centerCircle.y;
+
+          const properties = ['detailScaleMultiplier', 'workspaceId'];
+          p.polygon.initialize(p.polygon.points, getObjectProperties(p.polygon, properties));
+          p.polygon.setCoords();
+
+          Calculate.polygonPerimeter(p.polygon);
+          Calculate.polygonArea(p.polygon);
+
+          ActiveCanvas.canvas.requestRenderAll();
+          break;
+        }
+        case 'polygon': {
+          if (p.groupType === 'areaAnnotation' || p.groupType === 'connectedPolygon') {
             clearObjectsToRemove();
 
             const calcDim = p._calcDimensions();
@@ -412,51 +455,12 @@ export default class ObjectEvents {
 
             p.setCoords();
 
-            const properties = ['label', 'fontSize', 'fontFamily', 'fontWeight'];
+            const properties = ['detailScaleMultiplier', 'workspaceId'];
             p.initialize(p.points, getObjectProperties(p, properties));
 
             ActiveCanvas.canvas.requestRenderAll();
-            break;
           }
-          case 'polygonCircle': {
-            const centerCircle = p.getCenterPoint();
-
-            p.polygon.points[p.name].x = centerCircle.x;
-            p.polygon.points[p.name].y = centerCircle.y;
-
-            const properties = ['detailScaleMultiplier', 'workspaceId'];
-            p.polygon.initialize(p.polygon.points, getObjectProperties(p.polygon, properties));
-            p.polygon.setCoords();
-
-            Calculate.polygonPerimeter(p.polygon);
-            Calculate.polygonArea(p.polygon);
-
-            ActiveCanvas.canvas.requestRenderAll();
-            break;
-          }
-          case 'polygon': {
-            if (p.groupType === 'areaAnnotation' || p.groupType === 'connectedPolygon') {
-              clearObjectsToRemove();
-
-              const calcDim = p._calcDimensions();
-
-              const diffX = p.left - calcDim.left;
-              const diffY = p.top - calcDim.top;
-
-              p.points.forEach((point) => {
-                point.x += diffX;
-                point.y += diffY;
-              });
-
-              p.setCoords();
-
-              const properties = ['detailScaleMultiplier', 'workspaceId'];
-              p.initialize(p.points, getObjectProperties(p, properties));
-
-              ActiveCanvas.canvas.requestRenderAll();
-            }
-            break;
-          }
+          break;
         }
       }
     }
@@ -539,16 +543,11 @@ export default class ObjectEvents {
       }
     }
 
-    function isCircleOfPolygon(object) {
-      if (object.groupType === 'polygonWorkspaceCircle' && object.type === 'polygonWorkspaceCircle') {
-        return true;
-      }
-
-      if (object.groupType === 'polygonCircle' && object.type === 'polygonCircle') {
-        return true;
-      }
-
-      return false;
+    function isCircleOfPolygon(obj) {
+      return (
+        (obj.groupType === 'polygonWorkspaceCircle' && obj.type === 'polygonWorkspaceCircle') ||
+        (obj.groupType === 'polygonCircle' && obj.type === 'polygonCircle')
+      );
     }
   };
 }
