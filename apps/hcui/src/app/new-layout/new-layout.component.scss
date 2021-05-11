@@ -1,33 +1,12 @@
-.header {
-  background: red;
-  color: white;
+#mainContainer {
+  max-height: calc(100% - 40px);
 }
 
-#main-container {
-  max-height: calc(100% - 42px);
-}
-
-.sidebar {
-  background: yellow;
-  color: blue;
-}
-
-#main-content {
-  background: green;
-  color: white;
+#mainContent {
   overflow: auto;
   min-height: 100px;
 }
 
-.footer {
-  background: blue;
-  color: white;
-}
-
-.header,
-.sidebar,
-.main-content,
-.footer {
-  padding-top: 20px;
-  text-align: center;
-}
+// #mainContainer ::ng-deep:nth-child(2) > div:first-child {
+//   margin: 0px !important;
+// }
