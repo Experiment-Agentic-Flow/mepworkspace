@@ -10,7 +10,7 @@ export enum NotificationsFor {
 export class NotificationsHelper {
     async showRowsWithNotifications(notificationFor: NotificationsFor): Promise<void> {
         await new SummaryPage().clickNotificationsToolbarIcon();
-    
+
         if(notificationFor === NotificationsFor.MissingPrice){
             await new SummaryPage().clickViewMissingPriceButton();
         }
@@ -24,7 +24,7 @@ export class NotificationsHelper {
         await browser.sleep(2000);
         await new SummaryPage().clickNotificationsFilterPopUp(NotificationsFilterPopup.ShowFilteredRows);
         await browser.sleep(2000);
-        await new SummaryPage().gridUK.clickFreespaceRow();
+        await new SummaryPage().clickNotificationsToolbarIcon();
     }
     
     async showAllRows(notificationFor: NotificationsFor): Promise<void> {
@@ -43,6 +43,6 @@ export class NotificationsHelper {
         await browser.sleep(2000);
         await new SummaryPage().clickNotificationsFilterPopUp(NotificationsFilterPopup.ShowAllRows);
         await browser.sleep(2000);
-        await new SummaryPage().gridUK.clickFreespaceRow();
+        await new SummaryPage().clickNotificationsToolbarIcon();
     }
 }

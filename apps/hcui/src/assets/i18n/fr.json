@@ -22,6 +22,8 @@
   "warningQuit": "Vos modifications ne seront pas enregistrées.",
   "quit": "Quitter",
   "stay": "Rester",
+  "createdBy": "Created By",
+  "lastModified": "Last Modified",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -625,7 +627,9 @@
       "title": "Voyons si cet élément existe déjà",
       "cancelSearch": "Annuler"
     },
-    "auditTrail": "Liste d'articles"
+    "auditTrail": "Liste d'articles",
+    "library": "Bibliothèque",
+    "customItemText": "Articles personnalisés"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -1179,7 +1183,7 @@
   "workBreakdownStructure": {
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
-      "workBreakdownPlaceholder": "[Filtrer ou ajouter une nouvelle balise]",
+      "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",
       "manageWorkBreakdownOption": "Gérer les groupes de subdivision"
     },
     "workBreakdownData": {
@@ -1498,7 +1502,8 @@
       "creationDate": "Date de création",
       "status": "Statut"
     },
-    "failedLoadContracts": "Erreur lors du chargement des contrats"
+    "failedLoadContracts": "Erreur lors du chargement des contrats",
+    "failedCreateContract": "Erreur lors de l'enregistrement du contrat"
   },
   "estimateExport": {
     "finalPricing": {

@@ -1,0 +1,227 @@
+import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
+import { Scale } from '../models/scale-model';
+import { Drawing } from '../models/drawing-model';
+import { UnitOfMeasure } from '../models/uom-model';
+
+export const DRAWINGS_FEATURE_KEY = 'drawings';
+
+export interface DrawingsState {
+  convertingList: Drawing[];
+  drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
+  scales: Scale[];
+  uoms: UnitOfMeasure[];
+  selectedId?: string; // which Drawings record has been selected
+  selectedDrawingScaleId?: string; // selected drawing scale
+  calibratedDrawingScale?: Scale;
+  selectedUoMId?: string;
+  loaded: boolean; // has the Drawings list been loaded
+  scalesLoaded: boolean;
+  uomsLoaded: boolean;
+  error?: any; // last none error (if any);
+  selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
+}
+
+export const initialState: DrawingsState = {
+  convertingList: [],
+  drawingsList: [],
+  loaded: false,
+  scales: [],
+  uoms: [],
+  scalesLoaded: false,
+  uomsLoaded: false,
+  selectedDrawingIds: []
+};
+
+export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
+  switch (action.type) {
+    // Remove any converting items when ngrx bootstraps (stale data will be restored from local storage otherwise).
+    case DrawingsActionTypes.EffectsInit: {
+      state = { ...state, convertingList: [] }
+      break;
+    }
+    case DrawingsActionTypes.ConvertDrawing: {
+      const updated = [...state.convertingList, <Drawing>{ id: action.convertId, name: action.filename, estimateId: action.estimateId, isConverting: true }]
+      state = {
+        ...state,
+        convertingList: updated
+      };
+      break;
+    }
+    case DrawingsActionTypes.ConvertDrawingSuccess: {
+      state = {
+        ...state,
+        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId)
+      };
+      break;
+    }
+    case DrawingsActionTypes.ConvertDrawingError: {
+      state = {
+        ...state,
+        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId)
+      };
+      break;
+    }
+    case DrawingsActionTypes.LoadDrawings: {
+      state = {
+        ...state,
+        selectedDrawingScaleId: null,
+        selectedDrawingIds: []
+      };
+      break;
+    }
+    case DrawingsActionTypes.DrawingsLoaded: {
+      state = {
+        ...state,
+        drawingsList: action.payload,
+        loaded: true
+      };
+      break;
+    }
+    case DrawingsActionTypes.SelectDrawing: {
+      state = {
+        ...state,
+        selectedId: action.drawingId,
+        selectedDrawingScaleId: null
+      };
+      break;
+    }
+    case DrawingsActionTypes.ClearSelectedDrawing: {
+      state = {
+        ...state,
+        selectedId: null,
+        selectedDrawingScaleId: null
+      };
+      break;
+    }
+    case DrawingsActionTypes.DeleteDrawing: {
+
+      state = {
+        ...state,
+        drawingsList: state.drawingsList.filter(d => d.id !== action.drawingId)
+      };
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingName: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'name', action.newName)
+      }
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingNameError: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'name', action.oldName)
+      }
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingOrder: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.id, 'order', action.newValue)
+      }
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingOrderError: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.id, 'order', action.oldValue)
+      }
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingRotation: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'rotation', action.newRotation)
+      }
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingRotationError: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'rotation', action.oldRotation)
+      }
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingScale: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'scaleId', action.newScale.id)
+      }
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingScaleError: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'scaleId', action.oldScaleId)
+      }
+      break;
+    }
+    case DrawingsActionTypes.DrawingScalesLoaded: {
+      state = {
+        ...state,
+        scales: action.payload,
+        scalesLoaded: true
+      };
+      break;
+
+    }
+    case DrawingsActionTypes.SelectDrawingScale: {
+      state = {
+        ...state,
+        selectedDrawingScaleId: action.scaleId
+      };
+      break;
+    }
+    case DrawingsActionTypes.SetCalibratedDrawingScale: {
+      state = {
+        ...state,
+        calibratedDrawingScale: action.calibratedScale
+      };
+      break;
+    }
+    case DrawingsActionTypes.CalibratedScaleSaved: {
+      const oldScales = state.scales.filter(d=>d.drawingId !== state.selectedId)
+      const newScalesList = [...oldScales, action.calibratedScale];
+      state = {
+        ...state,
+        scales: newScalesList,
+        selectedDrawingScaleId: action.calibratedScale.id
+      };
+      break;
+    }
+    case DrawingsActionTypes.UnitsOfMeasurementLoaded: {
+      state = {
+        ...state,
+        uoms: action.payload,
+        scalesLoaded: true
+      };
+      break;
+    }    
+    case DrawingsActionTypes.SelectDrawingIds: {
+      state = {
+        ...state,
+        selectedDrawingIds: action.drawingIds
+      };
+      break;
+    }
+    case DrawingsActionTypes.ClearSelectedDrawingIds: {
+      state = {
+        ...state,
+         selectedDrawingScaleId: null,
+        selectedDrawingIds: []
+      };
+      break;
+    }
+  }
+  return state;
+}
+
+function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, property: k, value: Drawing[k]) {
+  const i = items.findIndex(d => d.id === id);
+  const newItem = { ...items[i] };
+  newItem[property] = value;
+  items[i] = newItem;
+
+  return [ ...items ];
+}
