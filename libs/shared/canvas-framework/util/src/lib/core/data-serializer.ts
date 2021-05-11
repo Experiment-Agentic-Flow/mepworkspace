@@ -153,13 +153,14 @@ export default class DataSerializer {
       }
     }
     // prevent null saves
-    if (objects.length > 0)
+    if (objects.length > 0) {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.saveAnnotationsCallBack,
         type: 'data',
         action: 'save',
         data: { objects: objects, options: options, groupCount: groupCount },
       });
+    }
   }
 
   /**
