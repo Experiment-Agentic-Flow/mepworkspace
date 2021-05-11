@@ -22,6 +22,8 @@
   "warningQuit": "Vos modifications ne seront pas enregistrées.",
   "quit": "Quitter",
   "stay": "Rester",
+  "createdBy": "Created By",
+  "lastModified": "Last Modified",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -625,7 +627,9 @@
       "title": "Voyons si cet élément existe déjà",
       "cancelSearch": "Annuler"
     },
-    "auditTrail": "Liste d'articles"
+    "auditTrail": "Liste d'articles",
+    "library": "Bibliothèque",
+    "customItemText": "Articles personnalisés"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -1498,7 +1502,8 @@
       "creationDate": "Date de création",
       "status": "Statut"
     },
-    "failedLoadContracts": "Erreur lors du chargement des contrats"
+    "failedLoadContracts": "Erreur lors du chargement des contrats",
+    "failedCreateContract": "Erreur lors de l'enregistrement du contrat"
   },
   "estimateExport": {
     "finalPricing": {
@@ -1599,6 +1604,7 @@
     "failedDeletePurchaseOrder": "Erreur lors de la suppression du bon de commande"
   },
   "procurementLists": {
+    "title": "[Procurement List]",
     "grid": {
       "itemType": "Type d'élément",
       "catalogNumber": "Référence catalogue",
@@ -1618,9 +1624,20 @@
       "notes": "Notes"
     },
     "createProcurementListButton": "[Create Procurement List]",
+    "raiseOrderButton": "Passer la commande",
     "procurementListsPanel": {
       "panelTitleCreate": "[Create Procurement List]",
       "cancelButton": "Annuler"
+    },
+    "procurementDialog": {
+      "title": "Ajouter au bon de commande existant",
+      "description": "Ajouter {{totalItems}} article(s) au bon de commande sélectionné ci-dessous",
+      "placeholder": "Taper pour filtrer",
+      "openPurchaseOrder": "Ouvrir le bon de commande",
+      "addButton": "Ajouter",
+      "cancelButton": "Annuler",
+      "noItemError": "Veuillez sélectionner un bon de commande",
+      "noItemFound": "Aucun bon de commande trouvé"
     }
   },
   "directCosts": {
@@ -1632,6 +1649,8 @@
       "category": "Catégorie",
       "categoryPlaceholder": "Sélectionner une catégorie",
       "categoryRequired": "La catégorie est requise",
+      "quantityRequired": "La quantité est requise",
+      "costRequired": "Le coût est requise",
       "description": "Description",
       "descriptionPlaceholder": "Entrer une description",
       "descriptionRequired": "La description est requise",

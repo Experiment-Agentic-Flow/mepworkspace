@@ -64,20 +64,33 @@
 
           <div id="pricingSection">
             <h4 class="pricing-title">{{ t('pricing') }}</h4>
-            <label class="theme-input-label">{{ t('quantity') }}</label>
-            <dx-number-box
-              id="quantityInput"
-              class="number-box"
-              formControlName="quantity"
-              [placeholder]="t('quantityPlaceholder')"
-              format="#,##0.00"
-              [value]="null"
-              (onValueChanged)="onQuantityChanged($event)"
-            >
-            </dx-number-box>
+            <div class="form-item">
+              <label
+                class="theme-input-label"
+                [class.theme-input-required-asterisk]="currentStatus.key === status.Approved"
+                >{{ t('quantity') }}</label
+              >
+              <dx-number-box
+                id="quantityInput"
+                class="number-box"
+                formControlName="quantity"
+                [placeholder]="t('quantityPlaceholder')"
+                format="#,##0.00"
+                [value]="null"
+                (onValueChanged)="onQuantityChanged($event)"
+                valueChangeEvent="keyup"
+                [class.invalid]="showWarningForRequiredQuantity"
+              >
+              </dx-number-box>
+              <label class="theme-input-error-message" *ngIf="showWarningForRequiredQuantity">
+                {{ t('quantityRequired') }}
+              </label>
+            </div>
 
             <div class="form-item">
-              <label class="theme-input-label">{{ t('cost') }} ({{ currencySymbol }})</label>
+              <label class="theme-input-label" [class.theme-input-required-asterisk]="currentStatus.key === status.Approved"
+                >{{ t('cost') }} ({{ currencySymbol }})</label
+              >
               <dx-number-box
                 id="costInput"
                 class="number-box"
@@ -86,8 +99,13 @@
                 format="#,##0.000"
                 [value]="null"
                 (onValueChanged)="onCostChanged($event)"
+                valueChangeEvent="keyup"
+                [class.invalid]="showWarningForRequiredCost"
               >
               </dx-number-box>
+              <label class="theme-input-error-message" *ngIf="showWarningForRequiredCost">
+                {{ t('costRequired') }}
+              </label>
             </div>
 
             <div class="form-item">
